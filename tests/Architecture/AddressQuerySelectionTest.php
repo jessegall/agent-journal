@@ -8,7 +8,7 @@ use Tests\Architecture\Support\AddressQueryReads;
 
 /**
  * A page never decides what it shows from a query value: a chosen project, tab or record is its own route path, and
- * only the list query helpers read or write the query, for a list's search words, filter and page number (rule 157).
+ * only the list query helpers read or write the query, for a list's search words, filter and page number.
  */
 final class AddressQuerySelectionTest extends TestCase
 {

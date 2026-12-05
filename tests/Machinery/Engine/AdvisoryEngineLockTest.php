@@ -9,7 +9,7 @@ use App\States\Engine\Engine\EngineSettings;
 use App\States\Engine\Exceptions\EngineConnectionLost;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -20,7 +20,7 @@ use Tests\TestCase;
 #[TestsMachinery(AdvisoryEngineLock::class)]
 final class AdvisoryEngineLockTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

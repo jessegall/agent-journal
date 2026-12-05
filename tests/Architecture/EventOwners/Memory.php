@@ -15,21 +15,21 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     MemorySaved::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Memory::saveFor',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new MemorySaved('memory', ActorReference::forAgent('01jagentweighed0000000000a'), 1),
     ],
     MemoryRevised::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Memory::revise',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new MemoryRevised('memory', ActorReference::forAgent('01jagentweighed0000000000a'), 1),
     ],
     MemoryWeighed::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Memory::weigh',
         'migrated' => true,
         'builders' => [],

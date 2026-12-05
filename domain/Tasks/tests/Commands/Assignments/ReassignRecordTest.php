@@ -16,7 +16,7 @@ use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -27,7 +27,7 @@ use Tests\TestCase;
 #[TestsCommand(ReassignRecordCommand::class)]
 final class ReassignRecordTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',
@@ -64,9 +64,9 @@ final class ReassignRecordTest extends TestCase
 
         $this->assertTrue($toUser->holder()->isSameAs(new AssigneeIdentity('user', (string) $owner->id)));
 
-        $row = AssignmentRecord::query()->sole();
-        $this->assertSame('user', $row->holder_type);
-        $this->assertTrue($row->toAssignment->holder()->isSameAs($owner->assigneeIdentity()));
+        $record = AssignmentRecord::query()->sole();
+        $this->assertSame('user', $record->holder_type);
+        $this->assertTrue($record->toAssignment->holder()->isSameAs($owner->assigneeIdentity()));
     }
 
     public function test_a_reassignment_to_an_agent_of_another_project_is_refused_and_the_holder_stays(): void

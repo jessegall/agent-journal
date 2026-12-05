@@ -9,14 +9,14 @@ use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\RecordReplyDelivery\RecordReplyDeliveryCommand;
 use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Models\MessageHandling;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(RecordReplyDeliveryCommand::class)]
 final class RecordReplyDeliveryTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'messages', 'message_reads', 'message_handlings', 'inbox_members'];
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Inspection\Data;
 
 use App\Agents\Enums\StackStatus;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\Frames\Frame;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -37,19 +37,19 @@ final class StackInspection extends Data
     /**
      * The stored stack as the restored one marks it: each frame's liveness, read in one batched load, and its top.
      */
-    public static function of(AgentStackRow $row, AgentStack $stack, InspectedCall|Optional $lastCall): self
+    public static function of(AgentStackRecord $record, AgentStack $stack, InspectedCall|Optional $lastCall): self
     {
-        $rowResource = $row->asResource();
+        $recordResource = $record->asResource();
 
         $top = $stack->top();
 
         $frames = array_map(fn (Frame $frame) => InspectedFrame::fromFrame($frame, $top), $stack->frames());
 
         return new self(
-            $rowResource->agentId,
-            $row->session_id,
-            $rowResource->status,
-            $rowResource->version,
+            $recordResource->agentId,
+            $record->session_id,
+            $recordResource->status,
+            $recordResource->version,
             $frames,
             $lastCall,
         );

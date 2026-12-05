@@ -10,7 +10,7 @@ namespace Tests\Architecture\Support;
 enum ReceiverOrigin
 {
     case Itself;
-    case NewRow;
+    case NewRecord;
     case SelfQuery;
     case Relation;
     case Property;
@@ -22,9 +22,9 @@ enum ReceiverOrigin
     /**
      * Whether a write on it stays on the model's own row, or on the new row its static constructor makes.
      */
-    public function isSameRow(): bool
+    public function isSameRecord(): bool
     {
-        return $this === self::Itself || $this === self::NewRow;
+        return $this === self::Itself || $this === self::NewRecord;
     }
 
     /**
@@ -32,7 +32,7 @@ enum ReceiverOrigin
      */
     public function isSameSide(): bool
     {
-        return $this->isSameRow() || $this === self::SelfQuery || $this === self::Relation;
+        return $this->isSameRecord() || $this === self::SelfQuery || $this === self::Relation;
     }
 
     /**
@@ -46,7 +46,7 @@ enum ReceiverOrigin
     /**
      * The origin of the row a query of this origin answers.
      */
-    public function rowOfQuery(): self
+    public function recordOfQuery(): self
     {
         return match ($this) {
             self::SelfQuery => self::SameClass,

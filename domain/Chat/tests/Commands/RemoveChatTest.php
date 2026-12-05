@@ -14,13 +14,13 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(RemoveChatCommand::class)]
 final class RemoveChatTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'agent_stops', 'shell_receipts'];
 

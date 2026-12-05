@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import Select from "@components/form/Select.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import type { ProfileDriverChoice, ProfileDriverDefault } from "@generated/types/core";
@@ -30,7 +30,7 @@ function choices(offered: readonly string[], selected: string) {
 
 <template>
     <SettingGroup :label="driver.label">
-        <SettingRow
+        <SettingItem
             :title="texts.model"
             :hint="texts.modelHint"
             :change-label="editing && model !== (active?.model ?? '') ? texts.changed : undefined"
@@ -53,8 +53,8 @@ function choices(offered: readonly string[], selected: string) {
                     <span class="text-small text-danger">{{ texts.removedChoice }}</span>
                 </template>
             </div>
-        </SettingRow>
-        <SettingRow
+        </SettingItem>
+        <SettingItem
             :title="texts.effort"
             :hint="texts.effortHint"
             :change-label="editing && effort !== (active?.effort ?? '') ? texts.changed : undefined"
@@ -86,6 +86,6 @@ function choices(offered: readonly string[], selected: string) {
                     <span class="text-small text-danger">{{ texts.removedChoice }}</span>
                 </template>
             </div>
-        </SettingRow>
+        </SettingItem>
     </SettingGroup>
 </template>

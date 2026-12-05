@@ -36,7 +36,7 @@ final class SessionTurnTest extends TestCase
             ?? $this->fail('The agent runs no session.');
     }
 
-    public function test_the_same_request_reserved_twice_keeps_one_row(): void
+    public function test_the_same_request_reserved_twice_keeps_one_record(): void
     {
         $request = $this->request();
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
@@ -23,9 +23,9 @@ final readonly class StateStack
 
     public function stack(): AgentStack
     {
-        $row = AgentStackRow::query()->withoutGlobalScopes()->forTarget($this->target)->sole();
+        $record = AgentStackRecord::query()->withoutGlobalScopes()->forTarget($this->target)->sole();
 
-        return $this->app->make(StackRestorer::class)->restore($row->frames, $row->target);
+        return $this->app->make(StackRestorer::class)->restore($record->frames, $record->target);
     }
 
     /**

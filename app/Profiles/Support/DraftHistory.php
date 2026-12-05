@@ -29,8 +29,8 @@ final readonly class DraftHistory
             return $change;
         }
 
-        $rows = ProfileDraftEdit::findAfter($draft, $change->version, self::EDIT_LIMIT);
-        $edits = $rows->all();
+        $records = ProfileDraftEdit::findAfter($draft, $change->version, self::EDIT_LIMIT);
+        $edits = $records->all();
         $versions = array_map(fn (ProfileDraftEdit $edit) => $edit->version, $edits);
 
         if ($versions !== range($change->version + 1, $draft->working_version)) {

@@ -6,9 +6,9 @@ namespace App\Http\Pages\Skills\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Skills\SkillsRequest;
+use App\Http\View\Skills\SkillItems;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
-use App\Http\View\Skills\SkillRows;
 use App\Profiles\Models\Profile;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Enums\SkillAccess;
@@ -27,7 +27,7 @@ final class SkillPageTargetResolver extends Resolver
     public function __construct(
         private readonly SkillsRequest $request,
         private readonly SkillRepository $catalogue,
-        private readonly SkillRows $rows,
+        private readonly SkillItems $records,
     ) {}
 
     public function resolve(): SkillPageTargetData
@@ -44,14 +44,14 @@ final class SkillPageTargetResolver extends Resolver
 
                 return new SkillProfileAccess($resource->key, $resource->label, $access);
             },
-            Profile::findListed(SkillRows::PROFILES),
+            Profile::findListed(SkillItems::PROFILES),
         );
 
         $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
-        $row = $this->rows->rowOf($entry, DisabledSkill::resolveKeys(), count($granted));
+        $record = $this->records->itemOf($entry, DisabledSkill::resolveKeys(), count($granted));
         $text = $entry->rendered->markdown;
         $bodyHtml = MarkdownText::body(FrontMatter::without($text))->toSafeHtml();
 
-        return new SkillPageTargetData($row, FrontMatter::of($text), $bodyHtml, $profiles);
+        return new SkillPageTargetData($record, FrontMatter::of($text), $bodyHtml, $profiles);
     }
 }

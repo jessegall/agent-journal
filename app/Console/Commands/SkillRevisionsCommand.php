@@ -18,7 +18,7 @@ final class SkillRevisionsCommand extends Command
     use NamesStoredSkill;
     use PrintsSkillRefusals;
 
-    private const int ROWS = 100;
+    private const int RECORDS = 100;
 
     protected $signature = 'skill:revisions {number : The skill number or key}';
 
@@ -36,9 +36,9 @@ final class SkillRevisionsCommand extends Command
     {
         $skill = $console->storedSkill($this->skillNumber());
 
-        $findHistory = SkillRevision::findHistoryOf($skill, self::ROWS);
+        $findHistory = SkillRevision::findHistoryOf($skill, self::RECORDS);
 
-        $rows = array_map(
+        $records = array_map(
             fn (SkillRevision $revision) => [
                 $revision->revision,
                 $revision->name,
@@ -51,7 +51,7 @@ final class SkillRevisionsCommand extends Command
 
         $this->table(
             ['Revision', 'Name', 'Author', 'Copied from', 'Saved'],
-            $rows,
+            $records,
         );
 
         return $console->statusLines($skill);

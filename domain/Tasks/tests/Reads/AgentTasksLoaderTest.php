@@ -8,11 +8,11 @@ use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Http\Loaders\AgentTasksLoader;
+use Domain\Tasks\Http\View\TaskItem;
 use Domain\Tasks\Http\View\TaskListView;
-use Domain\Tasks\Http\View\TaskRow;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsRead(AgentTasksLoader::class)]
 final class AgentTasksLoaderTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['users', 'agents', 'tasks', 'inboxes', 'inbox_members', 'assignments', 'shell_receipts'];
 
@@ -42,9 +42,9 @@ final class AgentTasksLoaderTest extends TestCase
         $this->assignTo('Writer', $tasks->taskCalled('Write the docs')->assignmentIdentity());
         $this->journal->actAs('Owner');
 
-        $rows = $this->read('Reader')->rows;
+        $records = $this->read('Reader')->items;
 
-        $this->assertSame([$title], array_map(fn (TaskRow $row) => $row->title, $rows));
+        $this->assertSame([$title], array_map(fn (TaskItem $record) => $record->title, $records));
     }
 
     private function assignTo(string $agent, RecordIdentity $task): void

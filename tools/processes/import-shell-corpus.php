@@ -328,12 +328,12 @@ function main(array $arguments): void
     $shapesFixture = readJson($sources['generated_forms.json']);
     $shapes = listOf($shapesFixture['forms'] ?? fail('generated_forms.json has no shapes'), 'shapes');
     $chains = listOf($shapesFixture['chains'] ?? fail('generated_forms.json has no chains'), 'chains');
-    $shapeRows = [];
+    $shapeRecords = [];
 
     foreach ($shapes as $index => $shape) {
         $text = stringField($shape, 'form', "shape {$index}");
         $shapeId = 'shape-'.substr(hash('sha256', $text), 0, 12);
-        $shapeRows[] = [
+        $shapeRecords[] = [
             'id' => $shapeId,
             'program' => stringField($shape, 'program', "shape {$index}"),
             'subcommand' => stringField($shape, 'subcommand', "shape {$index}"),
@@ -351,11 +351,11 @@ function main(array $arguments): void
             ], []);
         }
     }
-    $chainRows = [];
+    $chainRecords = [];
 
     foreach ($chains as $index => $chain) {
         $pieces = listOf($chain, "chain {$index}");
-        $chainRows[] = [
+        $chainRecords[] = [
             'id' => 'chain-'.substr(hash('sha256', implode(' ', $pieces)), 0, 12),
             'segments' => $pieces,
         ];
@@ -368,11 +368,11 @@ function main(array $arguments): void
         fail('The seed-7 sample must hold 500 rows, it holds '.count($generated));
     }
 
-    foreach ($generated as $index => $row) {
-        $source = stringField($row, 'source', "generated row {$index}");
+    foreach ($generated as $index => $record) {
+        $source = stringField($record, 'source', "generated row {$index}");
         $cases->add($source, DIALECT, ['type' => 'generated', 'seed' => 7, 'index' => $index], [
-            'shapes_say' => $row['forms'] ?? null,
-            'version5_read' => $row['observed'] ?? null,
+            'shapes_say' => $record['forms'] ?? null,
+            'version5_read' => $record['observed'] ?? null,
             'known_difference' => $differences[$source] ?? null,
         ]);
     }
@@ -395,8 +395,8 @@ function main(array $arguments): void
         'shapes.json' => encode([
             'schema_version' => SCHEMA_VERSION,
             'slot_values' => SLOT_VALUES,
-            'shapes' => $shapeRows,
-            'chains' => $chainRows,
+            'shapes' => $shapeRecords,
+            'chains' => $chainRecords,
         ])."\n",
         'decisions.jsonl' => '',
     ];
@@ -595,18 +595,18 @@ function sourceFiles(string $version5): array
  */
 function readJsonLines(string $path): array
 {
-    $rows = [];
+    $records = [];
 
     foreach (file($path, FILE_IGNORE_NEW_LINES) ?: fail("Cannot read {$path}") as $number => $line) {
         try {
-            $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+            $record = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $error) {
             fail(basename($path).' line '.($number + 1).' is not JSON: '.$error->getMessage());
         }
-        $rows[] = is_array($row) ? $row : fail(basename($path).' line '.($number + 1).' is not an object');
+        $records[] = is_array($record) ? $record : fail(basename($path).' line '.($number + 1).' is not an object');
     }
 
-    return $rows;
+    return $records;
 }
 
 /**
@@ -640,12 +640,12 @@ function listOf(mixed $value, string $what): array
 }
 
 /**
- * @param  array<string, mixed>  $row
+ * @param  array<string, mixed>  $record
  */
-function stringField(array $row, string $field, string $what): string
+function stringField(array $record, string $field, string $what): string
 {
-    if (is_string($row[$field] ?? null)) {
-        return $row[$field];
+    if (is_string($record[$field] ?? null)) {
+        return $record[$field];
     }
 
     return fail("{$what} has no {$field}");

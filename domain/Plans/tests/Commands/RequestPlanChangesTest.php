@@ -16,7 +16,7 @@ use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -26,7 +26,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(RequestPlanChangesCommand::class)]
 final class RequestPlanChangesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'plans',

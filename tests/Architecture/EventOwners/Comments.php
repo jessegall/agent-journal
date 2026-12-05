@@ -13,7 +13,7 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     CommentPosted::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Comment::create',
         'migrated' => true,
         'builders' => [],

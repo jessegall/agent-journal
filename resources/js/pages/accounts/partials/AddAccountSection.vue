@@ -16,7 +16,7 @@ const props = defineProps<{ addForm: AccountListData; renewed?: string }>();
 const request = ref<WizardRequest | null>(firstRequest());
 
 function firstRequest(): WizardRequest {
-    const renewed = props.addForm.rows.find((row) => row.id === props.renewed);
+    const renewed = props.addForm.records.find((row) => row.id === props.renewed);
 
     return renewed === undefined ? { kind: "new" } : { kind: "again", driver: renewed.driver, accountId: renewed.id };
 }
@@ -32,7 +32,7 @@ function close(): void {
         :request="request"
         :methods="addForm.methods"
         :attempts="addForm.attempts"
-        :rows="addForm.rows"
+        :records="addForm.records"
         @close="close"
     />
 </template>

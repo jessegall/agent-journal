@@ -41,7 +41,7 @@ final class ShareResource extends Resource
         public readonly int $prunedAllowedReads,
         #[MapInputName('pruned_denied_reads')]
         public readonly int $prunedRefusedReads,
-        public readonly int $prunedLifecycleRows,
+        public readonly int $prunedLifecycleRecords,
         public readonly CarbonImmutable|null $lastPrunedAt,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $updatedAt,

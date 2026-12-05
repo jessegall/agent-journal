@@ -47,7 +47,7 @@ final class SetProfileSkillAccessTest extends TestCase
         );
     }
 
-    public function test_the_default_access_writes_no_row(): void
+    public function test_the_default_access_writes_no_record(): void
     {
         $this->journal->installProfiles();
 

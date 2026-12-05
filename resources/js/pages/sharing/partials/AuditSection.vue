@@ -67,7 +67,7 @@ function older(): void {
         <template v-if="audit.lastPrunedAt">
             <p>
                 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and
-                {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
+                {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRecords }} others.
             </p>
         </template>
     </section>

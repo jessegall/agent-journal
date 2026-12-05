@@ -31,7 +31,7 @@ final class RefuseMissingModelsTest extends TestCase
         return DomainBoot::withRequirements(MemoryDomain::class);
     }
 
-    public function test_a_missing_row_is_refused_as_unavailable_to_the_actor(): void
+    public function test_a_missing_record_is_refused_as_unavailable_to_the_actor(): void
     {
         $this->journal->owner()->agent('Ada')->actAs('Ada');
 

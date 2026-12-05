@@ -6,7 +6,7 @@ namespace Tests\Routes\Connections;
 
 use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Http\View\Projects\LinkedFolderSection;
-use App\Http\View\Projects\ProjectAgentRow;
+use App\Http\View\Projects\ProjectAgentItem;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -34,7 +34,7 @@ final class ProjectsControllerProjectGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.selectedKey', $shop->id)
                 ->where('target.project.id', $shop->id)
                 ->where('target.assigned.agents.0.name', 'Reader')
-                ->where('target.assigned.agents.0.line', ProjectAgentRow::SCRATCH_LINE)
+                ->where('target.assigned.agents.0.line', ProjectAgentItem::SCRATCH_LINE)
                 ->etc(),
         );
     }

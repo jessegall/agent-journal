@@ -9,7 +9,7 @@ use Domain\Sequences\Support\States\SequenceRootState;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
 use Domain\Sequences\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 
@@ -19,7 +19,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsState(SequenceRootState::class)]
 final class SequenceRootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['sequence_runs', 'agent_stacks', 'shell_receipts'];
 

@@ -47,7 +47,7 @@ final class CheckEntryTest extends TestCase
             fn () => $this->app->make(ActorStore::class)->actAsSystem('test', $run),
             CommandNotRegistered::class,
         );
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_the_engine_outside_a_tick_is_refused_an_application_command(): void
@@ -77,7 +77,7 @@ final class CheckEntryTest extends TestCase
 
         $this->asTick(fn () => $this->app->make(CommandBus::class)->run(new EngineCopyNoteCommand('nested')));
 
-        $this->assertGreaterThan(0, $this->rowCount());
+        $this->assertGreaterThan(0, $this->recordCount());
     }
 
     /**

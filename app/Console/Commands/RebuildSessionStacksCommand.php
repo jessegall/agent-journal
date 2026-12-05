@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Agents\AgentStopService;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
@@ -31,7 +31,7 @@ final class RebuildSessionStacksCommand extends Command
     public function handle(ConsoleOwner $owner, CommandBus $commands, AgentStopService $stops): int
     {
         return $owner->within(function () use ($commands, $stops): int {
-            $targets = AgentStackRow::targetsWithBottomOtherThan(StateTypes::keyOf(ProfileState::class));
+            $targets = AgentStackRecord::targetsWithBottomOtherThan(StateTypes::keyOf(ProfileState::class));
 
             foreach ($targets as $target) {
                 $commands->run(new StopAgentCommand($target->agentId));

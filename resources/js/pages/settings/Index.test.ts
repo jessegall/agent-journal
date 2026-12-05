@@ -46,7 +46,7 @@ const general: SettingsGroupView = {
     description: "The journal's name",
     isSwitched: false,
     isOn: false,
-    rows: [
+    items: [
         {
             key: "display_name",
             label: "Name",
@@ -59,11 +59,11 @@ const general: SettingsGroupView = {
         },
     ],
 };
-const tasks = { ...general, key: "domain_tasks", label: "Tasks", isSwitched: true, isOn: true, rows: [] };
+const tasks = { ...general, key: "domain_tasks", label: "Tasks", isSwitched: true, isOn: true, items: [] };
 
 function mountSettings(input: { props: { section: string; groups: SettingsGroupView[]; isSetupRequired: boolean } }) {
     const { groups, isSetupRequired, section } = input.props;
-    const rows = groups.map(group => ({
+    const items = groups.map(group => ({
         key: group.key,
         label: group.label,
         line: group.isSwitched ? null : "Journal",
@@ -74,7 +74,7 @@ function mountSettings(input: { props: { section: string; groups: SettingsGroupV
         groupLabel: group.isSwitched ? "Domains" : "This journal",
     }));
     if (!isSetupRequired) {
-        rows.push({ key: "services", label: "Services", line: "Engine services and agent containers", href: null,
+        items.push({ key: "services", label: "Services", line: "Engine services and agent containers", href: null,
             icon: null, mark: null, markLabel: null, groupLabel: "Diagnostics" });
     }
 
@@ -96,7 +96,7 @@ function mountSettings(input: { props: { section: string; groups: SettingsGroupV
                 engine: "engine services", agents: "agent containers" },
             layout: listPageLayout({
                 title: "Settings",
-                items: rows,
+                items: items,
                 selectedKey: section || groups[0]?.key || null,
                 empty: { title: "Settings are being set up", text: "", icon: "settings" },
             }),

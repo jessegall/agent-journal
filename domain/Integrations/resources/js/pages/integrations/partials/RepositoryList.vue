@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import ListEndLoader from "@components/list/ListEndLoader.vue";
-import ListRow from "@components/list/ListRow.vue";
+import ListItem from "@components/list/ListItem.vue";
 import ListSearch from "@components/list/ListSearch.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { IntegrationsPage } from "@generated/types/integrations";
@@ -41,10 +41,10 @@ function readNext(): void {
         <ul role="list" class="divide-y divide-border">
             <template v-for="repository in repositories" :key="repository.id">
                 <li>
-                    <ListRow static :data-github-repository="repository.fullName">
+                    <ListItem static :data-github-repository="repository.fullName">
                         <template #title><span class="font-mono">{{ repository.fullName }}</span></template>
                         <template v-if="repository.isPrivate" #trail><StateBadge label="Private" tone="quiet" /></template>
-                    </ListRow>
+                    </ListItem>
                 </li>
             </template>
         </ul>

@@ -68,7 +68,7 @@ final class DockCardEncoderTest extends TestCase
         $map = new ElementMap();
         $map->element(Stack::class, ElementType::Stack);
 
-        $this->expectExceptionObject(ElementMapInvalid::unmappedType(ElementType::Row->value));
+        $this->expectExceptionObject(ElementMapInvalid::unmappedType(ElementType::Inline->value));
 
         $map->assertEveryTypeMapped();
     }

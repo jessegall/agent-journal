@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 
@@ -32,7 +32,7 @@ use Tests\Support\TestIds;
 #[TestsCommand(RunTaskCheckCommand::class)]
 final class RunTaskCheckTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

@@ -14,7 +14,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Search\TitleSearch;
-use App\Projects\Contracts\ProjectRowLabel;
+use App\Projects\Contracts\ProjectItemLabel;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Enums\TaskListFilter;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCanDraftResolver;
@@ -50,8 +50,8 @@ abstract class TasksPageLayout extends ListPageLayout
         public readonly bool $canDraft,
         #[Hidden, FromContainer(TaskRepository::class)]
         public readonly TaskRepository $tasks,
-        #[Hidden, FromContainer(ProjectRowLabel::class)]
-        public readonly ProjectRowLabel $projectLabels,
+        #[Hidden, FromContainer(ProjectItemLabel::class)]
+        public readonly ProjectItemLabel $projectLabels,
     ) {}
 
     public function component(): string
@@ -69,11 +69,11 @@ abstract class TasksPageLayout extends ListPageLayout
         return $this->tasks->query();
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
         $tasks = new EloquentCollection($items->all());
 
-        return array_map($this->rowOf(...), $this->tasks->cardsOfTasks($tasks));
+        return array_map($this->itemOf(...), $this->tasks->cardsOfTasks($tasks));
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -134,7 +134,7 @@ abstract class TasksPageLayout extends ListPageLayout
         return TaskListFilter::class;
     }
 
-    private function rowOf(TaskCard $card): ListPageItemData
+    private function itemOf(TaskCard $card): ListPageItemData
     {
         $focusedBy = $card->execution?->focusedBy->getOrElse(null);
         $focus = $focusedBy === null ? '' : " · In focus of {$focusedBy}";

@@ -9,7 +9,7 @@ use App\Profiles\Models\ScriptEditorBinding;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\ReplaceScriptEditorChat\ReplaceScriptEditorChatCommand;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -17,7 +17,7 @@ use Tests\TestCase;
 #[TestsCommand(ReplaceScriptEditorChatCommand::class)]
 final class ReplaceScriptEditorChatTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

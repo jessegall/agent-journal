@@ -20,9 +20,9 @@ use Tests\Support\ScanCache\FileScan;
  */
 final readonly class NestedCallScan implements FileScan
 {
-    private const string ROW_READS = '/^(find\w*|first\w*|sole\w*|value|get|pluck|all|count|exists)$/';
+    private const string RECORD_READS = '/^(find\w*|first\w*|sole\w*|value|get|pluck|all|count|exists)$/';
 
-    private const string ONE_ROW_READS = '/^(find\w*|first\w*|sole\w*)$/';
+    private const string ONE_RECORD_READS = '/^(find\w*|first\w*|sole\w*)$/';
 
     /**
      * What an optional row answers to: a transform of the option, not an action on the row.
@@ -58,7 +58,7 @@ final readonly class NestedCallScan implements FileScan
                 .'result, leave early when it is missing, then call'];
         }
 
-        if ($call instanceof MethodCall && self::readsOneRow($call->var) && ! self::isOptionCall($call)) {
+        if ($call instanceof MethodCall && self::readsOneRecord($call->var) && ! self::isOptionCall($call)) {
             $faults[] = ['line' => $call->getStartLine(), 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'];
         }
 
@@ -72,7 +72,7 @@ final readonly class NestedCallScan implements FileScan
         }
 
         foreach ($call->getArgs() as $argument) {
-            if (self::readsRows($argument->value)) {
+            if (self::readsRecords($argument->value)) {
                 $faults[] = ['line' => $argument->value->getStartLine(), 'fault' => 'a row read passed straight into another call: bind it to a variable first'];
             }
         }
@@ -91,17 +91,17 @@ final readonly class NestedCallScan implements FileScan
     /**
      * Whether the expression is a query chain that ends in a read: it starts at query() and its last call reads rows.
      */
-    private static function readsRows(Node $node): bool
+    private static function readsRecords(Node $node): bool
     {
-        return self::isNamedCall($node, self::ROW_READS) && self::startsAtQuery($node);
+        return self::isNamedCall($node, self::RECORD_READS) && self::startsAtQuery($node);
     }
 
     /**
      * Whether the expression reads one row: a query chain or a model's static finder whose last call finds one row.
      */
-    private static function readsOneRow(Node $node): bool
+    private static function readsOneRecord(Node $node): bool
     {
-        return self::isNamedCall($node, self::ONE_ROW_READS)
+        return self::isNamedCall($node, self::ONE_RECORD_READS)
             && (self::isModelFinder($node) || self::startsAtQuery($node));
     }
 

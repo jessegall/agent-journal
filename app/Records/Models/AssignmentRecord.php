@@ -17,7 +17,7 @@ use App\Support\Assign\AssignmentReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
@@ -46,7 +46,7 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Readabl
     use BoundedReads;
     use CountsPivotLoads;
     use HasUlidKey;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
     use OrdersById;
 
@@ -75,13 +75,13 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Readabl
      */
     public static function createForFreeRecord(RecordIdentity $record, AssigneeIdentity $holder): void
     {
-        $row = new self();
-        $row->record_type = $record->type;
-        $row->record_id = $record->id;
-        $row->holder_type = $holder->type;
-        $row->holder_id = $holder->id;
+        $assignment = new self();
+        $assignment->record_type = $record->type;
+        $assignment->record_id = $record->id;
+        $assignment->holder_type = $holder->type;
+        $assignment->holder_id = $holder->id;
 
-        $row->insertIfAbsent();
+        $assignment->insertIfAbsent();
     }
 
     public static function create(RecordIdentity $record, AssigneeIdentity $holder): self
@@ -123,7 +123,7 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Readabl
             ->withoutGlobalScope(SignedInScope::class)
             ->whereKey($ids)
             ->get()
-            ->mapWithKeys(fn (self $row) => [$row->id => $row->toAssignment->holder()])
+            ->mapWithKeys(fn (self $assignment) => [$assignment->id => $assignment->toAssignment->holder()])
             ->all();
     }
 
@@ -139,7 +139,7 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Readabl
             ->withoutGlobalScope(SignedInScope::class)
             ->whereKey($ids)
             ->get()
-            ->mapWithKeys(fn (self $row) => [$row->id => $row->toAssignment])
+            ->mapWithKeys(fn (self $assignment) => [$assignment->id => $assignment->toAssignment])
             ->all();
     }
 

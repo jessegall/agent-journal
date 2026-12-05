@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import ListPageRow from "@components/list/ListPageRow.vue";
-import LinkedFolderRow from "./partials/LinkedFolderRow.vue";
+import ListPageItem from "@components/list/ListPageItem.vue";
+import LinkedFolderItem from "./partials/LinkedFolderItem.vue";
 import { router } from "@inertiajs/vue3";
 import { project } from "@/routes/connections";
 import { computed, ref, useTemplateRef } from "vue";
@@ -42,7 +42,7 @@ function openProject(projectId: string): void {
     router.visit(project(projectId).url, { preserveState: true, preserveScroll: true });
 }
 
-const exportedRows = computed(() => new Map(
+const exportedItems = computed(() => new Map(
     props.exportItems.map(folder => [folder.projectId ?? `export:${folder.id}`, folder]),
 ));
 const declaredLayout = computed(() => shownFolderId.value === null
@@ -55,12 +55,12 @@ const declaredLayout = computed(() => shownFolderId.value === null
     <ListPageLayout :layout="declaredLayout" :is-reader-shown="Boolean(layout.slotComponent || shownFolder)"
         :page-props="{ ...$attrs, exportItems }" data-projects @dialog="addProject?.open()">
         <template #row="{ item, selected }">
-            <template v-if="exportedRows.has(item.key)">
-                <LinkedFolderRow :folder="exportedRows.get(item.key)!" :label="item.label" :selected="selected"
+            <template v-if="exportedItems.has(item.key)">
+                <LinkedFolderItem :folder="exportedItems.get(item.key)!" :label="item.label" :selected="selected"
                     @open="openProject" @open-folder="shownFolderId = $event" />
             </template>
             <template v-else>
-                <ListPageRow :item="item" :selected="selected"
+                <ListPageItem :item="item" :selected="selected"
                     :data-machine-folder="item.icon === 'connections' ? '' : undefined"
                     :data-unlinked-project="item.icon === 'folder' && item.href !== null ? '' : undefined" />
             </template>

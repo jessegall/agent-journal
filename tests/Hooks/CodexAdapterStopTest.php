@@ -7,7 +7,7 @@ namespace Tests\Hooks;
 use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Support\Files\Enums\RootFolder;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
@@ -20,7 +20,7 @@ use Tests\TestCase;
 #[TestsHook(CodexAdapter::PROTOCOL, HookEvent::Stop)]
 final class CodexAdapterStopTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
     protected const array TABLES = ['agent_stacks', 'hook_calls', 'messages', 'activity_entries', 'skill_generations', 'skill_reads'];

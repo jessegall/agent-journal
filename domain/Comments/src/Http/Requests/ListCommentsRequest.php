@@ -39,7 +39,7 @@ final class ListCommentsRequest extends RecordTargetRequest
     public function page(): IdListPage
     {
         $afterId = $this->optionalLowercaseString('after');
-        $limit = PageSize::of($this->optionalInteger('per_page'))->rows;
+        $limit = PageSize::of($this->optionalInteger('per_page'))->records;
 
         return new IdListPage(
             $afterId,

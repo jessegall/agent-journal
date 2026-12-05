@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Agents\Models\EngineFrameTime;
 use App\Bus\Contracts\CommandBus;
 use App\Drivers\Hooks\Hook\HookHistoryRetention;
@@ -17,7 +17,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Engine\RunsEnginePasses;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -29,7 +29,7 @@ use Tests\TestCase;
 #[TestsCommand(SaveFrameTimesCommand::class)]
 final class SaveFrameTimesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use RunsEnginePasses;
 
     private const array TABLES = [
@@ -43,7 +43,7 @@ final class SaveFrameTimesTest extends TestCase
 
     private StackTarget $target;
 
-    private AgentStackRow $stack;
+    private AgentStackRecord $stack;
 
     protected function setUp(): void
     {
@@ -53,7 +53,7 @@ final class SaveFrameTimesTest extends TestCase
             ->startSession('Test agent', 'Test agent')
             ->sessionCalled('Test agent');
         $this->target = new StackTarget($session->agent_id, $session->id);
-        $this->stack = AgentStackRow::query()->authorizedFor($this->target)->sole();
+        $this->stack = AgentStackRecord::query()->authorizedFor($this->target)->sole();
     }
 
     public function test_three_frames_settle_in_one_statement_and_a_second_settlement_moves_them(): void

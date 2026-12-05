@@ -772,7 +772,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return self::query()->acrossActors()->acrossProjects()->whereKey($runId)->lockForUpdate()->sole();
     }
 
-    protected static function showsGlobalRows(): bool
+    protected static function showsGlobalRecords(): bool
     {
         return true;
     }

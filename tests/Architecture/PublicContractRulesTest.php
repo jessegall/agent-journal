@@ -19,7 +19,7 @@ use Tests\Fixtures\PublicContracts\Plans\Contracts\PlanResolver;
 use Tests\Fixtures\PublicContracts\Plans\Models\Plan;
 use Tests\Fixtures\PublicContracts\Plans\PlanMissing;
 use Tests\Fixtures\PublicContracts\Plans\PlanService;
-use Tests\Fixtures\PublicContracts\Plans\TaskRow;
+use Tests\Fixtures\PublicContracts\Plans\TaskItem;
 use Tests\Fixtures\PublicContracts\Tasks\Api\TaskRecord;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -34,7 +34,7 @@ final class PublicContractRulesTest extends TestCase
     public function test_a_private_type_reached_through_an_export_fails_at_the_member_that_shows_it(): void
     {
         $this->assertSame(
-            [[ViolationType::PrivateTypeInSignature, TaskRow::class, 'PlanCard::__construct()', 'Plans']],
+            [[ViolationType::PrivateTypeInSignature, TaskItem::class, 'PlanCard::__construct()', 'Plans']],
             $this->violationsOf([PlanCard::class]),
         );
     }

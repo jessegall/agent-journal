@@ -6,7 +6,7 @@ namespace Domain\Reminders\Http\Pages\Reminders;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Reminders\Http\View\ReminderListItemData;
 use Domain\Reminders\Models\Reminder;
@@ -25,7 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RemindersPage extends ListPageLayout
 {
-    use MakesRowsOneByOne;
+    use MakesItemsOneByOne;
 
     public const string COMPONENT = 'reminders/Index';
 
@@ -58,12 +58,12 @@ final class RemindersPage extends ListPageLayout
         );
     }
 
-    protected function rowComponent(): string
+    protected function itemComponent(): string
     {
-        return 'pages/reminders/partials/ReminderRow';
+        return 'pages/reminders/partials/ReminderItem';
     }
 
-    private function rowOf(Reminder $reminder): ReminderListItemData
+    private function itemOf(Reminder $reminder): ReminderListItemData
     {
         $resource = $reminder->asResource();
 

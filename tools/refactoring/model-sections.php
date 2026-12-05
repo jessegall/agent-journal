@@ -314,10 +314,10 @@ function readRowOf(Node\Stmt $statement): string|null
 {
     $assign = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
     $read = $assign instanceof Node\Expr\Assign ? $assign->expr : null;
-    $isRowRead = $read instanceof MethodCall && $read->name instanceof Identifier
+    $isRecordRead = $read instanceof MethodCall && $read->name instanceof Identifier
         && in_array($read->name->toString(), ['first', 'find'], true);
 
-    if ($isRowRead && $assign->var instanceof Node\Expr\Variable && is_string($assign->var->name)) {
+    if ($isRecordRead && $assign->var instanceof Node\Expr\Variable && is_string($assign->var->name)) {
         return $assign->var->name;
     }
 
@@ -373,11 +373,11 @@ function assertFaultsOf(Class_ $class): array
         $hasWorked = false;
 
         foreach ($statements as $at => $statement) {
-            $row = readRowOf($statement);
+            $record = readRowOf($statement);
             $next = $statements[$at + 1] ?? null;
 
-            if ($row !== null && $next !== null && judgesAbsence($next, $row)) {
-                $faults[] = "{$statement->getStartLine()}\tmethod {$name} reads \${$row} and then judges it for absence: read it"
+            if ($record !== null && $next !== null && judgesAbsence($next, $record)) {
+                $faults[] = "{$statement->getStartLine()}\tmethod {$name} reads \${$record} and then judges it for absence: read it"
                     .' with firstOr or findOr and the exception\'s throwing()';
             }
 
@@ -405,7 +405,7 @@ function assertFaultsOf(Class_ $class): array
 
 /**
  * A constructor is named create, or createFor and what it is made from beside the create that makes the row when the
- * model has several; one that writes a batch through insertRows is createMany or createManyFor and returns the ids it
+ * model has several; one that writes a batch through insertRecords is createMany or createManyFor and returns the ids it
  * wrote. None for any other method.
  */
 function constructorNameFault(ClassMethod $method, string|null $section, int $constructorCount): string|null
@@ -417,7 +417,7 @@ function constructorNameFault(ClassMethod $method, string|null $section, int $co
     }
 
     $isBatch = new NodeFinder()->findFirst($method->stmts ?? [], fn (Node $node) => $node instanceof StaticCall
-        && $node->name instanceof Identifier && $node->name->toString() === 'insertRows') !== null;
+        && $node->name instanceof Identifier && $node->name->toString() === 'insertRecords') !== null;
     $prefix = 'create';
 
     if ($isBatch) {
@@ -446,13 +446,13 @@ function constructorNameFault(ClassMethod $method, string|null $section, int $co
 function lookFaultOf(ClassMethod $method, string $section): string|null
 {
     $name = $method->name->toString();
-    $isRowReply = $method->isPublic() && ! $method->isStatic();
+    $isRecordReply = $method->isPublic() && ! $method->isStatic();
 
     if (isAccessor($method)) {
         return null;
     }
 
-    if ($section === 'Predicates' && (! $isRowReply || ! returnsBool($method))) {
+    if ($section === 'Predicates' && (! $isRecordReply || ! returnsBool($method))) {
         return "method {$name} answers no yes or no, so it does not belong in Predicates";
     }
 
@@ -461,11 +461,11 @@ function lookFaultOf(ClassMethod $method, string $section): string|null
 
     $givesObject = ! returnsBool($method) && ! returnsScalar($method) && ! $returnsNothing;
 
-    if ($section === 'Transformers' && (! $isRowReply || ! $givesObject)) {
+    if ($section === 'Transformers' && (! $isRecordReply || ! $givesObject)) {
         return "method {$name} gives no object, so it does not belong in Transformers";
     }
 
-    if ($section === 'Answers' && (! $isRowReply || ! returnsScalar($method))) {
+    if ($section === 'Answers' && (! $isRecordReply || ! returnsScalar($method))) {
         return "method {$name} gives no string, int or float, so it does not belong in Answers";
     }
 

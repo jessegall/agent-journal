@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\Assertions\Assert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
@@ -25,7 +25,7 @@ use Tests\TestCase;
 #[TestsCommand(RecordHeartbeatCommand::class)]
 final class RecordHeartbeatTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls'];
 

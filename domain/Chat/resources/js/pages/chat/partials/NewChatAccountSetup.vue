@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import RowAction from "@components/button/RowAction.vue";
+import ItemAction from "@components/button/ItemAction.vue";
 import Icon from "@components/icon/Icon.vue";
 import HintText from "@components/Text/HintText.vue";
 import AddAccountWizard from "@domain/accounts/exports/AddAccountWizard";
@@ -53,7 +53,7 @@ function close(ending: string, accountId?: string): void {
 
 <template>
     <template v-if="showTrigger">
-        <RowAction
+        <ItemAction
             appearance="card"
             aria-haspopup="dialog"
             :disabled="disabled || isLoading"
@@ -63,7 +63,7 @@ function close(ending: string, accountId?: string): void {
         >
             <Icon name="plus" :size="14" />
             <span class="min-w-0 flex-1 truncate text-small text-text">Add an account</span>
-        </RowAction>
+        </ItemAction>
     </template>
     <template v-if="loadFailed">
         <HintText role="status">Could not open Add account. Try again.</HintText>
@@ -74,7 +74,7 @@ function close(ending: string, accountId?: string): void {
             :request="request"
             :methods="page.props.addAccountForm.methods"
             :attempts="page.props.addAccountForm.attempts"
-            :rows="page.props.addAccountForm.rows"
+            :records="page.props.addAccountForm.records"
             @close="close"
         />
     </template>

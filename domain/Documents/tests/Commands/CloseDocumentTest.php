@@ -27,7 +27,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Exceptions\SimulatedFailure;
 use Tests\Support\TestIds;
@@ -40,7 +40,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(CloseDocumentCommand::class)]
 final class CloseDocumentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string RISKS_TEXT = <<<'TEXT'
         ## Risks

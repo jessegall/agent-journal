@@ -305,7 +305,7 @@ final class SegmentRun extends JournalModel implements ReadableModel
      */
     protected function end(): Attribute
     {
-        return Accessor::get($this->endOfRow(...));
+        return Accessor::get($this->endOfRecord(...));
     }
 
     // ----------[ Relations ]----------
@@ -375,7 +375,7 @@ final class SegmentRun extends JournalModel implements ReadableModel
     /**
      * @throws SegmentTransitionRefused when an unavailable end was stored without its reason
      */
-    private function endOfRow(): SegmentEnd
+    private function endOfRecord(): SegmentEnd
     {
         $this->assertEndReasonKept();
 

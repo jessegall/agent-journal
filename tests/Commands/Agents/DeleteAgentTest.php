@@ -7,7 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -17,11 +17,11 @@ use Tests\TestCase;
 #[TestsCommand(DeleteAgentCommand::class)]
 final class DeleteAgentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    public function test_a_deleted_agent_is_retired_and_left_out_of_lists_but_keeps_its_row(): void
+    public function test_a_deleted_agent_is_retired_and_left_out_of_lists_but_keeps_its_record(): void
     {
         $this->journal->owner()->installInboxes()->agent('Writer');
         $writer = $this->journal->agentCalled('Writer');

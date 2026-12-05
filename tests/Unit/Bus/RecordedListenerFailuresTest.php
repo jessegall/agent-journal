@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
 use Tests\Fixtures\Communication\FailingMessageListener;
-use Tests\Fixtures\Contracts\RowRenamed;
+use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Support\Bus\RecordedListenerFailures;
 use Tests\TestCase;
 
@@ -80,6 +80,6 @@ final class RecordedListenerFailuresTest extends TestCase
 
     private function failureOf(string $listener): CommittedFactListenerFailed
     {
-        return CommittedFactListenerFailed::of(RowRenamed::class, $listener, new RuntimeException('it failed'));
+        return CommittedFactListenerFailed::of(RecordRenamed::class, $listener, new RuntimeException('it failed'));
     }
 }

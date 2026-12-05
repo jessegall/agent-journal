@@ -2,9 +2,9 @@
 import Button from "@components/button/Button.vue";
 import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import { sendPageAction } from "@shared/pageActions";
-import type { ProjectAgentRow, WorkspaceMode } from "@shared/CoreTypes";
+import type { ProjectAgentItem, WorkspaceMode } from "@shared/CoreTypes";
 import { choose, leave } from "@generated/routes/connections/projects/agents";
 
 /**
@@ -13,7 +13,7 @@ import { choose, leave } from "@generated/routes/connections/projects/agents";
  * refuses the change until it ends.
  */
 const props = defineProps<{
-    agent: ProjectAgentRow;
+    agent: ProjectAgentItem;
     projectId: string;
     projectLabel: string;
     isWritable: boolean;
@@ -35,7 +35,7 @@ function removeFolder(): void {
 </script>
 
 <template>
-    <SettingRow :title="agent.name" :hint="agent.line" data-project-agent>
+    <SettingItem :title="agent.name" :hint="agent.line" data-project-agent>
         <!-- The controls and the notes stack in one column that wraps within the row. -->
         <div class="flex max-w-md flex-col items-end gap-1">
             <div class="flex items-center gap-2">
@@ -80,5 +80,5 @@ function removeFolder(): void {
                 </p>
             </template>
         </div>
-    </SettingRow>
+    </SettingItem>
 </template>

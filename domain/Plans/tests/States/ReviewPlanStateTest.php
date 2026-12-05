@@ -14,7 +14,7 @@ use Domain\Plans\Support\States\ReviewPlanState;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
@@ -27,7 +27,7 @@ use Tests\Support\TestIds;
 #[TestsState(ReviewPlanState::class)]
 final class ReviewPlanStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

@@ -12,14 +12,14 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\StartRefusalType;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(FailDeliveriesCommand::class)]
 final class FailDeliveriesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [];
 

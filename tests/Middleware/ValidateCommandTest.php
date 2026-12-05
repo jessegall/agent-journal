@@ -21,7 +21,7 @@ use Tests\Fixtures\Modules\Notes\Commands\CopyLimitNote\CopyLimitNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\LimitNote\LimitNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\ClearsStartRows;
+use Tests\Support\ClearsStartRecords;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\TestCase;
 
@@ -39,7 +39,7 @@ final class ValidateCommandTest extends TestCase
      */
     private const array TABLES = [];
 
-    use ClearsStartRows;
+    use ClearsStartRecords;
 
     private const string REFUSED_HEAD = "The input was refused.\ntitle: The title must be one line";
 
@@ -67,14 +67,14 @@ final class ValidateCommandTest extends TestCase
             CommandInputInvalid::class,
             self::TEXT_TOO_LONG,
         );
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_a_value_within_its_limit_runs_unchanged(): void
     {
         $id = $this->app->make(CommandBus::class)->run(new LimitNoteCommand('five5', 'label'));
 
-        $this->assertSame('five5', $this->rowText($id));
+        $this->assertSame('five5', $this->recordText($id));
     }
 
     public function test_a_null_optional_field_is_not_checked_and_a_sent_one_is(): void
@@ -83,7 +83,7 @@ final class ValidateCommandTest extends TestCase
 
         $id = $bus->run(new LimitNoteCommand('note'));
 
-        $this->assertSame('note', $this->rowText($id));
+        $this->assertSame('note', $this->recordText($id));
         $this->assertThrows(
             fn () => $bus->run(new LimitNoteCommand('note', 'labels')),
             CommandInputInvalid::class,
@@ -97,7 +97,7 @@ final class ValidateCommandTest extends TestCase
             fn () => $this->app->make(CommandBus::class)->run(new CopyLimitNoteCommand('sixsix')),
             CommandInputInvalid::class,
         );
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_a_keyed_write_refused_for_its_input_can_be_sent_again_corrected_under_the_same_key(): void
@@ -113,7 +113,7 @@ final class ValidateCommandTest extends TestCase
 
         $id = $bus->run(new LimitNoteCommand('fixed'));
 
-        $this->assertSame('fixed', $this->rowText($id));
+        $this->assertSame('fixed', $this->recordText($id));
     }
 
     public function test_an_actor_the_command_does_not_admit_gets_its_refusal_before_the_input_is_read(): void

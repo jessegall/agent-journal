@@ -252,11 +252,11 @@ function corpusRecords(): array
     }
     eachLine(CORPUS.'/all_commands.txt', fn (string $line) => $add('all_commands.txt', explode("\t", $line, 2)[1] ?? null));
     eachLine(CORPUS.'/github_commands.jsonl', function (string $line) use ($add): void {
-        $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
-        $dialect = ShellDialect::tryFrom($row['shell'] ?? ShellDialect::Bash->value);
+        $record = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+        $dialect = ShellDialect::tryFrom($record['shell'] ?? ShellDialect::Bash->value);
 
         if (in_array($dialect, [ShellDialect::Bash, ShellDialect::Sh], true)) {
-            $add('github_commands.jsonl', $row['line'] ?? null, $row['shell'] ?? 'bash');
+            $add('github_commands.jsonl', $record['line'] ?? null, $record['shell'] ?? 'bash');
         }
     });
     eachLine(CORPUS.'/session-commands.jsonl', fn (string $line) => $add('session-commands.jsonl', json_decode($line, true, 512, JSON_THROW_ON_ERROR)['source'] ?? null));
@@ -277,8 +277,8 @@ function corpusRecords(): array
         'v5-project-aliases.json',
         'v6-project-aliases.json',
     ] as $name) {
-        foreach (jsonRows(CORPUS."/{$name}") as $row) {
-            $add($name, $row['line'] ?? null);
+        foreach (jsonRows(CORPUS."/{$name}") as $record) {
+            $add($name, $record['line'] ?? null);
         }
     }
 
@@ -286,8 +286,8 @@ function corpusRecords(): array
         'v5-project-command-types.json',
         'v6-project-command-types.json',
     ] as $name) {
-        foreach (jsonRows(CORPUS."/{$name}") as $row) {
-            $add($name, $row['words'] ?? null);
+        foreach (jsonRows(CORPUS."/{$name}") as $record) {
+            $add($name, $record['words'] ?? null);
         }
     }
     ksort($records);

@@ -41,7 +41,7 @@ const isPaused = ref(false);
 const opened = ref<RequestLogEntryData | null>(null);
 const body = useTemplateRef<HTMLElement>("body");
 
-const rows = computed(() => [...(page.value?.items ?? []), ...older.value]);
+const items = computed(() => [...(page.value?.items ?? []), ...older.value]);
 const isFiltered = computed(
     () => filters.statusClass !== "all" || filters.method !== null || filters.search !== "" || filters.actorType !== null || filters.isSlowOnly,
 );
@@ -177,7 +177,7 @@ watch(isPaused, readAgain);
                 <template v-else-if="page === null">
                     <SkeletonLines :count="8" height="tall" />
                 </template>
-                <template v-else-if="rows.length === 0">
+                <template v-else-if="items.length === 0">
                     <div class="p-8">
                         <template v-if="isFiltered">
                             <EmptyState
@@ -210,9 +210,9 @@ watch(isPaused, readAgain);
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-for="row in rows" :key="row.id">
+                            <template v-for="row in items" :key="row.id">
                                 <tr
-                                    :class="['cursor-pointer border-t border-line hover:bg-hover', opened?.row.id === row.id ? 'bg-sel' : '']"
+                                    :class="['cursor-pointer border-t border-line hover:bg-hover', opened?.item.id === row.id ? 'bg-sel' : '']"
                                     @click="open(row)"
                                 >
                                     <td class="px-3 py-2 font-mono whitespace-nowrap text-text-2 tabular-nums">{{ timeOfDayToTheSecond(row.createdAt) }}</td>

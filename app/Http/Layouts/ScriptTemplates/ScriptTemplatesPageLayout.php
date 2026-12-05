@@ -6,7 +6,7 @@ namespace App\Http\Layouts\ScriptTemplates;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -33,7 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 abstract class ScriptTemplatesPageLayout extends ListPageLayout
 {
-    use MakesRowsOneByOne;
+    use MakesItemsOneByOne;
 
     public const string COMPONENT = 'scripts/Templates';
 
@@ -124,20 +124,20 @@ abstract class ScriptTemplatesPageLayout extends ListPageLayout
     /**
      * The list row of a saved template or a shipped example.
      */
-    protected function rowOf(ScriptTemplate|ScriptExample $script): ListPageItemData
+    protected function itemOf(ScriptTemplate|ScriptExample $script): ListPageItemData
     {
         if ($script instanceof ScriptExample) {
             $choice = ScriptTemplateChoice::ofExample($script);
 
-            return $this->rowFor($choice);
+            return $this->itemFor($choice);
         }
 
         $resource = $script->asResource();
 
-        return $this->rowFor(ScriptTemplateChoice::from($resource));
+        return $this->itemFor(ScriptTemplateChoice::from($resource));
     }
 
-    private function rowFor(ScriptTemplateChoice $choice): ListPageItemData
+    private function itemFor(ScriptTemplateChoice $choice): ListPageItemData
     {
         $address = $this->keepingListQuery($this->addressOf($choice));
 

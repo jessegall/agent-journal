@@ -117,7 +117,7 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     /**
      * A program classified in scratch belongs to no project, and counts under every selection.
      */
-    protected static function showsGlobalRows(): bool
+    protected static function showsGlobalRecords(): bool
     {
         return true;
     }

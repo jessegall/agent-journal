@@ -26,7 +26,7 @@ $database->beginTransaction();
 
 $select = $database->prepare('SELECT id, frames FROM agent_stacks WHERE agent_id = ? AND session_id = ? FOR UPDATE');
 $select->execute([(string) $environment('LOCK_AGENT_ID'), (string) $environment('LOCK_SESSION_ID')]);
-$row = $select->fetch(PDO::FETCH_ASSOC);
+$record = $select->fetch(PDO::FETCH_ASSOC);
 
 fwrite(STDOUT, "locked\n");
 fflush(STDOUT);
@@ -47,7 +47,7 @@ for ($attempt = 0; $attempt < 100_000; $attempt++) {
 
 fwrite(STDOUT, "saw the hook waiting\n");
 
-$frames = json_decode((string) $row['frames'], true, flags: JSON_THROW_ON_ERROR);
+$frames = json_decode((string) $record['frames'], true, flags: JSON_THROW_ON_ERROR);
 $frames['frames'][] = [
     'id' => 'pushed-by-other-process',
     'typeKey' => 'tasks.work',
@@ -65,7 +65,7 @@ $frames['frames'][] = [
 ];
 
 $update = $database->prepare('UPDATE agent_stacks SET frames = ?, version = version + 1 WHERE id = ?');
-$update->execute([json_encode($frames, JSON_THROW_ON_ERROR), $row['id']]);
+$update->execute([json_encode($frames, JSON_THROW_ON_ERROR), $record['id']]);
 $database->commit();
 
 fwrite(STDOUT, "committed\n");

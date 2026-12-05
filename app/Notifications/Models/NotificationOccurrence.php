@@ -10,7 +10,7 @@ use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Resources\NotificationOccurrenceResource;
 use App\Records\Contracts\ReadableModel;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class NotificationOccurrence extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

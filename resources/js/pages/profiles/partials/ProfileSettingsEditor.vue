@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import StatusBanner from "@components/feedback/StatusBanner.vue";
 import ToastSurface from "@components/feedback/ToastSurface.vue";
 import Input from "@components/form/Input.vue";
@@ -309,27 +309,27 @@ const changed = (field: keyof Settings) =>
         </template>
 
         <SettingGroup :label="texts.profile">
-            <SettingRow :title="texts.name" :hint="texts.nameHint" :change-label="changed('label')">
+            <SettingItem :title="texts.name" :hint="texts.nameHint" :change-label="changed('label')">
                 <template v-if="editing">
                     <Input v-model="form.label" :aria-label="texts.name" :disabled="isBusy" />
                 </template>
                 <template v-else>
                     <span>{{ shown.label }}</span>
                 </template>
-            </SettingRow>
-            <SettingRow :title="texts.description" :hint="texts.descriptionHint" :change-label="changed('description')">
+            </SettingItem>
+            <SettingItem :title="texts.description" :hint="texts.descriptionHint" :change-label="changed('description')">
                 <template v-if="editing">
                     <Textarea v-model="form.description" :aria-label="texts.description" :disabled="isBusy" :rows="2" />
                 </template>
                 <template v-else>
                     <span>{{ shown.description }}</span>
                 </template>
-            </SettingRow>
-            <SettingRow :title="texts.key" :hint="texts.keyHint"
-                ><code data-profile-key>{{ profile.key }}</code></SettingRow
+            </SettingItem>
+            <SettingItem :title="texts.key" :hint="texts.keyHint"
+                ><code data-profile-key>{{ profile.key }}</code></SettingItem
             >
-            <SettingRow :title="texts.type" :hint="texts.typeHint">{{ profile.type }}</SettingRow>
-            <SettingRow
+            <SettingItem :title="texts.type" :hint="texts.typeHint">{{ profile.type }}</SettingItem>
+            <SettingItem
                 :title="texts.work"
                 :hint="profile.tierDescription ?? texts.workHint"
                 :change-label="changed('preferredTier')"
@@ -346,10 +346,10 @@ const changed = (field: keyof Settings) =>
                 <template v-else>
                     <span>{{ profile.tier }}</span>
                 </template>
-            </SettingRow>
+            </SettingItem>
         </SettingGroup>
         <SettingGroup :label="texts.startsWith">
-            <SettingRow
+            <SettingItem
                 :title="texts.preferredDriver"
                 :hint="texts.driverHint"
                 :change-label="changed('preferredDriver')"
@@ -367,7 +367,7 @@ const changed = (field: keyof Settings) =>
                 <template v-else>
                     <span>{{ driverLabel }}</span>
                 </template>
-            </SettingRow>
+            </SettingItem>
         </SettingGroup>
         <template v-for="driver in selectedDrivers" :key="driver.key">
             <ProfileDriverSettings

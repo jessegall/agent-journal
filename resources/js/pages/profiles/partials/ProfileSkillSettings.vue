@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
@@ -65,7 +65,7 @@ function change(key: string, access: SkillAccess): void {
         <template v-if="displayed.length">
             <SettingGroup :label="texts.skills">
                 <template v-for="skill in displayed" :key="skill.key">
-                    <SettingRow
+                    <SettingItem
                         :title="skill.key"
                         :hint="skill.description"
                         :change-label="editing && skill.expected !== skill.access ? texts.changed : undefined"
@@ -95,7 +95,7 @@ function change(key: string, access: SkillAccess): void {
                                 </Button>
                             </template>
                         </div>
-                    </SettingRow>
+                    </SettingItem>
                 </template>
             </SettingGroup>
         </template>

@@ -27,7 +27,7 @@ use Closure;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
-use Domain\Chat\Data\ChatRowsPageData;
+use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatSummaryData;
 use Domain\Chat\Data\ConversationData;
 use Domain\Chat\Data\MessageEntryData;
@@ -126,7 +126,7 @@ final readonly class ChatWindowReader
     /**
      * Up to a page of entries before the entry named, oldest first; the newest page when none is named.
      */
-    public function entriesBefore(string $inboxId, string|null $beforeId): ChatRowsPageData
+    public function entriesBefore(string $inboxId, string|null $beforeId): ChatItemsPageData
     {
         return $this->entriesOfPage($inboxId, $beforeId, $this->viewerModel());
     }
@@ -134,21 +134,24 @@ final readonly class ChatWindowReader
     /**
      * Up to a page of entries before the entry named, as the reader sees them.
      */
-    private function entriesOfPage(string $inboxId, string|null $beforeId, MessageParticipant $reader): ChatRowsPageData
-    {
+    private function entriesOfPage(
+        string $inboxId,
+        string|null $beforeId,
+        MessageParticipant $reader,
+    ): ChatItemsPageData {
         $cursor = $this->cursor($beforeId, $inboxId);
 
-        $rows = ChatMessage::query()
+        $records = ChatMessage::query()
             ->pageBefore($inboxId, $cursor)
             ->withSource()
             ->limit(ChatMessage::PAGE_SIZE + 1)
             ->get();
 
-        $shown = $rows->take(ChatMessage::PAGE_SIZE)->reverse()->values();
+        $shown = $records->take(ChatMessage::PAGE_SIZE)->reverse()->values();
 
-        return ChatRowsPageData::from([
+        return ChatItemsPageData::from([
             'entries' => $this->entriesOf($shown, $reader),
-            'hasOlder' => $rows->count() > ChatMessage::PAGE_SIZE,
+            'hasOlder' => $records->count() > ChatMessage::PAGE_SIZE,
         ]);
     }
 
@@ -173,38 +176,38 @@ final readonly class ChatWindowReader
     }
 
     /**
-     * @param  ModelCollection<int, ChatMessage>  $rows
+     * @param  ModelCollection<int, ChatMessage>  $records
      * @return list<ChatEntryData>
      */
-    private function entriesOf(ModelCollection $rows, MessageParticipant $reader): array
+    private function entriesOf(ModelCollection $records, MessageParticipant $reader): array
     {
-        $authors = array_values($rows->map(fn (ChatMessage $row) => $row->author)->all());
+        $authors = array_values($records->map(fn (ChatMessage $record) => $record->author)->all());
         $names = $this->labels->labelsFor($authors);
 
-        $sources = $rows
-            ->filter(fn (ChatMessage $row) => $row->type === ChatMessageType::Event)
-            ->mapWithKeys(fn (ChatMessage $row) => [$row->id => new DockIdentity($row->source_type, $row->source_id)])
+        $sources = $records
+            ->filter(fn (ChatMessage $record) => $record->type === ChatMessageType::Event)
+            ->mapWithKeys($this->dockIdentityOf(...))
             ->all();
 
         $events = $this->dock->cardsOf($sources);
 
         $viewer = $this->actors->actor();
-        $readIds = $this->readIdsAmong($rows, $reader);
-        $readByOthers = $this->readByOthersAmong($rows, $reader);
-        $questions = $this->questionsAmong($rows);
+        $readIds = $this->readIdsAmong($records, $reader);
+        $readByOthers = $this->readByOthersAmong($records, $reader);
+        $questions = $this->questionsAmong($records);
 
-        $rows->load([
+        $records->load([
             'source' => fn (MorphTo $source) => $source->morphWith([Message::class => [
                 'target',
                 'uploads' => self::uploadsRead(),
             ]]),
         ]);
 
-        $entries = $rows->map(function (
-            ChatMessage $row,
+        $entries = $records->map(function (
+            ChatMessage $record,
         ) use ($names, $events, $viewer, $readIds, $readByOthers, $questions): ChatEntryData {
-            $author = $row->author;
-            $resource = $row->asResource();
+            $author = $record->author;
+            $resource = $record->asResource();
 
             $fields = [
                 'id' => $resource->id,
@@ -214,7 +217,7 @@ final readonly class ChatWindowReader
                 'authorType' => AuthorType::of($author),
                 'authorLabel' => $names->nameOf($author),
                 'createdAt' => $resource->createdAt,
-                ...$this->sourceFieldsOf($row, $viewer, $readIds, $readByOthers, $questions),
+                ...$this->sourceFieldsOf($record, $viewer, $readIds, $readByOthers, $questions),
             ];
 
             $event = $events[$resource->id] ?? null;
@@ -239,17 +242,17 @@ final readonly class ChatWindowReader
      * @return array<string, MessageEntryData|QuestionEntryData>
      */
     private function sourceFieldsOf(
-        ChatMessage $row,
+        ChatMessage $record,
         ActorReference $viewer,
         array $ids,
         array $byOthers,
         array $questions,
     ): array {
-        if ($row->type === ChatMessageType::Question) {
-            return ['question' => $this->questionEntryOf($questions[$row->source_id], $viewer)];
+        if ($record->type === ChatMessageType::Question) {
+            return ['question' => $this->questionEntryOf($questions[$record->source_id], $viewer)];
         }
 
-        $message = $row->source;
+        $message = $record->source;
 
         if (! $message instanceof Message) {
             return [];
@@ -267,16 +270,16 @@ final readonly class ChatWindowReader
             'deliveryFailure' => $message->delivery_failure,
             'driverKey' => $message->driver_key,
             'attachments' => $message->uploads,
-            'contextMenu' => $this->contextMenuOf($row, $message),
+            'contextMenu' => $this->contextMenuOf($record, $message),
         ])];
     }
 
     /**
      * The message's context menu, on an ordinary message only: a reaction or another entry has none.
      */
-    private function contextMenuOf(ChatMessage $row, Message $message): RecordMenuTargetData|Optional
+    private function contextMenuOf(ChatMessage $record, Message $message): RecordMenuTargetData|Optional
     {
-        if (! $row->isOrdinaryMessage()) {
+        if (! $record->isOrdinaryMessage()) {
             return Optional::create();
         }
 
@@ -304,12 +307,12 @@ final readonly class ChatWindowReader
     /**
      * The questions among the rows, by id.
      *
-     * @param  Collection<int, ChatMessage>  $rows
+     * @param  Collection<int, ChatMessage>  $records
      * @return array<string, ShownQuestion>
      */
-    private function questionsAmong(Collection $rows): array
+    private function questionsAmong(Collection $records): array
     {
-        $sourceIds = $rows->where('type', ChatMessageType::Question)->pluck('source_id')->all();
+        $sourceIds = $records->where('type', ChatMessageType::Question)->pluck('source_id')->all();
         $ids = array_values(array_map(strval(...), $sourceIds));
 
         $questions = [];
@@ -324,12 +327,12 @@ final readonly class ChatWindowReader
     /**
      * The messages among the rows the viewer has read.
      *
-     * @param  Collection<int, ChatMessage>  $rows
+     * @param  Collection<int, ChatMessage>  $records
      * @return list<string>
      */
-    private function readIdsAmong(Collection $rows, MessageParticipant $reader): array
+    private function readIdsAmong(Collection $records, MessageParticipant $reader): array
     {
-        $messageIds = $rows->where('source_type', Message::linkType())->pluck('source_id')->all();
+        $messageIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
 
         $readIds = MessageReadEntry::query()->ofReader($reader)->ofMessages($messageIds)->pluck('message_id')->all();
 
@@ -339,12 +342,12 @@ final readonly class ChatWindowReader
     /**
      * The messages among the rows another member read or answered, which counts as reading.
      *
-     * @param  Collection<int, ChatMessage>  $rows
+     * @param  Collection<int, ChatMessage>  $records
      * @return list<string>
      */
-    private function readByOthersAmong(Collection $rows, MessageParticipant $reader): array
+    private function readByOthersAmong(Collection $records, MessageParticipant $reader): array
     {
-        $sourceIds = $rows->where('source_type', Message::linkType())->pluck('source_id')->all();
+        $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
         $read = MessageReadEntry::query()->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
@@ -399,5 +402,15 @@ final readonly class ChatWindowReader
     private static function uploadsRead(): Closure
     {
         return RelationRead::complete(max: MessageInput::FILE_COUNT_LIMIT)->constraint();
+    }
+
+    /**
+     * The dock a message was sent from, keyed by the message's id.
+     *
+     * @return array<string, DockIdentity>
+     */
+    private function dockIdentityOf(ChatMessage $message): array
+    {
+        return [$message->id => new DockIdentity($message->source_type, $message->source_id)];
     }
 }

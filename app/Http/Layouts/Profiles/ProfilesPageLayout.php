@@ -56,12 +56,12 @@ abstract class ProfilesPageLayout extends ListPageLayout
         );
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
-        return array_values($items->map($this->rowOf(...))->all());
+        return array_values($items->map($this->itemOf(...))->all());
     }
 
-    private function rowOf(Profile $profile): ListPageItemData
+    private function itemOf(Profile $profile): ListPageItemData
     {
         $resource = $profile->asResource();
         $href = route('accounts.profile', ['profile' => $resource->key], false);

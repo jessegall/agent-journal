@@ -14,21 +14,21 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     RuleApproved::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Rule::approveBy',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new RuleApproved('rule'),
     ],
     RuleRefused::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Rule::deny',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new RuleRefused('rule'),
     ],
     RuleRemoved::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Rule::remove',
         'migrated' => true,
         'builders' => [],

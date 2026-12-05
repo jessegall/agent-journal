@@ -249,11 +249,11 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      * Keeps the count of the audit rows pruning removed, and when it last pruned, so the share's history stays
      * counted after its details are gone.
      */
-    public function countPruned(int $allowedReads, int $refusedReads, int $lifecycleRows, CarbonImmutable $at): void
+    public function countPruned(int $allowedReads, int $refusedReads, int $lifecycleRecords, CarbonImmutable $at): void
     {
         $this->pruned_allowed_reads += $allowedReads;
         $this->pruned_denied_reads += $refusedReads;
-        $this->pruned_lifecycle_rows += $lifecycleRows;
+        $this->pruned_lifecycle_rows += $lifecycleRecords;
         $this->last_pruned_at = $at;
         $this->save();
         $this->raise(new SharePruned($this->id, $at));
@@ -660,9 +660,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      *
      * @return list<self>
      */
-    public static function findListPage(ShareListFilters $filters, int $rows): array
+    public static function findListPage(ShareListFilters $filters, int $records): array
     {
-        $shares = self::query()->newestFirst()->filteredBy($filters)->limit($rows + 1)->get();
+        $shares = self::query()->newestFirst()->filteredBy($filters)->limit($records + 1)->get();
 
         return array_values($shares->all());
     }

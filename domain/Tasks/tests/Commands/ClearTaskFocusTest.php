@@ -11,7 +11,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(ClearTaskFocusCommand::class)]
 final class ClearTaskFocusTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'tasks',

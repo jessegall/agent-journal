@@ -37,7 +37,7 @@ const props = defineProps<{
     request: WizardRequest | null;
     methods: DriverMethodsData[];
     attempts: SignInAttemptData[];
-    rows: AccountSummaryData[];
+    records: AccountSummaryData[];
     accountFormProp?: string;
 }>();
 
@@ -81,15 +81,15 @@ const step = computed<1 | 2 | 3>(() => {
 });
 
 /**
- * The row the sign-in made, renewed or matched, found only by the id the server gave the attempt.
+ * The account the sign-in made, renewed or matched, found only by the id the server gave the attempt.
  */
-const resultRow = computed(() => {
+const resultItem = computed(() => {
     const accountId = followed.value?.resultAccountId ?? null;
 
-    return props.rows.find((row) => row.id === accountId);
+    return props.records.find((record) => record.id === accountId);
 });
-const accountName = computed(() => resultRow.value?.label ?? null);
-const accountIdentity = computed(() => resultRow.value?.identity ?? null);
+const accountName = computed(() => resultItem.value?.label ?? null);
+const accountIdentity = computed(() => resultItem.value?.identity ?? null);
 
 /**
  * The account a key or token, or a login that named no email, just added, while it still waits for its name: such a
@@ -100,15 +100,15 @@ const unnamedAccount = computed(() => {
     if (
         followed.value?.status !== "complete" ||
         followed.value.type !== "new_account" ||
-        resultRow.value === undefined ||
-        resultRow.value.id === namedAccountId.value
+        resultItem.value === undefined ||
+        resultItem.value.id === namedAccountId.value
     ) {
         return undefined;
     }
 
-    const hasNoEmail = resultRow.value.identity === null;
+    const hasNoEmail = resultItem.value.identity === null;
 
-    return shownMethod.value?.isSecret === true || hasNoEmail ? resultRow.value : undefined;
+    return shownMethod.value?.isSecret === true || hasNoEmail ? resultItem.value : undefined;
 });
 
 function markNamed(): void {

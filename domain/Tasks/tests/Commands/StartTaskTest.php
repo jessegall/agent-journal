@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Actors\ActorReference;
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\AssignmentQuery;
 use App\Bus\Contracts\CommandBus;
@@ -44,7 +44,7 @@ use Illuminate\Support\Facades\Event;
 use RuntimeException;
 use Tests\Fixtures\Tasks\FailsInsideStart;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
@@ -56,7 +56,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsCommand(StartTaskCommand::class)]
 final class StartTaskTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.
@@ -255,9 +255,9 @@ final class StartTaskTest extends TestCase
     {
         $task = $this->tasks->taskCalled('Owned work');
 
-        $agentStackRow = AgentStackRow::query()->withoutGlobalScopes()->forTarget($this->journal->sessionOf('First')->target)->sole();
+        $agentStackRecord = AgentStackRecord::query()->withoutGlobalScopes()->forTarget($this->journal->sessionOf('First')->target)->sole();
 
-        $agentStackRow
+        $agentStackRecord
             ->closeAt(CarbonImmutable::now());
 
         $this->journal->actAs('First');
@@ -275,7 +275,7 @@ final class StartTaskTest extends TestCase
             ->sessionCalled('Worker');
 
         $task = $this->tasks()->createTask('task');
-        $stackRows = AgentStackRow::query()->withoutGlobalScopes()->count();
+        $stackRecords = AgentStackRecord::query()->withoutGlobalScopes()->count();
 
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry([
             TaskStarted::class => [FailsInsideStart::class.'@handle'],
@@ -286,8 +286,8 @@ final class StartTaskTest extends TestCase
         $this->assertSame(TaskStatus::Open, $task->refresh()->status);
         $taskRun = TaskRun::query()->where('task_id', $task->id)->count();
         $this->assertSame(0, $taskRun);
-        $agentStackRow = AgentStackRow::query()->withoutGlobalScopes()->count();
-        $this->assertSame($stackRows, $agentStackRow);
+        $agentStackRecord = AgentStackRecord::query()->withoutGlobalScopes()->count();
+        $this->assertSame($stackRecords, $agentStackRecord);
     }
 
     private function tasks(): TaskFixtures

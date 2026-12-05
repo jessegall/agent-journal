@@ -13,7 +13,7 @@ use App\Skills\Data\SkillWriteReceipt;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Dtos\SkillKey;
-use App\Skills\Dtos\SkillRevisionRow;
+use App\Skills\Dtos\SkillRevisionRecord;
 use App\Skills\Dtos\SkillRevisionView;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Exceptions\ShippedSkillReadOnly;
@@ -253,13 +253,13 @@ final readonly class SkillAuthoringService
     /**
      * The latest revisions of a stored skill, newest first, as a history shows them.
      *
-     * @return list<SkillRevisionRow>
+     * @return list<SkillRevisionRecord>
      */
-    public function historyRows(Skill $skill, int $rows): array
+    public function historyRecords(Skill $skill, int $records): array
     {
-        $findHistory = SkillRevision::findHistoryOf($skill, $rows);
+        $findHistory = SkillRevision::findHistoryOf($skill, $records);
 
-        return array_map(fn (SkillRevision $revision) => new SkillRevisionRow(
+        return array_map(fn (SkillRevision $revision) => new SkillRevisionRecord(
             revision: $revision->revision,
             name: $revision->name,
             author: "{$revision->author_type}:{$revision->author_id}",

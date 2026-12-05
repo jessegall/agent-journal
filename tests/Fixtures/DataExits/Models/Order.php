@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DataExits\Models;
 
-use Tests\Fixtures\DataExits\Data\OrderRow;
+use Tests\Fixtures\DataExits\Data\OrderRecord;
 
 /**
  * A model whose one Resource is the order row.
  */
 final class Order
 {
-    public function asResource(): OrderRow
+    public function asResource(): OrderRecord
     {
-        return OrderRow::fromOrder($this);
+        return OrderRecord::fromOrder($this);
     }
 }

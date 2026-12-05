@@ -12,7 +12,7 @@ import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
 import type { ConversationIntent, ReplyTarget } from "../../../composables/useConversationIntents";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
 import { useChatScroll } from "../../../composables/useChatScroll";
-import MessageRow from "./MessageRow.vue";
+import MessageItem from "./MessageItem.vue";
 import NoMessages from "./NoMessages.vue";
 import PendingMessage from "./PendingMessage.vue";
 import QuestionCard from "./QuestionCard.vue";
@@ -74,17 +74,17 @@ function dayLabel(madeAt: Date): string {
 }
 
 /** One row of the log: an entry with its time and the day divider it starts when it is the first of its day. */
-type LogRow = {
+type LogItem = {
     entry: ChatEntryData;
     time: string;
     day: string | null;
 };
 
 /** Every entry but the reactions, which show on the message they answer, each with its time and the day it starts. */
-const rows = computed((): LogRow[] => {
+const items = computed((): LogItem[] => {
     const shown = props.entries.filter((entry) => entry.type !== "reaction");
 
-    return shown.map((entry, index): LogRow => {
+    return shown.map((entry, index): LogItem => {
         const at = new Date(entry.createdAt);
         const previous = index === 0 ? null : new Date(shown[index - 1].createdAt);
         const startsDay = previous === null || previous.toDateString() !== at.toDateString();
@@ -96,7 +96,7 @@ const rows = computed((): LogRow[] => {
 // A finished run after the last message, when that message is the agent's own, ended the turn of that reply: it joins
 // the reply's log rather than standing alone.
 function lastReplyAfter(run: ChatRun): string {
-    const last = rows.value.at(-1)?.entry;
+    const last = items.value.at(-1)?.entry;
 
     if (last === undefined || last.message === undefined || isSelf(last) || run.state === "active") {
         return "";
@@ -107,13 +107,13 @@ function lastReplyAfter(run: ChatRun): string {
 
 // Each turn's runs as one log at the top of the agent's reply they led to; a turn still waiting for its reply keeps its
 // log after the last message, below the message it answers.
-const runsByRow = computed(() => {
+const runsByItem = computed(() => {
     const runs = new Map<string, ChatRun[]>();
 
     for (const run of props.runs) {
         const mark = isSessionMark(run);
         const time = Date.parse(run.at);
-        const reply = rows.value.find(({ entry }) => {
+        const reply = items.value.find(({ entry }) => {
             if (entry.message === undefined) return false;
 
             const written = Date.parse(entry.createdAt);
@@ -151,7 +151,7 @@ function reactionsOf(message: MessageEntryData): ReactionCount[] {
  * The agent whose turn a row belongs to: an agent's own entry names it, an event belongs to whichever agent is
  * acting, and a user's entry is no part of a turn.
  */
-function turnOf(row: LogRow): string | null {
+function turnOf(row: LogItem): string | null {
     if (row.entry.type === "event") {
         return ACTING_AGENT;
     }
@@ -161,7 +161,7 @@ function turnOf(row: LogRow): string | null {
 
 /** The rows as the design spaces them: each agent turn close together, with the day that starts above it. */
 const turns = computed(() =>
-    groupTurns(rows.value, turnOf, (row) => row.day !== null).map((turn) => ({
+    groupTurns(items.value, turnOf, (row) => row.day !== null).map((turn) => ({
         key: turn[0].entry.id,
         day: turn[0].day,
         rows: turn,
@@ -169,7 +169,7 @@ const turns = computed(() =>
 );
 
 /** Whether a row joins the one above in one bubble run: the same group, by another than the viewer. */
-function continuesRun(turnRows: LogRow[], index: number): boolean {
+function continuesRun(turnRows: LogItem[], index: number): boolean {
     const entry = turnRows[index].entry;
     const previous = index === 0 ? null : turnRows[index - 1].entry;
 
@@ -186,7 +186,7 @@ useChatScroll(
     log,
     content,
     spacer,
-    () => rows.value.map((row) => row.entry.id),
+    () => items.value.map((row) => row.entry.id),
     () => props.pending.at(-1)?.key,
     () => props.entries.filter((entry) => entry.type === "message" && isSelf(entry)).at(-1)?.id,
 );
@@ -208,7 +208,7 @@ function driverOf(entry: ChatEntryData): string | null {
 }
 
 /** What a screen reader says for a message: who wrote it, with the driver for an agent. */
-function rowLabel(entry: ChatEntryData): string {
+function itemLabel(entry: ChatEntryData): string {
     if (isSelf(entry)) {
         return "You";
     }
@@ -225,7 +225,7 @@ function replyTo(message: MessageEntryData): void {
 // Nothing to show yet: no entry, none being sent and none refused.
 const isEmpty = computed(
     () =>
-        rows.value.length === 0 && props.runs.length === 0 && props.pending.length === 0 && props.refused.length === 0,
+        items.value.length === 0 && props.runs.length === 0 && props.pending.length === 0 && props.refused.length === 0,
 );
 </script>
 
@@ -250,7 +250,7 @@ const isEmpty = computed(
                 </template>
                 <div class="flex flex-col gap-2" data-turn>
                     <template v-for="({ entry, time }, index) in turn.rows" :key="entry.id">
-                        <template v-for="run in runsByRow.get(entry.id)" :key="run.id">
+                        <template v-for="run in runsByItem.get(entry.id)" :key="run.id">
                             <DebugLines :run="run" @open="emit('openLog', $event)" />
                         </template>
                         <template v-if="entry.event !== undefined">
@@ -276,12 +276,12 @@ const isEmpty = computed(
                                         : 'contents'
                                 "
                             >
-                                <MessageRow
+                                <MessageItem
                                     :message="entry.message"
                                     :time="time"
                                     :is-self="isSelf(entry)"
                                     :continues-run="continuesRun(turn.rows, index)"
-                                    :label="rowLabel(entry)"
+                                    :label="itemLabel(entry)"
                                     :name="nameOf(entry)"
                                     :driver="driverOf(entry)"
                                     :author-type="entry.authorType"
@@ -300,7 +300,7 @@ const isEmpty = computed(
                     </template>
                 </div>
             </template>
-            <template v-for="run in runsByRow.get('')" :key="run.id">
+            <template v-for="run in runsByItem.get('')" :key="run.id">
                 <DebugLines :run="run" @open="emit('openLog', $event)" />
             </template>
             <template v-for="intent in pending" :key="intent.key">

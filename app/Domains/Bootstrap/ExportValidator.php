@@ -44,7 +44,7 @@ final class ExportValidator
         'App\Messages\MessageSearchAccess',
         'App\Support\Eloquent\Concerns\HasNumber',
         'App\Records\Concerns\RaisesEvents',
-        'App\Support\Eloquent\Concerns\InsertsAbsentRows',
+        'App\Support\Eloquent\Concerns\InsertsAbsentRecords',
         'App\Mcp\Concerns\CountsLoads',
         'App\Records\Concerns\CountsPivotLoads',
         'App\Mcp\Concerns\BoundedReads',

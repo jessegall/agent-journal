@@ -82,7 +82,7 @@ Classifying a command does not allow it to run.
 Claude Code
 Clear filters
 Clear search
-Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
+Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRecords }} others.
 Clone a repository into a new project.
 Clone stopped
 Cloning the repository
@@ -591,7 +591,7 @@ program
 projects
 purpose
 reader required
-route {{ row.routeName }}
+route {{ item.routeName }}
 segments
 selected
 shapes

@@ -11,7 +11,7 @@ use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ use Tests\TestCase;
 #[TestsMachinery(ProjectService::class)]
 final class ProjectServiceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

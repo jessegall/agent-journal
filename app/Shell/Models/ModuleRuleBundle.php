@@ -12,7 +12,7 @@ use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Resources\ModuleRuleBundleResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -34,7 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class ModuleRuleBundle extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
     use ProjectMembership;
 

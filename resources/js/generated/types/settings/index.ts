@@ -47,7 +47,7 @@ readonly value: string | null,
 readonly isMasked: boolean,
 };
 export type RequestLogEntryData = {
-readonly row: RequestLogListItemData,
+readonly item: RequestLogListItemData,
 readonly requestHeaders: RequestHeaderData[],
 readonly requestBody: string | null,
 readonly isRequestBodyCut: boolean,

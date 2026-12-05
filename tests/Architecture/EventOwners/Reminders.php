@@ -12,7 +12,7 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     ReminderFinished::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Reminder::finish',
         'migrated' => true,
         'builders' => [],

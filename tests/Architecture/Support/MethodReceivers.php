@@ -19,12 +19,12 @@ final readonly class MethodReceivers
     /**
      * The calls on a query that answer one row.
      */
-    private const array ROW_REPLIES = ['first', 'firstOrFail', 'sole', 'find', 'findOrFail', 'firstOr', 'firstWhere'];
+    private const array RECORD_REPLIES = ['first', 'firstOrFail', 'sole', 'find', 'findOrFail', 'firstOr', 'firstWhere'];
 
     /**
      * The calls on a query that answer a collection of its rows.
      */
-    private const array ROWS_REPLIES = ['get', 'all', 'keyBy', 'groupBy', 'cursor', 'lazy', 'findMany'];
+    private const array RECORDS_REPLIES = ['get', 'all', 'keyBy', 'groupBy', 'cursor', 'lazy', 'findMany'];
 
     /**
      * The calls on the model itself that answer the same object.
@@ -39,7 +39,7 @@ final readonly class MethodReceivers
     /**
      * @param  list<array{name: string, position: int, value: Expr|null}>  $assignments
      * @param  array<string, string>  $parameterTypes  each typed parameter's class, by name
-     * @param  list<string>  $rowMakers  the static methods of its own class that answer a new row of it
+     * @param  list<string>  $recordMakers  the static methods of its own class that answer a new row of it
      */
     private function __construct(
         public string $type,
@@ -47,13 +47,13 @@ final readonly class MethodReceivers
         public bool $isStatic,
         private array $assignments,
         private array $parameterTypes,
-        private array $rowMakers,
+        private array $recordMakers,
     ) {}
 
     /**
-     * @param  list<string>  $rowMakers
+     * @param  list<string>  $recordMakers
      */
-    public static function of(string $type, bool $records, Stmt\ClassMethod $method, array $rowMakers = []): self
+    public static function of(string $type, bool $records, Stmt\ClassMethod $method, array $recordMakers = []): self
     {
         $statements = $method->stmts ?? [];
         $finder = new NodeFinder();
@@ -90,7 +90,7 @@ final readonly class MethodReceivers
             }
         }
 
-        return new self($type, $records, $method->isStatic(), $assignments, $parameterTypes, $rowMakers);
+        return new self($type, $records, $method->isStatic(), $assignments, $parameterTypes, $recordMakers);
     }
 
     /**
@@ -198,11 +198,11 @@ final readonly class MethodReceivers
      */
     private function receiverAfterAssignment(Receiver $receiver, Expr $value): Receiver
     {
-        $isRowOfSameClass = $receiver->origin === ReceiverOrigin::SelfQuery && ! $this->isBuiltOnQuery($value);
+        $isRecordOfSameClass = $receiver->origin === ReceiverOrigin::SelfQuery && ! $this->isBuiltOnQuery($value);
 
         return match (true) {
             $receiver->origin === ReceiverOrigin::Relation => Receiver::unknown(),
-            $isRowOfSameClass => $this->selfReceiver(ReceiverOrigin::SameClass),
+            $isRecordOfSameClass => $this->selfReceiver(ReceiverOrigin::SameClass),
             default => $receiver,
         };
     }
@@ -246,7 +246,7 @@ final readonly class MethodReceivers
         $class = $made->class->toString();
 
         return $this->isSameClass($class)
-            ? $this->selfReceiver(ReceiverOrigin::NewRow)
+            ? $this->selfReceiver(ReceiverOrigin::NewRecord)
             : new Receiver(ReceiverOrigin::OtherClass, $class);
     }
 
@@ -262,16 +262,16 @@ final readonly class MethodReceivers
         $receiver = $this->receiverOf($call->var);
         $origin = $receiver->origin;
         $method = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
-        $repliesRows = $origin->isQuery() && in_array($method, self::ROWS_REPLIES, true);
+        $repliesRecords = $origin->isQuery() && in_array($method, self::RECORDS_REPLIES, true);
         $startsSelfQuery = $origin === ReceiverOrigin::Itself && in_array($method, self::SELF_QUERIES, true);
 
         return match (true) {
-            $origin->isSameRow() && in_array($method, self::SAME_OBJECT, true) => $receiver,
+            $origin->isSameRecord() && in_array($method, self::SAME_OBJECT, true) => $receiver,
             $startsSelfQuery => $this->selfReceiver(ReceiverOrigin::SelfQuery),
-            $origin->isSameRow() => new Receiver(ReceiverOrigin::Relation),
-            in_array($method, self::ROW_REPLIES, true) => new Receiver($origin->rowOfQuery(), $receiver->class),
-            $repliesRows => new Receiver(ReceiverOrigin::Unknown, $receiver->class),
-            $origin === ReceiverOrigin::SelfQuery && $method === 'create' => $this->selfReceiver(ReceiverOrigin::NewRow),
+            $origin->isSameRecord() => new Receiver(ReceiverOrigin::Relation),
+            in_array($method, self::RECORD_REPLIES, true) => new Receiver($origin->recordOfQuery(), $receiver->class),
+            $repliesRecords => new Receiver(ReceiverOrigin::Unknown, $receiver->class),
+            $origin === ReceiverOrigin::SelfQuery && $method === 'create' => $this->selfReceiver(ReceiverOrigin::NewRecord),
             $origin->isQuery() => $receiver,
             default => new Receiver(ReceiverOrigin::Unknown, $receiver->class),
         };
@@ -285,10 +285,10 @@ final readonly class MethodReceivers
 
         $class = $call->class->toString();
         $method = $call->name->toString();
-        $makesRow = $method === 'create' || in_array($method, $this->rowMakers, true);
+        $makesRecord = $method === 'create' || in_array($method, $this->recordMakers, true);
 
         return match (true) {
-            $this->isSameClass($class) && $makesRow => $this->selfReceiver(ReceiverOrigin::NewRow),
+            $this->isSameClass($class) && $makesRecord => $this->selfReceiver(ReceiverOrigin::NewRecord),
             $this->isSameClass($class) => $this->selfReceiver(ReceiverOrigin::SelfQuery),
             default => new Receiver(ReceiverOrigin::OtherQuery, $class),
         };

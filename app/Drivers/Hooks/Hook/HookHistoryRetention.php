@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Hook;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\PrunedHistory;
 use App\Drivers\Models\HookCall;
 use App\Records\LinkRemoval;
@@ -36,7 +36,7 @@ final readonly class HookHistoryRetention
         );
 
         $closedStacks = $this->deleteInBatches(
-            fn () => AgentStackRow::query()->prunableBefore($now->subDays($this->periods->closedStackDays)),
+            fn () => AgentStackRecord::query()->prunableBefore($now->subDays($this->periods->closedStackDays)),
         );
 
         $stopOutputs = $this->forgetOutputBefore($now->subDays($this->periods->stopOutputDays));

@@ -8,7 +8,7 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\GivenSkill;
 use App\Http\View\Profiles\ProfileSkills;
-use App\Http\View\Skills\SkillRows;
+use App\Http\View\Skills\SkillItems;
 use App\Profiles\Models\Profile;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
@@ -20,7 +20,7 @@ use App\Skills\Models\ProfileSkill;
  */
 final class ProfileSkillsResolver extends Resolver
 {
-    public function __construct(private readonly ProfilesRequest $request, private readonly SkillRows $skillRows) {}
+    public function __construct(private readonly ProfilesRequest $request, private readonly SkillItems $skillItems) {}
 
     public function resolve(): ProfileSkills
     {
@@ -28,13 +28,13 @@ final class ProfileSkillsResolver extends Resolver
         $given = [];
         $addable = [];
 
-        foreach ($this->skillRows->all() as $row) {
-            $access = $accesses[$row->key] ?? SkillAccess::Access;
+        foreach ($this->skillItems->all() as $item) {
+            $access = $accesses[$item->key] ?? SkillAccess::Access;
 
             if ($access === SkillAccess::None) {
-                $addable[] = $row;
+                $addable[] = $item;
             } else {
-                $given[] = GivenSkill::from(['skill' => $row, 'access' => $access]);
+                $given[] = GivenSkill::from(['skill' => $item, 'access' => $access]);
             }
         }
 

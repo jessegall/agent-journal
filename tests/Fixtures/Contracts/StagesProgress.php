@@ -16,7 +16,7 @@ final readonly class StagesProgress implements TransactionResultListener
     /**
      * @return Generator<int, AfterCommit, null, void>
      */
-    public function handle(RowRenamed $event): Generator
+    public function handle(RecordRenamed $event): Generator
     {
         yield new StreamedRenameNoticed(self::progressOf($event->name))->afterCommit();
     }

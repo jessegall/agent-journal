@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Messages\Models\MessageReadEntry;
 use Domain\Chat\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -17,7 +17,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(ReadShownMessagesCommand::class)]
 final class ReadShownMessagesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages', 'message_reads', 'message_handlings'];
 

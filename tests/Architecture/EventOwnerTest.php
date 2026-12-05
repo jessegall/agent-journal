@@ -54,14 +54,14 @@ final class EventOwnerTest extends TestCase
     {
         $expected = [
             FixtureFinished::class => [
-                'role' => EventRole::RowFact,
+                'role' => EventRole::RecordFact,
                 'owner' => 'FixtureTask::finish',
                 'migrated' => true,
                 'builders' => [],
                 'sample' => fn () => new FixtureFinished('task'),
             ],
             FixtureHeld::class => [
-                'role' => EventRole::RowFact,
+                'role' => EventRole::RecordFact,
                 'owner' => 'FixtureTask::hold',
                 'migrated' => true,
                 'builders' => [],

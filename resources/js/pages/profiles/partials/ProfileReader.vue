@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Reader from "@components/reader/Reader.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import type { ProfilePageTargetData, ProfileSkills as ProfileSkillsData } from "@shared/CoreTypes";
 import type { ProfileSettingsEditorData } from "@generated/types/core";
 import ProfileSettingsEditor from "./ProfileSettingsEditor.vue";
@@ -30,17 +30,17 @@ defineProps<{
             </template>
             <template v-else>
                 <SettingGroup :label="texts.profile">
-                    <SettingRow :title="texts.key" :hint="texts.keyHint"
-                        ><code data-profile-key>{{ target.key }}</code></SettingRow
+                    <SettingItem :title="texts.key" :hint="texts.keyHint"
+                        ><code data-profile-key>{{ target.key }}</code></SettingItem
                     >
-                    <SettingRow :title="texts.type" :hint="texts.typeHint">{{ target.type }}</SettingRow>
-                    <SettingRow :title="texts.work" :hint="target.tierDescription ?? texts.workHint">{{
+                    <SettingItem :title="texts.type" :hint="texts.typeHint">{{ target.type }}</SettingItem>
+                    <SettingItem :title="texts.work" :hint="target.tierDescription ?? texts.workHint">{{
                         target.tier
-                    }}</SettingRow>
+                    }}</SettingItem>
                     <template v-if="target.preferredDriver">
-                        <SettingRow :title="texts.preferredDriver" :hint="texts.driverHint">
+                        <SettingItem :title="texts.preferredDriver" :hint="texts.driverHint">
                             {{ target.preferredDriver }}
-                        </SettingRow>
+                        </SettingItem>
                     </template>
                 </SettingGroup>
                 <template v-if="skills">

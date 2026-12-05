@@ -9,7 +9,7 @@ use App\Settings\Contracts\SettingsRepository;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
 use Domain\Rules\RulesDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsCommandModules;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 final class SetIntegerChoiceTest extends TestCase
 {
     use ChangesReviewsSettings;
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsCommandModules;
     use UsesReviewsSettings;
 

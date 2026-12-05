@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\Contracts\StateBuilder;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
@@ -14,7 +14,7 @@ use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
 
@@ -25,7 +25,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsCommand(StartSequenceCommand::class)]
 final class StartSequenceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.
@@ -65,7 +65,7 @@ final class StartSequenceTest extends TestCase
 
     public function test_a_failed_push_rolls_the_start_back(): void
     {
-        $stack = AgentStackRow::query()->withoutGlobalScopes()
+        $stack = AgentStackRecord::query()->withoutGlobalScopes()
             ->forTarget($this->journal->sessionOf('Writer')->target)
             ->sole();
 

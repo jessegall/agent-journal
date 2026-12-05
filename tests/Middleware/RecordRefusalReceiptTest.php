@@ -65,7 +65,7 @@ final class RecordRefusalReceiptTest extends TestCase
             ReceiptStatus::Refused,
             $this->app->make(OperationRepository::class)->operation(self::KEY)->status,
         );
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_a_rolled_back_write_leaves_no_receipt_so_the_key_is_safe_to_retry(): void
@@ -82,6 +82,6 @@ final class RecordRefusalReceiptTest extends TestCase
             OperationUnavailable::class,
         );
         $id = $bus->run(new WriteNoteCommand('retried'));
-        $this->assertSame('retried', $this->rowText($id));
+        $this->assertSame('retried', $this->recordText($id));
     }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The title and subline of a ListRow, one above the other and filling the room between the lead and the trail. The
+ * The title and subline of a ListItem, one above the other and filling the room between the lead and the trail. The
  * title is one line that ends in an ellipsis, and --text-3 when dim. The subline is one line of --text-small --text-3
  * and is left out when the slot is.
  */

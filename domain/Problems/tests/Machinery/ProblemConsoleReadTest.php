@@ -68,7 +68,7 @@ final class ProblemConsoleReadTest extends TestCase
         );
     }
 
-    public function test_open_is_filtered_by_severity_and_hidden_rows_are_their_list(): void
+    public function test_open_is_filtered_by_severity_and_hidden_records_are_their_list(): void
     {
         $this->problem('web', ProblemSeverity::Error);
         $this->problem('queue', ProblemSeverity::Warning);
@@ -77,12 +77,12 @@ final class ProblemConsoleReadTest extends TestCase
         $errors = $this->read()->console($this->owner, $this->problemViewOf(['problemSeverity' => 'error']));
         $ignored = $this->read()->console($this->owner, $this->problemViewOf(['problemSection' => 'ignored']));
 
-        $this->assertSame([InstallationProblems::sourceOf('web')], array_map(fn ($row) => $row->source, $errors->items));
+        $this->assertSame([InstallationProblems::sourceOf('web')], array_map(fn ($record) => $record->source, $errors->items));
         $this->assertSame(ProblemSection::Ignored, $ignored->section);
-        $this->assertSame([InstallationProblems::sourceOf('reverb')], array_map(fn ($row) => $row->source, $ignored->items));
+        $this->assertSame([InstallationProblems::sourceOf('reverb')], array_map(fn ($record) => $record->source, $ignored->items));
     }
 
-    public function test_pages_hold_25_rows_newest_first_and_a_cursor_is_bound_to_its_list(): void
+    public function test_pages_hold_25_records_newest_first_and_a_cursor_is_bound_to_its_list(): void
     {
         foreach (range(1, 26) as $number) {
             $this->problem("service-{$number}", ProblemSeverity::Error, CarbonImmutable::parse('2026-11-28 15:00:00'));
@@ -94,7 +94,7 @@ final class ProblemConsoleReadTest extends TestCase
             $this->owner,
             $this->problemViewOf(['problemSection' => 'ignored', 'problemCursor' => $first->next]),
         );
-        $ids = array_map(fn ($row) => $row->id, [...$first->items, ...$second->items]);
+        $ids = array_map(fn ($record) => $record->id, [...$first->items, ...$second->items]);
 
         $this->assertSame([25, 1, null], [count($first->items), count($second->items), $second->next]);
         $this->assertSame(array_values(array_unique($ids)), $ids);
@@ -115,8 +115,8 @@ final class ProblemConsoleReadTest extends TestCase
             $this->history(['historySection' => 'fixed', 'historyOlder' => '1', 'historyZone' => 'Europe/Amsterdam']),
         );
 
-        $this->assertSame(['today'], array_map(fn ($row) => $row->closedReason, $today->items));
-        $this->assertSame(['earlier'], array_map(fn ($row) => $row->closedReason, $older->items));
+        $this->assertSame(['today'], array_map(fn ($record) => $record->closedReason, $today->items));
+        $this->assertSame(['earlier'], array_map(fn ($record) => $record->closedReason, $older->items));
     }
 
     public function test_changes_after_the_cursor_and_a_gap_when_older_ones_were_pruned(): void

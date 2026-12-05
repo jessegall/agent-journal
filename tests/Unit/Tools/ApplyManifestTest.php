@@ -53,7 +53,7 @@ final class ApplyManifestTest extends TestCase
         $this->assertStringContainsString('occupied', $errors);
     }
 
-    public function test_two_rows_that_meet_when_case_is_folded_are_refused(): void
+    public function test_two_records_that_meet_when_case_is_folded_are_refused(): void
     {
         $manifest = $this->manifest();
         $manifest[1]['final_path'] = 'resources/A.txt';
@@ -102,7 +102,7 @@ final class ApplyManifestTest extends TestCase
      */
     private function manifest(): array
     {
-        $row = fn (string $name) => [
+        $record = fn (string $name) => [
             'revision' => 'base',
             'blob' => trim((string) shell_exec('cd '.escapeshellarg($this->tree).' && git hash-object app/Area/Templates/'.$name)),
             'old_path' => 'app/Area/Templates/'.$name,
@@ -114,7 +114,7 @@ final class ApplyManifestTest extends TestCase
             'literal_references' => $name === 'a.txt' ? ['notes.txt'] : [],
         ];
 
-        return [$row('a.txt'), $row('b.txt')];
+        return [$record('a.txt'), $record('b.txt')];
     }
 
     /**

@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ModelTables;
-use Tests\Architecture\Support\RawRowAccess;
+use Tests\Architecture\Support\RawRecordAccess;
 use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
 use Tests\Architecture\Support\TableScan;
@@ -41,13 +41,13 @@ final class DomainTableBoundaryTest extends TestCase
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 
-    public function test_no_code_reaches_rows_past_their_model(): void
+    public function test_no_code_reaches_records_past_their_model(): void
     {
         $folders = [
             app_path(),
             ...array_map(fn (DomainEntry $entry) => $entry->folder, $this->app->make(DomainRegistry::class)->all()),
         ];
-        $violations = ScanCache::findings(new RawRowAccess(), DomainFiles::in($folders));
+        $violations = ScanCache::findings(new RawRecordAccess(), DomainFiles::in($folders));
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
@@ -55,7 +55,7 @@ final class DomainTableBoundaryTest extends TestCase
     public function test_a_planted_raw_query_is_found(): void
     {
         $violations = ScanCache::findings(
-            new RawRowAccess(),
+            new RawRecordAccess(),
             DomainFiles::in([base_path('tests/Fixtures/Boundary/RawRows')]),
         );
 

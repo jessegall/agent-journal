@@ -14,15 +14,15 @@ use Spatie\LaravelData\Dto;
  */
 final class PageSize extends Dto
 {
-    private function __construct(public readonly int $rows) {}
+    private function __construct(public readonly int $records) {}
 
     /**
      * @throws ValidationException
      */
-    public static function of(int|null $rows): self
+    public static function of(int|null $records): self
     {
         $settings = Container::getInstance()->make(ReadSettings::class);
-        $requested = $rows ?? $settings->defaultLimit;
+        $requested = $records ?? $settings->defaultLimit;
         $maximum = $settings->pageMax;
 
         if ($requested < 1 || $requested > $maximum) {

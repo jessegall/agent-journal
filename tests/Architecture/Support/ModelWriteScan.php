@@ -19,7 +19,7 @@ use Tests\Support\ScanCache\FileScan;
  * @phpstan-type Write array{line: int, form: string, evidence: string}
  * @phpstan-type Call array{line: int, class: string|null, method: string, evidence: string}
  * @phpstan-type Method array{
- *     name: string, static: bool, writesSelfRow: bool, writes: list<Write>, calls: list<Call>, selfCalls: list<string>
+ *     name: string, static: bool, writesSelfRecord: bool, writes: list<Write>, calls: list<Call>, selfCalls: list<string>
  * }
  * @phpstan-type Type array{
  *     type: string, name: string, isTrait: bool, records: bool, traits: list<string>, touchesOwnersAt: int|null,
@@ -40,7 +40,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * The trait whose insert of a model's own new row the capture of an event source sees.
      */
-    public const string INSERTS_ABSENT_ROWS = 'App\Support\Eloquent\Concerns\InsertsAbsentRows';
+    public const string INSERTS_ABSENT_RECORDS = 'App\Support\Eloquent\Concerns\InsertsAbsentRecords';
 
     /**
      * The Eloquent calls that write a row, a relation or a pivot.
@@ -56,7 +56,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * The writes a model may make on its own row.
      */
-    private const array SELF_ROW_WRITES = [
+    private const array SELF_RECORD_WRITES = [
         'save', 'update', 'delete', 'forceDelete', 'restore', 'touch', 'increment', 'decrement', 'incrementEach',
         'decrementEach', 'saveQuietly', 'updateQuietly', 'deleteQuietly', 'touchQuietly', 'forceDeleteQuietly',
     ];
@@ -217,11 +217,11 @@ final readonly class ModelWriteScan implements FileScan
         $contracts = array_map(fn (Node\Name $contract) => $contract->toString(), $implements);
         $name = (string) $type->namespacedName;
         $records = in_array(self::EVENT_SOURCE, $contracts, true) || in_array(self::RAISES_EVENTS, $traits, true);
-        $rowMakers = $this->rowMakersOf($type, $name);
+        $recordMakers = $this->recordMakersOf($type, $name);
         $methods = [];
 
         foreach ($type->getMethods() as $method) {
-            $methods[] = $this->methodOf(MethodReceivers::of($name, $records, $method, $rowMakers), $method);
+            $methods[] = $this->methodOf(MethodReceivers::of($name, $records, $method, $recordMakers), $method);
         }
 
         return [
@@ -240,20 +240,20 @@ final readonly class ModelWriteScan implements FileScan
      *
      * @return list<string>
      */
-    private function rowMakersOf(Stmt\Class_|Stmt\Trait_ $type, string $name): array
+    private function recordMakersOf(Stmt\Class_|Stmt\Trait_ $type, string $name): array
     {
         $makers = [];
 
         foreach ($type->getMethods() as $method) {
             $receivers = MethodReceivers::of($name, false, $method);
             $returns = new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
-            $repliesNewRows = $returns !== [] && array_all(
+            $repliesNewRecords = $returns !== [] && array_all(
                 $returns,
                 fn (Stmt\Return_ $return) => $return->expr !== null
-                    && $receivers->receiverOf($return->expr)->origin === ReceiverOrigin::NewRow,
+                    && $receivers->receiverOf($return->expr)->origin === ReceiverOrigin::NewRecord,
             );
 
-            if ($method->isStatic() && $repliesNewRows) {
+            if ($method->isStatic() && $repliesNewRecords) {
                 $makers[] = $method->name->toString();
             }
         }
@@ -289,7 +289,7 @@ final readonly class ModelWriteScan implements FileScan
         $writes = [];
         $calls = [];
         $selfCalls = [];
-        $writesSelfRow = false;
+        $writesSelfRecord = false;
 
         foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
             $line = $call->getStartLine();
@@ -299,7 +299,7 @@ final readonly class ModelWriteScan implements FileScan
                 $writes[] = ['line' => $line, 'form' => $form, 'evidence' => $evidence];
             }
 
-            $writesSelfRow = $writesSelfRow || $this->writesSelfRow($call, $context);
+            $writesSelfRecord = $writesSelfRecord || $this->writesSelfRecord($call, $context);
             $selfCall = $this->selfCallOf($call, $context);
             $other = $this->otherCallOf($call, $context);
 
@@ -315,7 +315,7 @@ final readonly class ModelWriteScan implements FileScan
         return [
             'name' => $method->name->toString(),
             'static' => $method->isStatic(),
-            'writesSelfRow' => $writesSelfRow,
+            'writesSelfRecord' => $writesSelfRecord,
             'writes' => $writes,
             'calls' => $calls,
             'selfCalls' => array_values(array_unique($selfCalls)),
@@ -361,15 +361,15 @@ final readonly class ModelWriteScan implements FileScan
         $receiver = $context->receiverOf($call->var);
         $class = self::shortName((string) $receiver->class);
         $isFacade = isset(self::FACADES[(string) $receiver->class]);
-        $anotherRow = ['writes another row of its class'];
+        $anotherRecord = ['writes another row of its class'];
 
         return match ($receiver->origin) {
-            ReceiverOrigin::Itself => $this->selfRowWrites($method, $context),
-            ReceiverOrigin::NewRow => $context->isStatic ? $this->selfRowWrites($method, $context) : $anotherRow,
+            ReceiverOrigin::Itself => $this->selfRecordWrites($method, $context),
+            ReceiverOrigin::NewRecord => $context->isStatic ? $this->selfRecordWrites($method, $context) : $anotherRecord,
             ReceiverOrigin::SelfQuery => $this->queryWrites($method, $call, $context),
             ReceiverOrigin::Relation => ['writes through a relation'],
             ReceiverOrigin::Property => ['writes the row of a related model'],
-            ReceiverOrigin::SameClass => $anotherRow,
+            ReceiverOrigin::SameClass => $anotherRecord,
             ReceiverOrigin::OtherClass => ["writes a row of {$class}"],
             ReceiverOrigin::OtherQuery => $isFacade ? [] : ["writes rows of {$class} by query"],
             ReceiverOrigin::Unknown => ['writes another row'],
@@ -379,15 +379,15 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * @return list<string>
      */
-    private function selfRowWrites(string $method, MethodReceivers $context): array
+    private function selfRecordWrites(string $method, MethodReceivers $context): array
     {
         if ($context->records && in_array($method, self::QUIET_WRITES, true)) {
             return ['writes quietly, where the capture cannot see it'];
         }
 
-        $staysOnSameRow = in_array($method, self::SELF_ROW_WRITES, true) || $method === 'create';
+        $staysOnSameRecord = in_array($method, self::SELF_RECORD_WRITES, true) || $method === 'create';
 
-        return $staysOnSameRow ? [] : ['writes through a relation'];
+        return $staysOnSameRecord ? [] : ['writes through a relation'];
     }
 
     /**
@@ -398,11 +398,11 @@ final readonly class ModelWriteScan implements FileScan
         Expr\MethodCall|Expr\NullsafeMethodCall $call,
         MethodReceivers $context,
     ): array {
-        $makesRows = $method === 'create' || $method === 'insert';
-        $isNewRow = $makesRows && $context->isStatic && $context->isPlainQuery($call->var);
+        $makesRecords = $method === 'create' || $method === 'insert';
+        $isNewRecord = $makesRecords && $context->isStatic && $context->isPlainQuery($call->var);
 
         return match (true) {
-            $isNewRow => [],
+            $isNewRecord => [],
             in_array($method, self::INSERTS, true) => ['inserts rows by query'],
             in_array($method, self::FINDS_OR_CREATES, true) => ['finds or creates a row by query'],
             default => ['writes rows by query'],
@@ -516,7 +516,7 @@ final readonly class ModelWriteScan implements FileScan
         return in_array($name, self::WRITING_SERVICES, true);
     }
 
-    private function writesSelfRow(Expr\CallLike $call, MethodReceivers $context): bool
+    private function writesSelfRecord(Expr\CallLike $call, MethodReceivers $context): bool
     {
         $method = self::methodNameOf($call);
         $static = self::staticCallOf($call);

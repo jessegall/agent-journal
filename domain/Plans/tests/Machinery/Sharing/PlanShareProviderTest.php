@@ -14,7 +14,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -24,7 +24,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(PlanShareProvider::class)]
 final class PlanShareProviderTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'links',

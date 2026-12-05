@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts;
 
-use App\Agents\Data\AgentRecordPageData;
+use App\Agents\Data\AgentItemPageData;
 use App\Support\NumberedPage;
 
 /**
@@ -36,5 +36,5 @@ interface AgentRecordList
     /**
      * One page of the agent's records whose lines hold the searched words, newest first.
      */
-    public function pageOf(string $agentId, string $search, NumberedPage $page): AgentRecordPageData;
+    public function pageOf(string $agentId, string $search, NumberedPage $page): AgentItemPageData;
 }

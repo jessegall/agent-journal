@@ -90,22 +90,22 @@ Write it in the shape of version 5's memory skill:
 
 # Pages are configured by the backend
 
-What a page shows comes from the server as typed data: its texts, its rows, its actions and the configuration of its
+What a page shows comes from the server as typed data: its texts, its items, its actions and the configuration of its
 layout. The frontend draws that data through layouts and shared components, and writes only what truly has to be
 drawn by hand.
 
 ## The backend says what is shown
 
-- Every text a page shows comes from the backend: titles, labels, row lines, empty states, notices, button, menu and
+- Every text a page shows comes from the backend: titles, labels, item lines, empty states, notices, button, menu and
   form labels. A layout and a page drawn on the list page layout hold no wording of their own;
-  `tests/Architecture/PageTextsTest.php` fails on one that does. A component (a page's partial, a reader, a row
+  `tests/Architecture/PageTextsTest.php` fails on one that does. A component (a page's partial, a reader, an item
   component) may still hold its own words.
 - A layout's configuration is a typed Data value the page object sends. The Vue page passes it on whole, never builds
   it again.
 - An action is data: its label, its icon, and what it does: a route it visits, or the name of a dialog it opens,
   filled in by hand or drafted by an agent (`PageActionData::visit`, `::dialog`, `::draft`). Options behind a caret
   and a menu behind the ellipsis are lists of the same actions.
-- A layout adds no padding around the content it holds, and draws every action, empty state and row one way.
+- A layout adds no padding around the content it holds, and draws every action, empty state and item one way.
 
 ## Pages of one kind extend one base page
 
@@ -114,15 +114,20 @@ drawn by hand.
   base's methods, and never repeats a field another page of its kind also sends.
 - A new kind of page gets its base page object and its layout in the same change as its first page, never a page that
   sets the frame's texts itself.
-- The kinds today: a list page extends `ListPage` and is drawn by `ListPageLayout`; a setup step extends
-  `SetupStepPage` and is drawn by `SetupStepLayout`.
+- A kind's base page object and the Vue layout that draws it share one name. The kinds today: a list page extends
+  `ListPageLayout` and is drawn by `ListPageLayout.vue`; a setup step extends `SetupStepPageLayout` and is drawn by
+  `SetupStepPageLayout.vue`.
+- Every abstract page object is a layout and its name ends in `Layout`, a section's own base too (`AgentsPageLayout`,
+  `TaskShowPageLayout`), and it lives in `app/Http/Layouts` or a domain's `src/Http/Layouts`; only the root
+  `PageObject` does not. `tests/Architecture/PageLayoutNamesTest.php` fails on
+  one that does not.
 - `tests/Architecture/PageLayoutBaseTest.php` fails on a Vue page that draws a kind's layout while its page object
   does not extend that kind's base. A new kind adds its layout and base to the test's map.
 
-## A setup step is a SetupStepPage
+## A setup step is a SetupStepPageLayout
 
-`App\Http\Pages\Setups\SetupStepPage` is the page object every setup step extends; it sends the run's `cursor` and
-one computed `layout` (`SetupStepLayoutData`) that `resources/js/layouts/SetupStepLayout.vue` draws: the setup's bar,
+`App\Http\Layouts\Setups\SetupStepPageLayout` is the page object every setup step extends; it sends the run's `cursor` and
+one computed `layout` (`SetupStepLayoutData`) that `resources/js/layouts/SetupStepPageLayout.vue` draws: the setup's bar,
 the title, the line, the option cards, the step's own content in the default slot, Back and the way on, and the line
 on finishing later.
 
@@ -133,31 +138,31 @@ on finishing later.
 - `isCentred()` for a greeting or a last step, `isWide()` for a step with a long command.
 - A page whose title, line or buttons depend on a live prop lists `layout` among its live props.
 
-## A list page is a ListPage
+## A list page is a ListPageLayout
 
-`App\Http\Pages\ListPage\ListPage` is the page object every list page extends; it sends one computed `layout`
+`App\Http\Layouts\ListPage\ListPageLayout` is the page object every list page extends; it sends one computed `layout`
 (`ListPageLayoutData`) that `resources/js/layouts/ListPageLayout.vue` draws. A page names what it lists and how; the
-base searches, filters and pages the query in the database, and makes rows of only the one page it fetched.
+base searches, filters and pages the query in the database, and makes items of only the one page it fetched.
 
-- `query()`: every row the page may list, in its order, as an Eloquent query. Rows the code holds in memory, such as
+- `query()`: every record the page may list, in its order, as an Eloquent query. Records the code holds in memory, such as
   the skills it ships, are an `ItemQuery`.
-- `rowsOf(Collection $items)`: one page of items as `ListPageItemData` (key, label, line, address, icon, state mark),
-  read together so a page reads what they show in one go. A row component's data extends `ListPageItemData`.
-- `searchProvider()`: the class that narrows the query to the words searched for (`SearchProvider` for a database
+- `itemsOf(Collection $items)`: one page of items as `ListPageItemData` (key, label, line, address, icon, state mark),
+  read together so a page reads what they show in one go. An item component's data extends `ListPageItemData`.
+- `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
-- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`); its case of value `''`, or else its
+- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its
   first case, shows when none is chosen. A page whose filters are not a fixed set overrides `filters()`.
 - `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
-- `rowComponent()`: null for the default row, or the path of the page's own row component from its owner's
+- `itemComponent()`: null for the default item, or the path of the page's own item component from its owner's
   `resources/js` folder, without `.vue`. A domain never writes `domain/<Domain>/...`: the journal prefixes the page's
   own domain, and core names its components from `resources/js`.
 
 ```php
 /**
- * @extends ListPage<Rule>
+ * @extends ListPageLayout<Rule>
  */
 #[TypeScript]
-final class RulesPage extends ListPage
+final class RulesPage extends ListPageLayout
 {
     public function __construct(
         #[Hidden, FromContainer(Request::class)]
@@ -176,9 +181,9 @@ final class RulesPage extends ListPage
         return $this->rules->query();
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
-        return array_values(array_map($this->rowOf(...), $items->all()));
+        return array_values(array_map($this->itemOf(...), $items->all()));
     }
 
     protected function searchProvider(): string
@@ -231,10 +236,10 @@ defineProps<{ layout: ListPageLayoutData }>();
 
 ## What stays in the frontend
 
-- A component is written only for what data cannot say: a row that draws differently (named by `rowComponent()`,
+- A component is written only for what data cannot say: an item that draws differently (named by `itemComponent()`,
   such as a reminder's due time in the viewer's own time), the record beside the list and its tabs, a form's inputs.
 - The slot beside the list is the one place a list page fills, with the component its page names. A page never draws its own header, actions, empty state, search,
-  filters, views, pager, rows or creation dialogs.
+  filters, views, pager, items or creation dialogs.
 
 === .ai/core-and-domains rules ===
 
@@ -375,7 +380,7 @@ node_modules, and this project's rule for pages.
   parameters and each prop from a private `resolveX()`; the controller only renders it. The server sends what is
   shown, texts and layout configuration included (see "Pages are configured by the backend"); the Vue page draws it,
   its props typed from the page object. The server names a component only where a layout asks for one, such as a list
-  page's own row (`ListPage::rowComponent()`), and never a window, slot or layout.
+  page's own row (`ListPageLayout::rowComponent()`), and never a window, slot or layout.
 - What every page receives beside its page object is the typed app context, `App\Http\Pages\AppContext\AppContextData`, a page
   object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
   `@kit/appContext`.
@@ -452,7 +457,7 @@ A model method changes only its own row, and the fact of that change is raised b
   repeated transition raises nothing.
 - A model never writes another row: not another model's row, not another row of its own class, not a bulk
   `update` or `delete`. Work across rows lives in a support class or the handler, which calls each row's own method.
-  A row that two requests may make at once is made with `insertIfAbsent` from `App\Support\Eloquent\Concerns\InsertsAbsentRows`.
+  A row that two requests may make at once is made with `insertIfAbsent` from `App\Support\Eloquent\Concerns\InsertsAbsentRecords`.
 - Handlers and supports never dispatch a business event. A fact with no row to raise on, such as a command-level fact
   carrying the command's operation or reason, is yielded as `new App\Bus\Results\AfterCommit($fact)`.
 - A listener whose writes must commit or roll back with the command is marked
@@ -662,7 +667,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Always use curly braces for control structures, even for single-line bodies.
 - Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
 - Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
-- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
+- Use TitleCase for Enum keys: `FavoriteColour`, `BestLake`, `Monthly`.
 - Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
 - Use array shape type definitions in PHPDoc blocks.
 

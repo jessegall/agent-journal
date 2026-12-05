@@ -83,7 +83,7 @@ final class ShareScopeTest extends SharingTestCase
     private function linkTargets(RecordIdentity $root, int $count, int $firstNumber): void
     {
         $now = CarbonImmutable::now();
-        $rows = [];
+        $records = [];
 
         for ($number = 0; $number < $count; $number++) {
             $target = [self::TARGET_TYPES[$number % 3], TestIds::of($firstNumber + $number)];
@@ -102,7 +102,7 @@ final class ShareScopeTest extends SharingTestCase
                 ],
             ];
 
-            $rows[] = [
+            $records[] = [
                 'id' => strtolower((string) str()->ulid()),
                 'source_type' => $source[0],
                 'source_id' => $source[1],
@@ -113,7 +113,7 @@ final class ShareScopeTest extends SharingTestCase
             ];
         }
 
-        Link::query()->insert($rows);
+        Link::query()->insert($records);
     }
 
     private function link(RecordIdentity $root, RecordIdentity $target): Link

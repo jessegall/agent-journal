@@ -13,7 +13,7 @@ use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorVisibility;
 use App\Agents\AgentContext;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Agents\States\Delivery\StateDeliveryFactStaging;
 use App\Agents\States\Delivery\StateEventDispatcher;
 use App\Bus\Contracts\Events\FactStaging;
@@ -158,7 +158,7 @@ final class HooksServiceProvider extends ServiceProvider
         );
 
         foreach ([
-            AgentStackRow::class,
+            AgentStackRecord::class,
             HookCall::class,
             StopCheck::class,
         ] as $model) {

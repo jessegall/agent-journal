@@ -16,7 +16,7 @@ use App\Messages\Contracts\MessageSender;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
@@ -82,7 +82,7 @@ class User extends Authenticatable implements
     use HasFactory;
 
     use HasUlidKey;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
     use Notifiable;
     use ParticipatesInMessages;

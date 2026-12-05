@@ -22,7 +22,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\TestActors;
@@ -34,7 +34,7 @@ use Tests\TestCase;
 #[TestsMiddleware(CheckJobGrant::class)]
 final class CheckJobGrantTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The tables these tests commit to, emptied around each test.

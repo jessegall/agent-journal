@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Scripts;
 
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\TestCase;
 
@@ -15,7 +15,7 @@ use Tests\TestCase;
 #[TestsRoute('GET', 'scripts.examples')]
 final class ScriptTemplatesControllerExamplesGetTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts'];
 

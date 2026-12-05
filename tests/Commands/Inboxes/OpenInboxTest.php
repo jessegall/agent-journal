@@ -12,7 +12,7 @@ use App\Inboxes\Exceptions\InvalidInboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -23,7 +23,7 @@ use Tests\TestCase;
 #[TestsCommand(OpenInboxCommand::class)]
 final class OpenInboxTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

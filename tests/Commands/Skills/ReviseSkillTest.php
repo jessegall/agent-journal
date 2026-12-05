@@ -16,7 +16,7 @@ use App\Skills\Dtos\SkillDraft;
 use App\Skills\Exceptions\SkillRevisionConflict;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
 use Tests\Support\TestIds;
@@ -30,7 +30,7 @@ use Throwable;
 #[TestsCommand(ReviseSkillCommand::class)]
 final class ReviseSkillTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string REVISION_CONFLICT = 'is at revision 2 now';
 

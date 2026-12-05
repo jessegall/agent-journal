@@ -143,7 +143,7 @@ function attempt(status: SignInStatus, fields: Partial<SignInAttemptData> = {}):
     };
 }
 
-function accountRow(id: string, label: string): AccountSummaryData {
+function accountRecord(id: string, label: string): AccountSummaryData {
     return {
         id,
         driver: "claude-code",
@@ -168,7 +168,7 @@ function openWizard(accountFormProp?: string) {
     return mount(AddAccountWizard, {
         attachTo: document.body,
         global: { stubs: { teleport: true } },
-        props: { request: { kind: "new" }, methods, attempts: [], rows: [], accountFormProp },
+        props: { request: { kind: "new" }, methods, attempts: [], records: [], accountFormProp },
     });
 }
 
@@ -249,7 +249,7 @@ describe("AddAccountWizard", () => {
                 request: { kind: "drafted", driver: "claude-code", method: "api_key", name: "Team" },
                 methods,
                 attempts: [],
-                rows: [],
+                records: [],
             },
         });
         await flushPromises();
@@ -264,7 +264,7 @@ describe("AddAccountWizard", () => {
         const view = mount(AddAccountWizard, {
             attachTo: document.body,
             global: { stubs: { teleport: true } },
-            props: { request: { kind: "new" }, methods, attempts: [running], rows: [] },
+            props: { request: { kind: "new" }, methods, attempts: [running], records: [] },
         });
         await flushPromises();
 
@@ -405,7 +405,7 @@ describe("AddAccountWizard", () => {
                         method: "api_key",
                     }),
                 ],
-                rows: [],
+                records: [],
             },
         });
         await flushPromises();
@@ -425,7 +425,7 @@ describe("AddAccountWizard", () => {
                 },
                 methods,
                 attempts: [],
-                rows: [],
+                records: [],
             },
         });
         const renewal = {
@@ -454,7 +454,7 @@ describe("AddAccountWizard", () => {
                     resultAccountId: "account-1",
                 }),
             ],
-            rows: [accountRow("account-1", "Work key")],
+            records: [accountRecord("account-1", "Work key")],
         });
         await flushPromises();
 
@@ -491,14 +491,14 @@ describe("AddAccountWizard", () => {
         await view.setProps({
             request: { kind: "resume", attemptId: "attempt-1" },
             attempts: [added],
-            rows: [accountRow("account-1", "First")],
+            records: [accountRecord("account-1", "First")],
         });
         await flushPromises();
 
         expect(view.text()).not.toContain("Name this account");
 
         await view.setProps({
-            rows: [accountRow("account-1", "First"), accountRow("account-2", "Claude Code subscription")],
+            records: [accountRecord("account-1", "First"), accountRecord("account-2", "Claude Code subscription")],
         });
         await flushPromises();
 
@@ -640,7 +640,7 @@ describe("AddAccountWizard", () => {
                     },
                     methods,
                     attempts: [],
-                    rows: [accountRow("account-1", "Work")],
+                    records: [accountRecord("account-1", "Work")],
                 },
             });
         const tabs = [tab(), tab()];
@@ -714,7 +714,7 @@ describe("AddAccountWizard", () => {
 
         await view.setProps({
             attempts: [attempt("complete", { resultAccountId: "account-1" })],
-            rows: [accountRow("account-1", "Claude Code API key 2")],
+            records: [accountRecord("account-1", "Claude Code API key 2")],
         });
         await flushPromises();
 
@@ -731,7 +731,7 @@ describe("AddAccountWizard", () => {
         );
 
         naming.submit.mock.calls[0][1].onSuccess();
-        await view.setProps({ rows: [accountRow("account-1", "Work key")] });
+        await view.setProps({ records: [accountRecord("account-1", "Work key")] });
         expect(view.text()).toContain("Account added");
         expect(view.text()).toContain("Work key");
         expect(view.find('[data-mark="done"]').exists()).toBe(true);

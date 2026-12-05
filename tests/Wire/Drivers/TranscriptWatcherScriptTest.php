@@ -84,8 +84,8 @@ final class TranscriptWatcherScriptTest extends TestCase
         $this->watch('codex')->mustRun();
 
         $commentary = array_map(fn (string $line) => json_decode($line, true, flags: JSON_THROW_ON_ERROR), $fixture);
-        $row = array_find($commentary, fn (array $row) => ($row['payload']['phase'] ?? '') === 'commentary');
-        $this->assertSame([$row['payload']['content'][0]['text']], $this->postedTexts());
+        $entry = array_find($commentary, fn (array $entry) => ($entry['payload']['phase'] ?? '') === 'commentary');
+        $this->assertSame([$entry['payload']['content'][0]['text']], $this->postedTexts());
     }
 
     private function watch(string $program = 'claude'): Process

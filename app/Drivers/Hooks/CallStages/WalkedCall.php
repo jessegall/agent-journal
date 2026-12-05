@@ -7,7 +7,7 @@ namespace App\Drivers\Hooks\CallStages;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\HookReply;
 
@@ -18,7 +18,7 @@ final readonly class WalkedCall
 {
     public function __construct(
         public HookCallStage $call,
-        public AgentStackRow $row,
+        public AgentStackRecord $record,
         public AgentStack $stackBefore,
         public HookReply $reply,
     ) {}
@@ -64,6 +64,6 @@ final readonly class WalkedCall
 
     public function settled(): SettledCall
     {
-        return new SettledCall($this->call, $this->row, $this->reply);
+        return new SettledCall($this->call, $this->record, $this->reply);
     }
 }

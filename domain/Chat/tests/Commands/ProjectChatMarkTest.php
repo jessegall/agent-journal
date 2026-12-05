@@ -20,7 +20,7 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -30,7 +30,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(ProjectChatMarkCommand::class)]
 final class ProjectChatMarkTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['chat_messages', 'chat_activity_marks', 'agent_stacks', 'shell_receipts'];
 

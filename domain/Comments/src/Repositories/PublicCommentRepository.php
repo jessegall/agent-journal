@@ -28,15 +28,15 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
             $query->writtenAfter(CarbonImmutable::parse($writtenAt), $id);
         }
 
-        $rows = $query->excerpts(self::EXCERPT_CHARACTERS)->limit($size + 1)->get();
-        $shown = $rows->take($size);
+        $records = $query->excerpts(self::EXCERPT_CHARACTERS)->limit($size + 1)->get();
+        $shown = $records->take($size);
         $last = $shown->last();
 
         $publicComments = $shown->map(self::publicCommentOf(...));
 
         $comments = array_values($publicComments->all());
 
-        $next = $this->next($rows, $size, $last);
+        $next = $this->next($records, $size, $last);
 
         return new PublicCommentPage(
             $comments,
@@ -57,11 +57,11 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
     }
 
     /**
-     * @param  Collection<int, Comment>  $rows
+     * @param  Collection<int, Comment>  $records
      */
-    private function next(Collection $rows, int $size, Comment|null $last): string|null
+    private function next(Collection $records, int $size, Comment|null $last): string|null
     {
-        if ($rows->count() <= $size || $last === null) {
+        if ($records->count() <= $size || $last === null) {
             return null;
         }
 

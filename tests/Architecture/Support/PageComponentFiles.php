@@ -19,12 +19,12 @@ final readonly class PageComponentFiles implements FileScan
 {
     public function key(): string
     {
-        return 'page-component-files-1';
+        return 'page-component-files-2';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
-        if (! str_contains($file->path, '/Http/Pages/')) {
+        if (! str_contains($file->path, '/Http/Pages/') && ! str_contains($file->path, '/Http/Layouts/')) {
             return [];
         }
 

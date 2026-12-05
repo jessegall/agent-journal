@@ -115,7 +115,7 @@ final class ProfileSkill extends JournalModel implements ReadableModel
     public static function resolveAccessesOf(string $profileId): array
     {
         return self::query()->ofProfile($profileId)->bySkillKey()->limit(1000)->get()
-            ->mapWithKeys(fn (self $row) => [$row->skill_key => $row->access])
+            ->mapWithKeys(fn (self $record) => [$record->skill_key => $record->access])
             ->all();
     }
 
@@ -127,7 +127,7 @@ final class ProfileSkill extends JournalModel implements ReadableModel
     public static function resolveAccessesTo(SkillKey $key): array
     {
         return self::query()->ofSkill($key->key)->limit(1000)->get()
-            ->mapWithKeys(fn (self $row) => [$row->profile_id => $row->access])
+            ->mapWithKeys(fn (self $record) => [$record->profile_id => $record->access])
             ->all();
     }
 
@@ -139,7 +139,7 @@ final class ProfileSkill extends JournalModel implements ReadableModel
     public static function resolveNoAccessCounts(): array
     {
         return self::query()->refused()->limit(10000)->get()
-            ->countBy(fn (self $row) => $row->skill_key)
+            ->countBy(fn (self $record) => $record->skill_key)
             ->all();
     }
 

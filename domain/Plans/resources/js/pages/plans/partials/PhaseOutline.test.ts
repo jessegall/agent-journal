@@ -25,7 +25,7 @@ function heading(number: string, revision = 1) {
     };
 }
 
-function tasks(phase: string, from: number, count: number): PhaseTaskPageData["rows"] {
+function tasks(phase: string, from: number, count: number): PhaseTaskPageData["records"] {
     return Array.from({ length: count }, (_, index) => ({
         number: `${phase}${from + index}`,
         title: `Task ${from + index} of phase ${phase}`,
@@ -33,7 +33,7 @@ function tasks(phase: string, from: number, count: number): PhaseTaskPageData["r
         stateLabel: "Open",
         hasWaits: false,
         url: `/tasks/${phase}${from + index}`,
-    })) as PhaseTaskPageData["rows"];
+    })) as PhaseTaskPageData["records"];
 }
 
 function outline(phaseTasks?: PhaseTaskPageData): PlanOutlineData {
@@ -53,8 +53,8 @@ describe("PhaseOutline", () => {
             { tasks_after: "0", revision: "1", phase: "2" },
         ]);
 
-        const page = (phase: string, after: string, rows: PhaseTaskPageData["rows"], nextAfter?: string) =>
-            ({ phase, revision: 1, isRevisionChanged: false, after, rows, nextAfter }) as PhaseTaskPageData;
+        const page = (phase: string, after: string, records: PhaseTaskPageData["records"], nextAfter?: string) =>
+            ({ phase, revision: 1, isRevisionChanged: false, after, records, nextAfter }) as PhaseTaskPageData;
 
         await view.setProps({ outline: outline(page("1", "0", tasks("1", 1, 50), "50")) });
         await view.setProps({ outline: outline(page("2", "0", tasks("2", 1, 10))) });
@@ -72,11 +72,11 @@ describe("PhaseOutline", () => {
         await view.setProps({ outline: outline(page("1", "50", tasks("1", 51, 10))) });
         await flushPromises();
 
-        const rows = view.findAll('ol[aria-label="Tasks of phase 1"] li');
-        expect(rows).toHaveLength(60);
-        expect(document.activeElement).toBe(rows[50].get("a").element);
-        expect(rows[50].get("a").attributes("href")).toBe("/tasks/151");
-        expect(rows[50].text()).toContain("Task 151 · Task 51 of phase 1");
+        const records = view.findAll('ol[aria-label="Tasks of phase 1"] li');
+        expect(records).toHaveLength(60);
+        expect(document.activeElement).toBe(records[50].get("a").element);
+        expect(records[50].get("a").attributes("href")).toBe("/tasks/151");
+        expect(records[50].text()).toContain("Task 151 · Task 51 of phase 1");
         expect(view.findAll('ol[aria-label="Tasks of phase 2"] li')).toHaveLength(10);
     });
 
@@ -90,7 +90,7 @@ describe("PhaseOutline", () => {
                 revision: 1,
                 isRevisionChanged: false,
                 after: "0",
-                rows: tasks("1", 1, 50),
+                records: tasks("1", 1, 50),
                 nextAfter: "50",
             } as PhaseTaskPageData),
         });
@@ -104,7 +104,7 @@ describe("PhaseOutline", () => {
                 revision: 2,
                 isRevisionChanged: true,
                 after: "0",
-                rows: tasks("1", 1, 3),
+                records: tasks("1", 1, 3),
             } as PhaseTaskPageData),
         });
 

@@ -8,7 +8,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Tools\JournalTool;
 use App\Support\Reflection\Reflector;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\Wire\ScenarioWire;
@@ -21,7 +21,7 @@ use Tests\TestCase;
  */
 abstract class McpToolEntryTestCase extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * None by name: the commands of the test commit, as a repeatable read one must, and what the test wrote is emptied

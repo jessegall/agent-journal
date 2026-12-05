@@ -7,7 +7,7 @@ namespace Tests\Commands\Scripts;
 use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Data\RecordIdentity;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\TestCase;
 
 abstract class ScriptTemplateTestCase extends TestCase
@@ -16,7 +16,7 @@ abstract class ScriptTemplateTestCase extends TestCase
 
     protected const string TEMPLATE_DESCRIPTION = 'Review the working tree.';
 
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts', 'profile_draft_revisions'];
 

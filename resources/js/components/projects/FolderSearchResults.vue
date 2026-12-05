@@ -4,7 +4,7 @@ import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Input from "@components/form/Input.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
-import ListRow from "@components/list/ListRow.vue";
+import ListItem from "@components/list/ListItem.vue";
 import Stack from "@components/layout/Stack.vue";
 import type { FolderSearchData } from "@generated/types/connections";
 
@@ -49,9 +49,9 @@ function confirm(): void {
                 <p class="text-small text-text-3">Choose a folder on this machine.</p>
                 <div class="min-h-0 flex-1 overflow-y-auto rounded-field border border-line">
                     <template v-for="path in search.paths" :key="path">
-                        <ListRow :selected="selected === path" @click="selected = path">
+                        <ListItem :selected="selected === path" @click="selected = path">
                             <template #title>{{ path }}</template>
-                        </ListRow>
+                        </ListItem>
                     </template>
                 </div>
                 <Button variant="primary" :disabled="selected === null" @click="confirm">Confirm folder</Button>

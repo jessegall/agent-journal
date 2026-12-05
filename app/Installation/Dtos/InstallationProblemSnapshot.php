@@ -141,16 +141,16 @@ final class InstallationProblemSnapshot extends Dto
     /**
      * @return array<string, InstallationService>
      */
-    private static function servicesOf(mixed $rows): array
+    private static function servicesOf(mixed $records): array
     {
-        if (! is_array($rows) || ! array_is_list($rows)) {
+        if (! is_array($records) || ! array_is_list($records)) {
             throw InvalidInstallationSnapshot::because('its services are not a list');
         }
 
         $services = [];
 
-        foreach ($rows as $row) {
-            $service = self::serviceOf($row);
+        foreach ($records as $record) {
+            $service = self::serviceOf($record);
 
             if (isset($services[$service->name])) {
                 throw InvalidInstallationSnapshot::because("it names {$service->name} twice");
@@ -162,42 +162,42 @@ final class InstallationProblemSnapshot extends Dto
         return $services;
     }
 
-    private static function serviceOf(mixed $row): InstallationService
+    private static function serviceOf(mixed $record): InstallationService
     {
-        if (! is_array($row)) {
+        if (! is_array($record)) {
             throw InvalidInstallationSnapshot::because('a service row is not an object');
         }
 
-        $name = $row['name'] ?? null;
-        $type = InstallationServiceType::tryFrom(is_string($row['type'] ?? null) ? $row['type'] : '');
+        $name = $record['name'] ?? null;
+        $type = InstallationServiceType::tryFrom(is_string($record['type'] ?? null) ? $record['type'] : '');
 
         if (! is_string($name) || preg_match(self::SAFE_NAME, $name) !== 1 || $type === null) {
             throw InvalidInstallationSnapshot::because('a service row has no safe name or type');
         }
 
-        $failure = match ($row['state'] ?? null) {
+        $failure = match ($record['state'] ?? null) {
             'healthy' => null,
-            'failing' => self::failureOf($name, $row),
+            'failing' => self::failureOf($name, $record),
             default => throw InvalidInstallationSnapshot::because("{$name} has an unknown state"),
         };
 
-        $role = is_string($row['role'] ?? null) ? $row['role'] : null;
-        $health = is_string($row['health'] ?? null) ? $row['health'] : '';
-        $startedAt = is_string($row['startedAt'] ?? null) ? $row['startedAt'] : null;
-        $restarts = is_int($row['restarts'] ?? null) ? $row['restarts'] : 0;
+        $role = is_string($record['role'] ?? null) ? $record['role'] : null;
+        $health = is_string($record['health'] ?? null) ? $record['health'] : '';
+        $startedAt = is_string($record['startedAt'] ?? null) ? $record['startedAt'] : null;
+        $restarts = is_int($record['restarts'] ?? null) ? $record['restarts'] : 0;
 
         return new InstallationService($name, $type, $failure, $role, $health, $startedAt, $restarts);
     }
 
     /**
-     * @param  array<array-key, mixed>  $row
+     * @param  array<array-key, mixed>  $record
      */
-    private static function failureOf(string $name, array $row): InstallationFailure
+    private static function failureOf(string $name, array $record): InstallationFailure
     {
-        $code = InstallationFaultCode::tryFrom(is_string($row['code'] ?? null) ? $row['code'] : '');
-        $attempts = $row['attempts'] ?? null;
-        $isExhausted = $row['exhausted'] ?? null;
-        $detail = $row['detail'] ?? [];
+        $code = InstallationFaultCode::tryFrom(is_string($record['code'] ?? null) ? $record['code'] : '');
+        $attempts = $record['attempts'] ?? null;
+        $isExhausted = $record['exhausted'] ?? null;
+        $detail = $record['detail'] ?? [];
         $exitStatus = is_array($detail) ? ($detail['exitStatus'] ?? null) : false;
 
         if ($code === null || ! is_int($attempts) || $attempts < 0 || ! is_bool($isExhausted)) {
@@ -208,7 +208,7 @@ final class InstallationProblemSnapshot extends Dto
             throw InvalidInstallationSnapshot::because("{$name} has a malformed detail");
         }
 
-        $since = self::utcTime($row['since'] ?? null, "{$name} since");
+        $since = self::utcTime($record['since'] ?? null, "{$name} since");
 
         return new InstallationFailure($code, $since->toIso8601ZuluString(), $attempts, $isExhausted, $exitStatus);
     }

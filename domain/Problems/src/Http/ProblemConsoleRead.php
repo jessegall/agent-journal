@@ -73,16 +73,16 @@ final readonly class ProblemConsoleRead
     public function console(ActorReference $owner, ProblemView $view): ProblemConsoleData
     {
         $this->assertOwner();
-        $rows = Problem::query()->active();
-        $rows = $this->rows($view, $rows, $owner);
+        $items = Problem::query()->active();
+        $items = $this->items($view, $items, $owner);
 
         if ($view->severity !== null) {
-            $rows->ofSeverity($view->severity);
+            $items->ofSeverity($view->severity);
         }
 
-        $rows->newestFirst();
+        $items->newestFirst();
 
-        return $this->page($rows, $view->section, $view->severity, $view->page, $view->readKey, $owner);
+        return $this->page($items, $view->section, $view->severity, $view->page, $view->readKey, $owner);
     }
 
     /**
@@ -101,13 +101,13 @@ final readonly class ProblemConsoleRead
         }
 
         $status = $view->section === ProblemSection::Fixed ? ProblemStatus::Fixed : ProblemStatus::Cleared;
-        $rows = Problem::query()->closedAs($status);
+        $items = Problem::query()->closedAs($status);
 
         if ($view->section === ProblemSection::Fixed) {
-            $rows->closedSince($view->startOfToday(CarbonImmutable::now()), $view->isOlder);
+            $items->closedSince($view->startOfToday(CarbonImmutable::now()), $view->isOlder);
         }
 
-        return $this->page($rows->latestClosedFirst(), $view->section, null, $view->page, $view->readKey, $owner);
+        return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $view->readKey, $owner);
     }
 
     /**
@@ -142,24 +142,24 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * @param  Builder<Problem>  $rows
+     * @param  Builder<Problem>  $items
      */
     private function page(
-        Builder $rows,
+        Builder $items,
         ProblemSection $section,
         ProblemSeverity|null $severity,
         ProblemPage $page,
         string $readKey,
         ActorReference $owner,
     ): ProblemConsoleData {
-        $found = $rows->withHandoffMessage()->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
+        $found = $items->withHandoffMessage()->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
         $shown = $found->take(ProblemPage::SIZE)->values();
 
         return ProblemConsoleData::from([
             'readKey' => $readKey,
             'section' => $section,
             'severity' => $severity,
-            'items' => $this->rowsOf($shown),
+            'items' => $this->itemsOf($shown),
             'previous' => $page->previous($owner),
             'next' => $this->next($found, $page, $owner),
         ]);
@@ -172,7 +172,7 @@ final readonly class ProblemConsoleRead
      * @param  Collection<int, Problem>  $problems
      * @return list<ProblemListItemData>
      */
-    private function rowsOf(Collection $problems): array
+    private function itemsOf(Collection $problems): array
     {
         $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
         $names = $this->labels->labelsFor($recipients);
@@ -182,9 +182,9 @@ final readonly class ProblemConsoleRead
 
         $isHelpAvailable = $this->conversation->isAvailable();
 
-        $rows = $problems->map(fn (Problem $problem) => $this->rowOf($problem, $names, $read, $isHelpAvailable));
+        $items = $problems->map(fn (Problem $problem) => $this->itemOf($problem, $names, $read, $isHelpAvailable));
 
-        return array_values($rows->all());
+        return array_values($items->all());
     }
 
     /**
@@ -235,23 +235,27 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * @param  BoundedReadBuilder<Problem>  $rows
+     * @param  BoundedReadBuilder<Problem>  $items
      * @return BoundedReadBuilder<Problem>
      */
-    private function rows(ProblemView $view, BoundedReadBuilder $rows, ActorReference $owner): BoundedReadBuilder
+    private function items(ProblemView $view, BoundedReadBuilder $items, ActorReference $owner): BoundedReadBuilder
     {
         if ($view->section === ProblemSection::Ignored) {
-            return $rows->hiddenFrom($owner);
+            return $items->hiddenFrom($owner);
         }
 
-        return $rows->shownTo($owner);
+        return $items->shownTo($owner);
     }
 
     /**
      * @param  array<int, string>  $read
      */
-    private function rowOf(Problem $problem, ActorNames $names, array $read, bool $isHelpAvailable): ProblemListItemData
-    {
+    private function itemOf(
+        Problem $problem,
+        ActorNames $names,
+        array $read,
+        bool $isHelpAvailable,
+    ): ProblemListItemData {
         $problemResource = $problem->asResource();
 
         $observation = $problem->observation;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Models\HookCall;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Data\StackTarget;
@@ -21,10 +21,10 @@ final readonly class StackInspectionQuery implements StackInspectionQueryContrac
 
     public function forTarget(StackTarget $target): StackInspection
     {
-        $row = AgentStackRow::query()->authorizedFor($target)->firstOrFail();
-        $lastCall = $row->links()->among(HookCall::query()->authorizedFor($target))->latest('id')->first();
-        $stack = $this->restorer->restore($row->frames, $row->target);
+        $record = AgentStackRecord::query()->authorizedFor($target)->firstOrFail();
+        $lastCall = $record->links()->among(HookCall::query()->authorizedFor($target))->latest('id')->first();
+        $stack = $this->restorer->restore($record->frames, $record->target);
 
-        return StackInspection::of($row, $stack, InspectedCall::optionalOrMissing($lastCall));
+        return StackInspection::of($record, $stack, InspectedCall::optionalOrMissing($lastCall));
     }
 }

@@ -101,7 +101,7 @@ final class ConfigureShareGatewayTest extends SharingTestCase
         $this->assertFalse(ShareGatewayConfiguration::query()->findOrFail($configured->configurationId)->is_default);
     }
 
-    public function test_a_secret_entered_at_the_prompt_appears_in_no_row_receipt_or_log(): void
+    public function test_a_secret_entered_at_the_prompt_appears_in_no_record_receipt_or_log(): void
     {
         $owner = $this->journal->ownerUser();
         $logged = [];

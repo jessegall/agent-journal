@@ -1,5 +1,5 @@
 import { AgentToolCallsData } from '../web';
-import { AgentRecordListData, AgentRecordPageData } from '../agents';
+import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { DockCardEnvelope } from '../shared';
 import { OutputStream } from '../processes';
@@ -16,7 +16,7 @@ readonly updatedAt: string | null,
 export type ActivityMarkType = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
 export type AgentChatsPage = {
 list: AgentRecordListData,
-records: AgentRecordPageData,
+records: AgentItemPageData,
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -141,6 +141,15 @@ readonly event?: DockCardEnvelope,
 export type ChatInput = {
 readonly inboxId: string,
 };
+export type ChatItemsInput = {
+readonly inboxId: string,
+readonly beforeId: string | null,
+readonly editorPosition: string | null,
+};
+export type ChatItemsPageData = {
+readonly entries: ChatEntryData[],
+readonly hasOlder: boolean,
+};
 export type ChatMessageResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -164,15 +173,6 @@ readonly key: string,
 readonly agentId: string,
 readonly label: string,
 readonly component: PageComponentData,
-};
-export type ChatRowsInput = {
-readonly inboxId: string,
-readonly beforeId: string | null,
-readonly editorPosition: string | null,
-};
-export type ChatRowsPageData = {
-readonly entries: ChatEntryData[],
-readonly hasOlder: boolean,
 };
 export type ChatSummaryData = {
 readonly inboxId: string,

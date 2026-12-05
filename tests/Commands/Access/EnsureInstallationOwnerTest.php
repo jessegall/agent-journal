@@ -11,7 +11,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\Hash;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ use Tests\TestCase;
 #[TestsCommand(EnsureInstallationOwnerCommand::class)]
 final class EnsureInstallationOwnerTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['users', 'inboxes', 'inbox_members', 'assignments', 'shell_receipts'];
 

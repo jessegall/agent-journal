@@ -11,5 +11,5 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class QueuedRenameListener implements ShouldQueue
 {
-    public function handle(RowRenamed $event): void {}
+    public function handle(RecordRenamed $event): void {}
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import Field from "@components/form/Field.vue";
 import { router } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
@@ -160,7 +160,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         data-new-chat-title
                     />
                 </Field>
-                <SettingRow compact width="medium" title="Profile" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="profile">
+                <SettingItem compact width="medium" title="Profile" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="profile">
                     <Select
                         v-model="profileKey"
                         :options="profileOptions"
@@ -168,9 +168,9 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         :aria-labelledby="titleId"
                         data-new-chat-profile
                     />
-                </SettingRow>
+                </SettingItem>
                 <NewChatProjectPicker :projects="readyProjects" :choices="projects" :disabled="isStarting" />
-                <SettingRow compact title="Agent" class="py-2.5" data-new-chat-row="agent">
+                <SettingItem compact title="Agent" class="py-2.5" data-new-chat-row="agent">
                     <NewChatAccountSetup
                         :show-trigger="choice.startable.value.length === 0"
                         :disabled="isStarting"
@@ -179,7 +179,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                     <template v-if="choice.startable.value.length > 0">
                         <AgentChoiceCard :choice="choice" :disabled="isStarting" @change-defaults="changeDefaults" />
                     </template>
-                </SettingRow>
+                </SettingItem>
             </div>
             <template v-if="refusal">
                 <p

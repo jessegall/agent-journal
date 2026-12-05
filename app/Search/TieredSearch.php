@@ -104,15 +104,15 @@ final readonly class TieredSearch implements TieredSearchContract
             return null;
         }
 
-        $row = $source->rows()
+        $model = $source->records()
             ->scopes(['numberedInJournal' => [$reference->number]])
             ->first($source->columns);
 
-        if ($row === null || ! $source->admitsOpen((string) $row->getKey())) {
+        if ($model === null || ! $source->admitsOpen((string) $model->getKey())) {
             return null;
         }
 
-        return $source->hit($row, ScoreTier::Reference);
+        return $source->hit($model, ScoreTier::Reference);
     }
 
     /**
@@ -124,7 +124,7 @@ final readonly class TieredSearch implements TieredSearchContract
      */
     private function start(SearchQuery $query, TieredSearchSource $source): SearchBatch
     {
-        $highLimit = $source->rows()->max($source->idColumn);
+        $highLimit = $source->records()->max($source->idColumn);
 
         if (! is_string($highLimit)) {
             return SearchBatch::nothing();
@@ -155,11 +155,11 @@ final readonly class TieredSearch implements TieredSearchContract
         $highLimit = $position->text(self::HIGH_LIMIT);
         $referenceId = $position->text(self::REFERENCE);
         $after = $position->text(self::AFTER);
-        $blockSize = max(1, min(self::BLOCK_ROW_LIMIT, $query->budget->remainingCandidates()));
+        $blockSize = max(1, min(self::BLOCK_RECORD_LIMIT, $query->budget->remainingCandidates()));
         $query->budget->chargeCandidates($blockSize);
         $pattern = $tier->likePattern(TextSearch::literal($query->words->text));
 
-        $block = $this->read($query, fn () => $source->rows()
+        $block = $this->read($query, fn () => $source->records()
             ->whereLike($source->titleColumn, $pattern, caseSensitive: false)
             ->where($source->idColumn, '>', $after)
             ->where($source->idColumn, '<=', $highLimit)
@@ -170,15 +170,15 @@ final readonly class TieredSearch implements TieredSearchContract
         $hits = [];
         $lastExamined = $after;
 
-        foreach ($block as $row) {
+        foreach ($block as $model) {
             if (count($hits) === $query->pageAllowance) {
                 break;
             }
 
-            $lastExamined = (string) $row->getKey();
+            $lastExamined = (string) $model->getKey();
 
-            if ($lastExamined !== $referenceId && $query->words->titleTier($source->titleOf($row)) === $tier) {
-                $hits[] = $source->hit($row, $tier);
+            if ($lastExamined !== $referenceId && $query->words->titleTier($source->titleOf($model)) === $tier) {
+                $hits[] = $source->hit($model, $tier);
             }
         }
 
@@ -215,26 +215,26 @@ final readonly class TieredSearch implements TieredSearchContract
         $after = $position->text(self::AFTER);
         $record = $position->text(self::RECORD);
         $start = $this->startPosition($record, $position);
-        $rowLimit = $this->rowLimit($record, $query);
-        $query->budget->chargeCandidates($rowLimit);
-        $query->budget->chargeBytes($rowLimit * self::SEGMENT_CHARACTER_LIMIT * self::BYTES_PER_CHARACTER);
+        $recordLimit = $this->recordLimit($record, $query);
+        $query->budget->chargeCandidates($recordLimit);
+        $query->budget->chargeBytes($recordLimit * self::SEGMENT_CHARACTER_LIMIT * self::BYTES_PER_CHARACTER);
         $pattern = ScoreTier::BodyContains->likePattern(TextSearch::literal($query->words->text));
 
-        $rows = $this->read(
+        $models = $this->read(
             $query,
-            fn () => $this->bodyMatches($source, $body, $pattern, $highLimit, $record, $after, $rowLimit, $start),
+            fn () => $this->bodyMatches($source, $body, $pattern, $highLimit, $record, $after, $recordLimit, $start),
         );
 
         $hits = [];
         $overlap = max(0, mb_strlen($query->words->text) - 1);
 
-        foreach ($rows as $row) {
+        foreach ($models as $model) {
             if (count($hits) === $query->pageAllowance) {
                 return self::batch($highLimit, $hits, self::bodyPosition($after, $highLimit, $referenceId));
             }
 
-            $id = (string) $row->getKey();
-            $hit = $this->bodyHit($query, $source, $body, $row, $start, $referenceId);
+            $id = (string) $model->getKey();
+            $hit = $this->bodyHit($query, $source, $body, $model, $start, $referenceId);
 
             if ($hit !== null) {
                 $hits[] = $hit;
@@ -245,7 +245,7 @@ final readonly class TieredSearch implements TieredSearchContract
 
             $read = $start - 1 + self::SEGMENT_CHARACTER_LIMIT;
 
-            if ($read < (int) $row->getAttribute(self::LENGTH)) {
+            if ($read < (int) $model->getAttribute(self::LENGTH)) {
                 $next = self::bodyPosition($after, $highLimit, $referenceId, $id, $read + 1 - $overlap);
 
                 return self::batch($highLimit, $hits, $next);
@@ -254,7 +254,7 @@ final readonly class TieredSearch implements TieredSearchContract
             $after = $id;
         }
 
-        if ($record === '' && $rows->count() < $rowLimit) {
+        if ($record === '' && $models->count() < $recordLimit) {
             return SearchBatch::exhausted($highLimit, $hits);
         }
 
@@ -269,30 +269,30 @@ final readonly class TieredSearch implements TieredSearchContract
      *
      * @param  TieredSearchSource<TModel>  $source
      * @param  SearchableBody<TModel>  $body
-     * @param  TModel  $row
+     * @param  TModel  $model
      */
     private function bodyHit(
         SearchQuery $query,
         TieredSearchSource $source,
         SearchableBody $body,
-        Model $row,
+        Model $model,
         int $start,
         string $referenceId,
     ): SearchResult|null {
-        if ((string) $row->getKey() === $referenceId || $query->words->titleTier($source->titleOf($row)) !== null) {
+        if ((string) $model->getKey() === $referenceId || $query->words->titleTier($source->titleOf($model)) !== null) {
             return null;
         }
 
-        $segment = (string) $row->getAttribute(self::SEGMENT);
+        $segment = (string) $model->getAttribute(self::SEGMENT);
 
         if (! $query->words->isFoundIn($segment)) {
             return null;
         }
 
         $column = $query->words->columnIn($segment);
-        $line = (int) $row->getAttribute(self::LINES_BEFORE) + substr_count(mb_substr($segment, 0, $column), "\n") + 1;
+        $line = (int) $model->getAttribute(self::LINES_BEFORE) + substr_count(mb_substr($segment, 0, $column), "\n") + 1;
 
-        return $body->hit($row, new BodyMatch($segment, $column, $start - 1 + $column, $line));
+        return $body->hit($model, new BodyMatch($segment, $column, $start - 1 + $column, $line));
     }
 
     /**
@@ -309,13 +309,13 @@ final readonly class TieredSearch implements TieredSearchContract
         $query->budget()->chargePolicyChecks($ids);
         $reference = $source->referenceHit($query->original);
 
-        $rows = $this->read($query->original, fn () => $this->rowsWithText($source, $ids));
+        $models = $this->read($query->original, fn () => $this->recordsWithText($source, $ids));
 
         $matches = [];
 
         foreach ($query->candidates as $candidate) {
-            $row = $rows->get($candidate->recordId);
-            $match = $this->currentMatch($query->original, $source, $candidate, $row, $reference);
+            $model = $models->get($candidate->recordId);
+            $match = $this->currentMatch($query->original, $source, $candidate, $model, $reference);
 
             if ($match !== null) {
                 $matches[] = $match;
@@ -335,51 +335,51 @@ final readonly class TieredSearch implements TieredSearchContract
      * @param  TieredSearchSource<TModel>  $source
      * @return Collection<string, TModel>
      */
-    private function rowsWithText(TieredSearchSource $source, array $ids): Collection
+    private function recordsWithText(TieredSearchSource $source, array $ids): Collection
     {
-        $rows = $source->rows()->whereIn($source->idColumn, $ids)->select($source->columns);
+        $models = $source->records()->whereIn($source->idColumn, $ids)->select($source->columns);
 
         if ($source->body !== null) {
-            $rows->selectRaw("{$source->body->column} as ".self::TEXT);
+            $models->selectRaw("{$source->body->column} as ".self::TEXT);
         }
 
-        return $rows->get()->keyBy(fn (Model $row) => (string) $row->getKey());
+        return $models->get()->keyBy(fn (Model $model) => (string) $model->getKey());
     }
 
     /**
      * @template TModel of Model
      *
      * @param  TieredSearchSource<TModel>  $source
-     * @param  TModel|null  $row
+     * @param  TModel|null  $model
      */
     private function currentMatch(
         SearchQuery $query,
         TieredSearchSource $source,
         HitIdentity $candidate,
-        Model|null $row,
+        Model|null $model,
         SearchResult|null $reference,
     ): SearchResult|null {
-        if ($row === null || ! $source->admitsOpen($candidate->recordId)) {
+        if ($model === null || ! $source->admitsOpen($candidate->recordId)) {
             return null;
         }
 
         if ($candidate->locationId !== null) {
-            $text = (string) $row->getAttribute(self::TEXT);
+            $text = (string) $model->getAttribute(self::TEXT);
 
-            return $source->body?->excerpt($row, $text, $candidate, $query->words);
+            return $source->body?->excerpt($model, $text, $candidate, $query->words);
         }
 
         if ($reference !== null && $reference->reference->id === $candidate->recordId) {
             return $reference;
         }
 
-        $tier = $query->words->titleTier($source->titleOf($row));
+        $tier = $query->words->titleTier($source->titleOf($model));
 
         if ($tier === null) {
             return null;
         }
 
-        return $source->hit($row, $tier);
+        return $source->hit($model, $tier);
     }
 
     /**
@@ -410,11 +410,11 @@ final readonly class TieredSearch implements TieredSearchContract
     /**
      * As many texts as one step may read whole first segments of within its byte budget, at most one block.
      */
-    private static function bodyRowsFor(SearchQuery $query): int
+    private static function bodyRecordsFor(SearchQuery $query): int
     {
         $byBytes = intdiv($query->budget->remainingBytes(), self::SEGMENT_CHARACTER_LIMIT * self::BYTES_PER_CHARACTER);
 
-        return max(1, min(self::BLOCK_ROW_LIMIT, $query->budget->remainingCandidates(), $byBytes));
+        return max(1, min(self::BLOCK_RECORD_LIMIT, $query->budget->remainingCandidates(), $byBytes));
     }
 
     /**
@@ -491,13 +491,13 @@ final readonly class TieredSearch implements TieredSearchContract
         ]);
     }
 
-    private function rowLimit(string $record, SearchQuery $query): int
+    private function recordLimit(string $record, SearchQuery $query): int
     {
         if ($record !== '') {
             return 1;
         }
 
-        return self::bodyRowsFor($query);
+        return self::bodyRecordsFor($query);
     }
 
     private function startPosition(string $record, SourcePosition $position): int
@@ -545,19 +545,19 @@ final readonly class TieredSearch implements TieredSearchContract
         string $highLimit,
         string $record,
         string $after,
-        int $rowLimit,
+        int $recordLimit,
         int $start,
     ): EloquentCollection {
-        return $source->rows()
+        return $source->records()
             ->whereLike($body->column, $pattern, caseSensitive: false)
             ->where($source->idColumn, '<=', $highLimit)
             ->when(
                 $record === '',
-                fn (Builder $rows) => $rows->where($source->idColumn, '>', $after),
-                fn (Builder $rows) => $rows->where($source->idColumn, $record),
+                fn (Builder $models) => $models->where($source->idColumn, '>', $after),
+                fn (Builder $models) => $models->where($source->idColumn, $record),
             )
             ->orderBy($source->idColumn)
-            ->limit($rowLimit)
+            ->limit($recordLimit)
             ->select($source->columns)
             ->selectRaw("substr({$body->column}, ?, ?) as ".self::SEGMENT, [$start, self::SEGMENT_CHARACTER_LIMIT])
             ->selectRaw("length({$body->column}) as ".self::LENGTH)

@@ -9,10 +9,10 @@ namespace Tests\Fixtures\Contracts;
  */
 final readonly class NotesFirstRename
 {
-    public function handle(RowRenamed $event): void
+    public function handle(RecordRenamed $event): void
     {
         if ($event->name === 'first') {
-            RaisingRow::query()->findOrFail($event->rowId)->note();
+            RaisingRecord::query()->findOrFail($event->recordId)->note();
         }
     }
 }

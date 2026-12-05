@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsNotesModule;
@@ -34,7 +34,7 @@ use Tests\Support\InstallsNotesModule;
 #[TestsCommand(UndockSourceCommand::class)]
 final class UndockSourceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsNotesModule;
 
     private const array TABLES = [

@@ -39,12 +39,12 @@ final readonly class ServicesLoader
     private function engine(): ServicesPageData
     {
         $snapshot = $this->faults->read(CarbonImmutable::now());
-        $rows = array_map($this->engineRow(...), $snapshot->services());
+        $items = array_map($this->engineItem(...), $snapshot->services());
 
-        return $this->page(ServiceGroup::Engine, $snapshot->isAvailable, $snapshot->observedAt, $rows);
+        return $this->page(ServiceGroup::Engine, $snapshot->isAvailable, $snapshot->observedAt, $items);
     }
 
-    private function engineRow(InstallationService $service): ServiceListItemData
+    private function engineItem(InstallationService $service): ServiceListItemData
     {
         $isStep = $service->type === InstallationServiceType::Step;
         $state = $service->failure?->code->value ?? ($isStep ? 'done' : 'running');
@@ -69,29 +69,29 @@ final readonly class ServicesLoader
             return $this->page(ServiceGroup::Agents, false, null, []);
         }
 
-        $rows = array_map($this->agentRow(...), $containers);
+        $items = array_map($this->agentItem(...), $containers);
 
-        return $this->page(ServiceGroup::Agents, true, null, $rows);
+        return $this->page(ServiceGroup::Agents, true, null, $items);
     }
 
     /**
-     * @param  list<ServiceListItemData>  $rows
+     * @param  list<ServiceListItemData>  $items
      */
     private function page(
         ServiceGroup $group,
         bool $isAvailable,
         string|null $observedAt,
-        array $rows,
+        array $items,
     ): ServicesPageData {
         return ServicesPageData::from([
             'group' => $group,
             'isAvailable' => $isAvailable,
             'observedAt' => $observedAt,
-            'items' => $rows,
+            'items' => $items,
         ]);
     }
 
-    private function agentRow(ContainerSummary $container): ServiceListItemData
+    private function agentItem(ContainerSummary $container): ServiceListItemData
     {
         return ServiceListItemData::from([
             'name' => $container->name(),

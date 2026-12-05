@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
@@ -29,12 +29,12 @@ final readonly class AddressedStackPush
     /**
      * The target's stack row, locked, once the stack transaction is open and the target's session runs.
      */
-    private function runningStackOf(StackTarget $target): AgentStackRow
+    private function runningStackOf(StackTarget $target): AgentStackRecord
     {
         $this->transaction->assertOpen($target);
         $this->assertRunning($target);
 
-        return AgentStackRow::findLockedAuthorizedFor($target);
+        return AgentStackRecord::findLockedAuthorizedFor($target);
     }
 
     /**

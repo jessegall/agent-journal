@@ -109,8 +109,8 @@ final class SettingsPage extends ListPageLayout
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class)]
         public readonly ClosureLazy|array $groups,
-        #[Hidden, FromContainer(SettingsListRows::class)]
-        public readonly SettingsListRows $listRows,
+        #[Hidden, FromContainer(SettingsListItems::class)]
+        public readonly SettingsListItems $listItems,
     ) {}
 
     /**
@@ -145,22 +145,22 @@ final class SettingsPage extends ListPageLayout
      */
     protected function query(): ItemQuery
     {
-        return ItemQuery::of($this->listRows->rows());
+        return ItemQuery::of($this->listItems->records());
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
         return array_values($items->all());
     }
 
     protected function emptyNotice(): PageNoticeData
     {
-        return $this->listRows->emptyNotice();
+        return $this->listItems->emptyNotice();
     }
 
     protected function selectedKey(): string|null
     {
-        return $this->listRows->selectedKey();
+        return $this->listItems->selectedKey();
     }
 
     /**

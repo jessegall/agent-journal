@@ -9,7 +9,7 @@ declare(strict_types=1);
  *
  *   php tools/refactoring/layout/moved-strings.php <rows file of move.php> --root=<tree>
  */
-$rowsFile = $argv[1] ?? exit("Name the rows file of move.php.\n");
+$recordsFile = $argv[1] ?? exit("Name the rows file of move.php.\n");
 $root = dirname(__DIR__, 3);
 
 foreach (array_slice($argv, 2) as $argument) {
@@ -18,7 +18,7 @@ foreach (array_slice($argv, 2) as $argument) {
     }
 }
 
-$replacements = replacementsOf((string) file_get_contents($rowsFile));
+$replacements = replacementsOf((string) file_get_contents($recordsFile));
 $changed = 0;
 
 foreach (textFiles($root) as $file) {
@@ -42,12 +42,12 @@ echo "Rewrote moved paths and names as text in {$changed} files.\n";
  *
  * @return array{pattern: string, to: array<string, string>}
  */
-function replacementsOf(string $rows): array
+function replacementsOf(string $records): array
 {
     $to = [];
 
-    foreach (array_filter(explode("\n", $rows)) as $row) {
-        [$oldClass, $newClass, $oldPath, $newPath] = explode(' ', $row);
+    foreach (array_filter(explode("\n", $records)) as $record) {
+        [$oldClass, $newClass, $oldPath, $newPath] = explode(' ', $record);
         $to[$oldPath] = $newPath;
         $to[$oldClass] = $newClass;
         $to[str_replace('\\', '\\\\', $oldClass)] = str_replace('\\', '\\\\', $newClass);

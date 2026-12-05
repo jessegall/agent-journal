@@ -51,14 +51,14 @@ final class AgentProject extends JournalModel implements ReadableModel
      */
     public static function create(string $agentId, AgentProjectChoice $choice, bool $isMain): self
     {
-        $row = new self();
-        $row->agent_id = $agentId;
-        $row->project_id = $choice->projectId;
-        $row->mode = $choice->mode;
-        $row->is_main = $isMain;
-        $row->saveAndAssert();
+        $record = new self();
+        $record->agent_id = $agentId;
+        $record->project_id = $choice->projectId;
+        $record->mode = $choice->mode;
+        $record->is_main = $isMain;
+        $record->saveAndAssert();
 
-        return $row;
+        return $record;
     }
 
     // ----------[ Mutations ]----------

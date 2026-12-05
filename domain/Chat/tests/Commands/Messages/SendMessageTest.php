@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Communication\FailingMessageListener;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -35,7 +35,7 @@ use Tests\TestCase;
 #[TestsCommand(SendMessageCommand::class)]
 final class SendMessageTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string BUILD_NOTICE = 'The build is green.';
 

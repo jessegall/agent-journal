@@ -46,7 +46,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
         $this->assertSame(self::DRAWN_CARD, $bus->run(new DrawCardCommand('red')));
         $bus->run(new WriteNoteCommand('cleared'));
         $bus->run(new ClearNotesCommand());
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_a_returned_a_yielded_and_a_terminal_child_give_the_same_reply(): void

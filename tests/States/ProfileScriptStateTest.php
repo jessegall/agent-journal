@@ -19,7 +19,7 @@ use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
@@ -28,7 +28,7 @@ use Tests\TestCase;
 #[TestsState(ProfileScriptState::class)]
 final class ProfileScriptStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'agent_stacks', 'activity_entries', 'messages', 'message_reads', 'message_handlings', 'profile_revisions', 'profile_drafts', 'profile_draft_revisions',

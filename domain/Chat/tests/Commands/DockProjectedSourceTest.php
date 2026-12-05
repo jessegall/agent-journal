@@ -10,7 +10,7 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(DockProjectedSourceCommand::class)]
 final class DockProjectedSourceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['chat_messages', 'dock_entries', 'process_runs', 'agent_stacks', 'shell_receipts'];
 

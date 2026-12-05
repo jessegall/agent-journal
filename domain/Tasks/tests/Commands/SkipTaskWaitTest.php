@@ -11,7 +11,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(SkipTaskWaitCommand::class)]
 final class SkipTaskWaitTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

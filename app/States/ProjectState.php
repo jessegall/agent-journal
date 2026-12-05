@@ -139,7 +139,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
         $version = $event->version;
 
         $held = $this->admission;
-        $isRetiringOlderWork = $held !== null && ($version->rowId !== $held->id || $version->revision <= $held->revision);
+        $isRetiringOlderWork = $held !== null && ($version->recordId !== $held->id || $version->revision <= $held->revision);
 
         if (! $this->matches($version) || $isRetiringOlderWork) {
             return;
@@ -153,14 +153,14 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     private function applySnapshot(SessionProjectVersion $version, string $folder): void
     {
         $held = $this->admission;
-        $isSeen = $held !== null && $version->rowId === $held->id && $version->revision <= $held->revision;
+        $isSeen = $held !== null && $version->recordId === $held->id && $version->revision <= $held->revision;
 
         if ($isSeen || ! $this->matches($version) || ! SessionProject::hasVersion($version)) {
             return;
         }
 
         $this->admission = ProjectAdmission::from([
-            'id' => $version->rowId,
+            'id' => $version->recordId,
             'revision' => $version->revision,
             'folder' => $folder,
         ]);

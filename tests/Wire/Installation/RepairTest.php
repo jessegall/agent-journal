@@ -222,12 +222,12 @@ final class RepairTest extends TestCase
      */
     private function failing(string $service): array
     {
-        $row = $this->installation->faults()[$service];
-        $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $row['since']);
+        $record = $this->installation->faults()[$service];
+        $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $record['since']);
         // What the Services page shows beside a failure is proven by the healthy scenario; these compare the failure.
-        unset($row['name'], $row['type'], $row['since'], $row['role'], $row['health'], $row['startedAt'], $row['restarts']);
+        unset($record['name'], $record['type'], $record['since'], $record['role'], $record['health'], $record['startedAt'], $record['restarts']);
 
-        return $row;
+        return $record;
     }
 
     /**

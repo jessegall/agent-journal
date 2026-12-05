@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import Select from "@components/form/Select.vue";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import HintText from "@components/Text/HintText.vue";
@@ -89,7 +89,7 @@ function openDialog(): void {
 </script>
 
 <template>
-    <SettingRow compact width="medium" title="Project" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="project">
+    <SettingItem compact width="medium" title="Project" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="project">
         <template v-if="projects.length">
             <Select
                 v-model="chosenProject"
@@ -114,7 +114,7 @@ function openDialog(): void {
         <template v-if="loadFailed">
             <HintText role="status">Could not open Add project. Try again.</HintText>
         </template>
-    </SettingRow>
+    </SettingItem>
     <template v-if="canCreate && page.props.exportItems && page.props.githubAccount">
         <AddProjectDialog
             ref="projectDialog"

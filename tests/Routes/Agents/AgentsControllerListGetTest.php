@@ -64,7 +64,7 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
      */
     private function labelsAre(array $labels): callable
     {
-        return fn (Collection $rows) => $rows->pluck('label')->sort()->values()->all() === $labels;
+        return fn (Collection $records) => $records->pluck('label')->sort()->values()->all() === $labels;
     }
 
     private function seedAgents(): void

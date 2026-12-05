@@ -108,16 +108,16 @@ final class SettingsDocumentCast implements CastsAttributes
     /**
      * The entries of one list by key, each as its key and its encoded value.
      *
-     * @param  list<mixed>  $rows
+     * @param  list<mixed>  $records
      * @return array<string, array{key: string, value: EncodedValue}>
      *
      * @throws SettingsDocumentInvalid
      */
-    private function entries(string $owner, string $listName, array $rows): array
+    private function entries(string $owner, string $listName, array $records): array
     {
         $settingsByKey = [];
 
-        foreach ($rows as $position => $entry) {
+        foreach ($records as $position => $entry) {
             if (! $entry instanceof stdClass
                 || ! $this->holdsExactly($entry, ['key', 'value'])
                 || ! is_string($entry->key)

@@ -28,11 +28,11 @@ final class StateEffectsTest extends TestCase
         $this->assertNoResults($this->effectsIn(array_map(base_path(...), self::STATE_FOLDERS)));
     }
 
-    public function test_a_state_running_the_bus_or_writing_a_row_is_named_and_one_returning_a_command_passes(): void
+    public function test_a_state_running_the_bus_or_writing_a_record_is_named_and_one_returning_a_command_passes(): void
     {
         $this->assertSame([
             self::FIXTURES.'/RunsTheBus.php:25',
-            self::FIXTURES.'/WritesARow.php:21',
+            self::FIXTURES.'/WritesARecord.php:21',
         ], self::locationsOf($this->effectsIn([base_path(self::FIXTURES)])));
     }
 

@@ -10,7 +10,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Sessions\Dtos\StopConditionResultLine;
 use App\Sessions\Enums\StopConditionResultType;
 use App\Sessions\Resources\StopConditionResultResource;
-use App\Support\Concerns\InsertsRowSets;
+use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -39,7 +39,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class StopConditionResult extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsRowSets;
+    use InsertsRecordSets;
     use Linkable;
 
     /**

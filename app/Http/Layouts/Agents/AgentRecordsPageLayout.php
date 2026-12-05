@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Agents;
 
 use App\Agents\Contracts\AgentRecordList;
+use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
-use App\Agents\Data\AgentRecordPageData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Requests\Agents\AgentsRequest;
 use Illuminate\Container\Container;
@@ -36,7 +36,7 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
      * names none. Searching or reading on reloads only this.
      */
     #[Computed]
-    public AgentRecordPageData $records {
+    public AgentItemPageData $records {
         get => $this->records ??= $this->recordPage();
     }
 
@@ -75,7 +75,7 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
         return new PageComponentData(null, 'pages/agents/partials/AgentRecordTab');
     }
 
-    private function recordPage(): AgentRecordPageData
+    private function recordPage(): AgentItemPageData
     {
         $search = $this->request->searchWords();
 

@@ -13,7 +13,7 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -22,7 +22,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(DockRestartCommand::class)]
 final class DockRestartTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['dock_entries', 'chat_messages', 'agent_restarts', 'agent_stacks', 'shell_receipts'];
 

@@ -74,7 +74,7 @@ final class AdmitStackTest extends TestCase
             StackLockTimedOut::class,
             self::BUSY,
         );
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_the_next_command_of_the_session_runs_once_the_stack_is_given_back(): void
@@ -88,7 +88,7 @@ final class AdmitStackTest extends TestCase
 
         $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('after'));
 
-        $this->assertSame('after', $this->rowText($id));
+        $this->assertSame('after', $this->recordText($id));
     }
 
     public function test_a_command_of_another_session_is_not_held_up(): void
@@ -98,7 +98,7 @@ final class AdmitStackTest extends TestCase
 
         $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand(self::OTHER_SESSION));
 
-        $this->assertSame(self::OTHER_SESSION, $this->rowText($id));
+        $this->assertSame(self::OTHER_SESSION, $this->recordText($id));
     }
 
     public function test_a_nested_command_joins_the_outer_admission(): void
@@ -107,7 +107,7 @@ final class AdmitStackTest extends TestCase
 
         $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('nested'));
 
-        $this->assertSame('nested', $this->rowText($id));
+        $this->assertSame('nested', $this->recordText($id));
         $this->assertTrue($this->canTake(2));
     }
 
@@ -130,7 +130,7 @@ final class AdmitStackTest extends TestCase
 
         $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('user'));
 
-        $this->assertSame('user', $this->rowText($id));
+        $this->assertSame('user', $this->recordText($id));
     }
 
     private function hold(int $sessionIdNumber): void

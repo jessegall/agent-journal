@@ -5,7 +5,7 @@ import { usePage } from "@inertiajs/vue3";
 import FormErrors from "@components/form/FormErrors.vue";
 import ListPager from "@components/list/ListPager.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import type { ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
 import FolderActions from "./FolderActions.vue";
 import LinkedFolderCard from "./LinkedFolderCard.vue";
@@ -109,7 +109,7 @@ function removeProject(): void {
             <TitledSection title="Agents' worktrees" :level="3" compact data-project-worktrees>
                 <SettingGroup label="Agents' worktrees">
                     <template v-for="tree in worktrees.worktrees" :key="tree.id">
-                        <SettingRow
+                        <SettingItem
                             :title="`${tree.agentName}: ${tree.branch}`"
                             :hint="tree.diagnostic ?? `${tree.path}, from ${tree.baseCommit?.slice(0, 7) ?? 'its first commit'}`"
                             data-project-worktree
@@ -125,7 +125,7 @@ function removeProject(): void {
                                     @confirm="removeTree(tree.id)"
                                 />
                             </template>
-                        </SettingRow>
+                        </SettingItem>
                     </template>
                 </SettingGroup>
                 <ListPager :page="worktrees.page" :last-page="worktrees.lastPage" parameter="worktreePage" />

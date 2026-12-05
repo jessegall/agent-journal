@@ -22,7 +22,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AssignableListing;
-use App\Support\Eloquent\Concerns\FindsChangedRows;
+use App\Support\Eloquent\Concerns\FindsChangedRecords;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -96,7 +96,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
 {
     use AssignableListing;
     use BoundedReads;
-    use FindsChangedRows;
+    use FindsChangedRecords;
 
     /**
      * @use HasFactory<PlanFactory>

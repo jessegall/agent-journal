@@ -15,7 +15,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Search\TitleSearch;
-use App\Projects\Contracts\ProjectRowLabel;
+use App\Projects\Contracts\ProjectItemLabel;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
@@ -45,8 +45,8 @@ abstract class PlansPageLayout extends ListPageLayout
      * The plans page, with what it reads the plans from.
      */
     public function __construct(
-        #[Hidden, FromContainer(ProjectRowLabel::class)]
-        public readonly ProjectRowLabel $projectLabels,
+        #[Hidden, FromContainer(ProjectItemLabel::class)]
+        public readonly ProjectItemLabel $projectLabels,
         #[Hidden, FromContainer(DraftBuilders::class)]
         public readonly DraftBuilders $builders,
         #[Hidden, FromContainer(PlanCardResolver::class)]
@@ -68,11 +68,11 @@ abstract class PlansPageLayout extends ListPageLayout
         return $this->cards->query();
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
         $plans = new EloquentCollection($items->all());
 
-        return array_map($this->rowOf(...), $this->cards->cardsOfPlans($plans));
+        return array_map($this->itemOf(...), $this->cards->cardsOfPlans($plans));
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -139,7 +139,7 @@ abstract class PlansPageLayout extends ListPageLayout
         return $this->builders->offersGuided('plan');
     }
 
-    private function rowOf(PlanCard $card): ListPageItemData
+    private function itemOf(PlanCard $card): ListPageItemData
     {
         $address = route('plans.plan', ['plan' => $card->number], false);
         $href = $this->keepingListQuery($address);

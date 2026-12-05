@@ -66,8 +66,8 @@ final readonly class AgentList
     public function firstPageWith(array $targetAgentIds): AgentPageData
     {
         $pairIds = $this->pairChatIds();
-        $read = $this->pageRows($this->ranked($pairIds));
-        $onPage = array_map(fn (RankedAgent $row) => $row->agentId, array_slice($read, 0, self::PAGE_SIZE));
+        $read = $this->pageItems($this->ranked($pairIds));
+        $onPage = array_map(fn (RankedAgent $record) => $record->agentId, array_slice($read, 0, self::PAGE_SIZE));
         $missing = array_values(array_unique(array_diff($targetAgentIds, $onPage)));
 
         $extra = $this->extra($missing, $pairIds);
@@ -89,7 +89,7 @@ final readonly class AgentList
             $ranked->where(fn (Builder $after) => $this->afterCursor($after, $lastActiveAt, $cursor));
         }
 
-        return $this->pageOf($this->pageRows($ranked), []);
+        return $this->pageOf($this->pageItems($ranked), []);
     }
 
     /**
@@ -107,9 +107,9 @@ final readonly class AgentList
      * @param  Builder<Agent>  $ranked
      * @return list<RankedAgent>
      */
-    private function pageRows(Builder $ranked): array
+    private function pageItems(Builder $ranked): array
     {
-        return $this->rowsOf($ranked->limit(self::PAGE_SIZE + 1));
+        return $this->itemsOf($ranked->limit(self::PAGE_SIZE + 1));
     }
 
     /**
@@ -136,20 +136,20 @@ final readonly class AgentList
     }
 
     /**
-     * @param  list<RankedAgent>  $rows
+     * @param  list<RankedAgent>  $records
      * @return list<AgentOptionData>
      */
-    private function optionsOf(array $rows): array
+    private function optionsOf(array $records): array
     {
-        $pairs = array_map(fn (RankedAgent $row) => [
-            $row->agentId,
-            $row,
-        ], $rows);
+        $pairs = array_map(fn (RankedAgent $record) => [
+            $record->agentId,
+            $record,
+        ], $records);
 
         $byAgent = array_column($pairs, 1, 0);
 
         $agents = $this->agents->visibleAmong(array_keys($byAgent));
-        $inboxIds = array_values(array_filter(array_map(fn (RankedAgent $row) => $row->inboxId, $rows)));
+        $inboxIds = array_values(array_filter(array_map(fn (RankedAgent $record) => $record->inboxId, $records)));
         $unread = $this->unreadIn($inboxIds);
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
@@ -166,14 +166,14 @@ final readonly class AgentList
             $restarts,
             $canEditProjects,
         ): AgentOptionData {
-            $row = $byAgent[$agent->agentId];
+            $record = $byAgent[$agent->agentId];
 
-            $unreadCount = $row->inboxId === null ? 0 : $unread[$row->inboxId] ?? 0;
-            $lastActiveAt = $this->lastActiveAt($row);
-            $waitsOnYou = $row->inboxId !== null && in_array($row->inboxId, $waiting, true);
+            $unreadCount = $record->inboxId === null ? 0 : $unread[$record->inboxId] ?? 0;
+            $lastActiveAt = $this->lastActiveAt($record);
+            $waitsOnYou = $record->inboxId !== null && in_array($record->inboxId, $waiting, true);
 
             $activity = new AgentChatSummary(
-                $row->inboxId,
+                $record->inboxId,
                 $unreadCount,
                 $lastActiveAt,
                 $waitsOnYou,
@@ -224,7 +224,7 @@ final readonly class AgentList
      * @param  Builder<Agent>  $ranked
      * @return list<RankedAgent>
      */
-    private function rowsOf(Builder $ranked): array
+    private function itemsOf(Builder $ranked): array
     {
         $rankedAgents = $ranked->get()->map(function (Agent $agent): RankedAgent {
             $inboxId = $agent->getRawOriginal('inbox_id');
@@ -307,16 +307,16 @@ final readonly class AgentList
             return [];
         }
 
-        return $this->rowsOf($this->ranked($pairIds)->whereKey($missing)->limit(count($missing)));
+        return $this->itemsOf($this->ranked($pairIds)->whereKey($missing)->limit(count($missing)));
     }
 
-    private function lastActiveAt(RankedAgent $row): CarbonImmutable|null
+    private function lastActiveAt(RankedAgent $record): CarbonImmutable|null
     {
-        if ($row->lastActiveAt === null) {
+        if ($record->lastActiveAt === null) {
             return null;
         }
 
-        return CarbonImmutable::parse($row->lastActiveAt);
+        return CarbonImmutable::parse($record->lastActiveAt);
     }
 
     /**

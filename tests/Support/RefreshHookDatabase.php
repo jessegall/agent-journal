@@ -101,7 +101,7 @@ trait RefreshHookDatabase
      *
      * @return list<string>
      */
-    protected function tablesHoldingRows(): array
+    protected function tablesHoldingRecords(): array
     {
         $connection = $this->app->make(DatabaseManager::class)->connection();
         $tables = array_map(

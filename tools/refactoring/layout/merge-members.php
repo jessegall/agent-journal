@@ -68,13 +68,13 @@ function main(array $arguments): void
  */
 function mergeRows(string $listPath): array
 {
-    $rows = [];
+    $records = [];
 
     foreach (file($listPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
         [$old, $kept, $from, $to, $mode] = array_pad(preg_split('/\s+/', trim($line)) ?: [], 5, '');
 
         if ($mode === 'merge') {
-            $rows[] = [
+            $records[] = [
                 ltrim($old, '\\'),
                 ltrim($kept, '\\'),
                 $from,
@@ -83,7 +83,7 @@ function mergeRows(string $listPath): array
         }
     }
 
-    return $rows;
+    return $records;
 }
 
 /**

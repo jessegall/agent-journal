@@ -7,7 +7,7 @@ import type { TaskGraphEdge, TaskGraphNode } from "@generated/types/tasks";
 export const NODE_WIDTH = 188;
 export const NODE_HEIGHT = 44;
 export const COLUMN_GAP = 72;
-export const ROW_GAP = 14;
+export const ITEM_GAP = 14;
 
 export type Position = { x: number; y: number };
 
@@ -76,7 +76,7 @@ export function layoutOf(
         column.forEach((id, rowIndex) => {
             positions[id] = {
                 x: columnIndex * (NODE_WIDTH + COLUMN_GAP),
-                y: rowIndex * (NODE_HEIGHT + ROW_GAP),
+                y: rowIndex * (NODE_HEIGHT + ITEM_GAP),
             };
         });
     });
@@ -86,7 +86,7 @@ export function layoutOf(
     return {
         positions,
         width: Math.max(0, columns.length * (NODE_WIDTH + COLUMN_GAP) - COLUMN_GAP),
-        height: Math.max(0, tallest * (NODE_HEIGHT + ROW_GAP) - ROW_GAP),
+        height: Math.max(0, tallest * (NODE_HEIGHT + ITEM_GAP) - ITEM_GAP),
     };
 }
 

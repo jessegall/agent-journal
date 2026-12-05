@@ -66,7 +66,7 @@ trait InstallsCommandModules
         MiddlewareDeclaration ...$extraNotesMiddleware,
     ): CommandStepLog {
         $this->installCommandRegistry($alsoRequired, ...$extraNotesMiddleware);
-        $this->createModuleRows();
+        $this->createModuleRecords();
 
         return $this->app->make(CommandStepLog::class);
     }
@@ -76,10 +76,10 @@ trait InstallsCommandModules
      */
     protected function setUpInstallsCommandModules(): void
     {
-        $this->createModuleRows();
+        $this->createModuleRecords();
     }
 
-    private function createModuleRows(): void
+    private function createModuleRecords(): void
     {
         if (Schema::hasTable('module_command_rows')) {
             return;

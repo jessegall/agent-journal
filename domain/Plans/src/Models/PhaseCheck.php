@@ -9,7 +9,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Dtos\PublishedResult;
 use App\Records\Contracts\ReadableModel;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Resources\PhaseCheckResource;
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class PhaseCheck extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     public const string CREATED_AT = 'recorded_at';

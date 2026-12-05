@@ -29,7 +29,7 @@ use Tests\Fixtures\Hooks\Ticks\ScriptedTickState;
 use Tests\Fixtures\Hooks\Ticks\TickScript;
 use Tests\Fixtures\Hooks\Ticks\UnreadState;
 use Tests\Support\BuildsTickingStacks;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\FakeMonotonicClock;
 use Tests\Support\FakeServerClock;
@@ -44,7 +44,7 @@ use Tests\TestCase;
 final class GuardTickOriginTest extends TestCase
 {
     use BuildsTickingStacks;
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agents', 'agent_sessions', 'agent_stacks', 'engine_frame_times'];
 

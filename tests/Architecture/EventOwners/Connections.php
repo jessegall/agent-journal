@@ -24,21 +24,21 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     HostMachineFolderConnected::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'HostMachineFolder::create',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new HostMachineFolderConnected('folder', 'project', CarbonImmutable::now()),
     ],
     HostMachineFolderRemoved::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'HostMachineFolder::remove',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new HostMachineFolderRemoved('folder', 'project', CarbonImmutable::now()),
     ],
     ProjectExportAttemptChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => [
             'ProjectExportAttempt::create',
             'ProjectExportAttempt::recordPath',
@@ -51,14 +51,14 @@ return [
         'sample' => fn () => new ProjectExportAttemptChanged('attempt', ProjectExportAttemptStatus::Waiting),
     ],
     ProjectCreated::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Project::create',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProjectCreated('project', new DateTimeImmutable('2026-01-01')),
     ],
     ProjectFolderPrepared::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'ProjectFolder::verify',
         'migrated' => true,
         'builders' => [],
@@ -72,28 +72,28 @@ return [
         ],
     ],
     ProjectFolderRemoved::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'ProjectFolder::remove',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProjectFolderRemoved('project', new DateTimeImmutable('2026-01-01')),
     ],
     ProjectFolderPreparationStarted::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'ProjectFolder::prepareAgainFrom',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProjectFolderPreparationStarted('project', new DateTimeImmutable('2026-01-01')),
     ],
     ProjectFolderFailed::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'ProjectFolder::fail',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProjectFolderFailed('project', new DateTimeImmutable('2026-01-01')),
     ],
     ProjectWorktreeChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'ProjectWorktree::raiseChanged',
         'migrated' => true,
         'builders' => [],

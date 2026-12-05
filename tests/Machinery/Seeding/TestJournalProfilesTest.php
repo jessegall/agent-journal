@@ -12,7 +12,7 @@ use App\Settings\CoreSettings;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Profiles\TestProposals;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalProfilesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The profile and settings commands commit for real, so these tables are emptied around each test.

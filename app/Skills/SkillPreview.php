@@ -36,7 +36,7 @@ final readonly class SkillPreview
             Agent::query()->byName()->limit(self::MOST_AGENTS)->get()->all(),
         ));
 
-        $rows = array_map(fn (Agent $agent) => $this->rowFor($skill, $agent), $agents);
+        $records = array_map(fn (Agent $agent) => $this->recordFor($skill, $agent), $agents);
 
         return [
             'key' => $skill->key->key,
@@ -44,7 +44,7 @@ final readonly class SkillPreview
                 ? 'everyone in the authorized installation scope'
                 : 'agents whose condition matches',
             'condition' => $skill->condition->toArray(),
-            'agents' => $rows,
+            'agents' => $records,
         ];
     }
 
@@ -95,7 +95,7 @@ final readonly class SkillPreview
      *
      * @return array{agent: string, name: string, outcome: string, reason: string}
      */
-    private function rowFor(SkillEntry $skill, Agent $agent): array
+    private function recordFor(SkillEntry $skill, Agent $agent): array
     {
         try {
             $evaluation = $skill->condition->evaluate($this->contexts->forAgent($agent));

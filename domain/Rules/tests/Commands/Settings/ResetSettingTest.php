@@ -12,7 +12,7 @@ use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 use App\Support\Storage\SettingsDocument;
 use Domain\Rules\RulesDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsCommandModules;
@@ -28,7 +28,7 @@ use Tests\TestCase;
 final class ResetSettingTest extends TestCase
 {
     use ChangesReviewsSettings;
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsCommandModules;
     use UsesReviewsSettings;
 

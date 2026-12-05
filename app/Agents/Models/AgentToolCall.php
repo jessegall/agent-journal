@@ -71,16 +71,16 @@ final class AgentToolCall extends JournalModel implements ReadableModel
      */
     public static function create(ActorReference $agent, RecordedToolCall $call): self
     {
-        $row = new self();
-        $row->tool = $call->tool;
-        $row->arguments = $call->arguments;
-        $row->answer = $call->reply;
-        $row->outcome = $call->outcome;
-        $row->milliseconds = $call->milliseconds;
-        $row->belongTo($agent);
-        $row->save();
+        $record = new self();
+        $record->tool = $call->tool;
+        $record->arguments = $call->arguments;
+        $record->answer = $call->reply;
+        $record->outcome = $call->outcome;
+        $record->milliseconds = $call->milliseconds;
+        $record->belongTo($agent);
+        $record->save();
 
-        return $row;
+        return $record;
     }
 
     // ----------[ Mutations ]----------

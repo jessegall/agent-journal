@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import InlineLoading from "@components/feedback/InlineLoading.vue";
-import LinkedListRow from "@components/list/LinkedListRow.vue";
+import LinkedListItem from "@components/list/LinkedListItem.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { load, tasksAgentTasks } from "@shared/loaders";
 import type { TaskListView } from "@generated/types/tasks";
@@ -30,17 +30,17 @@ watch(
     <template v-if="tasks === null">
         <InlineLoading class="p-3">Reading the tasks…</InlineLoading>
     </template>
-    <template v-else-if="tasks.rows.length === 0">
+    <template v-else-if="tasks.items.length === 0">
         <div class="p-6"><EmptyState title="No tasks" text="The child holds no task." /></div>
     </template>
     <template v-else>
         <ul class="divide-y divide-line" data-subagent-tasks>
-            <template v-for="row in tasks.rows" :key="row.id">
-                <LinkedListRow :href="taskRoute.url(row.number)" :status="row.status" compact>
+            <template v-for="task in tasks.items" :key="task.id">
+                <LinkedListItem :href="taskRoute.url(task.number)" :status="task.status" compact>
                     <template #title>
-                        <span class="mr-2 text-text-3 tabular-nums">#{{ row.number }}</span>{{ row.title }}
+                        <span class="mr-2 text-text-3 tabular-nums">#{{ task.number }}</span>{{ task.title }}
                     </template>
-                </LinkedListRow>
+                </LinkedListItem>
             </template>
         </ul>
     </template>

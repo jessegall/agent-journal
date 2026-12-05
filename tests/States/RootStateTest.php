@@ -20,7 +20,7 @@ use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
@@ -36,7 +36,7 @@ use Tests\TestCase;
 #[TestsState(RootState::class)]
 final class RootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
     /**

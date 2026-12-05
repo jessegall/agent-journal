@@ -9,10 +9,10 @@ use Carbon\CarbonImmutable;
 use Domain\Problems\Commands\ChangeProblem\ChangeProblemCommand;
 use Domain\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
 use Domain\Problems\Data\ProblemSubject;
-use Domain\Problems\Dtos\ProblemRowAction;
+use Domain\Problems\Dtos\ProblemItemAction;
 use Domain\Problems\Dtos\ProblemVersion;
 use Domain\Problems\Enums\ProblemBulkAction;
-use Domain\Problems\Enums\ProblemRowActionType;
+use Domain\Problems\Enums\ProblemItemActionType;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
@@ -43,10 +43,10 @@ final class ChangeProblemTest extends TestCase
 
     public function test_a_problem_is_hidden_and_shown_again(): void
     {
-        $this->journal->asOwner($this->rowChange(ProblemRowActionType::Ignore, $this->active()->version));
+        $this->journal->asOwner($this->recordChange(ProblemItemActionType::Ignore, $this->active()->version));
         $isHidden = $this->isIgnored();
 
-        $this->journal->asOwner($this->rowChange(ProblemRowActionType::Show, $this->active()->version));
+        $this->journal->asOwner($this->recordChange(ProblemItemActionType::Show, $this->active()->version));
 
         $this->assertTrue($isHidden);
         $this->assertFalse($this->isIgnored());
@@ -54,7 +54,7 @@ final class ChangeProblemTest extends TestCase
 
     public function test_showing_all_shows_every_hidden_problem(): void
     {
-        $this->journal->asOwner($this->rowChange(ProblemRowActionType::Ignore, $this->active()->version));
+        $this->journal->asOwner($this->recordChange(ProblemItemActionType::Ignore, $this->active()->version));
 
         $this->journal->asOwner(new ChangeProblemCommand(ProblemBulkAction::ShowAll));
 
@@ -64,17 +64,17 @@ final class ChangeProblemTest extends TestCase
     public function test_a_version_the_owner_did_not_see_is_refused(): void
     {
         $stale = $this->active()->version + 1;
-        $hideStale = fn () => $this->journal->asOwner($this->rowChange(ProblemRowActionType::Ignore, $stale));
+        $hideStale = fn () => $this->journal->asOwner($this->recordChange(ProblemItemActionType::Ignore, $stale));
 
         $this->assertThrows($hideStale, ProblemRefused::class);
         $this->assertFalse($this->isIgnored());
     }
 
-    private function rowChange(ProblemRowActionType $type, int $version): ChangeProblemCommand
+    private function recordChange(ProblemItemActionType $type, int $version): ChangeProblemCommand
     {
         $shown = new ProblemVersion($this->active()->id, $version);
 
-        return new ChangeProblemCommand(new ProblemRowAction($type, $shown));
+        return new ChangeProblemCommand(new ProblemItemAction($type, $shown));
     }
 
     private function isIgnored(): bool

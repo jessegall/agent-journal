@@ -44,29 +44,29 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): array
     {
-        $rows = SessionProject::findOfSession($session->id);
+        $records = SessionProject::findOfSession($session->id);
 
-        return array_map(fn (SessionProject $row) => $this->mountsOfRow($session, $row), $rows);
+        return array_map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record), $records);
     }
 
     /**
      * @throws ProjectFolderRefused when the folder is not ready, its repository cannot be read or its worktree made
      */
-    private function mountsOfRow(AgentSession $session, SessionProject $row): ProjectMounts
+    private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMounts
     {
-        $folder = ProjectFolder::findReadyOfProject($row->project_id)
-            ?? throw ProjectFolderRefused::notReady($row->project_id);
+        $folder = ProjectFolder::findReadyOfProject($record->project_id)
+            ?? throw ProjectFolderRefused::notReady($record->project_id);
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
         // on since.
-        $this->recordGitStartOf($row, $folder);
-        $mounts = $this->folderMountsOf($row, $folder);
+        $this->recordGitStartOf($record, $folder);
+        $mounts = $this->folderMountsOf($record, $folder);
 
-        if ($row->mode !== WorkspaceMode::Worktree) {
+        if ($record->mode !== WorkspaceMode::Worktree) {
             return $mounts;
         }
 
-        $startCommit = $row->start_commit ?? throw ProjectFolderRefused::noStartCommit($row->project_id);
+        $startCommit = $record->start_commit ?? throw ProjectFolderRefused::noStartCommit($record->project_id);
         $tree = $this->worktrees->checkoutFor($folder, $session->agent_id, $startCommit);
         $tree->assertReady();
 
@@ -79,9 +79,9 @@ final readonly class ProjectService
      *
      * @throws ProjectFolderRefused when the repository cannot be read
      */
-    private function recordGitStartOf(SessionProject $row, ProjectFolder $folder): void
+    private function recordGitStartOf(SessionProject $record, ProjectFolder $folder): void
     {
-        if ($row->hasRecordedGitStart()) {
+        if ($record->hasRecordedGitStart()) {
             return;
         }
 
@@ -91,7 +91,7 @@ final readonly class ProjectService
             throw ProjectFolderRefused::gitUnreadable($observed->diagnostic);
         }
 
-        $row->recordGitStart($observed);
+        $record->recordGitStart($observed);
     }
 
     /**
@@ -99,8 +99,8 @@ final readonly class ProjectService
      */
     public function admit(AgentSession $session): void
     {
-        foreach (SessionProject::findOfSession($session->id) as $row) {
-            $row->admit();
+        foreach (SessionProject::findOfSession($session->id) as $record) {
+            $record->admit();
         }
     }
 
@@ -113,20 +113,20 @@ final readonly class ProjectService
     public function reconcile(AgentSession $session): void
     {
         $workspaces = Agent::resolveDesiredWorkspacesOf($session->agent_id);
-        $rows = array_column(SessionProject::findOfSession($session->id), null, 'project_id');
+        $records = array_column(SessionProject::findOfSession($session->id), null, 'project_id');
         $hasTaken = SessionTurn::hasTurnsOf($session->id);
 
         foreach ($workspaces as $index => $workspace) {
-            $row = $this->followedRow($session, $rows[$workspace->projectId] ?? null, $workspace, $index === 0);
-            unset($rows[$workspace->projectId]);
+            $record = $this->followedRecord($session, $records[$workspace->projectId] ?? null, $workspace, $index === 0);
+            unset($records[$workspace->projectId]);
 
             if ($hasTaken) {
-                $row->admit();
+                $record->admit();
             }
         }
 
-        foreach ($rows as $row) {
-            $row->leave();
+        foreach ($records as $record) {
+            $record->leave();
         }
     }
 
@@ -140,8 +140,8 @@ final readonly class ProjectService
             return;
         }
 
-        foreach (SessionProject::findOfSession($session->id) as $row) {
-            $row->release();
+        foreach (SessionProject::findOfSession($session->id) as $record) {
+            $record->release();
         }
     }
 
@@ -187,14 +187,14 @@ final readonly class ProjectService
      *
      * @throws ProjectFolderRefused when the installation no longer exports the folder
      */
-    private function folderMountsOf(SessionProject $row, ProjectFolder $folder): ProjectMounts
+    private function folderMountsOf(SessionProject $record, ProjectFolder $folder): ProjectMounts
     {
         $missing = ProjectFolderRefused::unknownExport($folder->export_id);
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
-        $containerFolder = Project::resolveContainerFolderOf($row->project_id);
+        $containerFolder = Project::resolveContainerFolderOf($record->project_id);
 
         return new ProjectMounts(
-            $row->project_id,
+            $record->project_id,
             $export,
             $containerFolder,
             $folder->allows_direct_write,
@@ -202,18 +202,18 @@ final readonly class ProjectService
         );
     }
 
-    private function followedRow(
+    private function followedRecord(
         AgentSession $session,
-        SessionProject|null $row,
+        SessionProject|null $record,
         ProjectWorkspace $workspace,
         bool $isMain,
     ): SessionProject {
-        if ($row === null) {
+        if ($record === null) {
             return SessionProject::create($session, $workspace, $isMain);
         }
 
-        $row->changeTo($workspace, $isMain, $session->agent_id);
+        $record->changeTo($workspace, $isMain, $session->agent_id);
 
-        return $row;
+        return $record;
     }
 }

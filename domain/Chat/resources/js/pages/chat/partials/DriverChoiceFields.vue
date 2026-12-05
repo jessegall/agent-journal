@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import { Link } from "@inertiajs/vue3";
 import Select from "@components/form/Select.vue";
 import { accountsPage } from "@shared/sessionStarts";
@@ -14,7 +14,7 @@ defineProps<{ picker: DriverChoiceState }>();
 
 <template>
     <div class="flex flex-col gap-2.5">
-        <SettingRow compact width="long" title="Account" v-slot="{ titleId }">
+        <SettingItem compact width="long" title="Account" v-slot="{ titleId }">
             <template v-if="picker.signedIn.value.length > 0">
                 <Select
                     :model-value="picker.accountId.value"
@@ -31,8 +31,8 @@ defineProps<{ picker: DriverChoiceState }>();
                     <Link :href="accountsPage.url()" class="underline">Add one on Accounts</Link></span
                 >
             </template>
-        </SettingRow>
-        <SettingRow compact width="long" title="Model" v-slot="{ titleId }">
+        </SettingItem>
+        <SettingItem compact width="long" title="Model" v-slot="{ titleId }">
             <Select
                 :model-value="picker.model.value"
                 :options="picker.modelOptions.value"
@@ -41,6 +41,6 @@ defineProps<{ picker: DriverChoiceState }>();
                 class="flex-1"
                 @update:model-value="(chosen: string | null) => (picker.model.value = chosen)"
             />
-        </SettingRow>
+        </SettingItem>
     </div>
 </template>

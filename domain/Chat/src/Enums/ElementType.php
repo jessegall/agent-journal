@@ -10,7 +10,7 @@ namespace Domain\Chat\Enums;
 enum ElementType: string
 {
     case Stack = 'stack';
-    case Row = 'row';
+    case Inline = 'row';
     case Group = 'group';
     case Disclosure = 'disclosure';
     case Subtitle = 'subtitle';
@@ -26,7 +26,7 @@ enum ElementType: string
     public function isContainer(): bool
     {
         return match ($this) {
-            self::Stack, self::Row, self::Group, self::Disclosure => true,
+            self::Stack, self::Inline, self::Group, self::Disclosure => true,
             default => false,
         };
     }

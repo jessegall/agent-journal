@@ -9,7 +9,7 @@ use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
 use App\Support\StackOperationDeadline;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -19,7 +19,7 @@ use Tests\TestCase;
 #[TestsMachinery(Transaction::class)]
 final class TransactionTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

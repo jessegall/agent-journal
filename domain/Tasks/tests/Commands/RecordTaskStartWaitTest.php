@@ -9,7 +9,7 @@ use Domain\Tasks\Commands\RecordTaskStartWait\RecordTaskStartWaitCommand;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -18,7 +18,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(RecordTaskStartWaitCommand::class)]
 final class RecordTaskStartWaitTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The wait's stack push commits for real, so these tests commit and empty what they wrote.

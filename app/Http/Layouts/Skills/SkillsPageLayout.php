@@ -6,15 +6,15 @@ namespace App\Http\Layouts\Skills;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\Skills\SkillShowPage;
-use App\Http\View\Skills\SkillRow;
-use App\Http\View\Skills\SkillRows;
+use App\Http\View\Skills\SkillItem;
+use App\Http\View\Skills\SkillItems;
 use App\Http\View\Skills\SkillSearch;
 use App\Skills\Enums\SkillStateFilter;
 use App\Skills\Shipped\JournalSkill;
@@ -26,12 +26,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Every Skills page: every skill, on or off, searched and filtered. What fills the slot beside the list is each page's
  * own: where to start, or one skill's page.
  *
- * @extends ListPageLayout<SkillRow>
+ * @extends ListPageLayout<SkillItem>
  */
 #[TypeScript]
 abstract class SkillsPageLayout extends ListPageLayout
 {
-    use MakesRowsOneByOne;
+    use MakesItemsOneByOne;
 
     public const string COMPONENT = 'skills/Index';
 
@@ -39,8 +39,8 @@ abstract class SkillsPageLayout extends ListPageLayout
      * The skills page, with what it reads the skills from.
      */
     public function __construct(
-        #[Hidden, FromContainer(SkillRows::class)]
-        public readonly SkillRows $skills,
+        #[Hidden, FromContainer(SkillItems::class)]
+        public readonly SkillItems $skills,
     ) {}
 
     public function component(): string
@@ -99,28 +99,28 @@ abstract class SkillsPageLayout extends ListPageLayout
         return SkillStateFilter::class;
     }
 
-    private function rowOf(SkillRow $row): ListPageItemData
+    private function itemOf(SkillItem $item): ListPageItemData
     {
-        $address = route(SkillShowPage::ROUTE, ['skill' => $row->key], false);
+        $address = route(SkillShowPage::ROUTE, ['skill' => $item->key], false);
         $href = $this->keepingListQuery($address);
-        $line = "{$this->standingOf($row)} · {$row->description}";
+        $line = "{$this->standingOf($item)} · {$item->description}";
 
-        return ListPageItemData::link($row->key, $row->key, $line, $href);
+        return ListPageItemData::link($item->key, $item->key, $line, $href);
     }
 
     /**
      * Off for a skill that is off, or else how many profiles get it.
      */
-    private function standingOf(SkillRow $row): string
+    private function standingOf(SkillItem $item): string
     {
-        if (! $row->isOn) {
+        if (! $item->isOn) {
             return 'Off';
         }
 
-        return match ($row->profileCount) {
+        return match ($item->profileCount) {
             0 => 'No profiles',
             1 => '1 profile',
-            default => "{$row->profileCount} profiles",
+            default => "{$item->profileCount} profiles",
         };
     }
 }

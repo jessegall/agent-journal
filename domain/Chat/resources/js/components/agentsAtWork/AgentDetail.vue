@@ -6,7 +6,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { load, chatSubagentChat, webAgentToolCalls } from "@shared/loaders";
 import type { AgentToolCallsData } from "@shared/CoreTypes";
-import type { ChatRowsPageData, SubagentData } from "@generated/types/chat";
+import type { ChatItemsPageData, SubagentData } from "@generated/types/chat";
 import { router } from "@inertiajs/vue3";
 import { startPair } from "@generated/routes/chat";
 import { ref, watch } from "vue";
@@ -29,7 +29,7 @@ const TABS = [
 ];
 
 const tab = ref("chat");
-const conversation = ref<ChatRowsPageData | null>(null);
+const conversation = ref<ChatItemsPageData | null>(null);
 const activity = ref<AgentToolCallsData | null>(null);
 
 watch(

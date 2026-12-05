@@ -13,7 +13,7 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\MessageReadEntry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -25,7 +25,7 @@ use Tests\TestCase;
 #[TestsCommand(ReadMessageCommand::class)]
 final class ReadMessageTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages', 'message_reads'];
 

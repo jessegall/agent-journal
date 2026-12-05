@@ -49,10 +49,10 @@ final class AgentSessionsTest extends TestCase
 
         $this->journal->openSession('Main', 'First');
 
-        $rows = SessionProject::findOfSession($this->journal->sessionOf('Main')->id);
+        $records = SessionProject::findOfSession($this->journal->sessionOf('Main')->id);
         $this->assertSame(
             [[$orchard, WorkspaceMode::Direct, true, false], [$books, WorkspaceMode::Worktree, false, true]],
-            array_map(fn (SessionProject $row) => [$row->project_id, $row->mode, $row->is_main, $row->worktree !== null], $rows),
+            array_map(fn (SessionProject $record) => [$record->project_id, $record->mode, $record->is_main, $record->worktree !== null], $records),
         );
     }
 

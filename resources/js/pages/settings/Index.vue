@@ -4,13 +4,13 @@ import { computed, onUnmounted, reactive, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Input from "@components/form/Input.vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import ListRow from "@components/list/ListRow.vue";
+import ListItem from "@components/list/ListItem.vue";
 import Select from "@components/form/Select.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
-import type { ListPageItemData, SettingRowView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
+import type { ListPageItemData, SettingItemView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
 import { useAppContext } from "@shared/appContext";
 import { load, settingsServices } from "@shared/loaders";
 import type { ServiceGroup, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
@@ -54,20 +54,20 @@ const { update } = useAppContext();
 const isUpdating = computed(() => update.value !== undefined && updateProgress[update.value.step].step !== undefined);
 const requestedService = computed(() => props.service || undefined);
 const reports = reactive<Partial<Record<ServiceGroup, ServicesPageData>>>({});
-const engineRows = ref<ServiceListItemData[]>([]);
+const engineItems = ref<ServiceListItemData[]>([]);
 const lastObserved = ref<string | null>(null);
-const diagnosticRow = computed(() => props.layout.items.find(row => row.key === SERVICES_SECTION));
+const diagnosticItem = computed(() => props.layout.items.find(row => row.key === SERVICES_SECTION));
 const serviceSummary = computed(() => {
     const counts: string[] = [];
-    if (reports.engine?.isAvailable) counts.push(`${engineRows.value.length} ${props.serviceLabels.engine}`);
+    if (reports.engine?.isAvailable) counts.push(`${engineItems.value.length} ${props.serviceLabels.engine}`);
     if (reports.agents?.isAvailable) counts.push(`${reports.agents.items.length} ${props.serviceLabels.agents}`);
 
-    return counts.length ? counts.join(", ") : diagnosticRow.value?.line;
+    return counts.length ? counts.join(", ") : diagnosticItem.value?.line;
 });
 const serviceStatus = computed(() => {
     if (isUpdating.value) return { label: props.serviceLabels.updating, tone: "busy" } as const;
     if (!reports.engine?.isAvailable) return { label: props.serviceLabels.missing, tone: "waiting" } as const;
-    const down = engineRows.value.filter((row) => serviceState(row, true, false).tone === "danger").length;
+    const down = engineItems.value.filter((row) => serviceState(row, true, false).tone === "danger").length;
     const downLabel = `${down} ${props.serviceLabels.down}`;
 
     return down > 0
@@ -87,7 +87,7 @@ async function readServices(): Promise<void> {
         const report = answer?.status === "ok" ? answer.value : { group, isAvailable: false, observedAt: null, items: [] };
         reports[group] = report;
         if (group === "engine" && report.isAvailable) {
-            engineRows.value = report.items;
+            engineItems.value = report.items;
             lastObserved.value = report.observedAt;
         }
     }
@@ -112,7 +112,7 @@ function send(url: string, group: SettingsGroupView, values: Record<string, stri
     );
 }
 
-function saveSetting(group: SettingsGroupView, row: SettingRowView, value: string): void {
+function saveSetting(group: SettingsGroupView, row: SettingItemView, value: string): void {
     if (value !== row.text) send(props.saveForm.url, group, { [row.key]: value });
 }
 
@@ -125,7 +125,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
     <ListPageLayout :layout="layout" :is-reader-shown="Boolean(section)"
         :reader-width="isDiagnostic ? 'unrestricted' : 'settings'">
         <template #row="{ item, selected }">
-            <ListRow :variant="item.line === null ? 'single' : 'two'" opens :selected="selected" :data-setting-group="item.key"
+            <ListItem :variant="item.line === null ? 'single' : 'two'" opens :selected="selected" :data-setting-group="item.key"
                 @click="open(item)">
                 <template #title>{{ item.label }}</template>
                 <template #subline>{{ item.key === SERVICES_SECTION ? serviceSummary : item.line }}</template>
@@ -133,11 +133,11 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                     <template v-if="item.key === SERVICES_SECTION"><StateBadge v-bind="serviceStatus" /></template>
                     <template v-else><StateBadge :label="item.markLabel!" tone="quiet" /></template>
                 </template>
-            </ListRow>
+            </ListItem>
         </template>
         <template #reader>
             <template v-if="isServices">
-                <ServicesReader :reports="reports" :engine-rows="engineRows" :is-updating="isUpdating"
+                <ServicesReader :reports="reports" :engine-items="engineItems" :is-updating="isUpdating"
                     :requested-group="serviceGroup" :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
             </template>
             <template v-else-if="isRequestLog"><RequestLogReader /></template>
@@ -155,8 +155,8 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                         </template>
                     </ReaderHeader>
                     <SettingGroup :label="chosen.label">
-                        <template v-for="row in chosen.rows" :key="row.key">
-                            <SettingRow :title="row.label" :hint="row.description ?? undefined" :data-setting="row.key">
+                        <template v-for="row in chosen.items" :key="row.key">
+                            <SettingItem :title="row.label" :hint="row.description ?? undefined" :data-setting="row.key">
                                 <template v-if="!row.isEditable || row.text === null">
                                     <span class="text-text-2">{{ row.text ?? unavailableLabel }}</span>
                                 </template>
@@ -188,10 +188,10 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                         "
                                     />
                                 </template>
-                            </SettingRow>
+                            </SettingItem>
                         </template>
                     </SettingGroup>
-                    <template v-if="chosen.rows.some((row) => row.isChanged)">
+                    <template v-if="chosen.items.some((row) => row.isChanged)">
                         <Button size="small" variant="ghost" data-setting-reset @click="send(resetForm.url, chosen!, {})"
                             >{{ resetForm.sendLabel }}</Button
                         >

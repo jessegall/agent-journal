@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Mutations;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
@@ -28,11 +28,11 @@ final readonly class StatePush
     /**
      * Pushes the state and answers the stack as it was saved, for a caller that checks what the push left.
      */
-    public function push(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
+    public function push(StackTarget $target, AgentStackRecord $record, AgentState $state): AgentStack
     {
-        $before = $this->restorer->restore($row->frames, $row->target);
+        $before = $this->restorer->restore($record->frames, $record->target);
         $after = $this->prepare($before, $state);
-        $this->settle($target, $row, $before, $after);
+        $this->settle($target, $record, $before, $after);
 
         return $after;
     }
@@ -49,27 +49,27 @@ final readonly class StatePush
      * Saves the stack, then runs its moments once, so a moment's command finds its frame saved, then saves again what a
      * state set on entering, resuming or leaving.
      */
-    public function settle(StackTarget $target, AgentStackRow $row, AgentStack $before, AgentStack $after): void
+    public function settle(StackTarget $target, AgentStackRecord $record, AgentStack $before, AgentStack $after): void
     {
-        $this->persist($row, $before, $after);
+        $this->persist($record, $before, $after);
         $saved = $after->records();
         $this->runMoments($target, $before, $after);
 
         if ($after->records() != $saved) {
-            $row->saveFrames($after->records(), $this->types->ticking());
+            $record->saveFrames($after->records(), $this->types->ticking());
         }
     }
 
     /**
      * Saves the stack when it differs from what the row held, by its frames or by their values.
      */
-    public function persist(AgentStackRow $row, AgentStack $before, AgentStack $after): void
+    public function persist(AgentStackRecord $record, AgentStack $before, AgentStack $after): void
     {
         if ($after->records() == $before->records()) {
             return;
         }
 
-        $row->saveFrames($after->records(), $this->types->ticking());
+        $record->saveFrames($after->records(), $this->types->ticking());
     }
 
     private function runMoments(StackTarget $target, AgentStack $before, AgentStack $after): void

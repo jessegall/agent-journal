@@ -6,7 +6,7 @@ namespace Domain\Questions\Tests\Fixtures;
 
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 
 /**
  * A question arranged through the journal is open until its target answers: the answer is kept trimmed with its time,
@@ -14,7 +14,7 @@ use Tests\Support\CommitsHookRows;
  */
 final class QuestionFixturesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'questions',

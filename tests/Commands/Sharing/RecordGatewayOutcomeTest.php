@@ -25,7 +25,7 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\TestActors;
@@ -38,7 +38,7 @@ use Tests\Support\TestActors;
 #[TestsCommand(RecordGatewayOutcomeCommand::class)]
 final class RecordGatewayOutcomeTest extends SharingTestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string FIRST_RUN = '01JD8X0G9M3QZ6V4K2RUN0000A';
 

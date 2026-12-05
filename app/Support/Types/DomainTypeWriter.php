@@ -110,7 +110,7 @@ final readonly class DomainTypeWriter implements Writer
      */
     private function typeOwners(array $transformed): string
     {
-        $rows = [];
+        $records = [];
 
         foreach ($transformed as $type) {
             $reference = $type->getReference();
@@ -119,7 +119,7 @@ final readonly class DomainTypeWriter implements Writer
                 continue;
             }
 
-            $rows[$reference->classString] = [
+            $records[$reference->classString] = [
                 'class' => $reference->classString,
                 'owner' => $this->owners->ownerOf($reference->classString),
                 'symbol' => $type->getName(),
@@ -127,9 +127,9 @@ final readonly class DomainTypeWriter implements Writer
             ];
         }
 
-        ksort($rows);
+        ksort($records);
 
-        return json_encode(array_values($rows), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+        return json_encode(array_values($records), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
     }
 
     private function pathOf(Transformed $transformed): string

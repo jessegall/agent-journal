@@ -38,17 +38,17 @@ final readonly class AutoAssignmentStatuses
         private AssignmentCapacity $capacity,
     ) {}
 
-    public function of(AutoAssignment $row): AutoAssignmentView
+    public function of(AutoAssignment $record): AutoAssignmentView
     {
         try {
-            $fact = $row->toFact();
+            $fact = $record->toFact();
 
             $owners = [
                 $this->providers->recordOwner($fact->key->assignableType),
                 $this->providers->candidatesOwner($fact->candidates->type),
             ];
         } catch (CannotCreateData|AssignmentTypeUnavailable) {
-            return AutoAssignmentView::unreadable($row->enabled, $row->configuration_revision);
+            return AutoAssignmentView::unreadable($record->enabled, $record->configuration_revision);
         }
 
         if (! array_all($owners, fn (string $owner) => $this->domains->isEnabled($owner))) {

@@ -18,7 +18,7 @@ use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use Illuminate\Support\Facades\Artisan;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
 use Tests\TestCase;
@@ -29,7 +29,7 @@ use Tests\TestCase;
 #[TestsCommand(RetireSkillCommand::class)]
 final class RetireSkillTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'skill_generations',

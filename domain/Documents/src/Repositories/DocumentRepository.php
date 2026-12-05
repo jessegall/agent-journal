@@ -35,7 +35,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
     public function list(DocumentFilters $filters): PublicationList
     {
-        $size = $filters->pageSize()->rows;
+        $size = $filters->pageSize()->records;
         $searched = $filters->revisions ? 'revisions' : 'currentRevision';
         $words = $filters->searchWords();
 
@@ -62,9 +62,9 @@ final readonly class DocumentRepository implements DocumentResolverContract
 
         $page = $documents->take($size);
 
-        $rows = $this->rowsOf($page, $filters, $searched);
+        $founds = $this->recordsOf($page, $filters, $searched);
 
-        $listed = array_values($rows->all());
+        $listed = array_values($founds->all());
         $lastId = $page->last()?->id;
         $fetchedCount = $documents->count();
         $total = $matches->count();
@@ -221,7 +221,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
      * @param  Collection<int, Document>  $page
      * @return Collection<int, mixed>
      */
-    private function rowsOf(Collection $page, DocumentFilters $filters, string $searched): Collection
+    private function recordsOf(Collection $page, DocumentFilters $filters, string $searched): Collection
     {
         if (! $filters->searches()) {
             return $page->map(fn (Document $document) => $document->card);

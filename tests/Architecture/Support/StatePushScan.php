@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\Contracts\StatePushes;
 use App\Bus\EventUnitLifecycle;
@@ -35,7 +35,7 @@ final readonly class StatePushScan implements FileScan
 {
     private const array WRITERS = [
         AgentStack::class => ['withStateOnTop', 'withLiveFrameLifted'],
-        AgentStackRow::class => ['create', 'saveFrames'],
+        AgentStackRecord::class => ['create', 'saveFrames'],
         AddressedStackPush::class => ['push'],
         EngineStacks::class => ['push', 'keepValues'],
         StackEditor::class => ['pushOverReplyState'],
@@ -148,7 +148,7 @@ final readonly class StatePushScan implements FileScan
             $types = $this->types->typesOf($argument->value);
 
             foreach ($types as $type) {
-                if (isset(self::WRITERS[$type]) && ! in_array($type, [AgentStack::class, AgentStackRow::class], true)) {
+                if (isset(self::WRITERS[$type]) && ! in_array($type, [AgentStack::class, AgentStackRecord::class], true)) {
                     return "with the {$type} writing capability";
                 }
             }

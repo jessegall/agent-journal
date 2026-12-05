@@ -9,7 +9,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -19,7 +19,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(CreateDocumentCommand::class)]
 final class CreateDocumentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string GOOD_TEXT = "# Design\n\nWhat we build.\n";
 

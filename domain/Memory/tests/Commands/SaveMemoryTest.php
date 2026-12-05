@@ -10,7 +10,7 @@ use Domain\Memory\Commands\SaveMemory\SaveMemoryCommand;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(SaveMemoryCommand::class)]
 final class SaveMemoryTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string REQUEST_KEY = '01JD8X0G9M3QZ6V4K2MEMORY01';
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LinkRow from "./LinkRow.vue";
+import LinkItem from "./LinkItem.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import OutcomeText from "@components/feedback/OutcomeText.vue";
 import CenteredState from "@components/layout/CenteredState.vue";
@@ -140,7 +140,7 @@ const openLink =
         >
             {{ actions.challenge.value.code }}
         </div>
-        <LinkRow>
+        <LinkItem>
             <span class="flex-1 text-field text-text-2"
                 >{{ host }} <span class="text-text-3">· device sign-in</span></span
             >
@@ -152,7 +152,7 @@ const openLink =
                 :class="openLink"
                 >Open ↗</a
             >
-        </LinkRow>
+        </LinkItem>
         <div class="flex-1" />
         <InlineLoading>Waiting for you to finish on the {{ label }} sign-in page…</InlineLoading>
     </template>
@@ -163,7 +163,7 @@ const openLink =
                 <li>Copy the code the page shows when you are done.</li>
                 <li>Paste it below and send it.</li>
             </ol>
-            <LinkRow>
+            <LinkItem>
                 <span class="flex-1 text-field text-text-2"
                     >{{ host }} <span class="text-text-3">· sign-in page</span></span
                 >
@@ -181,7 +181,7 @@ const openLink =
                     :class="openLink"
                     >Open ↗</a
                 >
-            </LinkRow>
+            </LinkItem>
             <template v-if="showsCopyLink">
                 <p class="text-small text-text-2" role="alert">Copy failed. Select the link below and copy it yourself.</p>
                 <Field

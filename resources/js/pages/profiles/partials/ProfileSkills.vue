@@ -5,13 +5,13 @@ import Icon from "@components/icon/Icon.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuTrigger from "@components/menu/MenuTrigger.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import Toast from "@components/feedback/Toast.vue";
 import { sendPageAction } from "@shared/pageActions";
 import { skillAccess, skill as skillRoute } from "@generated/routes/accounts";
-import type { GivenSkill, ProfileSkills, SkillAccess, SkillRow } from "@shared/CoreTypes";
-import ProfileSkillRow from "./ProfileSkillRow.vue";
+import type { GivenSkill, ProfileSkills, SkillAccess, SkillItem } from "@shared/CoreTypes";
+import ProfileSkillItem from "./ProfileSkillItem.vue";
 import { oneOf } from "../../accounts/partials/skillWords";
 import HintText from "@components/Text/HintText.vue";
 
@@ -40,7 +40,7 @@ const offNote = computed(() => {
 /**
  * A skill Add a skill offers, marked when it is turned off.
  */
-function addLabelOf(row: SkillRow): string {
+function addLabelOf(row: SkillItem): string {
     return row.isOn ? row.key : `${row.key} (off)`;
 }
 
@@ -93,10 +93,10 @@ function giveBack(given: GivenSkill): void {
 
         <SettingGroup>
             <template v-if="skills.given.length === 0">
-                <SettingRow title="No skills yet" :hint="`Add one so ${oneOf(profileLabel)} can load it.`" />
+                <SettingItem title="No skills yet" :hint="`Add one so ${oneOf(profileLabel)} can load it.`" />
             </template>
             <template v-for="given in skills.given" :key="given.skill.key">
-                <ProfileSkillRow
+                <ProfileSkillItem
                     :skill="given.skill"
                     :access="given.access"
                     :profile-label="profileLabel"

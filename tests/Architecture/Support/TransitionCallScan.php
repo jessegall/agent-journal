@@ -25,7 +25,7 @@ final readonly class TransitionCallScan implements FileScan
      */
     private const array SHOWN_CLASSES = [
         ReceiverOrigin::Itself,
-        ReceiverOrigin::NewRow,
+        ReceiverOrigin::NewRecord,
         ReceiverOrigin::SameClass,
         ReceiverOrigin::OtherClass,
         ReceiverOrigin::OtherQuery,

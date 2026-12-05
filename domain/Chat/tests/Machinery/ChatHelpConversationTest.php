@@ -11,7 +11,7 @@ use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\ChatHelpConversation;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -22,7 +22,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(ChatHelpConversation::class)]
 final class ChatHelpConversationTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Inboxes open with repeatable read, so these tests commit and empty what they wrote.

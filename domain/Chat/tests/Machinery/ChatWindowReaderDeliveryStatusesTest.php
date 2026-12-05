@@ -16,7 +16,7 @@ use Domain\Chat\Repositories\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -26,7 +26,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(ChatWindowReader::class)]
 final class ChatWindowReaderDeliveryStatusesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [];
 

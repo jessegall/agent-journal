@@ -61,7 +61,7 @@ const row = {
     markLabel: null,
     account: work,
 };
-const rowComponent = { owner: null, path: "pages/accounts/partials/AccountRow" };
+const itemComponent = { owner: null, path: "pages/accounts/partials/AccountItem" };
 const addAccount = {
     label: "Add account",
     icon: null,
@@ -74,7 +74,7 @@ const addAccount = {
 const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More actions" };
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
 const start = { icon: "accounts", title: "Accounts", text: "Choose one." } as const;
-const layout = listPageLayout({ items: [row], rowComponent, actions, empty, start });
+const layout = listPageLayout({ items: [row], itemComponent, actions, empty, start });
 const base = { layout };
 
 describe("the Accounts page", () => {

@@ -32,7 +32,7 @@ final readonly class ReportRepository implements ReportResolverContract
 
     public function list(DocumentFilters $filters): PublicationList
     {
-        $size = $filters->pageSize()->rows;
+        $size = $filters->pageSize()->records;
         $words = $filters->searchWords();
 
         $matches = $this->matching($filters);
@@ -49,9 +49,9 @@ final readonly class ReportRepository implements ReportResolverContract
 
         $page = $reports->take($size);
 
-        $rows = $this->rowsOf($page, $filters);
+        $founds = $this->recordsOf($page, $filters);
 
-        $listed = array_values($rows->all());
+        $listed = array_values($founds->all());
         $lastId = $page->last()?->id;
         $fetchedCount = $reports->count();
         $total = $matches->count();
@@ -145,7 +145,7 @@ final readonly class ReportRepository implements ReportResolverContract
      * @param  Collection<int, Report>  $page
      * @return Collection<int, mixed>
      */
-    private function rowsOf(Collection $page, DocumentFilters $filters): Collection
+    private function recordsOf(Collection $page, DocumentFilters $filters): Collection
     {
         if (! $filters->searches()) {
             return $page->map(fn (Report $report) => $report->card);

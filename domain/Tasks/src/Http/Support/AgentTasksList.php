@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Support;
 
 use App\Actors\ActorReference;
 use App\Agents\Contracts\AgentRecordList;
-use App\Agents\Data\AgentRecordPageData;
+use App\Agents\Data\AgentItemPageData;
 use App\Agents\Models\Agent;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -46,13 +46,13 @@ final readonly class AgentTasksList implements AgentRecordList
         return $this->tasks->assignedTo($this->holderOf($agentId), $filters)->total;
     }
 
-    public function pageOf(string $agentId, string $search, NumberedPage $page): AgentRecordPageData
+    public function pageOf(string $agentId, string $search, NumberedPage $page): AgentItemPageData
     {
         $filters = new TaskFilters(search: $search, page: $page);
         $held = $this->tasks->assignedTo($this->holderOf($agentId), $filters);
-        $rows = array_map($this->rowOf(...), $held->cards);
+        $items = array_map($this->itemOf(...), $held->cards);
 
-        return new AgentRecordPageData($rows, $held->total);
+        return AgentItemPageData::from(['items' => $items, 'total' => $held->total]);
     }
 
     private function holderOf(string $agentId): AssigneeIdentity
@@ -62,7 +62,7 @@ final readonly class AgentTasksList implements AgentRecordList
         return AssigneeIdentity::ofActorReference($agent);
     }
 
-    private function rowOf(TaskCard $card): ListPageItemData
+    private function itemOf(TaskCard $card): ListPageItemData
     {
         $href = route('tasks.task', ['task' => $card->number], false);
 

@@ -15,7 +15,7 @@ use App\Shell\Events\ShellCommandClassified;
 use App\States\ClassifyShellCommandState;
 use App\States\StartPayloads\ClassifyStart;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
@@ -29,7 +29,7 @@ use Tests\TestCase;
 #[TestsState(ClassifyShellCommandState::class)]
 final class ClassifyShellCommandStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['agent_stacks', 'shell_receipts'];
 

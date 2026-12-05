@@ -244,7 +244,7 @@ final readonly class ModelWrites
 
             $isCaptureSafe = in_array(
                 $type['type'],
-                [ModelWriteScan::RAISES_EVENTS, ModelWriteScan::INSERTS_ABSENT_ROWS],
+                [ModelWriteScan::RAISES_EVENTS, ModelWriteScan::INSERTS_ABSENT_RECORDS],
                 true,
             );
 
@@ -307,7 +307,7 @@ final readonly class ModelWrites
      */
     private static function isWriter(array $method, string $class, array $writers): bool
     {
-        return $method['writesSelfRow']
+        return $method['writesSelfRecord']
             || $method['writes'] !== []
             || array_intersect($method['selfCalls'], $writers[$class]) !== []
             || self::callWrites($method, $class, $writers) !== [];

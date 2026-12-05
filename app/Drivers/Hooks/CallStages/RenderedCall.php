@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\CallStages;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\DriverReply;
 use App\States\HookReply;
 
@@ -15,7 +15,7 @@ final readonly class RenderedCall
 {
     public function __construct(
         public HookCallStage $call,
-        public AgentStackRow $row,
+        public AgentStackRecord $record,
         public HookReply $hookReply,
         public DriverReply $reply,
     ) {}

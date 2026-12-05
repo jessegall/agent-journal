@@ -7,7 +7,7 @@ namespace App\Drivers\Hooks\CallStages;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\NativeHookObservation;
@@ -48,8 +48,8 @@ final readonly class HookCallStage
         $this->input->recordTool($tools, $this->target, $decision);
     }
 
-    public function locked(AgentStackRow $row): LockedCall
+    public function locked(AgentStackRecord $record): LockedCall
     {
-        return new LockedCall($this, $row);
+        return new LockedCall($this, $record);
     }
 }

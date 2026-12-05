@@ -27,7 +27,7 @@ use Domain\Tasks\Models\TaskLogEntry;
  */
 final readonly class TaskLogSearchProvider implements SearchProvider
 {
-    public const int BLOCK_ROW_LIMIT = 32;
+    public const int BLOCK_RECORD_LIMIT = 32;
 
     private const string TIER = 'tier';
 
@@ -89,7 +89,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         $highLimit = $position->text(self::HIGH_LIMIT);
         $afterTask = $position->text(self::AFTER_TASK);
         $afterLine = $position->text(self::AFTER_LINE);
-        $blockSize = max(1, min(self::BLOCK_ROW_LIMIT, $query->budget->remainingCandidates()));
+        $blockSize = max(1, min(self::BLOCK_RECORD_LIMIT, $query->budget->remainingCandidates()));
         $query->budget->chargeCandidates($blockSize);
         $pattern = $tier->likePattern(TextSearch::literal($query->words->text));
 

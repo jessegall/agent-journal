@@ -22,42 +22,42 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     SequenceDefined::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Sequence::create',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SequenceDefined('sequence'),
     ],
     SequenceChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Sequence::change',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SequenceChanged('sequence'),
     ],
     SequenceStarted::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'SequenceRun::startFor',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SequenceStarted('run', new StackTarget('agent', 'session')),
     ],
     SequenceStepReached::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => ['SequenceRun::startFor', 'SequenceRun::advance'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SequenceStepReached('run', ActorReference::ofClass(Agent::class, 'agent'), 1),
     ],
     SequenceStepEnded::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'SequenceRun::advance',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SequenceStepEnded('run', ActorReference::ofClass(Agent::class, 'agent'), 1),
     ],
     SequenceEnded::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => ['SequenceRun::advance', 'SequenceRun::cancel'],
         'migrated' => true,
         'builders' => [],

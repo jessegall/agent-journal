@@ -10629,10 +10629,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a9e2fa695f3e32199e5ecd707bf4319ec10914f6",
-        "old_path": "app/Support/Eloquent/Concerns/InsertsAbsentRows.php",
-        "old_class": "App\\Support\\Eloquent\\Concerns\\InsertsAbsentRows",
-        "final_path": "app/Support/Eloquent/Concerns/InsertsAbsentRows.php",
-        "final_class": "App\\Support\\Eloquent\\Concerns\\InsertsAbsentRows",
+        "old_path": "app/Support/Eloquent/Concerns/InsertsAbsentRecords.php",
+        "old_class": "App\\Support\\Eloquent\\Concerns\\InsertsAbsentRecords",
+        "final_path": "app/Support/Eloquent/Concerns/InsertsAbsentRecords.php",
+        "final_class": "App\\Support\\Eloquent\\Concerns\\InsertsAbsentRecords",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -10648,10 +10648,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c4be47c3c1ab3fff3c62fe1e9b06db352c5d0897",
-        "old_path": "app/Support/Concerns/InsertsRowSets.php",
-        "old_class": "App\\Support\\Concerns\\InsertsRowSets",
-        "final_path": "app/Support/Concerns/InsertsRowSets.php",
-        "final_class": "App\\Support\\Concerns\\InsertsRowSets",
+        "old_path": "app/Support/Concerns/InsertsRecordSets.php",
+        "old_class": "App\\Support\\Concerns\\InsertsRecordSets",
+        "final_path": "app/Support/Concerns/InsertsRecordSets.php",
+        "final_class": "App\\Support\\Concerns\\InsertsRecordSets",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40929,10 +40929,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0c2d70f89e5966b5094358f88ddbffbe4f555426",
-        "old_path": "app/Records/Exceptions/RowWriteRefused.php",
-        "old_class": "App\\Records\\Exceptions\\RowWriteRefused",
-        "final_path": "app/Records/Exceptions/RowWriteRefused.php",
-        "final_class": "App\\Records\\Exceptions\\RowWriteRefused",
+        "old_path": "app/Records/Exceptions/RecordWriteRefused.php",
+        "old_class": "App\\Records\\Exceptions\\RecordWriteRefused",
+        "final_path": "app/Records/Exceptions/RecordWriteRefused.php",
+        "final_class": "App\\Records\\Exceptions\\RecordWriteRefused",
         "status": "stay",
         "kind": "class",
         "generator": {

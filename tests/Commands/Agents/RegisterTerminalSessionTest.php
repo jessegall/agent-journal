@@ -16,7 +16,7 @@ use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Sessions\SessionTokenService;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -28,7 +28,7 @@ use Tests\TestCase;
 #[TestsCommand(RegisterTerminalSessionCommand::class)]
 final class RegisterTerminalSessionTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The registration reads one snapshot, so it runs in its own committed transaction and the test empties these.

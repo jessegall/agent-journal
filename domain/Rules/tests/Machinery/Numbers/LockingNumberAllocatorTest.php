@@ -24,7 +24,7 @@ use Tests\Fixtures\Modules\Ledger\Exceptions\EntryRefused;
 use Tests\Fixtures\Modules\Ledger\LedgerDomain;
 use Tests\Fixtures\Modules\Ledger\Models\Ledger;
 use Tests\Fixtures\Modules\Ledger\Models\LedgerEntry;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
@@ -40,7 +40,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 5, reason: 'It waits out a lock held on a second PostgreSQL connection.')]
 final class LockingNumberAllocatorTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsCommandModules;
 
     private const array TABLES = ['number_groups'];

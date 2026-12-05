@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelSections;
 
-use App\Support\Concerns\InsertsRowSets;
+use App\Support\Concerns\InsertsRecordSets;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class BatchNamedCreate extends Model
 {
-    use InsertsRowSets;
+    use InsertsRecordSets;
 
     // ----------[ Constructors ]----------
 
@@ -21,8 +21,8 @@ final class BatchNamedCreate extends Model
      */
     public static function create(array $names): void
     {
-        $rows = array_map(fn (string $name) => new self(['name' => $name]), $names);
+        $records = array_map(fn (string $name) => new self(['name' => $name]), $names);
 
-        self::insertRows($rows);
+        self::insertRecords($records);
     }
 }

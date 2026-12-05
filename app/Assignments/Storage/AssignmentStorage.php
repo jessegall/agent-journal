@@ -40,13 +40,13 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     public function lockCurrent(RecordIdentity $record): Option
     {
         $this->assertInTransaction();
-        $row = AssignmentRecord::query()->forRecord($record)->lockForUpdate()->first();
+        $assignment = AssignmentRecord::query()->forRecord($record)->lockForUpdate()->first();
 
-        if ($row === null) {
+        if ($assignment === null) {
             return None::create();
         }
 
-        return Some::create($row->toAssignment);
+        return Some::create($assignment->toAssignment);
     }
 
     /**
@@ -103,20 +103,21 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
      */
     public function releaseAll(AssigneeIdentity $holder): AssignmentResult
     {
-        return $this->releaseWhere($holder, static fn (array $rows) => $rows);
+        return $this->releaseWhere($holder, static fn (array $assignments) => $assignments);
     }
 
     public function releaseWhere(AssigneeIdentity $holder, Closure $choose): AssignmentResult
     {
         $this->assertInTransaction();
 
-        $rows = AssignmentRecord::query()
+        $assignments = AssignmentRecord::query()
             ->heldForRetirement($holder)
             ->oldestFirst()
             ->lockForUpdate()
             ->get();
 
-        $released = $choose(array_values($rows->map(fn (AssignmentRecord $row) => $row->to_assignment)->all()));
+        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
+        $released = $choose(array_values($held));
 
         if ($released !== []) {
             $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);

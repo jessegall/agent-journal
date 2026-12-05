@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import type { AgentRunFacts } from "@/generated/types/core";
 import { dateTime, timeAgo } from "@shared/format";
 
@@ -14,20 +14,20 @@ defineProps<{ facts: AgentRunFacts }>();
 
 <template>
     <SettingGroup label="Runs on">
-        <SettingRow title="Driver">{{ facts.sessionDriverLabel ?? "Not started" }}</SettingRow>
+        <SettingItem title="Driver">{{ facts.sessionDriverLabel ?? "Not started" }}</SettingItem>
         <AgentRunSettings :agent="facts" />
     </SettingGroup>
     <SettingGroup label="Agent">
-        <SettingRow title="Project">{{ facts.project }}</SettingRow>
-        <SettingRow title="Profile"><code>{{ facts.profileKey }}</code></SettingRow>
+        <SettingItem title="Project">{{ facts.project }}</SettingItem>
+        <SettingItem title="Profile"><code>{{ facts.profileKey }}</code></SettingItem>
         <template v-if="facts.startedBy">
-            <SettingRow title="Started by">{{ facts.startedBy }}</SettingRow>
+            <SettingItem title="Started by">{{ facts.startedBy }}</SettingItem>
         </template>
         <template v-if="facts.createdAt">
-            <SettingRow title="Created">{{ dateTime(facts.createdAt) }}</SettingRow>
+            <SettingItem title="Created">{{ dateTime(facts.createdAt) }}</SettingItem>
         </template>
         <template v-if="facts.lastWorkedAt">
-            <SettingRow title="Last worked">{{ timeAgo(Date.parse(facts.lastWorkedAt)) }}</SettingRow>
+            <SettingItem title="Last worked">{{ timeAgo(Date.parse(facts.lastWorkedAt)) }}</SettingItem>
         </template>
     </SettingGroup>
 </template>

@@ -11,7 +11,7 @@ use App\Profiles\Models\ScriptEditorBinding;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -19,7 +19,7 @@ use Tests\TestCase;
 #[TestsCommand(RemoveScriptEditorChatCommand::class)]
 final class RemoveScriptEditorChatTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

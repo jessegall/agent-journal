@@ -51,7 +51,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills', ['q' => $key]))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('layout.items', fn (Collection $rows) => $rows->pluck('key')->contains($key))
+                ->where('layout.items', fn (Collection $records) => $records->pluck('key')->contains($key))
                 ->etc(),
         );
     }

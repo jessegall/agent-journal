@@ -31,7 +31,7 @@ use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\Event;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
@@ -50,7 +50,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 )]
 final class ApproveShareRequestTest extends SharingTestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'shell_receipts',

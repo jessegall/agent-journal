@@ -41,7 +41,7 @@ final readonly class JournalVisibility implements ActorVisibilityProvider
      * @param  Builder<covariant Model>  $query
      * @param  Closure(Builder<covariant Model>): void  $scope
      */
-    public function ownedRows(Builder $query, Closure $scope): void
+    public function ownedRecords(Builder $query, Closure $scope): void
     {
         $query->whereKey([]);
     }

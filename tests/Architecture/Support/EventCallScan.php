@@ -60,7 +60,7 @@ final readonly class EventCallScan implements FileScan
      * The origins of a passed value whose class the code shows.
      */
     private const array SHOWN_CLASSES = [
-        ReceiverOrigin::NewRow,
+        ReceiverOrigin::NewRecord,
         ReceiverOrigin::SameClass,
         ReceiverOrigin::OtherClass,
         ReceiverOrigin::OtherQuery,

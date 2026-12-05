@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\Data\StackTarget;
 
 /**
@@ -15,13 +15,13 @@ final readonly class WorkingStack
 {
     public function __construct(
         public StackTarget $target,
-        public AgentStackRow $row,
+        public AgentStackRecord $record,
         public AgentStack $saved,
         public AgentStack $current,
     ) {}
 
     public function with(AgentStack $current): self
     {
-        return new self($this->target, $this->row, $this->saved, $current);
+        return new self($this->target, $this->record, $this->saved, $current);
     }
 }

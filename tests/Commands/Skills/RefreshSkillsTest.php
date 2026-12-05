@@ -21,7 +21,7 @@ use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\TestCase;
@@ -33,7 +33,7 @@ use Tests\TestCase;
 #[TestsCommand(RefreshSkillsCommand::class)]
 final class RefreshSkillsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string INVALID_SKILL = "Guide's skill journal-guide is invalid";
 
@@ -89,7 +89,7 @@ final class RefreshSkillsTest extends TestCase
         $this->assertSame($ready->generationId, SkillGeneration::findLatestReady()?->id);
     }
 
-    public function test_a_stored_edit_stores_one_more_generation_and_changes_no_session_row(): void
+    public function test_a_stored_edit_stores_one_more_generation_and_changes_no_session_record(): void
     {
         $session = $this->start();
         $this->refresh();

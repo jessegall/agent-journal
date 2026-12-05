@@ -8,7 +8,7 @@ use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Events\MessageRead;
 use App\Messages\Models\MessageReadEntry;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -19,7 +19,7 @@ use Tests\TestCase;
 #[TestsCommand(ReadUnreadMessagesCommand::class)]
 final class ReadUnreadMessagesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages', 'message_reads'];
 

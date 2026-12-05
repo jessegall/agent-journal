@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\AgentState;
 use App\States\Contracts\StateTypes;
 use App\States\Contracts\Work\FinishingState;
@@ -63,15 +63,15 @@ final class TickCandidates
      */
     public function refresh(TickCandidate $candidate): Option
     {
-        $row = AgentStackRow::query()->authorizedFor($candidate->target)->first();
+        $stackRecord = AgentStackRecord::query()->authorizedFor($candidate->target)->first();
 
-        if ($row === null || ! $row->isActive()) {
+        if ($stackRecord === null || ! $stackRecord->isActive()) {
             return None::create();
         }
 
-        foreach ($row->frames->all() as $position => $record) {
+        foreach ($stackRecord->frames->all() as $position => $record) {
             if ($record->id === $candidate->frameId) {
-                $restored = $this->restore([new SelectedFrame($row, $record, $position)]);
+                $restored = $this->restore([new SelectedFrame($stackRecord, $record, $position)]);
 
                 if ($restored === []) {
                     return None::create();
@@ -94,35 +94,35 @@ final class TickCandidates
     {
         $ticking = $this->types->ticking();
 
-        $rows = AgentStackRow::query()->tickingOpen()->fromKey($progress->stackId)->oldestFirst()
+        $stackRecords = AgentStackRecord::query()->tickingOpen()->fromKey($progress->stackId)->oldestFirst()
             ->limit($limit)->get();
 
         $selected = [];
         $last = $progress;
 
-        foreach ($rows as $row) {
-            foreach ($row->frames->all() as $position => $record) {
+        foreach ($stackRecords as $stackRecord) {
+            foreach ($stackRecord->frames->all() as $position => $record) {
                 if (count($selected) === $limit) {
                     $this->progress = $last;
 
                     return $selected;
                 }
 
-                if (! $progress->isAhead($row->id, $row->version, $position, $record->id)) {
+                if (! $progress->isAhead($stackRecord->id, $stackRecord->version, $position, $record->id)) {
                     continue;
                 }
 
                 $isTicking = $ticking->contains($record->typeKey);
                 $delivered = $isTicking ? [$record->id] : [];
-                $last = $last->after($row->id, $row->version, $position, $record->id, $delivered);
+                $last = $last->after($stackRecord->id, $stackRecord->version, $position, $record->id, $delivered);
 
                 if ($isTicking) {
-                    $selected[] = new SelectedFrame($row, $record, $position);
+                    $selected[] = new SelectedFrame($stackRecord, $record, $position);
                 }
             }
         }
 
-        $this->progress = $rows->count() < $limit ? ScanProgress::start() : $last;
+        $this->progress = $stackRecords->count() < $limit ? ScanProgress::start() : $last;
 
         return $selected;
     }
@@ -168,9 +168,9 @@ final class TickCandidates
         $occurrence = WorkOccurrence::of($frame->record->typeKey, $frame->record->subject);
 
         return new TickCandidate(
-            $frame->row->target,
-            $frame->row->id,
-            $frame->row->version,
+            $frame->stackRecord->target,
+            $frame->stackRecord->id,
+            $frame->stackRecord->version,
             $frame->record->id,
             $frame->position,
             $frame->record->enteredAt,

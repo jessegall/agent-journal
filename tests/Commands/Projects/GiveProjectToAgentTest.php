@@ -47,9 +47,9 @@ final class GiveProjectToAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($this->projectId, $reader->id, WorkspaceMode::Worktree));
 
         $reader->refresh();
-        $rows = AgentProject::findOfAgent($reader->id);
+        $records = AgentProject::findOfAgent($reader->id);
         $this->assertSame($this->projectId, $reader->project_id);
-        $this->assertSame([[$this->projectId, WorkspaceMode::Worktree, true]], array_map(self::rowOf(...), $rows));
+        $this->assertSame([[$this->projectId, WorkspaceMode::Worktree, true]], array_map(self::recordOf(...), $records));
         $this->assertSame($revision + 1, $reader->project_revision);
     }
 
@@ -67,10 +67,10 @@ final class GiveProjectToAgentTest extends TestCase
             count: 2,
         );
 
-        $rows = AgentProject::findOfAgent($reader->id);
+        $records = AgentProject::findOfAgent($reader->id);
         $this->assertSame(
             [[$this->projectId, WorkspaceMode::Direct, true], [$plain->project_id, WorkspaceMode::Direct, false]],
-            array_map(self::rowOf(...), $rows),
+            array_map(self::recordOf(...), $records),
         );
         $this->assertSame($this->projectId, $reader->refresh()->project_id);
     }
@@ -121,8 +121,8 @@ final class GiveProjectToAgentTest extends TestCase
     /**
      * @return array{string, WorkspaceMode, bool}
      */
-    private static function rowOf(AgentProject $row): array
+    private static function recordOf(AgentProject $record): array
     {
-        return [$row->project_id, $row->mode, $row->is_main];
+        return [$record->project_id, $record->mode, $record->is_main];
     }
 }

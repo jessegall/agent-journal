@@ -18,7 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PhaseTaskPageData extends Data
 {
     /**
-     * @param  list<PhaseTaskData>  $rows
+     * @param  list<PhaseTaskData>  $records
      */
     public function __construct(
         public readonly string $phase,
@@ -26,7 +26,7 @@ final class PhaseTaskPageData extends Data
         public readonly bool $isRevisionChanged,
         public readonly string $after,
         #[DataCollectionOf(PhaseTaskData::class)]
-        public readonly array $rows,
+        public readonly array $records,
         public readonly string|Optional $nextAfter = new Optional(),
     ) {}
 }

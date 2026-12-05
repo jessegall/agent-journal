@@ -14,7 +14,7 @@ use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\TestCase;
@@ -25,7 +25,7 @@ use Tests\TestCase;
 #[TestsCommand(RestoreSkillCommand::class)]
 final class RestoreSkillTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'skill_generations',

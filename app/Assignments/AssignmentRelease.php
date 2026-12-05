@@ -22,7 +22,7 @@ final readonly class AssignmentRelease
 
     public function releaseWhoCannotJoin(AssigneeIdentity $holder, ProjectOwner $owner): AssignmentResult
     {
-        return $this->storage->releaseWhere($holder, fn (array $rows) => $this->whoCannotJoin($rows, $owner));
+        return $this->storage->releaseWhere($holder, fn (array $held) => $this->whoCannotJoin($held, $owner));
     }
 
     public function assertJoinable(ProjectOwner $owner, RecordIdentity $record): void
@@ -36,15 +36,15 @@ final readonly class AssignmentRelease
     }
 
     /**
-     * @param  list<Assignment>  $rows
+     * @param  list<Assignment>  $assignments
      * @return list<Assignment>
      */
-    private function whoCannotJoin(array $rows, ProjectOwner $owner): array
+    private function whoCannotJoin(array $assignments, ProjectOwner $owner): array
     {
         $groups = [];
 
-        foreach ($rows as $row) {
-            $groups[$row->record->type][] = $row;
+        foreach ($assignments as $assignment) {
+            $groups[$assignment->record->type][] = $assignment;
         }
 
         $released = [];
@@ -53,13 +53,13 @@ final readonly class AssignmentRelease
             $provider = $this->providers->recordProvider($type);
 
             foreach (array_chunk($group, self::OWNER_READ_LIMIT) as $slice) {
-                $owners = $provider->ownersOf(array_map(fn (Assignment $row) => $row->record, $slice));
+                $owners = $provider->ownersOf(array_map(fn (Assignment $assignment) => $assignment->record, $slice));
 
-                foreach ($slice as $row) {
-                    $recordOwner = $owners[$row->record->id] ?? null;
+                foreach ($slice as $assignment) {
+                    $recordOwner = $owners[$assignment->record->id] ?? null;
 
                     if ($recordOwner === null || ! $owner->canJoin($recordOwner)) {
-                        $released[] = $row;
+                        $released[] = $assignment;
                     }
                 }
             }

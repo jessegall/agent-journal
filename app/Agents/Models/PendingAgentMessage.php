@@ -11,7 +11,7 @@ use App\Agents\Resources\PendingAgentMessageResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\Concerns\InsertsRowSets;
+use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -37,7 +37,7 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
-    use InsertsRowSets;
+    use InsertsRecordSets;
     use Linkable;
     use OrdersByCreation;
 
@@ -86,7 +86,7 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
             $messages[] = $message;
         }
 
-        return self::insertRows($messages);
+        return self::insertRecords($messages);
     }
 
     // ----------[ Mutations ]----------

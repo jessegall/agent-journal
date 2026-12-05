@@ -1,21 +1,21 @@
 # Pages are configured by the backend
 
-What a page shows comes from the server as typed data: its texts, its rows, its actions and the configuration of its
+What a page shows comes from the server as typed data: its texts, its items, its actions and the configuration of its
 layout. The frontend draws that data through layouts and shared components, and writes only what truly has to be
 drawn by hand.
 
 ## The backend says what is shown
 
-- Every text a page shows comes from the backend: titles, labels, row lines, empty states, notices, button, menu and
+- Every text a page shows comes from the backend: titles, labels, item lines, empty states, notices, button, menu and
   form labels. A layout and a page drawn on the list page layout hold no wording of their own;
-  `tests/Architecture/PageTextsTest.php` fails on one that does. A component (a page's partial, a reader, a row
+  `tests/Architecture/PageTextsTest.php` fails on one that does. A component (a page's partial, a reader, an item
   component) may still hold its own words.
 - A layout's configuration is a typed Data value the page object sends. The Vue page passes it on whole, never builds
   it again.
 - An action is data: its label, its icon, and what it does: a route it visits, or the name of a dialog it opens,
   filled in by hand or drafted by an agent (`PageActionData::visit`, `::dialog`, `::draft`). Options behind a caret
   and a menu behind the ellipsis are lists of the same actions.
-- A layout adds no padding around the content it holds, and draws every action, empty state and row one way.
+- A layout adds no padding around the content it holds, and draws every action, empty state and item one way.
 
 ## Pages of one kind extend one base page
 
@@ -52,18 +52,18 @@ on finishing later.
 
 `App\Http\Layouts\ListPage\ListPageLayout` is the page object every list page extends; it sends one computed `layout`
 (`ListPageLayoutData`) that `resources/js/layouts/ListPageLayout.vue` draws. A page names what it lists and how; the
-base searches, filters and pages the query in the database, and makes rows of only the one page it fetched.
+base searches, filters and pages the query in the database, and makes items of only the one page it fetched.
 
-- `query()`: every row the page may list, in its order, as an Eloquent query. Rows the code holds in memory, such as
+- `query()`: every record the page may list, in its order, as an Eloquent query. Records the code holds in memory, such as
   the skills it ships, are an `ItemQuery`.
-- `rowsOf(Collection $items)`: one page of items as `ListPageItemData` (key, label, line, address, icon, state mark),
-  read together so a page reads what they show in one go. A row component's data extends `ListPageItemData`.
+- `itemsOf(Collection $items)`: one page of items as `ListPageItemData` (key, label, line, address, icon, state mark),
+  read together so a page reads what they show in one go. An item component's data extends `ListPageItemData`.
 - `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
 - `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its
   first case, shows when none is chosen. A page whose filters are not a fixed set overrides `filters()`.
 - `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
-- `rowComponent()`: null for the default row, or the path of the page's own row component from its owner's
+- `itemComponent()`: null for the default item, or the path of the page's own item component from its owner's
   `resources/js` folder, without `.vue`. A domain never writes `domain/<Domain>/...`: the journal prefixes the page's
   own domain, and core names its components from `resources/js`.
 
@@ -91,9 +91,9 @@ final class RulesPage extends ListPageLayout
         return $this->rules->query();
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
-        return array_values(array_map($this->rowOf(...), $items->all()));
+        return array_values(array_map($this->itemOf(...), $items->all()));
     }
 
     protected function searchProvider(): string
@@ -146,7 +146,7 @@ defineProps<{ layout: ListPageLayoutData }>();
 
 ## What stays in the frontend
 
-- A component is written only for what data cannot say: a row that draws differently (named by `rowComponent()`,
+- A component is written only for what data cannot say: an item that draws differently (named by `itemComponent()`,
   such as a reminder's due time in the viewer's own time), the record beside the list and its tabs, a form's inputs.
 - The slot beside the list is the one place a list page fills, with the component its page names. A page never draws its own header, actions, empty state, search,
-  filters, views, pager, rows or creation dialogs.
+  filters, views, pager, items or creation dialogs.

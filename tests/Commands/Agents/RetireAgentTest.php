@@ -7,7 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -17,7 +17,7 @@ use Tests\TestCase;
 #[TestsCommand(RetireAgentCommand::class)]
 final class RetireAgentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 

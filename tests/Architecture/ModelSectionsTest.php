@@ -39,9 +39,9 @@ final class ModelSectionsTest extends TestCase
 
     private const string BUILDER_OF_ONE_CONSTRUCTOR = 'builder draft serves only the constructor open: inline it';
 
-    private const string NULLABLE_ASSERT = 'assert assertFound takes the nullable $row: an assert guards a precondition';
+    private const string NULLABLE_ASSERT = 'assert assertFound takes the nullable $record: an assert guards a precondition';
 
-    private const string JUDGED_READ = 'method ofId reads $row and then judges it for absence';
+    private const string JUDGED_READ = 'method ofId reads $record and then judges it for absence';
 
     private const string LATE_ASSERT = 'method reopen calls an assert after its work: call each assert first';
 
@@ -53,7 +53,7 @@ final class ModelSectionsTest extends TestCase
 
     private const string COUNT_OF_NO_INT = 'query countOpen counts nothing: it returns an int';
 
-    private const string QUERY_MAKING_A_ROW = 'query findOrMake makes or writes a row: it is a constructor named create';
+    private const string QUERY_MAKING_A_RECORD = 'query findOrMake makes or writes a row: it is a constructor named create';
 
     private const string WELL_NAMED_QUERY = 'query findFirst';
 
@@ -116,7 +116,7 @@ final class ModelSectionsTest extends TestCase
         $this->assertStringNotContainsString(self::CLOSE_CALLS_ASSERT, $output);
     }
 
-    public function test_a_query_named_against_what_it_hands_back_or_making_a_row_is_flagged(): void
+    public function test_a_query_named_against_what_it_hands_back_or_making_a_record_is_flagged(): void
     {
         $output = $this->checkOutput('tests/Fixtures/ModelSections/QueriesNamedOtherwise.php');
 
@@ -124,7 +124,7 @@ final class ModelSectionsTest extends TestCase
         $this->assertStringContainsString(self::RESOLVE_OF_THE_MODEL, $output);
         $this->assertStringContainsString(self::FIND_OF_A_VALUE, $output);
         $this->assertStringContainsString(self::COUNT_OF_NO_INT, $output);
-        $this->assertStringContainsString(self::QUERY_MAKING_A_ROW, $output);
+        $this->assertStringContainsString(self::QUERY_MAKING_A_RECORD, $output);
         $this->assertStringNotContainsString(self::WELL_NAMED_QUERY, $output);
     }
 

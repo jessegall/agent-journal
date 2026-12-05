@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
+use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
-use App\Agents\Data\AgentRecordPageData;
 use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Http\Navigation\Contracts\NavigationProvider;
@@ -34,7 +34,7 @@ final class AgentsPages implements NavigationProvider, TypeProvider
     {
         return [
             AgentRecordListData::class,
-            AgentRecordPageData::class,
+            AgentItemPageData::class,
         ];
     }
 

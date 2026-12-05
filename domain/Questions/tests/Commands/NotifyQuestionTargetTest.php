@@ -8,7 +8,7 @@ use App\Notifications\Models\NotificationOccurrence;
 use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
 use Domain\Questions\Tests\Fixtures\QuestionFixtures;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -17,7 +17,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(NotifyQuestionTargetCommand::class)]
 final class NotifyQuestionTargetTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['questions'];
 

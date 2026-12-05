@@ -19,14 +19,14 @@ use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Repositories\DocumentRepository;
 use Domain\Documents\Repositories\ReportRepository;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
 #[TestsCommand(CommitUploadCommand::class)]
 final class CommitUploadTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'text_upload_chunks',

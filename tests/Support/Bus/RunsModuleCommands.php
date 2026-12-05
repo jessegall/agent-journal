@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Bus;
 
 use Illuminate\Database\ConnectionInterface;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\InstallsCommandModules;
 
 /**
@@ -14,7 +14,7 @@ use Tests\Support\InstallsCommandModules;
  */
 trait RunsModuleCommands
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsCommandModules;
 
     /**
@@ -25,14 +25,14 @@ trait RunsModuleCommands
         return self::moduleRequirements();
     }
 
-    protected function rowText(int $id): string
+    protected function recordText(int $id): string
     {
         return (string) $this->app->make(
             ConnectionInterface::class,
         )->table('module_command_rows')->where('id', $id)->value('text');
     }
 
-    protected function rowCount(): int
+    protected function recordCount(): int
     {
         return $this->app->make(
             ConnectionInterface::class,

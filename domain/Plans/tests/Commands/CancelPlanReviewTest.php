@@ -14,7 +14,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -24,7 +24,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(CancelPlanReviewCommand::class)]
 final class CancelPlanReviewTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'plans',

@@ -7,7 +7,7 @@ A model method changes only its own row, and the fact of that change is raised b
   repeated transition raises nothing.
 - A model never writes another row: not another model's row, not another row of its own class, not a bulk
   `update` or `delete`. Work across rows lives in a support class or the handler, which calls each row's own method.
-  A row that two requests may make at once is made with `insertIfAbsent` from `App\Support\Eloquent\Concerns\InsertsAbsentRows`.
+  A row that two requests may make at once is made with `insertIfAbsent` from `App\Support\Eloquent\Concerns\InsertsAbsentRecords`.
 - Handlers and supports never dispatch a business event. A fact with no row to raise on, such as a command-level fact
   carrying the command's operation or reason, is yielded as `new App\Bus\Results\AfterCommit($fact)`.
 - A listener whose writes must commit or roll back with the command is marked

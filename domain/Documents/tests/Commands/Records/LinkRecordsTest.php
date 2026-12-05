@@ -14,7 +14,7 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -26,7 +26,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(LinkRecordsCommand::class)]
 final class LinkRecordsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'links',

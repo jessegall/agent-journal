@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\HookReply;
 
 /**
@@ -15,7 +15,7 @@ final readonly class SettledCall
 {
     public function __construct(
         public HookCallStage $call,
-        public AgentStackRow $row,
+        public AgentStackRecord $record,
         public HookReply $reply,
     ) {}
 
@@ -39,6 +39,6 @@ final readonly class SettledCall
      */
     public function rendered(AgentTextRenderer $texts): RenderedCall
     {
-        return new RenderedCall($this->call, $this->row, $this->reply, ($this->call->render)($this->reply, $texts));
+        return new RenderedCall($this->call, $this->record, $this->reply, ($this->call->render)($this->reply, $texts));
     }
 }

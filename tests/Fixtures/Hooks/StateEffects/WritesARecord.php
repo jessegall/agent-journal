@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Hooks\StateEffects;
+
+use App\States\AgentState;
+use App\States\Decisions\Decision;
+use App\Agents\Inputs\StopRequested;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * A state that writes a model row itself, which the state effects check refuses.
+ */
+final class WritesARecord extends AgentState
+{
+    public function __construct(private readonly Model $record) {}
+
+    public function onStopRequested(StopRequested $input): Decision
+    {
+        $this->record->save();
+
+        return Decision::delegate();
+    }
+
+}

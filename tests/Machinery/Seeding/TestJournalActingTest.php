@@ -17,7 +17,7 @@ use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\States\Data\StackTarget;
 use App\Support\CommandRegistry;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
@@ -31,7 +31,7 @@ use Tests\TestCase;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalActingTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['projects'];
 
@@ -75,7 +75,7 @@ final class TestJournalActingTest extends TestCase
         );
     }
 
-    public function test_an_agent_with_a_row_keeps_its_project_when_bare_agents_are_placed_locally(): void
+    public function test_an_agent_with_a_record_keeps_its_project_when_bare_agents_are_placed_locally(): void
     {
         $this->journal->putBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')
             ->actAs('Cy');

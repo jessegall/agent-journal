@@ -74,13 +74,13 @@ final readonly class TaskHolders
     public function holdersOf(array $tasks): array
     {
         $taskIds = array_map(fn (Task $task) => $task->id, $tasks);
-        $rows = AssignmentRecord::findForRecords(Task::linkType(), $taskIds);
+        $assignments = AssignmentRecord::findForRecords(Task::linkType(), $taskIds);
         $holders = [];
 
-        foreach ($rows as $row) {
+        foreach ($assignments as $assignment) {
             $holders = [
                 ...$holders,
-                ...self::actorHolding($row->toAssignment),
+                ...self::actorHolding($assignment->toAssignment),
             ];
         }
 

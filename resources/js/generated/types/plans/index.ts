@@ -53,7 +53,7 @@ readonly phase: string,
 readonly revision: number,
 readonly isRevisionChanged: boolean,
 readonly after: string,
-readonly rows: PhaseTaskData[],
+readonly records: PhaseTaskData[],
 readonly nextAfter?: string,
 };
 export type PlanCardData = {

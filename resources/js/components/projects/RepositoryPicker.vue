@@ -2,13 +2,13 @@
 import { onMounted, ref } from "vue";
 import ListEndLoader from "@components/list/ListEndLoader.vue";
 import ListBox from "@components/list/ListBox.vue";
-import ListRow from "@components/list/ListRow.vue";
+import ListItem from "@components/list/ListItem.vue";
 import ListSearch from "@components/list/ListSearch.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Icon from "@components/icon/Icon.vue";
-import ListRowIcon from "@components/list/ListRowIcon.vue";
+import ListItemIcon from "@components/list/ListItemIcon.vue";
 import { timeAgo } from "@shared/format";
 import Stack from "@components/layout/Stack.vue";
 import { connectionsGithubRepositories, load, LoaderCancelled, type LoaderAnswer } from "@shared/loaders";
@@ -79,17 +79,17 @@ function refuse(error: Error): void {
         <div class="min-h-0 flex-1 overflow-y-auto rounded-field border border-line">
             <ListBox label="Your repositories" size="bare">
                 <template v-for="repository in repositories" :key="repository.id">
-                    <ListRow variant="two" option :selected="chosen?.id === repository.id" :aria-selected="chosen?.id === repository.id"
+                    <ListItem variant="two" option :selected="chosen?.id === repository.id" :aria-selected="chosen?.id === repository.id"
                         :data-repository="repository.fullName" @click="chosen = repository">
                         <template #lead>
-                            <ListRowIcon name="github" :mark="repository.isPrivate ? 'locked' : null" mark-label="Private repository" />
+                            <ListItemIcon name="github" :mark="repository.isPrivate ? 'locked' : null" mark-label="Private repository" />
                         </template>
                         <template #title><span class="font-mono">{{ repository.fullName }}</span></template>
                         <template #subline>
                             {{ [repository.description, repository.updatedAt && timeAgo(repository.updatedAt)].filter(Boolean).join(" · ") }}
                         </template>
                         <template v-if="chosen?.id === repository.id" #trail><Icon name="tick" :size="14" /></template>
-                    </ListRow>
+                    </ListItem>
                 </template>
             </ListBox>
             <template v-if="isUnreadable">

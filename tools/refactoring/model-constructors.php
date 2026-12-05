@@ -35,11 +35,11 @@ foreach (array_slice($argv, 1) as $path) {
                     $method->getStartFilePos(),
                     $method->getEndFilePos() - $method->getStartFilePos() + 1,
                 );
-                $makesRow = preg_match(ROW_SAVES_NEW, $body) === 1 && preg_match(ROW_NOT_ONE_NEW, $body) === 0;
+                $makesRecord = preg_match(ROW_SAVES_NEW, $body) === 1 && preg_match(ROW_NOT_ONE_NEW, $body) === 0;
 
                 $isNamedCreate = str_starts_with($method->name->toString(), 'create');
 
-                if (! $method->isStatic() || ! $method->isPublic() || ! $makesRow || $isNamedCreate) {
+                if (! $method->isStatic() || ! $method->isPublic() || ! $makesRecord || $isNamedCreate) {
                     continue;
                 }
 

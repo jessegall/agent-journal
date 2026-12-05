@@ -16,7 +16,7 @@ use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
 use Tests\TestCase;
@@ -27,7 +27,7 @@ use Tests\TestCase;
 #[TestsCommand(CopySkillCommand::class)]
 final class CopySkillTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string ASSIGNED_LINE = '`plans_assigned` lists the plans you hold; `plans_list` lists every plan you may read.';
 

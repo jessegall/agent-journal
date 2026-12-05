@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import type { ProfilePageTargetData } from "@shared/CoreTypes";
 
 defineProps<{ profile: ProfilePageTargetData; texts: Record<string, string> }>();
@@ -9,11 +9,11 @@ defineProps<{ profile: ProfilePageTargetData; texts: Record<string, string> }>()
 <template>
     <SettingGroup :label="texts.rules">
         <template v-if="!profile.rules?.isRead">
-            <SettingRow :title="texts.rules" block>{{ texts.rulesUnavailable }}</SettingRow>
+            <SettingItem :title="texts.rules" block>{{ texts.rulesUnavailable }}</SettingItem>
         </template>
         <template v-else>
             <template v-for="group in profile.rules.groups" :key="group.label">
-                <SettingRow :title="group.label" block>
+                <SettingItem :title="group.label" block>
                     <template v-if="!group.rules.length">
                         <span class="text-text-3">{{ texts.noRules }}</span>
                     </template>
@@ -27,16 +27,16 @@ defineProps<{ profile: ProfilePageTargetData; texts: Record<string, string> }>()
                             </template>
                         </ol>
                     </template>
-                </SettingRow>
+                </SettingItem>
             </template>
         </template>
-        <SettingRow :title="texts.scripts" block>
+        <SettingItem :title="texts.scripts" block>
             <template v-if="profile.script">
                 <pre class="overflow-x-auto font-mono text-small" data-profile-script>{{ profile.script }}</pre>
             </template>
             <template v-else>
                 <span class="text-text-3">{{ texts.noScript }}</span>
             </template>
-        </SettingRow>
+        </SettingItem>
     </SettingGroup>
 </template>

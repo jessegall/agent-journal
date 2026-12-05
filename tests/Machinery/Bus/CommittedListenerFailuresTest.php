@@ -12,7 +12,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Exceptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Tests\Fixtures\Contracts\RowRenamed;
+use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -37,14 +37,14 @@ final class CommittedListenerFailuresTest extends TestCase
         $listener = function (): void {
             throw new RuntimeException('the broadcaster failed');
         };
-        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, $listener);
+        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, $listener);
         $line = __LINE__ - 4;
 
-        $this->app->make(Dispatcher::class)->dispatch(new RowRenamed(1, 'renamed'));
+        $this->app->make(Dispatcher::class)->dispatch(new RecordRenamed(1, 'renamed'));
 
         Exceptions::assertReportedCount(1);
         Exceptions::assertReported(fn (CommittedFactListenerFailed $failure) => $failure->context() === [
-            'event' => RowRenamed::class,
+            'event' => RecordRenamed::class,
             'listener' => 'Closure at '.__FILE__.":{$line}",
         ]);
     }

@@ -21,10 +21,10 @@ final class ConstructorsNamedOtherwise extends Model
 
     public static function open(): self
     {
-        $row = self::draft();
-        $row->save();
+        $record = self::draft();
+        $record->save();
 
-        return $row;
+        return $record;
     }
 
     // ----------[ Internals ]----------

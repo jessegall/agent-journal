@@ -7,7 +7,7 @@ namespace Tests\Commands\Messages;
 use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\MessageHandling;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -18,7 +18,7 @@ use Tests\TestCase;
 #[TestsCommand(AssignFirstReadWorkCommand::class)]
 final class AssignFirstReadWorkTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages', 'message_reads', 'message_handlings'];
 

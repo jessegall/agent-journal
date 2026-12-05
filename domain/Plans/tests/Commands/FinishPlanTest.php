@@ -25,7 +25,7 @@ use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -36,7 +36,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(FinishPlanCommand::class)]
 final class FinishPlanTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

@@ -29,7 +29,7 @@ use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Process\Process;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\Installation\MockDocker;
 use Tests\TestCase;
@@ -51,7 +51,7 @@ final class FolderReportScriptTest extends TestCase
 
     private const string SENT_DURING_WAIT = 'Sent during the wait.';
 
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * A terminal registration reads one snapshot, so the scenarios commit and the test empties these after.

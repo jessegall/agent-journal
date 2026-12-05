@@ -22,7 +22,7 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -32,7 +32,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(ProcessMark::class)]
 final class ProcessMarkTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [
         'agent_stacks',
@@ -48,7 +48,7 @@ final class ProcessMarkTest extends TestCase
         'shell_receipts',
     ];
 
-    public function test_a_run_that_outlasts_a_quick_command_docks_once_in_its_chat_and_its_end_updates_that_row(): void
+    public function test_a_run_that_outlasts_a_quick_command_docks_once_in_its_chat_and_its_end_updates_that_record(): void
     {
         $this->journal->owner()->agent('Builder')->agent('Planner');
         $owner = $this->journal->actorCalled('Owner');
@@ -61,7 +61,7 @@ final class ProcessMarkTest extends TestCase
 
         $run = $this->journal->actAs('Builder')->processRun('Build', 'sleep 60')->outlastedRun('Build')
             ->processRunCalled('Build');
-        $row = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $run->id)->sole();
+        $record = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $run->id)->sole();
         $running = ActivityMark::query()->sole();
 
         $this->finishRun($run);
@@ -69,7 +69,7 @@ final class ProcessMarkTest extends TestCase
         $finished = ActivityMark::query()->sole();
         $this->assertSame(1, DockEntry::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->count());
         $this->assertSame(0, DockEntry::query()->where('inbox_id', $other)->count());
-        $this->assertSame(ChatMessageType::Event, $row->type);
+        $this->assertSame(ChatMessageType::Event, $record->type);
         $this->assertSame(1, ChatMessage::query()->where('source_id', $run->id)->count());
         $this->assertSame(1, $running->version);
         $this->assertSame(2, $finished->version);

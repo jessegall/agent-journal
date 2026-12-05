@@ -50,9 +50,9 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
         $messages = Message::query()->inInboxes($this->inboxIds);
         $uploads = Upload::query()->acrossActors()->ofMessages($messages);
 
-        $uploads->chunkById(100, fn (Collection $rows) => $this->deleteUploads($rows, $links, $files));
+        $uploads->chunkById(100, fn (Collection $records) => $this->deleteUploads($records, $links, $files));
 
-        $messages->chunkById(100, fn ($rows) => $links->forgetModels(array_values($rows->all())));
+        $messages->chunkById(100, fn ($records) => $links->forgetModels(array_values($records->all())));
         $links->forgetModels(array_values($inboxes->all()));
 
         Inbox::query()->whereKey($inboxes->modelKeys())->delete();

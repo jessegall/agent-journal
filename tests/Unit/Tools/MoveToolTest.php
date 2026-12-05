@@ -58,13 +58,13 @@ final class MoveToolTest extends TestCase
         exec('rm -rf '.escapeshellarg($this->tree).' '.escapeshellarg($this->tree.'.moves.txt'));
     }
 
-    public function test_a_dry_run_prints_the_rows_and_writes_nothing(): void
+    public function test_a_dry_run_prints_the_records_and_writes_nothing(): void
     {
         [$exit, $printed] = $this->move('--dry-run', 'App\\Contracts\\Stacks', 'AgentStacks');
 
-        $row = ['App\\Contracts\\Stacks', 'App\\Contracts\\AgentStacks', 'app/Contracts/Stacks.php', 'app/Contracts/AgentStacks.php'];
+        $record = ['App\\Contracts\\Stacks', 'App\\Contracts\\AgentStacks', 'app/Contracts/Stacks.php', 'app/Contracts/AgentStacks.php'];
 
-        $this->assertSame([0, $row], [$exit, explode(' ', trim($printed))]);
+        $this->assertSame([0, $record], [$exit, explode(' ', trim($printed))]);
         $this->assertFileExists($this->tree.'/app/Contracts/Stacks.php');
     }
 

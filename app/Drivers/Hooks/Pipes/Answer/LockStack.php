@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\HookCallStage;
 use App\Drivers\Hooks\CallStages\LockedCall;
@@ -16,6 +16,6 @@ final readonly class LockStack implements Pipe
 {
     public function handle(HookCallStage $call): LockedCall
     {
-        return $call->locked(AgentStackRow::findLockedFor($call->target));
+        return $call->locked(AgentStackRecord::findLockedFor($call->target));
     }
 }

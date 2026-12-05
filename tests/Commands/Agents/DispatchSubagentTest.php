@@ -22,7 +22,7 @@ use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\RefusedGrant;
 use Tests\Fixtures\Profiles\TestProposals;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -33,7 +33,7 @@ use Tests\TestCase;
 #[TestsCommand(DispatchSubagentCommand::class)]
 final class DispatchSubagentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 

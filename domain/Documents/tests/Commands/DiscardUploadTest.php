@@ -18,14 +18,14 @@ use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Repositories\DocumentRepository;
 use Domain\Documents\Repositories\ReportRepository;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
 #[TestsCommand(DiscardUploadCommand::class)]
 final class DiscardUploadTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'text_upload_chunks',

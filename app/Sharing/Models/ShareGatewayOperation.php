@@ -15,7 +15,7 @@ use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Resources\ShareGatewayOperationResource;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Support\Concerns\InsertsRowSets;
+use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -42,7 +42,7 @@ use PhpOption\Option;
 final class ShareGatewayOperation extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsRowSets;
+    use InsertsRecordSets;
     use Linkable;
     use OrdersById;
 
@@ -92,7 +92,7 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
             $configurations,
         );
 
-        return self::insertRows($operations);
+        return self::insertRecords($operations);
     }
 
     // ----------[ Mutations ]----------

@@ -29,4 +29,12 @@ final class ProjectData extends Data
     {
         return self::from($project->asResource());
     }
+
+    /**
+     * Whether another project shows the same label, so a list adds each one's key to its label.
+     */
+    public function sharesLabelWith(self $other): bool
+    {
+        return $other->id !== $this->id && $other->label === $this->label;
+    }
 }

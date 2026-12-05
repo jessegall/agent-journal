@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
  */
 final class ProfileListCommand extends Command
 {
-    private const int ROWS = 100;
+    private const int RECORDS = 100;
 
     protected $signature = 'profile:list';
 
@@ -20,9 +20,9 @@ final class ProfileListCommand extends Command
 
     public function handle(): int
     {
-        $profiles = Profile::findListed(self::ROWS);
+        $profiles = Profile::findListed(self::RECORDS);
 
-        $rows = array_map(
+        $records = array_map(
             fn (Profile $profile) => [
                 $profile->key,
                 $profile->label,
@@ -33,7 +33,7 @@ final class ProfileListCommand extends Command
 
         $this->table(
             ['Key', 'Label', 'State'],
-            $rows,
+            $records,
         );
 
         return self::SUCCESS;

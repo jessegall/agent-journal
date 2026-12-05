@@ -73,17 +73,17 @@ final class SessionProject extends JournalModel implements ReadableModel
      */
     public static function create(AgentSession $session, ProjectWorkspace $workspace, bool $isMain): self
     {
-        $row = new self();
-        $row->session_id = $session->id;
-        $row->project_id = $workspace->projectId;
-        $row->folder_id = $workspace->folderId;
-        $row->mode = $workspace->mode;
-        $row->is_main = $isMain;
-        $row->revision = 0;
-        $row->worktree = self::worktreeOf($workspace, $session->agent_id);
-        $row->saveAndAssert();
+        $record = new self();
+        $record->session_id = $session->id;
+        $record->project_id = $workspace->projectId;
+        $record->folder_id = $workspace->folderId;
+        $record->mode = $workspace->mode;
+        $record->is_main = $isMain;
+        $record->revision = 0;
+        $record->worktree = self::worktreeOf($workspace, $session->agent_id);
+        $record->saveAndAssert();
 
-        return $row;
+        return $record;
     }
 
     // ----------[ Mutations ]----------
@@ -221,7 +221,7 @@ final class SessionProject extends JournalModel implements ReadableModel
     public static function hasVersion(SessionProjectVersion $version): bool
     {
         return self::query()->ofSession($version->sessionId)->holding($version->projectId)
-            ->whereKey($version->rowId)->atRevision($version->revision)->exists();
+            ->whereKey($version->recordId)->atRevision($version->revision)->exists();
     }
 
     public static function hasProject(string $sessionId, string $projectId): bool

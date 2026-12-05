@@ -11,14 +11,14 @@ use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Scripts\Exceptions\InvalidScript;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(SaveScriptRevisionCommand::class)]
 final class SaveScriptRevisionTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['profile_drafts', 'profile_draft_edits', 'profile_draft_revisions'];
 

@@ -27,8 +27,8 @@ const TABS = [
 ];
 
 const tab = ref("headers");
-const row = computed(() => props.entry.row);
-const slowBy = computed(() => row.value.durationMs - props.slowMs);
+const item = computed(() => props.entry.item);
+const slowBy = computed(() => item.value.durationMs - props.slowMs);
 const requestText = computed(() => JSON.stringify(props.entry, null, 2));
 
 </script>
@@ -37,18 +37,18 @@ const requestText = computed(() => JSON.stringify(props.entry, null, 2));
     <aside class="flex min-h-0 w-full flex-col overflow-y-auto border-l border-line md:w-[470px]" data-request-detail>
         <header class="sticky top-0 z-10 flex flex-col gap-1 border-b border-line bg-bg px-3 py-2">
             <div class="flex items-center gap-2">
-                <b class="min-w-0 flex-1 font-mono font-medium break-all">{{ row.method }} {{ row.path }}</b>
+                <b class="min-w-0 flex-1 font-mono font-medium break-all">{{ item.method }} {{ item.path }}</b>
                 <CopyButton :text="requestText" label="Copy request" caption="Copy request" />
                 <Button variant="word" size="sm" @click="emit('close')">Close</Button>
             </div>
             <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-2">
-                <span :class="['rounded border px-1.5 font-semibold', statusTone(row.status)]">{{ row.status }}</span>
-                <span>{{ milliseconds(row.durationMs) }}</span>
-                <span class="font-mono">{{ timeOfDayToTheSecond(row.createdAt) }}</span>
-                <span>{{ actorLabel(row) }}</span>
+                <span :class="['rounded border px-1.5 font-semibold', statusTone(item.status)]">{{ item.status }}</span>
+                <span>{{ milliseconds(item.durationMs) }}</span>
+                <span class="font-mono">{{ timeOfDayToTheSecond(item.createdAt) }}</span>
+                <span>{{ actorLabel(item) }}</span>
             </div>
-            <template v-if="row.routeName">
-                <small class="font-mono text-badge text-text-3">route {{ row.routeName }}</small>
+            <template v-if="item.routeName">
+                <small class="font-mono text-badge text-text-3">route {{ item.routeName }}</small>
             </template>
         </header>
         <Tabs v-model="tab" :tabs="TABS" label="Request" variant="filters">
@@ -78,14 +78,14 @@ const requestText = computed(() => JSON.stringify(props.entry, null, 2));
                         </template>
                     <template #note>Only the beginning was saved because the body exceeded the size limit.</template>
                     <template #default="{ text }">
-                        <JsonView :heading="`Response · ${row.status}`" :text="text" :masked-mark="entry.maskedMark" />
+                        <JsonView :heading="`Response · ${item.status}`" :text="text" :masked-mark="entry.maskedMark" />
                     </template>
                 </LogBodySection>
             </template>
             <template #timing>
                 <FactList compact fixed-terms class="p-3">
-                    <FactItem term="Received"><span class="font-mono">{{ timeOfDayToTheSecond(row.createdAt) }}</span></FactItem>
-                    <FactItem term="Duration">{{ milliseconds(row.durationMs) }}</FactItem>
+                    <FactItem term="Received"><span class="font-mono">{{ timeOfDayToTheSecond(item.createdAt) }}</span></FactItem>
+                    <FactItem term="Duration">{{ milliseconds(item.durationMs) }}</FactItem>
                     <FactItem term="Queries run">{{ entry.queriesRun }}</FactItem>
                     <FactItem term="Models loaded">{{ entry.modelsLoaded }}</FactItem>
                 </FactList>

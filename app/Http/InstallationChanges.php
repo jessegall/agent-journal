@@ -57,15 +57,15 @@ final readonly class InstallationChanges
     /**
      * @return list<string|int|bool|null>
      */
-    private function serviceState(ServiceListItemData $row): array
+    private function serviceState(ServiceListItemData $record): array
     {
         return [
-            $row->name,
-            $row->state,
-            $row->health,
-            $row->startedAt,
-            $row->restarts,
-            $row->role,
+            $record->name,
+            $record->state,
+            $record->health,
+            $record->startedAt,
+            $record->restarts,
+            $record->role,
         ];
     }
 

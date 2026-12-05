@@ -81,7 +81,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      * @param  Collection<int, TItem>  $items
      * @return list<ListPageItemData>
      */
-    abstract protected function rowsOf(Collection $items): array;
+    abstract protected function itemsOf(Collection $items): array;
 
     /**
      * The notice the page shows while its list holds nothing.
@@ -181,7 +181,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     /**
      * The page's own row component, by its path from its owner's resources/js folder; null for the default row.
      */
-    protected function rowComponent(): string|null
+    protected function itemComponent(): string|null
     {
         return null;
     }
@@ -218,16 +218,16 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = min(max(1, $this->request()->integer(self::PAGE_PARAMETER, 1)), $lastPage);
         /**
-         * @var Collection<int, TItem> $items
+         * @var Collection<int, TItem> $records
          */
-        $items = $matching->forPage($page, self::PAGE_SIZE)->get();
-        $rows = $this->rowsOf($items);
+        $records = $matching->forPage($page, self::PAGE_SIZE)->get();
+        $items = $this->itemsOf($records);
 
         return new ListPageLayoutData(
             title: $this->title(),
             total: $total,
             isBlank: $total === 0 && $this->isUnnarrowed(),
-            items: $rows,
+            items: $items,
             selectedKey: $this->selectedKey(),
             listHref: $this->listHref(),
             actions: $this->actions(),
@@ -238,7 +238,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
             note: $this->note(),
             empty: $this->emptyNotice(),
             start: $this->startNotice(),
-            rowComponent: $this->rowComponentData(),
+            itemComponent: $this->itemComponentData(),
             slotComponent: $this->slotComponent(),
             forms: $this->creationForms(),
         );
@@ -389,9 +389,9 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         return $value !== null && $value !== '';
     }
 
-    private function rowComponentData(): PageComponentData|Optional
+    private function itemComponentData(): PageComponentData|Optional
     {
-        $path = $this->rowComponent();
+        $path = $this->itemComponent();
 
         if ($path === null) {
             return Optional::create();

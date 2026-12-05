@@ -45,14 +45,14 @@ return [
         ],
     ],
     HookCallRecorded::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'HookCall::recordFor',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new HookCallRecorded('call'),
     ],
     RunningToolChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'AgentRunningTool::change',
         'migrated' => true,
         'builders' => [],

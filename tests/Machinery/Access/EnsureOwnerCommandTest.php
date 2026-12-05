@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Console\Commands\EnsureOwnerCommand;
 use App\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\Hash;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -19,7 +19,7 @@ use Tests\TestCase;
 #[TestsMachinery(EnsureOwnerCommand::class)]
 final class EnsureOwnerCommandTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

@@ -26,7 +26,7 @@ final class DatabaseUsedWithoutHookDatabaseTest extends TestCase
         $this->assertSame([], $connection->getQueryLog());
     }
 
-    public function test_a_write_is_refused_before_it_runs_and_leaves_the_row_unchanged(): void
+    public function test_a_write_is_refused_before_it_runs_and_leaves_the_record_unchanged(): void
     {
         $connection = $this->app->make(DatabaseManager::class)->connection();
         $pdo = $connection->getPdo();

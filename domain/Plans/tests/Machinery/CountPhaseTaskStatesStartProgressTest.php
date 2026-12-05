@@ -17,7 +17,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Illuminate\Events\Dispatcher;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Settings\SwitchesDomainsOff;
@@ -29,7 +29,7 @@ use Tests\Support\Settings\SwitchesDomainsOff;
 #[TestsMachinery(CountPhaseTaskStates::class)]
 final class CountPhaseTaskStatesStartProgressTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use SwitchesDomainsOff;
 
     private const array TABLES = [

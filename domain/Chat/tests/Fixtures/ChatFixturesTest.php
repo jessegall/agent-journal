@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Fixtures;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 
 /**
  * A chat of two actors arranged through the journal is the one their members reach, with both attached, and pins
@@ -15,7 +15,7 @@ use Tests\Support\CommitsHookRows;
  */
 final class ChatFixturesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 

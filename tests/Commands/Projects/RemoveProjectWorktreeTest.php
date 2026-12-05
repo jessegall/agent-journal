@@ -9,7 +9,7 @@ use App\Projects\Commands\RemoveProjectWorktree\RemoveProjectWorktreeCommand;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectWorktree;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -20,7 +20,7 @@ use Tests\TestCase;
 #[TestsCommand(RemoveProjectWorktreeCommand::class)]
 final class RemoveProjectWorktreeTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

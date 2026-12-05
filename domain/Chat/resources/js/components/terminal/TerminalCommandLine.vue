@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import RowAction from "@components/button/RowAction.vue";
+import ItemAction from "@components/button/ItemAction.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import EarlierLinesButton from "./EarlierLinesButton.vue";
 import { useTerminalOutput } from "../../composables/useTerminalOutput";
@@ -52,7 +52,7 @@ function toggle(): void {
 
 <template>
     <li data-terminal-command>
-        <RowAction
+        <ItemAction
             appearance="log"
             class="flex w-full items-baseline gap-2 px-3 py-0.5 text-left text-term-text hover:bg-term-dim/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :expanded="isOpen"
@@ -68,7 +68,7 @@ function toggle(): void {
                     {{ ending }}
                 </span>
             </template>
-        </RowAction>
+        </ItemAction>
         <template v-if="isOpen">
             <div :id="outputId" class="px-3 pb-1.5 pl-6.5 text-term-out" data-terminal-output>
                 <SwitchCase :value="outputState">

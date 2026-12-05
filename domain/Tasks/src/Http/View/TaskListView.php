@@ -15,11 +15,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TaskListView extends Data
 {
     /**
-     * @param  list<TaskRow>  $rows
+     * @param  list<TaskItem>  $items
      */
     public function __construct(
-        #[DataCollectionOf(TaskRow::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(TaskItem::class)]
+        public readonly array $items,
         public readonly int $total,
         public readonly int $page,
         public readonly int $lastPage,

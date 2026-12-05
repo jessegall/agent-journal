@@ -23,7 +23,7 @@ trait ProjectMembership
     {
         static::addGlobalScope(new ProjectScope(
             static fn (): ProjectSelection => Container::getInstance()->make(CurrentProject::class)->selection(),
-            static::showsGlobalRows(),
+            static::showsGlobalRecords(),
         ));
     }
 
@@ -34,13 +34,13 @@ trait ProjectMembership
     public static function projectOwnersAmong(array $ids): array
     {
         return static::query()->acrossProjects()->whereKey($ids)->limit(count($ids))
-            ->get()->mapWithKeys(fn (self $row) => [$row->id => $row->projectOwner()])->all();
+            ->get()->mapWithKeys(fn (self $record) => [$record->id => $record->projectOwner()])->all();
     }
 
     /**
      * Whether rows without a project, the Global ones, show under every selection.
      */
-    protected static function showsGlobalRows(): bool
+    protected static function showsGlobalRecords(): bool
     {
         return false;
     }

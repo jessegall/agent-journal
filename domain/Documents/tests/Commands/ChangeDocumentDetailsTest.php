@@ -12,7 +12,7 @@ use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
@@ -23,7 +23,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(ChangeDocumentDetailsCommand::class)]
 final class ChangeDocumentDetailsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.

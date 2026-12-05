@@ -9,7 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Exceptions\GlobalGroupMissing;
 use App\Records\Resources\GlobalGroupResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class GlobalGroup extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     public const string JOURNAL = 'journal';

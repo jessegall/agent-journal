@@ -12,7 +12,7 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     SetupChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => [
             'SetupRun::create',
             'SetupRun::open',

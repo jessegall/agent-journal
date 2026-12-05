@@ -34,7 +34,7 @@ const page = {
     continueChoice: "continue",
     skipLabel: "Skip for now",
     accountItems: [],
-    addForm: { rows: [], attempts: [], methods: [{ driver: "claude-code", methods: [] }] },
+    addForm: { records: [], attempts: [], methods: [{ driver: "claude-code", methods: [] }] },
 };
 const stubs = { AddAccountWizard: true, DriverIcon: true };
 

@@ -21,11 +21,11 @@ const row = {
     dueAt: "2026-12-01T09:00:00+00:00",
     state: "Open",
 } as const;
-const rowComponent = { owner: "Reminders", path: "pages/reminders/partials/ReminderRow" };
+const itemComponent = { owner: "Reminders", path: "pages/reminders/partials/ReminderItem" };
 
 describe("the Reminders page", () => {
     it("draws each reminder through the reminder row its page object names, with its due time and state", async () => {
-        const view = mount(Index, { props: { layout: listPageLayout({ items: [row], rowComponent }) } });
+        const view = mount(Index, { props: { layout: listPageLayout({ items: [row], itemComponent }) } });
         await vi.dynamicImportSettled();
         await flushPromises();
 

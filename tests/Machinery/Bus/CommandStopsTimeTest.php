@@ -18,7 +18,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 use PDOException;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -30,7 +30,7 @@ use Tests\TestCase;
 #[TestsMachinery(CommandStops::class)]
 final class CommandStopsTimeTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

@@ -13,7 +13,7 @@ use Inertia\Testing\AssertableInertia;
 use ReflectionClass;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
@@ -25,7 +25,7 @@ use Tests\TestCase;
  */
 abstract class RouteEntryTestCase extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * None by name: the commands of the test commit, as a repeatable read one must, and what the test wrote is emptied

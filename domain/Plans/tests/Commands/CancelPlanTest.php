@@ -26,7 +26,7 @@ use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Tests\Support\AssignmentWriterInTransaction;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -36,7 +36,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(CancelPlanCommand::class)]
 final class CancelPlanTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

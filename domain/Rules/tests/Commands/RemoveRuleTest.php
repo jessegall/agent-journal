@@ -17,7 +17,7 @@ use Domain\Rules\Tests\Fixtures\RuleFixtures;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -27,7 +27,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(RemoveRuleCommand::class)]
 final class RemoveRuleTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'rules',

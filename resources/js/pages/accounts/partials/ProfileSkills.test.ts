@@ -2,14 +2,14 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import ProfileSkills from "../../profiles/partials/ProfileSkills.vue";
-import type { ProfileSkills as ProfileSkillsData, SkillRow } from "@shared/CoreTypes";
+import type { ProfileSkills as ProfileSkillsData, SkillItem } from "@shared/CoreTypes";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: { visit: () => undefined, on: () => () => undefined },
 }));
 
-const row: SkillRow = {
+const row: SkillItem = {
     key: "journal-memory",
     description: "Read before keeping memories.",
     source: "Ships with the journal · Memory",

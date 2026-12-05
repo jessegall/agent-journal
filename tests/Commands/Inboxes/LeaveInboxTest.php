@@ -7,7 +7,7 @@ namespace Tests\Commands\Inboxes;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\InboxMember;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -18,7 +18,7 @@ use Tests\TestCase;
 #[TestsCommand(LeaveInboxCommand::class)]
 final class LeaveInboxTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

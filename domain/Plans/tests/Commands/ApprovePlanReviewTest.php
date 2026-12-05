@@ -22,7 +22,7 @@ use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -32,7 +32,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(ApprovePlanReviewCommand::class)]
 final class ApprovePlanReviewTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

@@ -23,7 +23,7 @@ use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -35,7 +35,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TestsState(WorkOnPlansState::class)]
 final class WorkOnPlansStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.

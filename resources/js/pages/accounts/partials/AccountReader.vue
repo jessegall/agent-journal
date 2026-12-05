@@ -7,10 +7,10 @@ import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
-import UsageMeterRow from "./UsageMeterRow.vue";
+import UsageMeterItem from "./UsageMeterItem.vue";
 import { useAppContext } from "@shared/appContext";
 import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
@@ -119,7 +119,7 @@ const effortOptions = computed(() => [
 <template>
     <Reader compact :title="account.label" :abstract="summary" data-account-reader>
         <SettingGroup label="Account">
-            <SettingRow :title="target.rename.title" hint="Shown in the account list and the agent bar.">
+            <SettingItem :title="target.rename.title" hint="Shown in the account list and the agent bar.">
                 <Input
                     v-model="name"
                     :aria-label="target.rename.title"
@@ -127,16 +127,16 @@ const effortOptions = computed(() => [
                     @blur="saveName"
                     @keydown.enter="saveName"
                 />
-            </SettingRow>
+            </SettingItem>
             <template v-if="account.status === 'authenticated'">
-                <SettingRow title="Default account for new agents" :hint="startDefaultHint">
+                <SettingItem title="Default account for new agents" :hint="startDefaultHint">
                     <Toggle
                         :model-value="account.isStartDefault"
                         label="Default account for new agents"
                         @update:model-value="(isDefault: boolean) => saveStartDefaults({ isDefault })"
                     />
-                </SettingRow>
-                <SettingRow
+                </SettingItem>
+                <SettingItem
                     title="Default model"
                     hint="Used when starting an agent with this account. Leave blank to use the provider's default model."
                 >
@@ -145,8 +145,8 @@ const effortOptions = computed(() => [
                         :options="modelOptions"
                         @update:model-value="(model: string | null) => saveStartDefaults({ model })"
                     />
-                </SettingRow>
-                <SettingRow
+                </SettingItem>
+                <SettingItem
                     title="Default effort"
                     hint="Used when starting an agent with this account. Leave blank to use the provider's default effort."
                 >
@@ -155,16 +155,16 @@ const effortOptions = computed(() => [
                         :options="effortOptions"
                         @update:model-value="(effort: string | null) => saveStartDefaults({ effort })"
                     />
-                </SettingRow>
+                </SettingItem>
             </template>
-            <SettingRow title="Sign-in" :hint="signInHelp">
+            <SettingItem title="Sign-in" :hint="signInHelp">
                 <template v-if="account.status === 'unauthenticated'">
                     <Button size="small" :href="renewal(account.id)">Sign in again</Button>
                 </template>
                 <template v-else>
                     <StateBadge :label="stateWordOf(account)" :tone="stateToneOf(account)" />
                 </template>
-            </SettingRow>
+            </SettingItem>
         </SettingGroup>
         <template v-if="refusal">
             <p role="alert" class="text-small text-danger">{{ refusal }}</p>
@@ -172,21 +172,21 @@ const effortOptions = computed(() => [
         <template v-if="account.usage">
             <SettingGroup label="Usage">
                 <template v-for="window in account.usage.windows" :key="`${window.limitId}${window.slot}`">
-                    <SettingRow
+                    <SettingItem
                         :title="windowLabelOf(window)"
                         :hint="window.resetsAt ? `Resets ${resetTimeOf(window.resetsAt)}.` : undefined"
                         block
                     >
                         <template v-if="window.usedPercent === null">Usage unavailable</template>
                         <template v-else>
-                            <UsageMeterRow :value="window.usedPercent" :tip="`${windowLabelOf(window)} used`" />
+                            <UsageMeterItem :value="window.usedPercent" :tip="`${windowLabelOf(window)} used`" />
                         </template>
-                    </SettingRow>
+                    </SettingItem>
                 </template>
             </SettingGroup>
         </template>
         <SettingGroup label="Removal">
-            <SettingRow title="Remove account" hint="Its sign-in is deleted; agents can no longer start on it.">
+            <SettingItem title="Remove account" hint="Its sign-in is deleted; agents can no longer start on it.">
                 <span data-remove-account>
                     <ConfirmAction
                         label="Remove"
@@ -195,7 +195,7 @@ const effortOptions = computed(() => [
                         @confirm="removeAccount"
                     />
                 </span>
-            </SettingRow>
+            </SettingItem>
         </SettingGroup>
     </Reader>
 </template>

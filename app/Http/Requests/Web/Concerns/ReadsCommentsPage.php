@@ -20,6 +20,6 @@ trait ReadsCommentsPage
     {
         $after = $this->optionalString('commentsAfter');
 
-        return new IdListPage($after, PageSize::of(null)->rows);
+        return new IdListPage($after, PageSize::of(null)->records);
     }
 }

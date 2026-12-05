@@ -15,9 +15,9 @@ use App\Support\Types\LoaderTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\Bookcase\BookcaseDomain;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsData;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsInput;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsLoader;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsData;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsInput;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsLoader;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
@@ -109,8 +109,8 @@ final class ClientManifestTest extends TestCase
     public function test_each_loader_gets_a_descriptor_typed_with_its_input_and_reply(): void
     {
         $library = DomainEntry::fromClass(LibraryDomain::class)->declaring(
-            types: [BookcaseRowsInput::class, BookcaseRowsData::class],
-            loaders: [Loader::make('bookcase-rows', BookcaseRowsLoader::class)],
+            types: [BookcaseItemsInput::class, BookcaseItemsData::class],
+            loaders: [Loader::make('bookcase-rows', BookcaseItemsLoader::class)],
         );
         $this->manifest([$library, $this->bookcase()])->write($this->root);
         $loaders = File::get("{$this->root}/resources/js/generated/loaders.ts");

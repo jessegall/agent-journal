@@ -10,8 +10,8 @@ declare(strict_types=1);
 
 require __DIR__.'/service-status.php';
 
-foreach (readServices($argv[1], $argv[2], $argv[3], $argv[4], (int) $argv[5]) as $row) {
-    if ($row['state'] === 'failing') {
-        echo "{$row['name']}\t{$row['type']}\t{$row['code']}\n";
+foreach (readServices($argv[1], $argv[2], $argv[3], $argv[4], (int) $argv[5]) as $record) {
+    if ($record['state'] === 'failing') {
+        echo "{$record['name']}\t{$record['type']}\t{$record['code']}\n";
     }
 }

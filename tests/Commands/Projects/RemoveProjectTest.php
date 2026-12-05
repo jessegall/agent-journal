@@ -16,7 +16,7 @@ use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
 use App\States\StateBuilder;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -27,7 +27,7 @@ use Tests\TestCase;
 #[TestsCommand(RemoveProjectCommand::class)]
 final class RemoveProjectTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

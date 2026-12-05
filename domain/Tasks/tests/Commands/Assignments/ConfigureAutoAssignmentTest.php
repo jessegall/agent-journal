@@ -22,7 +22,7 @@ use Domain\Tasks\Support\Assignments\OpenTaskCandidatesFactory;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
@@ -34,7 +34,7 @@ use Tests\TestCase;
 #[TestsCommand(ConfigureAutoAssignmentCommand::class)]
 final class ConfigureAutoAssignmentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private TestStart $worker;
 

@@ -21,7 +21,7 @@ final class SkillPageTargetData extends Data
      * @param  list<SkillProfileAccess>  $profiles
      */
     public function __construct(
-        public readonly SkillRow $skill,
+        public readonly SkillItem $skill,
         public readonly string $frontMatter,
         public readonly string $bodyHtml,
         #[DataCollectionOf(SkillProfileAccess::class)]

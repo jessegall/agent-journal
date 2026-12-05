@@ -31,7 +31,7 @@ final readonly class AgentSessionScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        ($this->visibility)()->ownedRows($builder, function (Builder $query) use ($model): void {
+        ($this->visibility)()->ownedRecords($builder, function (Builder $query) use ($model): void {
             $context = ($this->currentContext)();
 
             $query->where($model->qualifyColumn('agent_id'), $context->agentId)

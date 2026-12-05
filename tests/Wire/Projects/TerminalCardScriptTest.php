@@ -19,7 +19,7 @@ final class TerminalCardScriptTest extends TestCase
 
     private const string CLEAR = "\033[2J\033[H";
 
-    private const int ROWS = 30;
+    private const int RECORDS = 30;
 
     private const int COLUMNS = 100;
 
@@ -38,7 +38,7 @@ final class TerminalCardScriptTest extends TestCase
         $this->assertStringStartsWith(self::CLEAR, $screen);
         $lines = explode("\n", substr($screen, strlen(self::CLEAR)));
         $top = array_search(true, array_map($this->isBorder(...), $lines), true);
-        $this->assertSame(intdiv(self::ROWS - $cardHeight, 2), $top);
+        $this->assertSame(intdiv(self::RECORDS - $cardHeight, 2), $top);
         $margin = strlen($lines[$top]) - strlen(ltrim($lines[$top]));
         $this->assertSame(intdiv(self::COLUMNS - self::CARD_WIDTH, 2), $margin);
     }
@@ -69,7 +69,7 @@ final class TerminalCardScriptTest extends TestCase
      */
     private function cardOnTerminal(): string
     {
-        $size = sprintf('stty rows %d cols %d', self::ROWS, self::COLUMNS);
+        $size = sprintf('stty rows %d cols %d', self::RECORDS, self::COLUMNS);
         $command = ['script', '-qec', "{$size}; sh -c '{$this->drawing()}'", '/dev/null'];
         $process = new Process($command, base_path(), $this->environment());
         $process->mustRun();

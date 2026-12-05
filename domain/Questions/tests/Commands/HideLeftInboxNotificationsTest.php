@@ -10,7 +10,7 @@ use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificati
 use Domain\Questions\Commands\PostQuestion\PostQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -21,7 +21,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(HideLeftInboxNotificationsCommand::class)]
 final class HideLeftInboxNotificationsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string TRUSTED_ENTRY = 'left inbox';
 

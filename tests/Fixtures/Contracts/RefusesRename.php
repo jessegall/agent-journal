@@ -11,7 +11,7 @@ use Tests\Fixtures\Modules\Notes\Exceptions\NoteQuotaReached;
  */
 final readonly class RefusesRename
 {
-    public function handle(RowRenamed $event): void
+    public function handle(RecordRenamed $event): void
     {
         throw NoteQuotaReached::forCaller();
     }

@@ -21,9 +21,9 @@ final class AgentProjectSet extends Dto
 
     public static function ofAgent(string $agentId): self
     {
-        $rows = AgentProject::findOfAgent($agentId);
-        $choices = array_map(self::choiceOfRow(...), $rows);
-        $main = array_find($rows, fn (AgentProject $row) => $row->is_main);
+        $records = AgentProject::findOfAgent($agentId);
+        $choices = array_map(self::choiceOfRecord(...), $records);
+        $main = array_find($records, fn (AgentProject $record) => $record->is_main);
 
         return new self($choices, $main?->project_id);
     }
@@ -50,9 +50,9 @@ final class AgentProjectSet extends Dto
         return $this->mainProjectId === $other->mainProjectId && $this->sortedKeys() === $other->sortedKeys();
     }
 
-    private static function choiceOfRow(AgentProject $row): AgentProjectChoice
+    private static function choiceOfRecord(AgentProject $record): AgentProjectChoice
     {
-        return new AgentProjectChoice($row->project_id, $row->mode);
+        return new AgentProjectChoice($record->project_id, $record->mode);
     }
 
     /**

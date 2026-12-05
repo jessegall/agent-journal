@@ -9,14 +9,14 @@ use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use App\Scripts\Data\ScriptSource;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\TestCase;
 
 #[TestsRoute('POST', 'scripts.load-template')]
 final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts'];
 

@@ -18,7 +18,7 @@ use Domain\Tasks\Tests\TestCase;
 use Illuminate\Database\DatabaseManager;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
@@ -31,7 +31,7 @@ use Tests\Support\TestProjects;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalEventsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [
         'links',

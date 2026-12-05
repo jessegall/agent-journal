@@ -10,7 +10,7 @@ use App\Agents\Data\AgentText;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 use App\Messages\Models\Message;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -20,7 +20,7 @@ use Tests\TestCase;
 #[TestsCommand(NotifyParentOfStopCommand::class)]
 final class NotifyParentOfStopTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Dispatching the child commits for real, so these tables are emptied around each test.

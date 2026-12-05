@@ -22,7 +22,7 @@ final class ListItemsTest extends TestCase
         $this->assertNoResults($this->faultsIn($folders), 'Name it for its items: ');
     }
 
-    public function test_a_row_name_and_a_resolver_not_named_for_items_are_listed(): void
+    public function test_a_record_name_and_a_resolver_not_named_for_items_are_listed(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ListItems')]);
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);

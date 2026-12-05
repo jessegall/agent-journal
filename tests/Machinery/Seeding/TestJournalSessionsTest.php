@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -41,8 +41,8 @@ final class TestJournalSessionsTest extends TestCase
         $this->assertSame(
             [false, true],
             [
-                AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Opened')->id)->exists(),
-                AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Started')->id)->exists(),
+                AgentStackRecord::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Opened')->id)->exists(),
+                AgentStackRecord::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Started')->id)->exists(),
             ],
         );
     }

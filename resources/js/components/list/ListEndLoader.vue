@@ -12,14 +12,14 @@ const props = defineProps<{ isLoading: boolean; automatic?: boolean; loadingLabe
 const emit = defineEmits<{ load: [] }>();
 
 const canObserve = typeof IntersectionObserver !== "undefined";
-const row = useTemplateRef<HTMLElement>("row");
+const item = useTemplateRef<HTMLElement>("row");
 let watcher: IntersectionObserver | null = null;
 
 onMounted(() => {
-    if (!canObserve || row.value === null) return;
+    if (!canObserve || item.value === null) return;
 
     watcher = new IntersectionObserver(requestWhenSeen);
-    watcher.observe(row.value);
+    watcher.observe(item.value);
 });
 
 onBeforeUnmount(() => watcher?.disconnect());

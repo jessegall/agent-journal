@@ -11,7 +11,7 @@ use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\TaskRootState;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 
@@ -21,7 +21,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsState(TaskRootState::class)]
 final class TaskRootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['tasks', 'task_start_waits', 'agent_stacks', 'shell_receipts', 'number_groups'];
 

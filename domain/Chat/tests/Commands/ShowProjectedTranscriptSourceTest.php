@@ -10,7 +10,7 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -19,23 +19,23 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(ShowProjectedTranscriptSourceCommand::class)]
 final class ShowProjectedTranscriptSourceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['chat_messages', 'process_runs', 'agent_stacks', 'shell_receipts'];
 
-    public function test_a_run_another_actor_owns_gets_its_row_in_the_chat(): void
+    public function test_a_run_another_actor_owns_gets_its_record_in_the_chat(): void
     {
         $this->journal->owner()->agent('Builder');
         $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
         $chat = $this->journal->actAs('Owner')->run(new StartChatCommand($members));
         $run = $this->journal->actAs('Builder')->createProcessRun('Build', 'sleep 1');
 
-        $rowId = $this->journal->actAs('Owner')
+        $recordId = $this->journal->actAs('Owner')
             ->run(new ShowProjectedTranscriptSourceCommand($chat, RecordIdentity::of($run), ChatMessageType::Event));
 
-        $row = ChatMessage::query()->whereKey($rowId)->sole();
-        $this->assertSame($chat, $row->inbox_id);
-        $this->assertSame($run->id, $row->source_id);
-        $this->assertSame(ChatMessageType::Event, $row->type);
+        $record = ChatMessage::query()->whereKey($recordId)->sole();
+        $this->assertSame($chat, $record->inbox_id);
+        $this->assertSame($run->id, $record->source_id);
+        $this->assertSame(ChatMessageType::Event, $record->type);
     }
 }

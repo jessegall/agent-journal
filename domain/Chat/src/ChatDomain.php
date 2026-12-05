@@ -30,7 +30,7 @@ use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\AgentProjectsLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
-use Domain\Chat\Http\Loaders\ChatRowsLoader;
+use Domain\Chat\Http\Loaders\ChatItemsLoader;
 use Domain\Chat\Http\Loaders\EarlierOutputLoader;
 use Domain\Chat\Http\Loaders\FoldedChatsLoader;
 use Domain\Chat\Http\Loaders\LaterOutputLoader;
@@ -136,7 +136,7 @@ final class ChatDomain extends Domain implements
     public function loaders(): array
     {
         return [
-            Loader::make('rows', ChatRowsLoader::class),
+            Loader::make('rows', ChatItemsLoader::class),
             Loader::make('candidates', ChatCandidatesLoader::class),
             Loader::make('agent-page', AgentPageLoader::class),
             Loader::make('folded-chats', FoldedChatsLoader::class),

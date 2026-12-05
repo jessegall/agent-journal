@@ -48,7 +48,7 @@ final class TerminalMenuTest extends TestCase
         $this->assertRestored($screen, 0);
     }
 
-    public function test_tab_and_up_choose_without_changing_the_selected_row(): void
+    public function test_tab_and_up_choose_without_changing_the_selected_record(): void
     {
         $screen = $this->drive("\t\033[B\t\033[A\t\r");
 

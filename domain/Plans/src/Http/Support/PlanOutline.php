@@ -73,7 +73,7 @@ final readonly class PlanOutline
             'revision' => $phaseResource->revision,
             'isRevisionChanged' => $isRevisionChanged,
             'after' => (string) $after,
-            'rows' => $this->rowsOf(array_values($shown)),
+            'rows' => $this->itemsOf(array_values($shown)),
             'nextAfter' => $this->nextAfter($page, $shown),
         ]);
     }
@@ -84,7 +84,7 @@ final readonly class PlanOutline
      * @param  list<string>  $taskIds
      * @return list<PhaseTaskData>
      */
-    private function rowsOf(array $taskIds): array
+    private function itemsOf(array $taskIds): array
     {
         $waiting = array_flip($this->waits->withWaitsAmong($taskIds));
 

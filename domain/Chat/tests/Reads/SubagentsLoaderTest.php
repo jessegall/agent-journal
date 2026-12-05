@@ -10,7 +10,7 @@ use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRead;
 
 /**
@@ -20,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsRead;
 #[TestsRead(SubagentsLoader::class)]
 final class SubagentsLoaderTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * None by name: a dispatch commits under repeatable read, and what the test wrote is emptied when it ends.

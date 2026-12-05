@@ -12,7 +12,7 @@ use Domain\Documents\Data\CreatedRecord;
 use Domain\Reporting\Http\Support\UpdateReportHomeSource;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtures;
 use Domain\Reporting\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestProjects;
 
@@ -23,7 +23,7 @@ use Tests\Support\TestProjects;
 #[TestsMachinery(UpdateReportHomeSource::class)]
 final class UpdateReportHomeSourceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['reporter_runs', 'links', 'reports', 'document_revisions', 'documents', 'number_groups'];
 

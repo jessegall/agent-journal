@@ -1,12 +1,12 @@
 import { ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData } from '../core';
 import { CommentList } from '../comments';
-import { AgentRecordListData, AgentRecordPageData } from '../agents';
+import { AgentRecordListData, AgentItemPageData } from '../agents';
 export type AgentTasksInput = {
 readonly agentId: string,
 };
 export type AgentTasksPage = {
 list: AgentRecordListData,
-records: AgentRecordPageData,
+records: AgentItemPageData,
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -113,9 +113,17 @@ readonly sequence: number,
 readonly createdAt: string,
 };
 export type TaskHolderChoice = 'any' | 'unassigned' | 'mine';
+export type TaskItem = {
+readonly id: string,
+readonly number: number,
+readonly title: string,
+readonly status: TaskStatus,
+readonly focusedBy: string | null,
+readonly project: string | null,
+};
 export type TaskListFilter = 'open' | 'done' | '';
 export type TaskListView = {
-readonly rows: TaskRow[],
+readonly items: TaskItem[],
 readonly total: number,
 readonly page: number,
 readonly lastPage: number,
@@ -206,14 +214,6 @@ readonly cancelReason: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 readonly projectId: string,
-};
-export type TaskRow = {
-readonly id: string,
-readonly number: number,
-readonly title: string,
-readonly status: TaskStatus,
-readonly focusedBy: string | null,
-readonly project: string | null,
 };
 export type TaskRunResource = {
 readonly id: string,

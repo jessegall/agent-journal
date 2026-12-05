@@ -7,14 +7,14 @@ namespace Tests\Commands\Messages;
 use App\Actors\ActorReference;
 use App\Messages\Commands\RecordInboxDelivery\RecordInboxDeliveryCommand;
 use App\Messages\Events\MessageDeliveryChanged;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(RecordInboxDeliveryCommand::class)]
 final class RecordInboxDeliveryTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages', 'message_reads', 'inbox_members'];
 

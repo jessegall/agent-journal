@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useAppContext } from "@/framework/appContext";
-import SidebarRow from "./SidebarRow.vue";
+import SidebarItem from "./SidebarItem.vue";
 
 /**
  * The navigation the server merged for this user, in its order and without group heads: the pages, then the bottom
@@ -25,13 +25,13 @@ const bottomItems = computed(() => sidebarItems.value.filter((root) => root.isAt
 <template>
     <nav class="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-px overflow-y-auto px-2" aria-label="Pages">
         <template v-for="item in mainItems" :key="item.key">
-            <SidebarRow :item="item" :current-key="currentKey" :counts="counts" :is-mini="isMini" :depth="0" />
+            <SidebarItem :item="item" :current-key="currentKey" :counts="counts" :is-mini="isMini" :depth="0" />
         </template>
     </nav>
     <template v-if="bottomItems.length > 0">
         <nav class="flex shrink-0 flex-col gap-px border-t border-border px-2 pt-1.5" aria-label="More pages">
             <template v-for="item in bottomItems" :key="item.key">
-                <SidebarRow :item="item" :current-key="currentKey" :counts="counts" :is-mini="isMini" :depth="0" />
+                <SidebarItem :item="item" :current-key="currentKey" :counts="counts" :is-mini="isMini" :depth="0" />
             </template>
         </nav>
     </template>

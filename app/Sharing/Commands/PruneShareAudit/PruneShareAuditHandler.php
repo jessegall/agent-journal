@@ -31,15 +31,15 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
             return new AuditPruning(0, false);
         }
 
-        $rowsOfShare = [];
+        $recordsOfShare = [];
 
         foreach ($batch as $audit) {
-            $rowsOfShare[(string) $audit->share_id][] = $audit->type;
+            $recordsOfShare[(string) $audit->share_id][] = $audit->type;
         }
 
-        ksort($rowsOfShare);
+        ksort($recordsOfShare);
 
-        foreach ($rowsOfShare as $shareId => $types) {
+        foreach ($recordsOfShare as $shareId => $types) {
             $allowed = count(array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadAllowed));
             $refused = count(array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadRefused));
             Share::ownedForUpdate($shareId)->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);

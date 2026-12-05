@@ -6,7 +6,7 @@ namespace Domain\Rules\Http\Layouts\Rules;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Rules\Http\View\RuleListSearch;
@@ -25,7 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 abstract class RulesPageLayout extends ListPageLayout
 {
-    use MakesRowsOneByOne;
+    use MakesItemsOneByOne;
 
     public const string COMPONENT = 'rules/Index';
 
@@ -52,7 +52,7 @@ abstract class RulesPageLayout extends ListPageLayout
         return $this->ruleItems->query();
     }
 
-    private function rowOf(Rule $model): ListPageItemData
+    private function itemOf(Rule $model): ListPageItemData
     {
         $rule = $model->asResource();
         $line = "Rule {$rule->number} · {$rule->status->label()}";

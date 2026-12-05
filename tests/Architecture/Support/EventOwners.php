@@ -162,7 +162,7 @@ final readonly class EventOwners
             return "{$builder->line()}: no list of ".self::EXPECTED_LISTS.' names this event';
         }
 
-        $isMigratedFact = ($expectation['migrated'] ?? false) && $expectation['role']->isRowFact();
+        $isMigratedFact = ($expectation['migrated'] ?? false) && $expectation['role']->isRecordFact();
         $owners = (array) ($expectation['owner'] ?? []);
         $owner = implode(' or ', $owners);
 
@@ -191,7 +191,7 @@ final readonly class EventOwners
         );
         $short = ModelWriteScan::shortName($event);
 
-        if (($expectation['migrated'] ?? false) && $expectation['role']->isRowFact()) {
+        if (($expectation['migrated'] ?? false) && $expectation['role']->isRecordFact()) {
             $raisers = array_filter(
                 $this->builders,
                 fn (EventOwner $builder) => $builder->event === $event && $builder->isRaise(),

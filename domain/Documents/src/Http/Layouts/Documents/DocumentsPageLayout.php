@@ -14,7 +14,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Projects\Contracts\ProjectRowLabel;
+use App\Projects\Contracts\ProjectItemLabel;
 use App\Projects\Dtos\ProjectOwner;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;
@@ -59,8 +59,8 @@ abstract class DocumentsPageLayout extends ListPageLayout
         public readonly DocumentRepository $documents,
         #[Hidden, FromContainer(ReportRepository::class)]
         public readonly ReportRepository $reports,
-        #[Hidden, FromContainer(ProjectRowLabel::class)]
-        public readonly ProjectRowLabel $projectLabels,
+        #[Hidden, FromContainer(ProjectItemLabel::class)]
+        public readonly ProjectItemLabel $projectLabels,
     ) {}
 
     public function component(): string
@@ -78,7 +78,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return LibraryEntry::query()->published();
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
         $words = $this->searchWords();
         $documentIds = $this->idsOf($items, LibraryEntry::DOCUMENT);
@@ -86,19 +86,19 @@ abstract class DocumentsPageLayout extends ListPageLayout
         $documents = $this->documents->cardsOf($documentIds, $words);
         $reports = $this->reports->cardsOf($reportIds, $words);
 
-        $rows = [];
+        $pageItems = [];
 
         foreach ($items as $entry) {
             if ($entry->type === LibraryEntry::DOCUMENT) {
-                $rows[] = $this->documentRow($documents[$entry->id]);
+                $pageItems[] = $this->documentItem($documents[$entry->id]);
 
                 continue;
             }
 
-            $rows[] = $this->reportRow($reports[$entry->id]);
+            $pageItems[] = $this->reportItem($reports[$entry->id]);
         }
 
-        return $rows;
+        return $pageItems;
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -197,23 +197,23 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return array_values($ids->all());
     }
 
-    private function documentRow(PublicationCard $card): ListPageItemData
+    private function documentItem(PublicationCard $card): ListPageItemData
     {
         $menu = new RecordMenuTargetData(DocumentsDomain::DOCUMENT_ACTIONS, DocumentType::linkType(), $card->id);
 
-        return $this->rowOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Documents, $menu);
+        return $this->itemOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Documents, $menu);
     }
 
-    private function reportRow(PublicationCard $card): ListPageItemData
+    private function reportItem(PublicationCard $card): ListPageItemData
     {
-        return $this->rowOf($card, LibraryEntry::REPORT, 'documents.report', Icon::File, Optional::create());
+        return $this->itemOf($card, LibraryEntry::REPORT, 'documents.report', Icon::File, Optional::create());
     }
 
     /**
      * A record's row, opening on its own page: the route names the record by its number under the parameter named
      * after its page (document or report); a right click opens the record's context menu, when it has one.
      */
-    private function rowOf(
+    private function itemOf(
         PublicationCard $card,
         string $type,
         string $route,

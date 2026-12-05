@@ -6,7 +6,7 @@ namespace App\Agents\States\EventDelivery;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Scripts\States\ProfileScriptState;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
@@ -54,20 +54,20 @@ final readonly class StateEventStacks
             }
         }
 
-        return AgentStackRow::targetsHolding(array_values(array_unique($typeKeys)));
+        return AgentStackRecord::targetsHolding(array_values(array_unique($typeKeys)));
     }
 
     public function assertOpen(StackTarget $target): void
     {
-        AgentStackRow::findLockedAuthorizedFor($target);
+        AgentStackRecord::findLockedAuthorizedFor($target);
     }
 
     public function holdsScript(StackTarget $target): bool
     {
         $type = StateTypeKeys::keyOf(ProfileScriptState::class);
 
-        return AgentStackRow::findActiveFor($target)
-            ->map(fn (AgentStackRow $row) => $row->frames->holdAnyOf([$type]))
+        return AgentStackRecord::findActiveFor($target)
+            ->map(fn (AgentStackRecord $record) => $record->frames->holdAnyOf([$type]))
             ->getOrElse(false);
     }
 
@@ -82,8 +82,8 @@ final readonly class StateEventStacks
             return None::create();
         }
 
-        return AgentStackRow::findLockedActiveAuthorizedFor($target)->map(
-            fn (AgentStackRow $row) => $this->restorer->restore($row->frames, $row->target),
+        return AgentStackRecord::findLockedActiveAuthorizedFor($target)->map(
+            fn (AgentStackRecord $record) => $this->restorer->restore($record->frames, $record->target),
         );
     }
 }

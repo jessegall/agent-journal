@@ -10,7 +10,7 @@ use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
 use App\Sessions\Enums\SessionStatus;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -20,7 +20,7 @@ use Tests\TestCase;
 #[TestsCommand(StopRevokedSessionsCommand::class)]
 final class StopRevokedSessionsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

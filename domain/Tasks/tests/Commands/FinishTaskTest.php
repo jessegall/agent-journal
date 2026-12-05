@@ -25,7 +25,7 @@ use Domain\Tasks\Tests\TestCase;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 
@@ -36,7 +36,7 @@ use Tests\Support\TestIds;
 #[TestsCommand(FinishTaskCommand::class)]
 final class FinishTaskTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'tasks',

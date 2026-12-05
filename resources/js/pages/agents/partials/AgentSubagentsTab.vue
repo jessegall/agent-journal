@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ListPageRow from "@components/list/ListPageRow.vue";
+import ListPageItem from "@components/list/ListPageItem.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
@@ -14,6 +14,6 @@ defineProps<{ subagentItems: ListPageItemData[] }>();
         <p class="px-1 py-3 text-small text-text-3">It has started no subagents.</p>
     </template>
     <template v-for="subagent in subagentItems" :key="subagent.key">
-        <ListPageRow :item="subagent" :selected="false" />
+        <ListPageItem :item="subagent" :selected="false" />
     </template>
 </template>

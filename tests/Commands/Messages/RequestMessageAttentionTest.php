@@ -8,7 +8,7 @@ use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\States\StartPayloads\InboxReading;
 use App\States\StateBuilder;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
@@ -20,7 +20,7 @@ use Tests\TestCase;
 #[TestsCommand(RequestMessageAttentionCommand::class)]
 final class RequestMessageAttentionTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts', 'messages', 'message_reads'];
 

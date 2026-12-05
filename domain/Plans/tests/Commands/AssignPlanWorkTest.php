@@ -26,7 +26,7 @@ use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
@@ -39,7 +39,7 @@ use Tests\Support\TestIds;
 #[TestsCommand(AssignPlanWorkCommand::class)]
 final class AssignPlanWorkTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',
@@ -119,9 +119,9 @@ final class AssignPlanWorkTest extends TestCase
             [Phase::linkType(), $this->empty->id],
             ['tasks.task', $this->open->id],
         ], $assignmentRecord->map(
-            fn (AssignmentRecord $row) => [
-                $row->record_type,
-                $row->record_id,
+            fn (AssignmentRecord $record) => [
+                $record->record_type,
+                $record->record_id,
             ],
         )->all());
     }

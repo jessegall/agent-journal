@@ -36,7 +36,7 @@ readonly entries: ShareAuditEntryData[],
 readonly nextAfter: string | null,
 readonly prunedAllowedReads: number,
 readonly prunedRefusedReads: number,
-readonly prunedLifecycleRows: number,
+readonly prunedLifecycleRecords: number,
 readonly lastPrunedAt: string | null,
 };
 export type ShareAuditEntryData = {

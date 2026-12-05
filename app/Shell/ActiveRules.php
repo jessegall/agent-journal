@@ -106,7 +106,7 @@ final readonly class ActiveRules
     {
         return array_any(
             $approvals,
-            fn (ModuleRuleBundle $row) => $row->approves($bundle),
+            fn (ModuleRuleBundle $record) => $record->approves($bundle),
         );
     }
 }

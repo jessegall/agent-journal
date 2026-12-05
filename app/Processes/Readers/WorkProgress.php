@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Readers;
 
 use App\Actors\ActorReference;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\States\Dtos\WorkReference;
 use Carbon\CarbonImmutable;
@@ -20,7 +20,7 @@ final readonly class WorkProgress implements WorkProgressContract
 
         $earliestEntry = null;
 
-        AgentStackRow::query()->historyOf($actor)->chunkById(
+        AgentStackRecord::query()->historyOf($actor)->chunkById(
             50,
             function ($stacks) use ($work, &$earliestEntry): void {
                 foreach ($stacks as $stack) {

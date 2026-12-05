@@ -31,6 +31,7 @@ readonly fingerprint: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type ProblemItemActionType = 'ignore' | 'show';
 export type ProblemListItemData = {
 readonly id: string,
 readonly version: number,
@@ -74,7 +75,6 @@ readonly handoffVersion: number | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type ProblemRowActionType = 'ignore' | 'show';
 export type ProblemSection = 'open' | 'cleared' | 'fixed' | 'ignored';
 export type ProblemSeverity = 'error' | 'warning';
 export type ProblemStatus = 'open' | 'fixed' | 'cleared';

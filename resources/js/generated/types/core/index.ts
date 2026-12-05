@@ -16,7 +16,7 @@ readonly label: string,
 readonly line: string | null,
 readonly href: string | null,
 readonly icon: Icon | null,
-readonly mark: RowMark | null,
+readonly mark: ItemMark | null,
 readonly markLabel: string | null,
 readonly groupLabel?: string,
 readonly contextMenu?: RecordMenuTargetData,
@@ -200,7 +200,7 @@ tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 };
-export type AgentStackRowResource = {
+export type AgentStackRecordResource = {
 readonly id: string,
 readonly agentId: string,
 readonly version: number,
@@ -411,7 +411,7 @@ readonly configure: GatewayConfigureSectionData,
 };
 export type GenerationStatus = 'ready' | 'failed' | 'retired';
 export type GivenSkill = {
-readonly skill: SkillRow,
+readonly skill: SkillItem,
 readonly access: SkillAccess,
 };
 export type GlobalGroupResource = {
@@ -484,6 +484,7 @@ readonly updatedAt: string | null,
 };
 export type InstallationFaultCode = 'missing' | 'stopped' | 'unhealthy' | 'failed-step';
 export type InstallationServiceType = 'service' | 'step';
+export type ItemMark = 'locked' | 'busy' | 'done' | 'failed';
 export type LayoutMenuData = {
 readonly key: string,
 readonly label: string,
@@ -512,7 +513,7 @@ readonly label: string,
 readonly line: string | null,
 readonly href: string | null,
 readonly icon: Icon | null,
-readonly mark: RowMark | null,
+readonly mark: ItemMark | null,
 readonly markLabel: string | null,
 readonly groupLabel?: string,
 readonly contextMenu?: RecordMenuTargetData,
@@ -532,7 +533,7 @@ readonly pager: ListPagePagerData,
 readonly note: string | null,
 readonly empty: PageNoticeData,
 readonly start?: PageNoticeData,
-readonly rowComponent?: PageComponentData,
+readonly itemComponent?: PageComponentData,
 readonly slotComponent?: PageComponentData,
 readonly forms: FormData[],
 };
@@ -1013,7 +1014,7 @@ readonly updatedAt: string | null,
 };
 export type ProfileSkills = {
 readonly given: GivenSkill[],
-readonly addable: SkillRow[],
+readonly addable: SkillItem[],
 };
 export type ProfileStepData = {
 readonly step: string,
@@ -1037,18 +1038,18 @@ layout: ListPageLayoutData,
 export type ProfilesPageLayout = {
 layout: ListPageLayoutData,
 };
-export type ProjectAgentList = {
-readonly agents: ProjectAgentRow[],
-readonly page: number,
-readonly lastPage: number,
-};
-export type ProjectAgentRow = {
+export type ProjectAgentItem = {
 readonly id: string,
 readonly name: string,
 readonly line: string,
 readonly worksHere: boolean,
 readonly mode: WorkspaceMode | null,
 readonly isMain: boolean,
+};
+export type ProjectAgentList = {
+readonly agents: ProjectAgentItem[],
+readonly page: number,
+readonly lastPage: number,
 };
 export type ProjectChoiceData = {
 readonly id: string,
@@ -1140,8 +1141,17 @@ readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
 layout: ListPageLayoutData,
 };
+export type ProjectWorktreeItem = {
+readonly id: string,
+readonly agentName: string,
+readonly branch: string,
+readonly baseCommit: string | null,
+readonly path: string,
+readonly status: ProjectWorktreeStatus,
+readonly diagnostic: string | null,
+};
 export type ProjectWorktreeList = {
-readonly worktrees: ProjectWorktreeRow[],
+readonly worktrees: ProjectWorktreeItem[],
 readonly page: number,
 readonly lastPage: number,
 };
@@ -1157,15 +1167,6 @@ readonly status: ProjectWorktreeStatus,
 readonly diagnostic: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
-};
-export type ProjectWorktreeRow = {
-readonly id: string,
-readonly agentName: string,
-readonly branch: string,
-readonly baseCommit: string | null,
-readonly path: string,
-readonly status: ProjectWorktreeStatus,
-readonly diagnostic: string | null,
 };
 export type ProjectWorktreeStatus = 'preparing' | 'ready' | 'failed' | 'removing' | 'removed';
 export type ProjectsIndexPage = {
@@ -1295,7 +1296,6 @@ readonly updatedAt: string | null,
 export type RewriteSupport = 'without_approval' | 'needs_approval';
 export type RootFolder = 'project' | 'accounts' | 'session-skills' | 'sharing-secrets' | 'integration-credentials' | 'sharing-tunnels' | 'temporary' | 'process-output' | 'uploads';
 export type RootFolderExemption = 'command-file-system' | 'user-named-file' | 'gateway-binary' | 'host-secret-file' | 'host-account-folder';
-export type RowMark = 'locked' | 'busy' | 'done' | 'failed';
 export type RuleProposalResource = {
 readonly id: string,
 readonly projectId: string,
@@ -1570,7 +1570,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type SessionTurnStatus = 'reserved' | 'running' | 'exited' | 'failed';
-export type SettingRowView = {
+export type SettingItemView = {
 readonly key: string,
 readonly label: string,
 readonly description: string | null,
@@ -1588,7 +1588,7 @@ readonly label: string,
 readonly description: string | null,
 readonly isSwitched: boolean,
 readonly isOn: boolean,
-readonly rows: SettingRowView[],
+readonly items: SettingItemView[],
 };
 export type SettingsPage = {
 unavailableLabel: string,
@@ -1747,7 +1747,7 @@ readonly expiresAt: string,
 readonly terminalAt: string | null,
 readonly prunedAllowedReads: number,
 readonly prunedRefusedReads: number,
-readonly prunedLifecycleRows: number,
+readonly prunedLifecycleRecords: number,
 readonly lastPrunedAt: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
@@ -1834,10 +1834,18 @@ readonly errorReason: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type SkillItem = {
+readonly key: string,
+readonly description: string,
+readonly source: string,
+readonly profileCount: number,
+readonly isOn: boolean,
+readonly isAlwaysOn: boolean,
+};
 export type SkillOrigin = 'shipped' | 'stored';
 export type SkillPageTargetData = {
 reader: ReaderPage,
-readonly skill: SkillRow,
+readonly skill: SkillItem,
 readonly frontMatter: string,
 readonly bodyHtml: string,
 readonly profiles: SkillProfileAccess[],
@@ -1886,14 +1894,6 @@ readonly authorType: string,
 readonly authorId: string,
 readonly sourceKey: string | null,
 readonly createdAt: string,
-};
-export type SkillRow = {
-readonly key: string,
-readonly description: string,
-readonly source: string,
-readonly profileCount: number,
-readonly isOn: boolean,
-readonly isAlwaysOn: boolean,
 };
 export type SkillShowPage = {
 target: SkillPageTargetData,

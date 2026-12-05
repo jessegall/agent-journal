@@ -24,6 +24,6 @@ final class AccountItemsResolver extends Resolver
      */
     public function resolve(): array
     {
-        return array_map(AccountListItem::of(...), $this->accounts->addForm()->rows);
+        return array_map(AccountListItem::of(...), $this->accounts->addForm()->records);
     }
 }

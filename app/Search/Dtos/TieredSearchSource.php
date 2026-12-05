@@ -43,25 +43,25 @@ final class TieredSearchSource extends Dto
     /**
      * @return BoundedReadBuilder<TModel>
      */
-    public function rows(): BoundedReadBuilder
+    public function records(): BoundedReadBuilder
     {
         return ($this->admitted)();
     }
 
     /**
-     * @param  TModel  $row
+     * @param  TModel  $record
      */
-    public function titleOf(Model $row): string
+    public function titleOf(Model $record): string
     {
-        return ($this->titleOf)($row);
+        return ($this->titleOf)($record);
     }
 
     /**
-     * @param  TModel  $row
+     * @param  TModel  $record
      */
-    public function hit(Model $row, ScoreTier $tier): SearchResult
+    public function hit(Model $record, ScoreTier $tier): SearchResult
     {
-        return ($this->hitOf)($row, $tier);
+        return ($this->hitOf)($record, $tier);
     }
 
     public function admitsOpen(string $recordId): bool

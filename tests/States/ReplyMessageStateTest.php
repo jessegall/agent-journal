@@ -18,7 +18,7 @@ use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StateBuilder;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
@@ -32,7 +32,7 @@ use Tests\TestCase;
 #[TestsState(ReplyMessageState::class)]
 final class ReplyMessageStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

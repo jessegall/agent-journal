@@ -10,7 +10,7 @@ use App\Messages\Models\Message;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -21,7 +21,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(StartChatCommand::class)]
 final class StartChatTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages'];
 

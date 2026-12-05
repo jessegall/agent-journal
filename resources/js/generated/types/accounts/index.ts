@@ -1,6 +1,6 @@
 import { StartUnavailableReason } from '../core';
 export type AccountListData = {
-readonly rows: AccountSummaryData[],
+readonly records: AccountSummaryData[],
 readonly attempts: SignInAttemptData[],
 readonly methods: DriverMethodsData[],
 };

@@ -8,7 +8,7 @@ use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
@@ -21,7 +21,7 @@ use Tests\Support\TestProjects;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalLinksTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [
         'links',

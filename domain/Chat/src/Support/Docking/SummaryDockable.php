@@ -22,7 +22,7 @@ use Domain\Chat\Support\Cards\DockDestination;
 use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;
-use Domain\Chat\Support\Cards\Row;
+use Domain\Chat\Support\Cards\Inline;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
 use PhpOption\None;
@@ -121,7 +121,7 @@ final readonly class SummaryDockable implements Dockable
         $children = new Subtitle("{$line->key}-text", $line->text);
         $label = self::label("{$line->key}-state", $line->standing);
 
-        return new Row(
+        return new Inline(
             $line->key,
             Alignment::Between,
             $children,

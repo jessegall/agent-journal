@@ -73,16 +73,16 @@ final class AutoAssignment extends JournalModel implements ReadableModel
     {
         $key = $input->key;
 
-        $row = new self();
-        $row->actor_type = $key->actor->type;
-        $row->actor_id = $key->actor->id;
-        $row->assignable_type = $key->assignableType;
-        $row->enabled = true;
-        $row->pool = $input->candidates;
-        $row->size = $input->size;
-        $row->configuration_revision = 1;
+        $record = new self();
+        $record->actor_type = $key->actor->type;
+        $record->actor_id = $key->actor->id;
+        $record->assignable_type = $key->assignableType;
+        $record->enabled = true;
+        $record->pool = $input->candidates;
+        $record->size = $input->size;
+        $record->configuration_revision = 1;
 
-        $row->insertIfAbsent();
+        $record->insertIfAbsent();
 
         return self::query()->forKey($input->key)->lockForUpdate()->firstOrFail();
     }
@@ -159,14 +159,14 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      */
     private static function pageOf(BoundedReadBuilder $query, IdListPage $page): CursorPage
     {
-        $rows = $query
+        $records = $query
             ->pageAfter($page->afterId)
             ->limit($page->limit + 1)
             ->get();
 
-        $shown = $rows->take($page->limit);
-        $facts = array_values($shown->map(fn (self $row) => $row->toFact())->all());
-        $hasMore = $rows->count() > $page->limit;
+        $shown = $records->take($page->limit);
+        $facts = array_values($shown->map(fn (self $record) => $record->toFact())->all());
+        $hasMore = $records->count() > $page->limit;
 
         return new CursorPage($facts, $hasMore ? $shown->last()?->id : null);
     }

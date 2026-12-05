@@ -23,14 +23,14 @@ function readServices(string $configured, string $containers, string $inspected,
     $runs = inspectedRuns($inspected);
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     ksort($types);
-    $rows = [];
+    $records = [];
 
     foreach ($types as $name => $type) {
         $observed = observedOf($roles[$name] ?? null, $found[$name] ?? null, $runs[$name] ?? null);
-        $rows[] = [...rowOf($name, $type, $found[$name] ?? null, $state, $maximum, $now), ...$observed];
+        $records[] = [...rowOf($name, $type, $found[$name] ?? null, $state, $maximum, $now), ...$observed];
     }
 
-    return $rows;
+    return $records;
 }
 
 /**
@@ -122,18 +122,18 @@ function observedOf(string|null $role, array|null $container, array|null $run): 
 function listedContainers(string $path, array $types): array
 {
     $listed = trim((string) file_get_contents($path));
-    $rows = str_starts_with($listed, '[')
+    $records = str_starts_with($listed, '[')
         ? jsonOf($listed)
         : array_map(jsonOf(...), array_values(array_filter(explode("\n", $listed), fn (string $line) => $line !== '')));
 
-    if (! is_array($rows)) {
+    if (! is_array($records)) {
         throw new RuntimeException('the container list is not a list');
     }
 
     $found = [];
 
-    foreach ($rows as $row) {
-        $container = checkedContainer($row);
+    foreach ($records as $record) {
+        $container = checkedContainer($record);
         $name = $container['Service'];
 
         if (isset($types[$name]) && (! isset($found[$name]) || $container['State'] === 'running')) {
@@ -147,16 +147,16 @@ function listedContainers(string $path, array $types): array
 /**
  * @return array{Service: string, State: string, Health: string, ExitCode: int}
  */
-function checkedContainer(mixed $row): array
+function checkedContainer(mixed $record): array
 {
-    if (! is_array($row)) {
+    if (! is_array($record)) {
         throw new RuntimeException('the container list holds a row that is not an object');
     }
 
-    $service = $row['Service'] ?? null;
-    $status = $row['State'] ?? null;
-    $health = $row['Health'] ?? '';
-    $exitCode = $row['ExitCode'] ?? 0;
+    $service = $record['Service'] ?? null;
+    $status = $record['State'] ?? null;
+    $health = $record['Health'] ?? '';
+    $exitCode = $record['ExitCode'] ?? 0;
 
     if (! is_string($service) || ! in_array($status, CONTAINER_STATES, true) || ! in_array($health, HEALTHS, true)) {
         throw new RuntimeException('the container list holds an unexpected state');

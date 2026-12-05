@@ -18,35 +18,35 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     QuestionRequested::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Question::create',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new QuestionRequested('question', 'inbox', ActorReference::ofClass(Agent::class, 'asker'), ActorReference::ofClass(Agent::class, 'target')),
     ],
     QuestionAnswered::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Question::answer',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new QuestionAnswered('question', 'inbox', ActorReference::ofClass(Agent::class, 'agent')),
     ],
     QuestionAnswerNoticeWritten::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'QuestionAnswerNotice::create',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new QuestionAnswerNoticeWritten('notice', 'question', ActorReference::ofClass(Agent::class, 'agent')),
     ],
     QuestionAnswerRead::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'QuestionAnswerNotice::markRead',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new QuestionAnswerRead('notice', 'question'),
     ],
     QuestionAnswerNoticeDelivered::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'QuestionAnswerNotice::markDelivered',
         'migrated' => true,
         'builders' => [],

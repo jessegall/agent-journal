@@ -6,7 +6,7 @@ namespace Tests\Machinery\Bus;
 
 use App\Bus\AdvisoryLock;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -17,7 +17,7 @@ use Tests\TestCase;
 #[TestsMachinery(AdvisoryLock::class)]
 final class AdvisoryLockTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 

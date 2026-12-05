@@ -9,8 +9,8 @@ namespace Tests\Fixtures\ClientDeclarations\Library;
  */
 final readonly class InputlessLoader
 {
-    public function __invoke(): BookcaseRowsData
+    public function __invoke(): BookcaseItemsData
     {
-        return BookcaseRowsData::from(['titles' => []]);
+        return BookcaseItemsData::from(['titles' => []]);
     }
 }

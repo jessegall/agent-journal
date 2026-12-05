@@ -24,7 +24,7 @@ final class RecordChange extends Dto
      * A row seen in a window that starts at the time given: made in it, or made before and changed in it, as of its
      * last change.
      */
-    public static function ofRow(
+    public static function ofRecord(
         string $reference,
         string $summary,
         CarbonImmutable $createdAt,

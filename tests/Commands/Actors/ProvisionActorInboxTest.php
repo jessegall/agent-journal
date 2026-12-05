@@ -12,7 +12,7 @@ use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsCommand(ProvisionActorInboxCommand::class)]
 final class ProvisionActorInboxTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Inboxes open with repeatable read, so these tests commit and empty what they wrote.

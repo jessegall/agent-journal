@@ -18,12 +18,12 @@ final class NestedCallsTest extends TestCase
     private const string FIXTURE = 'tests/Fixtures/NestedCalls';
 
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains when the scan cache is cold.')]
-    public function test_no_call_nests_a_row_read_or_hangs_on_a_call(): void
+    public function test_no_call_nests_a_record_read_or_hangs_on_a_call(): void
     {
         $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
     }
 
-    public function test_a_nested_read_a_chained_read_and_a_call_on_a_row_read_are_listed_and_bound_ones_and_subqueries_are_not(): void
+    public function test_a_nested_read_a_chained_read_and_a_call_on_a_record_read_are_listed_and_bound_ones_and_subqueries_are_not(): void
     {
         preg_match_all('#NestedCalls/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 

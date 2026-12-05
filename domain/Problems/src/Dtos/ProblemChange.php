@@ -9,7 +9,7 @@ use App\Data\Casts\LowercaseCast;
 use Domain\Problems\Commands\ChangeProblem\ChangeProblemCommand;
 use Domain\Problems\Enums\ProblemAction;
 use Domain\Problems\Enums\ProblemBulkAction;
-use Domain\Problems\Enums\ProblemRowActionType;
+use Domain\Problems\Enums\ProblemItemActionType;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\ProhibitedIf;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -40,9 +40,9 @@ final class ProblemChange extends Dto
             return new ChangeProblemCommand(ProblemBulkAction::ShowAll);
         }
 
-        $type = ProblemRowActionType::from($this->action->value);
+        $type = ProblemItemActionType::from($this->action->value);
         $version = new ProblemVersion((string) $this->id, (int) $this->version);
 
-        return new ChangeProblemCommand(new ProblemRowAction($type, $version));
+        return new ChangeProblemCommand(new ProblemItemAction($type, $version));
     }
 }

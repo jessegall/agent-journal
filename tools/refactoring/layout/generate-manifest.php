@@ -50,12 +50,12 @@ file_put_contents($pathList, implode("\n", $files)."\n");
 $blobs = array_combine($files, explode("\n", trim(run($root, 'git hash-object --stdin-paths < '.escapeshellarg($pathList)))));
 unlink($pathList);
 
-$rows = [];
+$records = [];
 
 foreach ($files as $old) {
     $type = kindOf($root, $old);
     $new = $overrides['paths'][$old] ?? compositionTraitPlace(destinationOf($old, $scope, $rules), $root, $old, $type, $rules);
-    $rows[] = [
+    $records[] = [
         'revision' => $revision,
         'blob' => $blobs[$old],
         'old_path' => $old,
@@ -76,12 +76,12 @@ foreach ($files as $old) {
     ];
 }
 
-$rows = withOutsideConsumers($root, $rows, $rules, $scope);
+$records = withOutsideConsumers($root, $records, $rules, $scope);
 
 if ($asMoveList) {
-    foreach ($rows as $row) {
-        if ($row['status'] === 'move' && $row['old_class'] !== null && $row['final_class'] !== null) {
-            echo $row['old_class'].' '.$row['final_class']."\n";
+    foreach ($records as $record) {
+        if ($record['status'] === 'move' && $record['old_class'] !== null && $record['final_class'] !== null) {
+            echo $record['old_class'].' '.$record['final_class']."\n";
         }
     }
 
@@ -89,9 +89,9 @@ if ($asMoveList) {
 }
 
 $output = __DIR__."/manifest-{$scope}.json";
-file_put_contents($output, json_encode($rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
-$moves = count(array_filter($rows, fn (array $row) => $row['status'] === 'move'));
-echo count($rows)." rows, {$moves} moves, written to ".substr($output, strlen($root) + 1)."\n";
+file_put_contents($output, json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
+$moves = count(array_filter($records, fn (array $record) => $record['status'] === 'move'));
+echo count($records)." rows, {$moves} moves, written to ".substr($output, strlen($root) + 1)."\n";
 
 /**
  * The final path of one tracked file by the destination key.
@@ -347,11 +347,11 @@ function batchOf(string $old, string $scope): string
  * Lists, per moving row, the files outside the PHP roots that name its old path or class, such as config, docs,
  * tools and Vue files, read once for all rows.
  *
- * @param  list<array<string, mixed>>  $rows
+ * @param  list<array<string, mixed>>  $records
  * @param  array<string, mixed>  $rules
  * @return list<array<string, mixed>>
  */
-function withOutsideConsumers(string $root, array $rows, array $rules, string $scope): array
+function withOutsideConsumers(string $root, array $records, array $rules, string $scope): array
 {
     // A package's consumers are everything outside its own src, Core included; Core's are outside the PHP roots.
     $outsideRoots = $scope === 'core' ? $rules['outside_consumer_roots'] : [
@@ -370,21 +370,21 @@ function withOutsideConsumers(string $root, array $rows, array $rules, string $s
         $texts[$file] = (string) file_get_contents("{$root}/{$file}");
     }
 
-    foreach ($rows as &$row) {
-        if ($row['status'] !== 'move') {
+    foreach ($records as &$record) {
+        if ($record['status'] !== 'move') {
             continue;
         }
 
         $needles = array_filter([
-            $row['old_path'],
-            $row['old_class'] === null ? null : str_replace('\\', '\\\\', $row['old_class']),
-            $row['old_class'],
+            $record['old_path'],
+            $record['old_class'] === null ? null : str_replace('\\', '\\\\', $record['old_class']),
+            $record['old_class'],
         ]);
 
         foreach ($texts as $file => $text) {
             foreach ($needles as $needle) {
                 if (str_contains($text, $needle)) {
-                    $row['consumers'][] = $file;
+                    $record['consumers'][] = $file;
 
                     break;
                 }
@@ -392,7 +392,7 @@ function withOutsideConsumers(string $root, array $rows, array $rules, string $s
         }
     }
 
-    return $rows;
+    return $records;
 }
 
 function kindOf(string $root, string $path): string

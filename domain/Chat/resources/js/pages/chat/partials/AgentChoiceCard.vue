@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import RowAction from "@components/button/RowAction.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import ItemAction from "@components/button/ItemAction.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import Avatar from "./Avatar.vue";
 import AccountOption from "./AccountOption.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -26,7 +26,7 @@ const ADD_ACCOUNT_ID = "agent-choice-add-account";
 const isOpen = ref(false);
 const activeId = ref<string | null>(null);
 const choices = useTemplateRef<HTMLElement>("choices");
-const trigger = useTemplateRef<InstanceType<typeof RowAction>>("trigger");
+const trigger = useTemplateRef<InstanceType<typeof ItemAction>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 
@@ -120,7 +120,7 @@ function changeDefaults(): void {
 
 <template>
     <div data-agent-choice>
-        <RowAction
+        <ItemAction
             ref="trigger"
             appearance="card"
             marked
@@ -145,7 +145,7 @@ function changeDefaults(): void {
                 </template>
             </template>
             <Icon name="caret" :size="13" class="flex-none text-text-3" />
-        </RowAction>
+        </ItemAction>
         <Popover v-model:open="isOpen" label="Agent" :anchor="anchor" :width="360">
             <div ref="choices" tabindex="-1" class="outline-none" @keydown="press">
                 <ListBox
@@ -177,7 +177,7 @@ function changeDefaults(): void {
                 </ListBox>
                 <template v-if="driver !== undefined">
                     <div class="space-y-2 border-t border-line px-3 py-2.5">
-                        <SettingRow compact width="short" title="Model" start>
+                        <SettingItem compact width="short" title="Model" start>
                             <SegmentedControl
                                 v-model="model"
                                 label="Model"
@@ -185,10 +185,10 @@ function changeDefaults(): void {
                                 class="min-w-0 flex-wrap"
                                 data-agent-model
                             />
-                        </SettingRow>
-                        <SettingRow compact width="short" title="Effort">
+                        </SettingItem>
+                        <SettingItem compact width="short" title="Effort">
                             <SegmentedControl v-model="effort" label="Effort" :items="efforts" data-agent-effort />
-                        </SettingRow>
+                        </SettingItem>
                     </div>
                 </template>
                 <div class="border-t border-line py-1">

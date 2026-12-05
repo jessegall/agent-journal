@@ -10,7 +10,7 @@ use Domain\Plans\Support\States\PlanRootState;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 
@@ -20,7 +20,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsState(PlanRootState::class)]
 final class PlanRootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['plans', 'phases', 'phase_tasks', 'number_groups', 'agent_stacks', 'shell_receipts'];
 

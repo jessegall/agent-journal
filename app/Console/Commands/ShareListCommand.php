@@ -19,7 +19,7 @@ final class ShareListCommand extends Command
 {
     use ReadsOptionalOption;
 
-    private const int ROWS = 50;
+    private const int RECORDS = 50;
 
     protected $signature = 'share:list {--state= : Only shares in this state} {--after= : The id the page starts after}';
 
@@ -43,10 +43,10 @@ final class ShareListCommand extends Command
     {
         $state = $this->state();
         $after = $this->optionalOption('after');
-        $found = Share::findListPage(new ShareListFilters($state, null, null, null, $after), self::ROWS);
-        $rows = array_slice($found, 0, self::ROWS);
+        $found = Share::findListPage(new ShareListFilters($state, null, null, null, $after), self::RECORDS);
+        $records = array_slice($found, 0, self::RECORDS);
 
-        $tableRows = array_map(
+        $tableRecords = array_map(
             fn (Share $share) => [
                 $share->id,
                 $share->number,
@@ -54,13 +54,13 @@ final class ShareListCommand extends Command
                 "{$share->root_type} {$share->root_id}",
                 $share->expires_at->toIso8601String(),
             ],
-            $rows,
+            $records,
         );
 
-        $this->table(['Id', 'Number', 'State', 'Record', 'Expires'], $tableRows);
+        $this->table(['Id', 'Number', 'State', 'Record', 'Expires'], $tableRecords);
 
-        if (count($found) > self::ROWS && $rows !== []) {
-            $this->line('More: --after='.$rows[array_key_last($rows)]->id);
+        if (count($found) > self::RECORDS && $records !== []) {
+            $this->line('More: --after='.$records[array_key_last($records)]->id);
         }
 
         return self::SUCCESS;

@@ -10,7 +10,7 @@ use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -21,7 +21,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(ReplaceDocumentBodyCommand::class)]
 final class ReplaceDocumentBodyTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'document_closes',

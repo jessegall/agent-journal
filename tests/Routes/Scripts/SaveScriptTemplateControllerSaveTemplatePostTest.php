@@ -6,14 +6,14 @@ namespace Tests\Routes\Scripts;
 
 use App\Scripts\Models\ScriptTemplate;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\TestCase;
 
 #[TestsRoute('POST', 'scripts.save-template')]
 final class SaveScriptTemplateControllerSaveTemplatePostTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['script_templates', 'profile_draft_edits', 'profile_drafts'];
 

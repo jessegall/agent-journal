@@ -19,40 +19,40 @@ use App\Sharing\Models\ShareGatewayConfiguration;
  */
 final class ShareListResolver extends Resolver
 {
-    private const int ROWS = 25;
+    private const int ITEMS = 25;
 
     public function __construct(private readonly ShareListRequest $request) {}
 
     public function resolve(): ShareList
     {
-        $found = Share::findListPage($this->request->toData()->toFilters(), self::ROWS);
-        $rows = array_slice($found, 0, self::ROWS);
+        $found = Share::findListPage($this->request->toData()->toFilters(), self::ITEMS);
+        $items = array_slice($found, 0, self::ITEMS);
 
         $shareGatewayConfigurationIds = array_unique(
-            array_filter(array_map(fn (Share $share) => $share->share_gateway_configuration_id, $rows)),
+            array_filter(array_map(fn (Share $share) => $share->share_gateway_configuration_id, $items)),
         );
 
         $ids = array_values($shareGatewayConfigurationIds);
 
         $gatewayKeys = ShareGatewayConfiguration::resolveGatewayKeysOf($ids);
 
-        $last = $this->last($rows);
+        $last = $this->last($items);
 
         return ShareList::from([
-            'items' => array_map(fn (Share $share) => ShareListItemData::fromShare($share, $gatewayKeys), $rows),
-            'after' => $last instanceof Share && count($found) > self::ROWS ? $last->id : null,
+            'items' => array_map(fn (Share $share) => ShareListItemData::fromShare($share, $gatewayKeys), $items),
+            'after' => $last instanceof Share && count($found) > self::ITEMS ? $last->id : null,
         ]);
     }
 
     /**
-     * @param  list<Share>  $rows
+     * @param  list<Share>  $items
      */
-    private function last(array $rows): Share|null
+    private function last(array $items): Share|null
     {
-        if ($rows === []) {
+        if ($items === []) {
             return null;
         }
 
-        return $rows[array_key_last($rows)];
+        return $items[array_key_last($items)];
     }
 }

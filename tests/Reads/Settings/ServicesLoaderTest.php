@@ -32,7 +32,7 @@ final class ServicesLoaderTest extends TestCase
         $this->assertTrue($page->isAvailable);
         $this->assertSame(
             [['web', true, 'running'], ['queue', false, 'stopped']],
-            array_map(fn ($row) => [$row->name, $row->isRunning, $row->state], $page->items),
+            array_map(fn ($record) => [$record->name, $record->isRunning, $record->state], $page->items),
         );
     }
 
@@ -51,7 +51,7 @@ final class ServicesLoaderTest extends TestCase
         $page = $this->loader()(new ServicesInput(ServiceGroup::Agents));
 
         $this->assertTrue($page->isAvailable);
-        $this->assertSame([true, false], array_map(fn ($row) => $row->isRunning, $page->items));
+        $this->assertSame([true, false], array_map(fn ($record) => $record->isRunning, $page->items));
     }
 
     public function test_the_agents_are_unavailable_when_the_daemon_cannot_be_reached(): void

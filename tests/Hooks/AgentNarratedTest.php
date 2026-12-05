@@ -8,7 +8,7 @@ use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
 use App\Http\Controllers\Hooks\NarrationController;
 use App\Messages\Models\Message;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Entries\JournalHook;
 use Tests\TestCase;
@@ -16,7 +16,7 @@ use Tests\TestCase;
 #[TestsHook(NarrationController::PROTOCOL, JournalHook::AgentNarrated)]
 final class AgentNarratedTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['activity_entries', 'agent_stacks', 'hook_calls', 'messages'];
 

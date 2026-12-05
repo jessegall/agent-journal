@@ -19,7 +19,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'agents.subagents')]
 final class AgentsControllerSubagentsGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_subagents_tab_sends_only_its_rows(): void
+    public function test_the_subagents_tab_sends_only_its_records(): void
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->subagent('Writer', 'Reader');
         $writer = $this->journal->agentCalled('Writer');

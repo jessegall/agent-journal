@@ -49,12 +49,12 @@ final readonly class TextRepository implements TextResolverContract
             $sections,
         );
 
-        $page = array_slice($after, 0, $size->rows);
+        $page = array_slice($after, 0, $size->records);
 
         return TextSections::from(
             [
                 'items' => $page,
-                'nextAfterSection' => count($after) > $size->rows ? $page[$size->rows - 1]->number : null,
+                'nextAfterSection' => count($after) > $size->records ? $page[$size->records - 1]->number : null,
             ],
         );
     }

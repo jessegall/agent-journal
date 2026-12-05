@@ -25,7 +25,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
@@ -40,7 +40,7 @@ use Tests\TestCase;
 #[TestsState(ReadSkillState::class)]
 final class ReadSkillStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
     /**

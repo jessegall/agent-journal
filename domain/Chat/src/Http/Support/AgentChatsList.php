@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Support;
 
 use App\Actors\ActorReference;
 use App\Agents\Contracts\AgentRecordList;
-use App\Agents\Data\AgentRecordPageData;
+use App\Agents\Data\AgentItemPageData;
 use App\Agents\Models\Agent;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -40,14 +40,14 @@ final readonly class AgentChatsList implements AgentRecordList
         return $this->chatsOf($agentId)->count();
     }
 
-    public function pageOf(string $agentId, string $search, NumberedPage $page): AgentRecordPageData
+    public function pageOf(string $agentId, string $search, NumberedPage $page): AgentItemPageData
     {
         $matching = $this->chatsOf($agentId)->labelHolding($search);
         $total = $matching->clone()->count();
         $chats = $matching->newestFirst()->forPage($page->number, $page->size)->get();
-        $rows = array_values($chats->map($this->rowOf(...))->all());
+        $items = array_values($chats->map($this->itemOf(...))->all());
 
-        return new AgentRecordPageData($rows, $total);
+        return AgentItemPageData::from(['items' => $items, 'total' => $total]);
     }
 
     /**
@@ -60,7 +60,7 @@ final readonly class AgentChatsList implements AgentRecordList
         return ChatCatalogue::conversations()->attachedTo($agent);
     }
 
-    private function rowOf(Inbox $chat): ListPageItemData
+    private function itemOf(Inbox $chat): ListPageItemData
     {
         $resource = $chat->asResource();
         $href = route('chat.conversation', ['conversation' => $resource->id], false);

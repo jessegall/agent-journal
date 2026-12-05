@@ -77,7 +77,7 @@ final class SkillStatusCommand extends Command
             return;
         }
 
-        $rows = array_map(fn (SessionSkillStatus $skill) => [
+        $records = array_map(fn (SessionSkillStatus $skill) => [
             $skill->key,
             $skill->storedRevision === null ? 'shipped' : (string) $skill->storedRevision,
             self::digestText($skill->generatedDigest),
@@ -99,7 +99,7 @@ final class SkillStatusCommand extends Command
                 'Last read',
                 'Still to read',
             ],
-            $rows,
+            $records,
         );
     }
 
@@ -113,7 +113,7 @@ final class SkillStatusCommand extends Command
             return;
         }
 
-        $rows = array_map(fn (HandedSkillsReport $handed) => [
+        $records = array_map(fn (HandedSkillsReport $handed) => [
             $handed->sessionId,
             $handed->generationId ?? 'none',
             self::skillKeysText($handed->skillKeys),
@@ -121,7 +121,7 @@ final class SkillStatusCommand extends Command
 
         $this->table(
             ['Session', 'Generation', 'Handed skills'],
-            $rows,
+            $records,
         );
     }
 

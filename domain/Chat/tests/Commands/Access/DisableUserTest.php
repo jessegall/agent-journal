@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -20,7 +20,7 @@ use Tests\TestCase;
 #[TestsCommand(DisableUserCommand::class)]
 final class DisableUserTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Inboxes open with repeatable read, so these tests commit and empty what they wrote.

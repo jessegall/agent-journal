@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
 use Tests\Support\Bus\ExpectedCommand;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -37,7 +37,7 @@ use Tests\TestCase;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalRecordsCommandsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [];
 

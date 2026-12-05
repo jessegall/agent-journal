@@ -16,7 +16,7 @@ use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -26,7 +26,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(ChatMenuSubjectResolver::class)]
 final class ChatMenuSubjectResolverTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [];
 

@@ -2,7 +2,7 @@
 import IconButton from "@components/button/IconButton.vue";
 import Button from "@components/button/Button.vue";
 import type { ProblemAction, ProblemConsoleData, ProblemListItemData } from "@generated/types/problems";
-import ProblemRow from "./ProblemRow.vue";
+import ProblemItem from "./ProblemItem.vue";
 import type { ProblemHistory } from "./problemTypes";
 
 /**
@@ -24,7 +24,7 @@ function readAt(cursor: string): void {
     </template>
     <template v-for="problem in history.items" :key="problem.id">
         <div :data-problem-id="problem.id">
-            <ProblemRow
+            <ProblemItem
                 :problem="problem"
                 :section="history.section"
                 :busy="busy"

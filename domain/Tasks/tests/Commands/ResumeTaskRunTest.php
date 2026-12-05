@@ -23,7 +23,7 @@ use Domain\Tasks\Support\TaskHolders;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateStack;
 
@@ -33,7 +33,7 @@ use Tests\Support\Seeding\StateStack;
 #[TestsCommand(ResumeTaskRunCommand::class)]
 final class ResumeTaskRunTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\HoldAgentStack\HoldAgentStackCommand;
 use App\Agents\Exceptions\StackMissing;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\States\Data\StackTarget;
 use Carbon\CarbonImmutable;
@@ -43,7 +43,7 @@ final class HoldAgentStackTest extends TestCase
 
         $this->journal->asOwner(new HoldAgentStackCommand($this->target));
 
-        $stack = AgentStackRow::query()->authorizedFor($this->target)->sole();
+        $stack = AgentStackRecord::query()->authorizedFor($this->target)->sole();
         $this->assertEquals(CarbonImmutable::now(), $stack->held_at);
     }
 
@@ -55,6 +55,6 @@ final class HoldAgentStackTest extends TestCase
 
         $this->assertThrows($byAgent, CommandAdmissionRefused::class);
         $this->assertThrows($ofUnknown, StackMissing::class);
-        $this->assertNull(AgentStackRow::query()->authorizedFor($this->target)->sole()->held_at);
+        $this->assertNull(AgentStackRecord::query()->authorizedFor($this->target)->sole()->held_at);
     }
 }

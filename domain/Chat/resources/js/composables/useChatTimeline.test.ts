@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
-import type { ChatEntryData, ChatRowsPageData, ConversationData } from "@generated/types/chat";
+import type { ChatEntryData, ChatItemsPageData, ConversationData } from "@generated/types/chat";
 import { notifyChatAccessEnded } from "@shared/chatAccess";
 import { useChatTimeline } from "./useChatTimeline";
 import type { ChatTimelineClient, ChatTimelineView } from "./useChatTimeline";
@@ -44,8 +44,8 @@ function heldClient() {
     const releases: (() => void)[] = [];
     const client: ChatTimelineClient = {
         rows: () =>
-            new Promise<ChatRowsPageData>((resolve) =>
-                releases.push(() => resolve({ entries: [entry(1), entry(2)], hasOlder: false } as ChatRowsPageData)),
+            new Promise<ChatItemsPageData>((resolve) =>
+                releases.push(() => resolve({ entries: [entry(1), entry(2)], hasOlder: false } as ChatItemsPageData)),
             ),
     };
 

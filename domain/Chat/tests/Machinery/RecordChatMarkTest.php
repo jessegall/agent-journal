@@ -29,7 +29,7 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
@@ -42,7 +42,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsMachinery(RecordChatMark::class)]
 final class RecordChatMarkTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
     protected const array TABLES = [

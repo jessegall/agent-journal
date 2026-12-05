@@ -13,7 +13,7 @@ use Domain\Rules\Support\States\RulesState;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;
 use Domain\Rules\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 
@@ -24,7 +24,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsState(RulesState::class)]
 final class RulesStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

@@ -17,7 +17,7 @@ use App\Projects\Enums\WorkspaceMode;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -27,7 +27,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(StartAgentChatCommand::class)]
 final class StartAgentChatTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 
@@ -64,9 +64,9 @@ final class StartAgentChatTest extends TestCase
         $this->journal->asOwner($command);
 
         $agent = Agent::query()->where('name', 'Writer')->sole();
-        $rows = AgentProject::findOfAgent($agent->id);
-        $this->assertSame([$main->project_id, $other->project_id], array_column($rows, 'project_id'));
-        $this->assertSame([WorkspaceMode::Direct, WorkspaceMode::Worktree], array_column($rows, 'mode'));
+        $records = AgentProject::findOfAgent($agent->id);
+        $this->assertSame([$main->project_id, $other->project_id], array_column($records, 'project_id'));
+        $this->assertSame([WorkspaceMode::Direct, WorkspaceMode::Worktree], array_column($records, 'mode'));
     }
 
     public function test_a_refused_start_opens_no_chat(): void

@@ -14,7 +14,7 @@ use App\States\OutputState;
 use App\States\StartPayloads\OutputStart;
 use App\States\StateBuilder;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
@@ -26,7 +26,7 @@ use Tests\TestCase;
 #[TestsState(OutputState::class)]
 final class OutputStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

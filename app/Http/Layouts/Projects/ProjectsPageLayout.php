@@ -12,7 +12,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\Enums\RowMark;
+use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\Projects\ProjectDialogProps;
 use App\Http\Pages\Projects\ProjectListItem;
@@ -91,10 +91,10 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     protected function query(): ItemQuery
     {
-        return ItemQuery::of($this->rows());
+        return ItemQuery::of($this->items());
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
         return array_values($items->all());
     }
@@ -153,14 +153,14 @@ abstract class ProjectsPageLayout extends ListPageLayout
     /**
      * @return list<ListPageItemData>
      */
-    private function rows(): array
+    private function items(): array
     {
-        $rows = [];
+        $items = [];
         $linked = [];
         $labels = array_column($this->projects, 'label', 'id');
 
         foreach ($this->exportItems as $export) {
-            $rows[] = ListPageItemData::from([
+            $items[] = ListPageItemData::from([
                 'key' => $export->projectId ?? 'export:'.$export->id,
                 'label' => $labels[$export->projectId] ?? $export->name,
                 'line' => $export->machinePath,
@@ -175,34 +175,34 @@ abstract class ProjectsPageLayout extends ListPageLayout
             }
 
             $label = $labels[$folder->projectId] ?? $folder->path;
-            $rows[] = $this->projectRow($folder->projectId, $label, $folder->path);
+            $items[] = $this->projectItem($folder->projectId, $label, $folder->path);
 
             $linked[] = $folder->projectId;
         }
 
         foreach ($this->projects as $project) {
             if (! in_array($project->id, $linked, true)) {
-                $rows[] = $this->projectRow($project->id, $project->label, null);
+                $items[] = $this->projectItem($project->id, $project->label, null);
             }
         }
 
         $import = $this->githubAccount->latestImport;
 
         if ($import instanceof RepositoryImportData && ! $import->hasEnded) {
-            $rows[] = ListPageItemData::from([
+            $items[] = ListPageItemData::from([
                 'key' => "import:{$import->id}",
                 'label' => $import->fullName,
                 'line' => 'Cloning the repository',
                 'icon' => Icon::Project,
-                'mark' => RowMark::Busy,
+                'mark' => ItemMark::Busy,
                 'markLabel' => 'Clone in progress',
             ]);
         }
 
-        return $rows;
+        return $items;
     }
 
-    private function projectRow(string $id, string $label, string|null $folderPath): ListPageItemData
+    private function projectItem(string $id, string $label, string|null $folderPath): ListPageItemData
     {
         $href = route(ProjectShowPage::ROUTE, ['project' => $id], false);
 

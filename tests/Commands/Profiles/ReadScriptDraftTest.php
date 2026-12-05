@@ -6,14 +6,14 @@ namespace Tests\Commands\Profiles;
 
 use App\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use App\Profiles\Data\ProfileKey;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(ReadScriptDraftCommand::class)]
 final class ReadScriptDraftTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['profile_drafts', 'profile_draft_edits'];
 

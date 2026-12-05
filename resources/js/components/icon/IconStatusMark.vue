@@ -2,9 +2,9 @@
 import Icon from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { RowMark } from "@/generated/types/core";
+import type { ItemMark } from "@/generated/types/core";
 
-export type IconStatus = RowMark | "ended";
+export type IconStatus = ItemMark | "ended";
 
 /**
  * A round mark on the corner of an icon's tile, half the tile's width so it grows and shrinks with it, saying where

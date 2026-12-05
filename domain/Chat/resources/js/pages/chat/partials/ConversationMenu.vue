@@ -11,8 +11,8 @@ import SearchField from "@components/form/SearchField.vue";
 import { useHostProp } from "@shared/hostProp";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
-import { CHAT_LIST_FILTERS, chatListRows, type ChatListFilter } from "../../../chatList";
-import ConversationRow from "./ConversationRow.vue";
+import { CHAT_LIST_FILTERS, chatListItems, type ChatListFilter } from "../../../chatList";
+import ConversationItem from "./ConversationItem.vue";
 import { requestChatChoice } from "../../../composables/useChatBarRequests";
 import { useAgentPages } from "../../../composables/useAgentPages";
 import { chooseChat } from "../../../chatChoice";
@@ -56,7 +56,7 @@ const pages = useAgentPages(
 );
 const retiredCount = computed(() => pages.listed.value.filter((agent) => agent.isRetired).length);
 const waitingCount = computed(() => pages.listed.value.filter((agent) => agent.waitsOnYou && !agent.isRetired).length);
-const matching = computed(() => chatListRows(pages.listed.value, filter.value, search.value));
+const matching = computed(() => chatListItems(pages.listed.value, filter.value, search.value));
 
 // How near the end of the list, in pixels, its next page is read.
 const NEAR_END = 48;
@@ -92,12 +92,12 @@ const groups = computed(() =>
         },
     ].filter((group) => group.rows.length > 0),
 );
-const shownRows = computed(() => groups.value.flatMap((group) => group.rows));
-const activeAgent = computed(() => shownRows.value[activeIndex.value]);
-const activeRowId = computed({
-    get: () => (activeAgent.value === undefined ? null : rowId(activeAgent.value)),
+const shownItems = computed(() => groups.value.flatMap((group) => group.rows));
+const activeAgent = computed(() => shownItems.value[activeIndex.value]);
+const activeItemId = computed({
+    get: () => (activeAgent.value === undefined ? null : itemId(activeAgent.value)),
     set: (id: string | null) => {
-        const index = shownRows.value.findIndex((agent) => rowId(agent) === id);
+        const index = shownItems.value.findIndex((agent) => itemId(agent) === id);
 
         if (index >= 0) {
             activeIndex.value = index;
@@ -113,7 +113,7 @@ watch(isOpen, (open) => {
     }
 });
 
-function rowId(agent: AgentOptionData): string {
+function itemId(agent: AgentOptionData): string {
     return `chat-list-row-${agent.id}`;
 }
 
@@ -122,7 +122,7 @@ function toggle(): void {
 }
 
 function move(step: 1 | -1): void {
-    const last = shownRows.value.length - 1;
+    const last = shownItems.value.length - 1;
     activeIndex.value = Math.max(0, Math.min(last, activeIndex.value + step));
 }
 
@@ -196,7 +196,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                     label="Find a chat"
                     placeholder="Find a chat or an agent"
                     :controls="LIST_ID"
-                    :active-descendant="activeAgent ? rowId(activeAgent) : undefined"
+                    :active-descendant="activeAgent ? itemId(activeAgent) : undefined"
                     @move="move"
                     @run="openActive"
                     @close="isOpen = false"
@@ -218,7 +218,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                 :id="LIST_ID"
                 size="bare"
                 label="Chats"
-                v-model:active-id="activeRowId"
+                v-model:active-id="activeItemId"
                 class="max-h-[336px] overflow-y-auto pb-1"
                 data-chat-list
                 @scroll="readMoreNearEnd"
@@ -233,9 +233,9 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                         <span>{{ group.hint }}</span>
                     </div>
                     <template v-for="agent in group.rows" :key="agent.id">
-                        <ConversationRow
+                        <ConversationItem
                             :agent="agent"
-                            :row-id="rowId(agent)"
+                            :row-id="itemId(agent)"
                             :search="search"
                             :is-active="agent.id === activeAgent?.id"
                             :is-chosen="agent.id === selectedAgentId"
@@ -244,7 +244,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                         />
                     </template>
                 </template>
-                <template v-if="shownRows.length === 0">
+                <template v-if="shownItems.length === 0">
                     <div class="flex flex-col items-start gap-1.5 px-3 py-3" role="status" data-no-match>
                         <template v-if="search.trim() !== ''">
                             <b class="text-body text-text">No chat matches “{{ search.trim() }}”</b>
@@ -280,7 +280,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                         {{ pages.isLoading.value ? "Reading more chats…" : "Show more chats" }}
                     </Button>
                 </template>
-                <template v-if="retiredCount > 0 && (shownRows.length > 0 || showsRetired)">
+                <template v-if="retiredCount > 0 && (shownItems.length > 0 || showsRetired)">
                     <Button
                         variant="bare"
                         type="button"

@@ -7,7 +7,7 @@ import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/Text/RichText.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import Toast from "@components/feedback/Toast.vue";
 import Toggle from "@components/form/Toggle.vue";
@@ -91,7 +91,7 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
         <template #meta><HintText>Skill · {{ skill.source }}</HintText></template>
 
         <SettingGroup>
-            <SettingRow :title="skill.isOn ? 'On' : 'Off'" :hint="onHint">
+            <SettingItem :title="skill.isOn ? 'On' : 'Off'" :hint="onHint">
                 <template v-if="skill.isAlwaysOn">
                     <span class="flex items-center gap-1 text-small text-text-3"
                         ><Icon name="lock" size="sm" />Always on</span
@@ -105,7 +105,7 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
                         @update:model-value="turn"
                     />
                 </template>
-            </SettingRow>
+            </SettingItem>
         </SettingGroup>
 
         <template v-if="mandatoryWhileOff.length > 0">
@@ -119,7 +119,7 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
             <template #summary><span class="text-small text-text-3">{{ summary }}</span></template>
             <SettingGroup>
                 <template v-for="profile in target.profiles" :key="profile.profileKey">
-                    <SettingRow :title="profile.profileLabel" :hint="ACCESS_WORDS[profile.access].hint">
+                    <SettingItem :title="profile.profileLabel" :hint="ACCESS_WORDS[profile.access].hint">
                         <div class="flex items-center gap-3" :data-skill-profile="profile.profileKey">
                             <TextLink variant="quiet" :href="profileRoute(profile.profileKey)">Open</TextLink>
                             <SegmentedControl
@@ -130,7 +130,7 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
                                 @update:model-value="(chosen: SkillAccess) => choose(profile, chosen)"
                             />
                         </div>
-                    </SettingRow>
+                    </SettingItem>
                 </template>
             </SettingGroup>
         </TitledSection>

@@ -15,7 +15,7 @@ use Domain\Reporting\Exceptions\ReporterUnavailable;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtures;
 use Domain\Reporting\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -25,7 +25,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(StartUpdateReportCommand::class)]
 final class StartUpdateReportTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['reporter_runs', 'agent_stacks', 'messages'];
 

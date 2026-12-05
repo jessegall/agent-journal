@@ -22,7 +22,7 @@ final class TestJournalOutsideWritesTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_test_itself_seeds_a_row_outside_a_command(): void
+    public function test_the_test_itself_seeds_a_record_outside_a_command(): void
     {
         $this->journal->project('Alpha');
 

@@ -12,13 +12,13 @@ import Tabs from "@components/tabs/Tabs.vue";
 import { timeOfDayToTheSecond } from "@shared/format";
 import { load, settingsServiceLog } from "@shared/loaders";
 import ServiceLogPanel from "./ServiceLogPanel.vue";
-import ServiceRows from "./ServiceRows.vue";
+import ServiceItems from "./ServiceItems.vue";
 import UpdaterSilentNote from "./UpdaterSilentNote.vue";
 import ReaderHeader from "./ReaderHeader.vue";
 
 const props = defineProps<{
     reports: Partial<Record<ServiceGroup, ServicesPageData>>;
-    engineRows: ServiceListItemData[];
+    engineItems: ServiceListItemData[];
     isUpdating: boolean;
     lastObserved: string | null;
     requestedGroup: ServiceGroup;
@@ -36,11 +36,11 @@ const failed = ref(false);
 let request = 0;
 
 const report = computed(() => props.reports[selectedGroup.value]);
-const rows = computed(() => selectedGroup.value === "engine" ? props.engineRows : report.value?.items ?? []);
+const items = computed(() => selectedGroup.value === "engine" ? props.engineItems : report.value?.items ?? []);
 const isReported = computed(() => report.value?.isAvailable === true);
-const logRow = computed(() => {
+const logItem = computed(() => {
     const selected = opened.value;
-    return selected === undefined ? undefined : rows.value.find((row) => row.name === selected.name) ?? selected;
+    return selected === undefined ? undefined : items.value.find((row) => row.name === selected.name) ?? selected;
 });
 
 /** The group shown and the service whose log is open each have their own address. */
@@ -82,7 +82,7 @@ watch(() => props.requestedService, (name) => {
     if (!name) return;
 
     selectedGroup.value = props.requestedGroup;
-    const row = rows.value.find((candidate) => candidate.name === name);
+    const row = items.value.find((candidate) => candidate.name === name);
     // A service not listed yet, such as the updater between runs, still opens its log by name.
     void open(row ?? { name, state: "unknown", isRunning: false, detail: null, role: null, health: "", startedAt: null, restarts: 0 });
 }, { immediate: true });
@@ -113,7 +113,7 @@ watch(() => props.requestedService, (name) => {
                     <TabPanel :value="group.key" class="flex min-h-0 flex-1">
                         <template v-if="group.key === selectedGroup">
                             <div class="min-h-0 min-w-0 flex-1 overflow-y-auto"
-                                :class="{ 'hidden md:block': logRow }">
+                                :class="{ 'hidden md:block': logItem }">
                                 <template v-if="report === undefined">
                                     <SkeletonLines :count="5" label="Reading services" />
                                 </template>
@@ -121,9 +121,9 @@ watch(() => props.requestedService, (name) => {
                                     <template v-if="!isReported && group.key === 'engine'">
                                         <UpdaterSilentNote :last-observed="lastObserved" />
                                     </template>
-                                    <template v-if="rows.length">
-                                        <ServiceRows :group="group.key" :rows="rows" :is-reported="isReported"
-                                            :is-updating="group.key === 'engine' && isUpdating" :selected="logRow?.name"
+                                    <template v-if="items.length">
+                                        <ServiceItems :group="group.key" :items="items" :is-reported="isReported"
+                                            :is-updating="group.key === 'engine' && isUpdating" :selected="logItem?.name"
                                             @open="open" />
                                     </template>
                                     <template v-else-if="group.key === 'agents' && isReported">
@@ -137,10 +137,10 @@ watch(() => props.requestedService, (name) => {
                                     </template>
                                 </template>
                             </div>
-                            <template v-if="logRow">
-                                <ServiceLogPanel :service="logRow" :group="group.key" :log="log" :failed="failed"
+                            <template v-if="logItem">
+                                <ServiceLogPanel :service="logItem" :group="group.key" :log="log" :failed="failed"
                                     :is-reported="isReported" :is-updating="group.key === 'engine' && isUpdating"
-                                    @close="close" @retry="open(logRow)" />
+                                    @close="close" @retry="open(logItem)" />
                             </template>
                         </template>
                     </TabPanel>

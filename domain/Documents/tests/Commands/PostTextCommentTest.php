@@ -14,7 +14,7 @@ use Domain\Comments\Models\Comment;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -25,7 +25,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(PostTextCommentCommand::class)]
 final class PostTextCommentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string GOAL_COMMENT = 'About the goal.';
 

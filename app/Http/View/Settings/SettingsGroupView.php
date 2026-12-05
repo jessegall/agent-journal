@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SettingsGroupView extends Data
 {
     /**
-     * @param  list<SettingRowView>  $rows
+     * @param  list<SettingItemView>  $items
      */
     public function __construct(
         public readonly string $owner,
@@ -26,7 +26,7 @@ final class SettingsGroupView extends Data
         public readonly string|null $description,
         public readonly bool $isSwitched,
         public readonly bool $isOn,
-        #[DataCollectionOf(SettingRowView::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(SettingItemView::class)]
+        public readonly array $items,
     ) {}
 }

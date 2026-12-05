@@ -40,7 +40,7 @@ final class ListPageLayoutData extends Data
         public readonly string|null $note,
         public readonly PageNoticeData $empty,
         public readonly PageNoticeData|Optional $start,
-        public readonly PageComponentData|Optional $rowComponent,
+        public readonly PageComponentData|Optional $itemComponent,
         public readonly PageComponentData|Optional $slotComponent,
         #[DataCollectionOf(FormData::class)]
         public readonly array $forms,

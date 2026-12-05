@@ -60,21 +60,21 @@ final class CommentAnchor extends JournalModel implements ReadableModel
      */
     public static function create(Comment $comment, TextAnchor $anchor): self
     {
-        $row = new self();
-        $row->comment_id = $comment->id;
-        $row->version_id = $anchor->versionId;
-        $row->version_label = $anchor->versionLabel;
-        $row->anchor_type = $anchor->type->value;
-        $row->section_number = $anchor->sectionNumber;
-        $row->first_line = $anchor->firstLine;
-        $row->last_line = $anchor->lastLine;
-        $row->quote = $anchor->quote;
-        $row->start_offset = $anchor->startOffset;
-        $row->end_offset = $anchor->endOffset;
+        $record = new self();
+        $record->comment_id = $comment->id;
+        $record->version_id = $anchor->versionId;
+        $record->version_label = $anchor->versionLabel;
+        $record->anchor_type = $anchor->type->value;
+        $record->section_number = $anchor->sectionNumber;
+        $record->first_line = $anchor->firstLine;
+        $record->last_line = $anchor->lastLine;
+        $record->quote = $anchor->quote;
+        $record->start_offset = $anchor->startOffset;
+        $record->end_offset = $anchor->endOffset;
 
-        $row->save();
+        $record->save();
 
-        return $row;
+        return $record;
     }
 
     // ----------[ Transformers ]----------

@@ -8,7 +8,7 @@ use App\Http\Loaders\Settings\RequestLogEntryLoader;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Data\RequestLogEntryInput;
 use App\Http\Requests\Log\RequestMask;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\TestCase;
 
@@ -18,7 +18,7 @@ use Tests\TestCase;
 #[TestsRead(RequestLogEntryLoader::class)]
 final class RequestLogEntryLoaderTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['request_logs'];
 

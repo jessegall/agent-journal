@@ -52,7 +52,7 @@ use Illuminate\Support\Str;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Binders\BinderPublications;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
@@ -70,7 +70,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TestsCommand(CreateShareCommand::class)]
 final class CreateShareTest extends SharingTestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use RegistersShareDomains;
 
     private const string PENDING_HAS_NO_ADDRESS = 'A pending share has no address yet.';
@@ -251,7 +251,7 @@ final class CreateShareTest extends SharingTestCase
         );
     }
 
-    public function test_a_duration_outside_one_minute_to_thirty_days_is_refused_with_no_rows_left(): void
+    public function test_a_duration_outside_one_minute_to_thirty_days_is_refused_with_no_records_left(): void
     {
         foreach ([
             0,
@@ -436,7 +436,7 @@ final class CreateShareTest extends SharingTestCase
 
         try {
             $secondCreator->table('share_installations')->lockForUpdate()->sole();
-            $secondCreator->table('shares')->insert($this->lastSlotRow($first));
+            $secondCreator->table('shares')->insert($this->lastSlotRecord($first));
 
             $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));
 
@@ -504,7 +504,7 @@ final class CreateShareTest extends SharingTestCase
      *
      * @return array<string, mixed>
      */
-    private function lastSlotRow(ShareGatewayConfiguration $configuration): array
+    private function lastSlotRecord(ShareGatewayConfiguration $configuration): array
     {
         $now = CarbonImmutable::now();
 

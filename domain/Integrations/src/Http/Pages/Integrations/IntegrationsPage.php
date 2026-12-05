@@ -72,9 +72,9 @@ final class IntegrationsPage extends ListPageLayout
         return ItemQuery::of(IntegrationProvider::cases());
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
-        return array_values(array_map($this->rowOf(...), $items->all()));
+        return array_values(array_map($this->itemOf(...), $items->all()));
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -97,7 +97,7 @@ final class IntegrationsPage extends ListPageLayout
         return null;
     }
 
-    private function rowOf(IntegrationProvider $provider): ListPageItemData
+    private function itemOf(IntegrationProvider $provider): ListPageItemData
     {
         $href = route('integrations.integration', ['integration' => $provider->value], false);
         $label = $provider->label();

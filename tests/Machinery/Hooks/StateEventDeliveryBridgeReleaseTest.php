@@ -16,13 +16,13 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Contracts\RaisingRow;
-use Tests\Fixtures\Contracts\RowRenamed;
+use Tests\Fixtures\Contracts\RaisingRecord;
+use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Fixtures\Modules\Notes\Events\NotePublished;
 use Tests\Fixtures\Modules\Notes\Events\NoteRemoved;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RegistersNoteStates;
 use Tests\Support\Seeding\StateHandle;
@@ -36,7 +36,7 @@ use Tests\TestCase;
 #[TestsMachinery(StateEventDelivery::class)]
 final class StateEventDeliveryBridgeReleaseTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use RegistersNoteStates;
 
     private const array TABLES = [];
@@ -68,8 +68,8 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry());
         $scope = $this->app->make(StateEventScope::class);
         $dispatcher = $this->app->make(Dispatcher::class);
-        $dispatcher->listen(RowRenamed::class, StateEventDelivery::LISTENER);
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use ($scope): void {
+        $dispatcher->listen(RecordRenamed::class, StateEventDelivery::LISTENER);
+        $dispatcher->listen(RecordRenamed::class, function (RecordRenamed $renamed) use ($scope): void {
             $audience = $scope->currentDispatch()->get()->audience;
             $target = $audience->isEmpty() ? 'no audience' : $audience->get()->targets[0]->sessionId;
             $this->received[] = [$renamed->name, $target];
@@ -86,12 +86,12 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
     public function test_each_siblings_fact_reaches_its_audience_after_the_single_commit(): void
     {
         [$first, $second] = [TestActors::stack(1, 10), TestActors::stack(2, 20)];
-        [$firstRow, $secondRow] = [$this->row(), $this->row()];
+        [$firstRecord, $secondRecord] = [$this->raisingRecord(), $this->raisingRecord()];
         $receivedBeforeCommit = [];
 
-        $siblings = function () use ($first, $second, $firstRow, $secondRow, &$receivedBeforeCommit): void {
-            $this->renameAs($first, $firstRow, 'first');
-            $this->renameAs($second, $secondRow, 'second');
+        $siblings = function () use ($first, $second, $firstRecord, $secondRecord, &$receivedBeforeCommit): void {
+            $this->renameAs($first, $firstRecord, 'first');
+            $this->renameAs($second, $secondRecord, 'second');
             $receivedBeforeCommit = $this->received;
         };
 
@@ -122,11 +122,11 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
         self::assertSame(1, $published);
     }
 
-    private function renameAs(StackTarget $target, RaisingRow $row, string $name): void
+    private function renameAs(StackTarget $target, RaisingRecord $record, string $name): void
     {
         $this->journal->actAsAgentId($target->agentId);
         $scope = $this->app->make(StateEventScope::class);
-        $scope->admit([$target], fn () => $this->within(fn () => $row->rename($name)));
+        $scope->admit([$target], fn () => $this->within(fn () => $record->rename($name)));
     }
 
     private function within(callable $work): void
@@ -135,12 +135,12 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
         $this->app->make(EventUnitLifecycle::class)->within($database, $work(...));
     }
 
-    private function row(): RaisingRow
+    private function raisingRecord(): RaisingRecord
     {
-        $raisingRow = new RaisingRow();
-        $raisingRow->name = 'start';
-        $raisingRow->save();
+        $raisingRecord = new RaisingRecord();
+        $raisingRecord->name = 'start';
+        $raisingRecord->save();
 
-        return $raisingRow;
+        return $raisingRecord;
     }
 }

@@ -23,6 +23,14 @@ readonly version: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type SequenceRunItem = {
+readonly id: string,
+readonly number: number,
+readonly name: string,
+readonly status: SequenceRunStatus,
+readonly currentStep: number,
+readonly steps: string[],
+};
 export type SequenceRunResource = {
 readonly id: string,
 readonly numberGroupId: string,
@@ -36,17 +44,9 @@ readonly actorId: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type SequenceRunRow = {
-readonly id: string,
-readonly number: number,
-readonly name: string,
-readonly status: SequenceRunStatus,
-readonly currentStep: number,
-readonly steps: string[],
-};
 export type SequenceRunStatus = 'running' | 'finished' | 'cancelled';
 export type SequenceRunsPage = {
-readonly run?: SequenceRunRow,
+readonly run?: SequenceRunItem,
 layout: ListPageLayoutData,
 };
 export type SequenceStepData = {

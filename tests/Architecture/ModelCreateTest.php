@@ -17,7 +17,7 @@ final class ModelCreateTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Name these create: ';
 
-    public function test_every_model_makes_its_new_rows_through_create(): void
+    public function test_every_model_makes_its_new_records_through_create(): void
     {
         $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-constructors.php', 'app', 'domain']);
 

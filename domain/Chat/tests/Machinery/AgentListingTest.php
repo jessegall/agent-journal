@@ -16,7 +16,7 @@ use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Spatie\LaravelData\Optional;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -27,7 +27,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(AgentList::class)]
 final class AgentListingTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * None by name: a sent message commits under repeatable read, and what the test wrote is emptied when it ends.

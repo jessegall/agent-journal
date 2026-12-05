@@ -8,7 +8,7 @@ use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Enums\AccountStatus;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Enums\RowMark;
+use App\Http\Pages\ListPage\Enums\ItemMark;
 
 /**
  * How an account shows in a plain list: its name, who it signs in as, and whether it is signed in.
@@ -32,12 +32,12 @@ final class AccountListItem
         );
     }
 
-    private static function markOf(AccountStatus $status): RowMark
+    private static function markOf(AccountStatus $status): ItemMark
     {
         return match ($status) {
-            AccountStatus::Authenticated => RowMark::Done,
-            AccountStatus::Removing => RowMark::Busy,
-            AccountStatus::Unauthenticated, AccountStatus::Removed => RowMark::Failed,
+            AccountStatus::Authenticated => ItemMark::Done,
+            AccountStatus::Removing => ItemMark::Busy,
+            AccountStatus::Unauthenticated, AccountStatus::Removed => ItemMark::Failed,
         };
     }
 

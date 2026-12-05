@@ -20,7 +20,7 @@ final class SkillReadEntryTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_read_writes_a_row_with_the_agent_and_session_and_raises_one_fact(): void
+    public function test_a_read_writes_a_record_with_the_agent_and_session_and_raises_one_fact(): void
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
@@ -39,7 +39,7 @@ final class SkillReadEntryTest extends TestCase
         $this->assertSame([$session->id, 'journal'], [$raised[0]->sessionId, $raised[0]->skillKey]);
     }
 
-    public function test_a_second_read_is_a_second_row_and_the_newest_comes_first(): void
+    public function test_a_second_read_is_a_second_record_and_the_newest_comes_first(): void
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
@@ -52,7 +52,7 @@ final class SkillReadEntryTest extends TestCase
         $this->assertSame($second->id, $entries[0]->id);
     }
 
-    public function test_forgetting_an_agents_reads_deletes_only_its_rows(): void
+    public function test_forgetting_an_agents_reads_deletes_only_its_records(): void
     {
         $this->journal->owner()->agent('Writer')->agent('Reader');
         $writer = $this->journal->sessionOf('Writer');

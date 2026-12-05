@@ -150,15 +150,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Agents\\Data\\AgentRecordListData",
+        "class": "App\\Agents\\Data\\AgentItemPageData",
         "owner": "agents",
-        "symbol": "AgentRecordListData",
+        "symbol": "AgentItemPageData",
         "module": "generated/types/agents/index.ts"
     },
     {
-        "class": "App\\Agents\\Data\\AgentRecordPageData",
+        "class": "App\\Agents\\Data\\AgentRecordListData",
         "owner": "agents",
-        "symbol": "AgentRecordPageData",
+        "symbol": "AgentRecordListData",
         "module": "generated/types/agents/index.ts"
     },
     {
@@ -324,9 +324,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Agents\\Resources\\AgentStackRowResource",
+        "class": "App\\Agents\\Resources\\AgentStackRecordResource",
         "owner": "core",
-        "symbol": "AgentStackRowResource",
+        "symbol": "AgentStackRecordResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -918,9 +918,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\ListPage\\Enums\\RowMark",
+        "class": "App\\Http\\Pages\\ListPage\\Enums\\ItemMark",
         "owner": "core",
-        "symbol": "RowMark",
+        "symbol": "ItemMark",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1302,15 +1302,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Projects\\ProjectAgentList",
+        "class": "App\\Http\\View\\Projects\\ProjectAgentItem",
         "owner": "core",
-        "symbol": "ProjectAgentList",
+        "symbol": "ProjectAgentItem",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Projects\\ProjectAgentRow",
+        "class": "App\\Http\\View\\Projects\\ProjectAgentList",
         "owner": "core",
-        "symbol": "ProjectAgentRow",
+        "symbol": "ProjectAgentList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1320,15 +1320,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Projects\\ProjectWorktreeList",
+        "class": "App\\Http\\View\\Projects\\ProjectWorktreeItem",
         "owner": "core",
-        "symbol": "ProjectWorktreeList",
+        "symbol": "ProjectWorktreeItem",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Projects\\ProjectWorktreeRow",
+        "class": "App\\Http\\View\\Projects\\ProjectWorktreeList",
         "owner": "core",
-        "symbol": "ProjectWorktreeRow",
+        "symbol": "ProjectWorktreeList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1338,9 +1338,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Settings\\SettingRowView",
+        "class": "App\\Http\\View\\Settings\\SettingItemView",
         "owner": "core",
-        "symbol": "SettingRowView",
+        "symbol": "SettingItemView",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1362,6 +1362,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\View\\Skills\\SkillItem",
+        "owner": "core",
+        "symbol": "SkillItem",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\View\\Skills\\SkillPageTargetData",
         "owner": "core",
         "symbol": "SkillPageTargetData",
@@ -1371,12 +1377,6 @@
         "class": "App\\Http\\View\\Skills\\SkillProfileAccess",
         "owner": "core",
         "symbol": "SkillProfileAccess",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\View\\Skills\\SkillRow",
-        "owner": "core",
-        "symbol": "SkillRow",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3648,6 +3648,18 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\ChatItemsInput",
+        "owner": "chat",
+        "symbol": "ChatItemsInput",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Data\\ChatItemsPageData",
+        "owner": "chat",
+        "symbol": "ChatItemsPageData",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\ChatPageTargetData",
         "owner": "chat",
         "symbol": "ChatPageTargetData",
@@ -3657,18 +3669,6 @@
         "class": "Domain\\Chat\\Data\\ChatPanelData",
         "owner": "chat",
         "symbol": "ChatPanelData",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\ChatRowsInput",
-        "owner": "chat",
-        "symbol": "ChatRowsInput",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Data\\ChatRowsPageData",
-        "owner": "chat",
-        "symbol": "ChatRowsPageData",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -4698,15 +4698,15 @@
         "module": "generated/types/problems/index.ts"
     },
     {
-        "class": "Domain\\Problems\\Enums\\ProblemReason",
+        "class": "Domain\\Problems\\Enums\\ProblemItemActionType",
         "owner": "problems",
-        "symbol": "ProblemReason",
+        "symbol": "ProblemItemActionType",
         "module": "generated/types/problems/index.ts"
     },
     {
-        "class": "Domain\\Problems\\Enums\\ProblemRowActionType",
+        "class": "Domain\\Problems\\Enums\\ProblemReason",
         "owner": "problems",
-        "symbol": "ProblemRowActionType",
+        "symbol": "ProblemReason",
         "module": "generated/types/problems/index.ts"
     },
     {
@@ -4902,9 +4902,9 @@
         "module": "generated/types/sequences/index.ts"
     },
     {
-        "class": "Domain\\Sequences\\Http\\View\\SequenceRunRow",
+        "class": "Domain\\Sequences\\Http\\View\\SequenceRunItem",
         "owner": "sequences",
-        "symbol": "SequenceRunRow",
+        "symbol": "SequenceRunItem",
         "module": "generated/types/sequences/index.ts"
     },
     {
@@ -5154,15 +5154,15 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Http\\View\\TaskListView",
+        "class": "Domain\\Tasks\\Http\\View\\TaskItem",
         "owner": "tasks",
-        "symbol": "TaskListView",
+        "symbol": "TaskItem",
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Http\\View\\TaskRow",
+        "class": "Domain\\Tasks\\Http\\View\\TaskListView",
         "owner": "tasks",
-        "symbol": "TaskRow",
+        "symbol": "TaskListView",
         "module": "generated/types/tasks/index.ts"
     },
     {

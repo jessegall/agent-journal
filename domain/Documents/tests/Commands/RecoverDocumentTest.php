@@ -19,7 +19,7 @@ use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
@@ -31,7 +31,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(RecoverDocumentCommand::class)]
 final class RecoverDocumentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string SHIPPED_SOON = 'Ship it soon.';
 

@@ -9,8 +9,8 @@ namespace Tests\Fixtures\Contracts;
  */
 final readonly class RenamesAgain
 {
-    public function handle(RowRenamed $event): void
+    public function handle(RecordRenamed $event): void
     {
-        RaisingRow::query()->findOrFail($event->rowId)->rename($event->name);
+        RaisingRecord::query()->findOrFail($event->recordId)->rename($event->name);
     }
 }

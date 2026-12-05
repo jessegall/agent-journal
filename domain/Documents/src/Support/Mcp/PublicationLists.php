@@ -35,7 +35,7 @@ final readonly class PublicationLists
         $position = $this->position('docs_list', $arguments);
         $page = $this->documents->list($this->filters($position, AttentionFilter::All));
 
-        return $this->page($page->rows, $page->hasNextPage, $position);
+        return $this->page($page->records, $page->hasNextPage, $position);
     }
 
     public function reports(ToolArguments $arguments): ToolResult
@@ -44,7 +44,7 @@ final readonly class PublicationLists
         $state = AttentionFilter::from($position->filters['state']);
         $page = $this->reports->list($this->filters($position, $state));
 
-        return $this->page($page->rows, $page->hasNextPage, $position);
+        return $this->page($page->records, $page->hasNextPage, $position);
     }
 
     private function filters(Continuation $position, AttentionFilter $attention): DocumentFilters

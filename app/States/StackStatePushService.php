@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\StatePushes;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
@@ -51,16 +51,16 @@ final class StackStatePushService implements StatePushes
 
         $working = $this->working[$attempt][$key];
         unset($this->working[$attempt][$key]);
-        $this->statePush->settle($working->target, $working->row, $working->saved, $working->current);
+        $this->statePush->settle($working->target, $working->record, $working->saved, $working->current);
 
         return true;
     }
 
     private function open(StackTarget $target): WorkingStack
     {
-        $row = AgentStackRow::findLockedAuthorizedFor($target);
-        $saved = $this->restorer->restore($row->frames, $row->target);
+        $record = AgentStackRecord::findLockedAuthorizedFor($target);
+        $saved = $this->restorer->restore($record->frames, $record->target);
 
-        return new WorkingStack($target, $row, $saved, $saved);
+        return new WorkingStack($target, $record, $saved, $saved);
     }
 }

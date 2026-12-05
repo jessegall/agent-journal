@@ -9,7 +9,7 @@ use Domain\Chat\Commands\React\ReactCommand;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -19,7 +19,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(ReactCommand::class)]
 final class ReactTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages'];
 

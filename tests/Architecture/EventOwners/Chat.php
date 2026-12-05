@@ -15,14 +15,14 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     ChatMessageChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => ['ChatMessage::create', 'ChatMessage::reload'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ChatMessageChanged('inbox', 'entry'),
     ],
     DockChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => ['DockEntry::create', 'DockEntry::remove'],
         'migrated' => true,
         'builders' => [],
@@ -36,7 +36,7 @@ return [
         ],
     ],
     ActivityMarkShown::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'ActivityMark::show',
         'migrated' => true,
         'builders' => [],

@@ -11,7 +11,7 @@ use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -22,7 +22,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(SaveDocumentDraftCommand::class)]
 final class SaveDocumentDraftTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'document_closes',

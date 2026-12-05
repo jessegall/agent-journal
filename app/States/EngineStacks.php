@@ -6,7 +6,7 @@ namespace App\States;
 
 use App\Access\Contracts\EngineTargetAccess;
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
@@ -36,8 +36,8 @@ final readonly class EngineStacks
             throw StackTargetRefused::forTarget($target->description());
         }
 
-        $row = AgentStackRow::findLockedAuthorizedFor($target);
-        $this->statePush->push($target, $row, $state);
+        $record = AgentStackRecord::findLockedAuthorizedFor($target);
+        $this->statePush->push($target, $record, $state);
     }
 
     /**
@@ -47,20 +47,20 @@ final readonly class EngineStacks
     {
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
-        $row = AgentStackRow::findLockedKeptFor(AgentStackRow::query()->authorizedFor($target), $target);
+        $record = AgentStackRecord::findLockedKeptFor(AgentStackRecord::query()->authorizedFor($target), $target);
 
-        if (! $row->isActive()) {
+        if (! $record->isActive()) {
             return;
         }
 
-        $before = $this->restorer->restore($row->frames, $row->target);
+        $before = $this->restorer->restore($record->frames, $record->target);
         $after = $before->withoutExposedInactive();
 
         if ($after->frameIds() === $before->frameIds()) {
             return;
         }
 
-        $this->statePush->settle($target, $row, $before, $after);
+        $this->statePush->settle($target, $record, $before, $after);
     }
 
     /**
@@ -72,8 +72,8 @@ final readonly class EngineStacks
         $this->transaction->assertOpen($target);
         $after = $stack->records();
 
-        AgentStackRow::findLockedActiveAuthorizedFor($target)
-            ->filter(fn (AgentStackRow $row) => ! $row->frames->hasSameValuesAs($after))
-            ->forAll(fn (AgentStackRow $row) => $row->saveFrames($after, $this->types->ticking()));
+        AgentStackRecord::findLockedActiveAuthorizedFor($target)
+            ->filter(fn (AgentStackRecord $record) => ! $record->frames->hasSameValuesAs($after))
+            ->forAll(fn (AgentStackRecord $record) => $record->saveFrames($after, $this->types->ticking()));
     }
 }

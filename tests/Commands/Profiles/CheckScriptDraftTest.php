@@ -9,14 +9,14 @@ use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(CheckScriptDraftCommand::class)]
 final class CheckScriptDraftTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['profile_drafts', 'profile_draft_edits'];
 

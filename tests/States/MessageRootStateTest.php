@@ -19,7 +19,7 @@ use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\RegistersTestStates;
 use Tests\Support\Seeding\StateHandle;
@@ -30,7 +30,7 @@ use Tests\TestCase;
 #[TestsState(MessageRootState::class)]
 final class MessageRootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use RegistersTestStates;
 
     private const array TABLES = ['agent_stacks', 'messages', 'message_reads', 'message_handlings', 'inbox_members'];

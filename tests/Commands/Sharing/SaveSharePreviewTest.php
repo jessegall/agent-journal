@@ -24,7 +24,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
 use Tests\Fixtures\Domains\Binders\BinderPublications;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\RegistersShareDomains;
 use Tests\Support\TestActors;
@@ -37,7 +37,7 @@ use Tests\Support\TestIds;
 #[TestsCommand(SaveSharePreviewCommand::class)]
 final class SaveSharePreviewTest extends SharingTestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use RegistersShareDomains;
 
     private RecordIdentity $root;

@@ -32,7 +32,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
@@ -52,7 +52,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 )]
 final class RequestShareTest extends SharingTestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'shell_receipts',
@@ -214,10 +214,10 @@ final class RequestShareTest extends SharingTestCase
         );
 
         $now = CarbonImmutable::now();
-        $rows = [];
+        $records = [];
 
         for ($index = 1; $index < $count; $index++) {
-            $rows[] = [
+            $records[] = [
                 'id' => Str::lower((string) Str::ulid()),
                 'number_group_id' => $first->number_group_id,
                 'number' => self::BULK_NUMBERS + $index,
@@ -233,6 +233,6 @@ final class RequestShareTest extends SharingTestCase
             ];
         }
 
-        $this->app->make(ConnectionInterface::class)->table('shares')->insert($rows);
+        $this->app->make(ConnectionInterface::class)->table('shares')->insert($records);
     }
 }

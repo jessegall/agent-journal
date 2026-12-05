@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\States\Support;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use App\States\StackTransaction;
@@ -35,14 +35,14 @@ final readonly class SessionStateLifecycle
 
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
-        $created = AgentStackRow::create($target, $frames, $this->types->ticking());
-        $row = AgentStackRow::findLockedAuthorizedFor($target);
-        $row->frames->checkBottom();
+        $created = AgentStackRecord::create($target, $frames, $this->types->ticking());
+        $record = AgentStackRecord::findLockedAuthorizedFor($target);
+        $record->frames->checkBottom();
 
         if ($created) {
             foreach ($states as $state) {
                 foreach ($state->initialChildren() as $child) {
-                    $this->push->push($target, $row, $child);
+                    $this->push->push($target, $record, $child);
                 }
             }
         }
@@ -55,6 +55,6 @@ final readonly class SessionStateLifecycle
         $closedAt = CarbonImmutable::now();
 
         // A session reserved but never started has no stack yet.
-        AgentStackRow::findLockedActiveAuthorizedFor($target)->forAll(fn (AgentStackRow $row) => $row->closeAt($closedAt));
+        AgentStackRecord::findLockedActiveAuthorizedFor($target)->forAll(fn (AgentStackRecord $stack) => $stack->closeAt($closedAt));
     }
 }

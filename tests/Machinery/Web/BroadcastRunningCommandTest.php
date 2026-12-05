@@ -12,7 +12,7 @@ use App\Sessions\Listeners\BroadcastRunningCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -23,7 +23,7 @@ use Tests\TestCase;
 #[TestsMachinery(BroadcastRunningCommand::class)]
 final class BroadcastRunningCommandTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Inboxes open with repeatable read, so these tests commit and empty what they wrote.

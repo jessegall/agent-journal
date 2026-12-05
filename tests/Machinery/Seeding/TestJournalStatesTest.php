@@ -21,7 +21,7 @@ use Tests\Fixtures\Hooks\Ticks\ScriptedOccurrenceGuard;
 use Tests\Fixtures\Hooks\Ticks\ScriptedTickState;
 use Tests\Fixtures\Hooks\Ticks\TickScript;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\RegistersTestStates;
@@ -40,7 +40,7 @@ use Throwable;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalStatesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsCommandModules;
     use RegistersTestStates;
 

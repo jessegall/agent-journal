@@ -28,7 +28,7 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsNotesModule;
@@ -40,7 +40,7 @@ use Tests\Support\InstallsNotesModule;
 #[TestsCommand(DockSourceCommand::class)]
 final class DockSourceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsNotesModule;
 
     private const string TITLE = 'Ship the dock';
@@ -165,7 +165,7 @@ final class DockSourceTest extends TestCase
         );
     }
 
-    public function test_a_message_docked_from_its_row_replies_added_then_present_and_shows_its_first_line(): void
+    public function test_a_message_docked_from_its_record_replies_added_then_present_and_shows_its_first_line(): void
     {
         $title = 'Build ready';
         $owner = $this->journal->ownerUser();

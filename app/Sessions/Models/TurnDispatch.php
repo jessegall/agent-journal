@@ -12,7 +12,7 @@ use App\Sessions\Events\TurnDispatchClaimed;
 use App\Sessions\Events\TurnDispatchFinished;
 use App\Sessions\Events\TurnDispatchPostponed;
 use App\Sessions\Resources\TurnDispatchResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,7 +38,7 @@ use Illuminate\Support\Str;
 final class TurnDispatch extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     /**

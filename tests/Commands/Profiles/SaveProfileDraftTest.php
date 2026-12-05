@@ -18,7 +18,7 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileProposal;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\TestCase;
@@ -26,7 +26,7 @@ use Tests\TestCase;
 #[TestsCommand(SaveProfileDraftCommand::class)]
 final class SaveProfileDraftTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string REVISION_TWO = 'revision 2';
 

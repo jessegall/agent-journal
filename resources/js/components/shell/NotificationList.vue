@@ -9,7 +9,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { MARK_ALL } from "@/composables/notificationStore";
 import type { NotificationLoadState } from "@/composables/notificationStore";
-import NotificationRow from "./NotificationRow.vue";
+import NotificationListItem from "./NotificationListItem.vue";
 import HintText from "@components/Text/HintText.vue";
 
 /**
@@ -135,7 +135,7 @@ defineExpose({ focusHeading });
                     </div>
                     <ul ref="list" class="flex max-h-[60vh] flex-col overflow-y-auto">
                         <template v-for="item in items" :key="item.id">
-                            <NotificationRow
+                            <NotificationListItem
                                 :item="item"
                                 :is-pending="pending.has(item.id)"
                                 :can-change="canChange"

@@ -14,7 +14,7 @@ use App\Setups\Events\SetupChanged;
 use App\Setups\Exceptions\SetupRefused;
 use App\Setups\Resources\SetupRunResource;
 use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -48,7 +48,7 @@ final class SetupRun extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     /**

@@ -10,7 +10,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Records\Models\Link;
 use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
-use App\Support\Concerns\InsertsRowSets;
+use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
@@ -39,7 +39,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 final class ShareMember extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsRowSets;
+    use InsertsRecordSets;
     use Linkable;
     use OrdersById;
 
@@ -79,7 +79,7 @@ final class ShareMember extends JournalModel implements ReadableModel
             $members[] = $member;
         }
 
-        return self::insertRows($members);
+        return self::insertRecords($members);
     }
 
     // ----------[ Transformers ]----------

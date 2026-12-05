@@ -20,9 +20,9 @@ use App\Support\ClientDeclarations;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use RuntimeException;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsData;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsInput;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsLoader;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsData;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsInput;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsLoader;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\NobodySees;
 use Tests\Fixtures\ClientDeclarations\Library\RefusingLoader;
@@ -45,11 +45,11 @@ final class LoaderPropsTest extends TestCase
 
         $library = DomainEntry::fromClass(LibraryDomain::class);
         $this->app->instance(ClientDeclarations::class, ClientDeclarations::check([$library->declaring(
-            types: [BookcaseRowsInput::class, BookcaseRowsData::class],
+            types: [BookcaseItemsInput::class, BookcaseItemsData::class],
             loaders: [
-                Loader::make('bookcase-rows', BookcaseRowsLoader::class),
-                Loader::make('page-rows', BookcaseRowsLoader::class)->onPage('library.bookcase'),
-                Loader::make('hidden-rows', BookcaseRowsLoader::class)->visibleWhen(NobodySees::class),
+                Loader::make('bookcase-rows', BookcaseItemsLoader::class),
+                Loader::make('page-rows', BookcaseItemsLoader::class)->onPage('library.bookcase'),
+                Loader::make('hidden-rows', BookcaseItemsLoader::class)->visibleWhen(NobodySees::class),
                 Loader::make('refusing', RefusingLoader::class),
             ],
         )]));
@@ -150,7 +150,7 @@ final class LoaderPropsTest extends TestCase
         );
     }
 
-    public function test_a_refusal_or_a_missing_row_or_page_from_the_reader_is_unavailable_and_a_fault_is_not(): void
+    public function test_a_refusal_or_a_missing_record_or_page_from_the_reader_is_unavailable_and_a_fault_is_not(): void
     {
         $unavailable = ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']];
 

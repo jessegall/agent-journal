@@ -14,7 +14,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptSource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,7 +41,7 @@ use Illuminate\Support\Str;
 final class ProfileDraft extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     protected function casts(): array

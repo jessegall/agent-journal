@@ -13,7 +13,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Resources\EvidenceReadResource;
-use App\Support\Concerns\InsertsRowSets;
+use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
@@ -37,7 +37,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
-    use InsertsRowSets;
+    use InsertsRecordSets;
     use Linkable;
     use ProjectMembership;
 
@@ -82,7 +82,7 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
             return $read;
         }, $ranges);
 
-        $inserted = self::insertRows($reads);
+        $inserted = self::insertRecords($reads);
         $run->noteReadBy($reader, $shownRevision);
 
         return $inserted;

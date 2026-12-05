@@ -19,7 +19,7 @@ use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Hooks\TestFailure;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
 
@@ -30,7 +30,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsCommand(StartPlanCommand::class)]
 final class StartPlanTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits StartPlanCommand for real, so these tables are emptied around each test.

@@ -11,7 +11,7 @@ use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Tests\Support\OpensTeamInboxMessage;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -21,7 +21,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(PinMessageCommand::class)]
 final class PinMessageTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use OpensTeamInboxMessage;
 
     private const array TABLES = [

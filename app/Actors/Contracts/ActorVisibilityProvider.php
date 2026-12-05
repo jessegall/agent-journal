@@ -44,7 +44,7 @@ interface ActorVisibilityProvider
      * that sees no ordinary content gets none.
      *
      * @param  Builder<covariant Model>  $query
-     * @param  Closure(Builder<covariant Model>): void  $ownedRowsScope
+     * @param  Closure(Builder<covariant Model>): void  $ownedRecordsScope
      */
-    public function ownedRows(Builder $query, Closure $ownedRowsScope): void;
+    public function ownedRecords(Builder $query, Closure $ownedRecordsScope): void;
 }

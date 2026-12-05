@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Reads;
 
 use Domain\Chat\Data\AgentInput;
-use Domain\Chat\Data\ChatRowsPageData;
+use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
 use Domain\Chat\Http\Loaders\SubagentChatLoader;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRead;
 
 /**
@@ -19,7 +19,7 @@ use Tests\Support\Entries\Attributes\TestsRead;
 #[TestsRead(SubagentChatLoader::class)]
 final class SubagentChatLoaderTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * None by name: a dispatch commits under repeatable read, and what the test wrote is emptied when it ends.
@@ -49,7 +49,7 @@ final class SubagentChatLoaderTest extends TestCase
         $this->read('Lead');
     }
 
-    private function read(string $agent): ChatRowsPageData
+    private function read(string $agent): ChatItemsPageData
     {
         $agentId = $this->journal->agentCalled($agent)->id;
 

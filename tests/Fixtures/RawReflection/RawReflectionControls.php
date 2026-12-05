@@ -24,7 +24,7 @@ final class RawReflectionControls
     /**
      * @return array<string, mixed>
      */
-    public function rowAttributes(Model $model): array
+    public function recordAttributes(Model $model): array
     {
         return $model->getAttributes();
     }

@@ -30,13 +30,13 @@ final class ChatMenuSubjectResolver extends Resolver
      */
     public function resolve(): ChatMenuSubject
     {
-        $row = ChatMessage::findForMessage($this->target->id);
+        $record = ChatMessage::findForMessage($this->target->id);
 
-        if ($row === null || ! $row->isOrdinaryMessage()) {
+        if ($record === null || ! $record->isOrdinaryMessage()) {
             throw new NotFoundHttpException();
         }
 
-        $this->chats->attached($row->inbox_id);
+        $this->chats->attached($record->inbox_id);
 
         return new ChatMenuSubject($this->target->id);
     }

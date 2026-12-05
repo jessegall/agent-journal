@@ -50,9 +50,9 @@ final class AssertsThatJudgeReads extends Model
         }
     }
 
-    private static function assertFound(self|null $row): void
+    private static function assertFound(self|null $record): void
     {
-        if ($row === null) {
+        if ($record === null) {
             throw new RuntimeException('Missing.');
         }
     }
@@ -61,9 +61,9 @@ final class AssertsThatJudgeReads extends Model
 
     public static function ofId(string $id): self
     {
-        $row = self::query()->whereKey($id)->first();
-        self::assertFound($row);
+        $record = self::query()->whereKey($id)->first();
+        self::assertFound($record);
 
-        return $row;
+        return $record;
     }
 }

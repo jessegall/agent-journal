@@ -16,7 +16,7 @@ use App\States\StartPayloads\SessionStart;
 use App\States\ToolWorkRootState;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
@@ -30,7 +30,7 @@ use Tests\TestCase;
 #[TestsState(ToolWorkRootState::class)]
 final class ToolWorkRootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
     private const array TABLES = ['agent_stacks', 'process_outputs', 'process_runs', 'skill_generations', 'skill_reads'];

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import Avatar from "./Avatar.vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
@@ -103,13 +103,13 @@ function submit(): void {
 <template>
     <Dialog :open="true" title="Change provider or account" size="md" @close="emit('close')">
         <form class="flex w-full max-w-[500px] flex-col gap-3" data-switch-driver @submit.prevent="submit">
-            <SettingRow compact width="long" title="Now" data-now>
+            <SettingItem compact width="long" title="Now" data-now>
                 <div class="flex items-center gap-2 text-small text-text-2">
                 <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
                 <span>{{ nowLabel }}</span>
                 <span class="text-text-3">· {{ agent.status.label }}</span>
                 </div>
-            </SettingRow>
+            </SettingItem>
             <DriverChoiceFields :picker="picker" />
             <div
                 class="flex flex-col gap-1.5 rounded-field border border-line p-3 text-small text-text-2"

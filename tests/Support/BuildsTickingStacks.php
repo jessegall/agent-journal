@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Sessions\States\ProfileState;
 use App\States\Data\StackTarget;
 use App\States\Engine\Enums\NoSubject;
@@ -31,7 +31,7 @@ trait BuildsTickingStacks
         CarbonImmutable $enteredAt,
         string $plainType = 'test.plain',
         string $subjectValue = 'subject',
-    ): AgentStackRow {
+    ): AgentStackRecord {
         $session = $this->journal->idleAgent('Ticking agent')
             ->openSession('Ticking agent', 'Ticking agent')
             ->sessionCalled('Ticking agent');
@@ -69,13 +69,13 @@ trait BuildsTickingStacks
             );
         }
 
-        $row = new AgentStackRow();
-        $row->startFor(
+        $stackRecord = new AgentStackRecord();
+        $stackRecord->startFor(
             new StackTarget($agent->id, $session->id),
             new FrameRecords($records),
             $this->app->make(StateTypes::class)->ticking(),
         );
 
-        return $row;
+        return $stackRecord;
     }
 }

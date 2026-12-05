@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\ScanCache;
 
@@ -15,7 +15,7 @@ use Tests\Support\ScanCache\ScanCache;
  */
 final readonly class UnitTestDatabaseTraits
 {
-    private const array TRAITS = [RefreshHookDatabase::class, CommitsHookRows::class];
+    private const array TRAITS = [RefreshHookDatabase::class, CommitsHookRecords::class];
 
     public function __construct(private string $root) {}
 

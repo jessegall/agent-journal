@@ -13,7 +13,7 @@ use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
 use App\States\Data\StackTarget;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsCommand(RecordAgentStoppedCommand::class)]
 final class RecordAgentStoppedTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 

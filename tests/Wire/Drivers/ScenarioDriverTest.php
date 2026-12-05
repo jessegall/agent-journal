@@ -17,7 +17,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -28,7 +28,7 @@ use Tests\TestCase;
 #[TimeLimit(seconds: 45, reason: 'Two replay turns send native hooks and MCP calls through the application.')]
 final class ScenarioDriverTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
     private const array TABLES = ['agent_stacks', 'skill_reads', 'messages', 'chat_messages', 'dock_entries'];

@@ -27,7 +27,7 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
@@ -39,7 +39,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(SettleDocumentCommand::class)]
 final class SettleDocumentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string REASON_REQUIRED = 'reason: The reason field is required.';
 

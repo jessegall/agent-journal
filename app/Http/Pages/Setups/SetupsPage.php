@@ -61,9 +61,9 @@ final class SetupsPage extends ListPageLayout
         return SetupRun::query()->inSetupOrder();
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
-        return array_values(array_map($this->rowOf(...), $items->all()));
+        return array_values(array_map($this->itemOf(...), $items->all()));
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -71,7 +71,7 @@ final class SetupsPage extends ListPageLayout
         return new PageNoticeData(Icon::Settings, 'No setups', 'Setups the journal offers you show here.');
     }
 
-    private function rowOf(SetupRun $model): ListPageItemData
+    private function itemOf(SetupRun $model): ListPageItemData
     {
         $run = $model->asResource();
         $setup = $this->setups->find($run->setupKey);

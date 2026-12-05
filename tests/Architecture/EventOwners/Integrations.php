@@ -16,7 +16,7 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     GithubImportChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => [
             'GithubImport::create', 'GithubImport::startCloning', 'GithubImport::finish', 'GithubImport::fail',
             'GithubImport::cancel', 'GithubImport::recordProgress',
@@ -26,21 +26,21 @@ return [
         'sample' => fn () => new GithubImportChanged('import', GithubImportStatus::Waiting),
     ],
     IntegrationAccountConnected::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'IntegrationAccount::hold',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new IntegrationAccountConnected('account'),
     ],
     IntegrationAccountDisconnected::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'IntegrationAccount::disconnect',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new IntegrationAccountDisconnected('account'),
     ],
     GithubHandoverChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => ['GithubHandover::create', 'GithubHandover::handOver'],
         'migrated' => true,
         'builders' => [],

@@ -15,7 +15,7 @@ use Domain\Tasks\Support\States\WaitForTaskStartState;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 
@@ -26,7 +26,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsState(WaitForTaskStartState::class)]
 final class WaitForTaskStartStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The refused start rolls back for real, so these tests commit and empty what they wrote.

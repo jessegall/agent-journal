@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\Contracts\ConversationFrame;
 use App\States\Data\FactAddress;
 use App\States\Data\StackTarget;
@@ -20,13 +20,13 @@ final readonly class ConversationOfWork
 
     public function addressOf(StackTarget $target): FactAddress|null
     {
-        $row = AgentStackRow::query()->authorizedFor($target)->first();
+        $record = AgentStackRecord::query()->authorizedFor($target)->first();
 
-        if ($row === null) {
+        if ($record === null) {
             return null;
         }
 
-        $frames = array_reverse($this->restorer->restore($row->frames, $row->target)->frames());
+        $frames = array_reverse($this->restorer->restore($record->frames, $record->target)->frames());
         $states = array_map(fn (Frame $frame) => $frame->state, $frames);
         $conversation = array_find($states, fn (AgentState $state) => $state instanceof ConversationFrame);
 

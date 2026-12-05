@@ -12,7 +12,7 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     ReporterRunFiled::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'ReporterRun::fileReport',
         'migrated' => true,
         'builders' => [],

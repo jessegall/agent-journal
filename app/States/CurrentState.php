@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
 use App\States\Contracts\Work\WorkState;
 use App\States\Data\StackTarget;
@@ -45,8 +45,8 @@ final readonly class CurrentState implements CurrentStateContract
 
     public function top(StackTarget $target): Option
     {
-        return AgentStackRow::findActiveFor($target)->map(function (AgentStackRow $row): Frame {
-            $stack = $this->restorer->restore($row->frames, $row->target);
+        return AgentStackRecord::findActiveFor($target)->map(function (AgentStackRecord $stackRecord): Frame {
+            $stack = $this->restorer->restore($stackRecord->frames, $stackRecord->target);
 
             return $stack->top();
         });
@@ -54,8 +54,8 @@ final readonly class CurrentState implements CurrentStateContract
 
     public function record(StackTarget $target): Option
     {
-        return AgentStackRow::findActiveFor($target)->flatMap(function (AgentStackRow $row): Option {
-            $frames = $this->restorer->restore($row->frames, $row->target)->frames();
+        return AgentStackRecord::findActiveFor($target)->flatMap(function (AgentStackRecord $stackRecord): Option {
+            $frames = $this->restorer->restore($stackRecord->frames, $stackRecord->target)->frames();
 
             foreach (array_reverse($frames) as $frame) {
                 $record = $this->workRecord($frame);
@@ -87,8 +87,12 @@ final readonly class CurrentState implements CurrentStateContract
      */
     private function highestLive(StackTarget $target, Closure $matches): Option
     {
-        return AgentStackRow::findActiveFor($target)->flatMap(function (AgentStackRow $row) use ($matches): Option {
-            foreach (array_reverse($this->restorer->restore($row->frames, $row->target)->frames()) as $frame) {
+        $stacks = AgentStackRecord::findActiveFor($target);
+
+        return $stacks->flatMap(function (AgentStackRecord $stack) use ($matches): Option {
+            $restored = $this->restorer->restore($stack->frames, $stack->target);
+
+            foreach (array_reverse($restored->frames()) as $frame) {
                 if ($matches($frame) && $frame->isLive()) {
                     return new Some($frame);
                 }

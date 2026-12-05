@@ -22,7 +22,7 @@ use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
@@ -33,7 +33,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(CloseReportCommand::class)]
 final class CloseReportTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.

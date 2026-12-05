@@ -39,14 +39,14 @@ final class ShellRequestsResolver extends Resolver
         $lastPage = min(ShellRequestsRequest::LAST_PAGE, max(1, (int) ceil($total / self::PAGE_SIZE)));
         $page = min($this->request->page(), $lastPage);
 
-        $rows = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
-            fn (ShellRequest $request) => self::rowOf($request),
+        $items = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
+            fn (ShellRequest $request) => self::itemOf($request),
         );
 
-        $requestRows = array_values($rows->all());
+        $requestItems = array_values($items->all());
 
         return new RequestList(
-            $requestRows,
+            $requestItems,
             $total,
             $page,
             $lastPage,
@@ -55,7 +55,7 @@ final class ShellRequestsResolver extends Resolver
         );
     }
 
-    private static function rowOf(ShellRequest $request): RequestListItemData
+    private static function itemOf(ShellRequest $request): RequestListItemData
     {
         $address = route('processes.shell-request', ['request' => $request->id], false);
 

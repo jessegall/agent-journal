@@ -1,4 +1,4 @@
-import type { ChatEntryData, ChatRowsPageData, ConversationData } from "@generated/types/chat";
+import type { ChatEntryData, ChatItemsPageData, ConversationData } from "@generated/types/chat";
 import { onChatAccessEnded } from "@shared/chatAccess";
 import { chatRows, load } from "@shared/loaders";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
@@ -8,21 +8,21 @@ import type { ComputedRef, Ref } from "vue";
  * The server read the timeline makes: the page of entries before the one named, or the newest page.
  */
 export type ChatTimelineClient = {
-    rows(inboxId: string, beforeId: string | null): Promise<ChatRowsPageData>;
+    rows(inboxId: string, beforeId: string | null): Promise<ChatItemsPageData>;
 };
 
 /**
  * The chat's rows could not be read for this viewer: the chat is gone or no longer visible to them.
  */
-export class ChatRowsUnavailable extends Error {
+export class ChatItemsUnavailable extends Error {
     /** The rows of the chat could not be read, even from its newest page. */
-    static unreadable(): ChatRowsUnavailable {
-        return new ChatRowsUnavailable("The chat's rows are unavailable.");
+    static unreadable(): ChatItemsUnavailable {
+        return new ChatItemsUnavailable("The chat's rows are unavailable.");
     }
 }
 
 export function chatTimelineFor(editorPosition: () => string | undefined): ChatTimelineClient {
-    async function rows(inboxId: string, beforeId: string | null): Promise<ChatRowsPageData> {
+    async function rows(inboxId: string, beforeId: string | null): Promise<ChatItemsPageData> {
         const answer = await load(chatRows, { inboxId, beforeId, editorPosition: editorPosition() ?? null });
 
         if (answer.status === "ok") {
@@ -33,7 +33,7 @@ export function chatTimelineFor(editorPosition: () => string | undefined): ChatT
             return rows(inboxId, null);
         }
 
-        throw ChatRowsUnavailable.unreadable();
+        throw ChatItemsUnavailable.unreadable();
     }
 
     return { rows };

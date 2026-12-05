@@ -15,7 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RefusingLoader
 {
-    public function __invoke(BookcaseRowsInput $input): BookcaseRowsData
+    public function __invoke(BookcaseItemsInput $input): BookcaseItemsData
     {
         throw match ($input->bookcaseId) {
             'refused' => BookcaseRefused::because('refused'),

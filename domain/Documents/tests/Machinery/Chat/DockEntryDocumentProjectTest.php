@@ -20,7 +20,7 @@ use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestProjects;
 
@@ -31,7 +31,7 @@ use Tests\Support\TestProjects;
 #[TestsMachinery(DockEntry::class)]
 final class DockEntryDocumentProjectTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'dock_entries',

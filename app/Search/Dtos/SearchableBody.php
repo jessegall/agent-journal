@@ -31,18 +31,18 @@ final class SearchableBody extends Dto
     ) {}
 
     /**
-     * @param  TModel  $row
+     * @param  TModel  $record
      */
-    public function hit(Model $row, BodyMatch $match): SearchResult
+    public function hit(Model $record, BodyMatch $match): SearchResult
     {
-        return ($this->hitOf)($row, $match);
+        return ($this->hitOf)($record, $match);
     }
 
     /**
-     * @param  TModel  $row
+     * @param  TModel  $record
      */
-    public function excerpt(Model $row, string $text, HitIdentity $held, SearchWords $words): SearchResult|null
+    public function excerpt(Model $record, string $text, HitIdentity $held, SearchWords $words): SearchResult|null
     {
-        return ($this->excerptOf)($row, $text, $held, $words);
+        return ($this->excerptOf)($record, $text, $held, $words);
     }
 }

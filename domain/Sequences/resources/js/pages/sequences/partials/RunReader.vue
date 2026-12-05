@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import NumberedStep from "./NumberedStep.vue";
 import StepList from "./StepList.vue";
-import type { SequenceRunRow } from "@generated/types/sequences";
+import type { SequenceRunItem } from "@generated/types/sequences";
 
 /**
  * The run chosen in the list: its sequence, its state, and each step marked done, current or waiting.
  */
-defineProps<{ run: SequenceRunRow }>();
+defineProps<{ run: SequenceRunItem }>();
 
-function stateWord(row: SequenceRunRow): string {
+function stateWord(row: SequenceRunItem): string {
     return row.status.charAt(0).toUpperCase() + row.status.slice(1);
 }
 
-function markOf(row: SequenceRunRow, position: number): string {
+function markOf(row: SequenceRunItem, position: number): string {
     if (row.status !== "running") return row.status === "finished" ? "Done" : "Not done";
     if (position === row.currentStep) return "Current";
 

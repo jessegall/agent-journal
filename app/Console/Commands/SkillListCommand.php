@@ -31,7 +31,7 @@ final class SkillListCommand extends Command
             return self::FAILURE;
         }
 
-        $rows = array_map(
+        $records = array_map(
             fn (SkillEntry $skill) => [
                 'key' => $skill->key->key,
                 'name' => $skill->name,
@@ -44,12 +44,12 @@ final class SkillListCommand extends Command
         );
 
         if ($this->option('json')) {
-            $this->line(json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+            $this->line(json_encode($records, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
             return self::SUCCESS;
         }
 
-        $this->table(['Key', 'Name', 'Owner', 'Source', 'Revision', 'Digest'], array_map(array_values(...), $rows));
+        $this->table(['Key', 'Name', 'Owner', 'Source', 'Revision', 'Digest'], array_map(array_values(...), $records));
 
         return self::SUCCESS;
     }

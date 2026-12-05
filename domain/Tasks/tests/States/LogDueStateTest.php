@@ -14,7 +14,7 @@ use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
@@ -27,7 +27,7 @@ use Tests\Support\TestIds;
 #[TestsState(LogDueState::class)]
 final class LogDueStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

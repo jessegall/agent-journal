@@ -132,10 +132,10 @@ final class ShareAudit extends JournalModel implements ReadableModel
      *
      * @return list<self>
      */
-    public static function findPageOf(Share $share, string|null $after, int $rows): array
+    public static function findPageOf(Share $share, string|null $after, int $records): array
     {
         $audits = self::query()->ofShare($share)->newestFirst()->olderThanWhenNamed($after)
-            ->limit($rows + 1)
+            ->limit($records + 1)
             ->get();
 
         return array_values($audits->all());
@@ -198,7 +198,9 @@ final class ShareAudit extends JournalModel implements ReadableModel
         $endedLongAgo = Share::query()->endedBefore($now->subDays(self::LIFECYCLE_DAYS));
         $readCutoff = $now->subDays(self::READ_DAYS);
 
-        $query->whereNotNull('share_id')->where(fn (Builder $expired) => $expired->expiredRows($reads, $readCutoff, $endedLongAgo));
+        $query
+            ->whereNotNull('share_id')
+            ->where(fn (Builder $expired) => $expired->expiredRecords($reads, $readCutoff, $endedLongAgo));
     }
 
     /**
@@ -207,8 +209,12 @@ final class ShareAudit extends JournalModel implements ReadableModel
      * @param  BoundedReadBuilder<Share>  $endedLongAgo
      */
     #[Scope]
-    protected function expiredRows(Builder $query, array $reads, CarbonImmutable $readCutoff, BoundedReadBuilder $endedLongAgo): void
-    {
+    protected function expiredRecords(
+        Builder $query,
+        array $reads,
+        CarbonImmutable $readCutoff,
+        BoundedReadBuilder $endedLongAgo,
+    ): void {
         $query
             ->where(fn (Builder $read) => $read->whereIn('type', $reads)->where('created_at', '<', $readCutoff))
             ->orWhere(fn (Builder $step) => $step->whereNotIn('type', $reads)->whereIn('share_id', $endedLongAgo));

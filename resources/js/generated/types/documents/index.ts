@@ -222,7 +222,7 @@ readonly excerpt?: string,
 readonly foundIn?: string,
 };
 export type PublicationList = {
-readonly rows: PublicationCard[],
+readonly records: PublicationCard[],
 readonly page: number,
 readonly hasNextPage: boolean,
 readonly next: string | null,

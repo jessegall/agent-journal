@@ -9,7 +9,7 @@ use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Hooks\Data\HookResponse;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\Enums\HookEvent;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\ProgramFixture;
 use Tests\TestCase;
@@ -21,7 +21,7 @@ use Tests\TestCase;
 #[TestsHook(ClaudeAdapter::PROTOCOL, HookEvent::PreToolUse)]
 final class ClaudeAdapterPreToolUseTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = ['agent_stacks', 'hook_calls'];
 

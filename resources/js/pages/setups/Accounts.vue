@@ -60,7 +60,7 @@ const hasAccounts = computed(() => props.accountItems.length > 0);
             :request="request"
             :methods="addForm.methods"
             :attempts="addForm.attempts"
-            :rows="addForm.rows"
+            :records="addForm.records"
             account-form-prop="addForm"
             @close="request = null"
         />

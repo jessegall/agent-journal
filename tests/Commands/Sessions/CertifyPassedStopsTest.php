@@ -11,7 +11,7 @@ use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use App\States\Engine\Engine\EngineAccess;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Engine\RunsEnginePasses;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -23,7 +23,7 @@ use Tests\TestCase;
 #[TestsCommand(CertifyPassedStopsCommand::class)]
 final class CertifyPassedStopsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use RunsEnginePasses;
 
     /**

@@ -205,7 +205,7 @@ final class ActorProviderRegistry implements
      * @param  Builder<covariant Model>  $query
      * @param  Closure(Builder<covariant Model>): void  $scope
      */
-    public function ownedRows(Builder $query, Closure $scope): void
+    public function ownedRecords(Builder $query, Closure $scope): void
     {
         $actors = $this->currentActors();
 
@@ -223,7 +223,7 @@ final class ActorProviderRegistry implements
             return;
         }
 
-        Container::getInstance()->make($this->visibilityProviders->get($type))->ownedRows($query, $scope);
+        Container::getInstance()->make($this->visibilityProviders->get($type))->ownedRecords($query, $scope);
     }
 
     /**

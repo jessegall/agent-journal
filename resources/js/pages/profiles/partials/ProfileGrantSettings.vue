@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingRow from "@components/display/SettingRow.vue";
+import SettingItem from "@components/display/SettingItem.vue";
 import Toggle from "@components/form/Toggle.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { PolicyGrant } from "@generated/types/core";
@@ -41,7 +41,7 @@ function change(choice: PolicyGrant, enabled: boolean): void {
         </header>
         <SettingGroup :label="texts.grants">
             <template v-for="[policy, options] in policies" :key="policy">
-                <SettingRow :title="policy">
+                <SettingItem :title="policy">
                     <div class="flex flex-wrap justify-end gap-x-4 gap-y-2">
                         <template v-for="grant in options" :key="grant.access">
                             <div
@@ -65,7 +65,7 @@ function change(choice: PolicyGrant, enabled: boolean): void {
                             </div>
                         </template>
                     </div>
-                </SettingRow>
+                </SettingItem>
             </template>
         </SettingGroup>
         <p class="text-small text-text-3">{{ texts.grantsHint }}</p>

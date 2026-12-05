@@ -20,7 +20,7 @@ return [
         ],
     ],
     SettingsRevised::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'SettingsRecord::revise',
         'migrated' => true,
         'builders' => [],

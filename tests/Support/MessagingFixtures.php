@@ -16,7 +16,7 @@ use App\Support\Assign\AssigneeIdentity;
  */
 trait MessagingFixtures
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     public const array MESSAGING_TABLES = [
         'settings_records',

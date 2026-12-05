@@ -30,12 +30,12 @@ final class RunListItemsResolver extends Resolver
         $segments = SegmentRun::query()->ofRuns($runs->modelKeys())->limit(self::SEGMENTS)->get();
         $operations = $segments->groupBy('process_run_id');
 
-        $rows = $runs->map(function (ProcessRun $run) use ($operations): RunListItemData {
+        $items = $runs->map(function (ProcessRun $run) use ($operations): RunListItemData {
             $runOperations = $operations->get($run->id, new Collection())->pluck('operation')->all();
 
             return RunListItemData::fromRun($run, array_values(array_unique($runOperations)));
         });
 
-        return array_values($rows->all());
+        return array_values($items->all());
     }
 }

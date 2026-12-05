@@ -11,7 +11,7 @@ use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\RootFolder;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsHook(CodexAdapter::PROTOCOL, HookEvent::PostToolUse)]
 final class CodexAdapterPostToolUseTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
     protected const array TABLES = ['agent_stacks', 'hook_calls', 'skill_generations', 'skill_reads'];

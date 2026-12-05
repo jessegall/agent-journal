@@ -8,7 +8,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use Domain\Chat\Support\ChatOfAgent;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
 /**
@@ -18,7 +18,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(ChatOfAgent::class)]
 final class ChatOfAgentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [];
 

@@ -13,7 +13,7 @@ use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
 use App\Records\Contracts\ReadableModel;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
 use Carbon\CarbonImmutable;
@@ -46,7 +46,7 @@ use Illuminate\Support\Str;
 final class ProjectWorktree extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     /**

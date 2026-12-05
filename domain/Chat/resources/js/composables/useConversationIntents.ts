@@ -34,7 +34,7 @@ export type ConversationIntent = {
 /**
  * A row the conversation shows: an entry the server returned, or the user's own send still settling.
  */
-export type ConversationRow = { kind: "entry"; entry: ChatEntryData } | { kind: "intent"; intent: ConversationIntent };
+export type ConversationItem = { kind: "entry"; entry: ChatEntryData } | { kind: "intent"; intent: ConversationIntent };
 
 type SendDraft = {
     draftKey: string;
@@ -276,12 +276,12 @@ function createOwner(draftKey: string) {
     /**
      * The rows to show: the entries the server returned, with each of the user's own sends still settling after them.
      */
-    function rows(entries: ChatEntryData[]): ConversationRow[] {
+    function rows(entries: ChatEntryData[]): ConversationItem[] {
         return [
-            ...entries.map((entry): ConversationRow => ({ kind: "entry", entry })),
+            ...entries.map((entry): ConversationItem => ({ kind: "entry", entry })),
             ...intents
                 .filter((intent) => !isSettled(intent))
-                .map((intent): ConversationRow => ({ kind: "intent", intent })),
+                .map((intent): ConversationItem => ({ kind: "intent", intent })),
         ];
     }
 

@@ -59,13 +59,15 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             return new AssignmentSet([]);
         }
 
-        $rows = AssignmentRecord::query()
+        $assignments = AssignmentRecord::query()
             ->ofAnyRecords($visibleIdsByType)
             ->limit(array_sum(array_map(count(...), $visibleIdsByType)))
             ->oldestFirst()
             ->get();
 
-        return new AssignmentSet(array_values($rows->map(fn (AssignmentRecord $row) => $row->to_assignment)->all()));
+        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
+
+        return new AssignmentSet(array_values($held));
     }
 
     public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIds

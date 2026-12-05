@@ -46,7 +46,7 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * The place each finding names, the words before its first space, so a fixture compares where a fault is found
-     * and leaves its wording to the check (rule 67).
+     * and leaves its wording to the check.
      *
      * @param  list<string>  $findings
      * @return list<string>

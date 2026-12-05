@@ -22,9 +22,9 @@ use Domain\Chat\Support\Cards\Disclosure;
 use Domain\Chat\Support\Cards\Duration;
 use Domain\Chat\Support\Cards\Group;
 use Domain\Chat\Support\Cards\IndeterminateProgress;
+use Domain\Chat\Support\Cards\Inline;
 use Domain\Chat\Support\Cards\MessagesExcerpt;
 use Domain\Chat\Support\Cards\RichText;
-use Domain\Chat\Support\Cards\Row;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
@@ -70,7 +70,7 @@ final class ElementMap
 
         $map = new self();
         $map->element(Stack::class, ElementType::Stack);
-        $map->element(Row::class, ElementType::Row, EnumField::named('alignment', Alignment::class));
+        $map->element(Inline::class, ElementType::Inline, EnumField::named('alignment', Alignment::class));
         $map->element(Group::class, ElementType::Group, $labelField);
 
         $map->element(

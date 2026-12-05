@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Records\Concerns;
 
-use App\Records\Exceptions\RowWriteRefused;
+use App\Records\Exceptions\RecordWriteRefused;
 use App\States\Contracts\Events\Event;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\EventSource;
-use App\Support\Reads\Contracts\RowCapture;
+use App\Support\Reads\Contracts\RecordCapture;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait RaisesEvents
 {
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
 
     /**
      * @var list<Event>
@@ -34,9 +34,9 @@ trait RaisesEvents
      */
     public static function bootRaisesEvents(): void
     {
-        static::created(self::captureInsertedRow(...));
-        static::saved(self::capturePersistedRow(...));
-        static::deleted(self::capturePersistedRow(...));
+        static::created(self::captureInsertedRecord(...));
+        static::saved(self::capturePersistedRecord(...));
+        static::deleted(self::capturePersistedRecord(...));
     }
 
     /**
@@ -55,14 +55,14 @@ trait RaisesEvents
      */
     protected function raise(Event $event): void
     {
-        Container::getInstance()->make(RowCapture::class)->raising($this);
+        Container::getInstance()->make(RecordCapture::class)->raising($this);
         $this->raised[] = $event;
     }
 
     /**
      * Saves the row, and refuses the write when the save did not happen.
      *
-     * @throws RowWriteRefused
+     * @throws RecordWriteRefused
      */
     protected function saveAndAssert(): void
     {
@@ -70,13 +70,13 @@ trait RaisesEvents
             return;
         }
 
-        throw RowWriteRefused::for(static::class);
+        throw RecordWriteRefused::for(static::class);
     }
 
     /**
      * Deletes the row, and refuses the write when the delete did not happen.
      *
-     * @throws RowWriteRefused
+     * @throws RecordWriteRefused
      */
     protected function deleteAndAssert(): void
     {
@@ -84,16 +84,16 @@ trait RaisesEvents
             return;
         }
 
-        throw RowWriteRefused::for(static::class);
+        throw RecordWriteRefused::for(static::class);
     }
 
-    private static function capturePersistedRow(Model&EventSource $row): void
+    private static function capturePersistedRecord(Model&EventSource $record): void
     {
-        Container::getInstance()->make(RowCapture::class)->persisted($row);
+        Container::getInstance()->make(RecordCapture::class)->persisted($record);
     }
 
-    private static function captureInsertedRow(Model&EventSource $row): void
+    private static function captureInsertedRecord(Model&EventSource $record): void
     {
-        Container::getInstance()->make(RowCapture::class)->inserted($row);
+        Container::getInstance()->make(RecordCapture::class)->inserted($record);
     }
 }

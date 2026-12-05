@@ -15,11 +15,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PublicationList extends Data
 {
     /**
-     * @param  list<PublicationCard>  $rows
+     * @param  list<PublicationCard>  $records
      */
     public function __construct(
         #[DataCollectionOf(PublicationCard::class)]
-        public readonly array $rows,
+        public readonly array $records,
         public readonly int $page,
         public readonly bool $hasNextPage,
         public readonly string|null $next,
@@ -29,10 +29,10 @@ final class PublicationList extends Data
     /**
      * One page of rows read with one row more than the page holds, so the extra row says whether a next page follows.
      *
-     * @param  list<PublicationCard>  $rows
+     * @param  list<PublicationCard>  $records
      */
     public static function ofPage(
-        array $rows,
+        array $records,
         int $page,
         int $fetchedCount,
         int $size,
@@ -41,6 +41,6 @@ final class PublicationList extends Data
     ): self {
         $hasNextPage = $fetchedCount > $size;
 
-        return new self($rows, $page, $hasNextPage, $hasNextPage ? $lastId : null, $total);
+        return new self($records, $page, $hasNextPage, $hasNextPage ? $lastId : null, $total);
     }
 }

@@ -21,7 +21,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'integrations.list')]
 final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_list_has_a_row_for_github_saying_whether_it_is_connected(): void
+    public function test_the_list_has_a_record_for_github_saying_whether_it_is_connected(): void
     {
         $journal = $this->journal->owner();
 

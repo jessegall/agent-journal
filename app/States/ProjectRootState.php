@@ -29,7 +29,7 @@ final class ProjectRootState extends SessionRootState
             $event->projectId,
             $event->folder,
             $version->revision,
-            $version->rowId,
+            $version->recordId,
         ));
     }
 }

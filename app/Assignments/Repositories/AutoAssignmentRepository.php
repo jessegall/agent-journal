@@ -40,25 +40,25 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
 
     public function forActor(AutoAssignmentKey $key): Option
     {
-        $row = AutoAssignment::query()->forKey($key)->first();
+        $record = AutoAssignment::query()->forKey($key)->first();
 
-        if ($row === null) {
+        if ($record === null) {
             return None::create();
         }
 
-        return Some::create($row->toFact());
+        return Some::create($record->toFact());
     }
 
     public function status(AutoAssignmentKey $key): AutoAssignmentView
     {
         $this->access->assertCanRead($this->actors->actor(), $key->actor);
-        $row = AutoAssignment::query()->forKey($key)->first();
+        $record = AutoAssignment::query()->forKey($key)->first();
 
-        if ($row === null) {
+        if ($record === null) {
             return AutoAssignmentView::never();
         }
 
-        return $this->statuses->of($row);
+        return $this->statuses->of($record);
     }
 
     /**
@@ -92,9 +92,9 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
     public function configure(AutoAssignmentInput $input, int $expectedRevision): AutoAssignmentChange
     {
         $this->transaction->assertOpen();
-        $row = AutoAssignment::findLockedFor($input->key)->getOrThrow(AutoAssignmentMissing::forKey($input->key));
+        $record = AutoAssignment::findLockedFor($input->key)->getOrThrow(AutoAssignmentMissing::forKey($input->key));
 
-        return $this->reconfigure($row, $expectedRevision, $row->enabled, $input->candidates, $input->size);
+        return $this->reconfigure($record, $expectedRevision, $record->enabled, $input->candidates, $input->size);
     }
 
     public function disable(AutoAssignmentKey $key, int $expectedRevision): AutoAssignmentChange
@@ -106,25 +106,25 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
             return $this->unchangedMissing($expectedRevision);
         }
 
-        $row = $existing->get();
+        $record = $existing->get();
 
-        return $this->reconfigure($row, $expectedRevision, false, $row->pool, $row->size);
+        return $this->reconfigure($record, $expectedRevision, false, $record->pool, $record->size);
     }
 
     /**
      * @throws AutoAssignmentRevisionChanged
      */
     private function reconfigure(
-        AutoAssignment $row,
+        AutoAssignment $record,
         int $expectedRevision,
         bool $isEnabled,
         CandidatesReference $candidates,
         int $size,
     ): AutoAssignmentChange {
-        $this->assertAtRevision($row, $expectedRevision);
-        $changed = $row->configure($isEnabled, $candidates, $size);
+        $this->assertAtRevision($record, $expectedRevision);
+        $changed = $record->configure($isEnabled, $candidates, $size);
 
-        return new AutoAssignmentChange($changed, $row->configuration_revision);
+        return new AutoAssignmentChange($changed, $record->configuration_revision);
     }
 
     /**
@@ -133,9 +133,9 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
     private function enableFirst(AutoAssignmentInput $input, int $expectedRevision): AutoAssignmentChange
     {
         $this->unchangedMissing($expectedRevision);
-        $row = AutoAssignment::create($input);
+        $record = AutoAssignment::create($input);
 
-        return new AutoAssignmentChange(true, $row->configuration_revision);
+        return new AutoAssignmentChange(true, $record->configuration_revision);
     }
 
     /**
@@ -155,10 +155,10 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
     /**
      * @throws AutoAssignmentRevisionChanged
      */
-    private function assertAtRevision(AutoAssignment $row, int $expectedRevision): void
+    private function assertAtRevision(AutoAssignment $record, int $expectedRevision): void
     {
-        if (! $row->isAtRevision($expectedRevision)) {
-            throw AutoAssignmentRevisionChanged::for($expectedRevision, $row->configuration_revision);
+        if (! $record->isAtRevision($expectedRevision)) {
+            throw AutoAssignmentRevisionChanged::for($expectedRevision, $record->configuration_revision);
         }
     }
 }

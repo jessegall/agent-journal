@@ -16,10 +16,10 @@ final class ConstructorReadsItself extends Model
 
     public static function create(): self
     {
-        $row = new self();
-        $row->number = (int) self::query()->max('number') + 1;
-        $row->save();
+        $record = new self();
+        $record->number = (int) self::query()->max('number') + 1;
+        $record->save();
 
-        return $row;
+        return $record;
     }
 }

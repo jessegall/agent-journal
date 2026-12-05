@@ -10,7 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Resources\ProfileRevisionRetirementResource;
 use App\Records\Contracts\ReadableModel;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -34,7 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class ProfileRevisionRetirement extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     /**

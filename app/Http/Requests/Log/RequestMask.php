@@ -37,19 +37,19 @@ final readonly class RequestMask
      */
     public function headers(array $headers): array
     {
-        $rows = [];
+        $items = [];
 
         foreach ($headers as $name => $values) {
             $isMasked = $this->isSecretName($name);
 
-            $rows[] = RequestHeaderData::from([
+            $items[] = RequestHeaderData::from([
                 'name' => $name,
                 'value' => $this->value($isMasked, $values),
                 'isMasked' => $isMasked,
             ]);
         }
 
-        return $rows;
+        return $items;
     }
 
     /**

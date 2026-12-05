@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import RowAction from "@components/button/RowAction.vue";
+import ItemAction from "@components/button/ItemAction.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 
 /**
@@ -16,9 +16,9 @@ defineEmits<{ read: [] }>();
             <InlineLoading>Reading earlier lines</InlineLoading>
         </template>
         <template v-else>
-            <RowAction appearance="log" class="text-term-dim hover:text-term-text" @click="$emit('read')">
+            <ItemAction appearance="log" class="text-term-dim hover:text-term-text" @click="$emit('read')">
                 {{ hasFailed ? "Earlier lines could not be read. Try again" : "Show earlier lines" }}
-            </RowAction>
+            </ItemAction>
         </template>
     </div>
 </template>

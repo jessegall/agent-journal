@@ -45,7 +45,7 @@ $requests = match (true) {
     ]],
     default => exit(failed('Name the class and its new name, a --namespace with its new namespace, or a --list.')),
 };
-$rows = [];
+$records = [];
 
 foreach ($requests as [$old, $new]) {
     $new = str_contains($new, '\\') ? $new : namespaceOf($old).'\\'.$new;
@@ -60,17 +60,17 @@ foreach ($requests as [$old, $new]) {
         exit(failed($replace ? "{$new} does not exist to merge {$old} into." : "{$new} exists already at {$to}; merge with --replace."));
     }
 
-    $rows[] = implode(' ', [$old, $new, $from, $to, ...($replace ? ['merge'] : [])]);
+    $records[] = implode(' ', [$old, $new, $from, $to, ...($replace ? ['merge'] : [])]);
 }
 
 if ($dryRun) {
-    echo implode("\n", $rows)."\n";
+    echo implode("\n", $records)."\n";
 
     exit(0);
 }
 
 $list = tempnam(sys_get_temp_dir(), 'moves');
-file_put_contents($list, implode("\n", $rows)."\n");
+file_put_contents($list, implode("\n", $records)."\n");
 $status = 0;
 // The kept classes as they were, put back when the batch refuses, so a refused merge writes nothing.
 $keptBefore = [];

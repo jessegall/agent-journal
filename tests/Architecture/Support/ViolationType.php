@@ -40,7 +40,7 @@ enum ViolationType: string
     case OpeningModelCall = 'opening-model-call';
     case KeyNotUlid = 'key-not-ulid';
     case ModelNotLinkable = 'model-not-linkable';
-    case RawRowAccess = 'raw-row-access';
+    case RawRecordAccess = 'raw-row-access';
     case ListenerRegisteredByHand = 'listener-registered-by-hand';
     case ModelReadsUnbounded = 'model-reads-unbounded';
 
@@ -140,7 +140,7 @@ enum ViolationType: string
                 'registers a listener for %s by hand; write a concrete typed listener in a Listeners folder',
                 $violation->subject,
             ),
-            self::RawRowAccess => sprintf(
+            self::RawRecordAccess => sprintf(
                 "calls %s, which reaches rows past their model; use the model's scopes and methods (rule 25)",
                 $violation->subject,
             ),

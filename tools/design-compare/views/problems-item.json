@@ -1,0 +1,44 @@
+{
+    "name": "problems-item",
+    "width": 1280,
+    "height": 900,
+    "theme": "light",
+    "pairing": "order",
+    "design": {
+        "url": "tools/design-compare/designs/home-v6/index.html",
+        "steps": [
+            {
+                "evaluate": "step='iss2';load();render()"
+            },
+            {
+                "wait": 400
+            }
+        ],
+        "part": ".ic9iss >> nth=0"
+    },
+    "app": {
+        "url": "http://localhost:54700/login",
+        "steps": [
+            {
+                "login": "owner@journal.local"
+            },
+            {
+                "goto": "http://localhost:54700/chats"
+            },
+            {
+                "wait": 800
+            },
+            {
+                "press": "Alt+Shift+I"
+            },
+            {
+                "wait": 800
+            }
+        ],
+        "part": "[data-problem-row] >> nth=0"
+    },
+    "labels": {
+        "Problems": "Problems",
+        "Open the chat": "open its chat"
+    }
+}

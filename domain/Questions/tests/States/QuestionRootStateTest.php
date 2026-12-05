@@ -10,7 +10,7 @@ use Domain\Questions\Support\States\QuestionRootState;
 use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
 use Domain\Questions\Tests\Fixtures\QuestionFixtures;
 use Domain\Questions\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 
@@ -20,7 +20,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsState(QuestionRootState::class)]
 final class QuestionRootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['questions', 'agent_stacks', 'shell_receipts'];
 

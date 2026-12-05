@@ -6,12 +6,12 @@ namespace App\Skills\Enums;
 
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
 use App\Http\Pages\ListPage\ItemQuery;
-use App\Http\View\Skills\SkillRow;
+use App\Http\View\Skills\SkillItem;
 
 /**
  * The Skills page's filters: every skill, which it shows when none is chosen, the ones on, or the ones off.
  *
- * @implements ItemFilter<SkillRow>
+ * @implements ItemFilter<SkillItem>
  */
 enum SkillStateFilter: string implements ItemFilter
 {
@@ -29,14 +29,14 @@ enum SkillStateFilter: string implements ItemFilter
     }
 
     /**
-     * @param  ItemQuery<SkillRow>  $query
+     * @param  ItemQuery<SkillItem>  $query
      */
     public function filter(object $query): void
     {
         $query->where($this->passes(...));
     }
 
-    private function passes(SkillRow $item): bool
+    private function passes(SkillItem $item): bool
     {
         return match ($this) {
             self::All => true,

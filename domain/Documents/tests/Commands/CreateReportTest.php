@@ -19,7 +19,7 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -30,7 +30,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(CreateReportCommand::class)]
 final class CreateReportTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string FIRST_REPORT = 'report 1';
 
@@ -67,7 +67,7 @@ final class CreateReportTest extends TestCase
 
         $this->assertSame(self::FIRST_REPORT, $report->label());
         $this->assertSame(self::GOOD_REPORT, $this->app->make(ReportRepository::class)->show(1)->body);
-        $this->assertCount(1, $this->app->make(DocumentRepository::class)->list(new DocumentFilters())->rows);
+        $this->assertCount(1, $this->app->make(DocumentRepository::class)->list(new DocumentFilters())->records);
         $this->expectException(ReportMissing::class);
         $this->app->make(ReportRepository::class)->show(2);
     }

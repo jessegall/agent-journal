@@ -4,11 +4,11 @@ import { onReconnected } from "@shared/retainedPages";
 import { useRecordQuery } from "@shared/useRecordQuery";
 
 /**
- * What one phase has shown so far: its rows in order, the cursor of its next page while more follow, the revision
+ * What one phase has shown so far: its records in order, the cursor of its next page while more follow, the revision
  * its cursor belongs to, and whether a page is on its way or failed, with the cursor that page was asked after.
  */
 export type PhasePages = {
-    rows: PhaseTaskData[];
+    records: PhaseTaskData[];
     nextAfter: string | undefined;
     revision: number;
     status: "shown" | "loading" | "failed";
@@ -19,7 +19,7 @@ export type PhasePages = {
 
 /**
  * The task pages of each phase a reader opened, each with its own cursor, asked for through a reload of the window's
- * prop. A page appends once, a changed phase starts over, a failed page keeps its rows and retries, and after a
+ * prop. A page appends once, a changed phase starts over, a failed page keeps its records and retries, and after a
  * reconnect every opened phase reads its first page again.
  */
 export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, namesPhase: boolean) {
@@ -32,7 +32,7 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
 
         if (pages === undefined) {
             phases.set(phase, {
-                rows: [],
+                records: [],
                 nextAfter: undefined,
                 revision,
                 status: "loading",
@@ -75,13 +75,13 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
 
         if (pages === undefined) {
             phases.set(page.phase, {
-                rows: [...page.rows],
+                records: [...page.records],
                 nextAfter: page.nextAfter,
                 revision: page.revision,
                 status: "shown",
                 askedAfter: page.after,
                 firstNewRow: 0,
-                pageStarts: [{ after: page.after, count: page.rows.length }],
+                pageStarts: [{ after: page.after, count: page.records.length }],
             });
 
             return;
@@ -100,9 +100,9 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
         }
 
         const isFresh = page.isRevisionChanged || page.after === "0";
-        pages.firstNewRow = isFresh ? 0 : pages.rows.length;
-        pages.rows = isFresh ? [...page.rows] : [...pages.rows, ...page.rows];
-        const start = { after: page.after, count: page.rows.length };
+        pages.firstNewRow = isFresh ? 0 : pages.records.length;
+        pages.records = isFresh ? [...page.records] : [...pages.records, ...page.records];
+        const start = { after: page.after, count: page.records.length };
         pages.pageStarts = isFresh ? [start] : [...pages.pageStarts, start];
         pages.nextAfter = page.nextAfter;
         pages.revision = page.revision;
@@ -116,11 +116,11 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
             return;
         }
 
-        const offset = pages.pageStarts.slice(0, index).reduce((rows, start) => rows + start.count, 0);
-        const rows = [...pages.rows];
-        rows.splice(offset, pages.pageStarts[index].count, ...page.rows);
-        pages.rows = rows;
-        pages.pageStarts[index].count = page.rows.length;
+        const offset = pages.pageStarts.slice(0, index).reduce((records, start) => records + start.count, 0);
+        const records = [...pages.records];
+        records.splice(offset, pages.pageStarts[index].count, ...page.records);
+        pages.records = records;
+        pages.pageStarts[index].count = page.records.length;
 
         if (index === pages.pageStarts.length - 1) {
             pages.nextAfter = page.nextAfter;
@@ -161,7 +161,7 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
 
     onReconnected(() => {
         for (const [phase, pages] of phases) {
-            pages.rows = [];
+            pages.records = [];
             pages.pageStarts = [];
             ask(phase, "0", pages.revision);
         }

@@ -111,7 +111,7 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
 
     // ----------[ Queries ]----------
 
-    protected static function showsGlobalRows(): bool
+    protected static function showsGlobalRecords(): bool
     {
         return true;
     }

@@ -11,7 +11,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\States\Data\StackTarget;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ use Tests\TestCase;
 #[TestsCommand(ShareClosingWordsCommand::class)]
 final class ShareClosingWordsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string BRIEF = 'Read the code.';
 

@@ -23,7 +23,7 @@ use Carbon\CarbonImmutable;
 use Tests\Fixtures\Domains\Binders\BinderPublications;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Fixtures\Domains\Binders\BinderShareProvider;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Sharing\RegistersShareDomains;
 use Tests\Support\Sharing\SelectsShareTargets;
@@ -38,7 +38,7 @@ use Tests\TestCase;
 #[TestsMachinery(SharedPage::class)]
 final class SharedPageLinkedShareReadsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use RegistersShareDomains;
     use SelectsShareTargets;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StatePushes;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\StatePushes as Pushes;
 use App\States\AgentStack;
 use App\States\AgentState;
@@ -34,7 +34,7 @@ final readonly class WritesStack
 
     public function store(StackTarget $target, FrameRecords $records, TickingTypes $ticking): void
     {
-        AgentStackRow::create($target, $records, $ticking);
+        AgentStackRecord::create($target, $records, $ticking);
     }
 
     public function edit(AgentStack $stack, AgentState $state): AgentStack

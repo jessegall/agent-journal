@@ -11,7 +11,7 @@ use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\PrepareProjectFolder;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ use Tests\TestCase;
 #[TestsCommand(ReattachProjectFolderCommand::class)]
 final class ReattachProjectFolderTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

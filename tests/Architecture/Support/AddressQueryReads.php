@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 /**
  * Each place frontend code reads or writes a value of the address's query: a selection such as ?project= or ?tab= is
  * the page's own route path, and only a list's search words, filter and page number stay query values, which the list
- * query helpers own (rule 157). Tests and the generated route helpers are left out.
+ * query helpers own. Tests and the generated route helpers are left out.
  */
 final readonly class AddressQueryReads
 {

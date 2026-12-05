@@ -31,7 +31,7 @@ final class ScreenTextListTest extends TestCase
 
         $this->folder = sys_get_temp_dir().'/screen-texts-'.bin2hex(random_bytes(4));
         mkdir($this->folder);
-        file_put_contents($this->folder.'/AccountRow.vue', <<<'VUE'
+        file_put_contents($this->folder.'/AccountItem.vue', <<<'VUE'
             <script setup lang="ts">
             const action = { label: 'Sign in again' };
             </script>

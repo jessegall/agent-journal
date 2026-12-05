@@ -20,7 +20,7 @@ return [
         ],
     ],
     LinkRemoved::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'Link::remove',
         'migrated' => true,
         'builders' => [],

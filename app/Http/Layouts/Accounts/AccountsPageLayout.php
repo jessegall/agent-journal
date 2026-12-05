@@ -81,9 +81,9 @@ abstract class AccountsPageLayout extends ListPageLayout
         return $this->accounts->query();
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
-        return array_map($this->rowOf(...), $this->accounts->rowsOf(array_values($items->all())));
+        return array_map($this->itemOf(...), $this->accounts->recordsOf(array_values($items->all())));
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -122,12 +122,12 @@ abstract class AccountsPageLayout extends ListPageLayout
         return [PageActionData::visit('Back to the accounts', $this->back, Icon::Back)];
     }
 
-    protected function rowComponent(): string
+    protected function itemComponent(): string
     {
-        return 'pages/accounts/partials/AccountRow';
+        return 'pages/accounts/partials/AccountItem';
     }
 
-    private function rowOf(AccountSummaryData $account): AccountListItemData
+    private function itemOf(AccountSummaryData $account): AccountListItemData
     {
         $href = route(AccountShowPage::ROUTE, ['account' => $account->id], false);
 

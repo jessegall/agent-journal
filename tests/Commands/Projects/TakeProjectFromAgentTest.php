@@ -28,8 +28,8 @@ final class TakeProjectFromAgentTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($library->project_id, $writer->id, WorkspaceMode::Direct));
         $this->journal->asOwner(new TakeProjectFromAgentCommand($manual->project_id, $writer->id));
 
-        $rows = AgentProject::findOfAgent($writer->id);
-        $this->assertSame([$library->project_id], array_column($rows, 'project_id'));
+        $records = AgentProject::findOfAgent($writer->id);
+        $this->assertSame([$library->project_id], array_column($records, 'project_id'));
         $this->assertSame($library->project_id, $writer->refresh()->project_id);
     }
 }

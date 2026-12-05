@@ -9,7 +9,7 @@ import type { ProblemListItemData, ProblemSeverity } from "@generated/types/prob
 import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";
 import ProblemHistoryList from "./ProblemHistoryList.vue";
-import ProblemRow from "./ProblemRow.vue";
+import ProblemItem from "./ProblemItem.vue";
 import type { ProblemHelpChoice, ProblemHistory } from "./problemTypes";
 import { useProblems } from "./useProblems";
 
@@ -33,7 +33,7 @@ const {
     busy,
     conversationUrl,
 } = problems;
-const rows = useTemplateRef<HTMLElement>("rows");
+const items = useTemplateRef<HTMLElement>("rows");
 const heading = useTemplateRef<HTMLElement>("heading");
 
 const total = computed(() => (summary.value?.errors ?? 0) + (summary.value?.warnings ?? 0));
@@ -69,7 +69,7 @@ function isTyping(target: HTMLElement): boolean {
 function move(event: KeyboardEvent): void {
     const isArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
 
-    if (!rows.value || picking.value || !(event.target instanceof HTMLElement)) {
+    if (!items.value || picking.value || !(event.target instanceof HTMLElement)) {
         return;
     }
 
@@ -77,7 +77,7 @@ function move(event: KeyboardEvent): void {
         return;
     }
 
-    const shown = [...rows.value.querySelectorAll<HTMLElement>("[data-problem-row]")];
+    const shown = [...items.value.querySelectorAll<HTMLElement>("[data-problem-row]")];
 
     if (!shown.length) return;
 
@@ -100,7 +100,7 @@ async function closePicker(): Promise<void> {
     const asked = picking.value?.id;
     problems.closePicker();
     await nextTick();
-    const row = rows.value?.querySelector<HTMLElement>(`[data-problem-id="${asked}"] [data-ask-help]`);
+    const row = items.value?.querySelector<HTMLElement>(`[data-problem-id="${asked}"] [data-ask-help]`);
     (row ?? heading.value)?.focus();
 }
 
@@ -168,7 +168,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                         </template>
                         <template v-for="problem in open.items" :key="problem.id">
                             <div :data-problem-id="problem.id">
-                                <ProblemRow
+                                <ProblemItem
                                     :problem="problem"
                                     :section="open.section"
                                     :busy="busy"

@@ -23,7 +23,7 @@ function requestMore(): void {
 }
 
 watch(
-    () => [props.pages.status, props.pages.rows.length] as const,
+    () => [props.pages.status, props.pages.records.length] as const,
     async ([status]) => {
         if (!isWaitingForMore.value || status !== "shown") {
             return;
@@ -46,11 +46,11 @@ watch(
 
 <template>
     <Stack gap="tight">
-        <template v-if="pages.rows.length === 0 && pages.status === 'shown'">
+        <template v-if="pages.records.length === 0 && pages.status === 'shown'">
             <HintText>This phase has no tasks yet.</HintText>
         </template>
         <ol class="flex flex-col gap-1" :aria-label="`Tasks of ${phaseName}`">
-            <template v-for="task in pages.rows" :key="task.number">
+            <template v-for="task in pages.records" :key="task.number">
                 <li ref="items" class="flex flex-wrap items-center gap-2 px-1 py-0.5">
                     <Link
                         :href="task.url"

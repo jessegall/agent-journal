@@ -21,9 +21,9 @@ const emit = defineEmits<{ act: [] }>();
 const isDismissable = computed(() => !props.cursor.isLast);
 const slots = useSlots();
 // Back alone never takes a row of its own: it sits below the column, so a step without a way on keeps its height.
-const hasActionRow = computed(() => props.layout.primary !== undefined || slots.actions !== undefined);
+const hasActions = computed(() => props.layout.primary !== undefined || slots.actions !== undefined);
 const buttonBarClasses = computed(() => {
-    if (!hasActionRow.value) return "absolute top-full left-0 mt-5";
+    if (!hasActions.value) return "absolute top-full left-0 mt-5";
 
     return props.layout.isCentred ? "w-full justify-center" : "w-full";
 });
@@ -90,7 +90,7 @@ function press(action: SetupActionData): void {
                     </nav>
                 </template>
                 <slot />
-                <template v-if="hasActionRow || layout.back !== undefined">
+                <template v-if="hasActions || layout.back !== undefined">
                     <div class="flex items-center gap-2" :class="buttonBarClasses" data-setup-actions>
                         <template v-if="layout.back !== undefined">
                             <Button variant="ghost" data-setup-back @click="press(layout.back)">
@@ -98,7 +98,7 @@ function press(action: SetupActionData): void {
                                 {{ layout.back.label }}
                             </Button>
                         </template>
-                        <template v-if="hasActionRow && !layout.isCentred">
+                        <template v-if="hasActions && !layout.isCentred">
                             <span class="flex-1" />
                         </template>
                         <slot name="actions" />

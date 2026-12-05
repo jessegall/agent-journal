@@ -13,7 +13,7 @@ use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Agents\SignedCall;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
@@ -197,7 +197,7 @@ trait CommittedHookStack
     {
         return array_map(
             fn (FrameRecord $frame) => $frame->typeKey,
-            AgentStackRow::query()->forTarget($this->target)->sole()->frames->all(),
+            AgentStackRecord::query()->forTarget($this->target)->sole()->frames->all(),
         );
     }
 

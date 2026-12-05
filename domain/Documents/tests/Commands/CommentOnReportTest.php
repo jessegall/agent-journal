@@ -10,7 +10,7 @@ use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -21,7 +21,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(CommentOnReportCommand::class)]
 final class CommentOnReportTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'reports',

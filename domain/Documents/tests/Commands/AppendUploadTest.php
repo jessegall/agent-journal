@@ -11,7 +11,7 @@ use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\UploadChunkConflict;
 use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
@@ -22,7 +22,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(AppendUploadCommand::class)]
 final class AppendUploadTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'text_upload_chunks',

@@ -44,7 +44,7 @@ final class GuardCommandProjectTest extends TestCase
 
     private const string MISSING_PROJECT = '01jd8x0g9m3qz6v4k2t7r5w1cz';
 
-    public function test_an_agent_naming_another_project_is_refused_with_a_receipt_and_no_row(): void
+    public function test_an_agent_naming_another_project_is_refused_with_a_receipt_and_no_record(): void
     {
         $this->journal->owner()->project('Shop')->agent('Ada')->actAs('Ada');
         $command = new ProposeRuleCommand('stranger', 'a rule for another project', $this->journal->projectCalled('Shop')->id);

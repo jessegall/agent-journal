@@ -24,7 +24,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\TestActors;
@@ -37,7 +37,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 5, reason: 'Its commands commit for real, and it empties nine tables around each test.')]
 final class RevokeShareTest extends SharingTestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string TRIGGER_REFUSAL = 'refused for the test';
 

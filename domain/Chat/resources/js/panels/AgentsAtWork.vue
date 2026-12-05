@@ -8,7 +8,7 @@ import { load, LoaderCancelled, chatSubagents } from "@shared/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
 import { ref, watch } from "vue";
 import AgentDetail from "../components/agentsAtWork/AgentDetail.vue";
-import AgentTreeRow from "../components/agentsAtWork/AgentTreeRow.vue";
+import AgentTreeItem from "../components/agentsAtWork/AgentTreeItem.vue";
 
 /**
  * The subagents the chat's agent dispatched, as a tree beside the chat: each child with its status, folded branches for
@@ -73,7 +73,7 @@ watch(() => page.props.chat, read);
                 <template v-else>
                     <ul role="tree" aria-label="Subagents" class="py-1 text-body">
                         <template v-for="child in branch.children" :key="child.id">
-                            <AgentTreeRow
+                            <AgentTreeItem
                                 :child="child"
                                 :depth="0"
                                 :selected-child-id="null"

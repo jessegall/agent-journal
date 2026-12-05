@@ -48,7 +48,7 @@ export function matchesSearch(agent: AgentOptionData, search: string): boolean {
 /**
  * The agents the filter and the search keep, the most recently active first; one never active comes last.
  */
-export function chatListRows(agents: AgentOptionData[], filter: ChatListFilter, search: string): AgentOptionData[] {
+export function chatListItems(agents: AgentOptionData[], filter: ChatListFilter, search: string): AgentOptionData[] {
     return agents
         .filter((agent) => filterTests[filter](agent) && matchesSearch(agent, search))
         .sort((first, second) => activityOf(second) - activityOf(first));

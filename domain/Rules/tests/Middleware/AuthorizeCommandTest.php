@@ -79,7 +79,7 @@ final class AuthorizeCommandTest extends TestCase
 
         $this->assertThrows(fn () => $bus->run(new WriteNoteCommand('outside')), CommandAdmissionRefused::class);
         $this->assertThrows(fn () => $bus->run(new WriteNoteCommand('outside')), RefusalReplayed::class);
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_a_nested_command_gets_final_admission_and_rolls_back_the_outer_transaction(): void

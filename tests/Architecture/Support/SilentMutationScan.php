@@ -48,7 +48,7 @@ final readonly class SilentMutationScan implements FileScan
                     continue;
                 }
 
-                if ($this->reaches($name, $methods, $this->writesItsRow(...))
+                if ($this->reaches($name, $methods, $this->writesItsRecord(...))
                     && ! $this->reaches($name, $methods, $this->raises(...))) {
                     $silent[] = $class->name->toString().'::'.$name;
                 }
@@ -113,7 +113,7 @@ final readonly class SilentMutationScan implements FileScan
             && in_array($node->class->toLowerString(), ['static', 'self'], true);
     }
 
-    private function writesItsRow(Node $call): bool
+    private function writesItsRecord(Node $call): bool
     {
         $name = $this->calledName($call);
 

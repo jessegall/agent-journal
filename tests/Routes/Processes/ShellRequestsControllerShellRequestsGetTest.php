@@ -37,7 +37,7 @@ final class ShellRequestsControllerShellRequestsGetTest extends GuardedRouteEntr
         );
     }
 
-    public function test_a_search_with_no_match_finds_no_row_but_knows_requests_exist(): void
+    public function test_a_search_with_no_match_finds_no_record_but_knows_requests_exist(): void
     {
         $this->journal->owner()->installProfiles();
         $this->openAcmeRequest();

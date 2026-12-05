@@ -21,7 +21,7 @@ import { isRevealed } from "@shared/protectedView";
 import { read as readRoute, newChat as newChatPage } from "@generated/routes/chat";
 import { keyedPost } from "@shared/keyedPost";
 import Composer from "./partials/Composer.vue";
-import AgentRow from "./partials/AgentRow.vue";
+import AgentItem from "./partials/AgentItem.vue";
 import ChatStarting from "./partials/ChatStarting.vue";
 import { chatRuns } from "../../chatRuns";
 import RecordPanel from "./partials/RecordPanel.vue";
@@ -160,8 +160,8 @@ watch(timeline.accessEnded, (ended) => {
  * The owner of the user's sends in this conversation, the same one Home and Chat's page share.
  */
 const owner = computed(() => (key.value === undefined ? undefined : useConversationIntents(key.value)));
-const shownRows = computed(() => owner.value?.rows(timeline.entries.value) ?? []);
-const pending = computed(() => shownRows.value.flatMap((row) => (row.kind === "intent" ? [row.intent] : [])));
+const shownItems = computed(() => owner.value?.rows(timeline.entries.value) ?? []);
+const pending = computed(() => shownItems.value.flatMap((row) => (row.kind === "intent" ? [row.intent] : [])));
 const refused = computed(() =>
     (owner.value?.recoveryEntries() ?? []).map((entry) => ({
         entry,
@@ -500,7 +500,7 @@ watch(isShown, readOnOpen);
                 </template>
                 <!-- The agent's status and name sit under the composer, so chat marks never push them. -->
                 <template v-if="selected && !startsChat">
-                    <AgentRow
+                    <AgentItem
                         class="-mt-4 pb-1.5"
                         :class="{ 'mb-auto': isEmptyChat }"
                         :agent="selected"

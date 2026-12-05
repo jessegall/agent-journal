@@ -22,7 +22,7 @@ interface TieredSearch
     /**
      * The most rows of one title tier a call reads at once.
      */
-    public const int BLOCK_ROW_LIMIT = 32;
+    public const int BLOCK_RECORD_LIMIT = 32;
 
     /**
      * The characters of long text a body read takes from each record at once.

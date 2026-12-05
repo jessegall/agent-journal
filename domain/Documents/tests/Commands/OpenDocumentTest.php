@@ -17,7 +17,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TestIds;
@@ -30,7 +30,7 @@ use Tests\Support\TestProjects;
 #[TestsCommand(OpenDocumentCommand::class)]
 final class OpenDocumentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.

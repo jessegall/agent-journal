@@ -10,9 +10,9 @@ use App\Http\Navigation\Exceptions\ClientResolverInvalid;
 use App\Support\ClientDeclarations;
 use App\Support\Exceptions\ClientKeyRepeated;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsData;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsInput;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsLoader;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsData;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsInput;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItemsLoader;
 use Tests\Fixtures\ClientDeclarations\Library\BorrowedReplyLoader;
 use Tests\Fixtures\ClientDeclarations\Library\InputlessLoader;
 use Tests\Fixtures\ClientDeclarations\RecentNotesData;
@@ -28,13 +28,13 @@ final class LoaderDeclarationsTest extends TestCase
     public function test_a_loader_is_registered_with_its_key_prop_reader_and_data(): void
     {
         $declarations = ClientDeclarations::check([
-            $this->owner('Library', Loader::make('bookcase-rows', BookcaseRowsLoader::class)),
+            $this->owner('Library', Loader::make('bookcase-rows', BookcaseItemsLoader::class)),
         ]);
 
         $loader = $declarations->loader('library.bookcase-rows')->get();
 
         $this->assertSame(
-            ['library.bookcase-rows', 'load_library_bookcase_rows', BookcaseRowsInput::class, BookcaseRowsData::class, null],
+            ['library.bookcase-rows', 'load_library_bookcase_rows', BookcaseItemsInput::class, BookcaseItemsData::class, null],
             [$loader->key, $loader->prop, $loader->inputClass, $loader->outputClass, $loader->visibility],
         );
         $this->assertTrue($declarations->loader('library.unknown')->isEmpty());
@@ -46,8 +46,8 @@ final class LoaderDeclarationsTest extends TestCase
 
         ClientDeclarations::check([$this->owner(
             'Library',
-            Loader::make('bookcase-rows', BookcaseRowsLoader::class),
-            Loader::make('bookcase-rows', BookcaseRowsLoader::class),
+            Loader::make('bookcase-rows', BookcaseItemsLoader::class),
+            Loader::make('bookcase-rows', BookcaseItemsLoader::class),
         )]);
     }
 
@@ -58,8 +58,8 @@ final class LoaderDeclarationsTest extends TestCase
         );
 
         ClientDeclarations::check([
-            $this->owner('Library', Loader::make('rows-bookcase', BookcaseRowsLoader::class)),
-            $this->owner('LibraryRows', Loader::make('bookcase', BookcaseRowsLoader::class)),
+            $this->owner('Library', Loader::make('rows-bookcase', BookcaseItemsLoader::class)),
+            $this->owner('LibraryRows', Loader::make('bookcase', BookcaseItemsLoader::class)),
         ]);
     }
 
@@ -81,13 +81,13 @@ final class LoaderDeclarationsTest extends TestCase
 
     public function test_a_reader_outside_the_owner_is_refused(): void
     {
-        $this->expectExceptionObject(ClientResolverInvalid::loaderNotOwned('desk.rows', BookcaseRowsLoader::class));
+        $this->expectExceptionObject(ClientResolverInvalid::loaderNotOwned('desk.rows', BookcaseItemsLoader::class));
 
         ClientDeclarations::check([DomainClient::declaring(
             'Desk',
             'Tests\\Fixtures\\ClientDeclarations\\Desk',
             __DIR__,
-            loaders: [Loader::make('rows', BookcaseRowsLoader::class)],
+            loaders: [Loader::make('rows', BookcaseItemsLoader::class)],
         )]);
     }
 
@@ -97,7 +97,7 @@ final class LoaderDeclarationsTest extends TestCase
             $name,
             self::NAMESPACE,
             __DIR__,
-            types: [BookcaseRowsInput::class, BookcaseRowsData::class],
+            types: [BookcaseItemsInput::class, BookcaseItemsData::class],
             loaders: array_values($loaders),
         );
     }

@@ -34,12 +34,12 @@ final class AccountPageTargetResolver extends Resolver
             throw new HttpResponseException($this->redirects->route('accounts.accounts'));
         }
 
-        $row = $this->list->rowsOf([$account])[0];
+        $record = $this->list->recordsOf([$account])[0];
 
-        $start = $this->list->startAccountOf($row->driver);
+        $start = $this->list->startAccountOf($record->driver);
 
         return AccountPageTargetData::from([
-            'account' => $row,
+            'account' => $record,
             'startAccountId' => $start?->id,
             'startAccountLabel' => $start?->label,
             'hasStartDefault' => $start !== null && $start->is_start_default,

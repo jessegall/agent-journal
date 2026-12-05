@@ -19,7 +19,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -30,7 +30,7 @@ use Tests\TestCase;
 #[TestsCommand(DisableAutoAssignmentCommand::class)]
 final class DisableAutoAssignmentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private TestStart $worker;
 

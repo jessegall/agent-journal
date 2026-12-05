@@ -77,7 +77,7 @@ abstract class AgentsPageLayout extends ListPageLayout
         return new PageNoticeData(Icon::Profiles, 'Agents', 'Choose an agent to read what it works on.');
     }
 
-    protected function rowsOf(Collection $items): array
+    protected function itemsOf(Collection $items): array
     {
         return array_values($items->map($this->items->of(...))->all());
     }

@@ -46,7 +46,7 @@ final class GuardCommandOriginTest extends TestCase
             fn () => CommandOriginStatus::Eligible,
         );
 
-        $this->assertSame([CommandOriginStatus::Eligible, 1], [$status, $this->rowCount()]);
+        $this->assertSame([CommandOriginStatus::Eligible, 1], [$status, $this->recordCount()]);
     }
 
     public function test_a_stale_origin_or_a_target_gone_ends_the_command_with_nothing_written(): void
@@ -58,7 +58,7 @@ final class GuardCommandOriginTest extends TestCase
         );
 
         $this->assertSame([CommandOriginStatus::Stale, CommandOriginStatus::TargetUnavailable], [$stale, $gone]);
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_an_eligible_command_that_returns_nothing_replies_eligible_with_no_value(): void
@@ -73,7 +73,7 @@ final class GuardCommandOriginTest extends TestCase
         $reply = $this->guarded()->guardedReply(new WriteNoteCommand('stale'), fn () => CommandOriginStatus::Stale);
 
         $this->assertEquals(new GuardedReply(CommandOriginStatus::Stale, null), $reply);
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_the_origin_is_requested_once_for_the_guarded_command_and_never_for_one_it_dispatches(): void
@@ -87,7 +87,7 @@ final class GuardCommandOriginTest extends TestCase
         });
 
         $this->assertSame(1, $requested);
-        $this->assertGreaterThan(0, $this->rowCount());
+        $this->assertGreaterThan(0, $this->recordCount());
     }
 
     private function guarded(): GuardedCommandBus

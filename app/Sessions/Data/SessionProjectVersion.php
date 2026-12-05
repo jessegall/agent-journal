@@ -11,7 +11,7 @@ final class SessionProjectVersion extends Data
 {
     public function __construct(
         #[Ulid]
-        public readonly string $rowId,
+        public readonly string $recordId,
         #[Ulid]
         public readonly string $sessionId,
         #[Ulid]

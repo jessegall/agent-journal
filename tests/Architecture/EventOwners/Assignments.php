@@ -29,7 +29,7 @@ return [
         ],
     ],
     AutoAssignmentConfigured::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => 'AutoAssignment::configure',
         'migrated' => true,
         'builders' => [],

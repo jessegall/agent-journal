@@ -33,7 +33,7 @@ use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\ClearsStartRows;
+use Tests\Support\ClearsStartRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\TestIds;
@@ -47,7 +47,7 @@ use Tests\TestCase;
 #[TestsMiddleware(RecordReceipt::class)]
 final class RecordReceiptTest extends TestCase
 {
-    use ClearsStartRows;
+    use ClearsStartRecords;
     use RunsModuleCommands;
 
     /**
@@ -83,7 +83,7 @@ final class RecordReceiptTest extends TestCase
         $repeat = $bus->run(new WriteNoteCommand('once'));
 
         $this->assertSame($first, $repeat);
-        $this->assertSame(1, $this->rowCount());
+        $this->assertSame(1, $this->recordCount());
 
         $this->assertSame(
             ReceiptStatus::Completed,
@@ -112,8 +112,8 @@ final class RecordReceiptTest extends TestCase
         $again = $this->retainAs(1, 11, 'once');
 
         $this->assertSame($first, $again);
-        $rows = $this->app->make(ConnectionInterface::class)->table('module_command_rows')->where('text', 'once');
-        $this->assertSame(1, $rows->count());
+        $records = $this->app->make(ConnectionInterface::class)->table('module_command_rows')->where('text', 'once');
+        $this->assertSame(1, $records->count());
     }
 
     public function test_another_actor_with_the_same_key_runs_its_command(): void
@@ -176,7 +176,7 @@ final class RecordReceiptTest extends TestCase
         $repeat = $bus->run(new KeepNoteCommand('once'));
 
         $this->assertSame($first, $repeat);
-        $this->assertSame(1, $this->rowCount());
+        $this->assertSame(1, $this->recordCount());
         $receipt = ShellReceipt::query()->sole();
         $this->assertSame('user', $receipt->author_type);
         $this->assertNull($receipt->session_id);
@@ -191,7 +191,7 @@ final class RecordReceiptTest extends TestCase
         $bus->run(new KeepNoteCommand('first'));
 
         $this->assertThrows(fn () => $bus->run(new KeepNoteCommand('changed')), RequestKeyConflict::class);
-        $this->assertSame(1, $this->rowCount());
+        $this->assertSame(1, $this->recordCount());
     }
 
     public function test_a_command_that_requires_a_key_is_refused_without_one(): void
@@ -203,7 +203,7 @@ final class RecordReceiptTest extends TestCase
             RequestKeyMissing::class,
         );
 
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
         $this->assertSame(0, ShellReceipt::query()->count());
     }
 
@@ -218,7 +218,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertThrows(fn () => $bus->run(new KeepNoteCommand('kept')), RequestKeyExpired::class);
         $this->assertThrows(fn () => $bus->run(new KeepNoteCommand('another')), RequestKeyExpired::class);
-        $this->assertSame(1, $this->rowCount());
+        $this->assertSame(1, $this->recordCount());
     }
 
     public function test_the_prune_expires_a_receipt_past_its_retention_and_removes_it_past_its_removal_time(): void
@@ -264,7 +264,7 @@ final class RecordReceiptTest extends TestCase
         $this->journal->actAsAgentIds($start->agent->id, $start->session->id);
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('agent'));
 
-        $this->assertSame(2, $this->rowCount());
+        $this->assertSame(2, $this->recordCount());
         $this->assertSame(1, ShellReceipt::query()->count());
         $this->assertSame($start->session->id, ShellReceipt::query()->sole()->session_id);
     }
@@ -327,7 +327,7 @@ final class RecordReceiptTest extends TestCase
         $first = $bus->run(new CapacityNoteCommand($this->members(), 'Room'));
         $replay = $bus->run(new CapacityNoteCommand($this->members(), 'Room'));
 
-        $this->assertSame([$first, 1], [$replay, $this->rowCount()]);
+        $this->assertSame([$first, 1], [$replay, $this->recordCount()]);
 
         $this->assertThrows(
             fn () => $bus->run(new CapacityNoteCommand($this->members(), 'Renamed')),

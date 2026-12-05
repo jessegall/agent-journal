@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Profiles;
 
-use App\Http\View\Skills\SkillRow;
+use App\Http\View\Skills\SkillItem;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,12 +17,12 @@ final class ProfileSkills extends Data
 {
     /**
      * @param  list<GivenSkill>  $given
-     * @param  list<SkillRow>  $addable
+     * @param  list<SkillItem>  $addable
      */
     public function __construct(
         #[DataCollectionOf(GivenSkill::class)]
         public readonly array $given,
-        #[DataCollectionOf(SkillRow::class)]
+        #[DataCollectionOf(SkillItem::class)]
         public readonly array $addable,
     ) {}
 }

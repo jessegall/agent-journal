@@ -18,7 +18,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectFolderResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
@@ -55,7 +55,7 @@ use Illuminate\Support\Str;
 final class ProjectFolder extends JournalModel implements ReadableModel
 {
     use BoundedReads;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
 
     /**

@@ -65,10 +65,10 @@ final class SearchCorpusSeeder extends Seeder
         $now = now();
 
         for ($first = 1; $first <= $count; $first += self::CHUNK) {
-            $rows = [];
+            $records = [];
 
             foreach (range($first, min($count, $first + self::CHUNK - 1)) as $number) {
-                $rows[] = [
+                $records[] = [
                     'id' => strtolower((string) Str::ulid()),
                     'number_group_id' => $groupId,
                     'number' => $number,
@@ -81,7 +81,7 @@ final class SearchCorpusSeeder extends Seeder
                 ];
             }
 
-            Task::query()->insert($rows);
+            Task::query()->insert($records);
         }
     }
 

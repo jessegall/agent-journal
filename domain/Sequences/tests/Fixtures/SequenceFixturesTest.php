@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Fixtures;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\AdvanceSequence\AdvanceSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Tests\TestCase;
 use PHPUnit\Framework\AssertionFailedError;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 
 /**
  * A run started through the journal follows the named agent at its first step; a start whose push fails reaches the
@@ -19,7 +19,7 @@ use Tests\Support\CommitsHookRows;
  */
 final class SequenceFixturesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'sequence_runs',
@@ -52,7 +52,7 @@ final class SequenceFixturesTest extends TestCase
             ['Read the brief.'],
         );
 
-        $stack = AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionOf('Ada')->id)->sole();
+        $stack = AgentStackRecord::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionOf('Ada')->id)->sole();
         $stack->closeAt(CarbonImmutable::now());
 
         $this->journal->assertRefused(StackAlreadyClosed::class, fn () => $runs->startRun('Close', 'Ada'));

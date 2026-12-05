@@ -9,7 +9,7 @@ use App\Support\Exceptions\MessageMissing;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -18,7 +18,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(UnpinMessageCommand::class)]
 final class UnpinMessageTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'messages',

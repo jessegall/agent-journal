@@ -7,12 +7,12 @@ namespace Tests\Architecture;
 use Tests\Architecture\Support\DataExits;
 use Tests\Fixtures\DataExits\Data\BookcaseLine;
 use Tests\Fixtures\DataExits\Data\CartLine;
-use Tests\Fixtures\DataExits\Data\OrderRow;
+use Tests\Fixtures\DataExits\Data\OrderRecord;
 use Tests\Fixtures\DataExits\Data\OrderSubmission;
 use Tests\Fixtures\DataExits\Data\OrderTotals;
 use Tests\Fixtures\DataExits\Data\Receipt;
 use Tests\Fixtures\DataExits\Data\ReceiptLine;
-use Tests\Fixtures\DataExits\Data\RefundRow;
+use Tests\Fixtures\DataExits\Data\RefundRecord;
 use Tests\Fixtures\DataExits\Data\ReturnNote;
 use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
 use Tests\Fixtures\DataExits\Data\SummaryData;
@@ -34,12 +34,12 @@ final class DataExitsTest extends TestCase
         $this->assertSame([
             DataExits::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
             DataExits::wrongBase(CartLine::class, 'Dto', 'Data'),
-            DataExits::wrongBase(OrderRow::class, 'Data', 'Resource'),
+            DataExits::wrongBase(OrderRecord::class, 'Data', 'Resource'),
             DataExits::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
             DataExits::wrongBase(OrderTotals::class, 'Data', 'Dto'),
             DataExits::wrongBase(Receipt::class, 'Dto', 'Data'),
             DataExits::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
-            DataExits::wrongBase(RefundRow::class, 'Dto', 'Resource'),
+            DataExits::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
             DataExits::wrongBase(ReturnNote::class, 'Dto', 'Data'),
             DataExits::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
             DataExits::namedData(SummaryData::class),

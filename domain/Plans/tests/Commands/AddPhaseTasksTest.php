@@ -21,7 +21,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 
@@ -31,7 +31,7 @@ use Tests\Support\TestIds;
 #[TestsCommand(AddPhaseTasksCommand::class)]
 final class AddPhaseTasksTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits AddPhaseTasksCommand for real, so these tables are emptied around each test.

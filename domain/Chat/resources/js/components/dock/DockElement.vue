@@ -10,7 +10,7 @@ import DurationElement from "./DurationElement.vue";
 import GroupElement from "./GroupElement.vue";
 import IndeterminateProgressElement from "./IndeterminateProgressElement.vue";
 import RichTextElement from "./RichTextElement.vue";
-import RowElement from "./RowElement.vue";
+import InlineElement from "./InlineElement.vue";
 import StackElement from "./StackElement.vue";
 import StateLabelElement from "./StateLabelElement.vue";
 import SubtitleElement from "./SubtitleElement.vue";
@@ -23,7 +23,7 @@ defineProps<{ node: DockNode; path: string }>();
 
 const renderers: Record<DockNode["type"], Component> = {
     stack: StackElement,
-    row: RowElement,
+    row: InlineElement,
     group: GroupElement,
     disclosure: DisclosureElement,
     subtitle: SubtitleElement,

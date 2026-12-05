@@ -17,10 +17,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectWorktreeList extends Data
 {
     /**
-     * @param  list<ProjectWorktreeRow>  $worktrees
+     * @param  list<ProjectWorktreeItem>  $worktrees
      */
     public function __construct(
-        #[DataCollectionOf(ProjectWorktreeRow::class)]
+        #[DataCollectionOf(ProjectWorktreeItem::class)]
         public readonly array $worktrees,
         public readonly int $page,
         public readonly int $lastPage,

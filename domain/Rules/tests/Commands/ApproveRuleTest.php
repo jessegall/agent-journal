@@ -22,7 +22,7 @@ use Domain\Rules\Support\ActiveRuleReader;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
@@ -35,7 +35,7 @@ use Tests\Support\TestText;
 #[TestsCommand(ApproveRuleCommand::class)]
 final class ApproveRuleTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string TEXT = 'No phase waits on the user.';
 

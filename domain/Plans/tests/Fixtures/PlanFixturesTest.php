@@ -99,7 +99,7 @@ final class PlanFixturesTest extends TestCase
         $this->assertNotSame($plans->phaseCalled('First build')->id, $plans->phaseCalled('Second build')->id);
     }
 
-    public function test_a_taken_name_or_an_unknown_plan_is_refused_before_a_row_is_written(): void
+    public function test_a_taken_name_or_an_unknown_plan_is_refused_before_a_record_is_written(): void
     {
         $plans = $this->journal->owner()->fixtures(PlanFixtures::class)->plan('Release');
 

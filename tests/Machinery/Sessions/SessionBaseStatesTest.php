@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sessions;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Domains\DomainRegistry;
 use App\Sessions\States\Support\SessionBaseStates;
 use App\Support\Storage\FrameRecord;
@@ -34,7 +34,7 @@ final class SessionBaseStatesTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
-        $opened = AgentStackRow::findLockedAuthorizedFor($session->target)->frames->all();
+        $opened = AgentStackRecord::findLockedAuthorizedFor($session->target)->frames->all();
         $withoutRoot = array_values(array_filter(
             $opened,
             fn (FrameRecord $record) => ! in_array($record->typeKey, ['core.root', 'rules.rules', 'memory.memories'], true),

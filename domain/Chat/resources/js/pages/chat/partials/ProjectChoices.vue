@@ -21,7 +21,7 @@ const modes: readonly { value: WorkspaceMode; label: string }[] = [
     { value: "worktree", label: "Worktree" },
 ];
 
-const rows = computed(() =>
+const items = computed(() =>
     props.projects.map((project) => ({
         ...project,
         choice: props.choices.chosen.value.find((choice) => choice.projectId === project.id),
@@ -31,7 +31,7 @@ const rows = computed(() =>
 
 <template>
     <ChoiceFieldset legend="Projects" data-project-choices>
-        <template v-for="project in rows" :key="project.id">
+        <template v-for="project in items" :key="project.id">
             <div class="flex flex-wrap items-center gap-2" data-project-choice>
                 <Toggle
                     :label="project.label"

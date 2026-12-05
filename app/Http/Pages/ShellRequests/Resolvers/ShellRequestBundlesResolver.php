@@ -38,6 +38,6 @@ final class ShellRequestBundlesResolver extends Resolver
      */
     private function isUnapproved(RuleBundle $bundle, array $activated): bool
     {
-        return ! array_any($activated, fn (ModuleRuleBundle $row) => $row->approves($bundle));
+        return ! array_any($activated, fn (ModuleRuleBundle $item) => $item->approves($bundle));
     }
 }

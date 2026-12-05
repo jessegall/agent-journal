@@ -30,7 +30,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
 
@@ -41,7 +41,7 @@ use Tests\Support\Seeding\StateHandle;
 #[TestsCommand(RequestPlanReviewCommand::class)]
 final class RequestPlanReviewTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string BRIEF = 'Read the notes.';
 

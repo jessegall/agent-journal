@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
-use Tests\Fixtures\ModelWrites\Models\Concerns\PrunesEveryRow;
+use Tests\Fixtures\ModelWrites\Models\Concerns\PrunesEveryRecord;
 
 /**
  * A model that writes outside its own row in every form the check reports.
@@ -20,7 +20,7 @@ use Tests\Fixtures\ModelWrites\Models\Concerns\PrunesEveryRow;
  */
 final class ForeignWriter extends Model
 {
-    use PrunesEveryRow;
+    use PrunesEveryRecord;
 
     public static function renameOldest(string $name): void
     {
@@ -54,7 +54,7 @@ final class ForeignWriter extends Model
 
     public function addChild(): void
     {
-        SelfRowWriter::create('child');
+        SelfRecordWriter::create('child');
     }
 
     public function announce(): void
@@ -78,19 +78,19 @@ final class ForeignWriter extends Model
     }
 
     /**
-     * @return HasMany<SelfRowWriter, $this>
+     * @return HasMany<SelfRecordWriter, $this>
      */
     public function children(): HasMany
     {
-        return $this->hasMany(SelfRowWriter::class);
+        return $this->hasMany(SelfRecordWriter::class);
     }
 
     /**
-     * @return BelongsToMany<SelfRowWriter, $this>
+     * @return BelongsToMany<SelfRecordWriter, $this>
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(SelfRowWriter::class);
+        return $this->belongsToMany(SelfRecordWriter::class);
     }
 
     private function runExport(): void

@@ -12,7 +12,7 @@ use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\SkillGeneration;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalSkillsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The skill and run commands commit for real, so these tables are emptied around each test.

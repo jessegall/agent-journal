@@ -26,7 +26,7 @@ use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Commands\Sharing\SharingTestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
@@ -43,7 +43,7 @@ use Throwable;
 #[TimeLimit(seconds: 10, reason: 'It commits real bus reads and empties fourteen tables around each test.')]
 final class ReadShareTest extends SharingTestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string BODY = <<<'TEXT'
         # Goal
@@ -244,10 +244,10 @@ final class ReadShareTest extends SharingTestCase
     private function insertComments(int $count): void
     {
         $now = CarbonImmutable::now();
-        $rows = [];
+        $records = [];
 
         for ($position = 0; $position < $count; $position++) {
-            $rows[] = [
+            $records[] = [
                 'id' => strtolower((string) Str::ulid()),
                 'target_type' => Document::linkType(),
                 'target_id' => $this->document->id,
@@ -260,6 +260,6 @@ final class ReadShareTest extends SharingTestCase
             ];
         }
 
-        DB::table('comments')->insert($rows);
+        DB::table('comments')->insert($records);
     }
 }

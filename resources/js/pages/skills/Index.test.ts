@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { listPageLayout, readerPage } from "@shared/listPageTesting";
 import Skills from "./Index.vue";
 import SkillReader from "./partials/SkillReader.vue";
-import type { SkillPageTargetData, SkillRow } from "@shared/CoreTypes";
+import type { SkillPageTargetData, SkillItem } from "@shared/CoreTypes";
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { visit: () => undefined, on: () => () => undefined },
 }));
 
-const shell: SkillRow = {
+const shell: SkillItem = {
     key: "journal-shell",
     description: "Read before running shell commands.",
     source: "Ships with the journal · Core",
@@ -20,7 +20,7 @@ const shell: SkillRow = {
     isOn: true,
     isAlwaysOn: false,
 };
-const memory: SkillRow = { ...shell, key: "journal-memory", description: "Read before keeping memories.", isOn: false };
+const memory: SkillItem = { ...shell, key: "journal-memory", description: "Read before keeping memories.", isOn: false };
 
 const target: SkillPageTargetData = {
     reader: readerPage("sample"),

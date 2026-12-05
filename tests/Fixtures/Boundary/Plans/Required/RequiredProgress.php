@@ -8,7 +8,7 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Exceptions\RaisedOutsideUnit;
-use App\Records\Exceptions\RowWriteRefused;
+use App\Records\Exceptions\RecordWriteRefused;
 
 /**
  * A domain listener the command's transaction requires, using the seams and exceptions Core exports for it.
@@ -23,6 +23,6 @@ final readonly class RequiredProgress
      */
     public function namesItUses(): array
     {
-        return [TransactionListenerConsent::class, RowWriteRefused::class, RaisedOutsideUnit::class, $this->lifecycle::class];
+        return [TransactionListenerConsent::class, RecordWriteRefused::class, RaisedOutsideUnit::class, $this->lifecycle::class];
     }
 }

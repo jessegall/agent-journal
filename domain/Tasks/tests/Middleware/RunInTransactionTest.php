@@ -39,12 +39,12 @@ use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\Fixtures\Contracts\NotesFirstRename;
 use Tests\Fixtures\Contracts\QueuedRenameListener;
-use Tests\Fixtures\Contracts\RaisingRow;
+use Tests\Fixtures\Contracts\RaisingRecord;
+use Tests\Fixtures\Contracts\RecordNoted;
+use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Fixtures\Contracts\RefusesRename;
 use Tests\Fixtures\Contracts\RenamesAgain;
-use Tests\Fixtures\Contracts\RowNoted;
-use Tests\Fixtures\Contracts\RowRenamed;
-use Tests\Fixtures\ModelWrites\Models\SelfRowWriter;
+use Tests\Fixtures\ModelWrites\Models\SelfRecordWriter;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\IgnoreFailedNote\IgnoreFailedNoteCommand;
@@ -119,7 +119,7 @@ final class RunInTransactionTest extends TestCase
 
         $id = $bus->run(new WriteNoteCommand('kept'));
 
-        $this->assertSame('kept', $this->rowText($id));
+        $this->assertSame('kept', $this->recordText($id));
         $this->assertSame(self::ISOLATION, $bus->run(new PinNoteCommand($id)));
         $this->assertSame(0, $this->app->make(ConnectionInterface::class)->transactionLevel());
     }
@@ -131,7 +131,7 @@ final class RunInTransactionTest extends TestCase
 
         $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('copied'));
 
-        $this->assertSame('copied', $this->rowText($id));
+        $this->assertSame('copied', $this->recordText($id));
     }
 
     public function test_a_refusal_rolls_back_everything_the_command_wrote(): void
@@ -143,7 +143,7 @@ final class RunInTransactionTest extends TestCase
             $this->app->make(CommandBus::class)->run(new RefuseNoteCommand('gone'));
             $this->fail('The refusal did not reach the caller.');
         } catch (NoteRefused) {
-            $this->assertSame(0, $this->rowCount());
+            $this->assertSame(0, $this->recordCount());
         }
     }
 
@@ -156,7 +156,7 @@ final class RunInTransactionTest extends TestCase
             $this->app->make(CommandBus::class)->run(new IgnoreFailedNoteCommand('half'));
             $this->fail('The ignored failure was let through.');
         } catch (EventUnitRefused) {
-            $this->assertSame(0, $this->rowCount());
+            $this->assertSame(0, $this->recordCount());
         }
     }
 
@@ -170,7 +170,7 @@ final class RunInTransactionTest extends TestCase
             $this->fail('The explicit transaction was let through.');
         } catch (ExplicitTransactionInCommand) {
             $this->assertSame(0, $this->app->make(ConnectionInterface::class)->transactionLevel());
-            $this->assertSame(0, $this->rowCount());
+            $this->assertSame(0, $this->recordCount());
         }
     }
 
@@ -181,7 +181,7 @@ final class RunInTransactionTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
 
         $id = $this->app->make(StackTransaction::class)->run(fn () => $bus->run(new WriteNoteCommand('joined')));
-        $this->assertSame('joined', $this->rowText($id));
+        $this->assertSame('joined', $this->recordText($id));
 
         $this->expectException(CommandTransactionMismatch::class);
         $this->app->make(StackTransaction::class)->run(fn () => $bus->run(new PinNoteCommand($id)));
@@ -195,7 +195,7 @@ final class RunInTransactionTest extends TestCase
         $this->app->make(CommandBus::class)->run(new AuditNoteCommand('received'));
 
         $this->assertSame([$levelOutside], $this->receivedAt);
-        $this->assertSame(1, $this->rowCount());
+        $this->assertSame(1, $this->recordCount());
     }
 
     public function test_a_plain_dispatch_inside_a_rolled_back_command_is_never_received(): void
@@ -208,7 +208,7 @@ final class RunInTransactionTest extends TestCase
         );
 
         $this->assertSame([], $this->receivedAt);
-        $this->assertSame(0, $this->rowCount());
+        $this->assertSame(0, $this->recordCount());
     }
 
     public function test_a_dispatch_outside_any_command_is_received_at_once(): void
@@ -219,21 +219,21 @@ final class RunInTransactionTest extends TestCase
         $this->assertCount(1, $this->receivedAt);
     }
 
-    public function test_a_listener_receives_the_fact_only_once_another_connection_reads_the_committed_row(): void
+    public function test_a_listener_receives_the_fact_only_once_another_connection_reads_the_committed_record(): void
     {
         $this->preparePublication();
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
         $database = $this->app->make(DatabaseManager::class);
         $this->app->make('config')->set('database.connections.second', $database->connection()->getConfig());
         $read = [];
 
-        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function () use ($database, $row, &$read): void {
-            $read[] = $database->connection('second')->table('raising_rows')->where('id', $row->id)->value('name');
+        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, function () use ($database, $record, &$read): void {
+            $read[] = $database->connection('second')->table('raising_rows')->where('id', $record->id)->value('name');
         });
 
-        $this->commit(fn () => $row->rename('committed'));
+        $this->commit(fn () => $record->rename('committed'));
         $database->purge('second');
 
         $this->assertSame(['committed'], $read);
@@ -243,19 +243,19 @@ final class RunInTransactionTest extends TestCase
     {
         $this->preparePublication();
         Queue::fake();
-        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, QueuedRenameListener::class);
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, QueuedRenameListener::class);
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
         $pushedBeforeCommit = 0;
 
-        $this->commit(function () use ($row, &$pushedBeforeCommit): void {
-            $row->rename('queued');
+        $this->commit(function () use ($record, &$pushedBeforeCommit): void {
+            $record->rename('queued');
             $pushedBeforeCommit = count(Queue::pushed(CallQueuedListener::class));
         });
 
-        $this->assertThrows(fn () => $this->commit(function () use ($row): void {
-            $row->rename('rolled back');
+        $this->assertThrows(fn () => $this->commit(function () use ($record): void {
+            $record->rename('rolled back');
 
             throw new RuntimeException('the command failed');
         }), RuntimeException::class);
@@ -268,15 +268,15 @@ final class RunInTransactionTest extends TestCase
     public function test_a_failing_listener_is_reported_once_the_next_fact_went_out_too(): void
     {
         $this->preparePublication();
-        $first = new RaisingRow();
+        $first = new RaisingRecord();
         $first->name = 'a';
         $first->save();
-        $second = new RaisingRow();
+        $second = new RaisingRecord();
         $second->name = 'b';
         $second->save();
         $received = [];
 
-        $listener = function (RowRenamed $renamed) use (&$received): void {
+        $listener = function (RecordRenamed $renamed) use (&$received): void {
             $received[] = $renamed->name;
 
             if ($renamed->name === 'failing') {
@@ -284,7 +284,7 @@ final class RunInTransactionTest extends TestCase
             }
         };
 
-        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, $listener);
+        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, $listener);
 
         $this->journal->expectListenerFailure($listener);
 
@@ -300,24 +300,24 @@ final class RunInTransactionTest extends TestCase
     public function test_the_listener_after_a_failing_one_still_receives_each_fact(): void
     {
         $this->preparePublication();
-        $first = new RaisingRow();
+        $first = new RaisingRecord();
         $first->name = 'a';
         $first->save();
-        $second = new RaisingRow();
+        $second = new RaisingRecord();
         $second->name = 'b';
         $second->save();
         $received = [];
         $dispatcher = $this->app->make(Dispatcher::class);
 
-        $failing = function (RowRenamed $renamed): void {
+        $failing = function (RecordRenamed $renamed): void {
             if ($renamed->name === 'failing') {
                 throw new RuntimeException('the broadcaster failed');
             }
         };
 
-        $dispatcher->listen(RowRenamed::class, $failing);
+        $dispatcher->listen(RecordRenamed::class, $failing);
 
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$received): void {
+        $dispatcher->listen(RecordRenamed::class, function (RecordRenamed $renamed) use (&$received): void {
             $received[] = $renamed->name;
         });
 
@@ -337,11 +337,11 @@ final class RunInTransactionTest extends TestCase
         $recorder = $this->keptFailures(failingReports: 1);
 
         [$first, $second] = [
-            $this->row(),
-            $this->row(),
+            $this->raisingRecord(),
+            $this->raisingRecord(),
         ];
 
-        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function (): void {
+        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, function (): void {
             throw new RuntimeException('the broadcaster failed');
         });
 
@@ -367,25 +367,25 @@ final class RunInTransactionTest extends TestCase
         $recorder = $this->keptFailures();
 
         [$outer, $sibling, $nested] = [
-            $this->row(),
-            $this->row(),
-            $this->row(),
+            $this->raisingRecord(),
+            $this->raisingRecord(),
+            $this->raisingRecord(),
         ];
 
         $received = [];
         $dispatcher = $this->app->make(Dispatcher::class);
 
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$received): void {
+        $dispatcher->listen(RecordRenamed::class, function (RecordRenamed $renamed) use (&$received): void {
             $received[] = $renamed->name;
         });
 
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use ($nested): void {
+        $dispatcher->listen(RecordRenamed::class, function (RecordRenamed $renamed) use ($nested): void {
             if ($renamed->name === 'outer') {
                 $this->command(fn () => $nested->rename('nested'));
             }
         });
 
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed): void {
+        $dispatcher->listen(RecordRenamed::class, function (RecordRenamed $renamed): void {
             if ($renamed->name === 'sibling') {
                 throw new RuntimeException('the broadcaster failed');
             }
@@ -404,13 +404,13 @@ final class RunInTransactionTest extends TestCase
     {
         $this->preparePublication();
         $recorder = $this->keptFailures(failingReports: 1);
-        $row = $this->row();
+        $record = $this->raisingRecord();
 
-        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function (): void {
+        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, function (): void {
             throw new RuntimeException('the broadcaster failed');
         });
 
-        $this->app->make(Dispatcher::class)->dispatch(new RowRenamed($row->id, 'outside'));
+        $this->app->make(Dispatcher::class)->dispatch(new RecordRenamed($record->id, 'outside'));
 
         $this->assertCount(1, $recorder->taken);
     }
@@ -418,14 +418,14 @@ final class RunInTransactionTest extends TestCase
     public function test_a_fake_of_the_event_sees_it_after_the_commit(): void
     {
         $this->preparePublication();
-        Event::fake([RowRenamed::class]);
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        Event::fake([RecordRenamed::class]);
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
 
-        $this->commit(fn () => $row->rename('faked'));
+        $this->commit(fn () => $record->rename('faked'));
 
-        Event::assertDispatched(RowRenamed::class, fn (RowRenamed $renamed) => $renamed->name === 'faked');
+        Event::assertDispatched(RecordRenamed::class, fn (RecordRenamed $renamed) => $renamed->name === 'faked');
     }
 
     private function commit(callable $work): void
@@ -445,8 +445,8 @@ final class RunInTransactionTest extends TestCase
         $this->prepareEventHold();
 
         [$held, $inner] = [
-            $this->row(),
-            $this->row(),
+            $this->raisingRecord(),
+            $this->raisingRecord(),
         ];
 
         $unit = $this->owned(fn () => $this->lifecycle()->holdUntilReturn(function () use ($held, $inner): void {
@@ -455,7 +455,7 @@ final class RunInTransactionTest extends TestCase
         }));
 
         $this->assertEquals(
-            [new RowRenamed($inner->id, 'first'), new RowNoted($inner->id), new RowRenamed($held->id, 'held')],
+            [new RecordRenamed($inner->id, 'first'), new RecordNoted($inner->id), new RecordRenamed($held->id, 'held')],
             $unit->batch(),
         );
     }
@@ -463,7 +463,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_throw_drops_the_held_fact(): void
     {
         $this->prepareEventHold();
-        $held = $this->row();
+        $held = $this->raisingRecord();
         $caught = '';
 
         $unit = $this->owned(function () use ($held, &$caught): void {
@@ -485,7 +485,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_nested_scope_or_a_barrier_does_not_release_the_held_fact(): void
     {
         $this->prepareEventHold();
-        $held = $this->row();
+        $held = $this->raisingRecord();
         $seen = [];
 
         $unit = $this->owned(fn () => $this->lifecycle()->holdUntilReturn(function () use ($held, &$seen): void {
@@ -496,13 +496,13 @@ final class RunInTransactionTest extends TestCase
         }));
 
         $this->assertSame([], $seen);
-        $this->assertEquals([new RowRenamed($held->id, 'held')], $unit->batch());
+        $this->assertEquals([new RecordRenamed($held->id, 'held')], $unit->batch());
     }
 
     public function test_a_retry_raises_the_held_fact_once(): void
     {
         $this->prepareEventHold();
-        $held = $this->row();
+        $held = $this->raisingRecord();
 
         $attempt = fn (bool $fails) => $this->owned(function () use ($held, $fails): void {
             $this->lifecycle()->holdUntilReturn(fn () => $held->rename('held'));
@@ -516,7 +516,7 @@ final class RunInTransactionTest extends TestCase
         $held->refresh();
         $unit = $attempt(false);
 
-        $this->assertEquals([new RowRenamed($held->id, 'held')], $unit->batch());
+        $this->assertEquals([new RecordRenamed($held->id, 'held')], $unit->batch());
     }
 
     public function test_a_siblings_facts_are_left_as_they_are(): void
@@ -524,8 +524,8 @@ final class RunInTransactionTest extends TestCase
         $this->prepareEventHold();
 
         [$sibling, $held] = [
-            $this->row(),
-            $this->row(),
+            $this->raisingRecord(),
+            $this->raisingRecord(),
         ];
 
         $unit = $this->owned(function () use ($sibling, $held): void {
@@ -534,18 +534,18 @@ final class RunInTransactionTest extends TestCase
         });
 
         $this->assertEquals(
-            [new RowRenamed($sibling->id, 'sibling'), new RowRenamed($held->id, 'held')],
+            [new RecordRenamed($sibling->id, 'sibling'), new RecordRenamed($held->id, 'held')],
             $unit->batch(),
         );
     }
 
-    private function row(): RaisingRow
+    private function raisingRecord(): RaisingRecord
     {
-        $raisingRow = new RaisingRow();
-        $raisingRow->name = 'start';
-        $raisingRow->save();
+        $raisingRecord = new RaisingRecord();
+        $raisingRecord->name = 'start';
+        $raisingRecord->save();
 
-        return $raisingRow;
+        return $raisingRecord;
     }
 
     /**
@@ -590,8 +590,8 @@ final class RunInTransactionTest extends TestCase
 
         $this->withinUnit(function (EventUnit $unit): void {
             [$first, $second] = [
-                new RaisingRow(),
-                new RaisingRow(),
+                new RaisingRecord(),
+                new RaisingRecord(),
             ];
 
             $first->rename('x');
@@ -600,7 +600,7 @@ final class RunInTransactionTest extends TestCase
             $this->runListeners($unit, []);
 
             $this->assertEquals(
-                [new RowRenamed($first->id, 'x'), new RowRenamed($second->id, 'y'), new RowRenamed($first->id, 'z')],
+                [new RecordRenamed($first->id, 'x'), new RecordRenamed($second->id, 'y'), new RecordRenamed($first->id, 'z')],
                 $unit->batch(),
             );
         });
@@ -609,28 +609,28 @@ final class RunInTransactionTest extends TestCase
     public function test_a_selectively_faked_business_event_leaves_the_capture_on(): void
     {
         $this->prepareEventUnit();
-        Event::fake([RowRenamed::class]);
+        Event::fake([RecordRenamed::class]);
 
         $this->withinUnit(function (EventUnit $unit): void {
-            $row = new RaisingRow();
+            $record = new RaisingRecord();
 
-            $row->rename('x');
+            $record->rename('x');
             $this->runListeners($unit, []);
 
-            $this->assertEquals([new RowRenamed($row->id, 'x')], $unit->batch());
+            $this->assertEquals([new RecordRenamed($record->id, 'x')], $unit->batch());
         });
     }
 
-    public function test_many_saves_without_facts_hold_only_the_row_saved_last(): void
+    public function test_many_saves_without_facts_hold_only_the_record_saved_last(): void
     {
         $this->prepareEventUnit();
         $unit = new EventUnit();
-        $earlier = new RaisingRow();
+        $earlier = new RaisingRecord();
         $watched = WeakReference::create($earlier);
         $unit->openSlot($earlier);
 
         for ($save = 0; $save < 10_000; $save++) {
-            $unit->openSlot(new RaisingRow());
+            $unit->openSlot(new RaisingRecord());
         }
 
         unset($earlier);
@@ -646,16 +646,16 @@ final class RunInTransactionTest extends TestCase
 
         $this->withinUnit(function (EventUnit $unit): void {
             [$first, $second] = [
-                new RaisingRow(),
-                new RaisingRow(),
+                new RaisingRecord(),
+                new RaisingRecord(),
             ];
 
             $first->rename('first');
             $second->rename('second');
-            $this->runListeners($unit, [RowRenamed::class => [NotesFirstRename::class.'@handle']]);
+            $this->runListeners($unit, [RecordRenamed::class => [NotesFirstRename::class.'@handle']]);
 
             $this->assertEquals(
-                [new RowRenamed($first->id, 'first'), new RowRenamed($second->id, 'second'), new RowNoted($first->id)],
+                [new RecordRenamed($first->id, 'first'), new RecordRenamed($second->id, 'second'), new RecordNoted($first->id)],
                 $unit->batch(),
             );
         });
@@ -666,13 +666,13 @@ final class RunInTransactionTest extends TestCase
         $this->prepareEventUnit();
 
         $this->withinUnit(function (EventUnit $unit): void {
-            new RaisingRow()->rename('again');
-            $chain = array_fill(0, TransactionListenerRunner::CAUSAL_DEPTH_LIMIT + 1, RowRenamed::class);
+            new RaisingRecord()->rename('again');
+            $chain = array_fill(0, TransactionListenerRunner::CAUSAL_DEPTH_LIMIT + 1, RecordRenamed::class);
 
             $this->expectExceptionObject(CausalDepthExceeded::along($chain, TransactionListenerRunner::CAUSAL_DEPTH_LIMIT));
 
             try {
-                $this->runListeners($unit, [RowRenamed::class => [RenamesAgain::class.'@handle']]);
+                $this->runListeners($unit, [RecordRenamed::class => [RenamesAgain::class.'@handle']]);
             } finally {
                 $this->assertTrue($unit->hasFailed());
             }
@@ -682,12 +682,12 @@ final class RunInTransactionTest extends TestCase
     public function test_only_a_model_that_raises_events_registers_the_capture(): void
     {
         $this->prepareEventUnit();
-        new RaisingRow();
-        new SelfRowWriter();
+        new RaisingRecord();
+        new SelfRecordWriter();
         $dispatcher = Model::getEventDispatcher();
 
-        $this->assertTrue($dispatcher?->hasListeners('eloquent.saved: '.RaisingRow::class));
-        $this->assertFalse($dispatcher?->hasListeners('eloquent.saved: '.SelfRowWriter::class));
+        $this->assertTrue($dispatcher?->hasListeners('eloquent.saved: '.RaisingRecord::class));
+        $this->assertFalse($dispatcher?->hasListeners('eloquent.saved: '.SelfRecordWriter::class));
     }
 
     /**
@@ -695,7 +695,7 @@ final class RunInTransactionTest extends TestCase
      */
     private function withinUnit(Closure $work): void
     {
-        $this->app->make(ActiveEventUnits::class)->within(new RaisingRow()->getConnection(), fn (EventUnit $unit) => $work($unit));
+        $this->app->make(ActiveEventUnits::class)->within(new RaisingRecord()->getConnection(), fn (EventUnit $unit) => $work($unit));
     }
 
     /**
@@ -715,33 +715,33 @@ final class RunInTransactionTest extends TestCase
     public function test_an_inner_commands_required_work_is_done_when_it_returns(): void
     {
         $this->prepareEventUnitLifecycle();
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
         $seen = [];
 
-        $unit = $this->ownedEventUnitLifecycle(function () use ($row, &$seen): void {
-            $this->within(fn () => $row->rename('first'));
+        $unit = $this->ownedEventUnitLifecycle(function () use ($record, &$seen): void {
+            $this->within(fn () => $record->rename('first'));
             $seen = $this->activeUnitEventUnitLifecycle()->batch();
         });
 
-        $this->assertEquals([new RowRenamed($row->id, 'first'), new RowNoted($row->id)], $seen);
+        $this->assertEquals([new RecordRenamed($record->id, 'first'), new RecordNoted($record->id)], $seen);
         $this->assertTrue($unit->isReady());
     }
 
     public function test_a_caught_failure_of_an_inner_command_refuses_the_commit_with_no_facts(): void
     {
         $this->prepareEventUnitLifecycle();
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
         $unit = null;
         $caught = '';
 
-        $commit = function () use ($row, &$unit, &$caught): void {
-            $this->ownedEventUnitLifecycle(function () use ($row, &$unit, &$caught): void {
+        $commit = function () use ($record, &$unit, &$caught): void {
+            $this->ownedEventUnitLifecycle(function () use ($record, &$unit, &$caught): void {
                 $unit = $this->activeUnitEventUnitLifecycle();
-                $row->rename('second');
+                $record->rename('second');
 
                 try {
                     $this->within(fn () => throw new RuntimeException(self::INNER_FAILURE));
@@ -754,52 +754,52 @@ final class RunInTransactionTest extends TestCase
         $this->assertThrows($commit, EventUnitRefused::class);
         $this->assertSame(self::INNER_FAILURE, $caught);
         $this->assertSame([], $unit?->batch());
-        $this->assertSame('start', $row->refresh()->name);
+        $this->assertSame('start', $record->refresh()->name);
     }
 
     public function test_a_stack_that_throws_after_a_command_rolls_both_back_and_the_next_stack_starts_empty(): void
     {
         $this->prepareEventUnitLifecycle();
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
         $stack = $this->app->make(StackTransaction::class);
 
-        $this->assertThrows(fn () => $stack->run(function () use ($row): void {
-            $this->within(fn () => $row->rename('second'));
+        $this->assertThrows(fn () => $stack->run(function () use ($record): void {
+            $this->within(fn () => $record->rename('second'));
 
             throw new RuntimeException('the stack failed');
         }), RuntimeException::class);
 
         $next = $stack->run(fn () => $this->activeUnitEventUnitLifecycle()->batch());
 
-        $this->assertSame('start', $row->refresh()->name);
-        $this->assertSame([], $row->takeRaisedEvents());
+        $this->assertSame('start', $record->refresh()->name);
+        $this->assertSame([], $record->takeRaisedEvents());
         $this->assertSame([], $next);
     }
 
     public function test_a_retried_attempt_keeps_only_the_facts_of_the_attempt_that_commits(): void
     {
         $this->prepareEventUnitLifecycle();
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
 
-        $this->assertThrows(fn () => $this->ownedEventUnitLifecycle(function () use ($row): void {
-            $row->rename('second');
+        $this->assertThrows(fn () => $this->ownedEventUnitLifecycle(function () use ($record): void {
+            $record->rename('second');
 
             throw new RuntimeException('serialization failure');
         }), RuntimeException::class);
 
-        $row->refresh();
+        $record->refresh();
         $kept = [];
 
-        $this->ownedEventUnitLifecycle(function () use ($row, &$kept): void {
-            $row->rename('third');
+        $this->ownedEventUnitLifecycle(function () use ($record, &$kept): void {
+            $record->rename('third');
             $kept = $this->activeUnitEventUnitLifecycle();
         });
 
-        $this->assertEquals([new RowRenamed($row->id, 'third')], $kept instanceof EventUnit ? $kept->batch() : []);
+        $this->assertEquals([new RecordRenamed($record->id, 'third')], $kept instanceof EventUnit ? $kept->batch() : []);
     }
 
     /**
@@ -841,50 +841,50 @@ final class RunInTransactionTest extends TestCase
         $this->prepareRaisedOutsideUnit();
         $this->app->make(OutsideCommandAllowance::class)->forbid();
 
-        $this->expectExceptionObject(RaisedOutsideUnit::for(RaisingRow::class));
+        $this->expectExceptionObject(RaisedOutsideUnit::for(RaisingRecord::class));
 
-        new RaisingRow()->rename('bare');
+        new RaisingRecord()->rename('bare');
     }
 
     public function test_a_save_inside_a_unit_passes(): void
     {
         $this->prepareRaisedOutsideUnit();
         $this->app->make(OutsideCommandAllowance::class)->forbid();
-        $row = new RaisingRow();
+        $record = new RaisingRecord();
 
-        $this->app->make(ActiveEventUnits::class)->within($row->getConnection(), function () use ($row): void {
+        $this->app->make(ActiveEventUnits::class)->within($record->getConnection(), function () use ($record): void {
 
-            $row->rename('inside');
+            $record->rename('inside');
 
-            $this->assertTrue($row->exists);
+            $this->assertTrue($record->exists);
         });
     }
 
     public function test_in_the_tests_a_bare_save_keeps_its_fact_on_the_instance(): void
     {
         $this->prepareRaisedOutsideUnit();
-        $row = new RaisingRow();
+        $record = new RaisingRecord();
 
-        $row->rename('seeded');
+        $record->rename('seeded');
 
-        $this->assertEquals([new RowRenamed($row->id, 'seeded')], $row->takeRaisedEvents());
+        $this->assertEquals([new RecordRenamed($record->id, 'seeded')], $record->takeRaisedEvents());
     }
 
     public function test_the_transaction_listener_runs_inside_and_the_public_facts_go_out_when_it_returns(): void
     {
         $this->prepareWrapperOwnedUnit();
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
         $receivedInside = null;
 
-        $this->command(function () use ($row, &$receivedInside): void {
-            $row->rename('first');
+        $this->command(function () use ($record, &$receivedInside): void {
+            $record->rename('first');
             $receivedInside = $this->received;
         });
 
         $this->assertSame([], $receivedInside);
-        $this->assertSame([[RowRenamed::class, 'first'], [RowNoted::class]], $this->received);
+        $this->assertSame([[RecordRenamed::class, 'first'], [RecordNoted::class]], $this->received);
     }
 
     public function test_a_refusing_transaction_listener_rolls_back_and_its_refusal_reaches_the_caller(): void
@@ -893,31 +893,31 @@ final class RunInTransactionTest extends TestCase
 
         $this->app->instance(
             ListenerRegistry::class,
-            new ListenerRegistry([RowRenamed::class => [RefusesRename::class.'@handle']]),
+            new ListenerRegistry([RecordRenamed::class => [RefusesRename::class.'@handle']]),
         );
 
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
 
         $this->assertThrows(
-            fn () => $this->command(fn () => $row->rename('refused')),
+            fn () => $this->command(fn () => $record->rename('refused')),
             NoteQuotaReached::class,
         );
 
-        $this->assertSame('start', $row->refresh()->name);
+        $this->assertSame('start', $record->refresh()->name);
         $this->assertSame([], $this->received);
     }
 
     public function test_a_command_that_throws_sends_no_facts(): void
     {
         $this->prepareWrapperOwnedUnit();
-        $row = new RaisingRow();
-        $row->name = 'start';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'start';
+        $record->save();
 
-        $this->assertThrows(fn () => $this->command(function () use ($row): void {
-            $row->rename('first');
+        $this->assertThrows(fn () => $this->command(function () use ($record): void {
+            $record->rename('first');
 
             throw new RuntimeException('the command failed');
         }), RuntimeException::class);
@@ -948,36 +948,36 @@ final class RunInTransactionTest extends TestCase
         }
     }
 
-    public function test_an_insert_if_absent_opens_one_slot_when_it_inserts_and_none_when_the_row_exists(): void
+    public function test_an_insert_if_absent_opens_one_slot_when_it_inserts_and_none_when_the_record_exists(): void
     {
         $this->prepareCaptureSafeWrites();
 
         $this->withinUnit(function (EventUnit $unit): void {
 
-            $inserted = RaisingRow::claimOnce(7, 'first');
-            $repeated = RaisingRow::claimOnce(7, 'second');
+            $inserted = RaisingRecord::claimOnce(7, 'first');
+            $repeated = RaisingRecord::claimOnce(7, 'second');
             $this->drainCaptureSafeWrites($unit);
 
             $this->assertTrue($inserted->exists);
             $this->assertSame([], $repeated->takeRaisedEvents());
-            $this->assertEquals([new RowRenamed(7, 'first')], $unit->batch());
-            $this->assertSame('first', RaisingRow::query()->findOrFail(7)->name);
+            $this->assertEquals([new RecordRenamed(7, 'first')], $unit->batch());
+            $this->assertSame('first', RaisingRecord::query()->findOrFail(7)->name);
         });
     }
 
     public function test_a_counter_changed_and_saved_is_captured(): void
     {
         $this->prepareCaptureSafeWrites();
-        $row = new RaisingRow();
-        $row->name = 'counted';
-        $row->save();
+        $record = new RaisingRecord();
+        $record->name = 'counted';
+        $record->save();
 
-        $this->withinUnit(function (EventUnit $unit) use ($row): void {
-            $row->countVisit();
+        $this->withinUnit(function (EventUnit $unit) use ($record): void {
+            $record->countVisit();
             $this->drainCaptureSafeWrites($unit);
 
-            $this->assertSame(1, $row->refresh()->times);
-            $this->assertEquals([new RowRenamed($row->id, 'counted')], $unit->batch());
+            $this->assertSame(1, $record->refresh()->times);
+            $this->assertEquals([new RecordRenamed($record->id, 'counted')], $unit->batch());
         });
     }
 
@@ -1012,7 +1012,7 @@ final class RunInTransactionTest extends TestCase
      */
     private function preparePublication(): void
     {
-        $this->createRaisingRows();
+        $this->createRaisingRecords();
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry());
     }
 
@@ -1034,8 +1034,8 @@ final class RunInTransactionTest extends TestCase
      */
     private function prepareEventHold(): void
     {
-        $this->createRaisingRows();
-        $required = [RowRenamed::class => [NotesFirstRename::class.'@handle']];
+        $this->createRaisingRecords();
+        $required = [RecordRenamed::class => [NotesFirstRename::class.'@handle']];
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry($required));
     }
 
@@ -1044,7 +1044,7 @@ final class RunInTransactionTest extends TestCase
      */
     private function prepareEventUnit(): void
     {
-        $this->createRaisingRows();
+        $this->createRaisingRecords();
     }
 
     /**
@@ -1052,8 +1052,8 @@ final class RunInTransactionTest extends TestCase
      */
     private function prepareEventUnitLifecycle(): void
     {
-        $this->createRaisingRows();
-        $required = [RowRenamed::class => [NotesFirstRename::class.'@handle']];
+        $this->createRaisingRecords();
+        $required = [RecordRenamed::class => [NotesFirstRename::class.'@handle']];
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry($required));
     }
 
@@ -1062,7 +1062,7 @@ final class RunInTransactionTest extends TestCase
      */
     private function prepareRaisedOutsideUnit(): void
     {
-        $this->createRaisingRows();
+        $this->createRaisingRecords();
     }
 
     /**
@@ -1070,12 +1070,12 @@ final class RunInTransactionTest extends TestCase
      */
     private function prepareWrapperOwnedUnit(): void
     {
-        $this->createRaisingRows();
-        $required = [RowRenamed::class => [NotesFirstRename::class.'@handle']];
+        $this->createRaisingRecords();
+        $required = [RecordRenamed::class => [NotesFirstRename::class.'@handle']];
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry($required));
         $dispatcher = $this->app->make(Dispatcher::class);
-        $dispatcher->listen(RowRenamed::class, fn (RowRenamed $renamed) => $this->received[] = [RowRenamed::class, $renamed->name]);
-        $dispatcher->listen(RowNoted::class, fn () => $this->received[] = [RowNoted::class]);
+        $dispatcher->listen(RecordRenamed::class, fn (RecordRenamed $renamed) => $this->received[] = [RecordRenamed::class, $renamed->name]);
+        $dispatcher->listen(RecordNoted::class, fn () => $this->received[] = [RecordNoted::class]);
     }
 
     /**
@@ -1083,14 +1083,14 @@ final class RunInTransactionTest extends TestCase
      */
     private function prepareCaptureSafeWrites(): void
     {
-        $this->createRaisingRows();
+        $this->createRaisingRecords();
     }
 
     /**
      * The table the raising fixture models write, with the counter one of them keeps, made fresh for the test and
      * dropped when it ends, since these tests commit.
      */
-    private function createRaisingRows(): void
+    private function createRaisingRecords(): void
     {
         Schema::dropIfExists('raising_rows');
 

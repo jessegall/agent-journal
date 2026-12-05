@@ -68,7 +68,7 @@ use PhpOption\Some;
  * @property string|null $parent_agent_id
  * @property-read int $children_count
  * @property int $project_revision
- * @property-read Collection<int, AgentProject> $projectRows
+ * @property-read Collection<int, AgentProject> $projectRecords
  * @property CarbonImmutable|null $retired_at
  * @property CarbonImmutable|null $deleted_at
  * @property string|null $current_session_id
@@ -118,7 +118,7 @@ final class Agent extends JournalModel implements
     /**
      * The most projects of one agent a project's list of agents reads with it.
      */
-    private const int PROJECT_ROW_LIMIT = 50;
+    private const int PROJECT_RECORD_LIMIT = 50;
 
     /**
      * The most children of one agent a read lists.
@@ -326,12 +326,12 @@ final class Agent extends JournalModel implements
      */
     public function desiredWorkspaces(): array
     {
-        $rows = AgentProject::findOfAgent($this->id);
-        $projectIds = array_map(fn (AgentProject $row) => $row->project_id, $rows);
+        $records = AgentProject::findOfAgent($this->id);
+        $projectIds = array_map(fn (AgentProject $record) => $record->project_id, $records);
         $folders = ProjectFolder::findReadyOfProjects($projectIds);
         self::assertFoldersReady($projectIds, $folders);
 
-        return array_map(fn (AgentProject $row) => $folders[$row->project_id]->resolveWorkspace($row->mode), $rows);
+        return array_map(fn (AgentProject $project) => $folders[$project->project_id]->resolveWorkspace($project->mode), $records);
     }
 
     /**
@@ -339,7 +339,7 @@ final class Agent extends JournalModel implements
      */
     public function modeIn(string $projectId): WorkspaceMode|null
     {
-        return $this->projectRows->firstWhere('project_id', $projectId)?->mode;
+        return $this->projectRecords->firstWhere('project_id', $projectId)?->mode;
     }
 
     // ----------[ Answers ]----------
@@ -361,7 +361,7 @@ final class Agent extends JournalModel implements
      *
      * @return HasMany<AgentProject, $this>
      */
-    public function projectRows(): HasMany
+    public function projectRecords(): HasMany
     {
         return $this->hasMany(AgentProject::class);
     }
@@ -654,8 +654,8 @@ final class Agent extends JournalModel implements
      */
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
-        $projects = RelationRead::complete(max: self::PROJECT_ROW_LIMIT)->constraint();
-        $query = self::query()->listedWithProject($projectId)->with(['projectRows' => $projects]);
+        $projects = RelationRead::complete(max: self::PROJECT_RECORD_LIMIT)->constraint();
+        $query = self::query()->listedWithProject($projectId)->with(['projectRecords' => $projects]);
 
         return self::listedPage($query, $page);
     }
@@ -820,7 +820,7 @@ final class Agent extends JournalModel implements
     #[Scope]
     protected function workingIn(Builder $query, string $projectId): void
     {
-        $query->whereHas('projectRows', fn (Builder $rows) => $rows->where('project_id', $projectId));
+        $query->whereHas('projectRecords', fn (Builder $records) => $records->where('project_id', $projectId));
     }
 
     /**

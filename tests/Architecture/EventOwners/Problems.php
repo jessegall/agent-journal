@@ -16,14 +16,14 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     ProblemChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => ['Problem::create', 'Problem::saveChange'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProblemChanged('01JPROBLEM0000000000000000', ProblemTransitionType::New, 'A problem'),
     ],
     ProblemPreferencesChanged::class => [
-        'role' => EventRole::RowFact,
+        'role' => EventRole::RecordFact,
         'owner' => ['ProblemIgnore::create', 'ProblemIgnore::accept', 'ProblemIgnore::show'],
         'migrated' => true,
         'builders' => [],

@@ -35,10 +35,10 @@ return new class extends Migration
 
     private function renameKey(string $table, string $column, string $from, string $to): void
     {
-        $rows = DB::table($table)->select(['id', $column])->whereNotNull($column)->lazyById(100);
+        $records = DB::table($table)->select(['id', $column])->whereNotNull($column)->lazyById(100);
 
-        foreach ($rows as $row) {
-            $stored = (string) $row->{$column};
+        foreach ($records as $record) {
+            $stored = (string) $record->{$column};
 
             if (! str_contains($stored, "\"{$from}\"")) {
                 continue;
@@ -48,7 +48,7 @@ return new class extends Migration
             $renamed = $this->renamedIn($value, $from, $to);
             $encoded = json_encode($renamed, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-            DB::table($table)->where('id', $row->id)->update([$column => $encoded]);
+            DB::table($table)->where('id', $record->id)->update([$column => $encoded]);
         }
     }
 

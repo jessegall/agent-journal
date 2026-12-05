@@ -57,7 +57,7 @@ final class PageOwnersTest extends TestCase
     private function pageObjectFiles(): array
     {
         $finder = $this->app->make('inertia.view-finder');
-        $folders = [app_path('Http/Pages'), ...DomainFiles::domainCode()];
+        $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFiles::domainCode()];
         $files = [];
 
         foreach (ScanCache::findingsInFolders(new PageComponentFiles(), $folders) as $results) {

@@ -18,7 +18,7 @@ use Tests\Support\ScanCache\FileScan;
  */
 final readonly class StackWriteScan implements FileScan
 {
-    public const string ROW = 'App\\Agents\\Models\\AgentStackRow';
+    public const string RECORD = 'App\\Agents\\Models\\AgentStackRecord';
 
     /**
      * The stack row's persisting methods, named only by the stack row.
@@ -40,20 +40,20 @@ final readonly class StackWriteScan implements FileScan
     public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
-        $namesRow = $finder->findFirst(
+        $namesRecord = $finder->findFirst(
             $file->statements,
-            fn (Node $node) => $node instanceof Node\Name && $node->toString() === self::ROW,
+            fn (Node $node) => $node instanceof Node\Name && $node->toString() === self::RECORD,
         ) !== null;
         $results = [];
 
-        foreach ($finder->find($file->statements, fn (Node $node) => self::persists($node, $namesRow)) as $node) {
+        foreach ($finder->find($file->statements, fn (Node $node) => self::persists($node, $namesRecord)) as $node) {
             $results[] = $node->getStartLine().' '.self::describe($node);
         }
 
         return $results;
     }
 
-    private static function persists(Node $node, bool $namesRow): bool
+    private static function persists(Node $node, bool $namesRecord): bool
     {
         $isCall = $node instanceof Expr\MethodCall || $node instanceof Expr\StaticCall
             || $node instanceof Expr\NullsafeMethodCall;
@@ -62,10 +62,10 @@ final readonly class StackWriteScan implements FileScan
             $name = self::identifier($node->name);
 
             return in_array($name, self::PERSISTING, true)
-                || ($namesRow && in_array($name, self::SHARED_NAMES, true) && self::setsColumns($node));
+                || ($namesRecord && in_array($name, self::SHARED_NAMES, true) && self::setsColumns($node));
         }
 
-        return $namesRow && $node instanceof Expr\Assign && $node->var instanceof Expr\PropertyFetch
+        return $namesRecord && $node instanceof Expr\Assign && $node->var instanceof Expr\PropertyFetch
             && $node->var->name instanceof Node\Identifier && in_array(self::identifier($node->var->name), self::COLUMNS, true);
     }
 

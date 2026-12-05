@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Support\Storage\FrameRecord;
 
 /**
@@ -13,7 +13,7 @@ use App\Support\Storage\FrameRecord;
 final readonly class SelectedFrame
 {
     public function __construct(
-        public AgentStackRow $row,
+        public AgentStackRecord $stackRecord,
         public FrameRecord $record,
         public int $position = 0,
     ) {}

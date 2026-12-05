@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Chip from "@components/display/Chip.vue";
-import RowAction from "@components/button/RowAction.vue";
+import ItemAction from "@components/button/ItemAction.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -46,7 +46,7 @@ function toggle(): void {
 
 <template>
     <li class="border-b border-line" data-tool-call>
-        <RowAction
+        <ItemAction
             appearance="log"
             marked
             class="flex h-[34px] w-full items-center gap-2 pr-3 pl-2.5 text-left text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
@@ -70,7 +70,7 @@ function toggle(): void {
             <span class="w-[56px] flex-none text-right text-badge whitespace-nowrap text-text-3 tabular-nums">{{
                 timeOfDayToTheSecond(call.calledAt)
             }}</span>
-        </RowAction>
+        </ItemAction>
         <template v-if="isOpen">
             <div :id="detailId" class="flex flex-col gap-2.5 pt-1.5 pr-3 pb-3 pl-8" data-tool-call-detail>
                 <template v-if="isLongName">

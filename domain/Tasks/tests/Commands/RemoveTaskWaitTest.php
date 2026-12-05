@@ -13,7 +13,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWaitHistory;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -23,7 +23,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(RemoveTaskWaitCommand::class)]
 final class RemoveTaskWaitTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'users',

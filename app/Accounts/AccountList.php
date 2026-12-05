@@ -55,7 +55,7 @@ final readonly class AccountList
         $accounts = $this->query()->limit(self::ADD_FORM_ACCOUNTS)->get()->all();
 
         return AccountListData::from([
-            'rows' => $this->rowsOf(array_values($accounts)),
+            'rows' => $this->recordsOf(array_values($accounts)),
             'attempts' => SignInAttempt::findShown(),
             'methods' => $this->drivers->containerDrivers(),
         ]);
@@ -121,13 +121,13 @@ final readonly class AccountList
      * @param  list<Account>  $accounts
      * @return list<AccountSummaryData>
      */
-    public function rowsOf(array $accounts): array
+    public function recordsOf(array $accounts): array
     {
         $ids = array_column($accounts, 'id');
         $running = AgentSession::resolveRunningCountsOf($ids);
         $recent = AgentSession::findRecentOfAccounts($ids, self::RECENT_START_LIMIT);
 
-        return array_map(fn (Account $account) => $this->rowOf($account, $running, $recent), $accounts);
+        return array_map(fn (Account $account) => $this->recordOf($account, $running, $recent), $accounts);
     }
 
     private function methodOf(Account $account): SignInMethodData
@@ -152,7 +152,7 @@ final readonly class AccountList
      * @param  array<string, int>  $running
      * @param  array<string, list<AgentSession>>  $recent
      */
-    private function rowOf(Account $account, array $running, array $recent): AccountSummaryData
+    private function recordOf(Account $account, array $running, array $recent): AccountSummaryData
     {
         $accountResource = $account->asResource();
 

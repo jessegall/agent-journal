@@ -17,10 +17,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectAgentList extends Data
 {
     /**
-     * @param  list<ProjectAgentRow>  $agents
+     * @param  list<ProjectAgentItem>  $agents
      */
     public function __construct(
-        #[DataCollectionOf(ProjectAgentRow::class)]
+        #[DataCollectionOf(ProjectAgentItem::class)]
         public readonly array $agents,
         public readonly int $page,
         public readonly int $lastPage,
@@ -34,9 +34,9 @@ final class ProjectAgentList extends Data
     public static function inProject(LengthAwarePaginator $page, string $projectId): self
     {
         $agents = array_values($page->items());
-        $rows = array_map(fn (Agent $agent) => ProjectAgentRow::inProject($agent, $projectId), $agents);
+        $items = array_map(fn (Agent $agent) => ProjectAgentItem::inProject($agent, $projectId), $agents);
 
-        return new self($rows, $page->currentPage(), $page->lastPage());
+        return new self($items, $page->currentPage(), $page->lastPage());
     }
 
     /**
@@ -46,8 +46,8 @@ final class ProjectAgentList extends Data
      */
     public static function outsideProject(LengthAwarePaginator $page): self
     {
-        $rows = array_map(ProjectAgentRow::outsideProject(...), array_values($page->items()));
+        $items = array_map(ProjectAgentItem::outsideProject(...), array_values($page->items()));
 
-        return new self($rows, $page->currentPage(), $page->lastPage());
+        return new self($items, $page->currentPage(), $page->lastPage());
     }
 }

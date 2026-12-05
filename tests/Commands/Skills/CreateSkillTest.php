@@ -23,7 +23,7 @@ use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Models\SkillRevision;
 use Illuminate\Support\Facades\Artisan;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
 use Tests\Support\TestIds;
@@ -39,7 +39,7 @@ use Throwable;
 #[TestsCommand(CreateSkillCommand::class)]
 final class CreateSkillTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const string RESERVED_PREFIX = 'whose prefix it does not own';
 
@@ -82,7 +82,7 @@ final class CreateSkillTest extends TestCase
         );
     }
 
-    public function test_an_agent_is_refused_before_any_row_changes(): void
+    public function test_an_agent_is_refused_before_any_record_changes(): void
     {
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent(TestIds::of(3)),

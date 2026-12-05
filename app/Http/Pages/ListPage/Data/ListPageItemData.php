@@ -6,7 +6,7 @@ namespace App\Http\Pages\ListPage\Data;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
-use App\Http\Pages\ListPage\Enums\RowMark;
+use App\Http\Pages\ListPage\Enums\ItemMark;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,7 +24,7 @@ class ListPageItemData extends Data
         public readonly string|null $line = null,
         public readonly string|null $href = null,
         public readonly Icon|null $icon = null,
-        public readonly RowMark|null $mark = null,
+        public readonly ItemMark|null $mark = null,
         public readonly string|null $markLabel = null,
         public readonly string|Optional $groupLabel = new Optional(),
         public readonly RecordMenuTargetData|Optional $contextMenu = new Optional(),

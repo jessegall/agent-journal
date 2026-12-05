@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Problems\Tests\Routes;
 
 use Domain\Problems\Commands\ChangeProblem\ChangeProblemCommand;
-use Domain\Problems\Dtos\ProblemRowAction;
+use Domain\Problems\Dtos\ProblemItemAction;
 use Domain\Problems\Dtos\ProblemVersion;
-use Domain\Problems\Enums\ProblemRowActionType;
+use Domain\Problems\Enums\ProblemItemActionType;
 use Domain\Problems\ProblemsDomain;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
@@ -39,7 +39,7 @@ final class ChangeProblemControllerChangePostTest extends GuardedRouteEntryTestC
         return RouteCall::as(Caller::User)
             ->payload(['action' => 'ignore', 'id' => $problemId, 'version' => 2])
             ->expects(ChangeProblemCommand::class, [
-                'change' => new ProblemRowAction(ProblemRowActionType::Ignore, new ProblemVersion($problemId, 2)),
+                'change' => new ProblemItemAction(ProblemItemActionType::Ignore, new ProblemVersion($problemId, 2)),
             ]);
     }
 }

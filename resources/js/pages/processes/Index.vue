@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import EmptyState from "@components/feedback/EmptyState.vue";
-import LinkedListRow from "@components/list/LinkedListRow.vue";
+import LinkedListItem from "@components/list/LinkedListItem.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import { run as runRoute } from "@generated/routes/processes";
 import type { RunListPage } from "@shared/CoreTypes";
@@ -21,14 +21,14 @@ defineProps<{ items: NonNullable<RunListPage["items"]> }>();
         <template v-else>
             <ul role="list" data-process-runs>
                 <template v-for="run in items" :key="run.id">
-                    <LinkedListRow :href="runRoute.url(run.id)" :status="run.lifecycle">
+                    <LinkedListItem :href="runRoute.url(run.id)" :status="run.lifecycle">
                         <template #title>Run {{ run.id }}</template>
                         <template #subline
                             >{{ run.operations.join(", ") }} ·
                             {{ run.mode === "evidence" ? "evidence only" : "normal" }} · started
                             {{ run.startedAt }}</template
                         >
-                    </LinkedListRow>
+                    </LinkedListItem>
                 </template>
             </ul>
         </template>

@@ -7,14 +7,14 @@ namespace Tests\Commands\Messages;
 use App\Messages\Commands\RetryDelivery\RetryDeliveryCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use Carbon\CarbonImmutable;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(RetryDeliveryCommand::class)]
 final class RetryDeliveryTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     protected const array TABLES = [];
 

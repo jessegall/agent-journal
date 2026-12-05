@@ -25,7 +25,7 @@ final class RawReflectionTest extends TestCase
         );
     }
 
-    public function test_the_wrapper_an_eloquent_row_read_a_factory_and_a_comment_pass(): void
+    public function test_the_wrapper_an_eloquent_record_read_a_factory_and_a_comment_pass(): void
     {
         $scan = new RawReflectionScan();
 

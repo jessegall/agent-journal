@@ -49,7 +49,7 @@ final class ProblemModelsTest extends TestCase
         $this->assertSame($observation->digest(), $read->observation->digest());
     }
 
-    public function test_two_opens_for_one_active_key_keep_one_row(): void
+    public function test_two_opens_for_one_active_key_keep_one_record(): void
     {
         $first = Problem::create($this->observation());
         $second = Problem::create($this->observation(reason: 'Its last call timed out.'));
@@ -97,7 +97,7 @@ final class ProblemModelsTest extends TestCase
         $problem->assertCurrent(1);
     }
 
-    public function test_the_lock_helpers_read_the_row_under_a_lock(): void
+    public function test_the_lock_helpers_read_the_record_under_a_lock(): void
     {
         $problem = Problem::create($this->observation());
         $subject = new ProblemSubject(ProblemType::InstallationService, self::HOST);

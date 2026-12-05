@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StackPersistence;
 
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Support\Storage\FrameRecords;
 use App\States\Data\StackTarget;
 
@@ -15,7 +15,7 @@ final readonly class WritesFramesRaw
 {
     public function replace(StackTarget $target, FrameRecords $frames): void
     {
-        $row = AgentStackRow::findLockedFor($target);
-        $row->frames = $frames;
+        $record = AgentStackRecord::findLockedFor($target);
+        $record->frames = $frames;
     }
 }

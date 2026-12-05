@@ -123,7 +123,7 @@ class BoundedReadBuilder extends Builder
      */
     public function paginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null, $total = null)
     {
-        return parent::paginate(PageSize::of($perPage)->rows, $columns, $pageName, $page, $total);
+        return parent::paginate(PageSize::of($perPage)->records, $columns, $pageName, $page, $total);
     }
 
     /**
@@ -134,7 +134,7 @@ class BoundedReadBuilder extends Builder
      */
     public function simplePaginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null)
     {
-        return parent::simplePaginate(PageSize::of($perPage)->rows, $columns, $pageName, $page);
+        return parent::simplePaginate(PageSize::of($perPage)->records, $columns, $pageName, $page);
     }
 
     /**
@@ -144,7 +144,7 @@ class BoundedReadBuilder extends Builder
      */
     public function cursorPaginate($perPage = null, $columns = ['*'], $cursorName = 'cursor', $cursor = null)
     {
-        return parent::cursorPaginate(PageSize::of($perPage)->rows, $columns, $cursorName, $cursor);
+        return parent::cursorPaginate(PageSize::of($perPage)->records, $columns, $cursorName, $cursor);
     }
 
     /**
@@ -275,8 +275,8 @@ class BoundedReadBuilder extends Builder
     /**
      * Whether a relation read declared complete got more rows than it declared.
      */
-    private function holdsMoreThanDeclared(int $rows): bool
+    private function holdsMoreThanDeclared(int $records): bool
     {
-        return $this->completeRelationMax !== null && $rows > $this->completeRelationMax;
+        return $this->completeRelationMax !== null && $records > $this->completeRelationMax;
     }
 }

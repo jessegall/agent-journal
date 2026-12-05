@@ -11,7 +11,7 @@ use Tests\Fixtures\ClientDeclarations\RecentNotesData;
  */
 final readonly class BorrowedReplyLoader
 {
-    public function __invoke(BookcaseRowsInput $input): RecentNotesData
+    public function __invoke(BookcaseItemsInput $input): RecentNotesData
     {
         return RecentNotesData::from(['titles' => [$input->bookcaseId]]);
     }

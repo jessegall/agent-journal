@@ -9,7 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
 use PHPUnit\Framework\AssertionFailedError;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalInboxesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Inboxes open with repeatable read, so these tests commit and empty what they wrote.

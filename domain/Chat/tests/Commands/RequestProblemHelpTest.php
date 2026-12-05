@@ -19,7 +19,7 @@ use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ use Tests\TestCase;
 #[TestsCommand(RequestProblemHelpCommand::class)]
 final class RequestProblemHelpTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * A message numbers itself in a repeatable-read transaction of its own, which a wrapping test transaction would

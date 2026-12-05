@@ -10,7 +10,7 @@ use App\Inboxes\Models\InboxMember;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -20,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(EndActorInboxParticipationCommand::class)]
 final class EndActorInboxParticipationTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 

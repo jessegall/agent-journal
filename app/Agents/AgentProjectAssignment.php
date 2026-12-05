@@ -84,7 +84,7 @@ final readonly class AgentProjectAssignment
      */
     private function applyProjects(Agent $agent, AgentProjectSet $projects): void
     {
-        $this->writeRows($agent, $projects);
+        $this->writeRecords($agent, $projects);
         $earlierOwnerKey = $agent->projectOwner()->key();
         $agent->workIn($projects, $earlierOwnerKey);
     }
@@ -104,30 +104,30 @@ final readonly class AgentProjectAssignment
      * Each row by its own method: the ones left go first and the previous main one stops being main before the new main
      * is written, so one main row is held at every moment.
      */
-    private function writeRows(Agent $agent, AgentProjectSet $projects): void
+    private function writeRecords(Agent $agent, AgentProjectSet $projects): void
     {
-        $rows = AgentProject::findOfAgent($agent->id);
+        $records = AgentProject::findOfAgent($agent->id);
         $kept = [];
 
-        foreach ($rows as $row) {
-            $choice = $this->choiceFor($projects, $row->project_id);
+        foreach ($records as $record) {
+            $choice = $this->choiceFor($projects, $record->project_id);
 
             if ($choice === null) {
-                $row->leave();
+                $record->leave();
             } else {
-                $row->keep($choice, false);
-                $kept[$row->project_id] = $row;
+                $record->keep($choice, false);
+                $kept[$record->project_id] = $record;
             }
         }
 
         foreach ($projects->projects as $choice) {
             $isMain = $choice->projectId === $projects->mainProjectId;
-            $row = $kept[$choice->projectId] ?? null;
+            $record = $kept[$choice->projectId] ?? null;
 
-            if ($row === null) {
+            if ($record === null) {
                 AgentProject::create($agent->id, $choice, $isMain);
             } else {
-                $row->keep($choice, $isMain);
+                $record->keep($choice, $isMain);
             }
         }
     }

@@ -12,7 +12,7 @@ use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Files;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -22,7 +22,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(PostChatMessageCommand::class)]
 final class PostChatMessageTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['messages', 'uploads'];
 

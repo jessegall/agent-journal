@@ -11,16 +11,16 @@ use App\Actors\Exceptions\InvalidActorText;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Support\ActorNames;
 use Domain\Sequences\Enums\SequenceRunStatus;
+use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunItemResolver;
 use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
-use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunRowResolver;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
-use Domain\Sequences\Http\View\SequenceRunRow;
+use Domain\Sequences\Http\View\SequenceRunItem;
 use Domain\Sequences\Http\View\SequenceViews;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Repositories\Support\SequenceRunReader;
@@ -40,15 +40,15 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[TypeScript]
 final class SequenceRunsPage extends ListPageLayout
 {
-    use MakesRowsOneByOne;
+    use MakesItemsOneByOne;
 
     public const string COMPONENT = 'sequences/Runs';
 
     private const string FOLLOWER_PARAMETER = 'actor';
 
     public function __construct(
-        #[Resolver(SequenceRunRowResolver::class)]
-        public readonly SequenceRunRow|Optional $run,
+        #[Resolver(SequenceRunItemResolver::class)]
+        public readonly SequenceRunItem|Optional $run,
         #[Hidden, FromContainer(SequenceRunsRequest::class)]
         public readonly SequenceRunsRequest $request,
         #[Hidden, FromContainer(SequenceRunReader::class)]
@@ -103,7 +103,7 @@ final class SequenceRunsPage extends ListPageLayout
 
     protected function selectedKey(): string|null
     {
-        if ($this->run instanceof SequenceRunRow) {
+        if ($this->run instanceof SequenceRunItem) {
             return $this->run->id;
         }
 
@@ -186,9 +186,9 @@ final class SequenceRunsPage extends ListPageLayout
         return $follower->text();
     }
 
-    private function rowOf(SequenceRun $model): ListPageItemData
+    private function itemOf(SequenceRun $model): ListPageItemData
     {
-        $run = SequenceRunRow::fromSequenceRun($model);
+        $run = SequenceRunItem::fromSequenceRun($model);
 
         $href = route('sequences.run', [
             'run' => $run->number,
@@ -201,7 +201,7 @@ final class SequenceRunsPage extends ListPageLayout
     /**
      * Where a run stands: its sequence, and the step it is on or how it ended.
      */
-    private function standingOf(SequenceRunRow $run): string
+    private function standingOf(SequenceRunItem $run): string
     {
         if ($run->status !== SequenceRunStatus::Running) {
             return "{$run->name} · ".ucfirst($run->status->value);

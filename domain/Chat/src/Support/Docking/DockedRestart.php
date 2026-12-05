@@ -59,8 +59,8 @@ final readonly class DockedRestart implements Dockable
     private function newValues(): string
     {
         $resource = $this->restart->asResource();
-        $sessionRow = AgentSession::findById($resource->sessionId);
-        $session = $sessionRow->asResource();
+        $sessionRecord = AgentSession::findById($resource->sessionId);
+        $session = $sessionRecord->asResource();
         $values = [];
 
         foreach ($this->restart->settings->sortBy(fn (RestartSetting $setting) => $setting->label()) as $setting) {

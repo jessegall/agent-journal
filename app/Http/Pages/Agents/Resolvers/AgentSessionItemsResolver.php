@@ -29,10 +29,10 @@ final class AgentSessionItemsResolver extends Resolver
     {
         $sessions = AgentSession::findHistoryOf($this->request->targetId());
 
-        return array_map($this->rowOf(...), $sessions);
+        return array_map($this->itemOf(...), $sessions);
     }
 
-    private function rowOf(AgentSession $session): AgentSessionListItemData
+    private function itemOf(AgentSession $session): AgentSessionListItemData
     {
         $resource = $session->asResource();
         $driverLabel = $this->drivers->get($resource->driverKey)->label();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Setups;
 
-use App\Http\Pages\ListPage\Enums\RowMark;
+use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Setups\AccountsPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
@@ -53,7 +53,7 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->component(AccountsPage::COMPONENT)
                 ->where('accountItems.0.key', $work->id)
-                ->where('accountItems.0.mark', RowMark::Done->value)
+                ->where('accountItems.0.mark', ItemMark::Done->value)
                 ->has('addForm.methods')
                 ->etc(),
         );

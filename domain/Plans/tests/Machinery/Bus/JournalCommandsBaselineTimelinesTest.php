@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Machinery\Bus;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStackRow;
+use App\Agents\Models\AgentStackRecord;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;
@@ -30,7 +30,7 @@ use Domain\Tasks\TasksDomain;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\TransactionCommitting;
 use Illuminate\Events\Dispatcher;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Settings\SwitchesDomainsOff;
@@ -44,7 +44,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 20, reason: 'Each flow commits through the bus and empties its tables around each test.')]
 final class JournalCommandsBaselineTimelinesTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use SwitchesDomainsOff;
 
     private const array TABLES = [
@@ -81,7 +81,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         Task::class,
         TaskRun::class,
         Plan::class,
-        AgentStackRow::class,
+        AgentStackRecord::class,
     ];
 
     /**
@@ -141,13 +141,13 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
             self::saved(Task::class),
             self::saved(TaskRun::class),
             self::saved(Plan::class),
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
             'TaskStarted',
             'PlanProgressChanged',
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
         ], $this->timeline);
     }
@@ -165,13 +165,13 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
             self::saved(Task::class),
             self::saved(TaskRun::class),
             self::saved(Plan::class),
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
             'TaskStarted',
             'PlanProgressChanged',
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
         ], $this->timeline);
     }
@@ -189,7 +189,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $this->start($task);
 
         $this->assertSame(
-            [self::saved(Task::class), self::saved(AgentStackRow::class), 'commit', self::saved(AgentStackRow::class), 'commit', 'TaskStarted'],
+            [self::saved(Task::class), self::saved(AgentStackRecord::class), 'commit', self::saved(AgentStackRecord::class), 'commit', 'TaskStarted'],
             $this->timeline,
         );
     }
@@ -209,9 +209,9 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
             [
                 self::saved(Task::class),
                 self::saved(TaskRun::class),
-                self::saved(AgentStackRow::class),
+                self::saved(AgentStackRecord::class),
                 'commit',
-                self::saved(AgentStackRow::class),
+                self::saved(AgentStackRecord::class),
                 'commit',
                 'TaskStarted',
             ],
@@ -237,11 +237,11 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
             self::saved(Plan::class),
             'commit',
             'TaskFinished',
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
             'commit',
             'PlanProgressChanged',
-            self::saved(AgentStackRow::class),
+            self::saved(AgentStackRecord::class),
             'commit',
         ], $this->timeline);
     }
@@ -264,7 +264,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
                 self::saved(TaskRun::class),
                 'commit',
                 'TaskFinished',
-                self::saved(AgentStackRow::class),
+                self::saved(AgentStackRecord::class),
                 'commit',
                 'commit',
             ],
@@ -338,11 +338,11 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
             [
                 self::saved(Plan::class),
                 self::saved(Plan::class),
-                self::saved(AgentStackRow::class),
+                self::saved(AgentStackRecord::class),
                 'commit',
                 'PlanStarted',
                 'PlanProgressChanged',
-                self::saved(AgentStackRow::class),
+                self::saved(AgentStackRecord::class),
                 'commit',
             ],
             $first,

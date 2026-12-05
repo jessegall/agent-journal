@@ -5,7 +5,7 @@ import { ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Input from "@components/form/Input.vue";
-import LinkedListRow from "@components/list/LinkedListRow.vue";
+import LinkedListItem from "@components/list/LinkedListItem.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import { useListQuery } from "@shared/useListQuery";
 import { share as shareRoute } from "@generated/routes/sharing";
@@ -99,10 +99,10 @@ function showMore(): void {
         <template v-else>
             <ul role="list" data-shares>
                 <template v-for="row in shown" :key="row.id">
-                    <LinkedListRow :href="shareRoute.url(row.id)" :status="row.status">
+                    <LinkedListItem :href="shareRoute.url(row.id)" :status="row.status">
                         <template #title>{{ row.isProposal ? "Proposal" : "Share" }} {{ row.number }}</template>
                         <template #subline>{{ detailOf(row) }}</template>
-                    </LinkedListRow>
+                    </LinkedListItem>
                 </template>
             </ul>
             <template v-if="shares.after !== null">

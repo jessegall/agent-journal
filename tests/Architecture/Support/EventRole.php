@@ -9,7 +9,7 @@ namespace Tests\Architecture\Support;
  */
 enum EventRole
 {
-    case RowFact;
+    case RecordFact;
     case CommandFact;
     case Request;
     case Projection;
@@ -18,8 +18,8 @@ enum EventRole
     /**
      * Whether it is a transition of one row, which only its owning model method raises once migrated.
      */
-    public function isRowFact(): bool
+    public function isRecordFact(): bool
     {
-        return $this === self::RowFact;
+        return $this === self::RecordFact;
     }
 }

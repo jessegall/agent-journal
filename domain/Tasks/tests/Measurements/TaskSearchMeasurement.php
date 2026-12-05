@@ -128,11 +128,11 @@ final class TaskSearchMeasurement extends TestCase
      */
     private function planOf(string $words): array
     {
-        $rows = DB::select(
+        $records = DB::select(
             'EXPLAIN (ANALYZE, BUFFERS) SELECT id, number, title FROM tasks WHERE title ILIKE ? ORDER BY id LIMIT 32',
             ['%'.addcslashes($words, '%_\\').'%'],
         );
 
-        return array_map(fn (object $row): string => (string) current((array) $row), $rows);
+        return array_map(fn (object $record): string => (string) current((array) $record), $records);
     }
 }

@@ -89,17 +89,17 @@ final class EventUnit
     /**
      * Seals the slot before it and opens one for the row; facts the row held from before this unit are dropped.
      */
-    public function openSlot(EventSource $row): void
+    public function openSlot(EventSource $model): void
     {
         $this->closeSlot();
-        $row->takeRaisedEvents();
-        $this->open = $row;
+        $model->takeRaisedEvents();
+        $this->open = $model;
         $this->openDepth = count($this->levels);
     }
 
-    public function recordInsert(Model $row): void
+    public function recordInsert(Model $model): void
     {
-        $this->insertedRecords[$row->getMorphClass().':'.$row->getKey()] = true;
+        $this->insertedRecords[$model->getMorphClass().':'.$model->getKey()] = true;
     }
 
     public function inserted(RecordIdentity $record): bool

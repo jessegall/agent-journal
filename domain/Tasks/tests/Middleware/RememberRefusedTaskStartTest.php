@@ -11,7 +11,7 @@ use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 
 /**
@@ -21,7 +21,7 @@ use Tests\Support\Entries\Attributes\TestsMiddleware;
 #[TestsMiddleware(RememberRefusedTaskStart::class)]
 final class RememberRefusedTaskStartTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The refused start rolls back for real, so these tests commit and empty what they wrote.

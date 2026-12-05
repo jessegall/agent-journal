@@ -9,7 +9,7 @@ use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Records\Models\Link;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
@@ -21,7 +21,7 @@ use Tests\TestCase;
 #[TestsCommand(UnlinkRecordsCommand::class)]
 final class UnlinkRecordsTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'links',

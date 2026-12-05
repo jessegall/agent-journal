@@ -12,7 +12,7 @@ use App\Sessions\States\ProfileState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 #[TestsState(ProfileState::class)]
 final class ProfileStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.

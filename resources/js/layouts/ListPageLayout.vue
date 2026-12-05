@@ -5,7 +5,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
 import ListPager from "@components/list/ListPager.vue";
-import ListPageRow from "@components/list/ListPageRow.vue";
+import ListPageItem from "@components/list/ListPageItem.vue";
 import ListReaderLayout from "@layouts/ListReaderLayout.vue";
 import ListSearch from "@components/list/ListSearch.vue";
 import PageFilters from "@components/list/PageFilters.vue";
@@ -43,7 +43,7 @@ const { visit } = useListQuery();
 
 // The parts of the layout the template draws, each by its own name.
 const listSearch = computed(() => props.layout.search);
-const rowGroups = computed(() => {
+const itemGroups = computed(() => {
     const groups = new Map<string | undefined, ListPageItemData[]>();
 
     for (const row of props.layout.items) {
@@ -58,10 +58,10 @@ const pager = computed(() => props.layout.pager);
 const start = computed(() => props.layout.start);
 const primary = computed(() => props.layout.actions.primary);
 
-const rowComponent = computed(() => {
-    const named = props.layout.rowComponent;
+const itemComponent = computed(() => {
+    const named = props.layout.itemComponent;
 
-    return named === undefined ? ListPageRow : pageComponent(named);
+    return named === undefined ? ListPageItem : pageComponent(named);
 });
 const isSearched = computed(() => (listSearch.value?.words ?? "").trim() !== "");
 // The child page's component the backend names for the reader slot, drawn with the page's own props.
@@ -151,7 +151,7 @@ function search(words: string | null): void {
                 <template v-if="layout.note">
                     <p class="px-4 py-2 text-small text-text-3" data-list-page-note>{{ layout.note }}</p>
                 </template>
-                <template v-for="[label, rows] in rowGroups" :key="label">
+                <template v-for="[label, rows] in itemGroups" :key="label">
                     <template v-if="label">
                         <GroupLabel class="px-3 pt-3 pb-1">{{ label }}</GroupLabel>
                     </template>
@@ -159,7 +159,7 @@ function search(words: string | null): void {
                         <template v-for="row in rows" :key="row.key">
                             <li>
                                 <slot name="row" :item="row" :selected="row.key === layout.selectedKey">
-                                    <component :is="rowComponent" :item="row" :selected="row.key === layout.selectedKey" />
+                                    <component :is="itemComponent" :item="row" :selected="row.key === layout.selectedKey" />
                                 </slot>
                             </li>
                         </template>

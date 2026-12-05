@@ -9,7 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Data\DeliveredFields;
 use App\Records\Enums\FactDeliveryStatus;
-use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
@@ -45,7 +45,7 @@ final class PendingFactDelivery extends Model implements Identifiable, ReadableM
 {
     use BoundedReads;
     use HasUlidKey;
-    use InsertsAbsentRows;
+    use InsertsAbsentRecords;
     use Linkable;
     use MassPrunable;
 

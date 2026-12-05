@@ -12,7 +12,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\States\DocumentRootState;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Domain\Documents\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TestProjects;
@@ -23,7 +23,7 @@ use Tests\Support\TestProjects;
 #[TestsState(DocumentRootState::class)]
 final class DocumentRootStateTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [
         'document_closes',

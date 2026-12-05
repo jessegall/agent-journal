@@ -15,11 +15,11 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
-use Tests\Fixtures\Contracts\RaisingRow;
-use Tests\Fixtures\Contracts\RowRenamed;
+use Tests\Fixtures\Contracts\RaisingRecord;
+use Tests\Fixtures\Contracts\RecordRenamed;
 use Tests\Fixtures\Contracts\StagesProgress;
 use Tests\Fixtures\Contracts\StreamedRenameNoticed;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -31,7 +31,7 @@ use Tests\TestCase;
 #[TestsMachinery(EventUnitLifecycle::class)]
 final class EventUnitLifecycleOrderedStreamTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = [];
 
@@ -55,8 +55,8 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
         $this->useRequired([]);
         $dispatcher = $this->app->make(Dispatcher::class);
         $dispatcher->listen(
-            RowRenamed::class,
-            fn (RowRenamed $renamed) => $this->released[] = [RowRenamed::class, $renamed->name],
+            RecordRenamed::class,
+            fn (RecordRenamed $renamed) => $this->released[] = [RecordRenamed::class, $renamed->name],
         );
         $dispatcher->listen(
             StreamedRenameNoticed::class,
@@ -73,24 +73,24 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
 
     public function test_streamed_migrated_streamed_releases_in_that_order(): void
     {
-        $row = $this->row();
+        $record = $this->raisingRecord();
 
-        $this->commit(function () use ($row): void {
+        $this->commit(function () use ($record): void {
             $this->stream('one');
-            $row->rename('middle');
+            $record->rename('middle');
             $this->stream('two');
         });
 
         $this->assertSame([
             [StreamedRenameNoticed::class, 'one'],
-            [RowRenamed::class, 'middle'],
+            [RecordRenamed::class, 'middle'],
             [StreamedRenameNoticed::class, 'two'],
         ], $this->released);
     }
 
     public function test_migrated_streamed_migrated_releases_in_that_order(): void
     {
-        [$first, $second] = [$this->row(), $this->row()];
+        [$first, $second] = [$this->raisingRecord(), $this->raisingRecord()];
 
         $this->commit(function () use ($first, $second): void {
             $first->rename('one');
@@ -99,16 +99,16 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
         });
 
         $this->assertSame([
-            [RowRenamed::class, 'one'],
+            [RecordRenamed::class, 'one'],
             [StreamedRenameNoticed::class, 'middle'],
-            [RowRenamed::class, 'two'],
+            [RecordRenamed::class, 'two'],
         ], $this->released);
     }
 
     public function test_a_transaction_listeners_staged_occurrence_releases_after_the_commit_in_its_location(): void
     {
-        $this->useRequired([RowRenamed::class => [StagesProgress::class.'@handle']]);
-        [$first, $second] = [$this->row(), $this->row()];
+        $this->useRequired([RecordRenamed::class => [StagesProgress::class.'@handle']]);
+        [$first, $second] = [$this->raisingRecord(), $this->raisingRecord()];
 
         $this->commit(function () use ($first, $second): void {
             $first->rename('one');
@@ -116,8 +116,8 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
         });
 
         $this->assertSame([
-            [RowRenamed::class, 'one'],
-            [RowRenamed::class, 'two'],
+            [RecordRenamed::class, 'one'],
+            [RecordRenamed::class, 'two'],
             [StreamedRenameNoticed::class, StagesProgress::progressOf('one')],
             [StreamedRenameNoticed::class, StagesProgress::progressOf('two')],
         ], $this->released);
@@ -125,20 +125,20 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
 
     public function test_the_fact_of_the_last_save_releases_after_the_commit(): void
     {
-        $row = $this->row();
+        $record = $this->raisingRecord();
 
-        $this->commit(fn () => $row->rename('last'));
+        $this->commit(fn () => $record->rename('last'));
 
-        $this->assertSame([[RowRenamed::class, 'last']], $this->released);
+        $this->assertSame([[RecordRenamed::class, 'last']], $this->released);
     }
 
     public function test_a_rollback_releases_nothing(): void
     {
-        $row = $this->row();
+        $record = $this->raisingRecord();
 
-        $this->assertThrows(fn () => $this->commit(function () use ($row): void {
+        $this->assertThrows(fn () => $this->commit(function () use ($record): void {
             $this->stream('lost');
-            $row->rename('lost');
+            $record->rename('lost');
 
             throw new RuntimeException('the command failed');
         }), RuntimeException::class);
@@ -161,13 +161,13 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
         });
     }
 
-    private function row(): RaisingRow
+    private function raisingRecord(): RaisingRecord
     {
-        $raisingRow = new RaisingRow();
-        $raisingRow->name = 'start';
-        $raisingRow->save();
+        $raisingRecord = new RaisingRecord();
+        $raisingRecord->name = 'start';
+        $raisingRecord->save();
 
-        return $raisingRow;
+        return $raisingRecord;
     }
 
     private function commit(callable $work): void

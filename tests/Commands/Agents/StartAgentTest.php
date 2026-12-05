@@ -10,7 +10,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Data\ProfileBase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -21,7 +21,7 @@ use Tests\TestCase;
 #[TestsCommand(StartAgentCommand::class)]
 final class StartAgentTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
 

@@ -11,7 +11,7 @@ trait ProjectOrGlobalMembership
 {
     use ProjectMembership;
 
-    protected static function showsGlobalRows(): bool
+    protected static function showsGlobalRecords(): bool
     {
         return true;
     }

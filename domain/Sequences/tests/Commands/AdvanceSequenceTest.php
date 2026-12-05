@@ -7,7 +7,7 @@ namespace Domain\Sequences\Tests\Commands;
 use Domain\Sequences\Commands\AdvanceSequence\AdvanceSequenceCommand;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
 use Domain\Sequences\Tests\TestCase;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
@@ -16,7 +16,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 #[TestsCommand(AdvanceSequenceCommand::class)]
 final class AdvanceSequenceTest extends TestCase
 {
-    use CommitsHookRows;
+    use CommitsHookRecords;
 
     /**
      * The bus commits these commands for real, so these tables are emptied around each test.

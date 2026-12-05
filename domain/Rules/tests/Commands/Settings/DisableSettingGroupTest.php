@@ -12,7 +12,7 @@ use App\Settings\DisabledSettingsGroup;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Exceptions\SettingsConflict;
 use Domain\Rules\RulesDomain;
-use Tests\Support\CommitsHookRows;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsCommandModules;
@@ -27,7 +27,7 @@ use Tests\TestCase;
 final class DisableSettingGroupTest extends TestCase
 {
     use ChangesReviewsSettings;
-    use CommitsHookRows;
+    use CommitsHookRecords;
     use InstallsCommandModules;
     use UsesReviewsSettings;
 
