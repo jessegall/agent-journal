@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes;
 
 use App\Http\Controllers\Home\HomeController;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Setups\Data\SetupEntryData;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -21,7 +23,7 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
 {
     public function test_home_shows_the_overview_with_the_week_figures_and_nothing_waiting(): void
     {
-        $this->journal->owner()->installProfiles();
+        $this->journal->owner()->installProfiles()->setupsSetAside();
 
         $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page
@@ -36,7 +38,7 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
 
     public function test_the_owners_page_is_kept_encrypted_in_the_history(): void
     {
-        $this->journal->owner()->installProfiles();
+        $this->journal->owner()->installProfiles()->setupsSetAside();
 
         $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $this->assertArrayHasKey('encryptHistory', $page->toArray()),
@@ -45,8 +47,10 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->installProfiles();
+        $journal->owner()->installProfiles()->setupsSetAside();
 
-        return RouteCall::as(Caller::User);
+        return RouteCall::as(Caller::User)
+            ->expects(EnterSetupsCommand::class)
+            ->reply(EnterSetupsCommand::class, new SetupEntryData([]));
     }
 }

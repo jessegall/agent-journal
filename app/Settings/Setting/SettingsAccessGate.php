@@ -22,8 +22,16 @@ final readonly class SettingsAccessGate
      */
     public function assertAllowed(): void
     {
-        if (! $this->actor->hasActor() || ! $this->access->allows($this->actor->actor())) {
+        if (! $this->isAllowed()) {
             throw SettingsAccessRefused::forActor();
         }
+    }
+
+    /**
+     * Whether the acting actor may change the settings: the owner may.
+     */
+    public function isAllowed(): bool
+    {
+        return $this->actor->hasActor() && $this->access->allows($this->actor->actor());
     }
 }

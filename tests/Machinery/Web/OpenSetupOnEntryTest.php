@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Web;
+
+use App\Http\Controllers\Home\HomeController;
+use App\Http\Middleware\Web\OpenSetupOnEntry;
+use App\Setups\Models\SetupRun;
+use App\Setups\WelcomeSetup;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsMachinery(OpenSetupOnEntry::class)]
+final class OpenSetupOnEntryTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_owner_opening_the_journal_is_taken_to_the_welcome_still_open(): void
+    {
+        $this->journal->owner();
+
+        $response = $this->actingAs($this->journal->ownerUser())->get(route('home'));
+
+        $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->sole();
+        $response->assertRedirect(route('setups.show', ['run' => $run->id]));
+    }
+
+    public function test_an_owner_whose_setups_are_set_aside_sees_home(): void
+    {
+        $this->journal->owner()->installProfiles()->setupsSetAside();
+
+        $response = $this->actingAs($this->journal->ownerUser())->get(route('home'));
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page->component(HomeController::PAGE)->etc());
+    }
+
+    public function test_a_member_opening_the_journal_is_offered_no_setup(): void
+    {
+        $this->journal->owner()->user('Member');
+
+        $response = $this->actingAs($this->journal->userCalled('Member'))->get(route('home'));
+
+        $this->assertFalse($response->isRedirect(route('setups.show', ['run' => 'any'])));
+        $this->assertFalse(SetupRun::query()->acrossActors()->exists());
+    }
+}

@@ -294,6 +294,18 @@ final class SetupRun extends JournalModel implements ReadableModel
         return array_values(self::query()->limit(self::MOST_SETUPS)->pluck('setup_key')->all());
     }
 
+    /**
+     * The ids of the acting owner's runs still open, neither set aside nor finished, in the order the Setups list shows.
+     *
+     * @return list<string>
+     */
+    public static function resolveOpenRunIdsOfOwner(): array
+    {
+        $runs = self::query()->stillOpen()->inSetupOrder()->limit(self::MOST_SETUPS);
+
+        return array_values($runs->pluck('id')->all());
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -305,5 +317,16 @@ final class SetupRun extends JournalModel implements ReadableModel
     protected function inSetupOrder(Builder $query): void
     {
         $query->orderBy('setup_key');
+    }
+
+    /**
+     * Runs neither set aside nor finished.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function stillOpen(Builder $query): void
+    {
+        $query->where('status', SetupStatus::Open);
     }
 }

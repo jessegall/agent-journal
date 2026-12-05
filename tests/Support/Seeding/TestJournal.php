@@ -41,6 +41,7 @@ use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokenService;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ChooseSetupFolder\ChooseSetupFolderCommand;
+use App\Setups\Commands\DismissSetup\DismissSetupCommand;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
@@ -539,6 +540,20 @@ final class TestJournal
         }
 
         return $run->refresh();
+    }
+
+    /**
+     * The arranged owner offered every setup and each set aside with Not right now, so opening the journal shows Home.
+     */
+    public function setupsSetAside(): self
+    {
+        $this->asOwner(new OfferSetupsCommand());
+
+        foreach (SetupRun::query()->acrossActors()->get() as $run) {
+            $this->asOwner(new DismissSetupCommand($run->id, $run->revision));
+        }
+
+        return $this;
     }
 
     /**
