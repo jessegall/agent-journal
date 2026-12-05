@@ -8,7 +8,7 @@ withDefaults(
         open: boolean;
         title: string;
         size?: "sm" | "md" | "lg";
-        placement?: "center" | "top-64" | "top-72" | "pane";
+        position?: "top-64" | "top-72" | "pane";
         header?: boolean;
         flush?: boolean;
         initialFocus?: string;
@@ -18,7 +18,7 @@ withDefaults(
     }>(),
     {
         size: "md",
-        placement: "center",
+        position: "top-64",
         header: true,
         flush: false,
         initialFocus: undefined,
@@ -41,7 +41,7 @@ defineSlots<{
 </script>
 
 <template>
-    <DialogRoot :open="open" :placement="placement" :initial-focus="initialFocus" :return-focus="returnFocus" :mobile-sheet="mobileSheet" :suspended="suspended" @close="emit('close')">
+    <DialogRoot :open="open" :position="position" :initial-focus="initialFocus" :return-focus="returnFocus" :mobile-sheet="mobileSheet" :suspended="suspended" @close="emit('close')">
                 <Scrim
                     class="starting:opacity-0 transition duration-(--duration-pop) motion-reduce:transition-none"
                     @close="emit('close')"

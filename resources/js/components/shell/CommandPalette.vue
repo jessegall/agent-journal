@@ -218,7 +218,6 @@ watch(isPaletteOpen, async (isOpen) => {
         :open="isPaletteOpen"
         title="Command palette"
         size="md"
-        placement="top-64"
         :header="false"
         flush
         @close="isPaletteOpen = false"

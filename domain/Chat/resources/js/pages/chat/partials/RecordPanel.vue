@@ -26,7 +26,7 @@ const emit = defineEmits<{ close: [] }>();
 </script>
 
 <template>
-    <DialogRoot :open="true" entry="top-64" @close="emit('close')">
+    <DialogRoot :open="true" @close="emit('close')">
         <Scrim strength="light" @close="emit('close')" />
         <DialogPanel size="sm" :label="card.accessibleName" :header="false" class="mx-4" data-record-panel>
             <HeaderBar :title="card.header.title" density="card">

@@ -117,7 +117,6 @@ function request(choice: ProblemHelpChoice, note: string): void {
             :suspended="!!picking"
             title="Problems"
             size="lg"
-            placement="top-64"
             mobile-sheet
             @close="problems.hide()"
         >

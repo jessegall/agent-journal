@@ -143,13 +143,24 @@ describe("Dialog", () => {
         expect(shell().className).toContain("max-[759px]:rounded-b-none");
     });
 
-    it("keeps the ordinary placement without a mobile sheet", async () => {
+    it("keeps the ordinary position without a mobile sheet", async () => {
         dialog();
         await Promise.resolve();
 
         const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
 
         expect(overlay.className).not.toContain("max-[759px]:items-end");
+    });
+
+    it("sits a set distance below the top of the page by default, never in the middle", async () => {
+        dialog();
+        await Promise.resolve();
+
+        const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
+
+        expect(overlay.className).toContain("items-start");
+        expect(overlay.className).toContain("pt-16");
+        expect(overlay.className).not.toContain("items-center");
     });
 
     it("stays drawn but inert while suspended", async () => {

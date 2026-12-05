@@ -5,14 +5,14 @@ import { overlayTarget } from "@/composables/overlayLayer";
 const props = withDefaults(
     defineProps<{
         open: boolean;
-        placement?: "center" | "top-64" | "top-72" | "pane";
+        position?: "top-64" | "top-72" | "pane";
         initialFocus?: string;
         returnFocus?: HTMLElement;
         mobileSheet?: boolean;
         suspended?: boolean;
     }>(),
     {
-        placement: "center",
+        position: "top-64",
         initialFocus: undefined,
         returnFocus: undefined,
         mobileSheet: false,
@@ -107,17 +107,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Teleport :to="overlayTarget()" :disabled="placement === 'pane'">
+    <Teleport :to="overlayTarget()" :disabled="position === 'pane'">
         <template v-if="open">
             <div
                 class="inset-0 flex justify-center"
                 :class="[
                     {
-                        center: 'fixed z-(--z-dialog) items-center',
                         'top-64': 'fixed z-(--z-dialog) items-start pt-16',
                         'top-72': 'fixed z-(--z-dialog) items-start pt-18',
                         pane: 'absolute z-5 items-center',
-                    }[placement],
+                    }[position],
                     { 'max-[759px]:items-end max-[759px]:pt-0': mobileSheet },
                 ]"
                 :inert="suspended"
