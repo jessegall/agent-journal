@@ -1,30 +1,25 @@
 # Plans
 
-A plan orders the work: phases of tasks, worked one phase after another. A plan is planned, under review, started,
-paused, then done or cancelled.
+Follow the tasks in each phase before starting the next phase.
 
-## Holding plan work
+## Assignments
 
-- `plans_assigned` lists the plans you hold; `plans_list` lists every plan you may read.
-- `phases_read` reads a phase and its tasks in order.
-- `plans_assign_work` gives a plan, or one phase, and all its unfinished work to one holder;
-  `plans_reassign_work` moves it and `plans_unassign_work` releases it. A change someone made meanwhile is refused
-  rather than overwritten.
-- A holder is written as type:id, such as agent:01jd8x0g9m3qz6v4k2t7r5w1ce.
+- Find your plans with `plans_assigned`. Use `plans_list` to find another plan and `phases_read` to check the
+  order of its tasks.
+- Assign work with `plans_assign_work`. Use `plans_reassign_work` to transfer it or `plans_unassign_work` to
+  release it.
 
 ## Working a plan
 
-Work a started plan phase by phase, in one go. Write every task of a phase before running its tests; at the phase's
-end run the tests written or touched for it together, once, then fix what they find and rerun only what failed. Go
-straight on to the next phase without stopping to report.
+Complete the changes for the phase, then run its new and changed tests together. Fix failures and rerun the
+failed tests. Continue unless the phase requires review.
 
-## What do I do in this plan? The ladder
+## Next step
 
-Go down these steps while you hold a started plan. Stop at the first yes.
+While working on a plan, check these questions in order and stop at the first yes.
 
-1. **Is a task of the current phase unfinished?** Work the next one in order, as the tasks skill says.
-2. **Are all its tasks written but its tests not run?** Run them once, together, then record the run that proves
-   the phase with `phases_record_check`.
-3. **Did that check fail?** Fix what it found, then rerun only what failed.
-4. **Is the phase a checkpoint?** Stop there and say the phase is ready; the plan goes on after it is looked at.
-5. **Otherwise** go straight on to the next phase. When none is left, finish the plan with `plans_finish`.
+1. Did the phase check fail? Fix the failures and rerun the failed tests.
+2. Is an assigned change unfinished? Work on the next one in order.
+3. Do the completed changes still need testing? Run the phase tests together and record the result with `phases_record_check`.
+4. Does the phase require review? Report that it is ready and wait.
+5. Is another phase ready? Start it. Otherwise finish with `plans_finish`.

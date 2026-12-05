@@ -26,7 +26,7 @@ final class AccessSkill implements Skill
 
     public function description(): string
     {
-        return 'Read before acting on who may use the journal.';
+        return 'Read before handling a request about access to the journal.';
     }
 
     public function condition(): SkillCondition

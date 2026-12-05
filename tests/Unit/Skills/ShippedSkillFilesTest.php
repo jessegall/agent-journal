@@ -8,7 +8,10 @@ use App\Skills\Contracts\Skill;
 use App\Skills\Shipped\AccessSkill;
 use App\Skills\Shipped\InboxesSkill;
 use App\Skills\Shipped\JournalSkill;
+use App\Skills\Shipped\ProcessesSkill;
 use App\Skills\Shipped\ProfilesSkill;
+use App\Skills\Shipped\ScriptEditorSkill;
+use App\Skills\Shipped\ShellReadersSkill;
 use App\Skills\Shipped\ShellSkill;
 use App\Skills\Shipped\SkillsSkill;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,6 +34,12 @@ final class ShippedSkillFilesTest extends TestCase
         yield 'Journal' => [JournalSkill::class, 'resources/skills/core/journal.md'];
 
         yield 'Profiles' => [ProfilesSkill::class, 'resources/skills/core/profiles.md'];
+
+        yield 'Processes' => [ProcessesSkill::class, 'resources/skills/core/processes.md'];
+
+        yield 'Script editor' => [ScriptEditorSkill::class, 'resources/skills/core/script-editor.md'];
+
+        yield 'Shell readers' => [ShellReadersSkill::class, 'resources/skills/core/shell-readers.md'];
 
         yield 'Shell' => [
             ShellSkill::class,

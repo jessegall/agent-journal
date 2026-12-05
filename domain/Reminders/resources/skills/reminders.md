@@ -1,11 +1,16 @@
 # Reminders
 
-Reminders are things to do at a time.
+Set a reminder when the user asks you to do something at a particular time.
 
-## What a reminder is
+## Setting and completing reminders
 
-A reminder is something to do at one given time: a title, the moment it is due, and whether it is still open, done or cancelled. Only the actor that made a reminder reads it, and the Reminders window on Home lists your own, open ones first by due time.
+Create the reminder as soon as the user gives you the time. Mark it finished with `reminders_finish` after you
+do the work.
 
-## In this version
+## Reminder decisions
 
-Make a reminder with `reminders_create` and finish it with `reminders_finish`; one already done or cancelled cannot be finished again. When the user names a time, make the reminder then, so the Reminders window on Home shows it. A reminder has one due time: it does not repeat.
+Check in order and stop at the first yes.
+
+1. Have you done the work in an open reminder? Mark it finished with `reminders_finish`.
+2. Did the user give you a time for something you must do later? Create the reminder now with `reminders_create`.
+3. Do you need a time to set the reminder? Ask the user when it is due.

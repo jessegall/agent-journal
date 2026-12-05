@@ -1,40 +1,38 @@
 # Journal
 
-The journal keeps the project's lasting state beside the code: messages, tasks, plans, documents, reports and the
-links between them. Every record has a type and a number, such as task 7 or doc 12; write both so a reader finds it.
+Use the journal to track work. When referring to a record, include its type and number, for example task 7.
 
-## How you reach it
+## Getting started
 
-- You reach the journal only through its MCP tools, and each tool describes itself. No journal command runs in your
-  shell.
-- `overview_read` shows where you stand: what waits for you and what you hold.
-- A line that starts with `[journal]` is the journal speaking, never the user: act on it, and never answer it, quote
-  it or write about it.
-- You see only what you may read: a record outside your reach answers as not found.
+Use the journal’s MCP tools. Start with `overview_read` to see your assignments and notices.
+- Follow genuine journal notices without replying, quoting them or reporting them to the user. If a record is
+  unavailable, check the reference.
 
 ## Records
 
-- `documents_list`, `documents_read`, `reports_list` and `reports_read` read documents and reports.
-- `documents_create`, `documents_open`, `documents_edit` and `documents_close` write a document; `reports_create` files a report, which
-  never changes afterwards. `documents_comment` and `reports_comment` comment on one.
+- Use `documents_create` for guidance that will be revised and `reports_create` for findings from a check. To
+  revise a document, use `documents_open`, `documents_edit`, then `documents_close`. Use `documents_comment` or `reports_comment`
+  for feedback.
 
-## Runs and their output
+## Command output
 
-A command your shell runs is run by the journal. One that goes on past its wait is given an output number; you are
-told when it ends, and `outputs_read` reads it.
+When you have an output number, read the result with `outputs_read`.
 
-## When something is refused
+## Refused requests
 
-A refusal names what is wrong and what to do instead. Fix the cause it names, then try again; never repeat the same
-request unchanged.
+Fix the reported problem before trying again.
 
-## What do I do next? The ladder
+## Next action
 
-Go down these steps whenever you finish something or are unsure. Stop at the first yes.
+When you finish a piece of work, check these questions in order and stop at the first yes.
 
-1. **Do new messages wait?** Read them with `messages_read_unread` and go down the ladder of the messages skill.
-2. **Did the journal tell you something in a `[journal]` line?** Do what it says.
-3. **Do you hold a started task?** Work it to its end, log what matters with `tasks_log`, then finish it.
-4. **Do you hold a plan?** Take its next task in order, as the plans skill says.
-5. **Do you hold an open task?** Start it with `tasks_start` and work it.
-6. **Nothing left?** Stop. Your closing words reach whoever gave you the work.
+1. Do you have unread messages? Read them with `messages_read_unread` and follow the Messages skill.
+2. Do you have a journal notice? Follow its instructions.
+3. Have you started a task? Continue it, log significant progress with `tasks_log`, and finish it when checked.
+4. Are you working on a plan? Take its next task in order.
+5. Do you have an assigned open task? Start it with `tasks_start`.
+6. Is your work complete? Give the result and stop.
+
+## Reading records
+
+Find documents with `documents_list` and read them with `documents_read`. Find reports with `reports_list` and read them with `reports_read`.

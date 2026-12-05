@@ -26,7 +26,7 @@ final class RemindersSkill implements Skill
 
     public function description(): string
     {
-        return 'Read before promising a reminder.';
+        return 'Read when the user asks for a reminder.';
     }
 
     public function condition(): SkillCondition

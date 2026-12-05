@@ -26,7 +26,7 @@ final class JournalSkill implements MandatorySkill
 
     public function description(): string
     {
-        return 'What the journal is and how to read and write its records.';
+        return 'Read at the start of a session and before using journal records for the first time.';
     }
 
     public function condition(): SkillCondition

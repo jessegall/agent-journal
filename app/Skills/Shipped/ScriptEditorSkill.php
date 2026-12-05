@@ -24,7 +24,7 @@ final class ScriptEditorSkill implements Skill
 
     public function description(): string
     {
-        return 'Read before editing or rehearsing a profile script.';
+        return 'Read before editing or testing a profile script.';
     }
 
     public function condition(): SkillCondition

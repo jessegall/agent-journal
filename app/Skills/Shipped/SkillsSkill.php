@@ -26,7 +26,7 @@ final class SkillsSkill implements Skill
 
     public function description(): string
     {
-        return 'Read before working with skills.';
+        return 'Read when you need to choose or load a skill.';
     }
 
     public function condition(): SkillCondition

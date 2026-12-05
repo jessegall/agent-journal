@@ -26,7 +26,7 @@ final class TasksSkill implements MandatorySkill
 
     public function description(): string
     {
-        return 'Read before working with tasks.';
+        return 'Read when you receive a task or need to update one.';
     }
 
     public function condition(): SkillCondition
