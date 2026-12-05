@@ -73,7 +73,6 @@ function openConsole(rows: ReturnType<typeof problem>[], extra: Record<string, u
         items: rows,
         previous: null,
         next: null,
-        readKey: "r",
     };
 
     return mount(ProblemConsole, { attachTo: document.body });
@@ -128,7 +127,6 @@ describe("the problems console", () => {
             items: [],
             previous: null,
             next: null,
-            readKey: "r",
         };
         await view.vm.$nextTick();
 

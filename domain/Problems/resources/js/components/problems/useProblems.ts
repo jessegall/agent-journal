@@ -72,7 +72,8 @@ export function useProblems() {
     let generation = protectedViewGeneration.value;
     let transitionSequence: number | undefined;
     let cancel: (() => void) | undefined;
-    let latestReadKey = "";
+    // The newest read this console started; an answer to an older one is dropped.
+    let latestRead = 0;
     let pulseTimer: ReturnType<typeof setTimeout> | undefined;
     let pingTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -132,24 +133,20 @@ export function useProblems() {
     }
 
     /**
-     * The query the shown reads ask with, each under the same read key the answer is matched by.
+     * The query the shown reads ask with.
      */
-    function query(readKey: string, after: number): Record<string, string | number | boolean> {
+    function query(after: number): Record<string, string | number | boolean> {
         const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
         return {
-            problemReadKey: readKey,
             problemSeverity: view.value.severity ?? "",
             problemCursor: view.value.cursor ?? "",
-            historyReadKey: readKey,
             historySection: historyView.value?.section ?? "",
             historyOlder: historyView.value?.older ?? false,
             historyCursor: historyView.value?.cursor ?? "",
             historyZone: zone,
-            helpReadKey: readKey,
             helpQuery: pickerView.value.query ?? "",
             helpCursor: pickerView.value.cursor ?? "",
-            transitionsReadKey: readKey,
             transitionsAfter: after,
         };
     }
@@ -175,8 +172,8 @@ export function useProblems() {
         }
 
         cancel?.();
-        const readKey = newRequestId();
-        latestReadKey = readKey;
+        latestRead += 1;
+        const thisRead = latestRead;
         const requestedGeneration = generation;
         const owner = allowed.ownerId;
         let untrack: (() => void) | undefined;
@@ -186,19 +183,19 @@ export function useProblems() {
             async: true,
             preserveUrl: true,
             preserveErrors: true,
-            data: query(readKey, after),
+            data: query(after),
             onCancelToken: (token) => {
                 cancel = token.cancel;
                 untrack = trackProtectedRead(token);
             },
             onSuccess: (visit) => {
-                const isCurrent = latestReadKey === readKey && requestedGeneration === protectedViewGeneration.value;
+                const isCurrent = latestRead === thisRead && requestedGeneration === protectedViewGeneration.value;
                 const reply = visit.props as Replies;
 
                 if (
                     !isCurrent ||
                     page.props.viewer.id !== owner ||
-                    !only.every((name) => reply[name]?.readKey === readKey)
+                    !only.every((name) => reply[name] !== undefined)
                 ) {
                     return;
                 }
@@ -224,7 +221,7 @@ export function useProblems() {
         opened.value = false;
         closePicker();
         historyView.value = undefined;
-        latestReadKey = "";
+        latestRead += 1;
         cancel?.();
     }
 
@@ -320,7 +317,7 @@ export function useProblems() {
         (next) => {
             generation = next;
             cancel?.();
-            latestReadKey = "";
+            latestRead += 1;
             replies.value = {};
             pulse.value = "";
             notice.value = "";

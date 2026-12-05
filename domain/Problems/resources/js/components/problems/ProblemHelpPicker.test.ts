@@ -10,7 +10,6 @@ const problem = {
 } as never;
 
 const page = {
-    readKey: "read-1",
     recipients: [
         { id: "a1", label: "Agent 1", state: "Idle", expectedSessionId: "s1" },
         { id: "a2", label: "Agent 2", state: "Working", expectedSessionId: null },

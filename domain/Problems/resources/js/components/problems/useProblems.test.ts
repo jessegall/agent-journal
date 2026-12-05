@@ -61,12 +61,7 @@ function summary(sequence: number, extra: Record<string, unknown> = {}) {
 }
 
 function answer(reload: Reload, reply: Record<string, unknown>): void {
-    const readKey = reload.data.problemReadKey;
-    reload.onSuccess({
-        props: Object.fromEntries(
-            Object.entries(reply).map(([name, value]) => [name, { readKey, ...(value as object) }]),
-        ),
-    });
+    reload.onSuccess({ props: reply });
 }
 
 describe("the problems console reads", () => {
@@ -140,7 +135,6 @@ describe("the problems console reads", () => {
         changes.onSuccess({
             props: {
                 problemTransitions: {
-                    readKey: changes.data.transitionsReadKey,
                     entries: [
                         {
                             sequence: 4,

@@ -57,7 +57,6 @@ final readonly class ProblemHelp
         $recipients = $this->recipientsOf($shown);
 
         return ProblemHelpData::from([
-            'readKey' => $picker->readKey,
             'recipients' => $recipients,
             'next' => $this->next($matching, $picker, $owner),
             'previous' => $picker->page->previous($owner),

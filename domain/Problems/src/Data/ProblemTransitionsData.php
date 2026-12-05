@@ -15,7 +15,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProblemTransitionsData extends Data
 {
     public function __construct(
-        public readonly string $readKey,
         /**
          * @var list<ProblemTransitionData>
          */

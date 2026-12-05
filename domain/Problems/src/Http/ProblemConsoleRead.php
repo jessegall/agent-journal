@@ -82,7 +82,7 @@ final readonly class ProblemConsoleRead
 
         $items->newestFirst();
 
-        return $this->page($items, $view->section, $view->severity, $view->page, $view->readKey, $owner);
+        return $this->page($items, $view->section, $view->severity, $view->page, $owner);
     }
 
     /**
@@ -97,7 +97,7 @@ final readonly class ProblemConsoleRead
         if ($view->section === ProblemSection::Ignored) {
             $hidden = Problem::query()->active()->hiddenFrom($owner)->newestFirst();
 
-            return $this->page($hidden, $view->section, null, $view->page, $view->readKey, $owner);
+            return $this->page($hidden, $view->section, null, $view->page, $owner);
         }
 
         $status = $view->section === ProblemSection::Fixed ? ProblemStatus::Fixed : ProblemStatus::Cleared;
@@ -107,7 +107,7 @@ final readonly class ProblemConsoleRead
             $items->closedSince($view->startOfToday(CarbonImmutable::now()), $view->isOlder);
         }
 
-        return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $view->readKey, $owner);
+        return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $owner);
     }
 
     /**
@@ -123,7 +123,6 @@ final readonly class ProblemConsoleRead
         $oldestKept = (int) ProblemChange::query()->min('sequence');
 
         return ProblemTransitionsData::from([
-            'readKey' => $cursor->readKey,
             'entries' => $shown->values()->all(),
             'nextSequence' => $shown->last()->sequence ?? $cursor->after,
             'hasMore' => $changes->count() > ProblemPage::SIZE,
@@ -149,14 +148,12 @@ final readonly class ProblemConsoleRead
         ProblemSection $section,
         ProblemSeverity|null $severity,
         ProblemPage $page,
-        string $readKey,
         ActorReference $owner,
     ): ProblemConsoleData {
         $found = $items->withHandoffMessage()->offset($page->offset)->limit(ProblemPage::SIZE + 1)->get();
         $shown = $found->take(ProblemPage::SIZE)->values();
 
         return ProblemConsoleData::from([
-            'readKey' => $readKey,
             'section' => $section,
             'severity' => $severity,
             'items' => $this->itemsOf($shown),

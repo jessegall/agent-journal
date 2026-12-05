@@ -9,7 +9,6 @@ readonly label: string | null,
 readonly createdAt: string | null,
 };
 export type ProblemConsoleData = {
-readonly readKey: string,
 readonly section: ProblemSection,
 readonly severity: ProblemSeverity | null,
 readonly items: ProblemListItemData[],
@@ -17,7 +16,6 @@ readonly previous: string | null,
 readonly next: string | null,
 };
 export type ProblemHelpData = {
-readonly readKey: string,
 readonly recipients: ProblemRecipientData[],
 readonly next: string | null,
 readonly previous: string | null,
@@ -51,7 +49,7 @@ readonly hasHelp: boolean,
 readonly isRecipientRead: boolean,
 readonly repairResult: string | null,
 };
-export type ProblemReason = 'call-refused' | 'call-unreachable' | 'contained-quiet' | 'release-mismatch' | 'missing' | 'stopped' | 'unhealthy' | 'failed-step';
+export type ProblemReason = 'call-refused' | 'call-unreachable' | 'contained-quiet' | 'release-mismatch' | 'missing' | 'stopped' | 'unhealthy' | 'failed-step' | 'browser-error';
 export type ProblemRecipientData = {
 readonly id: string,
 readonly label: string,
@@ -96,10 +94,9 @@ readonly label: string | null,
 };
 export type ProblemTransitionType = 'new' | 'changed' | 'fixed' | 'cleared' | 'handed-off' | 'preferences';
 export type ProblemTransitionsData = {
-readonly readKey: string,
 readonly entries: ProblemTransitionData[],
 readonly nextSequence: number,
 readonly hasMore: boolean,
 readonly hasRetentionGap: boolean,
 };
-export type ProblemType = 'installation-service';
+export type ProblemType = 'installation-service' | 'browser-error';

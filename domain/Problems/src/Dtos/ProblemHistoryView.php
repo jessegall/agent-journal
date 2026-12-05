@@ -13,12 +13,10 @@ use Spatie\LaravelData\Dto;
 
 /**
  * What the console asks of one collapsed group: Cleared, Fixed for you split into Today and Earlier fixes by the
- * browser's time zone, or Ignored, with the page and the read key; an unknown zone counts as UTC.
+ * browser's time zone, or Ignored, with the page; an unknown zone counts as UTC.
  */
 final class ProblemHistoryView extends Dto
 {
-    private const int READ_KEY_MAXIMUM = 64;
-
     private const int ZONE_MAXIMUM = 64;
 
     public function __construct(
@@ -26,7 +24,6 @@ final class ProblemHistoryView extends Dto
         public readonly bool $isOlder,
         public readonly DateTimeZone $zone,
         public readonly ProblemPage $page,
-        public readonly string $readKey,
     ) {}
 
     public static function fromRequest(Request $request, ActorReference $viewer): self
@@ -37,14 +34,12 @@ final class ProblemHistoryView extends Dto
         $list = $section->value.($isOlder ? ':older' : ':today');
 
         $page = ProblemPage::fromCursor($list, $request->string('historyCursor')->toString(), $viewer);
-        $readKey = $request->string('historyReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString();
 
         return new self(
             $section,
             $isOlder,
             $zone,
             $page,
-            $readKey,
         );
     }
 
