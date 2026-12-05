@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire;
 
-use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\DockLink;
 use JsonSerializable;
 
 /**
  * One entry's card as the browser receives it: the wire version, the entry and the source, its header, the
- * page it opens and its root element. A card past its budget, or one whose elements cannot be written, carries only its
- * header.
+ * page it opens and its root element. A card past its budget carries only its header.
  */
 final readonly class EncodedCard implements JsonSerializable
 {
@@ -38,23 +36,6 @@ final readonly class EncodedCard implements JsonSerializable
         public array|null $root,
     ) {
         $this->accessibleName = $header['title'];
-    }
-
-    /**
-     * A card whose elements could not be written: its header alone, without a state or details.
-     */
-    public static function headerOnly(string $entryId, DockIdentity $source, DockHeader $header): self
-    {
-        $plainHeader = [
-            'title' => $header->title,
-            'value' => $header->value,
-            'icon' => $header->icon->value,
-            'state' => null,
-            'details' => [],
-            'width' => $header->width->value,
-        ];
-
-        return new self($entryId, $source, $plainHeader, null, null);
     }
 
     public function jsonSerialize(): mixed

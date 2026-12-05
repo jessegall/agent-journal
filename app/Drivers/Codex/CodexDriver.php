@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Docker\Concerns\NamesItsDockerfile;
+use App\Drivers\AgentContainerService;
 use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
+use App\Mcp\Servers\BoostDocsServer;
 
 /**
  * Codex as an agent's driver: its image is the base agent image with Codex and its settings, and it answers one
@@ -81,6 +83,8 @@ final readonly class CodexDriver implements ContainerDriver
             'exec',
         ];
 
+        $boost = $this->boostSettings();
+
         return [
             ...$exec,
             '--model',
@@ -90,6 +94,7 @@ final readonly class CodexDriver implements ContainerDriver
             '--dangerously-bypass-approvals-and-sandbox',
             '--dangerously-bypass-hook-trust',
             '--skip-git-repo-check',
+            ...$boost,
             $run->prompt,
         ];
     }
@@ -139,5 +144,24 @@ final readonly class CodexDriver implements ContainerDriver
     public function defaultEffort(): string
     {
         return 'medium';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function boostSettings(): array
+    {
+        if (! BoostDocsServer::isAvailable()) {
+            return [];
+        }
+
+        $url = AgentContainerService::JOURNAL_URL.BoostDocsServer::PATH;
+
+        return [
+            '--config',
+            "mcp_servers.laravel-boost.url=\"{$url}\"",
+            '--config',
+            'mcp_servers.laravel-boost.bearer_token_env_var="JOURNAL_TOKEN"',
+        ];
     }
 }

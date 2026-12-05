@@ -16,11 +16,7 @@ use Domain\Chat\Data\DockedSourceData;
 use Domain\Chat\Data\DockListData;
 use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Enums\DockedStatus;
-use Domain\Chat\Exceptions\DockCardInvalid;
-use Domain\Chat\Exceptions\DockDefinitionInvalid;
-use Domain\Chat\Exceptions\ElementMapInvalid;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Illuminate\Container\Container;
@@ -139,8 +135,7 @@ final readonly class DockPageReader
     }
 
     /**
-     * Each type's cards composed by its owner, one batch per type; a type no longer registered, or an owner that
-     * composes a card against the card language, shows none of its cards.
+     * Each type's cards composed by its owner, one batch per type that remains registered.
      *
      * @param  Collection<int, DockEntry>  $entries
      */
@@ -162,32 +157,23 @@ final readonly class DockPageReader
         $cards = new DockCards();
 
         foreach (collect($sources)->groupBy(fn (DockIdentity $source) => $source->type) as $type => $ofType) {
-            try {
-                $definition = $this->registry->definition((string) $type);
-                /**
-                 * @var DockableProvider $provider
-                 */
-                $provider = $this->container->make($definition->provider);
-                $ids = array_values($ofType->map(fn (DockIdentity $source) => $source->id)->all());
+            $dockType = (string) $type;
 
-                foreach ($provider->cardsFor($definition, $ids, $context) as $composed) {
-                    $cards->add($composed);
-                }
-            } catch (DockDefinitionInvalid|DockCardInvalid) {
+            if (! $this->registry->offersDock($dockType)) {
                 continue;
+            }
+
+            $definition = $this->registry->definition($dockType);
+            /** @var DockableProvider $provider */
+            $provider = $this->container->make($definition->provider);
+            $ids = array_values($ofType->map(fn (DockIdentity $source) => $source->id)->all());
+
+            foreach ($provider->cardsFor($definition, $ids, $context) as $composed) {
+                $cards->add($composed);
             }
         }
 
         return $cards;
-    }
-
-    private function encoded(DockCard $card, DockEntry $entry): EncodedCard
-    {
-        try {
-            return $this->encoder->encode($card, $entry->id, $entry->source);
-        } catch (ElementMapInvalid) {
-            return EncodedCard::headerOnly($entry->id, $entry->source, $card->header);
-        }
     }
 
     private static function listed(DockEntry $entry, EncodedCard|null $card): DockedSourceData
@@ -241,7 +227,7 @@ final readonly class DockPageReader
                     continue;
                 }
 
-                $encoded = $this->encoded($card->get(), $entry);
+                $encoded = $this->encoder->encode($card->get(), $entry->id, $entry->source);
                 $size = strlen((string) json_encode($encoded));
 
                 if ($bytes + $size > self::BYTE_LIMIT) {

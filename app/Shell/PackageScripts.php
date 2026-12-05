@@ -124,7 +124,7 @@ final readonly class PackageScripts
     {
         try {
             return PackageFile::from(json_decode($text, true, 512, JSON_THROW_ON_ERROR));
-        } catch (JsonException|CannotCreateData|TypeError) {
+        } catch (JsonException|CannotCreateData|TypeError $invalidPackage) {
             return new PackageFile();
         }
     }

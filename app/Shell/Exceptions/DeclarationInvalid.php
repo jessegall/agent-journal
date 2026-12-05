@@ -39,6 +39,11 @@ final class DeclarationInvalid extends RuntimeException implements CodedRefusal,
         return new self("The declarations are not JSON: {$cause->getMessage()}", ['declarations'], $cause);
     }
 
+    public static function invalidFile(Throwable $cause): self
+    {
+        return new self('The declaration file does not have the requested fields.', ['declarations'], $cause);
+    }
+
     protected function status(): int
     {
         return 422;

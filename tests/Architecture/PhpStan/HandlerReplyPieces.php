@@ -16,25 +16,9 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 
-/**
- * What the handler answer checks share: whether the scope is a command handler's handle method, the result its command
- * declares, and which parts are protocol parts that are no business value.
- */
+/** The command result and protocol values a handler can receive from the bus. */
 final class HandlerReplyPieces
 {
-    /**
-     * Protocol parts a handler gives the bus; none of them is a business value.
-     */
-    private const array PROTOCOL_PIECES = [
-        Command::class,
-        Event::class,
-        AfterCommit::class,
-        AgentState::class,
-        Decision::class,
-        ContextLine::class,
-        MessageLine::class,
-    ];
-
     /**
      * Parts that answer null when yielded: everything a handler gives that is no child command.
      */
@@ -53,9 +37,8 @@ final class HandlerReplyPieces
     public static function declaredResult(Scope $scope): Type|null
     {
         $function = $scope->getFunction();
-        $class = $scope->getClassReflection();
 
-        if ($function === null || $class === null || $function->getName() !== 'handle') {
+        if ($function === null || $function->getName() !== 'handle') {
             return null;
         }
 
@@ -64,7 +47,9 @@ final class HandlerReplyPieces
             return null;
         }
 
-        if (! $class->implementsInterface(CommandHandler::class)) {
+        $class = $scope->getClassReflection();
+
+        if ($class === null || ! $class->implementsInterface(CommandHandler::class)) {
             return null;
         }
 
@@ -90,34 +75,12 @@ final class HandlerReplyPieces
     }
 
     /**
-     * Whether the type may be one of the protocol parts.
-     */
-    public static function canBeProtocolPiece(Type $type): bool
-    {
-        return self::canBeAny($type, self::PROTOCOL_PIECES);
-    }
-
-    /**
      * Whether the type is surely a part a yield answers with null.
      */
     public static function repliesNull(Type $type): bool
     {
         foreach (self::NULL_REPLY_PIECES as $class) {
             if (new ObjectType($class)->isSuperTypeOf($type)->yes()) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param  list<class-string>  $classes
-     */
-    private static function canBeAny(Type $type, array $classes): bool
-    {
-        foreach ($classes as $class) {
-            if (! new ObjectType($class)->isSuperTypeOf($type)->no()) {
                 return true;
             }
         }

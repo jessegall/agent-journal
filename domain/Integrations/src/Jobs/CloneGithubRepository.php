@@ -90,7 +90,9 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         $credential = bin2hex($random);
         $digest = hash('sha256', $credential);
 
-        if (! $this->settle($commands, new StartGithubCloneCommand($import->id, $digest))) {
+        $refusal = $this->settle($commands, new StartGithubCloneCommand($import->id, $digest));
+
+        if ($refusal !== null) {
             return;
         }
 
@@ -153,13 +155,13 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
     private function settle(
         JournalCommands $commands,
         StartGithubCloneCommand|FinishGithubCloneCommand|FailGithubCloneCommand $command,
-    ): bool {
+    ): GithubImportRefused|null {
         try {
             $commands->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $command);
-        } catch (GithubImportRefused) {
-            return false;
+        } catch (GithubImportRefused $refusal) {
+            return $refusal;
         }
 
-        return true;
+        return null;
     }
 }

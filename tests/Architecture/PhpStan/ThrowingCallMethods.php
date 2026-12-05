@@ -20,6 +20,10 @@ final readonly class ThrowingCallMethods implements MethodsClassReflectionExtens
 
     public function hasMethod(ClassReflection $classReflection, string $methodName): bool
     {
+        if ($classReflection->getName() !== ThrowingCall::class) {
+            return false;
+        }
+
         $exception = $this->exceptionOf($classReflection);
 
         return $exception instanceof ClassReflection && $exception->hasNativeMethod($methodName);
@@ -34,13 +38,11 @@ final readonly class ThrowingCallMethods implements MethodsClassReflectionExtens
     }
 
     /**
-     * The exception the proxy throws, as its template names it; none for another class or an unresolved template.
+     * The exception named by the proxy's template, if it resolves to an installed class.
      */
     private function exceptionOf(ClassReflection $classReflection): ClassReflection|null
     {
-        $type = $classReflection->getName() === ThrowingCall::class
-            ? $classReflection->getActiveTemplateTypeMap()->getType('TException')
-            : null;
+        $type = $classReflection->getActiveTemplateTypeMap()->getType('TException');
         $name = $type?->getObjectClassNames()[0] ?? null;
 
         if ($name === null || ! $this->reflections->hasClass($name)) {
