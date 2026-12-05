@@ -6,6 +6,7 @@ use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
 use Domain\Chat\Http\Controllers\AgentChatsController;
+use Domain\Chat\Http\Controllers\AgentSheetsController;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
 use Domain\Chat\Http\Controllers\ChangeAgentProjectsController;
 use Domain\Chat\Http\Controllers\ChatController;
@@ -122,5 +123,16 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journa
         Route::get('/agents/{agent}/chats', AgentChatsController::class)
             ->whereUlid('agent')
             ->name('agents.chats')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
+
+        // An agent's Recent activity and Terminal, each in a sheet beside the agent's page at its own address.
+        Route::get('/agents/{agent}/activity', [AgentSheetsController::class, 'activity'])
+            ->whereUlid('agent')
+            ->name('agents.activity')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
+
+        Route::get('/agents/{agent}/terminal', [AgentSheetsController::class, 'terminal'])
+            ->whereUlid('agent')
+            ->name('agents.terminal')
             ->defaults(DeclaredPages::PAGE_MARK, true);
     });

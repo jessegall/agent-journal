@@ -10,12 +10,12 @@ use App\Agents\Models\Agent;
 use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
-use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
-use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
+use Domain\Chat\Http\Pages\AgentSheets\AgentActivitySheetPage;
+use Domain\Chat\Http\Pages\AgentSheets\AgentTerminalSheetPage;
 
 /**
- * The viewer's chat with an agent opens on that chat's own page, with the agent's terminal or recent activity beside it
- * as its other ways; with no such chat yet there is none to open.
+ * The viewer's chat with an agent opens on that chat's own page; its other ways open the agent's terminal or recent
+ * activity in a sheet beside the agent's own page. With no such chat yet there is none to open.
  */
 final readonly class ChatOfAgent implements AgentConversationOpening
 {
@@ -39,8 +39,8 @@ final readonly class ChatOfAgent implements AgentConversationOpening
         }
 
         $address = route('chat.show', ['chat' => $chat->id], false);
-        $terminal = $this->childPageAddress(ChatTerminalPage::ROUTE, $chat->id, $agentId);
-        $activity = $this->childPageAddress(ChatActivityPage::ROUTE, $chat->id, $agentId);
+        $terminal = route(AgentTerminalSheetPage::ROUTE, ['agent' => $agentId], false);
+        $activity = route(AgentActivitySheetPage::ROUTE, ['agent' => $agentId], false);
 
         $options = [
             PageActionData::visit(self::TERMINAL, $terminal, Icon::Terminal),
@@ -48,15 +48,5 @@ final readonly class ChatOfAgent implements AgentConversationOpening
         ];
 
         return PageActionData::visit(self::OPEN, $address, Icon::Speech)->withOptions($options, self::OPTIONS);
-    }
-
-    private function childPageAddress(string $route, string $chatId, string $agentId): string
-    {
-        $values = [
-            'chat' => $chatId,
-            'agent' => $agentId,
-        ];
-
-        return route($route, $values, false);
     }
 }

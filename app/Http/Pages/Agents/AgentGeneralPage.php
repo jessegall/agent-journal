@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent's General tab, its own address: what it runs on and the facts about it.
  */
 #[TypeScript]
-final class AgentGeneralPage extends AgentShowPageLayout
+class AgentGeneralPage extends AgentShowPageLayout
 {
     public const string ROUTE = 'agents.agent';
 

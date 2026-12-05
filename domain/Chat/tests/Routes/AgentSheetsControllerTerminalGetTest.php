@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Routes;
+
+use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Http\Pages\ChildPages\ChildPageVisit;
+use Domain\Chat\ChatDomain;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner opens an agent's Terminal in a sheet beside the agent's own page, its General tab still chosen under it; a
+ * visit from the agent's page reads only the sheet page's properties.
+ */
+#[TestsRoute('GET', 'agents.terminal')]
+final class AgentSheetsControllerTerminalGetTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_agent_page_opens_the_terminal_sheet_beside_its_general_tab(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $agent = $this->journal->agentCalled('Agent 2');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('agents.terminal', ['agent' => $agent->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
+                ->where('target.id', $agent->id)
+                ->where('tab', 'general')
+                ->where('sheet.key', 'terminal')
+                ->where('sheet.component.path', 'components/terminal/AgentTerminalView')
+                ->where('terminal.agentName', 'Agent 2')
+                ->has('layout')
+                ->etc());
+    }
+
+    public function test_a_visit_from_the_agent_page_reads_only_the_sheet_page_properties(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+        $agent = $this->journal->agentCalled('Agent 2');
+
+        $shownAddress = route('agents.agent', ['agent' => $agent->id], false);
+        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':'.$shownAddress;
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('agents.terminal', ['agent' => $agent->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->reload(
+                fn (AssertableInertia $sheet) => $sheet->where('sheet.key', 'terminal')
+                    ->has('terminal')
+                    ->has('facts')
+                    ->missing('layout')
+                    ->etc(),
+                only: $placeholder,
+            ));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent')->user('Member');
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['agent' => $journal->agentCalled('Agent 2')->id])
+            ->hiddenFrom('Member');
+    }
+}

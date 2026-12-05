@@ -8,6 +8,7 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
 use App\Http\Contracts\AgentConversationOpening;
+use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Home\HomeSourceRegistry;
 use App\Inboxes\Contracts\DepartingInboxes;
@@ -26,6 +27,8 @@ use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
 use Domain\Chat\Http\Pages\Agents\AgentChatsPage;
+use Domain\Chat\Http\Pages\AgentSheets\AgentActivitySheetPage;
+use Domain\Chat\Http\Pages\AgentSheets\AgentTerminalSheetPage;
 use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
@@ -102,6 +105,8 @@ final class ChatServiceProvider extends ServiceProvider
         AgentShowPageLayout::registerChild(AgentChatsPage::class);
         ChatPage::registerChild(ChatTerminalPage::class);
         ChatPage::registerChild(ChatActivityPage::class);
+        AgentSheetPageLayout::registerChild(AgentTerminalSheetPage::class);
+        AgentSheetPageLayout::registerChild(AgentActivitySheetPage::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }

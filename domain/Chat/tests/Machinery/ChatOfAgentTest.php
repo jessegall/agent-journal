@@ -22,7 +22,7 @@ final class ChatOfAgentTest extends TestCase
 
     protected const array TABLES = [];
 
-    public function test_the_chat_opens_on_its_page_or_with_the_agents_terminal_or_activity_beside_it(): void
+    public function test_the_chat_opens_on_its_page_and_the_agents_terminal_or_activity_in_a_sheet_on_its_page(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2');
@@ -33,9 +33,9 @@ final class ChatOfAgentTest extends TestCase
         $opening = $this->app->make(ChatOfAgent::class)->openingOf($agent->id);
 
         $chatAddress = route('chat.show', ['chat' => $inbox->id], false);
-        $childValues = ['chat' => $inbox->id, 'agent' => $agent->id];
-        $terminalAddress = route('chat.agent-terminal', $childValues, false);
-        $activityAddress = route('chat.agent-activity', $childValues, false);
+        $sheetValues = ['agent' => $agent->id];
+        $terminalAddress = route('agents.terminal', $sheetValues, false);
+        $activityAddress = route('agents.activity', $sheetValues, false);
         $optionAddresses = array_map($this->addressOf(...), $opening->options ?? []);
         $this->assertSame($chatAddress, $opening?->href);
         $this->assertSame([$terminalAddress, $activityAddress], $optionAddresses);

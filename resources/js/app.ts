@@ -4,6 +4,8 @@ import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@/echo";
 import { pressedButtons } from "@/framework/pressedButtons";
 import { watchRequestBursts } from "@/framework/requestBursts";
+import { registerInertiaMiddleware } from "@/framework/inertiaMiddleware";
+import { childPageVisit } from "@/framework/childPageVisits";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 import SetupLayout from "@layouts/SetupLayout.vue";
 import { followProjectChoice } from "@/composables/useProject";
@@ -30,6 +32,7 @@ const pages = Object.fromEntries(
 // The same entry renders pages on the server, where there is no page to watch: these run only in the browser.
 if (!import.meta.env.SSR) {
     pressedButtons.watch();
+    registerInertiaMiddleware(childPageVisit);
 
     if (import.meta.env.DEV) {
         watchRequestBursts();

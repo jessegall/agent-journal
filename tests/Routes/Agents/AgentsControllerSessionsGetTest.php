@@ -6,6 +6,7 @@ namespace Tests\Routes\Agents;
 
 use App\Agents\Models\AgentSession;
 use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Http\Pages\ChildPages\ChildPageVisit;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -35,6 +36,27 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
                 ->where('tab', 'sessions')
                 ->missing('facts')
                 ->etc(),
+        );
+    }
+
+    public function test_a_visit_from_another_tab_of_the_agent_reads_only_the_sessions_tab_properties(): void
+    {
+        $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer');
+        $writer = $this->journal->agentCalled('Writer');
+        $address = route('agents.sessions', ['agent' => $writer->id]);
+
+        $shownAddress = route('agents.subagents', ['agent' => $writer->id], false);
+        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':'.$shownAddress;
+
+        $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->reload(
+                fn (AssertableInertia $child) => $child->has('sessionItems')
+                    ->where('tab', 'sessions')
+                    ->where('target.id', $writer->id)
+                    ->missing('layout')
+                    ->etc(),
+                only: $placeholder,
+            ),
         );
     }
 

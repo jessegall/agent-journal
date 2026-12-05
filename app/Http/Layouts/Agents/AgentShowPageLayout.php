@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Agents;
 
 use App\Http\Pages\Agents\Data\AgentPageTargetData;
+use App\Http\Pages\Agents\Data\AgentSheetData;
 use App\Http\Pages\Agents\Resolvers\AgentPageTargetResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
@@ -38,6 +39,14 @@ abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage
     #[Computed]
     public PageComponentData $tabComponent {
         get => $this->tabComponent ??= $this->tabComponent();
+    }
+
+    /**
+     * The sheet open beside the agent; none on a page without one, so a visit from a sheet to a tab closes it.
+     */
+    #[Computed]
+    public AgentSheetData|null $sheet {
+        get => null;
     }
 
     /**

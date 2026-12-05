@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages\AgentSheets;
+
+use App\Http\Layouts\Agents\AgentSheetPageLayout;
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Data\PageComponentData;
+use Domain\Chat\Data\AgentTerminalData;
+use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An agent's page with its Terminal open in a sheet beside it, at its own address.
+ */
+#[TypeScript]
+final class AgentTerminalSheetPage extends AgentSheetPageLayout
+{
+    public const string ROUTE = 'agents.terminal';
+
+    #[Resolver(AgentTerminalResolver::class)]
+    public AgentTerminalData $terminal;
+
+    public static function key(): string
+    {
+        return 'terminal';
+    }
+
+    public static function label(): string
+    {
+        return 'Terminal';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    protected static function sheetComponent(): PageComponentData
+    {
+        return new PageComponentData('Chat', 'components/terminal/AgentTerminalView');
+    }
+}

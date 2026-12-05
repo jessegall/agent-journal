@@ -9,6 +9,7 @@ import { show as chatPage } from "@generated/routes/chat";
 import { pageComponent } from "@layouts/pageComponents";
 import PanelContent from "@components/reader/PanelContent.vue";
 import Splitter from "./partials/Splitter.vue";
+import BesidePanel from "@components/layout/BesidePanel.vue";
 import { provideHostKey } from "@shared/hostKey";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
 import { useChatSplit } from "../../composables/useChatSplit";
@@ -84,29 +85,19 @@ function closePanel(): void {
             </div>
             <template v-if="panel && panelView">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" aria-label="Width of the chat" />
-                <section
-                    class="flex min-w-0 flex-1 flex-col border-l border-border bg-raised"
-                    :aria-label="`${panel.label} beside the chat`"
-                    data-chat-split
-                    @keydown.esc.stop="closePanel"
-                >
+                <BesidePanel :label="`${panel.label} beside the chat`" data-chat-split @close="closePanel">
                     <component :is="panelView" v-bind="{ ...$attrs, agentId: panel.agentId }" @close="closePanel" />
-                </section>
+                </BesidePanel>
             </template>
             <template v-else-if="shownSplit">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" aria-label="Width of the chat" />
-                <section
-                    class="flex min-w-0 flex-1 flex-col border-l border-border bg-raised"
-                    :aria-label="`${shownSplit.label} beside the chat`"
-                    data-chat-split
-                    @keydown.esc.stop="split.close"
-                >
+                <BesidePanel :label="`${shownSplit.label} beside the chat`" data-chat-split @close="split.close">
                     <PanelContent
                         :record-type="shownSplit.recordType"
                         :record-key="shownSplit.recordKey"
                         @close="split.close"
                     />
-                </section>
+                </BesidePanel>
             </template>
         </div>
     </div>

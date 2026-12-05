@@ -6,20 +6,34 @@ import HeaderActions from "@components/reader/HeaderActions.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { pageComponent } from "@layouts/pageComponents";
+import BesidePanel from "@components/layout/BesidePanel.vue";
+import { router } from "@inertiajs/vue3";
+import { agent as agentPage } from "@/routes/agents";
 import DeleteAgentController from "@/actions/App/Http/Controllers/Agents/DeleteAgentController";
 import StopAgentController from "@/actions/App/Http/Controllers/Agents/StopAgentController";
-import type { AgentPageTargetData, PageComponentData } from "@/generated/types/core";
+import type { AgentPageTargetData, AgentSheetData, PageComponentData } from "@/generated/types/core";
 import { sendPageAction } from "@shared/pageActions";
 
 /**
  * One agent beside the Agents list: its header and its tabs. Each tab is a page of its own at its own address, and the
- * page names the component that fills the space below the tabs, drawn with the page's props.
+ * page names the component that fills the space below the tabs, drawn with the page's props. A page with a sheet, such
+ * as the agent's terminal, draws it beside the agent, and closing it goes back to the agent's own address.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: AgentPageTargetData; tab: string; tabComponent: PageComponentData }>();
+const props = defineProps<{
+    target: AgentPageTargetData;
+    tab: string;
+    tabComponent: PageComponentData;
+    sheet: AgentSheetData | null;
+}>();
 const deleting = ref(false);
 const stopping = ref(false);
 const tabView = computed(() => pageComponent(props.tabComponent));
+const sheetView = computed(() => (props.sheet === null ? null : pageComponent(props.sheet.component)));
+
+function closeSheet(): void {
+    router.visit(agentPage(props.target.id).url, { preserveScroll: true });
+}
 
 function stopAgent(): void {
     stopping.value = true;
@@ -37,26 +51,33 @@ function deleteAgent(): void {
 </script>
 
 <template>
-    <Reader compact :title="target.name" data-agent-reader>
-        <template #actions>
-            <HeaderActions :actions="target.actions" />
-            <template v-if="target.liveSessionId !== null">
-                <Button size="small" variant="bordered" :disabled="stopping" data-stop-agent @click="stopAgent">Stop</Button>
+    <div class="flex h-full min-h-0">
+        <Reader compact :title="target.name" data-agent-reader>
+            <template #actions>
+                <HeaderActions :actions="target.actions" />
+                <template v-if="target.liveSessionId !== null">
+                    <Button size="small" variant="bordered" :disabled="stopping" data-stop-agent @click="stopAgent">Stop</Button>
+                </template>
+                <span data-delete-agent>
+                    <ConfirmAction
+                        label="Delete agent"
+                        :question="`Delete ${target.name}? It stops and leaves the list; its history stays.`"
+                        confirm-label="Delete"
+                        :pending="deleting"
+                        @confirm="deleteAgent"
+                    />
+                </span>
             </template>
-            <span data-delete-agent>
-                <ConfirmAction
-                    label="Delete agent"
-                    :question="`Delete ${target.name}? It stops and leaves the list; its history stays.`"
-                    confirm-label="Delete"
-                    :pending="deleting"
-                    @confirm="deleteAgent"
-                />
-            </span>
+            <Tabs :model-value="tab" :tabs="target.tabs" label="Agent">
+                <template #[tab]>
+                    <component :is="tabView" v-bind="{ ...$attrs, target }" />
+                </template>
+            </Tabs>
+        </Reader>
+        <template v-if="sheet && sheetView">
+            <BesidePanel :label="`${sheet.label} beside ${target.name}`" data-agent-sheet @close="closeSheet">
+                <component :is="sheetView" v-bind="{ ...$attrs, agentId: target.id }" @close="closeSheet" />
+            </BesidePanel>
         </template>
-        <Tabs :model-value="tab" :tabs="target.tabs" label="Agent">
-            <template #[tab]>
-                <component :is="tabView" v-bind="{ ...$attrs, target }" />
-            </template>
-        </Tabs>
-    </Reader>
+    </div>
 </template>

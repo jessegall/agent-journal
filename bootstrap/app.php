@@ -6,6 +6,7 @@ use App\Http\Middleware\Agents\AuthenticateAgent;
 use App\Http\Middleware\AuthenticateUser;
 use App\Http\Middleware\RecordRequests;
 use App\Http\Middleware\Web\HandleInertiaRequests;
+use App\Http\Middleware\Web\ReadChildPageProps;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Http\Middleware\Web\RequireCheck;
 use App\Http\Middleware\Web\RequireDomain;
@@ -62,6 +63,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             ReadIdempotencyKey::class,
             SelectProject::class,
+            ReadChildPageProps::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

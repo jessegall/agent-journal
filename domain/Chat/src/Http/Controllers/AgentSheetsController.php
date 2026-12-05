@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Controllers;
+
+use App\Http\Controllers\JournalController;
+use Domain\Chat\Http\Pages\AgentSheets\AgentActivitySheetPage;
+use Domain\Chat\Http\Pages\AgentSheets\AgentTerminalSheetPage;
+use Inertia\Response;
+
+/**
+ * An agent's page with its Recent activity or its Terminal open in a sheet beside it.
+ */
+final readonly class AgentSheetsController extends JournalController
+{
+    public function activity(): Response
+    {
+        return $this->renderPage(AgentActivitySheetPage::class);
+    }
+
+    public function terminal(): Response
+    {
+        return $this->renderPage(AgentTerminalSheetPage::class);
+    }
+}

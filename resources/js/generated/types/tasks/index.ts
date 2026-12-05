@@ -1,4 +1,4 @@
-import { ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData } from '../core';
+import { ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData, AgentSheetData } from '../core';
 import { CommentList } from '../comments';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 export type AgentTasksInput = {
@@ -10,6 +10,7 @@ records: AgentItemPageData,
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
+sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
 };
 export type TaskActionsData = {

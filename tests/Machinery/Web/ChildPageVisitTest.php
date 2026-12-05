@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Web;
+
+use App\Http\Pages\Agents\AgentSessionsPage;
+use App\Http\Pages\ChildPages\ChildPageVisit;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use Inertia\Support\Header;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\TestCase;
+
+/**
+ * A visit the browser sends partial with the child page placeholder reads only the properties the child page and its
+ * child layouts declare, beside any it names itself, when the address shown is of the same record; a visit from
+ * another record or the list alone is sent whole.
+ */
+#[TestsMachinery(ChildPageVisit::class)]
+final class ChildPageVisitTest extends TestCase
+{
+    private const string SESSIONS = '/agents/01JAGENTS00000000000000001/sessions';
+
+    private const string SAME_AGENT = '/agents/01JAGENTS00000000000000001/subagents';
+
+    private const string OTHER_AGENT = '/agents/01JAGENTS00000000000000002/subagents';
+
+    public function test_from_another_page_of_the_same_record_the_placeholder_becomes_the_child_page_properties(): void
+    {
+        $request = $this->visitFrom(self::SAME_AGENT, ChildPageVisit::PROPERTIES_PLACEHOLDER);
+
+        $this->childPageVisit()->restrictTo($request, AgentSessionsPage::class);
+
+        $this->assertEqualsCanonicalizing(['sessionItems', 'sheet', 'target', 'tab', 'tabComponent'], $this->requested($request));
+    }
+
+    public function test_the_props_a_visit_names_are_kept_beside_the_child_page_properties(): void
+    {
+        $request = $this->visitFrom(self::SAME_AGENT, 'layout,'.ChildPageVisit::PROPERTIES_PLACEHOLDER);
+
+        $this->childPageVisit()->restrictTo($request, AgentSessionsPage::class);
+
+        $expected = ['layout', 'sessionItems', 'sheet', 'target', 'tab', 'tabComponent'];
+        $this->assertEqualsCanonicalizing($expected, $this->requested($request));
+    }
+
+    public function test_from_another_record_or_the_list_alone_the_page_is_sent_whole(): void
+    {
+        $fromOtherAgent = $this->visitFrom(self::OTHER_AGENT, ChildPageVisit::PROPERTIES_PLACEHOLDER);
+        $fromList = $this->visitFrom('/agents', ChildPageVisit::PROPERTIES_PLACEHOLDER);
+
+        $this->childPageVisit()->restrictTo($fromOtherAgent, AgentSessionsPage::class);
+        $this->childPageVisit()->restrictTo($fromList, AgentSessionsPage::class);
+
+        $this->assertFalse($fromOtherAgent->headers->has(Header::PARTIAL_ONLY));
+        $this->assertFalse($fromList->headers->has(Header::PARTIAL_ONLY));
+    }
+
+    public function test_a_visit_without_the_placeholder_is_left_as_it_came(): void
+    {
+        $request = $this->visitFrom(self::SAME_AGENT, 'layout');
+
+        $this->childPageVisit()->restrictTo($request, AgentSessionsPage::class);
+
+        $this->assertSame(['layout'], $this->requested($request));
+    }
+
+    private function childPageVisit(): ChildPageVisit
+    {
+        return $this->app->make(ChildPageVisit::class);
+    }
+
+    private function visitFrom(string $shownAddress, string $props): Request
+    {
+        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':'.$shownAddress;
+        $requested = str_replace(ChildPageVisit::PROPERTIES_PLACEHOLDER, $placeholder, $props);
+        $request = Request::create(self::SESSIONS);
+        $request->headers->set(Header::PARTIAL_ONLY, $requested);
+        $route = $this->app->make(Router::class)->getRoutes()->match($request);
+        $request->setRouteResolver(fn () => $route);
+
+        return $request;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function requested(Request $request): array
+    {
+        return explode(',', (string) $request->headers->get(Header::PARTIAL_ONLY));
+    }
+}

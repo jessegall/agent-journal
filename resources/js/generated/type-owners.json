@@ -786,6 +786,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Agents\\Data\\AgentSheetData",
+        "owner": "core",
+        "symbol": "AgentSheetData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\AppContext\\AppContextData",
         "owner": "web",
         "symbol": "AppContextData",
@@ -3909,6 +3915,18 @@
         "class": "Domain\\Chat\\Enums\\StateMark",
         "owner": "chat",
         "symbol": "StateMark",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Http\\Pages\\AgentSheets\\AgentActivitySheetPage",
+        "owner": "chat",
+        "symbol": "AgentActivitySheetPage",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Http\\Pages\\AgentSheets\\AgentTerminalSheetPage",
+        "owner": "chat",
+        "symbol": "AgentTerminalSheetPage",
         "module": "generated/types/chat/index.ts"
     },
     {

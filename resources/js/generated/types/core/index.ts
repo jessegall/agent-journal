@@ -94,6 +94,7 @@ facts: AgentRunFacts,
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
+sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
 };
 export type AgentListFilter = '' | 'all';
@@ -198,7 +199,13 @@ sessionItems: AgentSessionListItemData[],
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
+sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
+};
+export type AgentSheetData = {
+readonly key: string,
+readonly label: string,
+readonly component: PageComponentData,
 };
 export type AgentStackRecordResource = {
 readonly id: string,
@@ -233,6 +240,7 @@ subagentItems: ListPageItemData[],
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
+sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
 };
 export type AgentToolCallResource = {

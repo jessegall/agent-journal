@@ -1,6 +1,6 @@
+import { AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
-import { AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AccountListData } from '../accounts';
 import { DockCardEnvelope } from '../shared';
 import { OutputStream } from '../processes';
@@ -15,12 +15,23 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ActivityMarkType = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
+export type AgentActivitySheetPage = {
+activity: AgentToolCallsData,
+toolCall?: AgentToolCallDetailData,
+tab: string,
+sheet: AgentSheetData | null,
+facts: AgentRunFacts,
+target: AgentPageTargetData,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
 export type AgentChatsPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
+sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
 };
 export type AgentDispatchInput = {
@@ -99,6 +110,15 @@ readonly isProcessConfirmed: boolean,
 export type AgentTerminalData = {
 readonly agentName: string,
 readonly commands: TerminalCommandData[],
+};
+export type AgentTerminalSheetPage = {
+terminal: AgentTerminalData,
+tab: string,
+sheet: AgentSheetData | null,
+facts: AgentRunFacts,
+target: AgentPageTargetData,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
 };
 export type AuthorType = 'agent' | 'user';
 export type CardWidth = 'fitted' | 'full';
