@@ -125,6 +125,7 @@ final class ProfileBase extends Data
             self::writingSubagent(),
             self::readOnlySubagent(),
             self::scriptEditor(),
+            self::reporter(),
         ];
     }
 
@@ -136,6 +137,30 @@ final class ProfileBase extends Data
             'Edits and rehearses the working script of the profile you opened.',
             ModelTier::General,
             [AccessType::Read, AccessType::Edit, AccessType::Create, AccessType::Execute, AccessType::Test],
+            [],
+            ExecutionModeType::RequiredContainer,
+            true,
+            [],
+            OfflineReplyMode::Refuse,
+            false,
+            ExecutionBudgets::defaults(),
+            true,
+            isSystem: true,
+        );
+    }
+
+    /**
+     * The agent the journal starts on a schedule to read what changed and file an update report: it reads and files
+     * reports in the journal only, and changes no project.
+     */
+    public static function reporter(): self
+    {
+        return new self(
+            'reporter',
+            'Reporter',
+            'Reads what changed in the journal and files an update report on a schedule.',
+            ModelTier::General,
+            self::journalWork(),
             [],
             ExecutionModeType::RequiredContainer,
             true,

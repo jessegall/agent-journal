@@ -1339,6 +1339,7 @@ readonly title: string,
 readonly abstract: string | null,
 readonly route: string | null,
 };
+export type RecordChangeType = 'created' | 'changed';
 export type RefusalCode = 'invalid_input' | 'unauthenticated' | 'forbidden' | 'record_unavailable' | 'state_blocked' | 'conflict' | 'request_key_conflict' | 'request_key_expired' | 'stale_continuation' | 'busy' | 'unavailable' | 'cancelled' | 'deadline_expired' | 'outcome_unknown' | 'unsupported_version' | 'profiles_unavailable' | 'admission_refused';
 export type ReplyType = 'delegate' | 'allow' | 'deny' | 'rewrite';
 export type ReportLineType = 'line' | 'error' | 'output';

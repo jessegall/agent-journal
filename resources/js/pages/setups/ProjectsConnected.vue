@@ -5,7 +5,7 @@ import ResourceItem from "@components/list/ResourceItem.vue";
 import { choose } from "@/routes/setups";
 import type { ProjectsConnectedPage } from "@generated/types/setups";
 import SetupItemList from "./partials/SetupItemList.vue";
-import SetupStep from "./partials/SetupStep.vue";
+import SetupStep from "@components/setups/SetupStep.vue";
 
 /**
  * The step after a project is connected: the projects the journal has now, a way to connect another, and the way on.

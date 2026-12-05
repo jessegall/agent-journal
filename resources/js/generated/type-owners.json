@@ -2406,6 +2406,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Records\\Enums\\RecordChangeType",
+        "owner": "core",
+        "symbol": "RecordChangeType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Records\\Enums\\RecordRole",
         "owner": "processes",
         "symbol": "RecordRole",
@@ -4750,6 +4756,30 @@
         "owner": "reminders",
         "symbol": "ReminderResource",
         "module": "generated/types/reminders/index.ts"
+    },
+    {
+        "class": "Domain\\Reporting\\Enums\\ReporterRunStatus",
+        "owner": "reporting",
+        "symbol": "ReporterRunStatus",
+        "module": "generated/types/reporting/index.ts"
+    },
+    {
+        "class": "Domain\\Reporting\\Http\\Pages\\Data\\ReporterSwitchData",
+        "owner": "reporting",
+        "symbol": "ReporterSwitchData",
+        "module": "generated/types/reporting/index.ts"
+    },
+    {
+        "class": "Domain\\Reporting\\Http\\Pages\\UpdateReportsSetupPage",
+        "owner": "reporting",
+        "symbol": "UpdateReportsSetupPage",
+        "module": "generated/types/reporting/index.ts"
+    },
+    {
+        "class": "Domain\\Reporting\\Resources\\ReporterRunResource",
+        "owner": "reporting",
+        "symbol": "ReporterRunResource",
+        "module": "generated/types/reporting/index.ts"
     },
     {
         "class": "Domain\\Rules\\Data\\RuleList",

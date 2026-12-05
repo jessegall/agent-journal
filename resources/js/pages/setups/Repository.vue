@@ -6,7 +6,7 @@ import GithubWay from "@components/projects/GithubWay.vue";
 import { choose, repository as cloneRepository } from "@/routes/setups";
 import type { RepositoryData } from "@generated/types/connections";
 import type { RepositoryPage } from "@generated/types/setups";
-import SetupStep from "./partials/SetupStep.vue";
+import SetupStep from "@components/setups/SetupStep.vue";
 
 /**
  * The step that starts a project from a GitHub repository, with the same GitHub picker as Add project.

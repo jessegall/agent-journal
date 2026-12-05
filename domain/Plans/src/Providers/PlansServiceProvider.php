@@ -6,6 +6,7 @@ namespace Domain\Plans\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
+use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Support\ProjectCode;
@@ -20,6 +21,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Support\PhaseTiming;
+use Domain\Plans\Support\PlanChanges;
 use Domain\Plans\Support\PlanOfTask;
 use Domain\Plans\Support\PlanSummaries;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -44,7 +46,10 @@ final class PlansServiceProvider extends ServiceProvider
         ExceptionHandler $exceptions,
         ReadEntitlements $reads,
         RecordSummaryRegistryContract $summaries,
+        ChangeFeed $changes,
     ): void {
+        $changes->register(PlanChanges::class);
+
         $readGrant = ReadEntitlement::grant(PlanPolicy::class);
 
         $summaries->register(Plan::linkType(), PlanSummaries::class);

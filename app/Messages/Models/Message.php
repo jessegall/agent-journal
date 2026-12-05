@@ -298,6 +298,16 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
+     * The newest messages sent in the window, in any inbox, newest first.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findSentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): Collection
+    {
+        return self::query()->sentBetween($from, $until)->newestNumberFirst()->limit($limit)->get();
+    }
+
+    /**
      * The newest messages of the inbox the reader saw from when it joined, newest first.
      *
      * @return Collection<int, self>
@@ -698,6 +708,17 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function numberedBelow(Builder $query, int $number): void
     {
         $query->where('number', '<', $number);
+    }
+
+    /**
+     * The messages sent from the start of the window up to its end.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function sentBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
+    {
+        $query->where('created_at', '>=', $from)->where('created_at', '<', $until);
     }
 
     /**

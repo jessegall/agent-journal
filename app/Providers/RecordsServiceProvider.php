@@ -9,6 +9,8 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Actors\Contracts\IdentityLinkService;
 use App\Agents\Enums\AccessType;
 use App\Providers\Concerns\LoadsCoreRoutes;
+use App\Records\ChangeFeed;
+use App\Records\Contracts\ChangeFeed as ChangeFeedContract;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordProviderRegistration;
@@ -37,6 +39,8 @@ final class RecordsServiceProvider extends ServiceProvider
         $this->app->bind(RecordProviderRegistration::class, RecordRepository::class);
         $this->app->bind(RecordRepositoryContract::class, RecordRepository::class);
         $this->app->bind(RecordSummaryRegistryContract::class, RecordSummaryRegistry::class);
+        // The feed keeps only the classes registered at boot; each source is built per call.
+        $this->app->singleton(ChangeFeedContract::class, ChangeFeed::class);
         $this->app->bindIf(RecordHolderLabel::class, NoRecordHolderLabel::class);
     }
 

@@ -4,22 +4,35 @@ declare(strict_types=1);
 
 namespace App\Setups;
 
+use App\Setups\Contracts\SetupProvider;
 use App\Setups\Dtos\Support\Setup;
 use App\Setups\Exceptions\SetupUndeclared;
+use Illuminate\Contracts\Container\Container;
 
 /**
  * Every setup the journal offers the owner, in the order they are offered.
  */
 final readonly class SetupCatalogue
 {
-    public function __construct(private WelcomeSetup $welcome) {}
+    public function __construct(
+        private WelcomeSetup $welcome,
+        private SetupProviderRegistry $providers,
+        private Container $container,
+    ) {}
 
     /**
+     * The welcome setup, then the setups the domains declare.
+     *
      * @return list<Setup>
      */
     public function all(): array
     {
-        return [$this->welcome->declare()];
+        $declared = array_map($this->declared(...), $this->providers->providers());
+
+        return [
+            $this->welcome->declare(),
+            ...$declared,
+        ];
     }
 
     /**
@@ -34,5 +47,15 @@ final readonly class SetupCatalogue
         }
 
         throw SetupUndeclared::setup($key);
+    }
+
+    /**
+     * @param  class-string<SetupProvider>  $provider
+     */
+    private function declared(string $provider): Setup
+    {
+        $setupProvider = $this->container->make($provider);
+
+        return $setupProvider->declare();
     }
 }

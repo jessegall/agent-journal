@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Records\Exceptions;
+
+use LogicException;
+
+/**
+ * A change source registered twice.
+ */
+final class ChangeSourceInvalid extends LogicException
+{
+    public static function repeated(string $source): self
+    {
+        return new self("{$source} is registered as a change source twice.");
+    }
+}

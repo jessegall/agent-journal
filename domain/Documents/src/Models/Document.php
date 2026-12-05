@@ -17,6 +17,7 @@ use App\Records\Contracts\Shareable;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Concerns\FindsChangedRows;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
@@ -79,6 +80,7 @@ final class Document extends JournalModel implements
 {
     use BoundedReads;
     use CreatedWithAttention;
+    use FindsChangedRows;
     use HasNumber;
     use Linkable;
     use OrdersById;

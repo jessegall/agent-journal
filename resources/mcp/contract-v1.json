@@ -290,6 +290,24 @@
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
             },
+            "changes_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "page": {
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "changes_read",
+                "outputSchema": null,
+                "title": "Reporter Changes Read Tool"
+            },
             "command_requests_propose_reader": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3455,6 +3473,24 @@
                 "name": "attachments_read",
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
+            },
+            "changes_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "page": {
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "changes_read",
+                "outputSchema": null,
+                "title": "Reporter Changes Read Tool"
             },
             "command_requests_propose_reader": {
                 "inputSchema": {
@@ -6868,6 +6904,24 @@
                 "name": "attachments_read",
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
+            },
+            "changes_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "page": {
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "changes_read",
+                "outputSchema": null,
+                "title": "Reporter Changes Read Tool"
             },
             "command_requests_propose_reader": {
                 "inputSchema": {

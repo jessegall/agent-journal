@@ -23,6 +23,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AssignableListing;
+use App\Support\Eloquent\Concerns\FindsChangedRows;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
@@ -95,6 +96,7 @@ final class Task extends JournalModel implements
 {
     use AssignableListing;
     use BoundedReads;
+    use FindsChangedRows;
 
     /**
      * @use HasFactory<TaskFactory>

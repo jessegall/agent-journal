@@ -36,6 +36,7 @@ use App\Inboxes\SharedHolders;
 use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Message\MessageParticipants;
+use App\Messages\MessageChanges;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
 use App\Messages\Policies\MessageAdministrationPolicy;
@@ -50,6 +51,7 @@ use App\Notifications\NotificationReceiptService;
 use App\Notifications\NotificationService;
 use App\Notifications\NotificationTargetRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
+use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\MessageLinkRecords;
 use App\States\Data\ReplyBudget;
@@ -98,8 +100,10 @@ final class CommunicationServiceProvider extends ServiceProvider
         InboxMemberRoutes $memberRoutes,
         ActorTypes $actorTypes,
         SystemEntryPolicies $systemEntries,
+        ChangeFeed $changes,
     ): void {
         $memberRoutes->open('communication.');
+        $changes->register(MessageChanges::class);
         $inboxMembers->allow(MessagePolicy::class);
         $systemEntries->allow('driver switch', MessagePolicy::class);
         $systemEntries->allow('child stopped', MessagePolicy::class);

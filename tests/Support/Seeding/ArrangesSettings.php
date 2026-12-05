@@ -12,6 +12,7 @@ use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\DecimalSetting;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
+use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Decimal;
 use Illuminate\Database\DatabaseManager;
 use PHPUnit\Framework\Assert;
@@ -42,6 +43,18 @@ trait ArrangesSettings
             ),
             default => throw FixtureRefused::settingValue($setting->key()),
         });
+
+        return $this;
+    }
+
+    /**
+     * Switches the owner's settings group off through its command, against the owner's stored revision.
+     */
+    public function switchGroupOff(string $owner, ToggleGroup $group): self
+    {
+        $commands = $this->app->make(SettingCommands::class);
+        $revision = $this->settingsRevision($owner);
+        $this->run($commands->disable($group, $revision));
 
         return $this;
     }

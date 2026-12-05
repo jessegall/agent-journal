@@ -19,6 +19,7 @@ use App\Installation\Contracts\AppContext as AppContextContract;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliases;
+use App\Setups\SetupProviderRegistry;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TraitRequirements::class);
         $this->app->singleton(ChildPageRegistry::class);
         $this->app->singleton(HomeSourceRegistry::class);
+        $this->app->singleton(SetupProviderRegistry::class);
         $this->app->scoped(HomeSources::class);
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);

@@ -8,6 +8,7 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
+use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance;
@@ -42,7 +43,9 @@ use Domain\Documents\Repositories\Support\AttachmentReader;
 use Domain\Documents\Repositories\Support\DocumentReader;
 use Domain\Documents\Repositories\Support\DraftReader;
 use Domain\Documents\Repositories\Support\ReportReader;
+use Domain\Documents\Support\DocumentChanges;
 use Domain\Documents\Support\DocumentSummaries;
+use Domain\Documents\Support\ReportChanges;
 use Domain\Documents\Support\ReportSummaries;
 use Domain\Documents\Support\UploadStore;
 use Illuminate\Console\Scheduling\CallbackEvent;
@@ -70,7 +73,11 @@ final class DocumentsServiceProvider extends ServiceProvider
         ReadEntitlements $reads,
         RecordSummaryRegistryContract $summaries,
         NotificationTargetRegistryContract $notificationTargets,
+        ChangeFeed $changes,
     ): void {
+        $changes->register(DocumentChanges::class);
+        $changes->register(ReportChanges::class);
+
         $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
         $summaries->register(Document::linkType(), DocumentSummaries::class);
         $summaries->register(Report::linkType(), ReportSummaries::class);

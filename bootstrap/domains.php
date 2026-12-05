@@ -9,6 +9,7 @@ use Domain\Memory\MemoryDomain;
 use Domain\Plans\PlansDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Reminders\RemindersDomain;
+use Domain\Reporting\ReportingDomain;
 use Domain\Rules\RulesDomain;
 use Domain\Sequences\SequencesDomain;
 use Domain\Tasks\TasksDomain;
@@ -25,4 +26,5 @@ return [
     QuestionsDomain::class,
     RemindersDomain::class,
     IntegrationsDomain::class,
+    ReportingDomain::class,
 ];

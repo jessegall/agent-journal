@@ -8,7 +8,7 @@ import AddAccountWizard from "../../profiles/components/addAccount/AddAccountWiz
 import type { WizardRequest } from "../../profiles/signIn";
 import ResourceItem from "@components/list/ResourceItem.vue";
 import SetupItemList from "./partials/SetupItemList.vue";
-import SetupStep from "./partials/SetupStep.vue";
+import SetupStep from "@components/setups/SetupStep.vue";
 
 /**
  * The step that signs the owner in to an account for the agents: the accounts there are, the add-account wizard over

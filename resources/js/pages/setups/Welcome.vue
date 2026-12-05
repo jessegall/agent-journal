@@ -2,7 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { choose } from "@/routes/setups";
 import type { WelcomePage } from "@generated/types/setups";
-import SetupStep from "./partials/SetupStep.vue";
+import SetupStep from "@components/setups/SetupStep.vue";
 
 /**
  * The welcome setup's first step: a greeting and the one way on.

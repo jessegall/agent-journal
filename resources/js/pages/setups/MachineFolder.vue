@@ -6,7 +6,7 @@ import LocalFolderPicker from "@components/projects/LocalFolderPicker.vue";
 import { choose, machineFolder } from "@/routes/setups";
 import type { FolderSearchData } from "@generated/types/connections";
 import type { MachineFolderPage } from "@generated/types/setups";
-import SetupStep from "./partials/SetupStep.vue";
+import SetupStep from "@components/setups/SetupStep.vue";
 
 /**
  * The step that connects a folder of the machine the journal runs on, with the same folder picker as Add project.

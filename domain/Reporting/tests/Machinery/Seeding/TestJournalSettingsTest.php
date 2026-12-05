@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Reporting\Tests\Machinery\Seeding;
+
+use App\Settings\Contracts\SettingsRepository;
+use App\Settings\DisabledSettingsGroup;
+use App\Settings\Setting\SettingRegistry;
+use Domain\Reporting\Settings\ReporterSettings;
+use Domain\Reporting\Tests\TestCase;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * A settings group the test journal switches off reads back off, shown on the reporter's group.
+ */
+#[TestsMachinery(TestJournal::class)]
+final class TestJournalSettingsTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_a_settings_group_switched_off_reads_back_disabled(): void
+    {
+        $settings = $this->journal->owner()->service(ReporterSettings::class);
+        $owner = $this->journal->service(SettingRegistry::class)->ownerOfDefinition($settings);
+
+        $this->journal->switchGroupOff($owner, $settings->reporter);
+
+        $group = $this->journal->service(SettingsRepository::class)->group($settings->reporter);
+        $this->assertInstanceOf(DisabledSettingsGroup::class, $group);
+    }
+}

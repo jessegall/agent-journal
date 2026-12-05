@@ -7,7 +7,7 @@ import InlineLoading from "@components/feedback/InlineLoading.vue";
 import { choose, commandLine, folder } from "@/routes/setups";
 import type { LocalCommandPage } from "@generated/types/setups";
 import { useIssuedCommand } from "@shared/issuedCommand";
-import SetupStep from "./partials/SetupStep.vue";
+import SetupStep from "@components/setups/SetupStep.vue";
 
 /**
  * The step that connects a folder of the owner's machine: the page asks for a one-time command, shows it while the
