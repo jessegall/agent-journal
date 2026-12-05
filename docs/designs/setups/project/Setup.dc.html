@@ -23,7 +23,7 @@
     </sc-if>
     <span class="jr-grow"></span>
     <sc-if value="{{canDismiss}}" hint-placeholder-val="{{true}}">
-      <button type="button" class="jr-button ghost sm">Not right now</button>
+      <button type="button" class="jr-button ghost sm">Skip</button>
     </sc-if>
   </header>
 
@@ -99,7 +99,7 @@
         <p class="jr-state busy" role="status"><span class="jr-spinner"></span>Waiting for you to run the command</p>
         <p class="jr-meta">Expires at 14:45</p>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
         </div>
       </div>
     </sc-if>
@@ -110,10 +110,110 @@
           <h1 class="jr-setup-title">Choose a folder</h1>
           <p class="jr-setup-lead">Select the folder your project is in.</p>
         </div>
+
+        <sc-if value="{{folderNoPicker}}" hint-placeholder-val="{{false}}">
+          <div class="jr-note" role="note">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M8 7.3v3.4"/><path d="M8 5.1v.1"/></svg>
+            <span>This browser cannot open a folder picker. Open the journal in Chrome or Edge, or use a command.</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{folderIdle}}" hint-placeholder-val="{{true}}">
+          <nav class="jr-option-cards" aria-label="Ways to find your folder">
+            <button type="button" class="jr-option-card" onClick="{{pickFolder}}">
+              <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
+              <span class="jr-option-card-text">
+                <span class="jr-option-card-title">Open the folder picker</span>
+                <span class="jr-option-card-desc">Pick your project's folder. The journal then finds it on this machine.</span>
+              </span>
+              <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+            </button>
+          </nav>
+        </sc-if>
+
+        <sc-if value="{{folderShowsRow}}" hint-placeholder-val="{{false}}">
+          <div class="jr-list boxed" role="list">
+            <div class="jr-row two" role="listitem">
+              <span class="jr-resource-item jr-grow">
+                <span class="jr-resource-tile"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
+                <span class="jr-resource-text"><span class="jr-resource-name">{{folderName}}</span><span class="jr-resource-line">{{folderRowLine}}</span></span>
+              </span>
+              <sc-if value="{{folderSearching}}" hint-placeholder-val="{{false}}"><span class="jr-state busy" role="status"><span class="jr-spinner"></span>Searching</span></sc-if>
+              <sc-if value="{{folderOne}}" hint-placeholder-val="{{false}}"><span class="jr-state good"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Found</span></sc-if>
+              <sc-if value="{{folderNone}}" hint-placeholder-val="{{false}}"><span class="jr-state warn">Not found</span></sc-if>
+              <sc-if value="{{folderFailed}}" hint-placeholder-val="{{false}}"><span class="jr-state danger">Search failed</span></sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{folderMany}}" hint-placeholder-val="{{false}}">
+          <div class="jr-setup-stack">
+            <p class="jr-field-label" id="folder-matches">{{manyLabel}}</p>
+            <div class="jr-list boxed" role="radiogroup" aria-labelledby="folder-matches">
+              <sc-for list="{{matches}}" as="match" hint-placeholder-count="3">
+                <button type="button" class="{{match.cls}}" role="radio" aria-checked="{{match.checked}}" onClick="{{match.pick}}">
+                  <sc-if value="{{match.checked}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.6" fill="currentColor" stroke="none"/></svg></sc-if>
+                  <sc-if value="{{match.open}}" hint-placeholder-val="{{true}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" style="color: var(--text-4)"><circle cx="8" cy="8" r="5.5"/></svg></sc-if>
+                  <span class="jr-resource-item one jr-grow">
+                    <span class="jr-resource-tile"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
+                    <span class="jr-resource-text"><span class="jr-resource-name">{{match.path}}</span></span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+            <sc-if value="{{folderMore}}" hint-placeholder-val="{{false}}">
+              <p class="jr-meta">Not every folder with this name is shown. Search within a folder to find yours.</p>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{folderFailed}}" hint-placeholder-val="{{false}}">
+          <div class="jr-note danger" role="alert">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M8 4.9v3.6"/><path d="M8 10.9v.1"/></svg>
+            <span>{{failureText}}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{folderShowsWithin}}" hint-placeholder-val="{{false}}">
+          <form class="jr-setup-stack" onSubmit="{{searchWithin}}">
+            <label class="jr-field-label" for="folder-within">Search within a folder</label>
+            <div class="jr-setup-actions">
+              <input class="jr-input" id="folder-within" value="/Users/octo" placeholder="/Users/octo" autocomplete="off">
+              <button type="submit" class="jr-button bordered md">Search</button>
+            </div>
+          </form>
+        </sc-if>
+
+        <sc-if value="{{folderShowsCommand}}" hint-placeholder-val="{{true}}">
+          <nav class="jr-option-cards" aria-label="Another way">
+            <button type="button" class="jr-option-card" onClick="{{goLocal}}">
+              <span class="jr-option-card-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5"/></svg></span>
+              <span class="jr-option-card-text">
+                <span class="jr-option-card-title">Use a command instead</span>
+                <span class="jr-option-card-desc">Run one command in your project's folder.</span>
+              </span>
+              <svg class="jr-option-card-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+            </button>
+          </nav>
+        </sc-if>
+
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
           <span class="jr-grow"></span>
-          <button type="button" class="jr-button primary md" onClick="{{pickFolder}}">Choose a folder</button>
+          <sc-if value="{{folderCanPickAgain}}" hint-placeholder-val="{{false}}">
+            <button type="button" class="jr-button ghost md" onClick="{{pickFolder}}">Choose another folder</button>
+          </sc-if>
+          <sc-if value="{{folderFailed}}" hint-placeholder-val="{{false}}">
+            <button type="button" class="jr-button primary md" onClick="{{pickFolder}}">Try again</button>
+          </sc-if>
+          <sc-if value="{{folderCanConnect}}" hint-placeholder-val="{{false}}">
+            <sc-if value="{{connectReady}}" hint-placeholder-val="{{true}}">
+              <button type="button" class="jr-button primary md" onClick="{{connectFolder}}">Connect folder</button>
+            </sc-if>
+            <sc-if value="{{connectWaiting}}" hint-placeholder-val="{{false}}">
+              <button type="button" class="jr-button primary md" aria-disabled="true">Connect folder</button>
+            </sc-if>
+          </sc-if>
         </div>
       </div>
     </sc-if>
@@ -155,7 +255,7 @@
           </sc-if>
         </nav>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
         </div>
       </div>
     </sc-if>
@@ -185,7 +285,7 @@
           <p class="jr-meta">Stored encrypted.</p>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goGh}}">Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goGh}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
           <span class="jr-grow"></span>
           <button type="button" class="jr-button primary md" onClick="{{goGithub}}">Connect</button>
         </div>
@@ -205,7 +305,7 @@
         <p class="jr-state busy" role="status"><span class="jr-spinner"></span>Waiting for you to run the command</p>
         <p class="jr-meta">Expires at 14:45</p>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goGh}}">Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goGh}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
         </div>
       </div>
     </sc-if>
@@ -233,7 +333,7 @@
           </div>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}">Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goConnect}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
         </div>
       </div>
     </sc-if>
@@ -298,7 +398,7 @@
           </div>
         </sc-if>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goConnected}}">Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goConnected}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
           <span class="jr-grow"></span>
           <button type="button" class="jr-button ghost md" onClick="{{goDone}}">Skip for now</button>
         </div>
@@ -368,23 +468,22 @@
     </sc-if>
   </main>
 
-  <sc-if value="{{canDismiss}}" hint-placeholder-val="{{true}}">
-    <p class="jr-setup-foot">Finish later in Settings › Setups.</p>
-  </sc-if>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","folder","gh","ghSigning","ghToken","ghCommand","github","connecting","connected","account","signing","signed","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"many":{"editor":"boolean","default":false},"ghFound":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","folder","gh","ghSigning","ghToken","ghCommand","github","connecting","connected","account","signing","signed","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"many":{"editor":"boolean","default":false},"ghFound":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"folder":{"editor":"enum","options":["idle","noPicker","searching","one","many","more","none","failed"],"default":"idle"},"result":{"editor":"enum","options":["one","many","more","none","failed"],"default":"one"},"failure":{"editor":"enum","options":["notStarted","tooLong","unreadable","connect"],"default":"notStarted"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { step: null, projects: null, pending: null }; }
   componentDidUpdate() { this.moveOn(); }
   componentWillUnmount() { clearTimeout(this.timer); }
   moveOn() {
     const step = this.state.step;
-    if (this.timer || (step !== 'local' && step !== 'connecting' && step !== 'signing' && step !== 'ghSigning' && step !== 'ghCommand')) return;
+    const searching = step === 'folder' && this.state.folder === 'searching';
+    if (this.timer || (!searching && step !== 'local' && step !== 'connecting' && step !== 'signing' && step !== 'ghSigning' && step !== 'ghCommand')) return;
     this.timer = setTimeout(() => {
       this.timer = null;
       if (this.state.step === 'ghSigning' || this.state.step === 'ghCommand') { this.setState({ step: 'github' }); return; }
+      if (this.state.step === 'folder') { this.setState({ folder: this.props.result ?? 'one', chosen: null }); return; }
       if (this.state.step === 'signing') { this.setState({ step: 'signed' }); return; }
       if (this.state.step === 'local') {
         this.connect({ name: 'agent-journal', line: "Octo's MacBook · /Users/octo/code/agent-journal" });
@@ -407,6 +506,24 @@ class Component extends DCLogic {
     const at = order[step] ?? 0;
     const dots = [1, 2, 3, 4].map((n) => ({ cls: n === at ? 'jr-setup-step on' : (n < at ? 'jr-setup-step done' : 'jr-setup-step') }));
     const isUpdate = step === 'update';
+    const fs = this.state.folder ?? this.props.folder ?? 'idle';
+    const failure = this.props.failure ?? 'notStarted';
+    const found = '/Users/octo/code/agent-journal';
+    const pathsByResult = {
+      one: [found],
+      many: [found, '/Users/octo/Desktop/old/agent-journal', '/Users/octo/Downloads/agent-journal-main/agent-journal'],
+      more: [found, '/Users/octo/Desktop/old/agent-journal', '/Users/octo/Downloads/agent-journal-main/agent-journal', '/Users/octo/backups/2025/agent-journal', '/Users/octo/backups/2026/agent-journal']
+    };
+    const paths = pathsByResult[fs] ?? [];
+    const chosen = this.state.folder ? (this.state.chosen ?? (fs === 'one' ? found : null)) : (this.state.chosen ?? paths[0] ?? null);
+    const failureTexts = {
+      notStarted: 'The search did not start. The journal could not look through the folders on this machine.',
+      tooLong: 'The search took too long and stopped. Try again, or search within a smaller folder.',
+      unreadable: "The journal could not read /Volumes/Backup. Allow it in Docker's file sharing settings, then try again.",
+      connect: 'The folder could not be connected. The journal could not open /Users/octo/code/agent-journal.'
+    };
+    const rowLines = { searching: 'Looking for it on this machine', one: found, none: 'No folder with this name is on this machine', failed: failure === 'connect' ? found : 'The search stopped' };
+    const isFolderIn = (...states) => states.includes(fs);
     const repos = [
       { name: 'octo/website', line: 'Updated yesterday' },
       { name: 'octo/agent-journal', line: 'Updated 2 hours ago' },
@@ -415,7 +532,7 @@ class Component extends DCLogic {
     ].map((repo) => ({ ...repo, pick: () => this.connect({ name: repo.name.split('/')[1], line: 'Cloning ' + repo.name, isLocal: false }) }));
     return {
       rootClass: this.props.dark ? 'jl page dark' : 'jl page',
-      setupName: isUpdate ? 'New setup' : 'Welcome setup',
+      setupName: isUpdate ? 'New setup' : 'Journal setup',
       showSteps: at > 0,
       stepLabel: 'Step ' + at + ' of 4',
       dots,
@@ -428,8 +545,24 @@ class Component extends DCLogic {
       pending: this.state.pending ?? first,
       projects: shown,
       repos,
-      pickFolder: () => this.connect({ name: 'agent-journal', line: '/Users/octo/code/agent-journal' }),
-      goConnect: go('connect'), goLocal: go('local'), goFolder: go('folder'), goGithub: go('github'), goGh: go('gh'), goGhSigning: go('ghSigning'), goGhToken: go('ghToken'), goGhCommand: go('ghCommand'), goDone: go('done'), goAccount: go('account'), goConnected: go('connected'), signClaude: () => this.setState({ step: 'signing', driver: 'Claude Code' }), signCodex: () => this.setState({ step: 'signing', driver: 'Codex' }), driver: this.state.driver ?? 'Claude Code'
+      folderIdle: fs === 'idle', folderNoPicker: fs === 'noPicker', folderSearching: fs === 'searching',
+      folderOne: fs === 'one', folderNone: fs === 'none', folderFailed: fs === 'failed', folderMore: fs === 'more',
+      folderShowsRow: isFolderIn('searching', 'one', 'none', 'failed'),
+      folderMany: isFolderIn('many', 'more'),
+      folderShowsWithin: isFolderIn('none', 'more') || (fs === 'failed' && failure === 'tooLong'),
+      folderShowsCommand: isFolderIn('idle', 'noPicker', 'none', 'failed'),
+      folderCanPickAgain: !isFolderIn('idle', 'noPicker'),
+      folderCanConnect: isFolderIn('one', 'many', 'more'),
+      connectReady: chosen !== null, connectWaiting: chosen === null,
+      folderName: 'agent-journal',
+      folderRowLine: rowLines[fs] ?? '',
+      failureText: failureTexts[failure],
+      manyLabel: fs === 'more' ? 'Many folders are named agent-journal. Choose the one your project is in.' : paths.length + ' folders are named agent-journal. Choose the one your project is in.',
+      matches: paths.map((path) => ({ path, checked: path === chosen, open: path !== chosen, cls: path === chosen ? 'jr-row selected' : 'jr-row', pick: () => this.setState({ folder: fs, chosen: path }) })),
+      pickFolder: () => this.setState({ step: 'folder', folder: 'searching', chosen: null }),
+      searchWithin: (event) => { event?.preventDefault?.(); this.setState({ step: 'folder', folder: 'searching', chosen: null }); },
+      connectFolder: () => this.connect({ name: 'agent-journal', line: chosen ?? found }),
+      goConnect: go('connect'), goLocal: go('local'), goFolder: () => this.setState({ step: 'folder', folder: 'idle', chosen: null }), goGithub: go('github'), goGh: go('gh'), goGhSigning: go('ghSigning'), goGhToken: go('ghToken'), goGhCommand: go('ghCommand'), goDone: go('done'), goAccount: go('account'), goConnected: go('connected'), signClaude: () => this.setState({ step: 'signing', driver: 'Claude Code' }), signCodex: () => this.setState({ step: 'signing', driver: 'Codex' }), driver: this.state.driver ?? 'Claude Code'
     };
   }
 }
