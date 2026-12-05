@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
 import { computed, inject } from "vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -9,7 +10,7 @@ import { tabsKey } from "@components/display/tabs";
 /**
  * One tab of a Tabs list; a long label shrinks to an ellipsis, and the chosen tab is marked by a bottom line and is the
  * only tab stop. A closable tab shows a close button on hover, selection or focus, and closes on Delete, Backspace or a
- * middle click.
+ * middle click. A tab that is a page of its own is Inertia's Link to its address, prefetched on hover.
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
@@ -21,6 +22,7 @@ const props = defineProps<{
     count?: number;
     closable?: boolean;
     bare?: boolean;
+    href?: string;
 }>();
 const group = inject(tabsKey);
 const look = computed(() => {
@@ -53,6 +55,16 @@ const buttonClass = computed(() => {
     return ["flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 self-stretch pl-2.5 whitespace-nowrap", props.closable ? "" : "pr-2.5"];
 });
 
+/**
+ * A page's tab is a link that prefetches its page on hover; any other tab is a plain element that chooses itself.
+ */
+const linkOptions = computed(() => (props.href === undefined ? {} : {
+    href: props.href,
+    prefetch: true,
+    preserveScroll: true,
+    preserveState: group?.keepsPageState.value ?? false,
+}));
+
 function press(event: KeyboardEvent): void {
     if (props.closable && (event.key === "Delete" || event.key === "Backspace")) {
         event.preventDefault();
@@ -61,8 +73,21 @@ function press(event: KeyboardEvent): void {
 
     if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        group?.select(props.value);
+        choose(event);
     }
+}
+
+/**
+ * A page's tab follows its link, which visits the tab's page; any other tab is chosen in place.
+ */
+function choose(event: KeyboardEvent): void {
+    if (props.href !== undefined) {
+        (event.currentTarget as HTMLElement).click();
+
+        return;
+    }
+
+    group?.select(props.value);
 }
 
 function middleClick(event: MouseEvent): void {
@@ -84,8 +109,9 @@ function middleClick(event: MouseEvent): void {
             ] : 'items-center'
         "
     >
-        <div
-            v-bind="$attrs"
+        <component
+            :is="href === undefined ? 'div' : Link"
+            v-bind="{ ...linkOptions, ...$attrs }"
             :id="id ?? group?.tabId(value)"
             role="tab"
             :aria-selected="group?.active.value === value"
@@ -105,7 +131,7 @@ function middleClick(event: MouseEvent): void {
                     <TabCount :count="count" />
                 </template>
             </slot>
-        </div>
+        </component>
         <template v-if="closable">
             <span
                 :class="[

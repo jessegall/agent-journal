@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
-import { useTabPages } from "@shared/tabPages";
 import Button from "@components/button/Button.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -27,7 +26,6 @@ const props = defineProps<{ target: DocumentPageTargetData; tab: string; tabComp
 const record = computed(() => props.target.document);
 const editing = computed(() => props.target.editing);
 const holder = computed(() => editing.value.holder ?? "someone else");
-const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form or a comment drawn on a tab reloads the document and the tab it changed.
@@ -60,7 +58,7 @@ function edit(): void {
                 <Notice>{{ holder }} is editing this document.</Notice>
             </template>
         </div>
-        <Tabs v-model="chosen" :tabs="target.tabs" label="Document">
+        <Tabs :model-value="tab" :tabs="target.tabs" label="Document">
             <template #[tab]>
                 <component :is="tabView" v-bind="{ ...$attrs, target }" />
             </template>

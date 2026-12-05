@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useTabPages } from "@shared/tabPages";
 import Button from "@components/button/Button.vue";
 import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
@@ -18,7 +17,6 @@ import { sendPageAction } from "@shared/pageActions";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: AgentPageTargetData; tab: string; tabComponent: PageComponentData }>();
-const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const deleting = ref(false);
 const stopping = ref(false);
 const tabView = computed(() => pageComponent(props.tabComponent));
@@ -55,7 +53,7 @@ function deleteAgent(): void {
                 />
             </span>
         </template>
-        <Tabs v-model="chosen" :tabs="target.tabs" label="Agent">
+        <Tabs :model-value="tab" :tabs="target.tabs" label="Agent">
             <template #[tab]>
                 <component :is="tabView" v-bind="{ ...$attrs, target }" />
             </template>

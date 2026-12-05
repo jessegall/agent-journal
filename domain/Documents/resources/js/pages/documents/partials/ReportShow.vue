@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useTabPages } from "@shared/tabPages";
 import ReadReceipt from "@components/record/ReadReceipt.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -16,7 +15,6 @@ import type { ReportPageTargetData } from "@generated/types/documents";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: ReportPageTargetData; tab: string; tabComponent: PageComponentData }>();
-const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form or a comment drawn on a tab reloads the report and the tab it changed.
@@ -31,7 +29,7 @@ provideHostKey("text");
             <span class="font-mono">report {{ target.report.number }}</span>
             <ReadReceipt target-key="report" :target-id="target.report.number" />
         </template>
-        <Tabs v-model="chosen" :tabs="target.tabs" label="Report">
+        <Tabs :model-value="tab" :tabs="target.tabs" label="Report">
             <template #[tab]>
                 <component :is="tabView" v-bind="{ ...$attrs, target }" />
             </template>

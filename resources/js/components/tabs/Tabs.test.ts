@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { h } from "vue";
+import { Link } from "@inertiajs/vue3";
 import Tabs from "@components/tabs/Tabs.vue";
 
 const tabs = [
@@ -32,6 +33,25 @@ function mountTabs(props: Record<string, unknown> = {}) {
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 describe("Tabs", () => {
+    it("draws a tab that is a page of its own as Inertia's Link to its address, prefetched and keeping the scroll", () => {
+        const view = mountTabs({
+            tabs: [
+                { key: "general", label: "General", href: "/agents/7" },
+                { key: "sessions", label: "Sessions", href: "/agents/7/sessions" },
+            ],
+            modelValue: "general",
+            keepsPageState: true,
+        });
+        const links = view.findAllComponents(Link);
+
+        expect(links.map((link) => link.props("href"))).toEqual(["/agents/7", "/agents/7/sessions"]);
+        expect(links.map((link) => [link.props("prefetch"), link.props("preserveScroll"), link.props("preserveState")])).toEqual([
+            [true, true, true],
+            [true, true, true],
+        ]);
+        expect(links[1].attributes("role")).toBe("tab");
+    });
+
     it("binds each tab to its labelled panel and keeps one tab stop", () => {
         const view = mountTabs();
         const tabButtons = view.findAll('[role="tab"]');

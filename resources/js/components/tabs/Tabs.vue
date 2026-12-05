@@ -13,8 +13,9 @@ const props = withDefaults(
         label?: string;
         variant?: "inline" | "pagehead" | "filters" | "toolbar" | "bare";
         line?: "brand" | "quiet";
+        keepsPageState?: boolean;
     }>(),
-    { tabs: () => [], label: undefined, variant: "inline", line: "brand" },
+    { tabs: () => [], label: undefined, variant: "inline", line: "brand", keepsPageState: false },
 );
 const active = defineModel<string>({ required: true });
 const emit = defineEmits<{ close: [key: string] }>();
@@ -29,6 +30,7 @@ provide(tabsKey, {
     panelId: (value) => `${idPrefix}-panel-${value}`,
     line: computed(() => props.line),
     hasLeastWidth: computed(() => props.variant === "toolbar"),
+    keepsPageState: computed(() => props.keepsPageState),
 });
 
 </script>
@@ -44,6 +46,7 @@ provide(tabsKey, {
                         :icon="tab.icon"
                         :count="tab.count"
                         :closable="tab.closable"
+                        :href="tab.href"
                     />
                 </template>
             </slot>

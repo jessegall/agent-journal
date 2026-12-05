@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import { useTabPages } from "@shared/tabPages";
 import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
 import Reader from "@components/reader/Reader.vue";
@@ -23,7 +22,6 @@ import { TASK_STATUS } from "./taskStatus";
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: TaskPageTargetData; tab: string; tabComponent: PageComponentData }>();
 const task = computed(() => props.target);
-const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form drawn on a tab reloads the task and the part of the tab it changed.
@@ -79,7 +77,7 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
                 ><FactItem :term="ending.term">{{ ending.text }}</FactItem></template
             >
         </FactList>
-        <Tabs v-model="chosen" :tabs="task.tabs" label="Task">
+        <Tabs :model-value="tab" :tabs="task.tabs" label="Task">
             <template #[tab]>
                 <component :is="tabView" v-bind="{ ...$attrs, target }" />
             </template>

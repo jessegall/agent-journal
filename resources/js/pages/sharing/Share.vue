@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useTabPages } from "@shared/tabPages";
 import PageHeader from "@components/reader/PageHeader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -24,7 +23,6 @@ const props = defineProps<{
     audit?: ShareAuditPage["audit"];
 }>();
 const title = computed(() => `${props.target.isProposal ? "Proposal" : "Share"} ${props.target.number}`);
-const chosen = useTabPages(() => props.tab, () => props.target.tabs, { preserveState: true });
 provideRecordQuery(["audit"]);
 
 </script>
@@ -38,7 +36,7 @@ provideRecordQuery(["audit"]);
             <p class="text-text-2">A share of a {{ target.recordType }}.</p>
             <ShareControls v-bind="controls" />
             <RuntimeSection v-bind="runtime" />
-            <Tabs v-model="chosen" :tabs="target.tabs" label="Share">
+            <Tabs :model-value="tab" keeps-page-state :tabs="target.tabs" label="Share">
                 <template #share
                     ><template v-if="details"><ShareDetails :details="details" /></template
                 ></template>
