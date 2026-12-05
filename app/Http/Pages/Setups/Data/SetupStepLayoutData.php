@@ -10,8 +10,8 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * How a setup step's frame draws: its title and line, its way back and its way on, the cards it offers, whether it is
- * centred or wide, and where the owner finishes the setup later.
+ * How a setup step's frame draws: its title and line, its way back and its way on, the cards it offers, and whether it is
+ * centred or wide.
  */
 #[TypeScript]
 final class SetupStepLayoutData extends Data
@@ -28,6 +28,5 @@ final class SetupStepLayoutData extends Data
         public readonly array $options,
         public readonly bool $isCentred,
         public readonly bool $isWide,
-        public readonly string $finishLaterLine,
     ) {}
 }

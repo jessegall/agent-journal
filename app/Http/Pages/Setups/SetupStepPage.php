@@ -20,8 +20,6 @@ use Spatie\LaravelData\Optional;
  */
 abstract class SetupStepPage extends PageObject
 {
-    private const string FINISH_LATER_LINE = 'Finish later in Settings › Setups.';
-
     #[Resolver(SetupCursorResolver::class)]
     public SetupCursorData $cursor;
 
@@ -85,7 +83,6 @@ abstract class SetupStepPage extends PageObject
             'options' => $this->options(),
             'isCentred' => $this->isCentred(),
             'isWide' => $this->isWide(),
-            'finishLaterLine' => self::FINISH_LATER_LINE,
         ]);
     }
 }

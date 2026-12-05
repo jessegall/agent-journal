@@ -37,7 +37,7 @@ final class SetupCursorResolver extends Resolver
             stage: $step->stage,
             stageCount: $stageCount,
             isLast: $step->isLast,
-            dismissLabel: 'Not right now',
+            dismissLabel: 'Skip',
         );
     }
 }

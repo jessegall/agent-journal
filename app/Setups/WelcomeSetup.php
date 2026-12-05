@@ -26,7 +26,7 @@ final readonly class WelcomeSetup
 {
     public const string KEY = 'journal.welcome';
 
-    private const string TITLE = 'Welcome setup';
+    private const string TITLE = 'Journal setup';
 
     public function __construct(private AppContext $context) {}
 

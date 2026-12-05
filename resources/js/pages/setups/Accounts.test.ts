@@ -17,7 +17,7 @@ const cursor = {
     stage: 4,
     stageCount: 4,
     isLast: false,
-    dismissLabel: "Not right now",
+    dismissLabel: "Skip",
 };
 const page = {
     cursor,
@@ -28,7 +28,6 @@ const page = {
         options: [],
         isCentred: false,
         isWide: false,
-        finishLaterLine: "Finish later",
     },
     signInLine: "Sign in with your account.",
     anotherLabel: "Connect another account",

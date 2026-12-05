@@ -544,7 +544,7 @@ final class TestJournal
     }
 
     /**
-     * The arranged owner offered every setup and each set aside with Not right now, so opening the journal shows Home.
+     * The arranged owner offered every setup and each set aside with Skip, so opening the journal shows Home.
      */
     public function setupsSetAside(): self
     {

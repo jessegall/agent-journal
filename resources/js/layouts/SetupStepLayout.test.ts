@@ -17,7 +17,7 @@ const cursor = {
     stage: null,
     stageCount: 4,
     isLast: false,
-    dismissLabel: "Not right now",
+    dismissLabel: "Skip",
 };
 const layout = {
     title: "Hello",
@@ -26,7 +26,6 @@ const layout = {
     options: [],
     isCentred: false,
     isWide: false,
-    finishLaterLine: "Finish later",
 };
 const step = { cursor, layout };
 
@@ -48,12 +47,11 @@ describe("a setup step", () => {
         expect(post).toHaveBeenCalledWith(expect.stringContaining(cursor.runId), { revision: cursor.revision });
     });
 
-    it("shows the stage dots, Back and the later line on a step of a stage", async () => {
+    it("shows the stage dots and Back on a step of a stage", async () => {
         const back = { label: "Back", choice: "back" };
         const view = mount(SetupStepLayout, { props: { cursor: { ...cursor, stage: 2 }, layout: { ...layout, back } } });
 
         expect(view.findAll("[data-step-bar]")).toHaveLength(cursor.stageCount);
-        expect(view.get("[data-setup-foot]").text()).toBe(layout.finishLaterLine);
         await view.get("[data-setup-back]").trigger("click");
 
         expect(post).toHaveBeenCalledWith(expect.stringContaining("back"), { revision: cursor.revision });
@@ -68,12 +66,11 @@ describe("a setup step", () => {
         expect(post).toHaveBeenCalledWith(expect.stringContaining("repository"), { revision: cursor.revision });
     });
 
-    it("leaves the dots, the dismiss button and the later line off the last step", () => {
+    it("leaves the dots and the Skip button off the last step", () => {
         const view = mount(SetupStepLayout, { props: { ...step, cursor: { ...cursor, isLast: true } } });
 
         expect(view.find("[data-setup-dots]").exists()).toBe(false);
         expect(view.find("[data-setup-dismiss]").exists()).toBe(false);
-        expect(view.find("[data-setup-foot]").exists()).toBe(false);
     });
 
     it("opens the step the run moved to while the page was open", async () => {

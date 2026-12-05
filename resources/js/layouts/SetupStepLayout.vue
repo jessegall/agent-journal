@@ -10,9 +10,9 @@ import type { SetupActionData, SetupStepLayoutData } from "@generated/types/core
 import type { SetupCursorData } from "@generated/types/setups";
 
 /**
- * One step of a setup as the server configures it: the setup's name, its stage dots and Not right now above the step's
- * title, line, option cards, content and buttons, with where to finish later at the bottom. A button or card with a
- * choice makes it; the primary button without one is handed to the page. A run that moves on opens its step.
+ * One step of a setup as the server configures it: the setup's name, its stage dots and Skip above the step's
+ * title, line, option cards, content and buttons. A button or card with a choice makes it; the primary button without
+ * one is handed to the page. A run that moves on opens its step.
  */
 const props = defineProps<{ cursor: SetupCursorData; layout: SetupStepLayoutData }>();
 const emit = defineEmits<{ act: [] }>();
@@ -55,7 +55,7 @@ function press(action: SetupActionData): void {
                 <Button variant="ghost" size="sm" data-setup-dismiss @click="setAside">{{ cursor.dismissLabel }}</Button>
             </template>
         </header>
-        <main class="flex min-h-0 flex-1 flex-col items-center justify-center px-4 pt-6 pb-[76px]">
+        <main class="flex min-h-0 flex-1 flex-col items-center justify-center px-4 pt-6 pb-[52px]">
             <div
                 class="flex w-full flex-col gap-5"
                 :class="[layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]', layout.isCentred ? 'items-center text-center' : '']"
@@ -102,13 +102,5 @@ function press(action: SetupActionData): void {
                 </template>
             </div>
         </main>
-        <template v-if="isDismissable">
-            <p
-                class="absolute inset-x-0 bottom-0 flex h-16 items-center justify-center text-small text-text-3"
-                data-setup-foot
-            >
-                {{ layout.finishLaterLine }}
-            </p>
-        </template>
     </div>
 </template>

@@ -1622,7 +1622,6 @@ readonly primary?: SetupActionData,
 readonly options: SetupOptionData[],
 readonly isCentred: boolean,
 readonly isWide: boolean,
-readonly finishLaterLine: string,
 };
 export type ShareAuditPage = {
 audit: ShareAuditData,

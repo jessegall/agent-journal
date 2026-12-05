@@ -16,7 +16,7 @@ const cursor = {
     stage: 2,
     stageCount: 4,
     isLast: false,
-    dismissLabel: "Not right now",
+    dismissLabel: "Skip",
 };
 const page = {
     cursor,
@@ -27,7 +27,6 @@ const page = {
         options: [],
         isCentred: false,
         isWide: false,
-        finishLaterLine: "Finish later",
     },
     cloneLabel: "Clone repository",
     commandChoice: "cli",

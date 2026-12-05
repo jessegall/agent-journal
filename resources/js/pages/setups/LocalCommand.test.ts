@@ -20,7 +20,7 @@ const cursor = {
     stage: 2,
     stageCount: 4,
     isLast: false,
-    dismissLabel: "Not right now",
+    dismissLabel: "Skip",
 };
 const page = {
     cursor,
@@ -31,7 +31,6 @@ const page = {
         options: [],
         isCentred: false,
         isWide: true,
-        finishLaterLine: "Finish later",
     },
     instructions: ["Agents run in your project's folder.", "They use your login.", "Your machine must be on."],
     commandLabel: "Run this in your project's folder:",
