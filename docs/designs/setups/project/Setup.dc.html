@@ -195,7 +195,9 @@
               <button type="button" class="jr-icon-button md" aria-label="Close" title="Close" onClick="{{cancelPicker}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
             </div>
             <div class="jr-dialog-body jr-setup-stack" style="gap: 10px">
+              <div class="sf-search"><svg class="sf-search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg><input class="jr-input sf-search-input" aria-label="Search folders" placeholder="Search folders" autocomplete="off" value="{{pickerQuery}}" onInput="{{typeSearch}}"></div>
               <p class="sf-path" title="{{pickerPath}}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg><span>{{pickerPath}}</span></p>
+              <sc-if value="{{pickerBrowsing}}" hint-placeholder-val="{{true}}">
               <div class="jr-list boxed sf-folders" role="listbox" aria-label="Folders">
                 <sc-if value="{{pickerCanGoUp}}" hint-placeholder-val="{{true}}">
                   <button type="button" class="jr-row" onClick="{{goUp}}">
@@ -215,6 +217,23 @@
                   </button>
                 </sc-for>
               </div>
+              </sc-if>
+              <sc-if value="{{pickerSearching}}" hint-placeholder-val="{{false}}">
+              <div class="jr-list boxed sf-folders" role="listbox" aria-label="Folders found">
+                <sc-for list="{{pickerResults}}" as="result" hint-placeholder-count="3">
+                  <button type="button" class="jr-row two" role="option" aria-selected="false" title="{{result.path}}" onClick="{{result.open}}">
+                    <span class="jr-resource-item jr-grow">
+                      <span class="jr-resource-tile"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
+                      <span class="jr-resource-text"><span class="jr-resource-name">{{result.name}}</span><span class="jr-resource-line">{{result.path}}</span></span>
+                    </span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-4)"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                  </button>
+                </sc-for>
+                <sc-if value="{{pickerNoMatch}}" hint-placeholder-val="{{false}}">
+                  <p class="jr-row sf-no-match" role="status">{{pickerNoMatchText}}</p>
+                </sc-if>
+              </div>
+              </sc-if>
             </div>
             <div class="jr-dialog-footer">
               <button type="button" class="jr-button ghost md" onClick="{{cancelPicker}}">Cancel</button>
@@ -483,7 +502,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","folder","gh","ghSigning","ghToken","ghCommand","github","connecting","connected","account","signing","signed","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"many":{"editor":"boolean","default":false},"ghFound":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"reports":{"editor":"boolean","default":false},"systemBridge":{"editor":"boolean","default":true},"folder":{"editor":"enum","options":["choose","picking","chosen","failed"],"default":"choose"},"failure":{"editor":"enum","options":["unreachable","refused","connect"],"default":"unreachable"},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","folder","gh","ghSigning","ghToken","ghCommand","github","connecting","connected","account","signing","signed","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"many":{"editor":"boolean","default":false},"ghFound":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"reports":{"editor":"boolean","default":false},"systemBridge":{"editor":"boolean","default":true},"folder":{"editor":"enum","options":["choose","picking","chosen","failed"],"default":"choose"},"pickerSearch":{"editor":"enum","options":["none","docs","invoice"],"default":"none"},"failure":{"editor":"enum","options":["unreachable","refused","connect"],"default":"unreachable"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { step: null, projects: null, pending: null }; }
   componentDidUpdate() { this.moveOn(); }
@@ -523,8 +542,14 @@ class Component extends DCLogic {
     const tree = {
       '/Users/octo': ['code', 'Desktop', 'Documents', 'Downloads'],
       '/Users/octo/code': ['agent-journal', 'billing-service', 'dotfiles', 'notes', 'website'],
-      '/Users/octo/code/agent-journal': ['app', 'docs', 'domain', 'resources', 'tests']
+      '/Users/octo/code/agent-journal': ['app', 'docs', 'domain', 'resources', 'tests'],
+      '/Users/octo/code/agent-journal/docs': ['designs', 'plans'],
+      '/Users/octo/code/billing-service': ['docs', 'src', 'tests'],
+      '/Users/octo/code/website': ['docs', 'public', 'src']
     };
+    const queries = { none: '', docs: 'docs', invoice: 'invoice' };
+    const query = this.state.query ?? queries[this.props.pickerSearch ?? 'none'] ?? '';
+    const below = (at) => (tree[at] ?? []).flatMap((name) => [at + '/' + name].concat(below(at + '/' + name)));
     const path = this.state.path ?? '/Users/octo/code';
     const parent = path.slice(0, path.lastIndexOf('/'));
     const chosenPath = this.state.chosen ?? '/Users/octo/code/agent-journal';
@@ -560,8 +585,13 @@ class Component extends DCLogic {
       chosenName: chosenPath.split('/').pop(), chosenPath,
       pickerPath: path, pickerParent: parent.split('/').pop(), pickerCanGoUp: path !== home,
       pickerFolders: (tree[path] ?? []).map((name) => ({ name, open: () => this.setState({ folder: 'picking', path: path + '/' + name }) })),
-      pickFolder: () => this.setState({ step: 'folder', folder: 'picking', path: null }),
-      goUp: () => this.setState({ folder: 'picking', path: parent }),
+      pickerQuery: query, pickerBrowsing: query === '', pickerSearching: query !== '',
+      pickerResults: query === '' ? [] : below(path).filter((found) => found.split('/').pop().toLowerCase().includes(query.toLowerCase())).map((found) => ({ name: found.split('/').pop(), path: found, open: () => this.setState({ folder: 'picking', path: found, query: '' }) })),
+      pickerNoMatch: query !== '' && !below(path).some((found) => found.split('/').pop().toLowerCase().includes(query.toLowerCase())),
+      pickerNoMatchText: 'No folder below ' + path.split('/').pop() + ' matches "' + query + '".',
+      typeSearch: (event) => this.setState({ query: event?.target?.value ?? '' }),
+      pickFolder: () => this.setState({ step: 'folder', folder: 'picking', path: null, query: '' }),
+      goUp: () => this.setState({ folder: 'picking', path: parent, query: '' }),
       cancelPicker: () => this.setState({ folder: this.state.chosen ? 'chosen' : 'choose' }),
       chooseShown: () => this.setState({ folder: 'chosen', chosen: path }),
       connectFolder: () => this.connect({ name: chosenPath.split('/').pop(), line: chosenPath }),

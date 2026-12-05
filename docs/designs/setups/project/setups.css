@@ -18,3 +18,4 @@
 .sf-note-with-action > svg { flex-shrink:0; }
 .sf-note-with-action > .jr-grow { flex:1; min-width:0; }
 .sf-note-action { margin:-4px -4px -4px auto; flex-shrink:0; }
+.sf-no-match { margin:0; border-bottom:0 !important; color:var(--text-3); font-size:var(--text-small); }
