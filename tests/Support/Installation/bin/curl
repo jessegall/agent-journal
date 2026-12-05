@@ -16,7 +16,7 @@ main() {
         *"/terminal/sessions") cat "$STAND_IN/terminal-session" ;;
         *"/terminal/bundle/"*) cp "$STAND_IN/bundle.tar" "$(read_option --output "$@")" ;;
         *"/terminal/bundle") cat "$STAND_IN/bundle-version" ;;
-        *"/connections/projects/folder-reports") cat "$STAND_IN/folder-report" ;;
+        *"/connections/projects/folder-reports") folder_report "$@" ;;
         *"/connections/projects/folder-report-status") folder_report_status ;;
         *"http://127.0.0.1:"*) probe_port "$*" ;;
         *"/.docker/updater/update.sh -o "*) cp "$project/.docker/updater/update.sh" "$(read_option -o "$@")" ;;
@@ -51,6 +51,14 @@ hook_reply() {
     [ ! -f "$STAND_IN/hook-curl-exit" ] || exit "$(cat "$STAND_IN/hook-curl-exit")"
     cp "$STAND_IN/hook-reply" "$(read_option --output "$@")"
     cat "$STAND_IN/hook-status"
+}
+
+# The journal's recorded answer to a folder report, and its status when the script asks for it.
+folder_report() {
+    cat "$STAND_IN/folder-report"
+    case "$*" in
+        *--write-out*) printf '\n%s' "$(cat "$STAND_IN/folder-report-code")" ;;
+    esac
 }
 
 folder_report_status() {

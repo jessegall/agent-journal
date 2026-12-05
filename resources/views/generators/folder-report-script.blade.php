@@ -50,26 +50,52 @@ request() {
 report_folder() {
     m=''
     {!! $machineLine !!}
+    report_failure='This folder cannot be read. Run the link command from inside the project folder.'
     path=$(pwd -P && printf .) || return 1
     path=${path%.}
     path=${path%?}
     set --
     if [ -n "$m" ]; then
         project_journal="$path/.journal"
+        report_failure="The journal's address $origin is not one this script can link to."
         server_name=$(server_name_of "$origin") || return 1
         server_folder="$project_journal/$server_name"
         launcher_path=$(find_launcher_path) || {
             report_failure="Another journal command comes first on your PATH, or none of ~/.local/bin, /opt/homebrew/bin and /usr/local/bin can be written. Remove the other journal command and run the link command again."
             return 1
         }
+        report_failure="The folder's link key could not be prepared in $project_journal. Check that this folder is writable and that its .journal folder is not tracked by Git."
         staged_key=$(stage_folder_key "$path" "$server_folder") || return 1
         linked_path=$path
         # curl reads the key from its file, so no process listing shows it.
         set -- --data-urlencode "folder_key@$staged_key"
     fi
 
-    request --fail --max-time 20 --request POST --header 'Accept: application/json' \
-        --data-urlencode "path=$path" --data-urlencode "machine=$m" "$@" "$report_address" >/dev/null
+    report_folder_to_server "$@"
+}
+
+# The server's answer names why it refused, such as an expired or used link command.
+report_folder_to_server() {
+    local answer status
+    answer=$(request --max-time 20 --request POST --header 'Accept: application/json' --write-out '\n%{http_code}' \
+        --data-urlencode "path=$path" --data-urlencode "machine=$m" "$@" "$report_address") || {
+        report_failure="The journal at $origin could not be reached. Check that it is running and run the link command again."
+        return 1
+    }
+    status=${answer##*
+}
+    case "$status" in
+        2??) return 0 ;;
+        401|403|404|410) report_failure='This link command has expired or was already used. Copy a new one from the Projects page and run it here again.' ;;
+        422) report_failure="The journal refused this folder: $(printf '%s' "${answer%
+*}" | refusal_message_of)" ;;
+        *) report_failure="The journal answered $status. Copy a new link command from the Projects page and run it here again." ;;
+    esac
+    return 1
+}
+
+refusal_message_of() {
+    sed -n 's/.*"message":"\([^"]*\)".*/\1/p' | head -n 1
 }
 
 # The link and both launchers are published only after the owner confirms.

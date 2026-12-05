@@ -120,6 +120,28 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringContainsString('cancelled', $terminal->getErrorOutput());
     }
 
+    public function test_a_link_command_the_journal_no_longer_knows_says_so_on_the_card(): void
+    {
+        $codes = $this->app->make(OneTimeCode::class);
+        $code = $codes->make();
+        $this->journal->asOwner(new IssueProjectExportAttemptCommand($codes->digestOf($code), null));
+        $script = $this->get(route('connections.projects.folder-script', ['code' => $code]))->assertOk();
+        $unknown = $codes->make();
+        $refused = $this->postJson(route('connections.projects.folder-reports'), [
+            'path' => $this->folder,
+            'machine' => 'folder-reporter',
+            'folder_key' => self::HOST_KEY,
+        ], ['Authorization' => "Bearer {$unknown}"]);
+        File::put("{$this->folder}/folder-report", (string) $refused->getContent());
+        File::put("{$this->folder}/folder-report-code", (string) $refused->getStatusCode());
+
+        $terminal = new Process(['sh'], $this->folder, $this->environment(), (string) $script->getContent(), 5);
+        $terminal->run();
+
+        $this->assertSame(1, $terminal->getExitCode(), $terminal->getErrorOutput());
+        $this->assertStringContainsString('expired', $terminal->getErrorOutput());
+    }
+
     public function test_a_folder_on_another_machine_keeps_the_key_it_made_once_confirmed(): void
     {
         $this->markAnotherMachine();
@@ -684,6 +706,7 @@ final class FolderReportScriptTest extends TestCase
         $decision = $this->get(route(self::STATUS), $headers)->assertOk();
 
         File::put("{$this->folder}/folder-report", (string) $reported->getContent());
+        File::put("{$this->folder}/folder-report-code", (string) $reported->getStatusCode());
         File::put("{$this->folder}/folder-waiting", (string) $waiting->getContent());
         File::put("{$this->folder}/folder-decision", (string) $decision->getContent());
 
