@@ -6,6 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import HintText from "@components/Text/HintText.vue";
 import type { AgentToolCallDetailData, AgentToolCallsData } from "@shared/CoreTypes";
+import { LoaderCancelled } from "@shared/loaders";
 import ToolCallLine from "./ToolCallLine.vue";
 
 /**
@@ -50,6 +51,7 @@ function readCall(callId: string): Promise<AgentToolCallDetailData> {
             onError: refuse,
             onHttpException: refuse,
             onNetworkError: refuse,
+            onFinish: () => refuse(new LoaderCancelled()),
         });
     });
 }

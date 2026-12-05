@@ -7,8 +7,9 @@ import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { milliseconds, timeOfDayToTheSecond } from "@shared/format";
 import type { AgentToolCallDetailData, AgentToolCallListItemData } from "@shared/CoreTypes";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import JsonView from "@components/Text/JsonView.vue";
+import { useLoadOnOpen } from "../../composables/useLoadOnOpen";
 
 /**
  * One line of the tool call log, 34 px high: the tool, a refusal's code, how long the call took and when. Opening it
@@ -24,24 +25,14 @@ const props = defineProps<{
 const LONGEST_NAME_ON_THE_LINE = 34;
 const SKELETON_BAR_WIDTHS = ["40%", "72%", "58%", "30%"];
 
-const isOpen = ref(false);
-const detail = ref<AgentToolCallDetailData | "reading" | "unreadable">("reading");
-const detailStatus = computed(() => (typeof detail.value === "string" ? detail.value : "read"));
-const readDetail = computed(() => detail.value as AgentToolCallDetailData);
+const { isOpen, status: detailStatus, reply: readDetail, toggle } = useLoadOnOpen(
+    (callId: string) => props.readCall(callId),
+    () => props.call.id,
+);
 const isLongName = computed(() => props.call.tool.length > LONGEST_NAME_ON_THE_LINE);
 const duration = computed(() => milliseconds(props.call.milliseconds));
 const detailId = computed(() => `tool-call-${props.call.id}`);
 
-function toggle(): void {
-    isOpen.value = !isOpen.value;
-
-    if (!isOpen.value || detail.value !== "reading") return;
-
-    props.readCall(props.call.id).then(
-        (read) => (detail.value = read),
-        () => (detail.value = "unreadable"),
-    );
-}
 </script>
 
 <template>
@@ -97,8 +88,10 @@ function toggle(): void {
                         <p class="text-small text-danger" role="alert">This call could not be read.</p>
                     </template>
                     <template #read>
-                        <JsonView heading="Arguments" :text="readDetail.arguments" />
-                        <JsonView heading="Reply" :text="readDetail.reply" />
+                        <template v-if="readDetail !== null">
+                            <JsonView heading="Arguments" :text="readDetail.arguments" />
+                            <JsonView heading="Reply" :text="readDetail.reply" />
+                        </template>
                     </template>
                 </SwitchCase>
             </div>

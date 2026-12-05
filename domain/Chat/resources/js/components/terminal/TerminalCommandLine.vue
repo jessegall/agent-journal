@@ -2,11 +2,12 @@
 import ItemAction from "@components/button/ItemAction.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import EarlierLinesButton from "./EarlierLinesButton.vue";
+import { useLoadOnOpen } from "../../composables/useLoadOnOpen";
 import { useTerminalOutput } from "../../composables/useTerminalOutput";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import { load, LoaderCancelled, chatTerminalOutput } from "@shared/loaders";
+import { chatTerminalOutput, load } from "@shared/loaders";
 import type { TerminalCommandData, TerminalOutputData } from "@generated/types/chat";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 
 /**
  * One command of an agent's terminal: a $ and its line, cut to one line until opened; opening it reads the last lines
@@ -14,17 +15,15 @@ import { computed, ref } from "vue";
  */
 const props = defineProps<{ command: TerminalCommandData }>();
 
-const isOpen = ref(false);
-const printed = ref<TerminalOutputData | "reading" | "unreadable">("reading");
+const { isOpen, status, reply: output, toggle } = useLoadOnOpen(readOutput, () => props.command.runId);
 const outputId = computed(() => `terminal-output-${props.command.runId}`);
-const output = computed(() => (typeof printed.value === "string" ? null : printed.value));
 const printedOutput = useTerminalOutput(() => ({
     blocks: output.value?.blocks ?? [],
     earlier: output.value?.earlier ?? null,
     later: output.value?.later ?? null,
 }));
 const outputState = computed(() => {
-    if (typeof printed.value === "string") return printed.value;
+    if (status.value !== "read") return status.value;
 
     return printedOutput.lines.value.length === 0 ? "empty" : "printed";
 });
@@ -36,17 +35,10 @@ const ending = computed(() => {
     return `exit ${props.command.exitCode}`;
 });
 
-function toggle(): void {
-    isOpen.value = !isOpen.value;
+async function readOutput(runId: string): Promise<TerminalOutputData | null> {
+    const reply = await load(chatTerminalOutput, { runId });
 
-    if (!isOpen.value || printed.value !== "reading") return;
-
-    load(chatTerminalOutput, { runId: props.command.runId }).then(
-        (reply) => (printed.value = reply.status === "ok" ? reply.value : "unreadable"),
-        (error: Error) => {
-            if (!(error instanceof LoaderCancelled)) printed.value = "unreadable";
-        },
-    );
+    return reply.status === "ok" ? reply.value : null;
 }
 </script>
 
