@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Tests\Support\HookDatabase;
@@ -18,6 +19,7 @@ trait CreatesApplication
     {
         $app = require Application::inferBasePath().'/bootstrap/app.php';
         $app->make(Kernel::class)->bootstrap();
+        $app->make('config')->set(RootFolder::IntegrationCredentials->rootSetting(), null);
 
         HookDatabase::checkBase($app);
 

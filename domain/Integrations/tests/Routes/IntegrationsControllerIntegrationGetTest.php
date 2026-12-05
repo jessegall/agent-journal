@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
+use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Http\Pages\Integrations\IntegrationsPage;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
@@ -15,6 +16,7 @@ use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\TestJournal;
 
 /**
@@ -23,6 +25,15 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'integrations.integration')]
 final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTestCase
 {
+    use UsesTemporaryRootFolders;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->useTemporaryFolderFor(RootFolder::IntegrationCredentials);
+    }
+
     public function test_the_page_offers_to_connect_github_until_an_account_is_connected(): void
     {
         $journal = $this->journal->owner();

@@ -63,4 +63,14 @@ final class FilesServiceTest extends TestCase
 
         $files->read(FilePath::in(RootFolder::ProcessOutput, 'skill.md'));
     }
+
+    public function test_credentials_cannot_be_written_without_a_temporary_root(): void
+    {
+        $root = RootFolder::IntegrationCredentials;
+        $this->assertNull(config($root->rootSetting()));
+        $file = FilePath::in($root, 'fixture-credential');
+        $this->expectExceptionObject(RootFolderUnavailable::for($root));
+
+        $this->app->make(FilesContract::class)->create($file, 'fixture');
+    }
 }
