@@ -26,7 +26,7 @@ final readonly class SequenceStepReached implements ChatLineSource, SequenceEven
 
     public function run(): RecordIdentity
     {
-        return new RecordIdentity(SequenceRun::linkType(), $this->runId);
+        return SequenceRun::identityOf($this->runId);
     }
 
     public function follower(): ActorReference

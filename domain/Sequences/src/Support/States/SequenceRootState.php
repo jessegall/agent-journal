@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support\States;
 
-use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateBuilder;
+use App\States\Decisions\WorkPush;
+use App\States\Enums\PushMode;
 use App\States\SessionRootState;
 use App\States\StartPayloads\SessionStart;
-use Domain\Sequences\Events\SequenceStarted;
+use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Repositories\Support\SequenceRunReader;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
-use Generator;
 
 #[StateType('sequences.root', schemaVersion: 1)]
 final class SequenceRootState extends SessionRootState
@@ -25,15 +25,11 @@ final class SequenceRootState extends SessionRootState
         parent::__construct($start);
     }
 
-    /**
-     * @return Generator<int, AgentState>
-     */
-    public function onSequenceStarted(SequenceStarted $event): Generator
+    public function onSequenceWorkAccepted(SequenceWorkAccepted $event): WorkPush
     {
-        if ($event->target->isSameAs($this->target)) {
-            $run = $this->runs->followedBy($this->target, $event->runId);
+        $run = $this->runs->followedBy($this->target, $event->runId);
+        $work = $this->states->makeAs(FollowSequenceState::class, new SequenceRunStart($run));
 
-            yield $this->states->make(new SequenceRunStart($run));
-        }
+        return new WorkPush($work, PushMode::Activate);
     }
 }

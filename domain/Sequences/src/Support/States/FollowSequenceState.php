@@ -13,12 +13,15 @@ use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
+use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
+use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Contracts\SequenceRunEvent;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStepReached;
+use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 
 /**
@@ -26,7 +29,7 @@ use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
  * on when it receives the next step reached, and ends when it receives the run ended; a stop waits on the step in hand.
  */
 #[StateType('sequences.follow', schemaVersion: 1)]
-final class FollowSequenceState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, WaitingState
+final class FollowSequenceState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     private bool $isFollowing = true;
 
@@ -52,6 +55,11 @@ final class FollowSequenceState extends AgentState implements DurableState, Fini
     public function subject(): SubjectReference
     {
         return new SubjectReference($this->runId, 1);
+    }
+
+    public function stateSubject(): RecordIdentity
+    {
+        return SequenceRun::identityOf($this->runId);
     }
 
     public function isFinished(): bool

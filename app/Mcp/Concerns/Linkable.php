@@ -6,6 +6,7 @@ namespace App\Mcp\Concerns;
 
 use App\Records\LinkAccess;
 use App\Records\Models\Link;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -24,6 +25,14 @@ trait Linkable
         $model = static::query()->getModel();
 
         return $model->getMorphClass();
+    }
+
+    /**
+     * A record of this model named by its id, without reading it.
+     */
+    public static function identityOf(string $id): RecordIdentity
+    {
+        return new RecordIdentity(static::linkType(), $id);
     }
 
     public function isLinkedTo(Model $other): bool

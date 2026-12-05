@@ -12,6 +12,7 @@ use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepEnded;
 use Domain\Sequences\Events\SequenceStepReached;
+use Domain\Sequences\Events\SequenceWorkAccepted;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -61,5 +62,12 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SequenceEnded('run', ActorReference::ofClass(Agent::class, 'agent'), SequenceRunStatus::Finished),
+    ],
+    SequenceWorkAccepted::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'builders' => [
+            'domain/Sequences/src/Commands/StartSequence/StartSequenceHandler.php',
+        ],
     ],
 ];

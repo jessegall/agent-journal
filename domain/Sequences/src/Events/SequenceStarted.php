@@ -27,7 +27,7 @@ final readonly class SequenceStarted implements ChatLineSource, ScriptAvailable,
 
     public function run(): RecordIdentity
     {
-        return new RecordIdentity(SequenceRun::linkType(), $this->runId);
+        return SequenceRun::identityOf($this->runId);
     }
 
     public function follower(): ActorReference

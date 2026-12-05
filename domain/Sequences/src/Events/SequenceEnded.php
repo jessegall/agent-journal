@@ -27,7 +27,7 @@ final readonly class SequenceEnded implements ChatLineSource, SequenceEvent, Seq
 
     public function run(): RecordIdentity
     {
-        return new RecordIdentity(SequenceRun::linkType(), $this->runId);
+        return SequenceRun::identityOf($this->runId);
     }
 
     public function follower(): ActorReference
