@@ -76,6 +76,10 @@ final class SettingItemView extends Data
      */
     private static function choiceOptions(CatalogueConstraints|Optional $constraints): array
     {
-        return $constraints instanceof ChoiceConstraints ? $constraints->formOptions() : [];
+        if ($constraints instanceof ChoiceConstraints) {
+            return $constraints->formOptions();
+        }
+
+        return [];
     }
 }

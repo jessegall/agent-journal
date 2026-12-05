@@ -52,6 +52,10 @@ abstract class PageObject extends Data
     {
         $title = $this->tabTitle();
 
-        return $title === null ? [] : ['title' => $title];
+        if ($title === null) {
+            return [];
+        }
+
+        return ['title' => $title];
     }
 }

@@ -60,7 +60,10 @@ abstract class AccountsPageLayout extends ListPageLayout
     {
         $receipts = PageData::SignInReceipts;
 
-        return [...parent::with(), $receipts->value => $this->live->version($receipts)];
+        return [
+            ...parent::with(),
+            $receipts->value => $this->live->version($receipts),
+        ];
     }
 
     protected function title(): string

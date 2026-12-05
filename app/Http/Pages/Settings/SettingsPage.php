@@ -182,6 +182,9 @@ final class SettingsPage extends ListPageLayout
             return parent::with();
         }
 
-        return [...parent::with(), $data->value => $this->live->version($data)];
+        return [
+            ...parent::with(),
+            $data->value => $this->live->version($data),
+        ];
     }
 }

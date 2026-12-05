@@ -21,5 +21,9 @@ final readonly class LiveEvents
     /**
      * The changes a window of agents' activity shows: the activity, what the pages show, and an inbox the viewer lost.
      */
-    public const array AGENT_ACTIVITY = [AgentActivityChanged::class, PageChanged::class, InboxAccessEnded::class];
+    public const array AGENT_ACTIVITY = [
+        AgentActivityChanged::class,
+        PageChanged::class,
+        InboxAccessEnded::class,
+    ];
 }

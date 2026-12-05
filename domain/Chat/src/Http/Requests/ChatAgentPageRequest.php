@@ -17,7 +17,10 @@ final class ChatAgentPageRequest extends TargetFormRequest
      */
     public function rules(): array
     {
-        return ['call' => ['sometimes', 'ulid']];
+        return ['call' => [
+            'sometimes',
+            'ulid',
+        ]];
     }
 
     /**

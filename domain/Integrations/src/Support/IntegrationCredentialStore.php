@@ -27,8 +27,8 @@ final readonly class IntegrationCredentialStore
 
     public function __construct(
         private Files $files,
-        #[Config('journal.integrations.credentials_key')]
         #[SensitiveParameter]
+        #[Config('journal.integrations.credentials_key')]
         private string|null $credentialsKey,
     ) {}
 

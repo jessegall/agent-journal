@@ -32,7 +32,10 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 
     protected function classPropertyProcessors(): array
     {
-        return [new LiveValueTypeProcessor(), ...parent::classPropertyProcessors()];
+        return [
+            new LiveValueTypeProcessor(),
+            ...parent::classPropertyProcessors(),
+        ];
     }
 
     protected function shouldTransform(PhpClassNode $phpClassNode): bool

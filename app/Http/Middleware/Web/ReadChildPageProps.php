@@ -38,6 +38,10 @@ final readonly class ReadChildPageProps
     {
         $route = $request->route();
 
-        return $route instanceof Route ? (string) $route->getName() : '';
+        if ($route instanceof Route) {
+            return (string) $route->getName();
+        }
+
+        return '';
     }
 }

@@ -256,7 +256,10 @@ final class ProfileScriptPage extends PageObject
      */
     public function with(): array
     {
-        return [...parent::with(), 'tests' => $this->live->readOn(PageData::ScriptTests, fn () => $this->tests)];
+        return [
+            ...parent::with(),
+            'tests' => $this->live->readOn(PageData::ScriptTests, fn () => $this->tests),
+        ];
     }
 
     protected function tabTitle(): string

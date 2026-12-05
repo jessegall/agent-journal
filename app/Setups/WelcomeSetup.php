@@ -30,7 +30,10 @@ final readonly class WelcomeSetup
 
     public function declare(): Setup
     {
-        $connectChoices = ['repository' => 'repository', $this->localChoice() => 'local-command'];
+        $connectChoices = [
+            'repository' => 'repository',
+            $this->localChoice() => 'local-command',
+        ];
 
         return new Setup(self::KEY, self::TITLE, [
             SetupStep::page('welcome', WelcomePage::class, ['continue' => 'connect']),

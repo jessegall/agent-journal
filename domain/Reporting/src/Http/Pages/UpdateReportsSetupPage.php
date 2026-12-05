@@ -39,11 +39,13 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
         public readonly ReporterSwitchData $reporter,
     ) {
         $switchLine = $reporter->isOn ? 'On. A report is filed every few hours.' : 'Off. No reports are filed.';
+
         $this->switchItem = ListPageItemData::from([
             'key' => 'update-reports',
             'label' => 'Update reports',
             'line' => $switchLine,
         ]);
+
         $this->intervalItem = ListPageItemData::from(['key' => 'interval', 'label' => 'How often']);
         $this->intervalOptions = array_map($this->intervalOptionOf(...), array_keys(ReporterSettings::INTERVALS));
     }

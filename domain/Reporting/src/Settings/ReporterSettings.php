@@ -66,6 +66,7 @@ final class ReporterSettings implements SettingsDefinition
     public function __construct()
     {
         $intervals = array_map(Choice::make(...), array_keys(self::INTERVALS), self::INTERVALS);
+
         $this->intervalHours = ChoiceSetting::make(
             'interval_hours',
             'How often',

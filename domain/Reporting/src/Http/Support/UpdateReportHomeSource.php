@@ -52,6 +52,7 @@ final readonly class UpdateReportHomeSource implements HomeSource
     private function needOf(PublicationCard $card): HomeNeedData
     {
         $address = route('documents.report', ['report' => $card->number], false);
+
         $panel = RecordPanelData::from([
             'recordType' => self::REPORT_RECORD_TYPE,
             'recordKey' => $card->number,
