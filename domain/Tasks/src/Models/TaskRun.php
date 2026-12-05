@@ -7,7 +7,6 @@ namespace Domain\Tasks\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
@@ -152,21 +151,6 @@ final class TaskRun extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * @param  list<string>  $ids
-     * @return array<string, ProjectOwner>
-     */
-    public static function resolveProjectOwnersAmong(array $ids): array
-    {
-        $projects = self::query()->whereKey($ids)
-            ->withProjectOfTask()
-            ->limit(count($ids))
-            ->pluck('tasks.project_id', 'task_runs.id')
-            ->all();
-
-        return array_map(self::ownerOfProject(...), $projects);
-    }
-
-    /**
      * The started runs among exact task and run number pairs, in one bounded query; a pair never started is left out.
      *
      * @param  list<array{0: string, 1: int}>  $pairs
@@ -207,15 +191,6 @@ final class TaskRun extends JournalModel implements ReadableModel
     // ----------[ Scopes ]----------
 
     /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withProjectOfTask(Builder $query): void
-    {
-        $query->join('tasks', 'tasks.id', '=', 'task_runs.task_id');
-    }
-
-    /**
      * The task's run of that number.
      *
      * @param  Builder<self>  $query
@@ -236,15 +211,6 @@ final class TaskRun extends JournalModel implements ReadableModel
     protected function ofAnyPair(Builder $query, array $pairs): void
     {
         $query->where(fn (Builder $any) => $any->ofAnyRunPair($pairs));
-    }
-
-    private static function ownerOfProject(string|null $project): ProjectOwner
-    {
-        if ($project === null) {
-            return ProjectOwner::global();
-        }
-
-        return ProjectOwner::ofProject($project);
     }
 
     /**

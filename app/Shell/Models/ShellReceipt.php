@@ -30,6 +30,7 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -110,6 +111,18 @@ final class ShellReceipt extends JournalModel implements ReadableModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * The receipt is past its retention: it keeps its key, refused for good, and forgets its result.
+     */
+    public function expire(): void
+    {
+        $this->status = ReceiptStatus::Expired;
+        $this->result = null;
+        $this->refusal_code = null;
+        $this->refusal_message = null;
+        $this->saveAndAssert();
+    }
 
     /**
      * The command finished, and the receipt keeps its reply.
@@ -294,6 +307,16 @@ final class ShellReceipt extends JournalModel implements ReadableModel
     }
 
     /**
+     * The next receipts past their retention, at most the batch given, locked for a change.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findLockedPastRetention(CarbonImmutable $now, int $batch): Collection
+    {
+        return self::query()->pastRetention($now)->oldestFirst()->limit($batch)->lockForUpdate()->get();
+    }
+
+    /**
      * The caller's receipt of the command under the key, read without a lock, if it has one.
      */
     public static function findReadFor(ReceiptCaller $caller, string $command, string $requestKey): self|null
@@ -318,6 +341,17 @@ final class ShellReceipt extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The receipts in the order they were made, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
 
     /**
      * Receipts of every caller whose answer is kept no longer and that are not yet expired, for the prune.

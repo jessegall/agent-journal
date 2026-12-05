@@ -185,7 +185,7 @@ final readonly class ConditionTree
      */
     private function leaf(ConditionNode $node, int $version, Closure $make): SkillCondition
     {
-        $node->requireShape($version, []);
+        $node->assertShape($version, []);
 
         return $make();
     }
@@ -223,7 +223,7 @@ final readonly class ConditionTree
      */
     private function keyed(ConditionNode $node, int $version, Closure $make): SkillCondition
     {
-        $node->requireShape($version, ['keys']);
+        $node->assertShape($version, ['keys']);
         $keys = $node->field('keys', 'needs at least one key');
 
         if (! is_array($keys) || ! array_is_list($keys) || $keys === []) {
@@ -256,7 +256,7 @@ final readonly class ConditionTree
      */
     private function named(ConditionNode $node): SkillCondition
     {
-        $node->requireShape($node->version, ['key', 'parameters']);
+        $node->assertShape($node->version, ['key', 'parameters']);
 
         $key = $node->field('key', 'is not an owner-prefixed key such as plans.active-plan');
         $parameters = $this->parameters($node);
@@ -315,7 +315,7 @@ final readonly class ConditionTree
      */
     private function children(ConditionNode $node, int $version, string $emptyProblem): array
     {
-        $node->requireShape($version, ['children']);
+        $node->assertShape($version, ['children']);
         $children = $node->field('children', $emptyProblem);
 
         if (! is_array($children) || ! array_is_list($children) || $children === []) {

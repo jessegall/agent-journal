@@ -46,7 +46,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Query\JoinClause;
 
 /**
  * @property string $id
@@ -381,11 +380,8 @@ final class Document extends JournalModel implements
     #[Scope]
     protected function withPublishedRevision(Builder $query): void
     {
-        $query->join('document_revisions as published', function (JoinClause $join): void {
-            $join->on('published.document_id', '=', 'documents.id')
-                ->whereNotNull('published.closed_at')
-                ->whereRaw('published.closed_at = (select max(closed.closed_at) from document_revisions as closed where closed.document_id = documents.id and closed.closed_at is not null)');
-        });
+        $published = DocumentRevision::query()->published();
+        $query->joinSub($published, 'published', 'published.document_id', '=', 'documents.id');
     }
 
     /**

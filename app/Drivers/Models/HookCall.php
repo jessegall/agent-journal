@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Models;
 
+use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Events\HookCallRecorded;
 use App\Drivers\Hooks\Resources\HookCallResource;
 use App\Drivers\Support\Storage\Data\RecordedReply;
@@ -20,7 +21,6 @@ use App\Support\Inputs\Data\HookIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * @property string $id
@@ -146,13 +146,8 @@ final class HookCall extends JournalModel implements ReadableModel
     #[Scope]
     protected function prunableBefore(Builder $query, CarbonImmutable $cutoff): void
     {
-        $query->acrossEveryAgent()
-            ->where('created_at', '<', $cutoff)
-            ->whereNotExists(fn (QueryBuilder $held) => $held->selectRaw('1')
-                ->from('agent_stacks')
-                ->whereColumn('agent_stacks.agent_id', 'hook_calls.agent_id')
-                ->whereColumn('agent_stacks.session_id', 'hook_calls.session_id')
-                ->whereNotNull('agent_stacks.held_at'));
+        $heldStacks = AgentStackRecord::query()->heldForOuterHookCall();
+        $query->acrossEveryAgent()->where('created_at', '<', $cutoff)->whereNotExists($heldStacks);
     }
 
     /**

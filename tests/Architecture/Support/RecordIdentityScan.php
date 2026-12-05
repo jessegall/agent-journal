@@ -27,7 +27,7 @@ final class RecordIdentityScan implements FileScan
 {
     public function key(): string
     {
-        return 'record-identities-2';
+        return 'record-identities-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -80,18 +80,28 @@ final class RecordIdentityScan implements FileScan
         }
 
         foreach ($fields as $field => $parameter) {
-            if (! str_ends_with($field, 'type')) {
-                continue;
-            }
+            $stem = self::identityStemOf($field);
 
-            $stem = substr($field, 0, -4);
-
-            if (isset($fields[$stem.'id']) || ($stem === 'link' && isset($fields['recordid']))) {
+            if ($stem !== null && (isset($fields[$stem.'id']) || ($stem === 'link' && isset($fields['recordid'])))) {
                 $findings[] = "{$parameter->getStartLine()} {$name} takes a separate {$stem} type and ID";
             }
         }
 
         return $findings;
+    }
+
+    /**
+     * The subject a field names the type or key of, such as target for targetKey; none for any other field.
+     */
+    private static function identityStemOf(string $field): string|null
+    {
+        foreach (['type', 'key'] as $ending) {
+            if (str_ends_with($field, $ending)) {
+                return substr($field, 0, -strlen($ending));
+            }
+        }
+
+        return null;
     }
 
     private function isStringField(Param $parameter): bool

@@ -296,6 +296,17 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     // ----------[ Scopes ]----------
 
     /**
+     * The phases of a plan with their numbers, for ordering what they hold.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function numbersOfPlan(Builder $query, string $planId): void
+    {
+        $query->ofPlan($planId)->select(['id', 'number']);
+    }
+
+    /**
      * The phase that holds the task, if any.
      *
      * @param  Builder<self>  $query

@@ -34,9 +34,9 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
             return;
         }
 
-        ShareGatewayConfiguration::query()->markedDefault()->whereKeyNot($configuration->id)->update(
-            ['is_default' => false],
-        );
+        foreach (ShareGatewayConfiguration::findLockedDefaultsOtherThan($configuration->id) as $previousDefault) {
+            $previousDefault->loseDefault();
+        }
 
         $configuration->makeDefault();
     }

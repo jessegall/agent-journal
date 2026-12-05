@@ -11,6 +11,21 @@ use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
 
+/** The relation types a model's relation method returns; a chain from one queries the related model. */
+const RELATION_TYPES = [
+    'BelongsTo',
+    'BelongsToMany',
+    'HasMany',
+    'HasOne',
+    'HasManyThrough',
+    'HasOneThrough',
+    'MorphTo',
+    'MorphMany',
+    'MorphOne',
+    'MorphToMany',
+    'MorphedByMany',
+];
+
 /**
  * What a static model method's body does when it makes a row.
  */

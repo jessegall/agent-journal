@@ -52,7 +52,7 @@ final class AutoAssignmentRegistryTest extends TestCase
     public function test_a_domains_assigner_and_candidates_are_reachable_under_its_name(): void
     {
         $this->boot(ErrandsDomain::class, RoundsDomain::class);
-        $this->registry->checkCandidates();
+        $this->registry->assertCandidates();
 
         $this->assertInstanceOf(ErrandAssigner::class, $this->registry->autoAssigner(ErrandsDomain::ERRAND));
         $this->assertInstanceOf(ErrandWork::class, $this->registry->assignedWork(ErrandsDomain::ERRAND));
@@ -73,7 +73,7 @@ final class AutoAssignmentRegistryTest extends TestCase
     {
         $this->boot(RoundsDomain::class, ErrandsDomain::class);
 
-        $this->registry->checkCandidates();
+        $this->registry->assertCandidates();
 
         $this->assertSame('Rounds', $this->registry->candidatesOwner('rounds.errands'));
     }
@@ -210,7 +210,7 @@ final class AutoAssignmentRegistryTest extends TestCase
             AutoAssignmentDeclarationRefused::candidatesOfUnrelatedOwner('strays.errands', 'Strays', 'Errands'),
         );
 
-        $this->registry->checkCandidates();
+        $this->registry->assertCandidates();
     }
 
     public function test_a_candidates_of_a_type_no_domain_registered_is_refused(): void
@@ -222,7 +222,7 @@ final class AutoAssignmentRegistryTest extends TestCase
             AutoAssignmentDeclarationRefused::typeNotAssignable(ErrandsDomain::ERRAND, 'Strays'),
         );
 
-        $this->registry->checkCandidates();
+        $this->registry->assertCandidates();
     }
 
     public function test_an_unknown_or_repeated_owner_is_refused(): void
@@ -252,7 +252,7 @@ final class AutoAssignmentRegistryTest extends TestCase
 
     public function test_the_application_boots_with_its_candidates_checked(): void
     {
-        $this->app->make(AssignmentRegistry::class)->checkCandidates();
+        $this->app->make(AssignmentRegistry::class)->assertCandidates();
 
         $this->assertSame('Tasks', $this->app->make(AssignmentRegistry::class)->recordOwner('tasks.task'));
     }

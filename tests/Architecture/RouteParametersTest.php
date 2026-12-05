@@ -16,6 +16,11 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It reads every PHP file of app and the domains.')]
 final class RouteParametersTest extends TestCase
 {
+    /**
+     * The query values that choose what a page shows, which each have a route path of their own instead.
+     */
+    private const array CHOSEN_VIEW_KEYS = ['project', 'tab', 'section', 'view', 'shown', 'panel'];
+
     public function test_every_named_route_call_supplies_each_parameter_its_path_declares(): void
     {
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
@@ -26,7 +31,11 @@ final class RouteParametersTest extends TestCase
     public function test_a_call_naming_a_parameter_by_an_old_name_is_named(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/RouteParameters/RenamedParameterCall.php:14'],
+            [
+                'tests/Fixtures/RouteParameters/ConstantNamedCall.php:17',
+                'tests/Fixtures/RouteParameters/ConstantNamedCall.php:22',
+                'tests/Fixtures/RouteParameters/RenamedParameterCall.php:14',
+            ],
             self::locationsOf($this->faultsIn([base_path('tests/Fixtures/RouteParameters')])),
         );
     }
@@ -57,6 +66,12 @@ final class RouteParametersTest extends TestCase
 
             if ($missing !== []) {
                 $faults[] = str_replace(base_path().'/', '', $location)." builds {$name} without ".implode(', ', $missing);
+            }
+
+            $chosenViews = array_intersect(explode(',', $keys), self::CHOSEN_VIEW_KEYS);
+
+            if ($chosenViews !== []) {
+                $faults[] = str_replace(base_path().'/', '', $location)." passes {$name} the chosen ".implode(', ', $chosenViews).' as a query value (rule 157)';
             }
         }
 

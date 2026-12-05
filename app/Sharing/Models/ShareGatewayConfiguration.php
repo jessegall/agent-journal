@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Sharing\Events\ShareGatewayChanged;
+use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Resources\ShareGatewayConfigurationResource;
@@ -87,6 +88,16 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
         $this->is_default = false;
         $this->saveAndAssert();
         $this->raise($this->changedEvent());
+    }
+
+    /**
+     * This revision is no longer the one new shares use when the owner names none, as another becomes it.
+     */
+    public function loseDefault(): void
+    {
+        $this->is_default = false;
+        $this->save();
+        $this->raise(new ShareGatewayDefaultLost($this->id));
     }
 
     /**
@@ -182,6 +193,18 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
             ->enabled()
             ->whereKey($configurationId)
             ->firstOr(ShareGatewayUnavailable::throwing()->forConfiguration($configurationId));
+    }
+
+    /**
+     * The configurations marked default other than the one given, locked for a change.
+     *
+     * @return list<self>
+     */
+    public static function findLockedDefaultsOtherThan(string $configurationId): array
+    {
+        $defaults = self::query()->markedDefault()->whereKeyNot($configurationId)->lockForUpdate()->get();
+
+        return array_values($defaults->all());
     }
 
     /**

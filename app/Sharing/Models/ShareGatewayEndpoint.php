@@ -194,6 +194,18 @@ final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
     }
 
     /**
+     * The endpoints other runs opened that still count as running, locked for a change.
+     *
+     * @return list<self>
+     */
+    public static function findLockedRunningOfOtherRuns(string $runId): array
+    {
+        $endpoints = self::query()->notOfRun($runId)->stillRunning()->lockForUpdate()->get();
+
+        return array_values($endpoints->all());
+    }
+
+    /**
      * The run's open endpoints, whose health its supervisor checks.
      *
      * @return list<self>

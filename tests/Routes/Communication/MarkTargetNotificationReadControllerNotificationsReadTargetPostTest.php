@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Communication;
 
 use App\Notifications\Commands\MarkTargetNotificationRead\MarkTargetNotificationReadCommand;
+use App\Notifications\Dtos\NotificationTarget;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,12 +26,11 @@ final class MarkTargetNotificationReadControllerNotificationsReadTargetPostTest 
 
         return RouteCall::as(Caller::User)
             ->payload([
-                'targetKey' => 'task',
-                'targetId' => $targetId,
+                'key' => 'task',
+                'id' => $targetId,
             ])
             ->expects(MarkTargetNotificationReadCommand::class, [
-                'targetKey' => 'task',
-                'targetId' => $targetId,
+                'target' => new NotificationTarget('task', $targetId),
             ]);
     }
 }

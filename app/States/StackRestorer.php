@@ -31,7 +31,7 @@ final readonly class StackRestorer
     public function restore(FrameRecords $records, StackTarget $target): AgentStack
     {
         $rooted = $this->baseStates->rooted($records, $target);
-        $rooted->checkBottom();
+        $rooted->assertBottom();
         $frameRecords = $rooted->all();
 
         if (count($frameRecords) > AgentStack::DEPTH_LIMIT) {

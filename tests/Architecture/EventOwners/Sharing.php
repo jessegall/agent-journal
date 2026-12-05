@@ -10,6 +10,7 @@ use App\Sharing\Events\ShareCreated;
 use App\Sharing\Events\ShareExpired;
 use App\Sharing\Events\ShareFailed;
 use App\Sharing\Events\ShareGatewayChanged;
+use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayEndpointFoundHealthy;
 use App\Sharing\Events\ShareGatewayEndpointMoved;
 use App\Sharing\Events\ShareGatewayMadeDefault;
@@ -102,6 +103,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SharePruned('share', new CarbonImmutable('2026-01-01')),
+    ],
+    ShareGatewayDefaultLost::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'ShareGatewayConfiguration::loseDefault',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ShareGatewayDefaultLost('configuration'),
     ],
     ShareGatewayMadeDefault::class => [
         'role' => EventRole::RecordFact,

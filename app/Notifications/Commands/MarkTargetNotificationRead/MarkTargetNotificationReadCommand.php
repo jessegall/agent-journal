@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
+use App\Notifications\Dtos\NotificationTarget;
 
 /**
  * The acting actor marks read its own receipt that leads to one target, such as report 12, after the target's page
@@ -18,8 +19,5 @@ use App\Messages\Policies\MessagePolicy;
 #[Authorize(MessagePolicy::class, AccessType::Edit)]
 final readonly class MarkTargetNotificationReadCommand extends Command
 {
-    public function __construct(
-        public string $targetKey,
-        public string $targetId,
-    ) {}
+    public function __construct(public NotificationTarget $target) {}
 }

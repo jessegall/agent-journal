@@ -7,12 +7,12 @@ namespace App\Sharing\Commands\ConfigureShareGateway;
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
+use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Sharing\Exceptions\UnknownShareGateway;
-use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\Data\GatewaySettings;
@@ -36,7 +36,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, SetDefaultShareGatewayCommand, null, GatewayConfiguration>
+     * @return Generator<int, SetDefaultShareGatewayCommand|RecordShareAuditCommand, null, GatewayConfiguration>
      */
     public function handle(ConfigureShareGatewayCommand $command): Generator
     {
@@ -60,7 +60,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
             $configuration->refresh();
         }
 
-        ShareAudit::create(null, ShareAuditType::GatewayChanged, $owner, 'configured');
+        yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'configured');
 
         return $configuration->to_configuration;
     }

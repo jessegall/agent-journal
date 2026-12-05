@@ -316,10 +316,8 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
     #[Scope]
     protected function orphanedGeneration(Builder $query): void
     {
-        $query->whereNotNull('result_account_id')
-            ->whereNull('credentials_pruned_at')
-            ->whereNotExists(fn ($accounts) => $accounts->select('id')->from('accounts')
-                ->whereColumn('accounts.id', 'sign_in_attempts.result_account_id'));
+        $resultAccount = Account::query()->resultOfOuterAttempt();
+        $query->whereNotNull('result_account_id')->whereNull('credentials_pruned_at')->whereNotExists($resultAccount);
     }
 
     /**

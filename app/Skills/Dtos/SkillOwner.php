@@ -57,7 +57,7 @@ final class SkillOwner extends Dto
      *
      * @throws SkillDeclarationInvalid
      */
-    public function checkKey(SkillKey $key): void
+    public function assertKey(SkillKey $key): void
     {
         $allowed = match (true) {
             $key->isUserAuthored() => false,

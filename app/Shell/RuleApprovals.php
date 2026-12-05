@@ -85,7 +85,7 @@ final readonly class RuleApprovals
      *
      * @throws ApprovalRefused
      */
-    private function checkReaders(ShellRule $rule, RuleProposalRevision $declaration, array $readers): void
+    private function assertReaders(ShellRule $rule, RuleProposalRevision $declaration, array $readers): void
     {
         if (! $rule->hasContract()) {
             if ($readers !== []) {
@@ -138,7 +138,7 @@ final readonly class RuleApprovals
         $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
         $rule = $declaration->payload;
         $this->checkConflicts($rule);
-        $this->checkReaders($rule, $declaration, $approval->readers);
+        $this->assertReaders($rule, $declaration, $approval->readers);
 
         return $declaration;
     }

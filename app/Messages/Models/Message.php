@@ -19,6 +19,7 @@ use App\Messages\Events\MessageSent;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -433,12 +434,8 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $prefix = 'attention:'.AttentionOrigin::MESSAGE.':';
         $suffix = ":{$reader->participantType()}:{$reader->participantId()}";
 
-        $query->whereExists(function ($origins) use ($turnId, $prefix, $suffix): void {
-            $origins->select('id')->from('turn_origin_receipts')->where('turn_id', $turnId)->whereRaw(
-                "origin_key = encode(sha256(convert_to(concat(?::text, messages.id, ?::text), 'UTF8')), 'hex')",
-                [$prefix, $suffix],
-            );
-        });
+        $receipts = TurnOriginReceipt::query()->originOfOuterMessage($turnId, $prefix, $suffix);
+        $query->whereExists($receipts);
     }
 
     /**

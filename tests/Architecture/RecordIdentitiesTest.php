@@ -24,9 +24,11 @@ final class RecordIdentitiesTest extends TestCase
     {
         $command = base_path('tests/Fixtures/RecordIdentities/SplitRecordCommand.php');
         $event = base_path('tests/Fixtures/RecordIdentities/SplitRecordEvent.php');
-        $findings = ScanCache::findingsByFile(new RecordIdentityScan(), [$command, $event]);
+        $keyed = base_path('tests/Fixtures/RecordIdentities/SplitTargetCommand.php');
+        $findings = ScanCache::findingsByFile(new RecordIdentityScan(), [$command, $event, $keyed]);
 
         self::assertCount(1, $findings[$command]);
         self::assertCount(1, $findings[$event]);
+        self::assertCount(1, $findings[$keyed]);
     }
 }

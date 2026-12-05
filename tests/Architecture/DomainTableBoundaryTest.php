@@ -60,7 +60,7 @@ final class DomainTableBoundaryTest extends TestCase
         );
 
         $this->assertSame(
-            ['DB::table()', 'DB::select()', '->table()'],
+            ['DB::table()', 'DB::select()', '->table()', '->from()', '->join()'],
             array_map(fn (Violation $violation) => $violation->subject, $violations),
         );
     }

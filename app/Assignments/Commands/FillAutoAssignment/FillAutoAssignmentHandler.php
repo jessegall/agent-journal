@@ -86,7 +86,7 @@ final readonly class FillAutoAssignmentHandler implements CommandHandler
         }
 
         $record = new RecordIdentity($type, $candidates[0]);
-        $assigner->requireCandidate($record);
+        $assigner->assertCandidate($record);
         $assignmentChange = yield new AssignRecordForCleanupCommand($record, $holder);
 
         if ($assignmentChange->hasChanges()) {

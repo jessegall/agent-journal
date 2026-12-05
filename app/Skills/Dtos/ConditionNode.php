@@ -53,7 +53,7 @@ final class ConditionNode extends Dto
      *
      * @throws SkillConditionInvalid
      */
-    public function requireShape(int $version, array $fields): void
+    public function assertShape(int $version, array $fields): void
     {
         if ($this->version !== $version) {
             $problem = "is {$this->version}, which this type does not support";

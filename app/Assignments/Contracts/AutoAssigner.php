@@ -26,5 +26,5 @@ interface AutoAssigner
     /**
      * Locks the record and fails, with a named exception, when it no longer qualifies to be given out.
      */
-    public function requireCandidate(RecordIdentity $record): void;
+    public function assertCandidate(RecordIdentity $record): void;
 }

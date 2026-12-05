@@ -44,6 +44,6 @@ export const notificationVisits: NotificationClient = {
     page: (cursor) => replied(load(shellNotifications, { cursor })),
     changes: (cursor) => replied(load(shellNotificationChanges, { since: cursor })),
     markRead: (receiptId) => markedThen(read.url(), { receiptId }),
-    markTargetRead: (targetKey, targetId) => markedThen(readTarget.url(), { targetKey, targetId }),
+    markTargetRead: (targetKey, targetId) => markedThen(readTarget.url(), { key: targetKey, id: targetId }),
     markAll: (through) => markedThen(readAll.url(), { through: Number(through) }),
 };

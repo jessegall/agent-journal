@@ -40,6 +40,8 @@ parameters:
         - tests/Fixtures/JournalCalls/*
         # The core domain text fixture is a small project tree read as text; CoreNamesNoDomainTest reads it.
         - tests/Fixtures/CoreDomainText/*
+        # The handler record writes fixture writes records by hand on purpose; HandlerRecordWritesTest reads its syntax trees.
+        - tests/Fixtures/HandlerRecordWrites/*
         # The public method story fixture writes methods that are no short story on purpose; PublicMethodStoriesTest reads it.
         - tests/Fixtures/PublicMethodStories/*
         # The code read fixture parses and tokenizes the code itself on purpose; ArchitectureTestsUseScanCacheTest reads it.

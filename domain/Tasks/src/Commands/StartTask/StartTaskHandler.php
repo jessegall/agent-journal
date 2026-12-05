@@ -54,7 +54,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     {
         $task = $this->graphLock->lockForStart($subject);
         $actor = $command->dispatchedBy();
-        $this->requireRunNotTaken($task, $actor);
+        $this->assertRunNotTaken($task, $actor);
 
         if ($task->status !== TaskStatus::Started) {
             $this->assertWaitsMet($task);
@@ -106,7 +106,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     /**
      * @throws TaskRunTaken
      */
-    private function requireRunNotTaken(Task $task, ActorReference $actor): void
+    private function assertRunNotTaken(Task $task, ActorReference $actor): void
     {
         if ($task->status !== TaskStatus::Started) {
             return;

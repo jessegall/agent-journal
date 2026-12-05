@@ -137,8 +137,9 @@ final class PhaseTask extends Pivot implements Identifiable, ReadableModel
     #[Scope]
     protected function inPlanOrder(Builder $query, string $planId): void
     {
-        $query->join('phases', 'phases.id', '=', 'phase_tasks.phase_id')
-            ->where('phases.plan_id', $planId)
+        $phases = Phase::query()->numbersOfPlan($planId);
+
+        $query->joinSub($phases, 'phases', 'phases.id', '=', 'phase_tasks.phase_id')
             ->orderBy('phases.number')
             ->orderBy('phase_tasks.position')
             ->orderBy('phase_tasks.id');

@@ -26,6 +26,16 @@ final readonly class RawRecordAccess implements FileScan
     private const string DB = 'Illuminate\\Support\\Facades\\DB';
 
     /**
+     * The query builder calls that read a table named as text, past the model that owns it.
+     */
+    /**
+     * A table's name, with an alias or not, as a builder call gives it; a collection's join() glues text instead.
+     */
+    private const string TABLE_NAME = '/^[a-z_]+( as [a-z_]+)?$/';
+
+    private const array TABLE_NAMING_CALLS = ['from', 'join', 'leftjoin', 'rightjoin', 'crossjoin'];
+
+    /**
      * The DB facade methods that read or write rows.
      */
     private const array RECORD_METHODS = [
@@ -45,7 +55,7 @@ final readonly class RawRecordAccess implements FileScan
 
     public function key(): string
     {
-        return 'raw-row-access-3';
+        return 'raw-row-access-5';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -65,6 +75,12 @@ final readonly class RawRecordAccess implements FileScan
             if ($call->name instanceof Identifier && $call->name->toLowerString() === 'table' && ! $isCallOnThis) {
                 $violations[] = $this->violation($file, $call, '->table()');
             }
+
+            $isFromOrJoin = $call->name instanceof Identifier && in_array($call->name->toLowerString(), self::TABLE_NAMING_CALLS, true);
+
+            if ($isFromOrJoin && $this->namesTable($call)) {
+                $violations[] = $this->violation($file, $call, '->'.$call->name->toString().'()');
+            }
         }
 
         return $violations;
@@ -79,6 +95,18 @@ final readonly class RawRecordAccess implements FileScan
         $method = $name->toLowerString();
 
         return in_array($method, self::RECORD_METHODS, true) && ! ($method === 'statement' && $this->changesSchema($call));
+    }
+
+    /**
+     * Whether a from() call names a table as text, as a query builder reading another table does.
+     */
+    private function namesTable(MethodCall $call): bool
+    {
+        $arguments = $call->getArgs();
+
+        $table = $arguments === [] ? null : $arguments[0]->value;
+
+        return $table instanceof String_ && preg_match(self::TABLE_NAME, $table->value) === 1;
     }
 
     /**

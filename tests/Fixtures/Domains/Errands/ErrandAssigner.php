@@ -20,5 +20,5 @@ final class ErrandAssigner implements AutoAssigner
         return new OrderedRecordIds([]);
     }
 
-    public function requireCandidate(RecordIdentity $record): void {}
+    public function assertCandidate(RecordIdentity $record): void {}
 }

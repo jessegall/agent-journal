@@ -53,7 +53,7 @@ final readonly class SettingsWriter
     {
         $owner = $this->registry->ownerOf($setting)->owner;
         $record = $this->lockedRecord($owner, $setting->key(), $expectedRevision);
-        $this->requireGroupEnabled($record, $setting);
+        $this->assertGroupEnabled($record, $setting);
 
         if ($record->document
             ->setting($setting->key())
@@ -84,7 +84,7 @@ final readonly class SettingsWriter
     {
         $owner = $this->registry->ownerOf($setting)->owner;
         $record = $this->lockedRecord($owner, $setting->key(), $expectedRevision);
-        $this->requireGroupEnabled($record, $setting);
+        $this->assertGroupEnabled($record, $setting);
 
         if ($record->document->setting($setting->key())->isEmpty()) {
             return $this->unchanged($record);
@@ -174,7 +174,7 @@ final readonly class SettingsWriter
      * @throws SettingDisabled
      * @throws SettingStorageInvalid
      */
-    private function requireGroupEnabled(SettingsRecord $record, Setting $setting): void
+    private function assertGroupEnabled(SettingsRecord $record, Setting $setting): void
     {
         $group = $this->registry->groupOf($setting);
 
