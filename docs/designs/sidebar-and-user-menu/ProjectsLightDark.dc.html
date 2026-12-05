@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent projects, light and dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1280px; height: 660px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+  <div style="background: rgba(28, 26, 24, 0.28); display: flex; justify-content: center; align-items: flex-start; padding-top: 64px">
+    <dc-import name="ProjectsDialog" state="edit" hint-size="540px,500px"></dc-import>
+  </div>
+  <div style="background: #0a0908; display: flex; justify-content: center; align-items: flex-start; padding-top: 64px">
+    <dc-import name="ProjectsDialog" state="edit" dark="{{ true }}" hint-size="540px,500px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":660}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

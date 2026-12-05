@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent projects, other states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1860px; box-sizing: border-box; padding: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; background: #fbfaf9; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif">
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #625c56">Loading</h2>
+    <dc-import name="ProjectsDialog" state="loading" hint-size="540px,320px"></dc-import>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #625c56">Terminal chat</h2>
+    <dc-import name="ProjectsDialog" state="terminal" hint-size="540px,320px"></dc-import>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #625c56">Refused</h2>
+    <dc-import name="ProjectsDialog" state="refused" hint-size="540px,560px"></dc-import>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1860,"height":680}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
