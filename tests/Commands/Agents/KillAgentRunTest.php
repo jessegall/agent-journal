@@ -54,6 +54,6 @@ final class KillAgentRunTest extends TestCase
 
         $this->journal->asOwner(new KillAgentRunCommand($this->restartId));
 
-        $this->assertNull(AgentRestart::query()->sole()->kill_asked_at);
+        $this->assertNull(AgentRestart::query()->sole()->kill_requested_at);
     }
 }

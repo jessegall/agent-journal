@@ -36,9 +36,9 @@ use Illuminate\Support\Str;
  * @property string|null $turn_id
  * @property Collection<int, RestartSetting> $settings
  * @property RestartStage $stage
- * @property CarbonImmutable $asked_at
+ * @property CarbonImmutable $requested_at
  * @property CarbonImmutable $kill_due_at
- * @property CarbonImmutable|null $kill_asked_at
+ * @property CarbonImmutable|null $kill_requested_at
  * @property CarbonImmutable|null $applied_at
  * @property CarbonImmutable|null $settled_at
  * @property string|null $failure
@@ -64,9 +64,9 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
         return [
             'settings' => AsEnumCollection::of(RestartSetting::class),
             'stage' => RestartStage::class,
-            'asked_at' => 'immutable_datetime',
+            'requested_at' => 'immutable_datetime',
             'kill_due_at' => 'immutable_datetime',
-            'kill_asked_at' => 'immutable_datetime',
+            'kill_requested_at' => 'immutable_datetime',
             'applied_at' => 'immutable_datetime',
             'settled_at' => 'immutable_datetime',
         ];
@@ -85,8 +85,8 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
         $restart->turn_id = $turn?->id;
         $restart->settings = collect($settings)->unique()->values();
         $restart->stage = RestartStage::Waiting;
-        $restart->asked_at = CarbonImmutable::now();
-        $restart->kill_due_at = $restart->asked_at->addSeconds(self::KILL_SECOND_LIMIT);
+        $restart->requested_at = CarbonImmutable::now();
+        $restart->kill_due_at = $restart->requested_at->addSeconds(self::KILL_SECOND_LIMIT);
         $restart->saveAndAssert();
 
         $requested = new AgentRestartRequested(
@@ -120,7 +120,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     public function markKillRequested(): void
     {
         $this->stage = RestartStage::Stopping;
-        $this->kill_asked_at = CarbonImmutable::now();
+        $this->kill_requested_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new AgentRunKillRequested($this->id, $this->agent_id, $this->session_id));
     }
@@ -231,6 +231,6 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     #[Scope]
     protected function killedIn(Builder $query, string $turnId): void
     {
-        $query->where('turn_id', $turnId)->whereNotNull('kill_asked_at');
+        $query->where('turn_id', $turnId)->whereNotNull('kill_requested_at');
     }
 }
