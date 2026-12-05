@@ -117,11 +117,11 @@ final class ChatServiceProvider extends ServiceProvider
 
     private function registerMembership(
         InboxMemberPolicyRegistryContract $members,
-        InboxMemberRoutes $memberRoutes,
+        InboxMemberRoutes $routes,
         NotificationTargetRegistryContract $notificationTargets,
     ): void {
         $members->allow(MessagePinPolicy::class);
-        $memberRoutes->open('chat.');
+        $routes->open('chat.');
         $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
     }
 

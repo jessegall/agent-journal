@@ -26,6 +26,7 @@ use App\Sharing\Exceptions\ShareEndInvalid;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
+use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Resources\ShareResource;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
@@ -44,6 +45,7 @@ use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use PhpOption\None;
@@ -80,6 +82,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(SharingPolicy::class)]
 #[Hidden(['token_digest', 'token_ciphertext'])]
 final class Share extends JournalModel implements Numbered, ProjectOwned, ReadableModel
 {

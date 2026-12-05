@@ -18,7 +18,7 @@ use App\Support\Eloquent\Contracts\Identifiable;
  *
  * @extends Command<SavedSharePreview>
  */
-#[Authorize(SharingPolicy::class, AccessType::Create)]
+#[Authorize(SharingPolicy::class, AccessType::CreateShares)]
 final readonly class SaveSharePreviewCommand extends Command
 {
     public RecordIdentity $root;

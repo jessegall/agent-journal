@@ -10,7 +10,6 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Models\Profile;
-use App\Profiles\Policies\ProfileAdministrationPolicy;
 use App\Profiles\ProfileSettingsService;
 use Spatie\LaravelData\Optional;
 
@@ -42,9 +41,6 @@ final class ProfileSettingsEditorResolver extends Resolver
 
     private function canEditProfiles(): bool
     {
-        $editing = [AccessType::Edit];
-        $editable = $this->access->filterActions(ProfileAdministrationPolicy::class, Profile::class, $editing);
-
-        return $editable !== [];
+        return $this->access->isAuthorizedForModel(Profile::class, AccessType::AdministerProfiles);
     }
 }

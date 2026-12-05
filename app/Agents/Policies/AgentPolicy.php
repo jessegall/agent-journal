@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Policies;
 
 use App\Access\Contracts\Policy;
+use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 
 /**
@@ -13,6 +14,21 @@ use App\Agents\Models\Agent;
  */
 final readonly class AgentPolicy implements Policy
 {
+    public const array AGENT_ACCESSES = [
+        AccessType::Read,
+        AccessType::Create,
+        AccessType::Edit,
+        AccessType::Delete,
+        AccessType::Admin,
+    ];
+
+    public const array CLEANUP_ACCESSES = [
+        AccessType::InspectAgentCleanup,
+        AccessType::CreateAgentCleanup,
+        AccessType::ChangeAgentCleanup,
+        AccessType::RunAgentCleanup,
+    ];
+
     public static function model(): string
     {
         return Agent::class;

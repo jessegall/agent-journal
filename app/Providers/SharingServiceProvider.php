@@ -16,7 +16,6 @@ use App\Http\Pages\Share\ShareDetailsPage;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Sharing\Contracts\ShareStatusQuery as ShareStatusResolverContract;
-use App\Sharing\Policies\ShareRequestPolicy;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Queries\ShareStatusQuery;
 use App\Sharing\Support\Gateways\NgrokGateway;
@@ -49,8 +48,11 @@ final class SharingServiceProvider extends ServiceProvider
 
     public function boot(ShareGatewayRegistry $gateways, DomainRegistry $domains, PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(SharingPolicy::class, [AccessType::Create, AccessType::Edit]));
-        $policies->register('Core', new PolicyDefinition(ShareRequestPolicy::class, [AccessType::Create]));
+        $policies->register('Core', new PolicyDefinition(
+            SharingPolicy::class,
+            [AccessType::CreateShares, AccessType::EditShares, AccessType::RequestShare],
+        ));
+
         $this->registerCoreGateways($gateways);
         $this->registerSharePages();
 

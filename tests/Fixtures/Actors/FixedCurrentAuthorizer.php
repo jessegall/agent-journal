@@ -25,6 +25,20 @@ final readonly class FixedCurrentAuthorizer implements CurrentAuthorizer
         }
     }
 
+    public function isAuthorized(object $subject, AccessType $access): bool
+    {
+        return in_array($access, $this->granted, true);
+    }
+
+
+
+    public function isAuthorizedForModel(string $model, AccessType $access): bool
+    {
+        return in_array($access, $this->granted, true);
+    }
+
+
+
     public function filterActions(string $policy, object|string $subject, array $accesses): array
     {
         return array_values(array_filter(

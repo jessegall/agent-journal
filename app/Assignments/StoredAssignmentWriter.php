@@ -15,7 +15,7 @@ use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentRootFinished;
-use App\Assignments\Policies\AssignmentRecipientPolicy;
+use App\Assignments\Policies\AssignmentPolicy;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Support\AssignmentBatch;
 use App\Bus\Results\ResultFrames;
@@ -237,8 +237,8 @@ final readonly class StoredAssignmentWriter implements
     private function assertCanUnassign(): void
     {
         $this->authorizer->authorize(
-            AssignmentRecipientPolicy::class,
-            AssignmentRecipientPolicy::model(),
+            AssignmentPolicy::class,
+            AssignmentPolicy::model(),
             AccessType::Delete,
         );
     }

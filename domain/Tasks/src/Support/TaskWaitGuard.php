@@ -11,7 +11,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
-use Domain\Tasks\Policies\TaskPolicy;
 
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
@@ -28,9 +27,9 @@ final readonly class TaskWaitGuard
      */
     public function canChange(Task $task): bool
     {
-        $allowed = $this->authorizer->filterActions(TaskPolicy::class, $task, [AccessType::Edit]);
+        $canEdit = $this->authorizer->isAuthorized($task, AccessType::Edit);
 
-        return ! $task->status->hasEnded() && in_array(AccessType::Edit, $allowed, true);
+        return $canEdit && ! $task->status->hasEnded();
     }
 
     /**

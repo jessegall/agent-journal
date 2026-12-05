@@ -94,7 +94,6 @@ use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Policies\DocumentAdministrationPolicy;
 use Domain\Documents\Policies\DocumentPolicy;
 use Domain\Documents\Policies\ReportPolicy;
 use Domain\Documents\Policies\UploadPolicy;
@@ -268,11 +267,7 @@ final class DocumentsDomain extends Domain implements
         return [
             new PolicyDefinition(
                 DocumentPolicy::class,
-                [AccessType::Create, AccessType::Edit],
-            ),
-            new PolicyDefinition(
-                DocumentAdministrationPolicy::class,
-                [AccessType::Edit],
+                [AccessType::Create, AccessType::Edit, AccessType::AdministerDocuments],
             ),
             new PolicyDefinition(
                 ReportPolicy::class,

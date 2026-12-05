@@ -8,13 +8,13 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Policies\ProfileDraftPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 use App\Scripts\Data\ScriptSource;
 
 /**
  * @extends Command<int>
  */
-#[Authorize(ProfileDraftPolicy::class, AccessType::Edit)]
+#[Authorize(ProfilePolicy::class, AccessType::Edit)]
 final readonly class SaveProfileDraftCommand extends Command
 {
     public function __construct(

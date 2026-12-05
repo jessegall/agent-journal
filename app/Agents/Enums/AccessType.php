@@ -26,6 +26,29 @@ enum AccessType: string
     case Delegate = 'delegate';
     case Admin = 'admin';
 
+    case InspectAgentCleanup = 'inspect_agent_cleanup';
+    case CreateAgentCleanup = 'create_agent_cleanup';
+    case ChangeAgentCleanup = 'change_agent_cleanup';
+    case RunAgentCleanup = 'run_agent_cleanup';
+    case ControlAgentTerminal = 'control_agent_terminal';
+    case ConfigureAgentDispatch = 'configure_agent_dispatch';
+    case TakeAssignment = 'take_assignment';
+    case AdministerDocuments = 'administer_documents';
+    case ReadAllMessages = 'read_all_messages';
+    case AdministerMessages = 'administer_messages';
+    case ConfigureAgentStart = 'configure_agent_start';
+    case AdministerProfiles = 'administer_profiles';
+    case RequestShare = 'request_share';
+    case CreateShares = 'create_shares';
+    case EditShares = 'edit_shares';
+    case ConfigureProcesses = 'configure_processes';
+    case AdministerProcesses = 'administer_processes';
+    case VerifyRestoredOutput = 'verify_restored_output';
+    case CreateSkills = 'create_skills';
+    case EditSkills = 'edit_skills';
+    case StartTaskRun = 'start_task_run';
+    case ChangeTaskRun = 'change_task_run';
+
     /**
      * @throws UnknownAccessType
      */
@@ -39,7 +62,7 @@ enum AccessType: string
      */
     public function changesFiles(): bool
     {
-        return in_array($this, [self::Create, self::Edit, self::Delete, self::Test, self::Build], true);
+        return in_array($this->baseAccess(), [self::Create, self::Edit, self::Delete, self::Test, self::Build], true);
     }
 
     /**
@@ -49,12 +72,71 @@ enum AccessType: string
      */
     public function audience(): ProfileAudience
     {
-        return match ($this) {
+        if ($this->isOwnerOnly()) {
+            return ProfileAudience::Owner;
+        }
+
+        return match ($this->baseAccess()) {
             self::Read, self::Search, self::Create, self::Edit,
             self::Execute, self::Network, self::Publish => ProfileAudience::Anyone,
             self::Test, self::Build => ProfileAudience::Writable,
             self::Delegate, self::Delete => ProfileAudience::Main,
             self::Admin => ProfileAudience::Owner,
+            default => ProfileAudience::Owner,
+        };
+    }
+
+    public function baseAccess(): self
+    {
+        return match ($this) {
+            self::InspectAgentCleanup,
+            self::ReadAllMessages => self::Read,
+            self::CreateAgentCleanup,
+            self::TakeAssignment,
+            self::ConfigureAgentStart,
+            self::RequestShare,
+            self::CreateShares,
+            self::ConfigureProcesses,
+            self::CreateSkills,
+            self::StartTaskRun => self::Create,
+            self::ChangeAgentCleanup,
+            self::ControlAgentTerminal,
+            self::ConfigureAgentDispatch,
+            self::AdministerDocuments,
+            self::AdministerMessages,
+            self::AdministerProfiles,
+            self::EditShares,
+            self::AdministerProcesses,
+            self::EditSkills,
+            self::ChangeTaskRun => self::Edit,
+            self::RunAgentCleanup => self::Execute,
+            self::VerifyRestoredOutput => self::Test,
+            default => $this,
+        };
+    }
+
+    public function isOwnerOnly(): bool
+    {
+        return match ($this) {
+            self::InspectAgentCleanup,
+            self::CreateAgentCleanup,
+            self::ChangeAgentCleanup,
+            self::RunAgentCleanup,
+            self::ControlAgentTerminal,
+            self::ConfigureAgentDispatch,
+            self::AdministerDocuments,
+            self::ReadAllMessages,
+            self::AdministerMessages,
+            self::ConfigureAgentStart,
+            self::AdministerProfiles,
+            self::CreateShares,
+            self::EditShares,
+            self::ConfigureProcesses,
+            self::AdministerProcesses,
+            self::VerifyRestoredOutput,
+            self::CreateSkills,
+            self::EditSkills => true,
+            default => false,
         };
     }
 }

@@ -20,7 +20,7 @@ final readonly class InboxMemberAuthorizer implements Authorizer
 
     public function evaluate(string $policy, Actor $actor, object|string $subject, AccessType $access): Response
     {
-        if ($this->policies->allows($policy)) {
+        if ($this->policies->allows($policy, $access)) {
             return Response::allow();
         }
 

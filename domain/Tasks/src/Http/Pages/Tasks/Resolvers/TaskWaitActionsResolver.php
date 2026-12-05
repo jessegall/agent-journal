@@ -15,7 +15,6 @@ use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskPolicy;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -47,7 +46,8 @@ final class TaskWaitActionsResolver extends Resolver
     {
         $task = Task::findForId($taskId);
 
-        $allowed = $this->authorizer->filterActions(TaskPolicy::class, $task, [AccessType::Edit, AccessType::Admin]);
+        $canEdit = $this->authorizer->isAuthorized($task, AccessType::Edit);
+        $canSkip = $this->authorizer->isAuthorized($task, AccessType::Admin);
 
         $hasEnded = $task->status->hasEnded();
         $search = $input->prerequisiteSearch();
@@ -58,8 +58,8 @@ final class TaskWaitActionsResolver extends Resolver
         $choiceData = array_map(fn (TaskCard $card) => TaskWaitChoiceData::ofCard($card), $others);
 
         return TaskWaitActionsData::from([
-            'canEdit' => ! $hasEnded && in_array(AccessType::Edit, $allowed, true),
-            'canSkip' => ! $hasEnded && in_array(AccessType::Admin, $allowed, true),
+            'canEdit' => ! $hasEnded && $canEdit,
+            'canSkip' => ! $hasEnded && $canSkip,
             'choices' => array_values($choiceData),
             'reason' => $hasEnded
                 ? "Task {$task->number} has ended, so its waits no longer change."

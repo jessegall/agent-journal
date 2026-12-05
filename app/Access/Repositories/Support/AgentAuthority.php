@@ -10,7 +10,6 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Assignments\Exceptions\AssignmentRefused;
-use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Records\Models\AssignmentRecord;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\Lifecycle\AgentLocks;
@@ -32,14 +31,7 @@ final readonly class AgentAuthority implements AgentAuthorityContract
             throw AssignmentRefused::forCaller($caller, $retired);
         }
 
-        $dispatch = [AccessType::Delegate];
-
-        if ($this->authorizer->filterActions(
-            $caller,
-            AssignmentRecipientPolicy::class,
-            AssignmentRecord::class,
-            $dispatch,
-        ) === []) {
+        if (! $this->authorizer->isAuthorizedForModel($caller, AssignmentRecord::class, AccessType::Delegate)) {
             throw AssignmentRefused::forCaller($caller);
         }
     }

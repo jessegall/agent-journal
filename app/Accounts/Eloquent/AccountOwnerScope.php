@@ -6,7 +6,6 @@ namespace App\Accounts\Eloquent;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Accounts\Models\Account;
-use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use Closure;
@@ -41,8 +40,6 @@ final readonly class AccountOwnerScope implements Scope
 
     private function canRead(): bool
     {
-        $granted = ($this->authorizer)()->filterActions(AccountPolicy::class, Account::class, [AccessType::Read]);
-
-        return $granted !== [];
+        return ($this->authorizer)()->isAuthorizedForModel(Account::class, AccessType::Read);
     }
 }

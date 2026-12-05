@@ -15,7 +15,7 @@ use App\Sharing\Policies\SharingPolicy;
  *
  * @extends Command<null>
  */
-#[Authorize(SharingPolicy::class, AccessType::Create)]
+#[Authorize(SharingPolicy::class, AccessType::CreateShares)]
 final readonly class SetDefaultShareGatewayCommand extends Command
 {
     public function __construct(public string $configurationId) {}

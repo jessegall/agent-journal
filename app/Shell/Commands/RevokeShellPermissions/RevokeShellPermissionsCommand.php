@@ -7,9 +7,9 @@ namespace App\Shell\Commands\RevokeShellPermissions;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Enums\ShellClass;
-use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**
  * A user takes classes or exact commands away from a permission source, such as a role; the next admission is
@@ -17,7 +17,7 @@ use App\Shell\Policies\ProcessAdministrationPolicy;
  *
  * @extends Command<string>
  */
-#[Authorize(ProcessAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class RevokeShellPermissionsCommand extends Command
 {
     /**

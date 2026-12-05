@@ -153,7 +153,7 @@ final class TaskCheck extends JournalModel implements ReadableModel
         );
     }
 
-    private function setProcessRun(TaskRun $run, string $operation, ActorReference $caller, string $processRunId): void
+    private function setProcessRun(TaskRun $run, string $operation, ActorReference $caller, string $runId): void
     {
         $this->task_id = $run->task_id;
         $this->task_run_id = $run->id;
@@ -161,7 +161,7 @@ final class TaskCheck extends JournalModel implements ReadableModel
         $this->operation = $operation;
         $this->caller_type = $caller->type;
         $this->caller_id = $caller->id;
-        $this->process_run_id = $processRunId;
+        $this->process_run_id = $runId;
     }
 
     // ----------[ Queries ]----------

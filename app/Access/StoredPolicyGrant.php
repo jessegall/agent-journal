@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access;
+
+use App\Agents\Enums\AccessType;
+
+/** The policy and access a saved grant names after policy consolidation. */
+final readonly class StoredPolicyGrant
+{
+    private const array POLICIES = [
+        'AgentCleanupPolicy' => 'AgentPolicy',
+        'AgentTerminalControlPolicy' => 'App\Agents\Policies\AgentPolicy',
+        'AgentDispatchSettingsPolicy' => 'App\Agents\Policies\AgentPolicy',
+        'AssignmentRecipientPolicy' => 'AssignmentPolicy',
+        'DocumentAdministrationPolicy' => 'DocumentPolicy',
+        'MessageAdministrationPolicy' => 'MessagePolicy',
+        'ProfileDraftPolicy' => 'ProfilePolicy',
+        'ProfileCheckPolicy' => 'App\Profiles\Policies\ProfilePolicy',
+        'ProfileAdministrationPolicy' => 'App\Profiles\Policies\ProfilePolicy',
+        'ShareRequestPolicy' => 'SharingPolicy',
+        'ProcessAdministrationPolicy' => 'ProcessPolicy',
+        'SkillAuthoringPolicy' => 'SkillPolicy',
+        'TaskRunPolicy' => 'TaskPolicy',
+    ];
+
+    private const array ACCESSES = [
+        'AgentCleanupPolicy' => [
+            AccessType::Read->value => AccessType::InspectAgentCleanup->value,
+            AccessType::Create->value => AccessType::CreateAgentCleanup->value,
+            AccessType::Edit->value => AccessType::ChangeAgentCleanup->value,
+            AccessType::Execute->value => AccessType::RunAgentCleanup->value,
+        ],
+        'AgentTerminalControlPolicy' => [
+            AccessType::Edit->value => AccessType::ControlAgentTerminal->value,
+        ],
+        'AgentDispatchSettingsPolicy' => [
+            AccessType::Edit->value => AccessType::ConfigureAgentDispatch->value,
+        ],
+        'AssignmentRecipientPolicy' => [
+            AccessType::Create->value => AccessType::TakeAssignment->value,
+            AccessType::Delegate->value => AccessType::Delegate->value,
+            AccessType::Delete->value => AccessType::Delete->value,
+        ],
+        'DocumentAdministrationPolicy' => [
+            AccessType::Edit->value => AccessType::AdministerDocuments->value,
+        ],
+        'MessageAdministrationPolicy' => [
+            AccessType::Read->value => AccessType::ReadAllMessages->value,
+            AccessType::Edit->value => AccessType::AdministerMessages->value,
+        ],
+        'ProfileDraftPolicy' => [
+            AccessType::Read->value => AccessType::Read->value,
+            AccessType::Create->value => AccessType::Create->value,
+            AccessType::Edit->value => AccessType::Edit->value,
+        ],
+        'ProfileCheckPolicy' => [
+            AccessType::Execute->value => AccessType::Execute->value,
+            AccessType::Test->value => AccessType::Test->value,
+        ],
+        'ProfileAdministrationPolicy' => [
+            AccessType::Create->value => AccessType::ConfigureAgentStart->value,
+            AccessType::Edit->value => AccessType::AdministerProfiles->value,
+        ],
+        'ShareRequestPolicy' => [
+            AccessType::Create->value => AccessType::RequestShare->value,
+        ],
+        'SharingPolicy' => [
+            AccessType::Create->value => AccessType::CreateShares->value,
+            AccessType::Edit->value => AccessType::EditShares->value,
+        ],
+        'ProcessAdministrationPolicy' => [
+            AccessType::Create->value => AccessType::ConfigureProcesses->value,
+            AccessType::Edit->value => AccessType::AdministerProcesses->value,
+            AccessType::Test->value => AccessType::VerifyRestoredOutput->value,
+        ],
+        'SkillAuthoringPolicy' => [
+            AccessType::Create->value => AccessType::CreateSkills->value,
+            AccessType::Edit->value => AccessType::EditSkills->value,
+        ],
+        'TaskRunPolicy' => [
+            AccessType::Create->value => AccessType::StartTaskRun->value,
+            AccessType::Edit->value => AccessType::ChangeTaskRun->value,
+        ],
+    ];
+
+    private function __construct(public string $policy, public string $access) {}
+
+    public static function read(string $policy, string $access): self
+    {
+        $name = class_basename($policy);
+
+        $renamed = self::ACCESSES[$name][$access] ?? null;
+
+        if ($renamed === null) {
+            return new self($policy, $access);
+        }
+
+        return new self(self::POLICIES[$name] ?? $policy, $renamed);
+    }
+
+    /** @param array<string, mixed> $properties @return array<string, mixed> */
+    public static function fields(array $properties): array
+    {
+        $policy = $properties['policy'] ?? null;
+        $access = $properties['access'] ?? null;
+
+        if ($access instanceof AccessType) {
+            $access = $access->value;
+        }
+
+        if (! is_string($policy) || ! is_string($access)) {
+            return $properties;
+        }
+
+        $grant = self::read($policy, $access);
+
+        return [
+            ...$properties,
+            'policy' => $grant->policy,
+            'access' => $grant->access,
+        ];
+    }
+}

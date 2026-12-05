@@ -18,8 +18,8 @@ use App\Sharing\Support\ShareSummary;
  *
  * @extends Command<ShareSummary>
  */
-#[Authorize(SharingPolicy::class, AccessType::Create)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
+#[Authorize(SharingPolicy::class, AccessType::CreateShares)]
 final readonly class CreateShareCommand extends Command
 {
     public function __construct(

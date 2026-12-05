@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Policies;
 
 use App\Access\Contracts\Policy;
+use App\Agents\Enums\AccessType;
 use App\Messages\Models\Message;
 
 /**
@@ -13,6 +14,12 @@ use App\Messages\Models\Message;
  */
 final readonly class MessagePolicy implements Policy
 {
+    public const array MEMBER_ACCESSES = [
+        AccessType::Read,
+        AccessType::Create,
+        AccessType::Edit,
+    ];
+
     public static function model(): string
     {
         return Message::class;

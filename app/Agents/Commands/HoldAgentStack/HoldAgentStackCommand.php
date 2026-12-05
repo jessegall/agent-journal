@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\HoldAgentStack;
 
 use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentCleanupPolicy;
+use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\States\Data\StackTarget;
@@ -16,7 +16,7 @@ use App\States\Data\StackTarget;
  *
  * @extends Command<void>
  */
-#[Authorize(AgentCleanupPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::ChangeAgentCleanup)]
 final readonly class HoldAgentStackCommand extends Command
 {
     public function __construct(public StackTarget $target) {}

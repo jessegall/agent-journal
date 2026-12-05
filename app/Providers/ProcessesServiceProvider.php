@@ -35,7 +35,6 @@ use App\Processes\Support\RunPresentationCodec;
 use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRules;
-use App\Shell\Policies\ProcessAdministrationPolicy;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProjectRules;
 use App\Shell\ShellRuleRegistry;
@@ -130,15 +129,15 @@ final class ProcessesServiceProvider extends ServiceProvider
     {
         $policies->register('Core', new PolicyDefinition(
             ProcessPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Execute, AccessType::Test],
+            [
+                ...ProcessPolicy::RUN_ACCESSES,
+                AccessType::ConfigureProcesses,
+                AccessType::AdministerProcesses,
+                AccessType::VerifyRestoredOutput,
+            ],
         ));
 
-        $policies->register('Core', new PolicyDefinition(
-            ProcessAdministrationPolicy::class,
-            [AccessType::Create, AccessType::Edit, AccessType::Test],
-        ));
-
-        $entries->allow(WatchedRunReport::ENTRY, ProcessPolicy::class);
+        $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
     }
 
     private function scheduleProcessMaintenance(): void

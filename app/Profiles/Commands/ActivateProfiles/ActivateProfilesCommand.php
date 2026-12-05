@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Dtos\DraftExpectations;
-use App\Profiles\Policies\ProfileAdministrationPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileProposal;
 
 /**
@@ -18,7 +18,7 @@ use App\Profiles\ProfileProposal;
  *
  * @extends Command<ProfileActivation>
  */
-#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class ActivateProfilesCommand extends Command
 {
     public function __construct(

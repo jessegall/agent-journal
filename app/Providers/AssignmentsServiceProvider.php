@@ -29,7 +29,6 @@ use App\Assignments\Contracts\AutoAssignmentRepository as AutoAssignmentReposito
 use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\DenyAllAutoAssignmentAccess;
 use App\Assignments\Policies\AssignmentPolicy;
-use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Assignments\Queries\AssignedWorkQuery;
 use App\Assignments\Repositories\AssignmentRepository;
 use App\Assignments\Repositories\AutoAssignmentRepository;
@@ -66,12 +65,14 @@ final class AssignmentsServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(
             AssignmentPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(
-            AssignmentRecipientPolicy::class,
-            [AccessType::Create, AccessType::Delegate, AccessType::Delete],
+            [
+                AccessType::Read,
+                AccessType::Create,
+                AccessType::Edit,
+                AccessType::TakeAssignment,
+                AccessType::Delegate,
+                AccessType::Delete,
+            ],
         ));
 
         $this->loadCoreRoutes('assignments/assignments.php');

@@ -13,7 +13,6 @@ use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\RetainedDraft;
-use Domain\Documents\Policies\DocumentAdministrationPolicy;
 
 final readonly class DraftReader implements DraftReaderContract
 {
@@ -25,11 +24,8 @@ final readonly class DraftReader implements DraftReaderContract
 
     public function canAdminister(): bool
     {
-        return $this->actors->hasActor() && $this->authorizer->filterActions(
-            DocumentAdministrationPolicy::class,
-            Document::class,
-            [AccessType::Edit],
-        ) !== [];
+        return $this->actors->hasActor()
+            && $this->authorizer->isAuthorizedForModel(Document::class, AccessType::AdministerDocuments);
     }
 
     public function draft(string $id): RetainedDraftView

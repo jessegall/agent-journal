@@ -35,10 +35,7 @@ use App\Agents\Contracts\RunningTools as RunningToolsContract;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\ActivityPolicy;
-use App\Agents\Policies\AgentCleanupPolicy;
-use App\Agents\Policies\AgentDispatchSettingsPolicy;
 use App\Agents\Policies\AgentPolicy;
-use App\Agents\Policies\AgentTerminalControlPolicy;
 use App\Agents\Repositories\AgentRepository;
 use App\Agents\RequestSession;
 use App\Agents\RunningTools;
@@ -203,23 +200,21 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(
             AgentPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete, AccessType::Admin],
+            [
+                ...AgentPolicy::AGENT_ACCESSES,
+                ...AgentPolicy::CLEANUP_ACCESSES,
+                AccessType::ControlAgentTerminal,
+                AccessType::ConfigureAgentDispatch,
+            ],
         ));
 
-        $policies->register('Core', new PolicyDefinition(
-            AgentCleanupPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Execute],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(AgentTerminalControlPolicy::class, [AccessType::Edit]));
-        $policies->register('Core', new PolicyDefinition(AgentDispatchSettingsPolicy::class, [AccessType::Edit]));
     }
 
     private function allowSystemEntries(SystemEntryPolicies $entries): void
     {
-        $entries->allow('account reconciliation', AgentCleanupPolicy::class);
-        $entries->allow('driver switch', AgentPolicy::class);
-        $entries->allow('terminal registration', AgentPolicy::class);
+        $entries->allowAccesses('account reconciliation', AgentPolicy::class, AgentPolicy::CLEANUP_ACCESSES);
+        $entries->allowAccesses('driver switch', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
+        $entries->allowAccesses('terminal registration', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $entries->allow(TurnStartService::CLAIM_ENTRY, AccountPolicy::class);
     }
 

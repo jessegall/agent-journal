@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Policies\SkillAuthoringPolicy;
+use App\Skills\Policies\SkillPolicy;
 
 /**
  * The owner sets what a profile's agents get of a skill: none, access, or mandatory at the start of a session. The
@@ -16,7 +16,7 @@ use App\Skills\Policies\SkillAuthoringPolicy;
  *
  * @extends Command<null>
  */
-#[Authorize(SkillAuthoringPolicy::class, AccessType::Edit)]
+#[Authorize(SkillPolicy::class, AccessType::EditSkills)]
 final readonly class SetProfileSkillAccessCommand extends Command
 {
     public function __construct(

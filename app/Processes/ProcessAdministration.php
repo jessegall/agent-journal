@@ -7,7 +7,6 @@ namespace App\Processes;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Shell\Models\ShellRequest;
-use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**
  * Whether the caller administers processes, so it may act on another actor's runs, requests and proposals.
@@ -18,12 +17,6 @@ final readonly class ProcessAdministration
 
     public function isGrantedToCaller(): bool
     {
-        $granted = $this->authorizer->filterActions(
-            ProcessAdministrationPolicy::class,
-            ShellRequest::class,
-            [AccessType::Edit],
-        );
-
-        return $granted !== [];
+        return $this->authorizer->isAuthorizedForModel(ShellRequest::class, AccessType::AdministerProcesses);
     }
 }

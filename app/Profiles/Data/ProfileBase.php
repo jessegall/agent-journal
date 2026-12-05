@@ -299,7 +299,7 @@ final class ProfileBase extends Data
 
     public function allows(AccessType $access): bool
     {
-        return in_array($access, $this->grants, true);
+        return in_array($access->baseAccess(), $this->grants, true);
     }
 
     /**

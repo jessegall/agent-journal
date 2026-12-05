@@ -13,7 +13,6 @@ use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Policies\DocumentAdministrationPolicy;
 use Domain\Documents\Support\RequestEditor;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -55,13 +54,7 @@ final readonly class DraftRepository implements DraftResolverContract
                 'holder' => $draft->holderLabel,
             ];
 
-            $administrativeAccesses = [AccessType::Edit];
-
-            $canAdminister = $this->authorizer->filterActions(
-                DocumentAdministrationPolicy::class,
-                Document::class,
-                $administrativeAccesses,
-            ) !== [];
+            $canAdminister = $this->authorizer->isAuthorizedForModel(Document::class, AccessType::AdministerDocuments);
 
             return DraftState::from($this->stateFields($canAdminister, $held, $draft, $document));
         }

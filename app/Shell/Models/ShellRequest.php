@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use App\Processes\Policies\ProcessPolicy;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
@@ -29,6 +30,7 @@ use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -52,6 +54,7 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(ProcessPolicy::class)]
 final class ShellRequest extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;

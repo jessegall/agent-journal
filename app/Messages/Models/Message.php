@@ -16,6 +16,7 @@ use App\Messages\Enums\MessagePurpose;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
+use App\Messages\Policies\MessagePolicy;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
@@ -24,6 +25,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -56,6 +58,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(MessagePolicy::class)]
 final class Message extends JournalModel implements AuthoredModel, ReadableModel
 {
     use BoundedReads;

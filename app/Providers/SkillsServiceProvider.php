@@ -15,7 +15,6 @@ use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
 use App\Skills\Data\SkillContext;
 use App\Skills\FileAccessPolicy;
 use App\Skills\FileMarkdownExcerptReader;
-use App\Skills\Policies\SkillAuthoringPolicy;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\Repositories\SkillRepository;
 use App\Skills\Repositories\Support\SessionSkillStatusReader;
@@ -69,13 +68,9 @@ final class SkillsServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(
             SkillPolicy::class,
-            [AccessType::Read],
+            [AccessType::Read, AccessType::CreateSkills, AccessType::EditSkills],
         ));
 
-        $policies->register('Core', new PolicyDefinition(
-            SkillAuthoringPolicy::class,
-            [AccessType::Create, AccessType::Edit],
-        ));
     }
 
     private function skillRepository(Application $app): SkillRepository

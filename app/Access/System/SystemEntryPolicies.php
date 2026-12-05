@@ -7,6 +7,7 @@ namespace App\Access\System;
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\SystemEntryPolicies as SystemEntryPoliciesContract;
 use App\Accounts\Policies\AccountPolicy;
+use App\Agents\Enums\AccessType;
 
 /**
  * The policies the system may act on through each trusted entry: every entry starts with none, and the area whose
@@ -15,7 +16,7 @@ use App\Accounts\Policies\AccountPolicy;
 final class SystemEntryPolicies implements SystemEntryPoliciesContract
 {
     /**
-     * @var array<string, list<class-string<Policy>>>
+     * @var array<string, array<class-string<Policy>, list<AccessType>|null>>
      */
     private array $policies = [
         'host request' => [],
@@ -31,7 +32,7 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
         'built-in profiles' => [],
         'number install' => [],
         'installation owner' => [],
-        'scenario account' => [AccountPolicy::class],
+        'scenario account' => [AccountPolicy::class => null],
         'driver switch' => [],
         'account reconciliation' => [],
         'claim reserved turn' => [],
@@ -57,7 +58,23 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
      */
     public function allow(string $entry, string $policy): void
     {
-        $this->policies[$entry][] = $policy;
+        $this->policies[$entry][$policy] = null;
+    }
+
+    public function allowAccesses(string $entry, string $policy, array $accesses): void
+    {
+        $policies = $this->policies[$entry] ?? [];
+
+        if (array_key_exists($policy, $policies) && $policies[$policy] === null) {
+            return;
+        }
+
+        $current = $policies[$policy] ?? [];
+
+        $this->policies[$entry][$policy] = [
+            ...$current,
+            ...$accesses,
+        ];
     }
 
     public function has(string $entry): bool
@@ -66,7 +83,7 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
     }
 
     /**
-     * @return list<class-string<Policy>>
+     * @return array<class-string<Policy>, list<AccessType>|null>
      */
     public function of(string $entry): array
     {

@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Policies\ProfileAdministrationPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 
 /**
  * The owner retires profiles: new starts can no longer choose them, while their keys and revisions stay readable.
@@ -16,7 +16,7 @@ use App\Profiles\Policies\ProfileAdministrationPolicy;
  *
  * @extends Command<int>
  */
-#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class RevokeProfilesCommand extends Command
 {
     /**

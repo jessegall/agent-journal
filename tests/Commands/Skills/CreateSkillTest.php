@@ -8,7 +8,7 @@ use App\Access\AccessSettings;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Assignments\Policies\AssignmentRecipientPolicy;
+use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Domains\DomainRegistry;
@@ -54,7 +54,7 @@ final class CreateSkillTest extends TestCase
         'shell_receipts',
     ];
 
-    private const string DISPATCH = AssignmentRecipientPolicy::class.':delegate';
+    private const string DISPATCH = AssignmentPolicy::class.':delegate';
 
     private const string NOTES_TEXT = 'Read the notes first.';
 

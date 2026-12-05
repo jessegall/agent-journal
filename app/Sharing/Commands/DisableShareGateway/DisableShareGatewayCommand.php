@@ -17,8 +17,8 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
  *
  * @extends Command<GatewayConfiguration>
  */
-#[Authorize(SharingPolicy::class, AccessType::Edit)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
+#[Authorize(SharingPolicy::class, AccessType::EditShares)]
 final readonly class DisableShareGatewayCommand extends Command
 {
     public function __construct(

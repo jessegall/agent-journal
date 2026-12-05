@@ -39,7 +39,6 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\MessageChanges;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
-use App\Messages\Policies\MessageAdministrationPolicy;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\ReaderWorkProfiles;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
@@ -141,9 +140,9 @@ final class CommunicationServiceProvider extends ServiceProvider
     ): void {
         $routes->open('communication.');
         $changes->register(MessageChanges::class);
-        $members->allow(MessagePolicy::class);
-        $entries->allow('driver switch', MessagePolicy::class);
-        $entries->allow('child stopped', MessagePolicy::class);
+        $members->allowAccesses(MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $entries->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $entries->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
     }
 
     private function declareMessageReads(ReadEntitlements $reads): void
@@ -161,13 +160,9 @@ final class CommunicationServiceProvider extends ServiceProvider
     {
         $policies->register('Core', new PolicyDefinition(
             MessagePolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit],
+            [...MessagePolicy::MEMBER_ACCESSES, AccessType::ReadAllMessages, AccessType::AdministerMessages],
         ));
 
-        $policies->register('Core', new PolicyDefinition(
-            MessageAdministrationPolicy::class,
-            [AccessType::Read, AccessType::Edit],
-        ));
     }
 
     private function registerDestinations(DestinationRegistry $destinations, ActorTypes $actorTypes): void

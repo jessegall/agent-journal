@@ -14,8 +14,6 @@ use App\Actors\Exceptions\ActorUnavailable;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
-use App\Assignments\Policies\AssignmentPolicy;
-use App\Records\Models\AssignmentRecord;
 
 /**
  * The owner reads and changes anyone's auto-assignments; a dispatching agent those of another agent, never its own or a
@@ -87,12 +85,7 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
         try {
             $target = ActorReference::of($actor);
 
-            $this->authorizer->filterActions(
-                $target,
-                AssignmentPolicy::class,
-                AssignmentRecord::class,
-                [],
-            );
+            $this->authorizer->assertStoredAuthority($target);
         } catch (ActorNotAllowed|ActorUnavailable) {
             throw $denial;
         }

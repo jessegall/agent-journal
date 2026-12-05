@@ -49,9 +49,11 @@ use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartRefused;
+use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -91,6 +93,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(PlanPolicy::class)]
 #[UseFactory(PlanFactory::class)]
 final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, ReadableModel, Shareable
 {

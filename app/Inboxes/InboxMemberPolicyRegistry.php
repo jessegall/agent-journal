@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes;
 
 use App\Access\Contracts\Policy;
+use App\Agents\Enums\AccessType;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 
 /**
@@ -14,7 +15,7 @@ use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistry
 final class InboxMemberPolicyRegistry implements InboxMemberPolicyRegistryContract
 {
     /**
-     * @var array<class-string<Policy>, true>
+     * @var array<class-string<Policy>, list<AccessType>|null>
      */
     private array $policies = [];
 
@@ -23,11 +24,22 @@ final class InboxMemberPolicyRegistry implements InboxMemberPolicyRegistryContra
      */
     public function allow(string $policy): void
     {
-        $this->policies[$policy] = true;
+        $this->policies[$policy] = null;
     }
 
-    public function allows(string $policy): bool
+    public function allowAccesses(string $policy, array $accesses): void
     {
-        return array_key_exists($policy, $this->policies);
+        $this->policies[$policy] = $accesses;
+    }
+
+    public function allows(string $policy, AccessType $access): bool
+    {
+        if (! array_key_exists($policy, $this->policies)) {
+            return false;
+        }
+
+        $accesses = $this->policies[$policy];
+
+        return $accesses === null || in_array($access, $accesses, true);
     }
 }

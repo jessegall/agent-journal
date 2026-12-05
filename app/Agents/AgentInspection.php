@@ -8,7 +8,6 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
-use App\Agents\Policies\AgentCleanupPolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -21,7 +20,7 @@ final readonly class AgentInspection
 
     public function seesEveryAgent(): bool
     {
-        return $this->authorizer->filterActions(AgentCleanupPolicy::class, Agent::class, [AccessType::Read]) !== [];
+        return $this->authorizer->isAuthorizedForModel(Agent::class, AccessType::InspectAgentCleanup);
     }
 
     /**

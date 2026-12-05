@@ -123,6 +123,46 @@ final class PolicyCatalogueTest extends TestCase
         $this->assertSame(['message' => ActorNotAllowed::asNonOwner()->getMessage()], $response->getData(true));
     }
 
+    public function test_a_second_policy_of_the_same_owner_cannot_guard_the_same_model(): void
+    {
+        $this->registerNotes();
+
+        $this->expectExceptionObject(
+            PolicyDefinitionConflict::forModelPolicy(Note::class, NotePolicy::class, OtherNotePolicy::class),
+        );
+
+        $catalogue = $this->app->make(PolicyCatalogue::class);
+        $catalogue->register('Notes', new PolicyDefinition(OtherNotePolicy::class, [AccessType::Read]));
+    }
+
+    public function test_saved_share_grants_keep_their_distinct_abilities(): void
+    {
+        $ownerGrant = PolicyGrant::from(['policy' => 'SharingPolicy', 'access' => AccessType::Create->value]);
+        $requestGrant = PolicyGrant::from(['policy' => 'ShareRequestPolicy', 'access' => AccessType::Create->value]);
+
+        $this->assertSame($ownerGrant->policy, $requestGrant->policy);
+        $this->assertSame(AccessType::CreateShares, $ownerGrant->access);
+        $this->assertSame(AccessType::RequestShare, $requestGrant->access);
+        $this->assertSame(AccessType::RequestShare, PolicyGrant::from($requestGrant->toArray())->access);
+    }
+
+    public function test_a_saved_run_grant_cannot_become_a_task_authoring_grant(): void
+    {
+        $run = PolicyGrant::from(['policy' => 'TaskRunPolicy', 'access' => AccessType::Edit->value]);
+        $text = PolicyGrant::from(['policy' => 'TaskPolicy', 'access' => AccessType::Edit->value]);
+
+        $this->assertSame($text->policy, $run->policy);
+        $this->assertSame(AccessType::ChangeTaskRun, $run->access);
+        $this->assertSame(AccessType::Edit, $text->access);
+    }
+
+    public function test_an_unsupported_access_on_an_old_policy_still_fails(): void
+    {
+        $this->expectException(GrantNotRegistered::class);
+
+        PolicyGrant::from(['policy' => 'TaskRunPolicy', 'access' => AccessType::Admin->value]);
+    }
+
     private function registerNotes(): void
     {
         foreach (DomainEntry::fromClass(NotesDomain::class)->policies() as $definition) {

@@ -30,9 +30,7 @@ use App\Profiles\Contracts\ScriptEditorConversationContribution;
 use App\Profiles\EmptyScriptEditorConversation;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\OperationNames;
-use App\Profiles\Policies\ProfileAdministrationPolicy;
-use App\Profiles\Policies\ProfileCheckPolicy;
-use App\Profiles\Policies\ProfileDraftPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileAuthorizerProvider;
 use App\Profiles\Queries\CommandPermissionQuery;
 use App\Profiles\Repositories\ProfileRepository;
@@ -75,8 +73,8 @@ final class ProfilesServiceProvider extends ServiceProvider
         ReadEntitlements $reads,
         SystemEntryPolicies $systemEntries,
     ): void {
-        $systemEntries->allow('idle script editor', AgentPolicy::class);
-        $systemEntries->allow('script rehearsal', ProfileAdministrationPolicy::class);
+        $systemEntries->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
+        $systemEntries->allowAccesses('script rehearsal', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
 
         $this->declareOrientationReads($reads);
 
@@ -132,28 +130,14 @@ final class ProfilesServiceProvider extends ServiceProvider
     private function registerProfilePolicies(PolicyCatalogue $policies, SystemEntryPolicies $entries): void
     {
         $policies->register('Core', new PolicyDefinition(
-            ProfileAdministrationPolicy::class,
-            [AccessType::Create, AccessType::Edit],
+            ProfilePolicy::class,
+            [...ProfilePolicy::EDITOR_ACCESSES, ...ProfilePolicy::OWNER_ACCESSES],
         ));
 
         // A switch's replacement starts as the journal once the old session's stop is proven, on the account the
         // owner chose when they asked for the switch.
-        foreach ([
-            ProfileAdministrationPolicy::class,
-            AccountPolicy::class,
-        ] as $policy) {
-            $entries->allow('driver switch', $policy);
-        }
-
-        $policies->register('Core', new PolicyDefinition(
-            ProfileDraftPolicy::class,
-            [AccessType::Read, AccessType::Edit, AccessType::Create],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(
-            ProfileCheckPolicy::class,
-            [AccessType::Execute, AccessType::Test],
-        ));
+        $entries->allowAccesses('driver switch', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
+        $entries->allow('driver switch', AccountPolicy::class);
 
         $policies->register('Core', new PolicyDefinition(
             AccountPolicy::class,

@@ -10,13 +10,13 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSettingsData;
-use App\Profiles\Policies\ProfileAdministrationPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 
 /**
  * @extends Command<int>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class SaveProfileSettingsDraftCommand extends Command
 {
     public function __construct(

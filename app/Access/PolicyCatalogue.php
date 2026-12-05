@@ -15,8 +15,7 @@ use App\Support\Registry;
 use Illuminate\Container\Container;
 
 /**
- * The policies registered at boot, each kept with its owner: one owner guards a model, which has at most one record
- * policy; an owner's accesses grant only while the owner is available, read for the request asking.
+ * The policies registered at boot, with one policy per model and grants available while their domains are enabled.
  */
 final class PolicyCatalogue implements PolicyCatalogueContract
 {
@@ -26,14 +25,9 @@ final class PolicyCatalogue implements PolicyCatalogueContract
     private readonly Registry $byPolicy;
 
     /**
-     * @var Registry<string>
+     * @var Registry<class-string<Policy>>
      */
-    private readonly Registry $modelOwners;
-
-    /**
-     * @var Registry<string>
-     */
-    private readonly Registry $recordPolicies;
+    private readonly Registry $modelPolicies;
 
     /**
      * Each policy by its name without the namespace, which a stored grant keeps, so moving a class keeps its grants.
@@ -45,8 +39,7 @@ final class PolicyCatalogue implements PolicyCatalogueContract
     public function __construct()
     {
         $this->byPolicy = Registry::replacing(GrantNotRegistered::forPolicy(...));
-        $this->modelOwners = Registry::replacing(GrantNotRegistered::forModel(...));
-        $this->recordPolicies = Registry::replacing(GrantNotRegistered::forModel(...));
+        $this->modelPolicies = Registry::replacing(GrantNotRegistered::forModel(...));
         $this->byName = Registry::replacing(GrantNotRegistered::forPolicy(...));
     }
 
@@ -56,14 +49,11 @@ final class PolicyCatalogue implements PolicyCatalogueContract
         $name = class_basename($definition->policy);
         $this->assertCanRegister($owner, $definition, $name);
 
-        $this->modelOwners->put($model, $owner);
+        $this->modelPolicies->put($model, $definition->policy);
 
         $this->byPolicy->put($definition->policy, [$owner, $definition]);
         $this->byName->put($name, $definition->policy);
 
-        if ($definition->isRecord()) {
-            $this->recordPolicies->put($model, $definition->policy);
-        }
     }
 
     public function assertSupported(string $policy, AccessType $access): void
@@ -83,6 +73,11 @@ final class PolicyCatalogue implements PolicyCatalogueContract
     public function policyNamed(string $name): string
     {
         return $this->byName->get($name);
+    }
+
+    public function policyOfModel(string $model): string
+    {
+        return $this->modelPolicies->get($model);
     }
 
     public function definitionOf(string $policy): PolicyDefinition
@@ -127,12 +122,6 @@ final class PolicyCatalogue implements PolicyCatalogueContract
     private function assertCanRegister(string $owner, PolicyDefinition $definition, string $name): void
     {
         $model = $definition->model();
-        $modelOwner = $this->modelOwners->find($model)->getOrElse($owner);
-
-        if ($modelOwner !== $owner) {
-            throw PolicyDefinitionConflict::forModel($model, $modelOwner, $owner);
-        }
-
         $registered = $this->byPolicy->find($definition->policy);
 
         if ($registered->isDefined()) {
@@ -145,10 +134,17 @@ final class PolicyCatalogue implements PolicyCatalogueContract
             throw PolicyDefinitionConflict::forName($name, $sameName->get(), $definition->policy);
         }
 
-        $recordPolicy = $this->recordPolicies->find($model);
+        $modelPolicy = $this->modelPolicies->find($model);
 
-        if ($definition->isRecord() && $recordPolicy->isDefined()) {
-            throw PolicyDefinitionConflict::forRecordPolicy($model, $recordPolicy->get(), $definition->policy);
+        if ($modelPolicy->isDefined()) {
+            $other = $modelPolicy->get();
+            [$pastOwner] = $this->byPolicy->get($other);
+
+            if ($pastOwner !== $owner) {
+                throw PolicyDefinitionConflict::forModel($model, $pastOwner, $owner);
+            }
+
+            throw PolicyDefinitionConflict::forModelPolicy($model, $other, $definition->policy);
         }
     }
 

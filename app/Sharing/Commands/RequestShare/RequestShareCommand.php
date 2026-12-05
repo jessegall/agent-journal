@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Command;
-use App\Sharing\Policies\ShareRequestPolicy;
+use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
@@ -20,7 +20,7 @@ use App\Support\Eloquent\Contracts\Identifiable;
  * @extends Command<ShareProposalStatus>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-#[Authorize(ShareRequestPolicy::class, AccessType::Create)]
+#[Authorize(SharingPolicy::class, AccessType::RequestShare)]
 final readonly class RequestShareCommand extends Command
 {
     public RecordIdentity $root;

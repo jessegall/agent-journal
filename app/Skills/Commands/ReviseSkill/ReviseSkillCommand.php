@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Policies\SkillAuthoringPolicy;
+use App\Skills\Policies\SkillPolicy;
 
 /**
  * A user saves a new revision of a stored skill, against the revision they read; a save against an older one is
@@ -17,7 +17,7 @@ use App\Skills\Policies\SkillAuthoringPolicy;
  *
  * @extends Command<SkillRevisionResult>
  */
-#[Authorize(SkillAuthoringPolicy::class, AccessType::Edit)]
+#[Authorize(SkillPolicy::class, AccessType::EditSkills)]
 final readonly class ReviseSkillCommand extends Command
 {
     public function __construct(

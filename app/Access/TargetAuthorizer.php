@@ -23,6 +23,28 @@ final readonly class TargetAuthorizer implements TargetAuthorizerContract
         $this->authorizers->assertAllowed($this->authorizers->forTarget($actor), $policy, $actor, $subject, $access);
     }
 
+    public function isAuthorized(ActorReference $target, object $subject, AccessType $access): bool
+    {
+        $actor = $this->actors->get($target);
+        $authorizer = $this->authorizers->forTarget($actor);
+
+        return $this->authorizers->isAuthorized($authorizer, $actor, $subject, $access);
+    }
+
+    public function isAuthorizedForModel(ActorReference $target, string $model, AccessType $access): bool
+    {
+        $actor = $this->actors->get($target);
+        $authorizer = $this->authorizers->forTarget($actor);
+
+        return $this->authorizers->isAuthorizedForModel($authorizer, $actor, $model, $access);
+    }
+
+    public function assertStoredAuthority(ActorReference $target): void
+    {
+        $actor = $this->actors->get($target);
+        $this->authorizers->forTarget($actor);
+    }
+
     public function filterActions(
         ActorReference $target,
         string $policy,

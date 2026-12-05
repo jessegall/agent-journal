@@ -91,14 +91,14 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     }
 
     /**
-     * @param  list<string>  $phaseIds
+     * @param  list<string>  $ids
      * @return array<string, list<string>>
      */
-    private function taskGroups(array $phaseIds): array
+    private function taskGroups(array $ids): array
     {
-        $taskGroups = array_fill_keys($phaseIds, []);
+        $taskGroups = array_fill_keys($ids, []);
 
-        $phaseTasks = PhaseTask::query()->ofPhases($phaseIds)
+        $phaseTasks = PhaseTask::query()->ofPhases($ids)
             ->byPosition()
             ->get();
 

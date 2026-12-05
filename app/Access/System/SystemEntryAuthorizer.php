@@ -17,16 +17,28 @@ use Illuminate\Auth\Access\Response;
 final readonly class SystemEntryAuthorizer implements Authorizer
 {
     /**
-     * @param  list<class-string<Policy>>  $policies
+     * @param  array<class-string<Policy>, list<AccessType>|null>  $policies
      */
     public function __construct(private array $policies) {}
 
     public function evaluate(string $policy, Actor $actor, object|string $subject, AccessType $access): Response
     {
-        if (in_array($policy, $this->policies, true)) {
+        if ($this->allows($policy, $access)) {
             return Response::allow();
         }
 
         return Response::deny("This trusted entry acts under no {$policy}.");
+    }
+
+    /** @param class-string<Policy> $policy */
+    private function allows(string $policy, AccessType $access): bool
+    {
+        if (! array_key_exists($policy, $this->policies)) {
+            return false;
+        }
+
+        $accesses = $this->policies[$policy];
+
+        return $accesses === null || in_array($access, $accesses, true);
     }
 }
