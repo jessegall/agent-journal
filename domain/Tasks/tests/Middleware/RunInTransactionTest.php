@@ -229,8 +229,8 @@ final class RunInTransactionTest extends TestCase
         $this->app->make('config')->set('database.connections.second', $database->connection()->getConfig());
         $read = [];
 
-        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, function () use ($database, $record, &$read): void {
-            $read[] = $database->connection('second')->table('raising_rows')->where('id', $record->id)->value('name');
+        $this->app->make(Dispatcher::class)->listen(RecordRenamed::class, function () use ($record, &$read): void {
+            $read[] = RaisingRecord::on('second')->whereKey($record->id)->value('name');
         });
 
         $this->commit(fn () => $record->rename('committed'));

@@ -30,31 +30,33 @@ final class ModelSameRecordTest extends TestCase
 
     private const string FIXTURES = 'tests/Fixtures/ModelWrites';
 
+    private const string RAW_FIXTURES = 'tests/Fixtures/Boundary/RawRows';
+
     /**
      * @return iterable<string, array{string, list<string>}>
      */
     public static function fixtures(): iterable
     {
-        yield 'own row, alias, constructor insert and own helpers' => ['Models/SelfRecordWriter.php', []];
+        yield 'own row, alias, constructor insert and own helpers' => [self::FIXTURES.'/Models/SelfRecordWriter.php', []];
 
-        yield 'every foreign form' => ['Models/ForeignWriter.php', [
-            '29 ForeignWriter::renameOldest writes another row of its class: $oldest->save()',
-            '34 ForeignWriter::closeChildren writes through a relation: $this->children()->update([\'closed\' => true])',
-            '42 ForeignWriter::tag writes through a relation: $this->tags()->attach($ids)',
-            '47 ForeignWriter::forgetClosed writes rows by query: self::query()->where(\'closed\', true)->delete()',
-            '52 ForeignWriter::logDirectly writes the database directly: \Illuminate\Support\Facades\DB::table(\'logs\')',
-            '57 ForeignWriter::addChild writes a row of SelfRecordWriter: \Tests\Fixtures\ModelWrites\Models\SelfRecordWriter::create(\'child\')',
-            '62 ForeignWriter::announce takes a writing service from the container: \Illuminate\Container\Container::getInstance()->make(\Illuminate\Contracts\Events\Dispatcher::class)',
-            '67 ForeignWriter::announceByHelper dispatches: event(new \Tests\Fixtures\ModelWrites\Models\ForeignWriterChanged())',
-            '72 ForeignWriter::callByName calls a method by a dynamic name: $this->{$method}()',
-            '98 ForeignWriter::runExport starts a process: new \Symfony\Component\Process\Process([\'true\'])',
+        yield 'every foreign form' => [self::RAW_FIXTURES.'/ForeignWriter.php', [
+            '31 ForeignWriter::renameOldest writes another row of its class: $oldest->save()',
+            '36 ForeignWriter::closeChildren writes through a relation: $this->children()->update([\'closed\' => true])',
+            '44 ForeignWriter::tag writes through a relation: $this->tags()->attach($ids)',
+            '49 ForeignWriter::forgetClosed writes rows by query: self::query()->where(\'closed\', true)->delete()',
+            '54 ForeignWriter::logDirectly writes the database directly: \Illuminate\Support\Facades\DB::table(\'logs\')',
+            '59 ForeignWriter::addChild writes a row of SelfRecordWriter: \Tests\Fixtures\ModelWrites\Models\SelfRecordWriter::create(\'child\')',
+            '64 ForeignWriter::announce takes a writing service from the container: \Illuminate\Container\Container::getInstance()->make(\Illuminate\Contracts\Events\Dispatcher::class)',
+            '69 ForeignWriter::announceByHelper dispatches: event(new \Tests\Fixtures\ModelWrites\Models\ForeignWriterChanged())',
+            '74 ForeignWriter::callByName calls a method by a dynamic name: $this->{$method}()',
+            '100 ForeignWriter::runExport starts a process: new \Symfony\Component\Process\Process([\'true\'])',
         ]];
 
-        yield 'a trait body' => ['Models/Concerns/PrunesEveryRecord.php', [
+        yield 'a trait body' => [self::FIXTURES.'/Models/Concerns/PrunesEveryRecord.php', [
             '14 PrunesEveryRecord::pruneEveryRecord writes rows by query: self::query()->delete()',
         ]];
 
-        yield 'the shape of SignInAttempt::finish' => ['Models/Accounts/SignInAttempt.php', [
+        yield 'the shape of SignInAttempt::finish' => [self::FIXTURES.'/Models/Accounts/SignInAttempt.php', [
             '23 SignInAttempt::finish calls Account::endSignInAgain, which writes: \Tests\Fixtures\ModelWrites\Models\Accounts\Account::lockedForJournal($this->account_id)->endSignInAgain($this)',
         ]];
     }
@@ -93,8 +95,9 @@ final class ModelSameRecordTest extends TestCase
      */
     private function violationLines(string $fixture): array
     {
-        $found = ModelWrites::in(base_path(), [base_path(self::FIXTURES.'/Models')])->writes();
-        $inFixture = array_filter($found, fn (ModelWrite $write) => $write->path === self::FIXTURES."/{$fixture}");
+        $folders = [base_path(self::FIXTURES.'/Models'), base_path(self::RAW_FIXTURES)];
+        $found = ModelWrites::in(base_path(), $folders)->writes();
+        $inFixture = array_filter($found, fn (ModelWrite $write) => $write->path === $fixture);
 
         return array_values(array_map(
             fn (ModelWrite $write) => "{$write->line} {$write->key()} {$write->form}: {$write->evidence}",

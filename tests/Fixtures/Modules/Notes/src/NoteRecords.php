@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
-use Illuminate\Database\ConnectionInterface;
+use App\Support\Eloquent\ActorScope;
 use Tests\Fixtures\Modules\Notes\Api\NoteValue;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
+use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**
  * The module's private reader of its own table.
  */
 final readonly class NoteRecords implements NoteResolver
 {
-    public function __construct(private ConnectionInterface $database) {}
-
     public function note(string $noteId): NoteValue
     {
-        $text = (string) $this->database->table('module_notes')->where('id', $noteId)->value('text');
+        $text = (string) Note::query()->withoutGlobalScope(ActorScope::class)->whereKey($noteId)->value('text');
 
         return new NoteValue($noteId, $text);
     }

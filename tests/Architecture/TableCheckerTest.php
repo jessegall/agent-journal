@@ -23,6 +23,9 @@ final class TableCheckerTest extends TestCase
 {
     public function test_queries_pass_on_tables_and_fail_on_every_other_owners_even_a_required_one(): void
     {
+        $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Boundary/RawRows/OwnershipQueries.php'));
+        $plansFile = ParsedFile::fromCode($this->folder('Plans/Queries.php'), $fixture->code);
+
         $this->assertSame([
             [21, ViolationType::OtherOwnersTable, 'messages', 'Core'],
             [22, ViolationType::OtherOwnersTable, 'users', 'Core'],
@@ -31,7 +34,7 @@ final class TableCheckerTest extends TestCase
             [25, ViolationType::TableNotWritten, 'self::TABLE', TableChecker::NO_DOMAIN],
             [27, ViolationType::OtherOwnersTable, 'messages', 'Core'],
             [20, ViolationType::OtherOwnersTable, 'tasks', 'Tasks'],
-        ], $this->violationKeys('Plans/Queries.php'));
+        ], $this->keys($this->checker()->violations(TableScan::of($plansFile))));
     }
 
     public function test_a_migration_neither_keys_nor_changes_another_owners_table(): void

@@ -121,7 +121,7 @@ final class LockingNumberAllocatorTest extends TestCase
         config(['database.connections.second_writer' => config('database.connections.'.config('database.default'))]);
         $secondWriter = DB::connection('second_writer');
         $secondWriter->beginTransaction();
-        $secondWriter->table('number_groups')->where('holder_id', $ledger)->lockForUpdate()->first();
+        NumberGroup::on('second_writer')->where('holder_id', $ledger)->lockForUpdate()->first();
 
         try {
             $this->app->forgetScopedInstances();
@@ -141,7 +141,7 @@ final class LockingNumberAllocatorTest extends TestCase
         $ledger = $this->commands->run(new OpenLedgerCommand('ledger'));
         $this->commands->run(new WriteEntryCommand($ledger, 'first'));
 
-        DB::table('number_groups')->where('holder_id', $ledger)->update(
+        NumberGroup::query()->where('holder_id', $ledger)->update(
             ['last_number' => NumberGroup::LAST_NUMBER_LIMIT],
         );
 

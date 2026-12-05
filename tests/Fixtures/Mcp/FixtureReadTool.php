@@ -9,11 +9,11 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Setting\SettingRegistry;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Setting\SettingRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Database\ConnectionInterface;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
@@ -28,7 +28,7 @@ use Tests\Fixtures\Mcp\Exceptions\FixtureRecordUnavailable;
 #[Description('Reads a fixture record.')]
 final class FixtureReadTool extends JournalReadTool
 {
-    public function __construct(private readonly CommandBus $bus, private readonly ConnectionInterface $database) {}
+    public function __construct(private readonly CommandBus $bus) {}
 
     public function schema(JsonSchema $schema): array
     {
@@ -54,7 +54,7 @@ final class FixtureReadTool extends JournalReadTool
             'broken' => throw FixtureReaderBroke::withSecret(),
             'large' => ToolResult::succeeded(['body' => str_repeat('a', 20 * 1024)], []),
             'sends' => ToolResult::succeeded(['change' => $this->bus->run(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0))], []),
-            'writes' => ToolResult::succeeded(['rows' => $this->database->table('settings_records')->delete()], []),
+            'writes' => ToolResult::succeeded(['rows' => SettingsRecord::query()->delete()], []),
             default => ToolResult::succeeded(
                 ['number' => $number],
                 [new NextAction('fixture_read', ['number' => $number + 1, 'answer' => 'record'])],

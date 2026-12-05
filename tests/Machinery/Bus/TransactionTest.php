@@ -8,7 +8,7 @@ use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
 use App\Support\StackOperationDeadline;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\ConnectionInterface;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
@@ -26,13 +26,14 @@ final class TransactionTest extends TestCase
     public function test_a_transaction_runs_in_its_isolation_and_limits_and_they_end_with_it(): void
     {
         $transaction = $this->app->make(Transaction::class);
+        $database = $this->app->make(ConnectionInterface::class);
         $options = TransactionOptions::within(new StackOperationDeadline(2000), TransactionIsolation::RepeatableRead);
 
         $inside = $transaction->run(fn (): array => [
             $transaction->isolation(),
             $transaction->hasLimits(),
-            DB::scalar("SELECT current_setting('lock_timeout')"),
-            DB::scalar("SELECT current_setting('statement_timeout')"),
+            $database->scalar("SELECT current_setting('lock_timeout')"),
+            $database->scalar("SELECT current_setting('statement_timeout')"),
         ], $options);
 
         $this->assertSame([TransactionIsolation::RepeatableRead->value, true, '1600ms', '2s'], $inside);
@@ -41,8 +42,9 @@ final class TransactionTest extends TestCase
 
     public function test_a_transaction_for_reading_is_read_only(): void
     {
+        $database = $this->app->make(ConnectionInterface::class);
         $readOnly = $this->app->make(Transaction::class)->run(
-            fn (): string => (string) DB::scalar("SELECT current_setting('transaction_read_only')"),
+            fn (): string => (string) $database->scalar("SELECT current_setting('transaction_read_only')"),
             TransactionOptions::forReading(),
         );
 

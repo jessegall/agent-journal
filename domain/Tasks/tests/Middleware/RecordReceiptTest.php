@@ -6,6 +6,8 @@ namespace Domain\Tasks\Tests\Middleware;
 
 use App\Access\Contracts\OperationRepository;
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\CommandMiddleware\RecordReceipt;
 use App\Bus\Contracts\CommandBus;
@@ -13,6 +15,7 @@ use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Records\Models\AssignmentRecord;
+use App\Sessions\Models\SessionToken;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\Models\ShellReceipt;
@@ -21,7 +24,6 @@ use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Tests\Fixtures\Agents\TestStart;
@@ -31,6 +33,7 @@ use Tests\Fixtures\Modules\Notes\Commands\RetainNote\RetainNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RoomNote\CapacityNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\ClearsStartRecords;
@@ -112,7 +115,7 @@ final class RecordReceiptTest extends TestCase
         $again = $this->retainAs(1, 11, 'once');
 
         $this->assertSame($first, $again);
-        $records = $this->app->make(ConnectionInterface::class)->table('module_command_rows')->where('text', 'once');
+        $records = NoteCommandRecord::query()->where('text', 'once');
         $this->assertSame(1, $records->count());
     }
 
@@ -369,17 +372,15 @@ final class RecordReceiptTest extends TestCase
         $this->app->make(RequestKey::class)->set(self::KEY);
 
         $this->beforeApplicationDestroyed(function (): void {
-            $database = $this->app->make(ConnectionInterface::class);
-
             foreach ([
-                'shell_receipts',
-                'assignments',
-                'tasks',
-                'session_tokens',
-                'agent_sessions',
-                'agents',
-            ] as $table) {
-                $database->table($table)->delete();
+                ShellReceipt::class,
+                AssignmentRecord::class,
+                Task::class,
+                SessionToken::class,
+                AgentSession::class,
+                Agent::class,
+            ] as $model) {
+                $model::query()->forceDelete();
             }
         });
     }
@@ -392,14 +393,8 @@ final class RecordReceiptTest extends TestCase
         $this->installCommandModules();
 
         $this->beforeApplicationDestroyed(function (): void {
-            $database = $this->app->make(ConnectionInterface::class);
-
-            foreach ([
-                'shell_receipts',
-                'module_command_rows',
-            ] as $table) {
-                $database->table($table)->delete();
-            }
+            ShellReceipt::query()->forceDelete();
+            NoteCommandRecord::query()->delete();
         });
     }
 

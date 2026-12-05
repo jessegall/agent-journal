@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Bus;
 
-use Illuminate\Database\ConnectionInterface;
+use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\InstallsCommandModules;
 
@@ -27,15 +27,11 @@ trait RunsModuleCommands
 
     protected function recordText(int $id): string
     {
-        return (string) $this->app->make(
-            ConnectionInterface::class,
-        )->table('module_command_rows')->where('id', $id)->value('text');
+        return (string) NoteCommandRecord::query()->where('id', $id)->value('text');
     }
 
     protected function recordCount(): int
     {
-        return $this->app->make(
-            ConnectionInterface::class,
-        )->table('module_command_rows')->whereNot('text', 'like', 'audit %')->count();
+        return NoteCommandRecord::query()->withoutAudit()->count();
     }
 }

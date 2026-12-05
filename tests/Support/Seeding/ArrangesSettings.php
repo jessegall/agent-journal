@@ -14,7 +14,6 @@ use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Decimal;
-use Illuminate\Database\DatabaseManager;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -103,10 +102,8 @@ trait ArrangesSettings
     public function malformedStoredSetting(string $owner, string $storedText): self
     {
         SettingsRecord::create($owner);
-        $this->app->make(DatabaseManager::class)
-            ->table('settings_records')
-            ->where('owner', $owner)
-            ->update(['document' => $storedText]);
+        SettingsRecord::withoutTimestamps(fn () => SettingsRecord::query()->ofOwners([$owner])
+            ->update(['document' => $storedText]));
 
         return $this;
     }

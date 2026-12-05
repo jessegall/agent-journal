@@ -307,10 +307,10 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $database = $this->app->make(DatabaseManager::class);
         $this->app->make('config')->set('database.connections.concurrent', $database->connection()->getConfig());
 
-        $this->app->make(StackTransaction::class)->run(function () use ($task, $other, $database): void {
+        $this->app->make(StackTransaction::class)->run(function () use ($task, $other): void {
             $this->finish($task);
 
-            $database->connection('concurrent')->table('phase_tasks')->where('task_id', $task->id)->update(
+            PhaseTask::on('concurrent')->ofTask($task->id)->update(
                 ['phase_id' => $other->id],
             );
         });
