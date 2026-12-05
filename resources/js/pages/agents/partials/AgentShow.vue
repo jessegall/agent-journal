@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
@@ -29,10 +29,32 @@ const props = defineProps<{
 const deleting = ref(false);
 const stopping = ref(false);
 const tabView = computed(() => pageComponent(props.tabComponent));
-const sheetView = computed(() => (props.sheet === null ? null : pageComponent(props.sheet.component)));
+const closeRequested = ref(false);
+const lastSheet = shallowRef(props.sheet);
+const isSheetOpen = computed(() => props.sheet !== null && !closeRequested.value);
+const sheetView = computed(() => (lastSheet.value === null ? null : pageComponent(lastSheet.value.component)));
+
+watch(
+    [() => props.sheet, isSheetOpen],
+    ([sheet, isOpen]) => {
+        if (sheet !== null && isOpen) lastSheet.value = sheet;
+    },
+);
 
 function closeSheet(): void {
-    router.visit(agentPage(props.target.id).url, { preserveScroll: true });
+    if (!isSheetOpen.value) return;
+
+    closeRequested.value = true;
+    const route = agentPage(props.target.id);
+    router.visit(route.url, {
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => (closeRequested.value = false),
+    });
+}
+
+function clearSheet(): void {
+    if (!isSheetOpen.value) lastSheet.value = null;
 }
 
 function stopAgent(): void {
@@ -73,8 +95,13 @@ function deleteAgent(): void {
             </template>
         </Tabs>
     </Reader>
-    <template v-if="sheet && sheetView">
-        <AgentSheet :label="`${sheet.label} of ${target.name}`" @close="closeSheet">
+    <template v-if="lastSheet && sheetView">
+        <AgentSheet
+            :label="`${lastSheet.label} of ${target.name}`"
+            :is-open="isSheetOpen"
+            @close="closeSheet"
+            @closed="clearSheet"
+        >
             <component :is="sheetView" v-bind="{ ...$attrs, agentId: target.id }" @close="closeSheet" />
         </AgentSheet>
     </template>

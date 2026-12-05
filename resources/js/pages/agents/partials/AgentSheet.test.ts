@@ -17,7 +17,7 @@ describe("AgentSheet", () => {
 
     it("lies over the page in the overlay layer, named and focused, and asks to close on its backdrop and on Escape", async () => {
         const sheet = mount(AgentSheet, {
-            props: { label: "Terminal of hi" },
+            props: { label: "Terminal of hi", isOpen: true },
             slots: { default: "<p>Output</p>" },
             attachTo: document.body,
         });
@@ -31,6 +31,9 @@ describe("AgentSheet", () => {
         document.querySelector<HTMLElement>("[data-scrim]")?.click();
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true }));
 
+        expect(sheet.emitted("close")).toHaveLength(2);
+        await sheet.setProps({ isOpen: false });
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true }));
         expect(sheet.emitted("close")).toHaveLength(2);
         sheet.unmount();
     });

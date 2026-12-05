@@ -8,8 +8,8 @@ import { provideSidePanel, type SidePanelPosition } from "./sidePanelContext";
 /**
  * One opened panel as a full-height sheet from the right, showing its record's content over the backdrop beneath it.
  */
-const props = defineProps<{ panel: SidePanel; index: number; total: number; below: SidePanel | null }>();
-const emit = defineEmits<{ closeFrom: [index: number] }>();
+const props = defineProps<{ panel: SidePanel; index: number; total: number; below: SidePanel | null; isOpen: boolean }>();
+const emit = defineEmits<{ closeFrom: [index: number]; closed: [id: string] }>();
 
 const besideHost = useBesideHost();
 
@@ -35,7 +35,13 @@ provideSidePanel({
 </script>
 
 <template>
-    <SideSheetSurface :label="`${panel.label}, sheet ${index + 1} of ${total}`" :data-side-panel="panel.recordType">
+    <SideSheetSurface
+        :label="`${panel.label}, sheet ${index + 1} of ${total}`"
+        :is-open="isOpen"
+        :data-side-panel="panel.recordType"
+        @close="emit('closeFrom', index)"
+        @closed="emit('closed', panel.id)"
+    >
         <PanelContent :record-type="panel.recordType" :record-key="panel.recordKey" />
     </SideSheetSurface>
 </template>
