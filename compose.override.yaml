@@ -84,9 +84,9 @@ services:
         # .env as the container's environment (the server's way) would override it.
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
-        # One worker works jobs back to back and sleeps only when the queue is empty; it exits after a minute and is
-        # started again, so a code change reaches the queue within a minute.
-        command: ["php", "artisan", "queue:work", "--sleep=3", "--max-time=60", "--tries=3", "--backoff=5"]
+        # One worker works jobs back to back and sleeps only when the queue is empty; restart-on-change.sh starts it
+        # again after a change to PHP the app runs, as Octane reloads, and keeps the container up while it does.
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--backoff=5"]
         volumes:
             - .:/app
             - ./storage/app/process-output:/app/storage/app/process-output
