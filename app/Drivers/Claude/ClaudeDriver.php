@@ -13,7 +13,7 @@ use App\Drivers\Enums\SignInCodeDirection;
 
 /**
  * Claude Code as an agent's driver: its image is the base agent image with Claude Code and its settings, and it
- * answers one message in print mode with the chosen model and effort, continuing the agent's latest conversation.
+ * answers one message in print mode with the chosen model and effort, continuing the agent's latest native session.
  */
 final readonly class ClaudeDriver implements ContainerDriver
 {

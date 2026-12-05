@@ -14,7 +14,7 @@ use App\States\Data\ChangeOrigin;
 
 /**
  * A session's agent read a whole skill its start handed it, the evidence that proved it, and where the read came from:
- * the saved read, the agent, and the conversation it was working in when it had one.
+ * the saved read, the agent, and the inbox it was working in when it had one.
  */
 final readonly class SkillRead implements RecordedChange, SkillEvent, SkillSessionEvent
 {

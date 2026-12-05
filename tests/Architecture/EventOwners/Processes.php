@@ -3,23 +3,22 @@
 declare(strict_types=1);
 
 use App\Actors\ActorReference;
-use App\Agents\Models\Agent;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\RunLogicalResult;
-use App\Processes\Enums\RunPresentation;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Events\OutputReadAcknowledged;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
+use App\Processes\Events\ProcessRunAdmitted;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunEnded;
 use App\Processes\Events\ProcessRunExecRecorded;
 use App\Processes\Events\ProcessRunGroupRecorded;
+use App\Processes\Events\ProcessRunHeartbeatRecorded;
 use App\Processes\Events\ProcessRunLost;
 use App\Processes\Events\ProcessRunMarkedStale;
 use App\Processes\Events\ProcessRunOutcomeUserRevoked;
-use App\Processes\Events\ProcessRunOutlasted;
 use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunStopped;
 use App\Processes\Events\ProcessRunUpdateCounted;
@@ -30,7 +29,6 @@ use App\Processes\Events\ReaderPositionRewound;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Events\RunChanged;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Events\RunPresentationChanged;
 use App\Processes\Events\SegmentRunCaptured;
 use App\Processes\Events\SegmentRunCaptureMarked;
 use App\Processes\Events\SegmentRunDrained;
@@ -58,9 +56,7 @@ use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Events\RuleRetired;
 use App\Shell\Events\ShellCommandClassified;
 use App\Shell\Events\ShellCommandReaderWritten;
-use App\States\Data\ChangeOrigin;
-use App\Support\Data\RecordIdentity;
-use Carbon\CarbonImmutable;
+use App\States\Data\FactAddress;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -69,12 +65,19 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    ProcessRunOutlasted::class => [
+    ProcessRunAdmitted::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'ProcessRun::create',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ProcessRunAdmitted('run', FactAddress::agentIn('agent', 'inbox')),
+    ],
+    ProcessRunHeartbeatRecorded::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'ProcessRun::recordHeartbeat',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProcessRunOutlasted('run', ActorReference::ofClass(Agent::class, 'agent')),
+        'sample' => fn () => new ProcessRunHeartbeatRecorded('run'),
     ],
     BundleActivated::class => [
         'role' => EventRole::CommandFact,
@@ -178,25 +181,6 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProcessRunConsumed('run'),
-    ],
-    RunPresentationChanged::class => [
-        'role' => EventRole::RecordFact,
-        'owner' => 'ProcessRun::present',
-        'migrated' => true,
-        'builders' => [],
-        'sample' => fn () => new RunPresentationChanged(
-            'run',
-            1,
-            RunPresentation::Running,
-            '2026-12-04T14:00:00.000000Z',
-            ChangeOrigin::of(
-                '01jzzzzzzzzzzzzzzzzzzzzzzz',
-                new RecordIdentity(ProcessRun::linkType(), '01jzzzzzzzzzzzzzzzzzzzzzzz'),
-                CarbonImmutable::now(),
-                ActorReference::forAgent('agent'),
-                null,
-            ),
-        ),
     ],
     ProcessRunWatched::class => [
         'role' => EventRole::RecordFact,

@@ -59,12 +59,12 @@ interface DriverAdapter
     public function hookCommand(HookEvent $moment): string;
 
     /**
-     * Whether a transcript file name is that of the native conversation.
+     * Whether a transcript file name is that of the native session.
      */
     public function namesTranscriptOf(string $fileName, string $nativeId): bool;
 
     /**
-     * Whether the driver saves a conversation's large tool outputs in a folder named for it beside its transcript.
+     * Whether the driver saves a native session's large tool outputs in a folder named for it beside its transcript.
      */
     public function hasOutputsBesideTranscript(): bool;
 

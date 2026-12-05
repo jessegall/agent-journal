@@ -8,12 +8,11 @@ use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
 use App\Http\LiveEvents;
 use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ChildPages\ChildPageRegistry;
+use App\Http\Pages\ChildPages\Data\PagePanelData;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Profiles\Script\Resolvers\ProfileScriptResolver;
-use App\Http\Pages\Profiles\Script\Resolvers\ScriptEditorConversationResolver;
-use App\Http\Pages\Profiles\Script\Resolvers\ScriptEditorPanelLabelResolver;
-use App\Http\Pages\Profiles\Script\Resolvers\ScriptEditorPanelResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptProfileResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoicesResolver;
@@ -23,13 +22,10 @@ use App\Scripts\Data\ScriptExample;
 use App\Scripts\Data\ScriptTemplateChoices;
 use App\Scripts\Data\ScriptTestPanelData;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
-use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
@@ -86,6 +82,12 @@ final class ProfileScriptPage extends PageObject
         get => Lazy::closure($this->pageTexts(...));
     }
 
+    /** @var ClosureLazy|list<PagePanelData> */
+    #[Computed]
+    public ClosureLazy|array $editorPanels {
+        get => Lazy::closure(fn () => $this->children->panelsOf(self::class));
+    }
+
     /**
      * @param  InertiaDeferred|list<ScriptExample>  $examples
      */
@@ -102,14 +104,8 @@ final class ProfileScriptPage extends PageObject
         public readonly InertiaLazy|ScriptTemplateChoices $templates,
         #[Resolver(ScriptTestPanelResolver::class)]
         public readonly ClosureLazy|ScriptTestPanelData $tests,
-        #[Resolver(ScriptEditorPanelLabelResolver::class)]
-        public readonly string $editorPanelLabel,
-        #[Resolver(ScriptEditorPanelResolver::class)]
-        public readonly string|Optional $editorPanel,
-        #[TypeScriptOptional]
-        #[LiteralTypeScriptType('unknown')]
-        #[Resolver(ScriptEditorConversationResolver::class, live: LiveEvents::PAGE_CHANGES)]
-        public readonly LiveProp|OptionalProp|Data|null $editorConversation,
+        #[Hidden, FromContainer(ChildPageRegistry::class)]
+        public readonly ChildPageRegistry $children,
         #[Hidden, FromContainer(LivePageProps::class)]
         public readonly LivePageProps $live,
     ) {}
@@ -133,6 +129,7 @@ final class ProfileScriptPage extends PageObject
     {
         return [
             ...parent::with(),
+            ...$this->children->panelPropertiesOf(self::class),
             'tests' => $this->live->readOn(PageData::ScriptTests, fn () => $this->tests),
         ];
     }

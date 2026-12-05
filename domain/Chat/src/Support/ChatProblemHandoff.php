@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Inboxes\Contracts\HelpConversation;
+use Domain\Problems\Contracts\ProblemHandoff;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
@@ -12,7 +12,7 @@ use Illuminate\Contracts\Routing\UrlGenerator;
  * The problems console's pair chats as Chat answers for them: whether the owner may open chats, and the route of a chat
  * given only when the owner is attached to it.
  */
-final readonly class ChatHelpConversation implements HelpConversation
+final readonly class ChatProblemHandoff implements ProblemHandoff
 {
     public function __construct(
         private ChatCatalogue $chats,

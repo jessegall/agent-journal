@@ -28,7 +28,7 @@ import { fillText } from "@shared/fillText";
 import { keyedPost } from "@shared/keyedPost";
 import { useIsStale } from "@shared/windowFreshness";
 import { panelContentOf } from "@shared/panelContents";
-import type { FormData } from "@shared/CoreTypes";
+import type { FormData, PagePanelData } from "@shared/CoreTypes";
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { editorDiagnostics, scriptHighlighting, type ScriptVocabulary } from "../../../scripts/scriptLanguage";
 import ScriptTestPanel from "./ScriptTestPanel.vue";
@@ -40,8 +40,7 @@ const props = defineProps<{
     title: string;
     checkForm: FormData;
     editForm: FormData;
-    editorPanel?: string;
-    editorPanelLabel: string;
+    editorPanels: PagePanelData[];
     testForm: FormData;
     tests: ScriptTestPanelData;
     examples?: ScriptExample[];
@@ -91,11 +90,11 @@ let editWaits = false;
 let saveRequested = false;
 const isWindowStale = useIsStale();
 const isStale = computed(() => isWindowStale.value || props.readFailed);
-const chatPanel = computed(() => {
-    const load = props.editorPanel === undefined ? null : panelContentOf(props.editorPanel);
+const panels = computed(() => props.editorPanels.flatMap((panel) => {
+    const load = panelContentOf(panel.component);
 
-    return load === null ? null : defineAsyncComponent(load);
-});
+    return load === null ? [] : [{ ...panel, view: defineAsyncComponent(load) }];
+}));
 const diagnostics = computed(() => (isChecked.value ? draft.value.diagnostics : []));
 const problemCount = computed(() => diagnostics.value.length);
 const newestRun = computed(() => props.tests.runs[0]);
@@ -106,11 +105,7 @@ const tabs = computed(() => {
         { key: "test", label: say("test"), count: testFailures.value || undefined },
     ];
 
-    if (chatPanel.value !== null) {
-        shown.push({ key: "chat", label: props.editorPanelLabel, count: undefined });
-    }
-
-    return shown;
+    return [...shown, ...panels.value.map(({ key, label }) => ({ key, label, count: undefined }))];
 });
 const sharedDraft = computed(() => props.script.draft);
 const languageEvents = computed(() => props.script.language.events);
@@ -823,10 +818,10 @@ onBeforeUnmount(() => {
                         @select-line="selectLine"
                     />
                 </template>
-                <template #chat>
-                    <template v-if="tab === 'chat' && chatPanel !== null">
+                <template v-for="panel in panels" :key="panel.key" #[panel.key]>
+                    <template v-if="tab === panel.key">
                         <component
-                            :is="chatPanel"
+                            :is="panel.view"
                             :working-version="working.workingVersion"
                             :texts="texts"
                             :has-tests="Boolean(newestRun)"

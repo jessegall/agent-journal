@@ -13,7 +13,7 @@ use App\Drivers\Enums\SignInCodeDirection;
 
 /**
  * Codex as an agent's driver: its image is the base agent image with Codex and its settings, and it answers one
- * message with exec, with the chosen model and reasoning effort, resuming the agent's latest conversation; the
+ * message with exec, with the chosen model and reasoning effort, resuming the agent's latest native session; the
  * container is its sandbox.
  */
 final readonly class CodexDriver implements ContainerDriver

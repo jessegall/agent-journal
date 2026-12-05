@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners\Marks;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Processes\Enums\RunPresentation;
 use App\Processes\Enums\Tone;
-use App\Processes\Events\RunPresentationChanged;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Contracts\Marks\ChatMark;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
+use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Enums\StateMark;
+use Domain\Chat\Events\RunPresentationChanged;
 
 /**
  * A run shown in the conversation it started from: its card is docked there once, and each newer presentation

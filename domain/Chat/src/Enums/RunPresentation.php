@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Enums;
+namespace Domain\Chat\Enums;
+
+use App\Processes\Enums\RunLogicalResult;
 
 /**
  * How a shown run stands in the conversation it started from.

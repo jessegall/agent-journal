@@ -300,7 +300,7 @@ final readonly class AgentContainerService
 
     /**
      * The agent's home folder under its driver, a volume that outlives each run, so the next run continues its
-     * conversation; a volume per driver is filled from that driver's own image, so a switched driver owns its home.
+     * native session; a volume per driver is filled from that driver's own image, so a switched driver owns its home.
      */
     private function homeOf(ContainerDriver $driver, string $agentId): Mount
     {
@@ -434,7 +434,7 @@ final readonly class AgentContainerService
     }
 
     /**
-     * A new container for the turn: the first run of a session starts its conversation; every later run continues it
+     * A new container for the turn: the first run of a session starts its native session; every later run continues it
      * with a fresh token, so only the current run's hooks reach the journal.
      */
     private function newRun(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container

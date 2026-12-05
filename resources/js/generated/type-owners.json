@@ -810,6 +810,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\ChildPages\\Data\\PagePanelData",
+        "owner": "core",
+        "symbol": "PagePanelData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Data\\DraftedRecordData",
         "owner": "web",
         "symbol": "DraftedRecordData",
@@ -1749,12 +1755,6 @@
         "class": "App\\Processes\\Enums\\RunOrigin",
         "owner": "core",
         "symbol": "RunOrigin",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Enums\\RunPresentation",
-        "owner": "core",
-        "symbol": "RunPresentation",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3897,6 +3897,12 @@
         "class": "Domain\\Chat\\Enums\\MarkSubjectType",
         "owner": "chat",
         "symbol": "MarkSubjectType",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\RunPresentation",
+        "owner": "chat",
+        "symbol": "RunPresentation",
         "module": "generated/types/chat/index.ts"
     },
     {

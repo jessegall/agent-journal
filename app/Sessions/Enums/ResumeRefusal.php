@@ -7,11 +7,11 @@ namespace App\Sessions\Enums;
 use App\Sessions\StartRemedy;
 
 /**
- * Why a chosen conversation cannot be continued by a start, in the words Home and the CLI both show.
+ * Why a chosen session cannot be continued by a start, in the words Home and the CLI both show.
  */
 enum ResumeRefusal: string
 {
-    case ConversationMissing = 'conversation-missing';
+    case SessionMissing = 'session-missing';
     case OtherAgent = 'other-agent';
     case OtherDriver = 'other-driver';
     case OtherContext = 'other-context';
@@ -20,37 +20,37 @@ enum ResumeRefusal: string
     public function label(): string
     {
         return match ($this) {
-            self::ConversationMissing => 'That conversation is not one this agent can continue.',
-            self::OtherAgent => 'That conversation belongs to another agent.',
-            self::OtherDriver => 'That conversation ran on another driver; start a new conversation instead.',
-            self::OtherContext => 'That conversation was for other work; start a new conversation instead.',
-            self::OtherWorkspace => 'That conversation ran in a different workspace. Start a new conversation.',
+            self::SessionMissing => 'That session is not one this agent can continue.',
+            self::OtherAgent => 'That session belongs to another agent.',
+            self::OtherDriver => 'That session ran on another driver; start a new session instead.',
+            self::OtherContext => 'That session was for other work; start a new session instead.',
+            self::OtherWorkspace => 'That session ran in a different workspace. Start a new session.',
         };
     }
 
     /**
-     * The public explanation of this refusal; a conversation of another agent reads as one that is unavailable.
+     * The public explanation of this refusal; a session of another agent reads as one that is unavailable.
      */
     public function explanation(): string
     {
         return match ($this) {
-            self::ConversationMissing, self::OtherAgent => 'This conversation is unavailable to resume.',
-            self::OtherDriver => 'This conversation uses a different driver.',
-            self::OtherContext => 'This conversation cannot continue in this work.',
-            self::OtherWorkspace => 'This conversation used a different workspace.',
+            self::SessionMissing, self::OtherAgent => 'This session is unavailable to resume.',
+            self::OtherDriver => 'This session uses a different driver.',
+            self::OtherContext => 'This session cannot continue in this work.',
+            self::OtherWorkspace => 'This session used a different workspace.',
         };
     }
 
     public function remedy(): StartRemedy
     {
         return match ($this) {
-            self::ConversationMissing, self::OtherAgent => StartRemedy::forEveryone(
-                StartRemedyType::ChooseConversation,
-                'Choose an eligible conversation',
+            self::SessionMissing, self::OtherAgent => StartRemedy::forEveryone(
+                StartRemedyType::ChooseSession,
+                'Choose an eligible session',
             ),
             self::OtherDriver, self::OtherContext, self::OtherWorkspace => StartRemedy::forEveryone(
-                StartRemedyType::StartNewConversation,
-                'Start a new conversation',
+                StartRemedyType::StartNewSession,
+                'Start a new session',
             ),
         };
     }

@@ -7,7 +7,7 @@ namespace Domain\Problems\Commands\RequestProblemHelp;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Inboxes\Contracts\HelpConversation;
+use Domain\Problems\Contracts\ProblemHandoff;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
@@ -27,7 +27,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
     public function __construct(
         private ProblemHelp $help,
-        private HelpConversation $conversation,
+        private ProblemHandoff $handoff,
         private RequestKey $keys,
     ) {}
 
@@ -36,20 +36,20 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
      */
     public function handle(RequestProblemHelpCommand $command): Generator
     {
-        $this->conversation->assertAvailable();
+        $this->handoff->assertAvailable();
         $key = $this->keys->requireFor(RequestProblemHelpCommand::class);
         $problem = Problem::findLockedById($command->problem->id);
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {
-            return $this->conversation->authorizedUrl($handedTo);
+            return $this->handoff->authorizedUrl($handedTo);
         }
 
-        return yield from $this->openHelpConversation($command, $problem, $key);
+        return yield from $this->handOff($command, $problem, $key);
     }
 
     /** @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, string> */
-    private function openHelpConversation(RequestProblemHelpCommand $command, Problem $problem, string $key): Generator
+    private function handOff(RequestProblemHelpCommand $command, Problem $problem, string $key): Generator
     {
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
@@ -63,6 +63,6 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
             new RecordIdentity(Message::linkType(), $messageId),
         );
 
-        return $this->conversation->authorizedUrl($inboxId);
+        return $this->handoff->authorizedUrl($inboxId);
     }
 }

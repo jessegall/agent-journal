@@ -22,7 +22,7 @@ function row(extra: Record<string, unknown> = {}, section = "open") {
         closedAt: null,
         closedReason: null,
         recipient: null,
-        conversationUrl: null,
+        handoffUrl: null,
         hasHelp: true,
         isRecipientRead: false,
         repairResult: null,
@@ -45,11 +45,11 @@ afterEach(() => {
 
 describe("a problem row", () => {
     it("says where the problem was sent, then that the agent is looking at it", () => {
-        expect(row({ recipient: "Agent 1", conversationUrl: "/?chat" }).text()).toContain("Sent to Agent 1");
+        expect(row({ recipient: "Agent 1", handoffUrl: "/?chat" }).text()).toContain("Sent to Agent 1");
         expect(
             row({
                 recipient: "Agent 1",
-                conversationUrl: "/?chat",
+                handoffUrl: "/?chat",
                 isRecipientRead: true,
             }).text(),
         ).toContain("Agent 1 is looking at it");

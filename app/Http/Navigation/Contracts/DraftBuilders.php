@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Navigation\Contracts;
 
 /**
- * Which records can be drafted by answering questions in a guided conversation, by the noun of the record.
+ * Which records can be drafted by answering questions in a guided draft, by the noun of the record.
  */
 interface DraftBuilders
 {

@@ -8,7 +8,7 @@ use App\Records\Exceptions\RecordProviderInvalid;
 
 /**
  * Where an owner registers the provider of its records' summaries, once per type, at boot, and where whoever shows
- * records elsewhere, such as a conversation, finds them; with nobody reading them a registration costs nothing.
+ * records elsewhere, such as an inbox, finds them; with nobody reading them a registration costs nothing.
  */
 interface RecordSummaryRegistry
 {

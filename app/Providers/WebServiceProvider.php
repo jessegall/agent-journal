@@ -14,7 +14,6 @@ use App\Bus\Contracts\Refusals\StartRefusal;
 use App\Console\Commands\GenerateClientManifest;
 use App\CorePages;
 use App\Domains\DomainRegistry;
-use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Contracts\ProtectedViews as ProtectedViewsContract;
@@ -34,7 +33,6 @@ use App\Http\Navigation\Support\ClientOwnerAvailability;
 use App\Http\Navigation\Support\DraftBuilders;
 use App\Http\Navigation\Support\NavigationRecords;
 use App\Http\Navigation\Support\RecordMenus;
-use App\Http\NoAgentConversationOpening;
 use App\Http\ProtectedViews;
 use App\Http\UserChannel;
 use App\Inboxes\Contracts\InboxMemberRoutes;
@@ -82,7 +80,6 @@ final class WebServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(AgentConversationOpening::class, NoAgentConversationOpening::class);
         $this->bindPageReads();
 
         $this->bindPageAccess();

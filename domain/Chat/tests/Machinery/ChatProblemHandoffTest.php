@@ -6,9 +6,9 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Inboxes\Contracts\HelpConversation;
+use Domain\Problems\Contracts\ProblemHandoff;
 use Domain\Chat\Exceptions\ChatUnavailable;
-use Domain\Chat\Support\ChatHelpConversation;
+use Domain\Chat\Support\ChatProblemHandoff;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
@@ -19,8 +19,8 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
  * the owner is attached to is the chat's own, and a chat the owner is not attached to gives no route (story 'An owner
  * asks a running agent').
  */
-#[TestsMachinery(ChatHelpConversation::class)]
-final class ChatHelpConversationTest extends TestCase
+#[TestsMachinery(ChatProblemHandoff::class)]
+final class ChatProblemHandoffTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -31,7 +31,7 @@ final class ChatHelpConversationTest extends TestCase
 
     public function test_chat_binds_the_conversation(): void
     {
-        $this->assertInstanceOf(ChatHelpConversation::class, $this->app->make(HelpConversation::class));
+        $this->assertInstanceOf(ChatProblemHandoff::class, $this->app->make(ProblemHandoff::class));
     }
 
     public function test_the_route_of_the_owners_pair_chat_is_the_chats(): void
@@ -42,7 +42,7 @@ final class ChatHelpConversationTest extends TestCase
         $inboxId = $this->journal->asOwner(new OpenInboxCommand([$owner, $agent]));
 
         $url = $this->journal->asOwnerReading(
-            fn () => $this->app->make(HelpConversation::class)->authorizedUrl($inboxId),
+            fn () => $this->app->make(ProblemHandoff::class)->authorizedUrl($inboxId),
         );
 
         $this->assertSame(route('chat.show', ['chat' => $inboxId], false), $url);
@@ -54,6 +54,6 @@ final class ChatHelpConversationTest extends TestCase
 
         $this->expectException(ChatUnavailable::class);
 
-        $this->app->make(HelpConversation::class)->authorizedUrl((string) Str::ulid());
+        $this->app->make(ProblemHandoff::class)->authorizedUrl((string) Str::ulid());
     }
 }

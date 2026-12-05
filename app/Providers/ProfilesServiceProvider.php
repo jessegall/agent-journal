@@ -25,8 +25,6 @@ use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
 use App\Http\Pages\Profiles\Contracts\ProfileRules;
-use App\Http\Pages\Profiles\Script\Contracts\ScriptEditorConversationContribution;
-use App\Http\Pages\Profiles\Script\EmptyScriptEditorConversation;
 use App\Http\Pages\Profiles\UnreadProfileRules;
 use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Jobs\StopIdleScriptEditor;
@@ -114,7 +112,6 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
         $this->app->bind(ProfileRules::class, UnreadProfileRules::class);
         $this->app->bind(ProfileScripts::class, ProfileRepository::class);
-        $this->app->bindIf(ScriptEditorConversationContribution::class, EmptyScriptEditorConversation::class);
     }
 
     private function declareOrientationReads(ReadEntitlements $reads): void

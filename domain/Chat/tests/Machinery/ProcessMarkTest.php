@@ -9,7 +9,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunEventType;
-use App\Processes\Enums\RunPresentation;
+use Domain\Chat\Enums\RunPresentation;
 use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
 use App\Shell\Enums\ShellCommandGroup;
@@ -21,6 +21,7 @@ use Domain\Chat\Listeners\Marks\ProcessMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -44,6 +45,7 @@ final class ProcessMarkTest extends TestCase
         'message_reads',
         'messages',
         'pending_fact_deliveries',
+        'process_cards',
         'process_runs',
         'shell_receipts',
     ];
@@ -73,7 +75,7 @@ final class ProcessMarkTest extends TestCase
         $this->assertSame(1, ChatMessage::query()->where('source_id', $run->id)->count());
         $this->assertSame(1, $running->version);
         $this->assertSame(2, $finished->version);
-        $this->assertSame(RunPresentation::Finished, ProcessRun::findForAnyActor($run->id)->presentation);
+        $this->assertSame(RunPresentation::Finished, ProcessCard::query()->findOrFail($run->id)->presentation);
         $this->assertSame([Tone::Neutral, Tone::Neutral], [$running->shown->tone, $finished->shown->tone]);
     }
 
@@ -97,7 +99,7 @@ final class ProcessMarkTest extends TestCase
         $running = ActivityMark::query()->sole()->shown;
 
         $this->assertSame(['Starting', 'Running'], [$starting->status, $running->status]);
-        $this->assertSame(RunPresentation::Running, ProcessRun::findForAnyActor($run->id)->presentation);
+        $this->assertSame(RunPresentation::Running, ProcessCard::query()->findOrFail($run->id)->presentation);
     }
 
     private function spawnRun(ProcessRun $run): void

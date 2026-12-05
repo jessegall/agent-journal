@@ -772,6 +772,11 @@ readonly icon: Icon,
 readonly title: string,
 readonly text: string,
 };
+export type PagePanelData = {
+readonly key: string,
+readonly label: string,
+readonly component: string,
+};
 export type PaginationData = {
 readonly page: number,
 readonly lastPage: number,
@@ -985,14 +990,12 @@ testForm: FormData,
 saveTemplateForm: FormData,
 loadTemplateForm: FormData,
 texts: Record<string, string>,
+editorPanels: PagePanelData[],
 readonly profile: string,
 readonly script?: ProfileScriptData,
 readonly examples?: import("@generated/types/core").ScriptExample[],
 readonly templates?: ScriptTemplateChoices,
 readonly tests: ScriptTestPanelData,
-readonly editorPanelLabel: string,
-readonly editorPanel?: string,
-readonly editorConversation?: unknown,
 title?: string | null,
 };
 export type ProfileSettingsData = {
@@ -1324,7 +1327,7 @@ readonly outputAssessmentId: string,
 readonly outcome: ResultOutcome,
 readonly publishedAt: string,
 };
-export type ResumeRefusal = 'conversation-missing' | 'other-agent' | 'other-driver' | 'other-context' | 'other-workspace';
+export type ResumeRefusal = 'session-missing' | 'other-agent' | 'other-driver' | 'other-context' | 'other-workspace';
 export type RetainedPageResource = {
 readonly id: string,
 readonly agentId: string,
@@ -1398,7 +1401,6 @@ readonly runId: string,
 readonly run?: RunWindowData,
 title?: string | null,
 };
-export type RunPresentation = 'starting' | 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
 export type RunResultConflictResource = {
 readonly id: string,
 readonly keptResult: RunLogicalResult,
@@ -1969,7 +1971,7 @@ export type StackMoment = 'onEnter' | 'onResume' | 'onExit' | 'onWorkAccepted';
 export type StackStatus = 'active' | 'closed';
 export type StartPreflightRefusal = 'driver-not-containable' | 'no-host';
 export type StartRefusalType = 'model-required' | 'default-unavailable' | 'driver-required' | 'driver-unsupported' | 'account-container-unsupported' | 'capability-unsupported' | 'context-failed' | 'container-unavailable' | 'image-unverified';
-export type StartRemedyType = 'choose-model' | 'choose-driver' | 'choose-account' | 'review-configuration' | 'retry-start' | 'connect-host' | 'start-new-conversation' | 'choose-conversation' | 'operator-instruction';
+export type StartRemedyType = 'choose-model' | 'choose-driver' | 'choose-account' | 'review-configuration' | 'retry-start' | 'connect-host' | 'start-new-session' | 'choose-session' | 'operator-instruction';
 export type StartUnavailableReason = 'no-account' | 'needs-sign-in' | 'maintenance' | 'chosen-account-missing' | 'chosen-account-changed';
 export type StateEventStage = 'collection' | 'effects';
 export type StatusActionType = 'retry' | 'switch' | 'check-status' | 'sign-in' | 'dismiss' | 'cancel-start' | 'recheck-switch' | 'stop' | 'interrupt';

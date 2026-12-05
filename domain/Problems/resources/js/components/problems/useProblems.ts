@@ -74,7 +74,7 @@ export function useProblems() {
     const ping = ref(false);
     const error = ref("");
     const busy = ref(false);
-    const conversationUrl = ref("");
+    const handoffUrl = ref("");
     const keys = new Map<string, string>();
     let generation = protectedViewGeneration.value;
     let transitionSequence: number | undefined;
@@ -338,8 +338,8 @@ export function useProblems() {
             help(),
             input,
             request(JSON.stringify(input), (flash) => {
-                conversationUrl.value =
-                    typeof flash.problemConversationUrl === "string" ? flash.problemConversationUrl : "";
+                handoffUrl.value =
+                    typeof flash.problemHandoffUrl === "string" ? flash.problemHandoffUrl : "";
                 closePicker();
             }),
         );
@@ -365,7 +365,7 @@ export function useProblems() {
         clearBrowserProblems();
         hide();
         transitionSequence = undefined;
-        conversationUrl.value = "";
+        handoffUrl.value = "";
         keys.clear();
     });
 
@@ -398,7 +398,7 @@ export function useProblems() {
         ping,
         error,
         busy,
-        conversationUrl,
+        handoffUrl,
         historyView,
         show,
         hide,

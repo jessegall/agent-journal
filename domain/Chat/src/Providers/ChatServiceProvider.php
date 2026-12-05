@@ -7,13 +7,13 @@ namespace Domain\Chat\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
-use App\Http\Contracts\AgentConversationOpening;
+use App\Bus\FactCodecs;
 use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
+use App\Http\Pages\ChildPages\ChildPageRegistry;
 use App\Http\Pages\Home\HomeSourceRegistry;
-use App\Http\Pages\Profiles\Script\Contracts\ScriptEditorConversationContribution;
+use App\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Inboxes\Contracts\DepartingInboxes;
-use App\Inboxes\Contracts\HelpConversation;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
@@ -32,15 +32,15 @@ use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
 use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
+use Domain\Chat\Http\Pages\Scripts\ScriptEditorChatPanel;
 use Domain\Chat\Http\Support\ChatHomeSource;
 use Domain\Chat\Http\Support\ChatOfAgent;
-use Domain\Chat\Http\Support\ScriptEditorChat;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartureService;
-use Domain\Chat\Support\ChatHelpConversation;
+use Domain\Chat\Support\ChatProblemHandoff;
 use Domain\Chat\Support\DockedSourceQuery;
 use Domain\Chat\Support\Docking\ActivityMarkDockableProvider;
 use Domain\Chat\Support\Docking\DestinationGate;
@@ -53,9 +53,11 @@ use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RestartDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\Marks\ChatMarkRegistry;
+use Domain\Chat\Support\RunPresentationCodec;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
 use Domain\Chat\Support\Wire\ElementMap;
+use Domain\Problems\Contracts\ProblemHandoff;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Illuminate\Support\ServiceProvider;
 
@@ -69,9 +71,7 @@ final class ChatServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerDocking();
-        $this->app->bind(HelpConversation::class, ChatHelpConversation::class);
-        $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);
-        $this->app->bind(AgentConversationOpening::class, ChatOfAgent::class);
+        $this->app->bind(ProblemHandoff::class, ChatProblemHandoff::class);
         $this->app->bind(DepartingInboxes::class, ChatDepartureService::class);
     }
 
@@ -83,14 +83,19 @@ final class ChatServiceProvider extends ServiceProvider
         DockRegistrationContract $docks,
         ChatMarkRegistry $marks,
         HomeSourceRegistry $homeSources,
+        ChildPageRegistry $children,
+        FactCodecs $codecs,
     ): void {
         RecordChatMark::registerMarks($marks);
+        $codecs->register(RunPresentationCodec::class);
         $homeSources->add(ChatHomeSource::class);
         $this->registerDockSources($docks);
         $this->registerMembership($members, $memberRoutes, $notificationTargets);
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
         $this->registerChildPages();
+        $children->addPanel(ProfileScriptPage::class, ScriptEditorChatPanel::class);
+        $children->addActions(AgentShowPageLayout::class, ChatOfAgent::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
