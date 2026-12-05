@@ -25,4 +25,17 @@ class AccountsNewPage extends AccountsPage
     {
         return new PageComponentData(null, 'pages/accounts/partials/AddAccountSection');
     }
+
+    /**
+     * The listed accounts and the add-account wizard, whose sign-in attempt waits for its answer or ends.
+     *
+     * @return list<string>
+     */
+    protected function liveProps(): array
+    {
+        return [
+            ...parent::liveProps(),
+            'addForm',
+        ];
+    }
 }

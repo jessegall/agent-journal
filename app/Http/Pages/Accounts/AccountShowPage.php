@@ -30,4 +30,17 @@ final class AccountShowPage extends AccountsPage
     {
         return $this->target->account->id;
     }
+
+    /**
+     * The listed accounts and the account shown, which change as it is checked, renamed or removed.
+     *
+     * @return list<string>
+     */
+    protected function liveProps(): array
+    {
+        return [
+            ...parent::liveProps(),
+            'target',
+        ];
+    }
 }

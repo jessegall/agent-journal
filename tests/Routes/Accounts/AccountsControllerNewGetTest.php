@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Http\Events\PageChanged;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -25,6 +26,16 @@ final class AccountsControllerNewGetTest extends GuardedRouteEntryTestCase
                 ->where('addForm.methods', fn (Collection $drivers) => $drivers->pluck('driver')->all() === ['claude', 'codex'])
                 ->where('addForm.methods.0.methods', fn ($methods) => count($methods) === 3)
                 ->etc());
+    }
+
+    public function test_the_wizard_and_the_listed_accounts_reload_when_a_page_change_arrives(): void
+    {
+        $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.new'))
+            ->assertViewHas('page', fn (array $page) => in_array(
+                PageChanged::NAME,
+                $page['liveProps']['addForm']['listeners'][0]['events'],
+                true,
+            ) && in_array(PageChanged::NAME, $page['liveProps']['layout']['listeners'][0]['events'], true));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

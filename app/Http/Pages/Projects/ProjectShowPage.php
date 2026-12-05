@@ -30,4 +30,17 @@ final class ProjectShowPage extends ProjectsPage
     {
         return new PageComponentData(null, 'pages/projects/partials/ProjectReader');
     }
+
+    /**
+     * The project page's live props and the project shown, which changes as it is renamed, checked or removed.
+     *
+     * @return list<string>
+     */
+    protected function liveProps(): array
+    {
+        return [
+            ...parent::liveProps(),
+            'target',
+        ];
+    }
 }

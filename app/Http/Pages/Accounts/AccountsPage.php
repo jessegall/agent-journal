@@ -51,17 +51,13 @@ abstract class AccountsPage extends ListPage
     }
 
     /**
-     * What the sign-in service changes while the page is open: an attempt that waits for its answer or ends, an
-     * account signed in, checked or removed.
+     * The listed accounts, which change while the page is open as an account signs in, is checked or is removed.
      *
      * @return list<string>
      */
     protected function liveProps(): array
     {
-        return [
-            'accounts',
-            'target',
-        ];
+        return ['layout'];
     }
 
     /**

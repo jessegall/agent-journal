@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Http\Events\PageChanged;
 use App\Http\Pages\Accounts\AccountsPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -39,6 +40,16 @@ final class AccountsControllerAccountsGetTest extends GuardedRouteEntryTestCase
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts'))
             ->assertInertia(fn (AssertableInertia $page) => $page->has('layout.items', 0)->etc());
+    }
+
+    public function test_the_listed_accounts_reload_when_a_page_change_arrives(): void
+    {
+        $this->actingAs($this->journal->owner()->account('Work')->ownerUser())->get(route('accounts.accounts'))
+            ->assertViewHas('page', fn (array $page) => in_array(
+                PageChanged::NAME,
+                $page['liveProps']['layout']['listeners'][0]['events'],
+                true,
+            ));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

@@ -106,7 +106,6 @@ abstract class ProjectsPage extends PageObject
         return [
             'projects',
             'layout',
-            'target',
             'exportItems',
             'exportAttempt',
             'exportRefusal',
