@@ -159,9 +159,7 @@ const effortOptions = computed(() => [
             </template>
             <SettingRow title="Sign-in" :hint="signInHelp">
                 <template v-if="account.status === 'unauthenticated'">
-                    <Button size="small" :href="renewal(account.id)"
-                        >Sign in again</Button
-                    >
+                    <Button size="small" :href="renewal(account.id)">Sign in again</Button>
                 </template>
                 <template v-else>
                     <StateBadge :label="stateWordOf(account)" :tone="stateToneOf(account)" />

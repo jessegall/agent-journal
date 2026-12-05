@@ -4,6 +4,7 @@ import Button from "@components/button/Button.vue";
 import ResourceItem from "@components/list/ResourceItem.vue";
 import { choose } from "@/routes/setups";
 import type { ProjectsConnectedPage } from "@generated/types/setups";
+import SetupItemList from "./partials/SetupItemList.vue";
 import SetupStep from "./partials/SetupStep.vue";
 
 /**
@@ -24,11 +25,11 @@ function chooseStep(choice: string): void {
         :action-label="continueLabel"
         @act="chooseStep(continueChoice)"
     >
-        <ul class="flex w-full flex-col gap-2 text-left" data-setup-projects>
-            <template v-for="choice in projectChoices" :key="choice.id">
-                <li class="rounded-field border border-line px-3 py-2"><ResourceItem :item="choice.item" /></li>
+        <SetupItemList :items="projectChoices" :key-of="(choice) => choice.id" data-setup-projects>
+            <template #default="{ item: choice }">
+                <div class="px-3 py-2"><ResourceItem :item="choice.item" /></div>
             </template>
-        </ul>
+        </SetupItemList>
         <Button variant="bare" data-setup-another @click="chooseStep(anotherChoice)">{{ anotherLabel }}</Button>
     </SetupStep>
 </template>

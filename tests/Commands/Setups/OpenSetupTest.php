@@ -27,9 +27,9 @@ final class OpenSetupTest extends TestCase
     public function test_a_run_set_aside_opens_again_at_the_step_it_held(): void
     {
         $run = $this->journal->welcomeRunAt('ready');
-        $this->journal->asOwner(new DismissSetupCommand($run->id, 4));
+        $this->journal->asOwner(new DismissSetupCommand($run->id, $run->revision));
 
-        $this->journal->asOwner(new OpenSetupCommand($run->id, 5));
+        $this->journal->asOwner(new OpenSetupCommand($run->id, $run->revision + 1));
 
         $run->refresh();
         $this->assertSame([SetupStatus::Open, 'ready', null], [$run->status, $run->step_key, $run->dismissed_at]);
@@ -38,11 +38,11 @@ final class OpenSetupTest extends TestCase
     public function test_a_finished_run_is_refused(): void
     {
         $run = $this->journal->welcomeRunAt('ready');
-        $this->journal->asOwner(new CompleteSetupCommand($run->id, 4));
+        $this->journal->asOwner(new CompleteSetupCommand($run->id, $run->revision));
 
         $this->expectException(SetupRefused::class);
 
-        $this->journal->asOwner(new OpenSetupCommand($run->id, 5));
+        $this->journal->asOwner(new OpenSetupCommand($run->id, $run->revision + 1));
     }
 
     public function test_an_older_revision_is_refused(): void

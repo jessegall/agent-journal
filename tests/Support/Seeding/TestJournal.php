@@ -421,10 +421,6 @@ final class TestJournal
     }
 
     /**
-     * Installs the built-in profiles every start pins, as the installation's seeding does, the first time a start needs
-     * them.
-     */
-    /**
      * An account of the driver under the label, as the owner adds one on the Accounts page.
      */
     public function account(string $label, string $driver = self::TEST_DRIVER): self
@@ -521,7 +517,7 @@ final class TestJournal
 
     /**
      * The owner's welcome setup on a journal of their own machine, walked from its start to the named step the way the
-     * owner would: on through the welcome, a folder of the machine chosen, on to the end.
+     * owner would: on through the welcome, a folder of the machine chosen, past the accounts, on to the end.
      */
     public function welcomeRunAt(string $stepKey): SetupRun
     {
@@ -531,6 +527,7 @@ final class TestJournal
             new ChooseSetupActionCommand($run->id, 1, 'continue'),
             new ChooseSetupFolderCommand($run->id, 2, '/srv/shop'),
             new ChooseSetupActionCommand($run->id, 3, 'continue'),
+            new ChooseSetupActionCommand($run->id, 4, 'continue'),
         ];
 
         foreach ($walk as $step) {

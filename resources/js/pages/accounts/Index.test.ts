@@ -19,7 +19,10 @@ const appContext = vi.hoisted(() => ({
 }));
 vi.mock("@shared/appContext", () => appContext);
 vi.mock("@/framework/appContext", () => appContext);
-vi.mock("./partials/AddAccountPart.vue", () => ({ __esModule: true, default: { template: "<div data-add-account-part />" } }));
+vi.mock("./partials/AddAccountPart.vue", () => ({
+    __esModule: true,
+    default: { template: "<div data-add-account-part />" },
+}));
 
 const work: AccountSummaryData = {
     id: "acc-1",
@@ -48,9 +51,26 @@ const work: AccountSummaryData = {
     recentStarts: [],
 };
 
-const row = { key: "acc-1", label: "Work", line: null, href: "/accounts/acc-1", icon: null, mark: null, markLabel: null, account: work };
+const row = {
+    key: "acc-1",
+    label: "Work",
+    line: null,
+    href: "/accounts/acc-1",
+    icon: null,
+    mark: null,
+    markLabel: null,
+    account: work,
+};
 const rowComponent = { owner: null, path: "pages/accounts/partials/AccountRow" };
-const addAccount = { label: "Add account", icon: null, href: "/accounts/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+const addAccount = {
+    label: "Add account",
+    icon: null,
+    href: "/accounts/new",
+    dialog: null,
+    options: [],
+    isDrafted: false,
+    optionsLabel: null,
+};
 const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More actions" };
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
 const start = { icon: "accounts", title: "Accounts", text: "Choose one." } as const;
@@ -81,9 +101,22 @@ describe("the Accounts page", () => {
         const view = mount(AccountReader, {
             props: {
                 target: {
-                    rename: { name: "rename", title: "Name", url: "/accounts/acc-1", fields: [], sendLabel: "Name",
-                        confirmation: "", draftNoun: null, guidedWay: "", allowsGlobal: false },
-                    account: { ...work, isStartDefault: false }, startAccountId: "acc-2", startAccountLabel: "Home", hasStartDefault: true },
+                    rename: {
+                        name: "rename",
+                        title: "Name",
+                        url: "/accounts/acc-1",
+                        fields: [],
+                        sendLabel: "Name",
+                        confirmation: "",
+                        draftNoun: null,
+                        guidedWay: "",
+                        allowsGlobal: false,
+                    },
+                    account: { ...work, isStartDefault: false },
+                    startAccountId: "acc-2",
+                    startAccountLabel: "Home",
+                    hasStartDefault: true,
+                },
             },
         });
 
@@ -105,9 +138,22 @@ describe("the Accounts page", () => {
         const view = mount(AccountReader, {
             props: {
                 target: {
-                    rename: { name: "rename", title: "Name", url: "/accounts/acc-1", fields: [], sendLabel: "Name",
-                        confirmation: "", draftNoun: null, guidedWay: "", allowsGlobal: false },
-                    account: { ...work, usage: { windows: [window] } }, startAccountId: "acc-1", startAccountLabel: "Work", hasStartDefault: true },
+                    rename: {
+                        name: "rename",
+                        title: "Name",
+                        url: "/accounts/acc-1",
+                        fields: [],
+                        sendLabel: "Name",
+                        confirmation: "",
+                        draftNoun: null,
+                        guidedWay: "",
+                        allowsGlobal: false,
+                    },
+                    account: { ...work, usage: { windows: [window] } },
+                    startAccountId: "acc-1",
+                    startAccountLabel: "Work",
+                    hasStartDefault: true,
+                },
             },
         });
 

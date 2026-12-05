@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Setups;
 
+use App\Http\Pages\ListPage\Enums\RowMark;
+use App\Http\Pages\Setups\AccountsPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
@@ -34,6 +36,24 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where('cursor.runId', $run->id)
                 ->where('cursor.position', 1)
                 ->where('cursor.stepCount', $stepCount)
+                ->etc(),
+        );
+    }
+
+    public function test_the_accounts_step_lists_the_owners_accounts_with_their_sign_in(): void
+    {
+        $journal = $this->journal;
+        $run = $journal->welcomeRunAt('accounts');
+        $journal->account('Work')->signInAccount('Work');
+        $work = $journal->accountCalled('Work');
+
+        $address = route('setups.show', ['run' => $run->id]);
+
+        $this->actingAs($journal->ownerUser())->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->component(AccountsPage::COMPONENT)
+                ->where('accountItems.0.key', $work->id)
+                ->where('accountItems.0.mark', RowMark::Done->value)
+                ->has('addForm.methods')
                 ->etc(),
         );
     }

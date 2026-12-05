@@ -1,4 +1,18 @@
-import { ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, RepositoryAccountData } from '../core';
+import { ListPageItemData, ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, RepositoryAccountData } from '../core';
+import { AccountListData } from '../accounts';
+export type AccountsPage = {
+title: string,
+line: string,
+addLabel: string,
+continueChoice: string,
+continueLabel: string,
+skipLabel: string,
+backChoice: string,
+backLabel: string,
+accountItems: ListPageItemData[],
+addForm: AccountListData,
+readonly cursor: SetupCursorData,
+};
 export type LocalCommandPage = {
 title: string,
 line: string,

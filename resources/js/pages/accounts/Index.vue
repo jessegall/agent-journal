@@ -11,5 +11,10 @@ defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs }" data-accounts />
+    <ListPageLayout
+        :layout="layout"
+        :is-reader-shown="layout.slotComponent !== undefined"
+        :page-props="{ ...$attrs }"
+        data-accounts
+    />
 </template>

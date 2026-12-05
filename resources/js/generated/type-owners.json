@@ -1008,6 +1008,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Setups\\AccountsPage",
+        "owner": "setups",
+        "symbol": "AccountsPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Setups\\Data\\SetupCursorData",
         "owner": "setups",
         "symbol": "SetupCursorData",

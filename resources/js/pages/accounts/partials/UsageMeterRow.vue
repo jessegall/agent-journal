@@ -6,22 +6,16 @@ defineProps<{ value?: number; tip?: string; amountLeft?: string }>();
 
 <template>
     <template v-if="amountLeft">
-                <span class="text-small text-text-2 tabular-nums">{{ amountLeft }}</span>
+        <span class="text-small text-text-2 tabular-nums">{{ amountLeft }}</span>
+    </template>
+    <template v-else-if="value === undefined">
+        <span class="text-small text-text-3">Usage unavailable</span>
+    </template>
+    <template v-else>
+        <Tooltip :text="tip ?? ''">
+            <template #default="{ describedBy }">
+                <Meter :aria-describedby="describedBy" size="md" :width="84" :value="value" :label="`${value}% used`" />
             </template>
-            <template v-else-if="value === undefined">
-                <span class="text-small text-text-3">Usage unavailable</span>
-            </template>
-            <template v-else>
-                <Tooltip :text="tip ?? ''">
-                    <template #default="{ describedBy }">
-                        <Meter
-                            :aria-describedby="describedBy"
-                            size="md"
-                            :width="84"
-                            :value="value"
-                            :label="`${value}% used`"
-                        />
-                    </template>
-                </Tooltip>
-            </template>
+        </Tooltip>
+    </template>
 </template>

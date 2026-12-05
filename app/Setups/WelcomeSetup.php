@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Setups;
 
+use App\Http\Pages\Setups\AccountsPage;
 use App\Http\Pages\Setups\LocalCommandPage;
 use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
@@ -97,8 +98,9 @@ final readonly class WelcomeSetup
         return [
             SetupStep::page('projects-connected', ProjectsConnectedPage::class, [
                 'another' => $returnStep,
-                'continue' => 'ready',
+                'continue' => 'accounts',
             ]),
+            SetupStep::page('accounts', AccountsPage::class, ['back' => 'projects-connected', 'continue' => 'ready']),
             SetupStep::last('ready', ReadyPage::class),
         ];
     }

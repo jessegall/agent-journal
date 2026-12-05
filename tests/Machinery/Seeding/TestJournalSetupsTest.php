@@ -18,7 +18,7 @@ final class TestJournalSetupsTest extends TestCase
     {
         $run = $this->journal->welcomeRunAt('ready');
 
-        $this->assertSame(['ready', 4], [$run->step_key, $run->revision]);
+        $this->assertSame(['ready', 5], [$run->step_key, $run->revision]);
     }
 
     public function test_the_welcome_run_reaches_its_repository_step_from_the_folder_step(): void

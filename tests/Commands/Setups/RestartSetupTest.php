@@ -22,9 +22,9 @@ final class RestartSetupTest extends TestCase
     public function test_a_finished_run_starts_over_and_keeps_when_it_finished(): void
     {
         $run = $this->journal->welcomeRunAt('ready');
-        $this->journal->asOwner(new CompleteSetupCommand($run->id, 4));
+        $this->journal->asOwner(new CompleteSetupCommand($run->id, $run->revision));
 
-        $this->journal->asOwner(new RestartSetupCommand($run->id, 5));
+        $this->journal->asOwner(new RestartSetupCommand($run->id, $run->revision + 1));
 
         $run->refresh();
         $this->assertSame([SetupStatus::Open, 'welcome', 2], [$run->status, $run->step_key, $run->generation]);

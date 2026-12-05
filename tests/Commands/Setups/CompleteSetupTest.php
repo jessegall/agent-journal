@@ -26,7 +26,7 @@ final class CompleteSetupTest extends TestCase
     {
         $run = $this->journal->welcomeRunAt('ready');
 
-        $this->journal->asOwner(new CompleteSetupCommand($run->id, 4));
+        $this->journal->asOwner(new CompleteSetupCommand($run->id, $run->revision));
 
         $run->refresh();
         $this->assertSame(SetupStatus::Completed, $run->status);
