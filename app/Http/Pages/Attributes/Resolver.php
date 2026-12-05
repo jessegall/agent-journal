@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Attributes;
 
+use App\Http\Contracts\LivePageProps;
 use App\Http\Pages\Props\DeepMergeValue;
 use App\Http\Pages\Resolver as PropertyResolver;
 use Attribute;
 use Illuminate\Container\Container;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
+use Inertia\LiveProp;
 use Inertia\MergeProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
+use Inertia\SupportsLiveUpdates;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
@@ -23,9 +26,8 @@ use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 
 /**
- * Fills a data property with what its resolver resolves; the property's own casts, such as DataCollectionOf, then
- * turn that value into the property's type. A property typed with a lazy or Inertia prop type (InertiaLazy, MergeProp,
- * OnceProp and the like) gets that type over a closure, which makes and asks the resolver only when the prop is sent.
+ * Fills a data property with what its resolver resolves, cast to the property's type. A property typed with a lazy or
+ * Inertia type gets it over a closure read only when sent; one typed LiveProp is read again on the events in `live`.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class Resolver implements InjectsPropertyValue
@@ -41,12 +43,14 @@ final readonly class Resolver implements InjectsPropertyValue
         DeepMergeValue::class,
         MergeProp::class,
         AlwaysProp::class,
+        LiveProp::class,
     ];
 
     /**
      * @param  class-string<PropertyResolver<mixed>>  $resolver
+     * @param  list<class-string>  $live  the events a property typed LiveProp is read again on
      */
-    public function __construct(public string $resolver) {}
+    public function __construct(public string $resolver, public array $live = []) {}
 
     /**
      * @param  array<array-key, mixed>  $properties
@@ -70,7 +74,19 @@ final readonly class Resolver implements InjectsPropertyValue
             return $this->read();
         }
 
-        return new $valueType($this->read(...));
+        $live = Container::getInstance()->make(LivePageProps::class);
+
+        if ($valueType === LiveProp::class) {
+            return $live->on($this->read(...), $this->live);
+        }
+
+        $inertiaValue = new $valueType($this->read(...));
+
+        if ($this->live === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
+            return $inertiaValue;
+        }
+
+        return $live->markOn($inertiaValue, $this->live);
     }
 
     /**
@@ -91,7 +107,7 @@ final readonly class Resolver implements InjectsPropertyValue
     /**
      * The Inertia prop type the property's type names, if it names one.
      *
-     * @return class-string<OptionalProp|DeferProp|OnceProp|MergeProp|AlwaysProp>|null
+     * @return class-string<OptionalProp|DeferProp|OnceProp|MergeProp|AlwaysProp|LiveProp>|null
      */
     private function declaredValueType(DataProperty $dataProperty): string|null
     {

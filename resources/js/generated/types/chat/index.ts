@@ -1,6 +1,7 @@
 import { AgentToolCallsData } from '../web';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
+import { AccountListData } from '../accounts';
 import { DockCardEnvelope } from '../shared';
 import { OutputStream } from '../processes';
 import { RecordMenuTargetData } from '../shell';
@@ -105,6 +106,7 @@ export type ChatActivityPage = {
 activity: AgentToolCallsData,
 target: ChatPageTargetData,
 panel: ChatPanelData,
+readonly chat: ChatWindowData,
 };
 export type ChatCandidatesData = {
 readonly candidates: ParticipantData[],
@@ -163,7 +165,9 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
-export type ChatPage = object;
+export type ChatPage = {
+readonly chat: ChatWindowData,
+};
 export type ChatPageTargetData = {
 readonly id: string,
 readonly name: string,
@@ -183,6 +187,7 @@ export type ChatTerminalPage = {
 terminal: AgentTerminalData,
 target: ChatPageTargetData,
 panel: ChatPanelData,
+readonly chat: ChatWindowData,
 };
 export type ChatWindowData = {
 readonly agents: AgentOptionData[],
@@ -295,6 +300,8 @@ readonly profiles: ProfileResource[],
 readonly defaultProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
 readonly startProjectId: string | null,
+readonly chat: ChatWindowData,
+readonly addAccountForm?: AccountListData,
 };
 export type OutputBlockData = {
 readonly stream: OutputStream,

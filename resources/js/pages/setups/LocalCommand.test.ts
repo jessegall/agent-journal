@@ -38,6 +38,7 @@ const page = {
     connectingLine: "Connecting",
     expiredLine: "Expired",
     notes: [],
+    awaitedAttempt: null,
 };
 const later = new Date(Date.now() + 600_000).toISOString();
 

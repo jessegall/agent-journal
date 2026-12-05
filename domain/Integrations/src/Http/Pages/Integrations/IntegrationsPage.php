@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Integrations;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\LiveEvents;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -14,10 +15,11 @@ use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubAccountResolver;
-use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubConnectionResolver;
+use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubResolver;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\RepositoryPageResolver;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Illuminate\Support\Collection;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
@@ -36,8 +38,8 @@ final class IntegrationsPage extends ListPageLayout
     public const string COMPONENT = 'integrations/Index';
 
     public function __construct(
-        #[Resolver(GithubConnectionResolver::class)]
-        public readonly GithubConnectionData|Optional $github,
+        #[Resolver(GithubResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|GithubConnectionData|null $github,
         #[Resolver(RepositoryPageResolver::class)]
         public readonly InertiaDeferred|RepositoryPageData|Optional $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
@@ -49,17 +51,6 @@ final class IntegrationsPage extends ListPageLayout
     public function component(): string
     {
         return self::COMPONENT;
-    }
-
-    /**
-     * @return list<string>
-     */
-    protected function liveProps(): array
-    {
-        return [
-            'layout',
-            'github',
-        ];
     }
 
     protected function title(): string

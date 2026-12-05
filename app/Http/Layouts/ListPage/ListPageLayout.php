@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\ListPage;
 
+use App\Http\Contracts\LivePageProps;
+use App\Http\LiveEvents;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
@@ -27,6 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Optional;
 
@@ -50,8 +53,8 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     private const string PAGE_PARAMETER = 'page';
 
     #[Computed]
-    public ListPageLayoutData $layout {
-        get => $this->layout ??= $this->layoutOf();
+    public LiveProp|ListPageLayoutData $layout {
+        get => $this->layout ??= $this->liveLayout();
     }
 
     /**
@@ -209,6 +212,16 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $separator = str_contains($href, '?') ? '&' : '?';
 
         return $href.$separator.http_build_query($kept);
+    }
+
+    /**
+     * The layout, read again whenever what the pages show changes.
+     */
+    private function liveLayout(): mixed
+    {
+        $live = Container::getInstance()->make(LivePageProps::class);
+
+        return $live->on($this->layoutOf(...), LiveEvents::PAGE_CHANGES);
     }
 
     private function layoutOf(): ListPageLayoutData

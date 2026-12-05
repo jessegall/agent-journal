@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Contracts;
 
-use App\Http\Attributes\Live;
 use App\Http\Enums\PageData;
 use Closure;
 use Inertia\LiveProp;
 use Inertia\SupportsLiveUpdates;
-use Spatie\LaravelData\Data;
 
 /**
  * What the domains use of the Web area's live props: page props read again over Reverb whenever the viewer's page
@@ -20,7 +18,7 @@ interface LivePageProps
     /**
      * A prop read on every visit that does not leave it out.
      */
-    public function value(Closure $read, Live|null $live = null): LiveProp|Closure;
+    public function value(Closure $read): LiveProp|Closure;
 
     /**
      * Marks the props live on the viewer's channel, read again when it reports a change.
@@ -38,13 +36,23 @@ interface LivePageProps
      * @param  T  $value
      * @return T
      */
-    public function mark(SupportsLiveUpdates $value, Live|null $live = null): SupportsLiveUpdates;
+    public function mark(SupportsLiveUpdates $value): SupportsLiveUpdates;
 
     /**
-     * A page object's props, those named read again whenever the viewer's page changes.
+     * A prop Inertia reads again on exactly these events of the viewer's channel; a guest gets the value read at once.
      *
-     * @param  list<string>  $liveProps
-     * @return array<string, mixed>
+     * @param  list<class-string>  $events
      */
-    public function page(Data $page, array $liveProps): array;
+    public function on(Closure $read, array $events): mixed;
+
+    /**
+     * The prop marked live on exactly these events of the viewer's channel; a guest's as it is.
+     *
+     * @template T of SupportsLiveUpdates
+     *
+     * @param  T  $value
+     * @param  list<class-string>  $events
+     * @return T
+     */
+    public function markOn(SupportsLiveUpdates $value, array $events): SupportsLiveUpdates;
 }

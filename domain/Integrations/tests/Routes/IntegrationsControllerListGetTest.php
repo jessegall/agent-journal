@@ -30,7 +30,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.items.0.key', 'github')
                 ->where('layout.items.0.line', 'Not connected')
                 ->where('layout.selectedKey', null)
-                ->missing('github')
+                ->where('github', null)
                 ->etc(),
         );
 

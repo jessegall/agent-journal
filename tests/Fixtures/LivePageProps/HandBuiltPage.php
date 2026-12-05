@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\LivePageProps;
+
+use App\Http\Contracts\LivePageProps;
+use App\Http\Pages\PageObject;
+
+final class HandBuiltPage extends PageObject
+{
+    public function component(): string
+    {
+        return 'notes/HandBuilt';
+    }
+
+    protected function extraProps(LivePageProps $live): array
+    {
+        return [
+            'notes' => $live->value(fn () => []),
+        ];
+    }
+}

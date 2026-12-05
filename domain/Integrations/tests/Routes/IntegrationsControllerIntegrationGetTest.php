@@ -28,7 +28,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
         $journal = $this->journal->owner();
 
         $journal->get('integrations.integration', ['integration' => 'github'])->assertInertia(
-            fn (AssertableInertia $page) => $page->component(IntegrationsPage::COMPONENT)->missing('github')->etc(),
+            fn (AssertableInertia $page) => $page->component(IntegrationsPage::COMPONENT)->where('github', null)->etc(),
         );
 
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');

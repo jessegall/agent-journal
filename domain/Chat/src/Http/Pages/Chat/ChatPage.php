@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Contracts\LivePageProps;
+use App\Http\LiveEvents;
+use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
-use Domain\Chat\Http\Support\LiveChatWindow;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use Domain\Chat\Data\ChatWindowData;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
+use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,23 +25,13 @@ class ChatPage extends PageObject implements ChildPageProvider
     public const string COMPONENT = 'chat/Chat';
 
     public function __construct(
-        #[Hidden, FromContainer(LiveChatWindow::class)]
-        public readonly LiveChatWindow $window,
+        #[Resolver(ChatWindowResolver::class, live: LiveEvents::AGENT_ACTIVITY)]
+        public readonly LiveProp|ChatWindowData $chat,
     ) {}
 
     public function component(): string
     {
         return self::COMPONENT;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function extraProps(LivePageProps $live): array
-    {
-        return [
-            'chat' => $this->window->live($live),
-        ];
     }
 
     protected function tabTitle(): string

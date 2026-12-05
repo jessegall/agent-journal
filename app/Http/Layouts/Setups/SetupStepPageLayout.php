@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Setups;
 
+use App\Http\Contracts\LivePageProps;
+use App\Http\LiveEvents;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -11,6 +13,8 @@ use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
+use Illuminate\Container\Container;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Optional;
 
@@ -20,12 +24,12 @@ use Spatie\LaravelData\Optional;
  */
 abstract class SetupStepPageLayout extends PageObject
 {
-    #[Resolver(SetupCursorResolver::class)]
-    public SetupCursorData $cursor;
+    #[Resolver(SetupCursorResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    public LiveProp|SetupCursorData $cursor;
 
     #[Computed]
-    public SetupStepLayoutData $layout {
-        get => $this->layout ??= $this->layoutOf();
+    public LiveProp|SetupStepLayoutData $layout {
+        get => $this->layout ??= $this->liveLayout();
     }
 
     /**
@@ -83,6 +87,16 @@ abstract class SetupStepPageLayout extends PageObject
     protected function tabTitle(): string
     {
         return $this->title();
+    }
+
+    /**
+     * The layout, read again whenever what the pages show changes.
+     */
+    private function liveLayout(): mixed
+    {
+        $live = Container::getInstance()->make(LivePageProps::class);
+
+        return $live->on($this->layoutOf(...), LiveEvents::PAGE_CHANGES);
     }
 
     private function layoutOf(): SetupStepLayoutData

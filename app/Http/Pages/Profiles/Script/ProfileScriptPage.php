@@ -6,6 +6,7 @@ namespace App\Http\Pages\Profiles\Script;
 
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
+use App\Http\LiveEvents;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\PageObject;
@@ -21,6 +22,7 @@ use App\Profiles\Data\ProfileScriptData;
 use App\Scripts\Data\ScriptExample;
 use App\Scripts\Data\ScriptTemplateChoices;
 use App\Scripts\Data\ScriptTestPanelData;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Data;
@@ -213,8 +215,8 @@ final class ProfileScriptPage extends PageObject
     public function __construct(
         #[Resolver(ScriptProfileResolver::class)]
         public readonly string $profile,
-        #[Resolver(ProfileScriptResolver::class)]
-        public readonly InertiaDeferred|ProfileScriptData $script,
+        #[Resolver(ProfileScriptResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|InertiaDeferred|ProfileScriptData $script,
         #[TypeScriptOptional]
         #[Resolver(ScriptExamplesResolver::class)]
         #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[]')]
@@ -229,8 +231,8 @@ final class ProfileScriptPage extends PageObject
         public readonly string|Optional $editorPanel,
         #[TypeScriptOptional]
         #[LiteralTypeScriptType('unknown')]
-        #[Resolver(ScriptEditorConversationResolver::class)]
-        public readonly OptionalProp|Data|Optional $editorConversation,
+        #[Resolver(ScriptEditorConversationResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|OptionalProp|Data|null $editorConversation,
     ) {}
 
     public function title(): string
@@ -241,17 +243,6 @@ final class ProfileScriptPage extends PageObject
     public function component(): string
     {
         return self::COMPONENT;
-    }
-
-    /**
-     * @return list<string>
-     */
-    protected function liveProps(): array
-    {
-        return [
-            'script',
-            'editorConversation',
-        ];
     }
 
     /**

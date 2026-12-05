@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\LiveEvents;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Projects\Data\ProjectChoiceData;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,9 +29,8 @@ final class ProjectsConnectedPage extends SetupStepPageLayout
     /**
      * @var list<ProjectChoiceData>
      */
-    #[Resolver(ProjectChoicesResolver::class)]
-    #[DataCollectionOf(ProjectChoiceData::class)]
-    public array $projectChoices;
+    #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    public LiveProp|array $projectChoices;
 
     public function __construct()
     {
@@ -55,13 +56,5 @@ final class ProjectsConnectedPage extends SetupStepPageLayout
     protected function primary(): SetupActionData
     {
         return new SetupActionData('Continue', 'continue');
-    }
-
-    protected function liveProps(): array
-    {
-        return [
-            'cursor',
-            'projectChoices',
-        ];
     }
 }

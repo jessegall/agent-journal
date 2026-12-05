@@ -6,12 +6,14 @@ namespace App\Http\Pages\Setups;
 
 use App\Accounts\Data\AccountListData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\LiveEvents;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\AccountItemsResolver;
 use App\Installation\Contracts\AppContext;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -38,12 +40,11 @@ final class AccountsPage extends SetupStepPageLayout
     /**
      * @var list<ListPageItemData>
      */
-    #[Resolver(AccountItemsResolver::class)]
-    #[DataCollectionOf(ListPageItemData::class)]
-    public array $accountItems;
+    #[DataCollectionOf(ListPageItemData::class), Resolver(AccountItemsResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    public LiveProp|array $accountItems;
 
-    #[Resolver(AccountAddFormResolver::class)]
-    public AccountListData $addForm;
+    #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    public LiveProp|AccountListData $addForm;
 
     public function __construct(
         #[Hidden, FromContainer(AppContext::class)]
@@ -105,16 +106,6 @@ final class AccountsPage extends SetupStepPageLayout
 
     private function hasAccounts(): bool
     {
-        return $this->accountItems !== [];
-    }
-
-    protected function liveProps(): array
-    {
-        return [
-            'cursor',
-            'layout',
-            'accountItems',
-            'addForm',
-        ];
+        return $this->valueOf($this->accountItems) !== [];
     }
 }

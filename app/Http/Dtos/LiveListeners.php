@@ -26,20 +26,22 @@ final class LiveListeners extends Dto
     /**
      * What changes a viewer's page: a page change, an inbox it lost, or a protected view it must drop, on its own
      * journal.user channel.
-     *
-     * @param  list<class-string>  $events  additional changes this prop shows
      */
-    public static function pageChanges(string $userId, array $events = []): self
+    public static function pageChanges(string $userId): self
     {
-        return new self(
-            [
-                PageChanged::NAME,
-                InboxAccessEnded::NAME,
-                ProtectedViewInvalidated::NAME,
-                ...array_map(self::eventName(...), $events),
-            ],
-            new PrivateChannel(UserChannel::nameFor($userId)),
-        );
+        return self::of($userId, [PageChanged::class, InboxAccessEnded::class, ProtectedViewInvalidated::class]);
+    }
+
+    /**
+     * Exactly these events, on the viewer's own journal.user channel.
+     *
+     * @param  list<class-string>  $events
+     */
+    public static function of(string $userId, array $events): self
+    {
+        $names = array_map(self::eventName(...), $events);
+
+        return new self($names, new PrivateChannel(UserChannel::nameFor($userId)));
     }
 
     public static function forData(string $userId, PageData $data): self

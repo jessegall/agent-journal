@@ -8,28 +8,27 @@ use App\Http\Pages\Resolver;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
-use Spatie\LaravelData\Optional;
 
 /**
- * @extends Resolver<GithubConnectionData|Optional>
+ * @extends Resolver<GithubConnectionData|null>
  */
-final class GithubConnectionResolver extends Resolver
+final class GithubResolver extends Resolver
 {
     public function __construct(
         private readonly IntegrationsRequest $request,
         private readonly GithubAccountResolver $account,
     ) {}
 
-    public function resolve(): GithubConnectionData|Optional
+    public function resolve(): GithubConnectionData|null
     {
         if ($this->request->provider() !== IntegrationProvider::Github) {
-            return Optional::create();
+            return null;
         }
 
         $account = $this->account->resolve();
 
         if ($account === null) {
-            return Optional::create();
+            return null;
         }
 
         return GithubConnectionData::fromIntegrationAccount($account);

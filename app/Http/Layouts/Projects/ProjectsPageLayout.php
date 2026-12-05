@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Projects;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\LiveEvents;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -28,8 +29,8 @@ use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Resources\HostMachineFolderResource;
 use Illuminate\Support\Collection;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -50,18 +51,18 @@ abstract class ProjectsPageLayout extends ListPageLayout
      * @param  list<HostMachineFolderResource>  $machineFolders
      */
     public function __construct(
-        #[DataCollectionOf(ProjectData::class), Resolver(ProjectsResolver::class)]
-        public readonly array $projects,
-        #[DataCollectionOf(ProjectExportListItemData::class), Resolver(ProjectExportItemsResolver::class)]
-        public readonly array $exportItems,
-        #[Resolver(ProjectExportRefusalResolver::class)]
-        public readonly string|null $exportRefusal,
-        #[Resolver(ProjectExportAttemptResolver::class)]
-        public readonly ProjectExportAttemptData|Optional $exportAttempt,
-        #[Resolver(GithubAccountResolver::class)]
-        public readonly RepositoryAccountData $githubAccount,
-        #[DataCollectionOf(HostMachineFolderResource::class), Resolver(MachineFoldersResolver::class)]
-        public readonly array $machineFolders,
+        #[DataCollectionOf(ProjectData::class), Resolver(ProjectsResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|array $projects,
+        #[DataCollectionOf(ProjectExportListItemData::class), Resolver(ProjectExportItemsResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|array $exportItems,
+        #[Resolver(ProjectExportRefusalResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|string|null $exportRefusal,
+        #[Resolver(ProjectExportAttemptResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|ProjectExportAttemptData|null $exportAttempt,
+        #[Resolver(GithubAccountResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|RepositoryAccountData $githubAccount,
+        #[DataCollectionOf(HostMachineFolderResource::class), Resolver(MachineFoldersResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|array $machineFolders,
     ) {}
 
     /**
@@ -113,25 +114,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     protected function note(): string|null
     {
-        return $this->exportRefusal;
-    }
-
-    /**
-     * The props a page change reloads while the page is open, such as a folder that became ready.
-     *
-     * @return list<string>
-     */
-    protected function liveProps(): array
-    {
-        return [
-            'projects',
-            'layout',
-            'exportItems',
-            'exportAttempt',
-            'exportRefusal',
-            'machineFolders',
-            'githubAccount',
-        ];
+        return $this->valueOf($this->exportRefusal);
     }
 
     /**
@@ -141,9 +124,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
     {
         $items = [];
         $linked = [];
-        $labels = array_column($this->projects, 'label', 'id');
+        $labels = array_column($this->valueOf($this->projects), 'label', 'id');
 
-        foreach ($this->exportItems as $export) {
+        foreach ($this->valueOf($this->exportItems) as $export) {
             $items[] = ListPageItemData::from([
                 'key' => $export->projectId ?? 'export:'.$export->id,
                 'label' => $labels[$export->projectId] ?? $export->name,
@@ -153,7 +136,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
             $linked[] = $export->projectId;
         }
 
-        foreach ($this->machineFolders as $folder) {
+        foreach ($this->valueOf($this->machineFolders) as $folder) {
             if (in_array($folder->projectId, $linked, true)) {
                 continue;
             }
@@ -164,13 +147,13 @@ abstract class ProjectsPageLayout extends ListPageLayout
             $linked[] = $folder->projectId;
         }
 
-        foreach ($this->projects as $project) {
+        foreach ($this->valueOf($this->projects) as $project) {
             if (! in_array($project->id, $linked, true)) {
                 $items[] = $this->projectItem($project->id, $project->label, null);
             }
         }
 
-        $import = $this->githubAccount->latestImport;
+        $import = $this->valueOf($this->githubAccount)->latestImport;
 
         if ($import instanceof RepositoryImportData && ! $import->hasEnded) {
             $items[] = ListPageItemData::from([

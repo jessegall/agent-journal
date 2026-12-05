@@ -21,7 +21,7 @@ issueLabel: string,
 connectingLine: string,
 expiredLine: string,
 notes: string[],
-awaitedAttempt?: ProjectExportAttemptData,
+awaitedAttempt: ProjectExportAttemptData | null,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
 };

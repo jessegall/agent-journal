@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 
 describe("GitHub's reader", () => {
     it("offers both ways to connect GitHub while it is not connected", () => {
-        const view = mount(GithubReader, { props: { github: undefined, repositories: undefined } });
+        const view = mount(GithubReader, { props: { github: null, repositories: undefined } });
 
         expect(view.findAll("[data-account-connect-choices] [data-option]")).toHaveLength(2);
         expect(view.find("[data-github-connected]").exists()).toBe(false);

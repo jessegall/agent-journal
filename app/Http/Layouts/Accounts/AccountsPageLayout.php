@@ -52,16 +52,6 @@ abstract class AccountsPageLayout extends ListPageLayout
     }
 
     /**
-     * The listed accounts, which change while the page is open as an account signs in, is checked or is removed.
-     *
-     * @return list<string>
-     */
-    protected function liveProps(): array
-    {
-        return ['layout'];
-    }
-
-    /**
      * @return array<string, mixed>
      */
     protected function extraProps(LivePageProps $live): array

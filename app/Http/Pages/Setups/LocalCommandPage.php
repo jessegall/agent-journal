@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\LiveEvents;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\AwaitedAttemptResolver;
 use App\Installation\Contracts\AppContext;
 use App\Projects\Data\ProjectExportAttemptData;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -43,8 +44,8 @@ final class LocalCommandPage extends SetupStepPageLayout
      */
     public array $notes;
 
-    #[Resolver(AwaitedAttemptResolver::class)]
-    public ProjectExportAttemptData|Optional $awaitedAttempt;
+    #[Resolver(AwaitedAttemptResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    public LiveProp|ProjectExportAttemptData|null $awaitedAttempt;
 
     public function __construct(
         #[Hidden, FromContainer(AppContext::class)]
@@ -89,14 +90,6 @@ final class LocalCommandPage extends SetupStepPageLayout
     protected function isWide(): bool
     {
         return $this->installation->isHosted();
-    }
-
-    protected function liveProps(): array
-    {
-        return [
-            'cursor',
-            'awaitedAttempt',
-        ];
     }
 
     /**

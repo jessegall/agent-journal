@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\NewChat;
 
-use App\Accounts\AccountList;
+use App\Accounts\Data\AccountListData;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
+use App\Http\LiveEvents;
+use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\ProjectDialogProps;
@@ -15,9 +17,11 @@ use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use App\Http\Pages\Resolvers\ProfilesResolver;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
-use Domain\Chat\Http\Support\LiveChatWindow;
+use Domain\Chat\Data\ChatWindowData;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
 use Illuminate\Support\Collection;
-use Inertia\ResponseFactory;
+use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -41,18 +45,16 @@ final class NewChatPage extends PageObject
         public readonly Collection $profiles,
         #[Resolver(DefaultProfileKeyResolver::class)]
         public readonly string $defaultProfileKey,
-        #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class)]
-        public readonly array $projectChoices,
+        #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly LiveProp|array $projectChoices,
         #[Ulid, Resolver(StartProjectIdResolver::class)]
         public readonly string|null $startProjectId,
-        #[Hidden, FromContainer(LiveChatWindow::class)]
-        public readonly LiveChatWindow $window,
+        #[Resolver(ChatWindowResolver::class, live: LiveEvents::AGENT_ACTIVITY)]
+        public readonly LiveProp|ChatWindowData $chat,
         #[Hidden, FromContainer(ProjectDialogProps::class)]
         public readonly ProjectDialogProps $dialog,
-        #[Hidden, FromContainer(AccountList::class)]
-        public readonly AccountList $accounts,
-        #[Hidden, FromContainer(ResponseFactory::class)]
-        public readonly ResponseFactory $inertia,
+        #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        public readonly OptionalProp|AccountListData $addAccountForm,
     ) {}
 
     public function component(): string
@@ -61,29 +63,17 @@ final class NewChatPage extends PageObject
     }
 
     /**
-     * @return list<string>
-     */
-    protected function liveProps(): array
-    {
-        return ['projectChoices'];
-    }
-
-    /**
-     * The add-project dialog's props, the add-account dialog's form, read only when the owner opens it from the
-     * account row, and the chat window beside the form.
+     * The add-project dialog's props and the version of the sign-ins.
      *
      * @return array<string, mixed>
      */
     protected function extraProps(LivePageProps $live): array
     {
         $receipts = PageData::SignInReceipts;
-        $addAccountForm = $this->inertia->optional($this->accounts->addForm(...));
 
         return [
             ...$this->dialog->onRequest(),
-            'addAccountForm' => $live->mark($addAccountForm),
             $receipts->value => $live->version($receipts),
-            'chat' => $this->window->live($live),
         ];
     }
 

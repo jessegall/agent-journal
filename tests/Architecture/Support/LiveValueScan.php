@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * What makes a live page prop any other way than a property typed LiveProp whose #[Resolver] names its events in
+ * `live`: a liveProps() list, an extraProps() that builds a live or resolved prop by hand, a property typed LiveProp
+ * whose resolver names no events, and a page object that makes a LiveProp by hand.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class LiveValueScan implements FileScan
+{
+    private const array HAND_BUILT_CALLS = ['value', 'mark', 'on', 'resolve'];
+
+    public function key(): string
+    {
+        return 'live-values-3';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $results = [];
+
+        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+            array_push($results, ...self::faultsOf($class));
+        }
+
+        return $results;
+    }
+
+    /**
+     * @return list<array{line: int, fault: string}>
+     */
+    private static function faultsOf(Class_ $class): array
+    {
+        $results = [];
+        $listed = $class->getMethod('liveProps');
+
+        if ($listed !== null) {
+            $results[] = ['line' => $listed->getStartLine(), 'fault' => 'lists live props: type each property LiveProp'];
+        }
+
+        $extra = $class->getMethod('extraProps');
+        $handBuilt = $extra === null ? [] : new NodeFinder()->find($extra->stmts ?? [], self::isHandBuiltCall(...));
+
+        foreach ($handBuilt as $call) {
+            $results[] = ['line' => $call->getStartLine(), 'fault' => 'extraProps() builds a prop by hand: declare it'];
+        }
+
+        $made = self::isPage($class) ? new NodeFinder()->find($class->stmts, self::isLiveValueMade(...)) : [];
+
+        foreach ($made as $value) {
+            $results[] = ['line' => $value->getStartLine(), 'fault' => 'makes a LiveProp by hand: type the property LiveProp'];
+        }
+
+        foreach ([...self::promotedParameters($class), ...$class->getProperties()] as $property) {
+            if (self::isLiveTyped($property) && ! self::namesLiveEvents($property)) {
+                $results[] = ['line' => $property->getStartLine(), 'fault' => 'typed LiveProp, but its #[Resolver] names no live events'];
+            }
+        }
+
+        return $results;
+    }
+
+    private static function isHandBuiltCall(Node $node): bool
+    {
+        return $node instanceof MethodCall
+            && $node->name instanceof Identifier
+            && in_array($node->name->toString(), self::HAND_BUILT_CALLS, true);
+    }
+
+    private static function isLiveValueMade(Node $node): bool
+    {
+        return $node instanceof New_ && $node->class instanceof Node\Name && $node->class->getLast() === 'LiveProp';
+    }
+
+    /**
+     * A page object: it extends the root page object, a layout or another page.
+     */
+    private static function isPage(Class_ $class): bool
+    {
+        $parent = $class->extends?->getLast() ?? '';
+
+        return $parent === 'PageObject' || str_ends_with($parent, 'Layout') || str_ends_with($parent, 'Page');
+    }
+
+    private static function isLiveTyped(Param|Property $property): bool
+    {
+        $type = $property->type;
+
+        if (! $type instanceof Node\UnionType) {
+            return false;
+        }
+
+        return array_any($type->types, fn (Node $member): bool => $member instanceof Node\Name && $member->getLast() === 'LiveProp');
+    }
+
+    /**
+     * Whether the property's #[Resolver] names the events it is read again on, or it is a computed property that marks
+     * itself live.
+     */
+    private static function namesLiveEvents(Param|Property $property): bool
+    {
+        foreach ($property->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $name = $attribute->name->getLast();
+
+                if ($name === 'Computed') {
+                    return true;
+                }
+
+                if ($name === 'Resolver' && array_any($attribute->args, self::isLiveArgument(...))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function isLiveArgument(Arg $argument): bool
+    {
+        return $argument->name?->toString() === 'live';
+    }
+
+    /**
+     * @return list<Param>
+     */
+    private static function promotedParameters(Class_ $class): array
+    {
+        $constructor = $class->getMethod('__construct');
+
+        if (! $constructor instanceof ClassMethod) {
+            return [];
+        }
+
+        return array_values(array_filter($constructor->params, self::isPromoted(...)));
+    }
+
+    private static function isPromoted(Param $parameter): bool
+    {
+        return $parameter->flags !== 0;
+    }
+}

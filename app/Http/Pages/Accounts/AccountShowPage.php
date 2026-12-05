@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Accounts;
 
 use App\Http\Layouts\Accounts\AccountsPageLayout;
+use App\Http\LiveEvents;
 use App\Http\Pages\Accounts\Resolvers\AccountPageTargetResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\View\Accounts\AccountPageTargetData;
+use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,8 +21,8 @@ final class AccountShowPage extends AccountsPageLayout
 {
     public const string ROUTE = 'accounts.account';
 
-    #[Resolver(AccountPageTargetResolver::class)]
-    public AccountPageTargetData $target;
+    #[Resolver(AccountPageTargetResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    public LiveProp|AccountPageTargetData $target;
 
     protected function slotComponent(): PageComponentData
     {
@@ -29,19 +31,6 @@ final class AccountShowPage extends AccountsPageLayout
 
     protected function selectedKey(): string
     {
-        return $this->target->account->id;
-    }
-
-    /**
-     * The listed accounts and the account shown, which change as it is checked, renamed or removed.
-     *
-     * @return list<string>
-     */
-    protected function liveProps(): array
-    {
-        return [
-            ...parent::liveProps(),
-            'target',
-        ];
+        return $this->valueOf($this->target)->account->id;
     }
 }

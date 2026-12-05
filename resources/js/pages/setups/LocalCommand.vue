@@ -23,7 +23,7 @@ const attempt = computed(() => props.awaitedAttempt);
 const isReported = computed(() => attempt.value?.status === "reported");
 const isExpired = computed(
     () =>
-        attempt.value !== undefined &&
+        attempt.value !== null &&
         (attempt.value.status === "cancelled" || Date.parse(attempt.value.expiresAt) < Date.now()),
 );
 const isWaiting = computed(

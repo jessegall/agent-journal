@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http;
+
+use App\Http\Events\AgentActivityChanged;
+use App\Http\Events\InboxAccessEnded;
+use App\Http\Events\PageChanged;
+
+/**
+ * The events a page property typed LiveProp is read again on, named in its Resolver attribute's `live`.
+ */
+final readonly class LiveEvents
+{
+    /**
+     * A change to what the journal's pages show, which most live props follow.
+     */
+    public const array PAGE_CHANGES = [PageChanged::class];
+
+    /**
+     * The changes a window of agents' activity shows: the activity, what the pages show, and an inbox the viewer lost.
+     */
+    public const array AGENT_ACTIVITY = [AgentActivityChanged::class, PageChanged::class, InboxAccessEnded::class];
+}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Actors\CurrentUser;
-use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Dtos\LiveListeners;
 use App\Http\Enums\PageData;
@@ -15,7 +14,6 @@ use Inertia\LiveProp;
 use Inertia\ResponseFactory;
 use Inertia\SupportsLiveUpdates;
 use PhpOption\Option;
-use Spatie\LaravelData\Data;
 
 /**
  * Inertia props that refresh when the viewer's page changes: each is marked live on the viewer's own channel, and a
@@ -28,9 +26,9 @@ final readonly class LivePageProps implements LivePagePropsContract
     /**
      * A prop read on every visit that does not leave it out.
      */
-    public function value(Closure $read, Live|null $live = null): LiveProp|Closure
+    public function value(Closure $read): LiveProp|Closure
     {
-        return $this->listeners($live)
+        return $this->listeners()
             ->map(fn (LiveListeners $listeners) => $this->inertia->live($read, $listeners->events, $listeners->channel))
             ->getOrElse($read);
     }
@@ -41,33 +39,16 @@ final readonly class LivePageProps implements LivePagePropsContract
     }
 
     /**
-     * A page object's props, those named read again whenever the viewer's page changes, such as a list whose rows a
-     * job finishes while the page is open.
+     * A prop Inertia reads again on exactly these events of the viewer's channel; a guest, who has no channel, gets
+     * the value read at once.
      *
-     * @param  list<string>  $liveProps
-     * @return array<string, mixed>
+     * @param  list<class-string>  $events
      */
-    public function page(Data $page, array $liveProps): array
+    public function on(Closure $read, array $events): mixed
     {
-        $props = $page->toArray();
-
-        foreach ($liveProps as $name) {
-            if (! array_key_exists($name, $props)) {
-                continue;
-            }
-
-            $value = $props[$name];
-
-            if ($value instanceof SupportsLiveUpdates) {
-                $props[$name] = $this->mark($value);
-
-                continue;
-            }
-
-            $props[$name] = $this->value($value instanceof Closure ? $value : fn () => $value);
-        }
-
-        return $props;
+        return $this->users->resolve()
+            ->map(fn (CurrentUser $user) => $this->liveFor($user, $read, $events))
+            ->getOrCall($read);
     }
 
     /**
@@ -76,9 +57,9 @@ final readonly class LivePageProps implements LivePagePropsContract
      * @param  T  $value
      * @return T
      */
-    public function mark(SupportsLiveUpdates $value, Live|null $live = null): SupportsLiveUpdates
+    public function mark(SupportsLiveUpdates $value): SupportsLiveUpdates
     {
-        $marked = $this->listeners($live)->map(fn (LiveListeners $listeners) => $listeners->mark($value));
+        $marked = $this->listeners()->map(fn (LiveListeners $listeners) => $listeners->mark($value));
 
         return $marked->getOrElse($value);
     }
@@ -88,6 +69,32 @@ final readonly class LivePageProps implements LivePagePropsContract
         return $this->users->resolve()
             ->map(fn (CurrentUser $user) => $this->readFor($user, $data, $read))
             ->getOrElse($read);
+    }
+
+    /**
+     * The prop marked live on exactly these events of the viewer's channel; a guest's as it is.
+     *
+     * @template T of SupportsLiveUpdates
+     *
+     * @param  T  $value
+     * @param  list<class-string>  $events
+     * @return T
+     */
+    public function markOn(SupportsLiveUpdates $value, array $events): SupportsLiveUpdates
+    {
+        return $this->users->resolve()
+            ->map(fn (CurrentUser $user) => LiveListeners::of($user->id, $events)->mark($value))
+            ->getOrElse($value);
+    }
+
+    /**
+     * @param  list<class-string>  $events
+     */
+    private function liveFor(CurrentUser $user, Closure $read, array $events): LiveProp
+    {
+        $listeners = LiveListeners::of($user->id, $events);
+
+        return $this->inertia->live(new ReadOnce($read), $listeners->events, $listeners->channel);
     }
 
     private function readFor(CurrentUser $user, PageData $data, Closure $read): LiveProp
@@ -105,10 +112,8 @@ final readonly class LivePageProps implements LivePagePropsContract
     /**
      * @return Option<LiveListeners>
      */
-    private function listeners(Live|null $live): Option
+    private function listeners(): Option
     {
-        return $this->users->resolve()->map(
-            fn (CurrentUser $user) => LiveListeners::pageChanges($user->id, $live->events ?? []),
-        );
+        return $this->users->resolve()->map(fn (CurrentUser $user) => LiveListeners::pageChanges($user->id));
     }
 }

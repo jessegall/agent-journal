@@ -6,6 +6,7 @@ namespace App\Support\Types;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Support\Reflection\SourceNodeAttributes;
+use Inertia\LiveProp;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -26,7 +27,12 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 {
     public function __construct(private readonly SourceNodeAttributes $attributes)
     {
-        parent::__construct(customLazyTypes: Resolver::VALUE_TYPES);
+        parent::__construct(customLazyTypes: array_values(array_diff(Resolver::VALUE_TYPES, [LiveProp::class])));
+    }
+
+    protected function classPropertyProcessors(): array
+    {
+        return [new LiveValueTypeProcessor(), ...parent::classPropertyProcessors()];
     }
 
     protected function shouldTransform(PhpClassNode $phpClassNode): bool

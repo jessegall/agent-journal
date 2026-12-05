@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\LiveEvents;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\GithubAccountResolver;
 use App\Projects\Data\RepositoryAccountData;
+use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,8 +26,8 @@ final class RepositoryPage extends SetupStepPageLayout
 
     public string $commandChoice;
 
-    #[Resolver(GithubAccountResolver::class)]
-    public RepositoryAccountData $githubAccount;
+    #[Resolver(GithubAccountResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    public LiveProp|RepositoryAccountData $githubAccount;
 
     public function __construct()
     {
@@ -40,7 +42,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     protected function title(): string
     {
-        if ($this->githubAccount->isConnected) {
+        if ($this->valueOf($this->githubAccount)->isConnected) {
             return 'Choose a repository';
         }
 
@@ -49,7 +51,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     protected function line(): string
     {
-        $login = $this->githubAccount->login;
+        $login = $this->valueOf($this->githubAccount)->login;
 
         if (is_string($login)) {
             return "Signed in as {$login}";
@@ -61,14 +63,5 @@ final class RepositoryPage extends SetupStepPageLayout
     protected function back(): SetupActionData
     {
         return new SetupActionData('Back', 'back');
-    }
-
-    protected function liveProps(): array
-    {
-        return [
-            'cursor',
-            'layout',
-            'githubAccount',
-        ];
     }
 }
