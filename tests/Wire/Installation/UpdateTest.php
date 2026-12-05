@@ -162,6 +162,23 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->docker->wasRequested('logs --no-color --tail 1000'));
     }
 
+    public function test_fresh_service_logs_are_reused_until_the_snapshot_expires(): void
+    {
+        $this->installation->push(['README.md' => 'first']);
+        $this->installation->update();
+        $this->installation->update();
+        $this->installation->docker->forgetCalls();
+
+        $this->installation->update();
+
+        $this->assertFalse($this->installation->docker->wasRequested('logs --no-color --tail 1000'));
+
+        $this->installation->writeFile('storage/installation/service-logs/.refreshed', "0\napp\n");
+        $this->installation->update();
+
+        $this->assertTrue($this->installation->docker->wasRequested('logs --no-color --tail 1000'));
+    }
+
     public function test_an_install_whose_front_door_port_another_program_holds_moves_to_the_next_free_one(): void
     {
         $this->installation->useSetting('APP_URL', 'http://localhost:54700');

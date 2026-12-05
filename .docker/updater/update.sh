@@ -166,17 +166,38 @@ forget_owner_password() {
     remove_setting JOURNAL_OWNER_PASSWORD
 }
 
-# The app runs in a container and sees no Docker of the machine, so each round the updater writes each service's last
-# thousand log lines for the Services page; the repair pass writes their states (storage/installation/faults.json).
+# Writes each service's last thousand log lines for the Services page.
 write_service_logs() {
-    local folder=storage/installation/service-logs profiles service
+    local folder=storage/installation/service-logs refreshed profiles services service
     has_journal || return 0
+    refreshed=$(date +%s)
+    if service_logs_current "$folder" "$refreshed"; then return 0; fi
     . scripts/lib/settings.sh
     profiles="$(compose_profiles) --profile updater"
     mkdir -p "$folder"
-    for service in $(docker compose $profiles config --services); do
-        write_whole "$folder/$service.log" docker compose $profiles logs --no-color --tail 1000 "$service"
+    services=$(docker compose $profiles config --services)
+    for service in $services; do
+        write_whole "$folder/$service.log" docker compose $profiles logs --no-color --tail 1000 "$service" || return
     done
+    write_whole "$folder/.refreshed" printf '%s\n' "$refreshed" "$services"
+}
+
+# Keeps a complete log snapshot for one minute while the Compose inputs stay the same.
+service_logs_current() {
+    local stamp=$1/.refreshed refreshed service input age
+    [ -s "$stamp" ] || return 1
+    for input in compose.yaml compose.override.yaml compose.exports.yaml .env .installed-commit; do
+        [ ! "$input" -nt "$stamp" ] || return 1
+    done
+    {
+        read -r refreshed || return 1
+        case "$refreshed" in '' | *[!0-9]*) return 1 ;; esac
+        age=$(($2 - refreshed))
+        [ "$age" -ge 0 ] && [ "$age" -lt 60 ] || return 1
+        while read -r service; do
+            [ -f "$1/$service.log" ] || return 1
+        done
+    } < "$stamp"
 }
 
 # A folder's command checks this mark first, so run on another machine it refuses: a random id made once, and the

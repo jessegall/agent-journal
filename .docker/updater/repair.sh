@@ -14,8 +14,11 @@ main() {
     mkdir -p "$state" storage/installation
     faults=$(find_faults "$state")
     forget_repaired "$faults" "$state"
-    repair_faults "$faults" "$state"
-    write_unrepaired "$state"
+    if [ -n "$faults" ]; then
+        repair_faults "$faults" "$state"
+        run_probe "$state"
+    fi
+    write_snapshot "$state"
 }
 
 # One line for each service that is not as it should be: its name, service or step, and the code of what is wrong.
@@ -89,10 +92,8 @@ start_again() {
     esac
 }
 
-# Probes the installation again after the repairs and publishes that observation whole; a failed probe leaves the
-# previous snapshot in place.
-write_unrepaired() {
-    run_probe "$1" || return
+# Publishes the completed observation whole.
+write_snapshot() {
     php .docker/updater/php/write-faults.php "$1/configured.json" "$1/containers.json" "$1/inspected.txt" "$1" "$(repair_tries)"
 }
 
