@@ -46,6 +46,28 @@ final class EntryPointTestsFixtureTest extends TestCase
         ], $results->misplaced());
     }
 
+    public function test_a_read_test_in_a_domain_is_placed_only_at_its_path_there(): void
+    {
+        $domainTest = new NamedEntry(
+            'domain/Tasks/tests/Reads/TestedReadTest.php',
+            'TestedReadTest',
+            EntryType::Read,
+            TestedRead::class,
+        );
+        $strayTest = new NamedEntry(
+            'domain/Tasks/tests/Machinery/TestedReadTest.php',
+            'TestedReadTest',
+            EntryType::Read,
+            TestedRead::class,
+        );
+        $results = new EntryTestResults([LoaderEntries::entryOf(TestedRead::class)], [$domainTest, $strayTest], []);
+
+        $this->assertSame([
+            'domain/Tasks/tests/Machinery/TestedReadTest.php tests the read Tests\\Fixtures\\EntryPointTests\\TestedRead: '
+                .'move it to tests/Reads.',
+        ], $results->misplaced());
+    }
+
     public function test_each_entry_no_test_names_is_listed_with_what_to_write(): void
     {
         $results = new EntryTestResults(

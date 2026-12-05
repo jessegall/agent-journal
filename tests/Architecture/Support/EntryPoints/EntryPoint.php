@@ -23,10 +23,19 @@ final readonly class EntryPoint
     }
 
     /**
-     * Whether a test file sits where this entry's test belongs.
+     * Whether a test file sits where this entry's test belongs: at its type's path in core's tests or in a domain's,
+     * since a test sits where the records it works on are, and the tests boundary decides which domains it may name.
      */
     public function isTestLocation(string $file): bool
     {
-        return $this->type->hasTestFile() ? $file === $this->testLocation : str_starts_with($file, "{$this->testLocation}/");
+        $testPath = self::withoutDomain($file);
+        $location = self::withoutDomain($this->testLocation);
+
+        return $this->type->hasTestFile() ? $testPath === $location : str_starts_with($testPath, "{$location}/");
+    }
+
+    private static function withoutDomain(string $path): string
+    {
+        return (string) preg_replace('#^domain/[^/]+/#', '', $path);
     }
 }

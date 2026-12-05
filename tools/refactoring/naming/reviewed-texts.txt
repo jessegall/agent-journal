@@ -270,7 +270,7 @@ No linked record can be shared with it.
 No linked record is shared with it.
 No log lines available
 No module bundle is waiting.
-No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
+No output yet. Status {{ segment.lifecycle }}, ended by {{ segment.end }}.
 No request matches these filters
 No requests recorded yet
 No rows yet
@@ -290,7 +290,6 @@ Not shared yet
 Notable
 Nothing matches
 Nothing needs you
-Nothing to show yet
 Notifications
 Off
 Offline: start the sharing service.
@@ -326,7 +325,7 @@ Outcome
 Outcome unknown: {{ unknown }}
 Outcomes
 Output removed
-Output {{ part.capture }}, after {{ part.elapsedSeconds }} seconds: {{ JSON.stringify(part.bytes) }} bytes
+Output {{ segment.capture }}, after {{ segment.elapsedSeconds }} seconds: {{ JSON.stringify(segment.bytes) }} bytes
 Over capacity
 Own worktree
 Package install
@@ -424,7 +423,7 @@ Run one line on a machine where the ${props.service} CLI is signed in.
 Run outcome
 Run this in a terminal on a machine where the {{ service }} CLI is signed in. It names the login and asks once before it connects.
 Run {{ run.id }}
-Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
+Run {{ sample.runId }}: {{ sample.segments.join("; ") }}
 Running
 Runs
 Runs on
@@ -491,7 +490,7 @@ Starting the sign-in…
 State
 Status
 Status unknown
-Status: {{ part.lifecycle }}, ended by {{ part.end }}
+Status: {{ segment.lifecycle }}, ended by {{ segment.end }}
 Step {{ progress.step }} of 3
 Still to do: {{ data.steps.join("; ") }}
 Stop
@@ -500,7 +499,6 @@ Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Subagents
 Switch
-Switch the chat on in Settings to talk with your agents here.
 Terminal
 Tests and checks
 That conversation belongs to another agent.
@@ -598,7 +596,7 @@ docker compose --profile updater up -d updater
 docker compose logs {{ service.name }}
 effort
 errors
-executable parts
+executable segments
 exit %s: %s when %s
 field
 fixed
@@ -614,13 +612,13 @@ ms
 no exit code checked yet: every exit counts as a failure
 no grant
 open its chat
-parts
 program
 projects
 purpose
 reader required
 revision
 route {{ row.routeName }}
+segments
 selected
 sha256
 shapes

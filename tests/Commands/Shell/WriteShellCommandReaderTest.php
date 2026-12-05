@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Shell;
+
+use App\Records\Enums\RecordRole;
+use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
+use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Data\RecordRule;
+use App\Shell\Enums\ShellCommandGroup;
+use App\Shell\Exceptions\ShellCommandUnclassified;
+use App\Shell\Models\ShellCommandClassification;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * An agent writes the reader of a program its project classified; a program nobody classified gets none.
+ */
+#[TestsCommand(WriteShellCommandReaderCommand::class)]
+final class WriteShellCommandReaderTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->putBareAgentsInLocalProject();
+    }
+
+    public function test_the_classified_program_keeps_the_reader_it_was_given(): void
+    {
+        $this->journal->runAsAgentId('agent-1', new ClassifyShellCommandCommand('acme-check', ShellCommandGroup::Check));
+
+        $this->journal->runAsAgentId('agent-1', new WriteShellCommandReaderCommand('acme-check', $this->reader()));
+
+        $classification = ShellCommandClassification::query()->acrossProjects()->where('program', 'acme-check')->sole();
+        $this->assertEquals($this->reader(), $classification->reader);
+    }
+
+    public function test_a_program_the_project_did_not_classify_gets_no_reader(): void
+    {
+        $write = fn () => $this->journal->runAsAgentId('agent-1', new WriteShellCommandReaderCommand('acme-check', $this->reader()));
+
+        $this->assertThrows($write, ShellCommandUnclassified::class);
+    }
+
+    private function reader(): ReaderDefinition
+    {
+        return new ReaderDefinition([RecordRule::of(RecordRole::Summary, '{failed:int} failed')], [], null, 'failed');
+    }
+}

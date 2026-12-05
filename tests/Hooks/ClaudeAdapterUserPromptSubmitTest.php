@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Hooks;
+
+use App\Drivers\Claude\ClaudeAdapter;
+use App\Drivers\Hooks\Enums\HookEvent;
+use App\Support\Files\Enums\RootFolder;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsHook;
+use Tests\Support\Files\UsesTemporaryRootFolders;
+use Tests\Support\ProgramFixture;
+use Tests\TestCase;
+
+/**
+ * A prompt Claude Code submits, played from its recorded payload, reaches the journal through the hook route, is replied to and is
+ * recorded as one hook call of the agent.
+ */
+#[TestsHook(ClaudeAdapter::PROTOCOL, HookEvent::UserPromptSubmit)]
+final class ClaudeAdapterUserPromptSubmitTest extends TestCase
+{
+    use CommitsHookRows;
+    use UsesTemporaryRootFolders;
+
+    protected const array TABLES = ['agent_stacks', 'hook_calls', 'messages', 'activity_entries', 'skill_generations', 'skill_reads'];
+
+    private const string ROUTE = 'hooks.answer';
+
+    public function test_the_recorded_call_is_replied_to_and_recorded(): void
+    {
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
+        $this->journal->owner()->agent('Lead');
+        $payload = ProgramFixture::load('ClaudeCode')->sentPayload('prompt');
+        $target = route(self::ROUTE, ['driver' => ClaudeAdapter::PROTOCOL], false);
+
+        $response = $this->journal->agentCall('Lead', 'POST', $target, $payload);
+
+        $response->assertOk();
+        $this->assertDatabaseCount('hook_calls', 1);
+    }
+}

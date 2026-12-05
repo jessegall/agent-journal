@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Actors\ActorReference;
+use App\Inboxes\Models\InboxMember;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\ScriptEditorBinding;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
+use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+#[TestsCommand(RemoveScriptEditorChatCommand::class)]
+final class RemoveScriptEditorChatTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = [];
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
+    public function test_removing_a_dock_entry_detaches_the_editor(): void
+    {
+        $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
+        $profile = ProfileKey::fromString('agent');
+        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+
+        $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $first));
+
+        $binding = ScriptEditorBinding::findLockedById($first);
+        $this->assertNotNull($binding->removed_at);
+        $this->assertFalse(InboxMember::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id)));
+    }
+}

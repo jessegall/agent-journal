@@ -14,6 +14,7 @@ use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**

@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Commands;
+
+use App\Bus\Exceptions\CommandInputInvalid;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Tests\TestCase;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestProjects;
+
+/**
+ * Creating a task files an open task of the project with its title and brief, takes the next task number and records
+ * its creator; a task with no title is refused.
+ */
+#[TestsCommand(CreateTaskCommand::class)]
+final class CreateTaskTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner();
+    }
+
+    public function test_an_open_task_is_filed_with_the_next_number_and_its_creator(): void
+    {
+        $projectId = TestProjects::local()->id;
+        $firstId = $this->journal->asOwner(new CreateTaskCommand('First', 'First brief', $projectId));
+
+        $secondId = $this->journal->asOwner(new CreateTaskCommand('Second', 'Second brief', $projectId));
+
+        $first = Task::query()->findOrFail($firstId);
+        $second = Task::query()->findOrFail($secondId);
+        $owner = $this->journal->actorCalled('Owner');
+        $filed = [$second->title, $second->brief, $second->status];
+        $this->assertSame(['Second', 'Second brief', TaskStatus::Open], $filed);
+        $this->assertSame($first->number + 1, $second->number);
+        $this->assertSame([$owner->type, $owner->id], [$second->creator_type, $second->creator_id]);
+    }
+
+    public function test_a_task_with_no_title_is_refused(): void
+    {
+        $untitled = new CreateTaskCommand('', 'A brief', TestProjects::local()->id);
+        $withoutTitle = fn () => $this->journal->asOwner($untitled);
+
+        $this->assertThrows($withoutTitle, CommandInputInvalid::class);
+        $this->assertSame(0, Task::query()->count());
+    }
+}

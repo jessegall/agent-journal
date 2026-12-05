@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Profiles;
+
+use App\Bus\Exceptions\CommandAdmissionRefused;
+use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfilePolicyRefused;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileRevision;
+use App\Profiles\ProfileProposal;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The owner activates a proposal and a new profile in it becomes a profile with a revision; a proposal with one
+ * refused profile changes nothing, and an agent is refused activating one.
+ */
+#[TestsCommand(ActivateProfilesCommand::class)]
+final class ActivateProfilesTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->installProfiles();
+    }
+
+    public function test_a_new_profile_in_the_proposal_gets_its_first_revision(): void
+    {
+        $proposal = $this->proposal(['can_dispatch_subagents' => false]);
+        $activation = $this->journal->asOwner(new ActivateProfilesCommand($proposal));
+
+        $scribe = Profile::findByKey(ProfileKey::fromString('scribe'));
+        $this->assertNotSame('', $activation->configurationDigest);
+        $this->assertSame(1, ProfileRevision::findCurrentOf($scribe)->revision);
+    }
+
+    public function test_a_proposal_with_a_refused_profile_changes_nothing(): void
+    {
+        $revisions = ProfileRevision::query()->count();
+        $refused = $this->proposal(['can_dispatch_subagents' => false, 'can_dispatch_native_subagents' => true]);
+
+        $this->assertThrows(fn () => $this->journal->asOwner(new ActivateProfilesCommand($refused)), ProfilePolicyRefused::class);
+        $this->assertSame($revisions, ProfileRevision::query()->count());
+    }
+
+    public function test_an_agent_is_refused_activating_profiles(): void
+    {
+        $this->journal->idleAgent('Helper')->startSession('Helper', 'Helper');
+        $command = new ActivateProfilesCommand($this->proposal(['can_dispatch_subagents' => false]));
+
+        $this->assertThrows(fn () => $this->journal->runAs('Helper', $command), CommandAdmissionRefused::class);
+    }
+
+    /**
+     * The built-in profiles and one more, scribe, on the main agent's base with the dispatch settings given.
+     *
+     * @param  array<string, bool>  $dispatch
+     */
+    private function proposal(array $dispatch): ProfileProposal
+    {
+        $configuration = ['revision' => 1, 'profiles' => ['scribe' => ['base' => 'agent', ...$dispatch]]];
+
+        return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
+    }
+}

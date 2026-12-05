@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Tests\Commands;
+
+use App\Sessions\Events\SessionClosed;
+use App\States\StackTransaction;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
+use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
+use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
+use Domain\Documents\Data\DraftReference;
+use Domain\Documents\Dtos\DraftTarget;
+use Domain\Documents\Exceptions\DraftMissing;
+use Domain\Documents\Listeners\CloseEndedSessionDraft;
+use Domain\Documents\Models\DocumentDraft;
+use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Tests\TestCase;
+use Illuminate\Support\Str;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestProjects;
+
+/**
+ * The owner opens a draft that a session left unsaveable as a new draft of its document, holding its text; a draft
+ * that was never kept is missing.
+ */
+#[TestsCommand(RecoverDraftCommand::class)]
+final class RecoverDraftTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    private const string INVALID_TABLE = "| Missing | Dashes |\n| A | B |";
+
+    public function test_a_kept_draft_opens_again_as_the_documents_draft(): void
+    {
+        $retainedId = $this->leaveUnsaveableDraft();
+
+        $reference = $this->journal->asOwner(new RecoverDraftCommand($retainedId, 1));
+
+        $this->assertInstanceOf(DraftReference::class, $reference);
+        $this->assertSame(1, $reference->documentNumber);
+        $this->assertSame(1, DocumentDraft::query()->count());
+    }
+
+    public function test_a_draft_that_was_never_kept_is_missing(): void
+    {
+        $this->journal->owner();
+        $unknown = fn () => $this->journal->asOwner(new RecoverDraftCommand(Str::lower((string) Str::ulid()), 1));
+
+        $this->assertThrows($unknown, DraftMissing::class);
+    }
+
+    /**
+     * A helper edits a document into text that does not save and its session ends, so its draft is kept for recovery.
+     */
+    private function leaveUnsaveableDraft(): string
+    {
+        $editor = $this->journal->owner()->signedStart('Document editor', 'writing-helper');
+        $helper = $this->journal->agentCalled('Document editor');
+        $this->journal->actAsAgentIds($helper->id, $editor->session->id);
+        $document = $this->journal->run(
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
+        );
+        $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1));
+        $target = new DraftTarget($document->id, $opened->token, $opened->version);
+        $this->journal->run(new EditDocumentCommand($target, '1', self::INVALID_TABLE));
+        $closed = new SessionClosed($helper->id, $editor->session->id);
+        $this->app->make(StackTransaction::class)->run(
+            fn () => $this->app->make(CloseEndedSessionDraft::class)->handle($closed),
+        );
+
+        return RetainedDraft::query()->sole()->id;
+    }
+}

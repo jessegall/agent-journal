@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Sessions;
+
+use App\Bus\Enums\CommandEntry;
+use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
+use App\Sessions\Contracts\SessionPolicyReader;
+use App\Sessions\Dtos\StopIdentity;
+use App\Sessions\Enums\StopCheckStatus;
+use App\Sessions\Models\StopCheck;
+use App\States\Engine\Engine\EngineAccess;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Engine\RunsEnginePasses;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+/**
+ * The engine's sweep certifies the stops whose checks passed after their stop was answered, and leaves a failed or
+ * still pending check uncertified.
+ */
+#[TestsCommand(CertifyPassedStopsCommand::class)]
+final class CertifyPassedStopsTest extends TestCase
+{
+    use CommitsHookRows;
+    use RunsEnginePasses;
+
+    /**
+     * An engine pass reads on a fresh scope, so the rows it certifies are committed and emptied around each test.
+     */
+    private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls', 'stop_checks'];
+
+    private const string TRUSTED_ENTRY = 'stop certification sweep';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'Writer');
+    }
+
+    public function test_only_the_passed_checks_are_certified(): void
+    {
+        $this->checkOf('stop-passed', StopCheckStatus::Passed);
+        $this->checkOf('stop-failed', StopCheckStatus::Failed);
+        $this->checkOf('stop-pending', StopCheckStatus::Pending);
+
+        $this->pass($this->sweep(...));
+
+        $this->assertTrue(StopCheck::findOfStop($this->stop('stop-passed'))->isCertified());
+        $this->assertFalse(StopCheck::findOfStop($this->stop('stop-failed'))->isCertified());
+        $this->assertFalse(StopCheck::findOfStop($this->stop('stop-pending'))->isCertified());
+    }
+
+    private function sweep(): void
+    {
+        $this->app->make(EngineAccess::class)->grantCleanup(CertifyPassedStopsCommand::CLEANUP_SCOPE);
+        $this->journal->runAsJournal(CommandEntry::EngineCleanup, self::TRUSTED_ENTRY, new CertifyPassedStopsCommand());
+    }
+
+    private function checkOf(string $stopId, StopCheckStatus $status): void
+    {
+        $session = $this->journal->sessionCalled('Writer');
+        $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
+        $check = StopCheck::create($this->stop($stopId), $policy);
+
+        if ($status !== StopCheckStatus::Pending) {
+            $check->settle($status, 'submission', '');
+        }
+    }
+
+    private function stop(string $stopId): StopIdentity
+    {
+        $session = $this->journal->sessionCalled('Writer');
+
+        return new StopIdentity($session->agent_id, $session->id, $stopId);
+    }
+}

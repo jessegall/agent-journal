@@ -23,9 +23,10 @@ final readonly class EntryAttributes
         = '#^(tests/(Fixtures|Support|bin|Contracts|Measurements)/|domain/[^/]+/tests/(Fixtures|Support)/)#';
 
     /**
-     * The folders whose tests are of their folder's kind: unit, machinery and architecture tests.
+     * The folders whose tests are of their folder's kind: unit, machinery and architecture tests,
+     * measurements run by their path, and the installation suite that runs against a real Docker.
      */
-    private const string TYPE_FOLDERS = '#^((tests|domain/[^/]+/tests)/(Unit|Machinery)/|tests/Architecture/)#';
+    private const string TYPE_FOLDERS = '#^((tests|domain/[^/]+/tests)/(Unit|Machinery|Measurements)/|tests/(Architecture|Docker)/)#';
 
     private const string TEST_CASE_FILE = 'TestCase.php';
 

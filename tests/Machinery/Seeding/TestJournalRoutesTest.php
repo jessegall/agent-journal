@@ -9,6 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Servers\JournalServer;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**
