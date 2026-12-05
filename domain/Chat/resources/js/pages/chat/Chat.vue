@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import ToolbarRegion from "./partials/ToolbarRegion.vue";
-import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import { useFocusMode } from "@shared/focusMode";
-import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { router } from "@inertiajs/vue3";
 import type { ChatPageTargetData, ChatPanelData, ChatWindowData } from "@generated/types/chat";
 import { show as chatPage } from "@generated/routes/chat";
@@ -52,8 +51,9 @@ onBeforeUnmount(
     }),
 );
 onBeforeUnmount(split.close);
-// Focus mode belongs to the chat: another page shows its bars again.
-onBeforeUnmount(useFocusMode().leave);
+const focusMode = useFocusMode();
+onMounted(focusMode.offer);
+onBeforeUnmount(focusMode.leave);
 
 // Closing a child page's panel goes back to the chat's own address.
 function closePanel(): void {
@@ -63,17 +63,15 @@ function closePanel(): void {
 
 <template>
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
-        <FocusModeBar>
-            <ToolbarRegion label="Chats" data-chat-bar>
-                <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
-                    <ChosenAgent
-                        :agents="chat.agents"
-                        :next-agents="chat.nextAgents"
-                        :selected-agent-id="chat.selectedAgentId"
-                    />
-                </div>
-            </ToolbarRegion>
-        </FocusModeBar>
+        <ToolbarRegion label="Chats" data-chat-bar>
+            <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
+                <ChosenAgent
+                    :agents="chat.agents"
+                    :next-agents="chat.nextAgents"
+                    :selected-agent-id="chat.selectedAgentId"
+                />
+            </div>
+        </ToolbarRegion>
         <div ref="page" class="flex min-h-0 flex-1">
             <!-- The conversation keeps the design's reading width, 760 px, centred under the full-width tabs. -->
             <div

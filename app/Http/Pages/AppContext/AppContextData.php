@@ -206,6 +206,8 @@ final class AppContextData extends Data
             'schemeLabel' => 'Color scheme',
             'schemes' => ['system' => 'System', 'light' => 'Light', 'dark' => 'Dark'],
             'fullScreenLabel' => 'Full screen',
+            'focusModeLabel' => 'Focus mode',
+            'leaveFocusModeLabel' => 'Leave focus mode',
             'reconnecting' => 'Reconnecting…',
             'retry' => 'Retry',
             'signOut' => PageActionData::visit('Sign out', route('logout', absolute: false)),

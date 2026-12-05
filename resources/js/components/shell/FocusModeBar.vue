@@ -14,6 +14,6 @@ const { areBarsHidden } = useFocusMode();
         :data-focus-hidden="areBarsHidden || undefined"
         data-focus-mode-bar
     >
-        <div class="min-h-0 overflow-hidden"><slot /></div>
+        <div class="min-h-0 overflow-hidden" :inert="areBarsHidden"><slot /></div>
     </div>
 </template>
