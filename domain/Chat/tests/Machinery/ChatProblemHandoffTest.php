@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\ChatProblemHandoff;
 use Domain\Chat\Tests\TestCase;

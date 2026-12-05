@@ -1,5 +1,5 @@
 #!/bin/sh
-# Registers an installed supervisor in the owner's service manager.
+# Registers an installed supervisor in the owner's init system (systemd or launchd).
 set -eu
 
 main() {
@@ -16,7 +16,7 @@ main() {
 }
 
 register_supervisor() {
-    local owner_home manager
+    local owner_home init_system
     require_ready_generation
     require_private_script "$base/register.sh"
     owner_home=$(read_setting "$instance/home")
@@ -29,8 +29,8 @@ register_supervisor() {
     mkdir "$registration" || exit 75
     trap 'rmdir "$registration"' 0
     trap 'exit 1' HUP INT TERM
-    manager=$(read_setting "$instance/manager")
-    require_executable "$manager"
+    init_system=$(read_setting "$instance/init-system")
+    require_executable "$init_system"
 
     case "$mode" in
         systemd) register_systemd ;;
@@ -47,7 +47,7 @@ register_systemd() {
     folder=$owner_home/.config/systemd/user
     destination=$folder/$service
     check_linger
-    inspection=$("$manager" --user show "$service" \
+    inspection=$("$init_system" --user show "$service" \
         --property=LoadState,ActiveState,UnitFileState,FragmentPath,DropInPaths) || refuse 'The systemd user bus is unavailable.'
     if printf '%s\n' "$inspection" | awk '/^DropInPaths=.+/ { found=1 } END { exit !found }'; then
         refuse 'The supervisor unit has an unexpected drop-in.'
@@ -70,22 +70,22 @@ register_systemd() {
     case "$inspection" in
         *ActiveState=active*) ;;
         *)
-            "$manager" --user daemon-reload
-            "$manager" --user enable --now "$service"
+            "$init_system" --user daemon-reload
+            "$init_system" --user enable --now "$service"
             ;;
     esac
-    "$manager" --user is-active --quiet "$service"
+    "$init_system" --user is-active --quiet "$service"
 }
 
 check_linger() {
-    local linger login_manager
+    local linger login_service
     linger=$(read_setting "$instance/linger")
     case "$linger" in
         no) return ;;
         yes)
-            login_manager=$(read_setting "$instance/login-manager")
-            require_executable "$login_manager"
-            [ "$("$login_manager" show-user "$owner" --property=Linger --value)" = yes ] || \
+            login_service=$(read_setting "$instance/login-service")
+            require_executable "$login_service"
+            [ "$("$login_service" show-user "$owner" --property=Linger --value)" = yes ] || \
                 refuse 'Pre-login operation requires linger enabled by the owner.'
             ;;
         *) refuse 'The linger setting is invalid.' ;;
@@ -98,30 +98,30 @@ register_launchd() {
     domain=gui/$owner
     folder=$owner_home/Library/LaunchAgents
     destination=$folder/$label.plist
-    "$manager" print "$domain" >/dev/null || refuse 'The launchd GUI domain is unavailable.'
-    disabled=$("$manager" print-disabled "$domain") || refuse 'The launchd enablement state is unavailable.'
+    "$init_system" print "$domain" >/dev/null || refuse 'The launchd GUI domain is unavailable.'
+    disabled=$("$init_system" print-disabled "$domain") || refuse 'The launchd enablement state is unavailable.'
     if printf '%s\n' "$disabled" | awk -v label="\"$label\"" '$1 == label && $3 == "disabled" { found=1 } END { exit !found }'; then
         refuse 'The supervisor launch agent is explicitly disabled.'
     fi
 
     prepare_folder "$folder"
-    if inspection=$("$manager" print "$domain/$label" 2>/dev/null); then
+    if inspection=$("$init_system" print "$domain/$label" 2>/dev/null); then
         [ -f "$destination" ] || refuse 'The loaded launch agent has no installed definition.'
-        check_launch_agent "$inspection" "$destination"
+        check_launchd_job "$inspection" "$destination"
         install_definition launchd "$destination"
     else
         install_definition launchd "$destination"
-        "$manager" bootstrap "$domain" "$destination"
-        inspection=$("$manager" print "$domain/$label")
-        check_launch_agent "$inspection" "$destination"
+        "$init_system" bootstrap "$domain" "$destination"
+        inspection=$("$init_system" print "$domain/$label")
+        check_launchd_job "$inspection" "$destination"
     fi
 }
 
-check_launch_agent() {
+check_launchd_job() {
     local EXPECTED_PLIST="$2" EXPECTED_EXECUTABLE="$base/run.sh" EXPECTED_RESERVATION="$reservation"
     export EXPECTED_PLIST EXPECTED_EXECUTABLE EXPECTED_RESERVATION
-    require_private_file "$base/lib/check-launch-agent.awk"
-    printf '%s\n' "$1" | awk -f "$base/lib/check-launch-agent.awk" ||
+    require_private_file "$base/lib/check-launchd-job.awk"
+    printf '%s\n' "$1" | awk -f "$base/lib/check-launchd-job.awk" ||
         refuse 'The loaded launch agent does not match the installed executable and reservation.'
 }
 
@@ -138,7 +138,7 @@ install_definition() {
     local mode="$1" destination="$2" rendered
     rendered=$(render_definition "$mode")
     if [ -e "$destination" ] || [ -L "$destination" ]; then
-        [ "$(read_setting "$destination")" = "$rendered" ] || refuse 'The manager definition differs from the enrolled one.'
+        [ "$(read_setting "$destination")" = "$rendered" ] || refuse 'The init system definition differs from the enrolled one.'
         return
     fi
 
@@ -148,7 +148,7 @@ install_definition() {
 
 render_definition() {
     local executable="$base/run.sh" rendered_executable rendered_reservation template definition
-    case "$executable$reservation" in *[[:cntrl:]]*) refuse 'A manager path contains a control character.' ;; esac
+    case "$executable$reservation" in *[[:cntrl:]]*) refuse 'An init system path contains a control character.' ;; esac
 
     case "$1" in
         systemd)
@@ -181,14 +181,14 @@ escape_xml() {
 
 wait_heartbeat() {
     local attempt=0
-    until matching_heartbeat; do
+    until check_heartbeat; do
         [ "$attempt" -lt 20 ] || refuse 'The registered supervisor did not publish its heartbeat.'
         sleep 1
         attempt=$((attempt + 1))
     done
 }
 
-matching_heartbeat() {
+check_heartbeat() {
     local now
     [ -f "$state/heartbeat" ] || return 1
     [ "$(read_setting "$state/status")" = dormant ] || return 1

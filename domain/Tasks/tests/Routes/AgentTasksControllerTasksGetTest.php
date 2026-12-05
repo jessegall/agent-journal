@@ -65,7 +65,7 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_the_tab_s_records_say_where_their_page_sits_so_the_infinite_scroll_asks_for_the_next(): void
+    public function test_the_tab_s_records_say_where_their_page_sits_so_the_infinite_scroll_loads_the_next(): void
     {
         $this->journal->installInboxes()->owner()->installProfiles()->idleAgent('Reader');
         $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Read the code')->task('Read the docs');

@@ -10,9 +10,9 @@ use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
-#[Name(self::SERVER_NAME)]
 #[Version('1.0.0')]
-final class BoostDocsServer extends Server
+#[Name(self::SERVER_NAME)]
+final class BoostDocumentationServer extends Server
 {
     public const string SERVER_NAME = 'laravel-boost';
 

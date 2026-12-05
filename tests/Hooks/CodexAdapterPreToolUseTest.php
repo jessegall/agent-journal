@@ -8,7 +8,7 @@ use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\JournalToolCall;
-use App\Mcp\Servers\BoostDocsServer;
+use App\Mcp\Servers\BoostDocumentationServer;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Inputs\Data\HookIdentity;
 use Tests\Support\CommitsHookRecords;
@@ -32,10 +32,10 @@ final class CodexAdapterPreToolUseTest extends TestCase
 
     private const string ROUTE = 'hooks.reply';
 
-    public function test_boost_documentation_search_reaches_its_own_server(): void
+    public function test_boost_documentation_search_reaches_the_boost_documentation_server(): void
     {
         $payload = ProgramFixture::load('Codex')->sentPayload('shell command');
-        $payload['tool_name'] = BoostDocsServer::TOOL_CALL;
+        $payload['tool_name'] = BoostDocumentationServer::TOOL_CALL;
         $payload['tool_input'] = ['queries' => ['deferred props']];
         $input = HookPayload::from($payload);
         $hook = new HookIdentity(TestIds::of(1), TestIds::of(2), 'hook', 'digest');

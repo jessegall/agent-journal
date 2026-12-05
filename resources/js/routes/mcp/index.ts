@@ -50,8 +50,60 @@ journalForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 journal.form = journalForm
 
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/agent/mcp/boost'
+*/
+export const boost = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: boost.url(options),
+    method: 'post',
+})
+
+boost.definition = {
+    methods: ["post"],
+    url: '/agent/mcp/boost',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/agent/mcp/boost'
+*/
+boost.url = (options?: RouteQueryOptions) => {
+    return boost.definition.url + queryParams(options)
+}
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/agent/mcp/boost'
+*/
+boost.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: boost.url(options),
+    method: 'post',
+})
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/agent/mcp/boost'
+*/
+const boostForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: boost.url(options),
+    method: 'post',
+})
+
+/**
+* @see vendor/laravel/mcp/src/Server/Registrar.php:52
+* @route '/agent/mcp/boost'
+*/
+boostForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: boost.url(options),
+    method: 'post',
+})
+
+boost.form = boostForm
+
 const mcp = {
     journal: Object.assign(journal, journal),
+    boost: Object.assign(boost, boost),
 }
 
 export default mcp

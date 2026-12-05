@@ -20,7 +20,7 @@ final class GithubRepositoriesControllerProjectsGithubRepositoriesGetTest extend
 {
     private const string ROUTE = 'connections.projects.github-repositories';
 
-    public function test_without_a_connected_account_there_is_no_repository_and_no_provider_is_asked(): void
+    public function test_without_a_connected_account_there_is_no_repository_and_no_provider_is_called(): void
     {
         Http::fake();
 

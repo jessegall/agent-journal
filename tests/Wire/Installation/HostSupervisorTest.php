@@ -35,23 +35,25 @@ final class HostSupervisorTest extends TestCase
 
     public function test_systemd_registers_the_private_runner_and_restarts_a_failed_unit(): void
     {
-        $this->host->useManager('systemctl');
-        $runner = $this->host->launch();
+        $this->host->useInitSystem('systemctl');
+        $runner = $this->host->start();
 
         try {
             $unit = 'journal-supervisor-'.MockHostSupervisor::ID.'.service';
             $uid = (string) posix_geteuid();
-            $this->assertTrue($this->host->register('systemd')->isSuccessful());
-            $this->assertTrue($this->host->register('systemd')->isSuccessful());
+            $first = $this->host->register('systemd');
+            $this->assertTrue($first->isSuccessful(), $first->getOutput().$first->getErrorOutput());
+            $again = $this->host->register('systemd');
+            $this->assertTrue($again->isSuccessful(), $again->getOutput().$again->getErrorOutput());
             $start = [$uid, '--user', 'enable', '--now', $unit];
-            $calls = $this->host->managerCalls('systemctl');
+            $calls = $this->host->initSystemCalls('systemctl');
             $starts = array_filter($calls, fn (array $call) => $call === $start);
             $this->assertCount(1, $starts);
-            $this->assertContains([$uid, 'show-user', $uid, '--property=Linger', '--value'], $this->host->managerCalls('loginctl'));
+            $this->assertContains([$uid, 'show-user', $uid, '--property=Linger', '--value'], $this->host->initSystemCalls('loginctl'));
 
             $this->host->setMockFile('systemd-inactive');
             $this->assertTrue($this->host->register('systemd')->isSuccessful());
-            $calls = $this->host->managerCalls('systemctl');
+            $calls = $this->host->initSystemCalls('systemctl');
             $starts = array_filter($calls, fn (array $call) => $call === $start);
             $this->assertCount(2, $starts);
 
@@ -69,8 +71,8 @@ final class HostSupervisorTest extends TestCase
 
     public function test_launchd_registers_literal_arguments_and_refuses_a_mismatched_label(): void
     {
-        $this->host->useManager('launchctl');
-        $runner = $this->host->launch();
+        $this->host->useInitSystem('launchctl');
+        $runner = $this->host->start();
 
         try {
             $label = 'org.agent-journal.supervisor.'.MockHostSupervisor::ID;
@@ -78,7 +80,7 @@ final class HostSupervisorTest extends TestCase
             $path = $this->host->home.'/Library/LaunchAgents/'.$label.'.plist';
             $this->assertTrue($this->host->register('launchd')->isSuccessful());
             $this->assertTrue($this->host->register('launchd')->isSuccessful());
-            $calls = $this->host->managerCalls('launchctl');
+            $calls = $this->host->initSystemCalls('launchctl');
             $registration = [(string) posix_geteuid(), 'bootstrap', $domain, $path];
             $this->assertCount(1, array_filter($calls, fn (array $call) => $call === $registration));
 
@@ -97,19 +99,19 @@ final class HostSupervisorTest extends TestCase
         }
     }
 
-    public function test_unavailable_managers_and_missing_linger_refuse_registration(): void
+    public function test_unavailable_init_systems_and_missing_linger_refuse_registration(): void
     {
-        $this->host->useManager('systemctl');
+        $this->host->useInitSystem('systemctl');
         $this->host->setMockFile('systemd-unavailable');
         $this->assertSame(78, $this->host->register('systemd')->getExitCode());
-        $this->assertSame('1', $this->host->managerStatuses('systemctl'));
+        $this->assertSame('1', $this->host->initSystemStatus('systemctl'));
         $this->host->setMockFile('linger-disabled');
         $this->assertSame(78, $this->host->register('systemd')->getExitCode());
 
-        $this->host->useManager('launchctl');
+        $this->host->useInitSystem('launchctl');
         $this->host->setMockFile('launchd-unavailable');
         $this->assertSame(78, $this->host->register('launchd')->getExitCode());
-        $this->assertSame('1', $this->host->managerStatuses('launchctl'));
+        $this->assertSame('1', $this->host->initSystemStatus('launchctl'));
     }
 
     public function test_foreground_uses_the_same_writer_and_refuses_an_adopting_instance(): void
@@ -118,7 +120,8 @@ final class HostSupervisorTest extends TestCase
         $this->assertSame(78, $this->host->run()->getExitCode());
         $this->host->stage('ready');
 
-        $runner = $this->host->launch();
+        $runner = $this->host->start();
+
         try {
             $this->assertSame('dormant', $this->host->reading('status'));
             $this->assertSame(75, $this->host->run()->getExitCode());
@@ -126,13 +129,14 @@ final class HostSupervisorTest extends TestCase
         } finally {
             $runner->stop();
         }
+
         $this->assertDirectoryDoesNotExist($this->host->reservation.'/writer');
     }
 
     public function test_an_unavailable_engine_keeps_the_writer_without_publishing_a_heartbeat(): void
     {
         $this->host->setMockFile('engine-down');
-        $runner = $this->host->launch();
+        $runner = $this->host->start();
 
         try {
             $this->assertSame('waiting-for-engine', $this->host->reading('status'));

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Search;
 
-use App\Http\Requests\Search\PaletteSearchRequest;
+use App\Http\Palette\Data\SearchInput;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;
@@ -31,6 +31,6 @@ final class SearchHitsControllerHitsGetTest extends RouteEntryTestCase
     {
         $journal->owner();
 
-        return RouteCall::as(Caller::User)->headers([PaletteSearchRequest::WORDS_HEADER => 'a']);
+        return RouteCall::as(Caller::User)->headers([SearchInput::WORDS_HEADER => 'a']);
     }
 }

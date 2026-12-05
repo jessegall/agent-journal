@@ -1,7 +1,7 @@
 #!/bin/sh
 # A launchd user agent mock.
 set -eu
-. "$(dirname "$0")/lib/service-manager.sh"
+. "$(dirname "$0")/lib/init-system.sh"
 
 main() {
     printf '%s\n' "$*" >> "$STAND_IN/launchctl-calls.log"
@@ -15,7 +15,7 @@ main() {
 
 launchd_call() {
     local domain plist executable reservation
-    [ -f "$STAND_IN/supervisor-manager" ] || return 0
+    [ -f "$STAND_IN/supervisor-init-system" ] || return 0
     domain=gui/$(id -u)
     [ ! -f "$STAND_IN/launchd-unavailable" ] || return 1
     case "$1" in

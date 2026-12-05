@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\TestCase;
 use Domain\Problems\Dtos\ProblemPicker;

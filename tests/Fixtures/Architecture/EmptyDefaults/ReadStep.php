@@ -14,11 +14,17 @@ final class ReadStep
         return $step->title ?? '';
     }
 
-    public function succeeded(array $outcome): bool
+    /**
+     * @param  array<string, mixed>  $outcome
+     */
+    public function isSucceeded(array $outcome): bool
     {
         return $outcome['success'] ?? true;
     }
 
+    /**
+     * @param  array<string, mixed>  $outcome
+     */
     public function code(array $outcome): int
     {
         return $outcome['exit_code'] ?? 0;
@@ -34,6 +40,9 @@ final class ReadStep
         return $request->query('search') ?? '';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function decoded(string $json): array
     {
         $external = json_decode($json, true, flags: JSON_THROW_ON_ERROR);

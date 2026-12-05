@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Http\Attributes\FromEncodedHeader;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\Option;
@@ -41,6 +42,16 @@ abstract class DataFormRequest extends FormRequest
     }
 
     /**
+     * The form, with each field the value reads from a header decoded beside it.
+     *
+     * @return array<string, mixed>
+     */
+    final public function validationData(): array
+    {
+        return $this->formWithHeaderFields();
+    }
+
+    /**
      * @return TData
      */
     final public function toData(): BaseData
@@ -61,6 +72,39 @@ abstract class DataFormRequest extends FormRequest
         $defaulted = $properties->filter(fn (DataProperty $property) => $property->hasDefaultValue);
 
         return array_values($defaulted->map($this->inputNameOf(...))->all());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formWithHeaderFields(): array
+    {
+        return [
+            ...$this->all(),
+            ...$this->headerFields(),
+        ];
+    }
+
+    /**
+     * Each field of the value marked FromEncodedHeader, decoded from its header.
+     *
+     * @return array<string, string>
+     */
+    private function headerFields(): array
+    {
+        $properties = Container::getInstance()->make(DataConfig::class)->getDataClass($this->dataClass())->properties;
+        $fields = [];
+
+        foreach ($properties as $property) {
+            $header = $property->attributes->first(FromEncodedHeader::class);
+
+            if ($header instanceof FromEncodedHeader) {
+                $encoded = (string) $this->header($header->header);
+                $fields[$this->inputNameOf($property)] = rawurldecode($encoded);
+            }
+        }
+
+        return $fields;
     }
 
     private function inputNameOf(DataProperty $property): string

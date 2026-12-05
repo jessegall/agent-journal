@@ -11,7 +11,7 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
-use App\Mcp\Servers\BoostDocsServer;
+use App\Mcp\Servers\BoostDocumentationServer;
 
 /**
  * Codex as an agent's driver: its image is the base agent image with Codex and its settings, and it answers one
@@ -151,12 +151,12 @@ final readonly class CodexDriver implements ContainerDriver
      */
     private function boostSettings(): array
     {
-        if (! BoostDocsServer::isAvailable()) {
+        if (! BoostDocumentationServer::isAvailable()) {
             return [];
         }
 
-        $url = AgentContainerService::JOURNAL_URL.BoostDocsServer::PATH;
-        $server = 'mcp_servers.'.BoostDocsServer::SERVER_NAME;
+        $url = AgentContainerService::JOURNAL_URL.BoostDocumentationServer::PATH;
+        $server = 'mcp_servers.'.BoostDocumentationServer::SERVER_NAME;
 
         return [
             '--config',

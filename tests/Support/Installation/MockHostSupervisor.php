@@ -28,18 +28,19 @@ final readonly class MockHostSupervisor
         $this->configureMocks($instance);
     }
 
-    public function register(string $manager): Process
+    public function register(string $initSystem): Process
     {
-        $run = $this->command('register.sh', $manager);
+        $run = $this->command('register.sh', $initSystem);
         $run->run();
 
         return $run;
     }
 
-    public function launch(): Process
+    public function start(): Process
     {
         $run = $this->command('register.sh', 'foreground');
         $run->start();
+
         if (! $run->waitUntil(fn (string $type, string $text) => $type === Process::OUT && trim($text) !== '')) {
             throw new RuntimeException($run->getErrorOutput());
         }
@@ -55,9 +56,9 @@ final readonly class MockHostSupervisor
         return $run;
     }
 
-    public function useManager(string $manager): void
+    public function useInitSystem(string $initSystem): void
     {
-        $this->writePrivate($this->instance().'/manager', $this->home.'/bin/'.$manager);
+        $this->writePrivate($this->instance().'/init-system', $this->home.'/bin/'.$initSystem);
     }
 
     public function stage(string $stage): void
@@ -76,17 +77,17 @@ final readonly class MockHostSupervisor
     }
 
     /** @return list<list<string>> */
-    public function managerCalls(string $manager): array
+    public function initSystemCalls(string $initSystem): array
     {
-        $bytes = File::get($this->docker->folder.'/'.$manager.'-arguments');
+        $bytes = File::get($this->docker->folder.'/'.$initSystem.'-arguments');
         $calls = explode("\0\0", rtrim($bytes, "\0"));
 
         return array_map(fn (string $call) => explode("\0", $call), $calls);
     }
 
-    public function managerStatuses(string $manager): string
+    public function initSystemStatus(string $initSystem): string
     {
-        return trim(File::get($this->docker->folder.'/'.$manager.'-status'));
+        return trim(File::get($this->docker->folder.'/'.$initSystem.'-status'));
     }
 
     public function remove(): void
@@ -107,7 +108,7 @@ final readonly class MockHostSupervisor
 
     private function installMocks(): void
     {
-        foreach (['engine', 'loginctl', 'systemctl', 'launchctl', 'lib/service-manager.sh'] as $name) {
+        foreach (['engine', 'loginctl', 'systemctl', 'launchctl', 'lib/init-system.sh'] as $name) {
             $destination = $this->home.'/bin/'.$name;
             File::copy(__DIR__.'/bin/'.$name, $destination);
             chmod($destination, 0700);
@@ -124,8 +125,8 @@ final readonly class MockHostSupervisor
             $this->home.'/bin/lib',
         ];
 
-        foreach ($folders as $directory) {
-            File::makeDirectory($directory, 0700, true);
+        foreach ($folders as $folder) {
+            File::makeDirectory($folder, 0700, true);
         }
     }
 
@@ -145,12 +146,12 @@ final readonly class MockHostSupervisor
     {
         $this->writePrivate($instance.'/home', $this->home);
         $this->writePrivate($instance.'/linger', 'yes');
-        $this->writePrivate($instance.'/login-manager', $this->home.'/bin/loginctl');
+        $this->writePrivate($instance.'/login-service', $this->home.'/bin/loginctl');
         $this->writePrivate($instance.'/docker', $this->home.'/bin/engine');
         $this->writePrivate($instance.'/endpoint', 'unix:///run/mock/docker.sock');
         $this->writePrivate($instance.'/docker-config/mock-folder', $this->docker->folder);
         $this->setMockFile('engine-id', "enrolled-engine\n");
-        $this->setMockFile('supervisor-manager');
+        $this->setMockFile('supervisor-init-system');
         $this->setMockFile('supervisor-executable', $this->generation.'/run.sh');
         $this->setMockFile('supervisor-reservation', $this->reservation);
     }

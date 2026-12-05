@@ -9,15 +9,15 @@ use App\Agents\Data\AgentItemPageData;
 use App\Http\Contracts\ScrollPages;
 use App\Http\Layouts\Agents\AgentRecordsPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
-use App\Http\Pages\Agents\AgentRecordPages;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Agents\AgentsRequest;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Support\ItemNotFoundException;
 use Inertia\ScrollMetadata;
 
 /**
- * The page of the record list the address's tab shows, such as the agent's tasks, that Inertia's infinite scroll grows.
+ * The page of the record list the address's tab shows, such as the agent's tasks, searched for its words; Inertia's
+ * infinite scroll adds each next page.
  *
  * @extends Resolver<AgentItemPageData>
  *
@@ -25,26 +25,32 @@ use Inertia\ScrollMetadata;
  */
 final class AgentRecordsResolver extends Resolver implements ScrollPages
 {
-    public function __construct(private readonly AgentsRequest $request) {}
+    public function __construct(
+        private readonly AgentsRequest $request,
+        private readonly ReflectorFactory $reflectors,
+    ) {}
 
     public function resolve(): AgentItemPageData
     {
-        return $this->pages()->resolve();
+        $search = $this->request->searchWords();
+        $list = $this->shownList();
+
+        return $list->pageOf($this->request->targetId(), $search, $this->request->recordPage());
     }
 
     public function itemsField(): string
     {
-        return $this->pages()->itemsField();
+        return 'items';
     }
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        return $this->pages()->pagesAround($page);
-    }
+        $number = $this->request->recordPage()->number;
+        $hasNext = $number * AgentsRequest::RECORD_PAGE_LIMIT < $page->total;
+        $next = $hasNext ? $number + 1 : null;
+        $previous = $number > 1 ? $number - 1 : null;
 
-    private function pages(): AgentRecordPages
-    {
-        return new AgentRecordPages($this->shownList(), $this->request);
+        return new ScrollMetadata(AgentsRequest::PAGE, $previous, $next, $number);
     }
 
     /**
@@ -53,8 +59,12 @@ final class AgentRecordsResolver extends Resolver implements ScrollPages
     private function shownList(): AgentRecordList
     {
         foreach (AgentShowPageLayout::childPages() as $tab) {
-            if (Reflector::extendsType($tab, AgentRecordsPageLayout::class) && $this->request->routeIs($tab::route())) {
-                return $tab::recordList();
+            $reflector = $this->reflectors->make($tab);
+
+            if ($reflector->isSubclassOf(AgentRecordsPageLayout::class) && $this->request->routeIs($tab::route())) {
+                $layout = $reflector->name();
+
+                return $layout::recordList();
             }
         }
 

@@ -22,6 +22,7 @@ use PhpParser\NodeFinder;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';
+require_once __DIR__.'/name-grammar.php';
 require_once __DIR__.'/php-parse.php';
 
 /**
@@ -43,22 +44,6 @@ const BARE_NAMES = [
     'type',
     'data',
     'text',
-];
-
-/**
- * The words a yes or no answer opens with: the names rule wants them kept, so they are never dropped.
- */
-const QUESTION_WORDS = [
-    'is',
-    'has',
-    'can',
-    'should',
-    'was',
-    'were',
-    'does',
-    'did',
-    'will',
-    'allows',
 ];
 
 /**

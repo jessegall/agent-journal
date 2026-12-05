@@ -23,6 +23,6 @@ final class EmptyDefaultsTest extends TestCase
         $fixture = dirname(__DIR__).'/Fixtures/Architecture/EmptyDefaults/ReadStep.php';
         $findings = ScanCache::findings(new EmptyDefaultScan(), [$fixture]);
 
-        $this->assertSame(["{$fixture}:14", "{$fixture}:19", "{$fixture}:24", "{$fixture}:29"], self::locationsOf($findings));
+        $this->assertSame(["{$fixture}:14", "{$fixture}:22", "{$fixture}:30", "{$fixture}:35"], self::locationsOf($findings));
     }
 }

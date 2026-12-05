@@ -1,10 +1,10 @@
 #!/bin/sh
-# The manager mocks record zero-delimited argument vectors, UID and status.
+# The init system mocks record zero-delimited argument vectors, UID and status.
 
 record_arguments() {
-    local manager=$1
+    local init_system=$1
     shift
-    printf '%s\0' "$(id -u)" "$@" '' >> "$STAND_IN/$manager-arguments"
+    printf '%s\0' "$(id -u)" "$@" '' >> "$STAND_IN/${init_system}-arguments"
 }
 
 record_status() {

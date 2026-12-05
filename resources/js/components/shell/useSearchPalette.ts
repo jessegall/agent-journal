@@ -6,7 +6,7 @@ import type { PaletteHitData, PaletteSearchData, PaletteSourceData, PaletteSourc
 
 /**
  * The header the searched words travel in, so they stay out of the address and the request log; the server reads it
- * as PaletteSearchRequest::WORDS_HEADER.
+ * as SearchInput::WORDS_HEADER.
  */
 const WORDS_HEADER = "X-Journal-Search-Words";
 

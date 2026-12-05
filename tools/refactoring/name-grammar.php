@@ -34,6 +34,8 @@ const QUESTION_WORDS = [
     'were',
     'will',
     'needs',
+    'did',
+    'allows',
 ];
 
 /**
@@ -308,6 +310,7 @@ function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $all
     }
 
     $nameWords = wordsOf($declared->name);
+
     if (! array_any($nameWords, fn (string $word) => isset($forbidden[$word]))) {
         return null;
     }
@@ -549,6 +552,7 @@ function participleOrderFault(DeclaredName $declared, array $verbs, array $nouns
         $words[0] ?? '',
         $words[1] ?? '',
     ];
+
     if (! isset($verbs[$verb]) || ! isParticiple($participle, $verbs)) {
         return null;
     }

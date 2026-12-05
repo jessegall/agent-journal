@@ -15,6 +15,6 @@ final readonly class SearchHitsController
 {
     public function __invoke(PaletteSearchRequest $request, PaletteSearch $search): JsonResponse
     {
-        return new JsonResponse($search($request->searchInput()));
+        return new JsonResponse($search($request->toData()));
     }
 }

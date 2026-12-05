@@ -67,7 +67,10 @@ final class McpServiceProvider extends ServiceProvider
         return Limit::perMinute(self::CALLS_PER_MINUTE)
             ->by(Container::getInstance()->make(AgentContext::class)->sessionId)
             ->response(fn (Request $request, array $headers) => new JsonResponse(
-                ['message' => 'Too many calls.', 'retry_after_seconds' => (int) Option::fromArraysValue($headers, 'Retry-After')->getOrNull()],
+                [
+                    'message' => 'Too many calls.',
+                    'retry_after_seconds' => (int) Option::fromArraysValue($headers, 'Retry-After')->get(),
+                ],
                 JsonResponse::HTTP_TOO_MANY_REQUESTS,
                 $headers,
             ));

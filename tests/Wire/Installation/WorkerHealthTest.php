@@ -52,7 +52,7 @@ final class WorkerHealthTest extends TestCase
         }
     }
 
-    public function test_web_health_requires_an_answer_from_the_front_door(): void
+    public function test_web_health_requires_a_response_from_the_front_door(): void
     {
         $services = Yaml::parseFile(base_path('compose.yaml'))['services'];
         $probe = array_slice($services['web']['healthcheck']['test'], 1);

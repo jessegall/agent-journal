@@ -8,6 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
 use App\Records\Contracts\ReadableModel;
+use App\Records\Dtos\ReadOrder;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
@@ -89,13 +90,6 @@ final class ProcessCard extends JournalModel implements ReadableModel
         return ProcessCardResource::from($this);
     }
 
-    // ----------[ Queries ]----------
-
-    public static function findLockedForRun(string $runId): self|null
-    {
-        return self::query()->whereKey($runId)->lockForUpdate()->first();
-    }
-
     // ----------[ Internals ]----------
 
     private function recordPresentation(RunPresentation $next, CarbonImmutable $firstShownAt): void
@@ -120,5 +114,20 @@ final class ProcessCard extends JournalModel implements ReadableModel
         $source = RecordIdentity::of($run);
 
         return ChangeOrigin::of((string) Str::ulid(), $source, $now, $owner, $address);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * Cards have no timestamps, so they are read in the order of their keys.
+     */
+    public function defaultReadOrder(): ReadOrder
+    {
+        return ReadOrder::by([], $this->getKeyName());
+    }
+
+    public static function findLockedForRun(string $runId): self|null
+    {
+        return self::query()->whereKey($runId)->lockForUpdate()->first();
     }
 }
