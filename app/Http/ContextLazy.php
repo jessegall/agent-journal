@@ -7,7 +7,6 @@ namespace App\Http;
 use App\Http\Dtos\LiveListeners;
 use Closure;
 use Inertia\AlwaysProp;
-use Inertia\DeferProp;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
@@ -76,11 +75,4 @@ final class ContextLazy extends ConditionalLazy
         return new self(fn () => true, fn () => new LiveProp($read, $listeners->events, $listeners->channel));
     }
 
-    /**
-     * A prop read after the first paint with the rest of its group, and read again when one of the events arrives.
-     */
-    public static function deferredLive(Closure $read, string $group, LiveListeners $listeners): self
-    {
-        return new self(fn () => true, fn () => $listeners->mark(new DeferProp($read, $group)));
-    }
 }

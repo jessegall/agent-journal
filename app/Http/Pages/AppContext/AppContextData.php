@@ -57,8 +57,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AppContextData extends Data
 {
-    private const string COUNTS_GROUP = 'navigation-counts';
-
     public Lazy|InstallationData $installation;
 
     public Lazy|ViewerData $viewer;
@@ -372,7 +370,9 @@ final class AppContextData extends Data
     {
         $listeners = LiveListeners::pageChanges($signedIn->id);
 
-        return ContextLazy::deferredLive(fn () => $this->navigationRecords->counts(), self::COUNTS_GROUP, $listeners);
+        $key = "navigationCounts.{$this->viewerKey}";
+
+        return ContextLazy::onceLive($this->navigationRecords->counts(...), $this->isStale, $key, $listeners);
     }
 
     private function liveStartAccounts(CurrentUser $signedIn): ContextLazy

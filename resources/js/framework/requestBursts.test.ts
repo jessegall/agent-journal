@@ -1,7 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { RequestBurst, RequestBursts } from "./requestBursts";
+import { describe, expect, it, vi } from "vitest";
+import { RequestBurst, RequestBursts, watchRequestBursts } from "./requestBursts";
+
+const { on } = vi.hoisted(() => ({ on: vi.fn() }));
+vi.mock("@inertiajs/vue3", () => ({ router: { on } }));
 
 describe("RequestBursts", () => {
+    it("allows all of Inertia's first-paint deferred visits without counting them in a burst", () => {
+        watchRequestBursts();
+        const before = on.mock.calls[0][1];
+        const url = new URL("https://journal.test/integrations/github");
+        const visit = { method: "get", url, headers: {}, only: ["repositories"] };
+
+        for (const deferredProps of [true, true, true, false]) {
+            expect(before({ detail: { visit: { ...visit, deferredProps } } })).toBe(true);
+        }
+    });
+
     it("stops every request that makes a burst within the window and reports it once, naming each", () => {
         const reported: RequestBurst[] = [];
         const bursts = new RequestBursts((burst) => reported.push(burst));
