@@ -11,9 +11,14 @@ use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportPageTargetData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\ReportPageTargetResolver;
+use Domain\Documents\Http\Requests\ReportPageRequest;
 use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one report beside the library: its header and its tabs, each tab a page of its own at its own address.
@@ -23,7 +28,10 @@ abstract class ReportShowPageLayout extends DocumentsPageLayout implements Child
     use ProvidesChildPages;
 
     #[Resolver(ReportPageTargetResolver::class)]
-    public ReportPageTargetData $target;
+    public ClosureLazy|ReportPageTargetData $target;
+
+    #[Hidden, FromContainer(ReportPageRequest::class)]
+    public ReportPageRequest $request;
 
     /**
      * The key of the tab this page is.
@@ -37,8 +45,8 @@ abstract class ReportShowPageLayout extends DocumentsPageLayout implements Child
      * The component drawn below the tabs.
      */
     #[Computed]
-    public PageComponentData $tabComponent {
-        get => $this->tabComponent ??= $this->relativeComponent(static::tabComponentPath());
+    public ClosureLazy|PageComponentData $tabComponent {
+        get => Lazy::closure(fn () => $this->relativeComponent(static::tabComponentPath()));
     }
 
     /**
@@ -58,6 +66,6 @@ abstract class ReportShowPageLayout extends DocumentsPageLayout implements Child
 
     protected function selectedKey(): string
     {
-        return LibraryEntry::REPORT.'-'.$this->target->report->number;
+        return LibraryEntry::REPORT.'-'.$this->request->targetNumber();
     }
 }

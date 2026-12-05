@@ -7,6 +7,10 @@ namespace App\Http\Pages\ScriptTemplates;
 use App\Http\Layouts\ScriptTemplates\ScriptTemplatesPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Http\Requests\Scripts\ScriptTemplatePageRequest;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -18,11 +22,14 @@ final class ScriptTemplateShowPage extends ScriptTemplatesPageLayout
     public const string ROUTE = 'scripts.template';
 
     #[Resolver(ScriptTemplatePageTargetResolver::class)]
-    public ScriptTemplatePageTargetData $target;
+    public ClosureLazy|ScriptTemplatePageTargetData $target;
+
+    #[Hidden, FromContainer(ScriptTemplatePageRequest::class)]
+    public ScriptTemplatePageRequest $templateRequest;
 
     protected function selectedKey(): string
     {
-        return $this->target->key;
+        return $this->templateRequest->targetId();
     }
 
     protected function slotComponent(): PageComponentData

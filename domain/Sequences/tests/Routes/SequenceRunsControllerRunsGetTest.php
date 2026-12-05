@@ -26,7 +26,7 @@ final class SequenceRunsControllerRunsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.runs'))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(SequenceRunsPage::COMPONENT)
-                ->missing('run')
+                ->where('run', null)
                 ->has('layout.items')
                 ->where('layout.views.1.isCurrent', true)
                 ->etc());

@@ -9,6 +9,8 @@ use App\Http\Pages\Agents\Data\AgentSheetData;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * An agent's page with a sheet open beside its General tab, at its own address, such as the agent's terminal: a domain
@@ -30,8 +32,8 @@ abstract class AgentSheetPageLayout extends AgentGeneralPage
      * The sheet the page opens.
      */
     #[Computed]
-    public AgentSheetData|null $sheet {
-        get => new AgentSheetData(static::key(), static::label(), static::sheetComponent());
+    public ClosureLazy|AgentSheetData|null $sheet {
+        get => Lazy::closure(fn () => new AgentSheetData(static::key(), static::label(), static::sheetComponent()));
     }
 
     /**

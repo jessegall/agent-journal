@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Tasks\Data\TaskWaitActionsData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskWaitActionsResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class TaskWaitsPage extends TaskShowPageLayout
     public const string ROUTE = 'tasks.task';
 
     #[Resolver(TaskWaitActionsResolver::class)]
-    public TaskWaitActionsData $waitActions;
+    public ClosureLazy|TaskWaitActionsData $waitActions;
 
     public static function key(): string
     {

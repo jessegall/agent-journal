@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\ReportTextTabResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class ReportTextPage extends ReportShowPageLayout
     public const string ROUTE = 'documents.report';
 
     #[Resolver(ReportTextTabResolver::class)]
-    public ReportTextTabData $text;
+    public ClosureLazy|ReportTextTabData $text;
 
     public static function key(): string
     {

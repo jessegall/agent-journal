@@ -9,6 +9,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\RunList\Resolvers\RunListItemsResolver;
 use App\Processes\Data\RunListItemData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,11 +21,11 @@ final class RunListPage extends PageObject
     public const string COMPONENT = 'processes/Index';
 
     /**
-     * @param  list<RunListItemData>  $items
+     * @param  ClosureLazy|list<RunListItemData>  $items
      */
     public function __construct(
         #[DataCollectionOf(RunListItemData::class), Resolver(RunListItemsResolver::class)]
-        public readonly array $items,
+        public readonly ClosureLazy|array $items,
     ) {}
 
     public function title(): string

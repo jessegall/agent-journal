@@ -7,11 +7,12 @@ readonly agentId: string,
 export type AgentTasksPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,
-target?: AgentPageTargetData,
+target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TaskActionsData = {
 readonly offersStart: boolean,
@@ -32,12 +33,14 @@ target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TaskBriefPage = {
 target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TaskCheckResource = {
 readonly id: string,
@@ -59,6 +62,7 @@ target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TaskFiltersData = {
 readonly q: string | null,
@@ -152,6 +156,7 @@ target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TaskPageTargetData = {
 readonly page: ReaderPage,
@@ -197,6 +202,7 @@ target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TaskResource = {
 readonly id: string,
@@ -314,10 +320,13 @@ target: TaskPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TasksIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type TasksPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };

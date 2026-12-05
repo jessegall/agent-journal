@@ -23,6 +23,7 @@ readonly updatedAt: string | null,
 export type RuleShowPage = {
 target?: RuleView,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type RuleStatus = 'proposed' | 'active' | 'denied' | 'removed';
 export type RuleView = {
@@ -35,7 +36,9 @@ readonly canReview: boolean,
 };
 export type RulesIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type RulesPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };

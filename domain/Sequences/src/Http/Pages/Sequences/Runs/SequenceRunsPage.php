@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -48,7 +49,7 @@ final class SequenceRunsPage extends ListPageLayout
 
     public function __construct(
         #[Resolver(SequenceRunItemResolver::class)]
-        public readonly SequenceRunItem|Optional $run,
+        public readonly ClosureLazy|SequenceRunItem|Optional $run,
         #[Hidden, FromContainer(SequenceRunsRequest::class)]
         public readonly SequenceRunsRequest $request,
         #[Hidden, FromContainer(SequenceRunReader::class)]

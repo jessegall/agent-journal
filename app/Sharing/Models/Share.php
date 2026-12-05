@@ -282,6 +282,14 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
     }
 
     /**
+     * Whether the share is still a proposal waiting for its owner's approval.
+     */
+    public function isProposal(): bool
+    {
+        return $this->status === ShareStatus::Proposed;
+    }
+
+    /**
      * Whether one of these users granted the share; a proposal was granted by nobody.
      *
      * @param  list<string>  $userIds

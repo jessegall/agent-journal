@@ -11,8 +11,13 @@ use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Tasks\Http\Pages\Tasks\Data\TaskPageTargetData;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskPageTargetResolver;
+use Domain\Tasks\Http\Requests\TaskRequest;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one task beside the Tasks list: the task's header and facts, and the tab the page is, each tab a page
@@ -23,7 +28,10 @@ abstract class TaskShowPageLayout extends TasksPageLayout implements ChildPage, 
     use ProvidesChildPages;
 
     #[Resolver(TaskPageTargetResolver::class)]
-    public TaskPageTargetData $target;
+    public ClosureLazy|TaskPageTargetData $target;
+
+    #[Hidden, FromContainer(TaskRequest::class)]
+    public TaskRequest $request;
 
     /**
      * The key of the tab this page is.
@@ -37,8 +45,8 @@ abstract class TaskShowPageLayout extends TasksPageLayout implements ChildPage, 
      * The component drawn below the tabs.
      */
     #[Computed]
-    public PageComponentData $tabComponent {
-        get => $this->tabComponent ??= $this->relativeComponent(static::tabComponentPath());
+    public ClosureLazy|PageComponentData $tabComponent {
+        get => Lazy::closure(fn () => $this->relativeComponent(static::tabComponentPath()));
     }
 
     /**
@@ -58,6 +66,6 @@ abstract class TaskShowPageLayout extends TasksPageLayout implements ChildPage, 
 
     protected function selectedKey(): string
     {
-        return $this->target->number;
+        return (string) $this->request->targetNumber();
     }
 }

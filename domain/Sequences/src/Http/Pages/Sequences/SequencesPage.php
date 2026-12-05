@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,9 +45,9 @@ final class SequencesPage extends ListPageLayout
 
     public function __construct(
         #[Resolver(SequenceDetailResolver::class)]
-        public readonly SequenceDetail|Optional $chosen,
+        public readonly ClosureLazy|SequenceDetail|Optional $chosen,
         #[Resolver(SequenceEditorResolver::class)]
-        public readonly SequenceEditorSectionData|Optional $editor,
+        public readonly ClosureLazy|SequenceEditorSectionData|Optional $editor,
         #[Hidden, Resolver(SequenceCanDraftResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, Resolver(SequenceCanReadRunsResolver::class)]

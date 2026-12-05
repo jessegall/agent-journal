@@ -9,6 +9,7 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,7 +21,7 @@ final class AgentTerminalSheetPage extends AgentSheetPageLayout
     public const string ROUTE = 'agents.terminal';
 
     #[Resolver(AgentTerminalResolver::class)]
-    public AgentTerminalData $terminal;
+    public ClosureLazy|AgentTerminalData $terminal;
 
     public static function key(): string
     {

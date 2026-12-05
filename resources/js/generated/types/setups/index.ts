@@ -9,10 +9,12 @@ accountItems: ListPageItemData[],
 addForm: AccountListData,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type ConnectPage = {
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type LocalCommandPage = {
 instructions: string[],
@@ -24,6 +26,7 @@ notes: string[],
 awaitedAttempt: ProjectExportAttemptData | null,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type ProjectsConnectedPage = {
 anotherChoice: string,
@@ -31,10 +34,12 @@ anotherLabel: string,
 projectChoices: ProjectChoiceData[],
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type ReadyPage = {
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type RepositoryPage = {
 cloneLabel: string,
@@ -42,6 +47,7 @@ commandChoice: string,
 githubAccount: RepositoryAccountData,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };
 export type SetupCursorData = {
 readonly runId: string,
@@ -73,8 +79,10 @@ readonly completedAt: string | null,
 export type SetupStatus = 'open' | 'dismissed' | 'completed';
 export type SetupsPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type WelcomePage = {
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };

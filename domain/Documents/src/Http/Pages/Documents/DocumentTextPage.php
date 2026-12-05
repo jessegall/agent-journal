@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentTextTabResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class DocumentTextPage extends DocumentShowPageLayout
     public const string ROUTE = 'documents.document';
 
     #[Resolver(DocumentTextTabResolver::class)]
-    public DocumentTextTabData $text;
+    public ClosureLazy|DocumentTextTabData $text;
 
     public static function key(): string
     {

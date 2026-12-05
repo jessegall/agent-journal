@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\NullableType;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\Node\UnionType;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every page prop whose value is not a scalar but whose type names no lazy: a partial reload that leaves such a prop out
+ * still works out its value. Optional holds nothing, so it counts as a scalar; Spatie's plain Lazy counts as eager, as
+ * the page's Resolver reads it at once.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class EagerPageValueScan implements FileScan
+{
+    private const array SCALAR_TYPES = ['string', 'int', 'float', 'bool', 'null', 'true', 'false', 'Optional'];
+
+    private const array LAZY_TYPES = [
+        'ClosureLazy',
+        'InertiaLazy',
+        'InertiaDeferred',
+        'OptionalProp',
+        'DeferProp',
+        'OnceProp',
+        'MergeProp',
+        'AlwaysProp',
+        'LiveProp',
+    ];
+
+    public function key(): string
+    {
+        return 'eager-page-values-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $results = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+            array_push($results, ...self::faultsOf($class));
+        }
+
+        return $results;
+    }
+
+    /**
+     * @return list<array{line: int, fault: string}>
+     */
+    private static function faultsOf(Class_ $class): array
+    {
+        if (! self::isPage($class)) {
+            return [];
+        }
+
+        $results = [];
+        $declared = [...self::promotedParameters($class), ...$class->getProperties()];
+        $properties = array_filter($declared, self::isSentValue(...));
+
+        foreach ($properties as $property) {
+            if (self::isLazyOrScalar($property->type)) {
+                continue;
+            }
+
+            $results[] = ['line' => $property->getStartLine(), 'fault' => self::faultOf($property->type)];
+        }
+
+        return $results;
+    }
+
+    /**
+     * A page object: it extends the root page object, a layout or another page.
+     */
+    private static function isPage(Class_ $class): bool
+    {
+        $parent = $class->extends?->getLast() ?? '';
+
+        return $parent === 'PageObject' || str_ends_with($parent, 'Layout') || str_ends_with($parent, 'Page');
+    }
+
+    /**
+     * A public instance property the page sends: not static and not hidden from the browser.
+     */
+    private static function isSentValue(Param|Property $property): bool
+    {
+        $isStatic = $property instanceof Property && $property->isStatic();
+
+        return $property->isPublic() && ! $isStatic && ! self::isHidden($property);
+    }
+
+    private static function isHidden(Param|Property $property): bool
+    {
+        foreach ($property->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'Hidden') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function isLazyOrScalar(Node|null $type): bool
+    {
+        $members = self::membersOf($type);
+        $isScalar = $members !== [] && array_diff($members, self::SCALAR_TYPES) === [];
+
+        return $isScalar || array_intersect($members, self::LAZY_TYPES) !== [];
+    }
+
+    private static function faultOf(Node|null $type): string
+    {
+        if (in_array('Lazy', self::membersOf($type), true)) {
+            return 'typed Lazy, which the page reads at once: type it ClosureLazy or an Inertia prop';
+        }
+
+        return 'holds more than a scalar but is read at once: type it ClosureLazy or an Inertia prop';
+    }
+
+    /**
+     * The type names a property's type is made of, by their short name; none for an untyped property.
+     *
+     * @return list<string>
+     */
+    private static function membersOf(Node|null $type): array
+    {
+        return match (true) {
+            $type instanceof UnionType => array_merge(...array_map(self::membersOf(...), $type->types)),
+            $type instanceof NullableType => ['null', ...self::membersOf($type->type)],
+            $type instanceof Name => [$type->getLast()],
+            $type instanceof Identifier => [$type->toLowerString()],
+            default => [],
+        };
+    }
+
+    /**
+     * @return list<Param>
+     */
+    private static function promotedParameters(Class_ $class): array
+    {
+        $constructor = $class->getMethod('__construct');
+
+        if (! $constructor instanceof ClassMethod) {
+            return [];
+        }
+
+        return array_values(array_filter($constructor->params, self::isPromoted(...)));
+    }
+
+    private static function isPromoted(Param $parameter): bool
+    {
+        return $parameter->flags !== 0;
+    }
+}

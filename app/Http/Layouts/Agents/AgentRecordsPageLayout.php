@@ -10,6 +10,8 @@ use App\Agents\Data\AgentRecordListData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * A tab of an agent's page that a domain adds for one of its record lists, such as its tasks or its inboxes: the rows
@@ -21,8 +23,8 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
      * The tab's list, with how many records the agent has in it.
      */
     #[Computed]
-    public AgentRecordListData $list {
-        get => $this->list ??= AgentRecordListData::ofAgent(static::recordList(), $this->request->targetId());
+    public ClosureLazy|AgentRecordListData $list {
+        get => Lazy::closure(fn () => AgentRecordListData::ofAgent(static::recordList(), $this->request->targetId()));
     }
 
     /**
@@ -30,8 +32,8 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
      * names none. Searching or reading on reloads only this.
      */
     #[Computed]
-    public AgentItemPageData $records {
-        get => $this->records ??= $this->recordPage();
+    public ClosureLazy|AgentItemPageData $records {
+        get => Lazy::closure(fn () => $this->recordPage());
     }
 
     /**

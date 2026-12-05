@@ -14,6 +14,8 @@ use App\Projects\Data\ProjectExportAttemptData;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,9 +29,9 @@ final class LocalCommandPage extends SetupStepPageLayout
     public const string COMPONENT = 'setups/LocalCommand';
 
     /**
-     * @var list<string>
+     * @var ClosureLazy|list<string>
      */
-    public array $instructions;
+    public ClosureLazy|array $instructions;
 
     public string $commandLabel;
 
@@ -40,9 +42,9 @@ final class LocalCommandPage extends SetupStepPageLayout
     public string $expiredLine;
 
     /**
-     * @var list<string>
+     * @var ClosureLazy|list<string>
      */
-    public array $notes;
+    public ClosureLazy|array $notes;
 
     #[Resolver(AwaitedAttemptResolver::class, live: LiveEvents::PAGE_CHANGES)]
     public LiveProp|ProjectExportAttemptData|null $awaitedAttempt;
@@ -51,9 +53,9 @@ final class LocalCommandPage extends SetupStepPageLayout
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $installation,
     ) {
-        $this->instructions = self::instructionsOn($installation);
+        $this->instructions = Lazy::closure(fn () => self::instructionsOn($installation));
         $this->commandLabel = self::commandLabelOn($installation);
-        $this->notes = self::notesOn($installation);
+        $this->notes = Lazy::closure(fn () => self::notesOn($installation));
         $this->issueLabel = 'Show a new command';
         $this->connectingLine = 'Connecting the folder your machine reported';
         $this->expiredLine = 'This command has expired.';

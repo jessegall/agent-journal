@@ -31,6 +31,7 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -69,30 +70,23 @@ final class SettingsPage extends ListPageLayout
     }
 
     #[Computed]
-    public FormData $saveForm {
-        get => FormData::forAction('save', 'Save setting', route('settings.save', absolute: false));
+    public ClosureLazy|FormData $saveForm {
+        get => Lazy::closure(fn () => FormData::forAction('save', 'Save setting', route('settings.save', absolute: false)));
     }
 
     #[Computed]
-    public FormData $switchForm {
-        get => FormData::forAction('switch', 'Switch group', route('settings.switch', absolute: false));
+    public ClosureLazy|FormData $switchForm {
+        get => Lazy::closure(fn () => FormData::forAction('switch', 'Switch group', route('settings.switch', absolute: false)));
     }
 
     #[Computed]
-    public FormData $resetForm {
-        get => FormData::forAction('reset', 'Reset to defaults', route('settings.reset', absolute: false));
+    public ClosureLazy|FormData $resetForm {
+        get => Lazy::closure(fn () => FormData::forAction('reset', 'Reset to defaults', route('settings.reset', absolute: false)));
     }
 
     #[Computed]
-    public ServiceListLabels $serviceLabels {
-        get => ServiceListLabels::from([
-            'engine' => 'engine services',
-            'agents' => 'agent containers',
-            'updating' => 'Updating',
-            'missing' => 'Not reporting',
-            'down' => 'down',
-            'running' => 'All running',
-        ]);
+    public ClosureLazy|ServiceListLabels $serviceLabels {
+        get => Lazy::closure($this->serviceListLabels(...));
     }
 
     /**
@@ -102,7 +96,7 @@ final class SettingsPage extends ListPageLayout
         #[Resolver(SettingsSectionResolver::class)]
         public readonly string $section,
         #[Resolver(SettingsServiceGroupResolver::class)]
-        public readonly ServiceGroup $serviceGroup,
+        public readonly ClosureLazy|ServiceGroup $serviceGroup,
         #[Resolver(SettingsServiceResolver::class)]
         public readonly string $service,
         #[Resolver(SetupRequiredResolver::class)]
@@ -186,5 +180,17 @@ final class SettingsPage extends ListPageLayout
             ...parent::with(),
             $data->value => $this->live->version($data),
         ];
+    }
+
+    private function serviceListLabels(): ServiceListLabels
+    {
+        return ServiceListLabels::from([
+            'engine' => 'engine services',
+            'agents' => 'agent containers',
+            'updating' => 'Updating',
+            'missing' => 'Not reporting',
+            'down' => 'down',
+            'running' => 'All running',
+        ]);
     }
 }

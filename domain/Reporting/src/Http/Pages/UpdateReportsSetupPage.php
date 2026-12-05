@@ -11,8 +11,11 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Settings\Data\IntegerChoiceOptionData;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
 use Domain\Reporting\Http\Pages\Resolvers\ReporterSwitchResolver;
+use Domain\Reporting\Http\Pages\Resolvers\SwitchItemResolver;
 use Domain\Reporting\Settings\ReporterSettings;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,31 +27,38 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'reporting/UpdateReportsSetup';
 
-    public ListPageItemData $switchItem;
+    #[Resolver(SwitchItemResolver::class)]
+    public ClosureLazy|ListPageItemData $switchItem;
 
-    public ListPageItemData $intervalItem;
+    public ClosureLazy|ListPageItemData $intervalItem;
 
     /**
-     * @var list<IntegerChoiceOptionData>
+     * @var ClosureLazy|list<IntegerChoiceOptionData>
      */
     #[DataCollectionOf(IntegerChoiceOptionData::class)]
-    public array $intervalOptions;
+    public ClosureLazy|array $intervalOptions;
 
     public function __construct(
         #[Resolver(ReporterSwitchResolver::class)]
-        public readonly ReporterSwitchData $reporter,
+        public readonly ClosureLazy|ReporterSwitchData $reporter,
     ) {
-        $switchLine = $reporter->isOn ? 'On. A report is filed every few hours.' : 'Off. No reports are filed.';
+        $this->intervalItem = Lazy::closure($this->intervalItemData(...));
+        $this->intervalOptions = Lazy::closure($this->intervalOptionList(...));
+    }
 
-        $this->switchItem = ListPageItemData::from([
-            'key' => 'update-reports',
-            'label' => 'Update reports',
-            'line' => $switchLine,
-        ]);
+    private function intervalItemData(): ListPageItemData
+    {
+        return ListPageItemData::from(['key' => 'interval', 'label' => 'How often']);
+    }
 
-        $this->intervalItem = ListPageItemData::from(['key' => 'interval', 'label' => 'How often']);
+    /**
+     * @return list<IntegerChoiceOptionData>
+     */
+    private function intervalOptionList(): array
+    {
         $intervals = array_keys(ReporterSettings::INTERVALS);
-        $this->intervalOptions = array_map($this->intervalOptionOf(...), $intervals);
+
+        return array_map($this->intervalOptionOf(...), $intervals);
     }
 
     private function intervalOptionOf(int $hours): IntegerChoiceOptionData

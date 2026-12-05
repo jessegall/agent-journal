@@ -83,6 +83,7 @@ target: PlanPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type PlanOutlineData = {
 readonly phases: PhaseHeadingData[],
@@ -97,6 +98,7 @@ readonly tabs: ChildPageTabData[],
 export type PlanPhasePage = {
 target: PlanPhasePageTargetData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type PlanPhasePageTargetData = {
 readonly planNumber: string,
@@ -176,6 +178,7 @@ export type PlanStatus = 'planned' | 'reviewing' | 'started' | 'paused' | 'cance
 export type PlanTaskPage = {
 target: PlanTaskPageTargetData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type PlanTaskPageTargetData = {
 readonly planNumber: string,
@@ -192,6 +195,7 @@ target: PlanPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type PlanTasksTabData = {
 reader: ReaderPage,
@@ -219,9 +223,11 @@ readonly name: string,
 };
 export type PlansIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type PlansPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type StartPlanData = {
 readonly planId: string,

@@ -10,11 +10,16 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Profiles\Resolvers\ProfilePageTargetResolver;
 use App\Http\Pages\Profiles\Resolvers\ProfileSettingsEditorResolver;
 use App\Http\Pages\Profiles\Resolvers\ProfileSkillsResolver;
+use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfilePageTargetData;
 use App\Http\View\Profiles\ProfileSkills;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -32,8 +37,38 @@ final class ProfileShowPage extends ProfilesPageLayout
      */
     #[Computed]
     #[LiteralTypeScriptType('Record<string, string>')]
-    public array $texts {
-        get => [
+    public ClosureLazy|array $texts {
+        get => Lazy::closure($this->pageTexts(...));
+    }
+
+    #[Resolver(ProfilePageTargetResolver::class)]
+    public ClosureLazy|ProfilePageTargetData $target;
+
+    #[Hidden, FromContainer(ProfilesRequest::class)]
+    public ProfilesRequest $request;
+
+    #[Resolver(ProfileSkillsResolver::class)]
+    public ClosureLazy|ProfileSkills|Optional $skills;
+
+    #[Resolver(ProfileSettingsEditorResolver::class)]
+    public ClosureLazy|ProfileSettingsEditorData|Optional $editor;
+
+    protected function slotComponent(): PageComponentData
+    {
+        return new PageComponentData(null, 'pages/profiles/partials/ProfileReader');
+    }
+
+    protected function selectedKey(): string
+    {
+        return (string) $this->request->targetProfileKey();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function pageTexts(): array
+    {
+        return [
             'edit' => 'Edit profile',
             'editScript' => 'Edit script',
             'cancel' => 'Cancel',
@@ -96,24 +131,5 @@ final class ProfileShowPage extends ProfilesPageLayout
             'uncertain' => 'The journal did not answer. Your changes are still here.',
             'applied' => 'Applied as revision :revision. New agents start with it; running ones keep theirs.',
         ];
-    }
-
-    #[Resolver(ProfilePageTargetResolver::class)]
-    public ProfilePageTargetData $target;
-
-    #[Resolver(ProfileSkillsResolver::class)]
-    public ProfileSkills|Optional $skills;
-
-    #[Resolver(ProfileSettingsEditorResolver::class)]
-    public ProfileSettingsEditorData|Optional $editor;
-
-    protected function slotComponent(): PageComponentData
-    {
-        return new PageComponentData(null, 'pages/profiles/partials/ProfileReader');
-    }
-
-    protected function selectedKey(): string
-    {
-        return $this->target->key;
     }
 }

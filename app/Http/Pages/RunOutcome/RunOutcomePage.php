@@ -11,6 +11,7 @@ use App\Http\Pages\RunOutcome\Resolvers\RunOutcomeSummaryResolver;
 use App\Processes\Data\RunOutcomeSummaryData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,7 +28,7 @@ final class RunOutcomePage extends PageObject
         #[Resolver(OutcomeRunIdResolver::class)]
         public readonly string $runId,
         #[Resolver(RunOutcomeSummaryResolver::class)]
-        public readonly RunOutcomeSummaryData|Optional $summary,
+        public readonly ClosureLazy|RunOutcomeSummaryData|Optional $summary,
     ) {}
 
     public function title(): string

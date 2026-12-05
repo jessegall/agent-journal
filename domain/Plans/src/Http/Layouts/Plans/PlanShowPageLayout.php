@@ -11,8 +11,13 @@ use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Plans\Http\Pages\Plans\Data\PlanPageTargetData;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanPageTargetResolver;
+use Domain\Plans\Http\Requests\PlanRequest;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one plan beside the Plans list: Share and the plan's tabs, each tab a page of its own at its own address.
@@ -22,7 +27,10 @@ abstract class PlanShowPageLayout extends PlansPageLayout implements ChildPage, 
     use ProvidesChildPages;
 
     #[Resolver(PlanPageTargetResolver::class)]
-    public PlanPageTargetData $target;
+    public ClosureLazy|PlanPageTargetData $target;
+
+    #[Hidden, FromContainer(PlanRequest::class)]
+    public PlanRequest $request;
 
     /**
      * The key of the tab this page is.
@@ -36,8 +44,8 @@ abstract class PlanShowPageLayout extends PlansPageLayout implements ChildPage, 
      * The component drawn below the tabs.
      */
     #[Computed]
-    public PageComponentData $tabComponent {
-        get => $this->tabComponent ??= $this->relativeComponent(static::tabComponentPath());
+    public ClosureLazy|PageComponentData $tabComponent {
+        get => Lazy::closure(fn () => $this->relativeComponent(static::tabComponentPath()));
     }
 
     /**
@@ -57,6 +65,6 @@ abstract class PlanShowPageLayout extends PlansPageLayout implements ChildPage, 
 
     protected function selectedKey(): string
     {
-        return $this->target->card->number;
+        return (string) $this->request->targetNumber();
     }
 }

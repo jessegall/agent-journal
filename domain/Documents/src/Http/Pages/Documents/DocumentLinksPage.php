@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Data\RecordLinksSectionData;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentLinksResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class DocumentLinksPage extends DocumentShowPageLayout
     public const string ROUTE = 'documents.document-links';
 
     #[Resolver(DocumentLinksResolver::class)]
-    public RecordLinksSectionData $links;
+    public ClosureLazy|RecordLinksSectionData $links;
 
     public static function key(): string
     {

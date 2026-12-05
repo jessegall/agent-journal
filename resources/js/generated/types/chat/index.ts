@@ -21,18 +21,20 @@ toolCall?: AgentToolCallDetailData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFacts,
-target?: AgentPageTargetData,
+target: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AgentChatsPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,
-target?: AgentPageTargetData,
+target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AgentDispatchInput = {
 readonly agentId: string,
@@ -116,9 +118,10 @@ terminal: AgentTerminalData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFacts,
-target?: AgentPageTargetData,
+target: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AuthorType = 'agent' | 'user';
 export type CardWidth = 'fitted' | 'full';
@@ -129,6 +132,7 @@ target: ChatPageTargetData,
 panel: ChatPanelData,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
+title?: string | null,
 };
 export type ChatCandidatesData = {
 readonly candidates: ParticipantData[],
@@ -190,6 +194,7 @@ export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
 export type ChatPage = {
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
+title?: string | null,
 };
 export type ChatPageTargetData = {
 readonly id: string,
@@ -212,6 +217,7 @@ target: ChatPageTargetData,
 panel: ChatPanelData,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
+title?: string | null,
 };
 export type ChatWindowData = {
 readonly agents: AgentOptionData[],
@@ -326,6 +332,7 @@ readonly projectChoices: ProjectChoiceData[],
 readonly startProjectId: string | null,
 readonly chat: ChatWindowData,
 readonly addAccountForm?: AccountListData,
+title?: string | null,
 };
 export type OutputBlockData = {
 readonly stream: OutputStream,

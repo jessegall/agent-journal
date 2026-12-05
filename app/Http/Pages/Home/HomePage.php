@@ -17,6 +17,7 @@ use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,21 +32,21 @@ final class HomePage extends PageObject
     public string $headline;
 
     /**
-     * @var list<HomeNeedData>
+     * @var ClosureLazy|list<HomeNeedData>
      */
     #[Resolver(HomeNeedsResolver::class)]
     #[DataCollectionOf(HomeNeedData::class)]
-    public array $needs;
+    public ClosureLazy|array $needs;
 
     /**
-     * @var list<HomeFigureData>
+     * @var ClosureLazy|list<HomeFigureData>
      */
     #[Resolver(HomeFiguresResolver::class)]
     #[DataCollectionOf(HomeFigureData::class)]
-    public array $figures;
+    public ClosureLazy|array $figures;
 
     #[Resolver(HomeUnreadResolver::class)]
-    public HomeUnreadData|Optional $unread;
+    public ClosureLazy|HomeUnreadData|Optional $unread;
 
     /**
      * Today, as Home's briefing opens.

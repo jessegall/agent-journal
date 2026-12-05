@@ -8,6 +8,7 @@ use App\Http\Data\LoginInput;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Login\Resolvers\LoginFormResolver;
 use App\Http\Pages\PageObject;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,7 +21,7 @@ final class LoginPage extends PageObject
 
     public function __construct(
         #[Resolver(LoginFormResolver::class)]
-        public readonly LoginInput $form,
+        public readonly ClosureLazy|LoginInput $form,
     ) {}
 
     public function component(): string

@@ -48,6 +48,7 @@ export type SequenceRunStatus = 'running' | 'finished' | 'cancelled';
 export type SequenceRunsPage = {
 readonly run?: SequenceRunItem,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type SequenceStepData = {
 readonly id: string,
@@ -59,4 +60,5 @@ export type SequencesPage = {
 readonly chosen?: SequenceDetail,
 readonly editor?: SequenceEditorSectionData,
 layout: ListPageLayoutData,
+title?: string | null,
 };

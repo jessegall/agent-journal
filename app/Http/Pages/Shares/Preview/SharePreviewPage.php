@@ -7,7 +7,13 @@ namespace App\Http\Pages\Shares\Preview;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Shares\Preview\Resolvers\SharePreviewResolver;
+use App\Http\Requests\Sharing\SharePreviewPageRequest;
+use App\Records\Contracts\RecordRepository;
 use App\Sharing\Data\SharePreviewData;
+use App\Support\RecordReference;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,12 +27,20 @@ final class SharePreviewPage extends PageObject
 
     public function __construct(
         #[Resolver(SharePreviewResolver::class)]
-        public readonly SharePreviewData $preview,
+        public readonly ClosureLazy|SharePreviewData $preview,
+        #[Hidden, FromContainer(SharePreviewPageRequest::class)]
+        public readonly SharePreviewPageRequest $request,
+        #[Hidden, FromContainer(RecordRepository::class)]
+        public readonly RecordRepository $records,
     ) {}
 
     public function title(): string
     {
-        return "Share {$this->preview->rootTitle}";
+        $rootReference = RecordReference::parse($this->request->rootReference());
+        $root = $this->records->identify($rootReference);
+        $card = $this->records->card($root);
+
+        return "Share {$card->title}";
     }
 
     public function component(): string

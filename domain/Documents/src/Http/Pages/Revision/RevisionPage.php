@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Revision;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Documents\Data\RevisionView;
+use Domain\Documents\Http\Pages\Revision\Resolvers\ReaderPageResolver;
 use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionBodyHtmlResolver;
 use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionResolver;
+use Domain\Documents\Http\Requests\RevisionPageRequest;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,14 +26,8 @@ final class RevisionPage extends PageObject
 {
     public const string COMPONENT = 'documents/Revision';
 
-    #[Computed]
-    public ReaderPage $reader {
-        get => ReaderPage::from([
-            'title' => $this->revision->title,
-            'subtitle' => $this->revision->abstract,
-            'actions' => ['secondary' => $this->currentTextActions()],
-        ]);
-    }
+    #[Resolver(ReaderPageResolver::class)]
+    public ClosureLazy|ReaderPage $reader;
 
     #[Computed]
     public string $savedLabel {
@@ -48,28 +46,16 @@ final class RevisionPage extends PageObject
 
     public function __construct(
         #[Resolver(RevisionResolver::class)]
-        public readonly RevisionView $revision,
+        public readonly ClosureLazy|RevisionView $revision,
         #[Resolver(RevisionBodyHtmlResolver::class)]
         public readonly string $bodyHtml,
+        #[Hidden, FromContainer(RevisionPageRequest::class)]
+        public readonly RevisionPageRequest $request,
     ) {}
-
-    /**
-     * @return list<PageActionData>
-     */
-    private function currentTextActions(): array
-    {
-        if (! $this->revision->isHistorical) {
-            return [];
-        }
-
-        $url = route('documents.document', $this->revision->documentNumber, false);
-
-        return [PageActionData::visit('Current text', $url)];
-    }
 
     public function title(): string
     {
-        return "Doc {$this->revision->documentNumber}, revision {$this->revision->number}";
+        return "Doc {$this->request->documentNumber()}, revision {$this->request->revisionNumber()}";
     }
 
     public function component(): string

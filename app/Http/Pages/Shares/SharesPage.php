@@ -10,6 +10,7 @@ use App\Http\Pages\Shares\Resolvers\ShareFiltersResolver;
 use App\Http\Pages\Shares\Resolvers\ShareListResolver;
 use App\Http\View\Sharing\ShareList;
 use App\Sharing\Data\ShareFiltersData;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,9 +24,9 @@ final class SharesPage extends PageObject
 
     public function __construct(
         #[Resolver(ShareFiltersResolver::class)]
-        public readonly ShareFiltersData $filters,
+        public readonly ClosureLazy|ShareFiltersData $filters,
         #[Resolver(ShareListResolver::class)]
-        public readonly ShareList $shares,
+        public readonly ClosureLazy|ShareList $shares,
     ) {}
 
     public function title(): string

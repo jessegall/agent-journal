@@ -11,6 +11,7 @@ use App\Http\Pages\Run\Resolvers\RunWindowResolver;
 use App\Processes\Data\RunWindowData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,7 +28,7 @@ final class RunPage extends PageObject
         #[Resolver(RunPageRunIdResolver::class)]
         public readonly string $runId,
         #[Resolver(RunWindowResolver::class)]
-        public readonly RunWindowData|Optional $run,
+        public readonly ClosureLazy|RunWindowData|Optional $run,
     ) {}
 
     public function title(): string

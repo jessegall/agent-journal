@@ -35,8 +35,8 @@ final class SequencesControllerIndexGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)
                 ->where('layout.items.0.key', $sequenceId)
                 ->where('layout.items.0.line', '1 step')
-                ->missing('chosen')
-                ->missing('editor')
+                ->where('chosen', null)
+                ->where('editor', null)
                 ->etc(),
         );
     }

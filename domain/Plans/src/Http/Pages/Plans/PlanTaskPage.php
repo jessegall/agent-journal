@@ -9,6 +9,10 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\Http\Pages\Plans\Data\PlanTaskPageTargetData;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanTaskPageTargetResolver;
+use Domain\Plans\Http\Requests\PlanTaskRequest;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -18,7 +22,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PlanTaskPage extends PlansPageLayout
 {
     #[Resolver(PlanTaskPageTargetResolver::class)]
-    public PlanTaskPageTargetData $target;
+    public ClosureLazy|PlanTaskPageTargetData $target;
+
+    #[Hidden, FromContainer(PlanTaskRequest::class)]
+    public PlanTaskRequest $request;
 
     protected function slotComponent(): PageComponentData
     {
@@ -27,6 +34,6 @@ final class PlanTaskPage extends PlansPageLayout
 
     protected function selectedKey(): string
     {
-        return $this->target->planNumber;
+        return (string) $this->request->planNumber();
     }
 }

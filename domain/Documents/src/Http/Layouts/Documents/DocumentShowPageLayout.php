@@ -11,9 +11,14 @@ use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentPageTargetResolver;
+use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Models\LibraryEntry;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one document beside the library: its header and its tabs, each tab a page of its own at its own address.
@@ -23,7 +28,10 @@ abstract class DocumentShowPageLayout extends DocumentsPageLayout implements Chi
     use ProvidesChildPages;
 
     #[Resolver(DocumentPageTargetResolver::class)]
-    public DocumentPageTargetData $target;
+    public ClosureLazy|DocumentPageTargetData $target;
+
+    #[Hidden, FromContainer(DocumentPageRequest::class)]
+    public DocumentPageRequest $request;
 
     /**
      * The key of the tab this page is.
@@ -37,8 +45,8 @@ abstract class DocumentShowPageLayout extends DocumentsPageLayout implements Chi
      * The component drawn below the tabs.
      */
     #[Computed]
-    public PageComponentData $tabComponent {
-        get => $this->tabComponent ??= $this->relativeComponent(static::tabComponentPath());
+    public ClosureLazy|PageComponentData $tabComponent {
+        get => Lazy::closure(fn () => $this->relativeComponent(static::tabComponentPath()));
     }
 
     /**
@@ -58,6 +66,6 @@ abstract class DocumentShowPageLayout extends DocumentsPageLayout implements Chi
 
     protected function selectedKey(): string
     {
-        return LibraryEntry::DOCUMENT.'-'.$this->target->document->number;
+        return LibraryEntry::DOCUMENT.'-'.$this->request->targetNumber();
     }
 }

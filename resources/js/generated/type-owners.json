@@ -4410,6 +4410,18 @@
         "module": "generated/types/integrations/index.ts"
     },
     {
+        "class": "Domain\\Integrations\\Enums\\CredentialServiceOperation",
+        "owner": "integrations",
+        "symbol": "CredentialServiceOperation",
+        "module": "generated/types/integrations/index.ts"
+    },
+    {
+        "class": "Domain\\Integrations\\Enums\\CredentialServiceRefusal",
+        "owner": "integrations",
+        "symbol": "CredentialServiceRefusal",
+        "module": "generated/types/integrations/index.ts"
+    },
+    {
         "class": "Domain\\Integrations\\Enums\\CredentialSource",
         "owner": "integrations",
         "symbol": "CredentialSource",

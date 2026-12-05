@@ -11,6 +11,7 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,10 +23,10 @@ final class AgentSubagentsPage extends AgentShowPageLayout
     public const string ROUTE = 'agents.subagents';
 
     /**
-     * @var list<ListPageItemData>
+     * @var ClosureLazy|list<ListPageItemData>
      */
     #[Resolver(AgentSubagentItemsResolver::class), DataCollectionOf(ListPageItemData::class)]
-    public array $subagentItems;
+    public ClosureLazy|array $subagentItems;
 
     public static function key(): string
     {

@@ -12,6 +12,7 @@ use Domain\Rules\Data\RuleView;
 use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
 use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,7 +25,7 @@ final class RuleShowPage extends RulesPageLayout
     public const string ROUTE = 'rules.rule';
 
     #[Resolver(RuleViewResolver::class)]
-    public RuleView|Optional $target;
+    public ClosureLazy|RuleView|Optional $target;
 
     protected function slotComponent(): PageComponentData
     {

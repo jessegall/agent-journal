@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
+use App\Http\Pages\Props\DeepMergeValue;
+use Inertia\AlwaysProp;
 use Inertia\LiveProp;
+use Inertia\MergeProp;
+use Inertia\OnceProp;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpPropertyNode;
 use Spatie\TypeScriptTransformer\References\ClassStringReference;
 use Spatie\TypeScriptTransformer\Transformers\ClassPropertyProcessors\ClassPropertyProcessor;
@@ -15,11 +20,23 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptUnion;
 
 /**
- * Leaves LiveProp out of a page property's type: a live prop is sent with every page, so its type is its value alone
- * and stays required.
+ * Leaves out of a page property's type the prop types a full visit always sends, so the property's type is its value
+ * alone and stays required; a prop that may be missing (optional or deferred) is left to be marked optional.
  */
-final class LiveValueTypeProcessor implements ClassPropertyProcessor
+final class SentValueTypeProcessor implements ClassPropertyProcessor
 {
+    /**
+     * The prop types whose value every full visit sends, however lazily it is worked out.
+     */
+    public const array SENT_TYPES = [
+        ClosureLazy::class,
+        LiveProp::class,
+        AlwaysProp::class,
+        OnceProp::class,
+        MergeProp::class,
+        DeepMergeValue::class,
+    ];
+
     public function execute(
         PhpPropertyNode $phpPropertyNode,
         TypeNode|null $annotation,
@@ -54,6 +71,6 @@ final class LiveValueTypeProcessor implements ClassPropertyProcessor
             return true;
         }
 
-        return $type->reference->classString !== LiveProp::class;
+        return ! in_array($type->reference->classString, self::SENT_TYPES, true);
     }
 }

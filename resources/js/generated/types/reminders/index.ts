@@ -26,4 +26,5 @@ readonly updatedAt: string | null,
 export type ReminderStatus = 'open' | 'done' | 'cancelled';
 export type RemindersPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };

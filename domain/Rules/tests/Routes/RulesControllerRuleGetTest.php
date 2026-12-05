@@ -51,7 +51,7 @@ final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('rules.rule', ['rule' => 'gone']))->assertInertia(
-            fn (AssertableInertia $page) => $page->missing('target')->has('layout.slotComponent')->has('layout.start.title'),
+            fn (AssertableInertia $page) => $page->where('target', null)->has('layout.slotComponent')->has('layout.start.title'),
         );
     }
 

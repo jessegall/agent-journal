@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Plans\Data\PlanTasksTabData;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanTasksTabResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class PlanTasksPage extends PlanShowPageLayout
     public const string ROUTE = 'plans.plan';
 
     #[Resolver(PlanTasksTabResolver::class)]
-    public PlanTasksTabData $outline;
+    public ClosureLazy|PlanTasksTabData $outline;
 
     public static function key(): string
     {

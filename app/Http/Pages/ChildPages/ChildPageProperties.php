@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ChildPages;
 
+use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
@@ -91,9 +92,15 @@ final readonly class ChildPageProperties
         return $this->isPageValue($property) && $readOnRequest === [];
     }
 
+    /**
+     * A lazy prop its resolver fills with the record's data, which every page of the record shares; a computed prop is
+     * worked out from the page itself, such as the tab's component, so each page sends its own.
+     */
     private function isLoadedLazily(ReflectedProperty $property): bool
     {
-        return $this->isPageValue($property) && in_array(ClosureLazy::class, $this->typeNames($property), true);
+        $isLazy = in_array(ClosureLazy::class, $this->typeNames($property), true);
+
+        return $this->isPageValue($property) && $isLazy && $property->isMarkedWith(Resolver::class);
     }
 
     private function isPageValue(ReflectedProperty $property): bool

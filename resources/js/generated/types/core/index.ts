@@ -8,7 +8,7 @@ import { SetupOptionData } from '../setups';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
-export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin';
+export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin' | 'inspect_agent_cleanup' | 'create_agent_cleanup' | 'change_agent_cleanup' | 'run_agent_cleanup' | 'control_agent_terminal' | 'configure_agent_dispatch' | 'take_assignment' | 'administer_documents' | 'read_all_messages' | 'administer_messages' | 'configure_agent_start' | 'administer_profiles' | 'request_share' | 'create_shares' | 'edit_shares' | 'configure_processes' | 'administer_processes' | 'verify_restored_output' | 'create_skills' | 'edit_skills' | 'start_task_run' | 'change_task_run';
 export type AccountListItemData = {
 readonly account: AccountSummaryData,
 readonly key: string,
@@ -33,6 +33,7 @@ renewed: string,
 addForm: AccountListData,
 readonly back: string | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AccountResource = {
 readonly id: string,
@@ -50,19 +51,23 @@ export type AccountShowPage = {
 target: AccountPageTargetData,
 readonly back: string | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AccountsIndexPage = {
 readonly back: string | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AccountsNewPage = {
 addForm: AccountListData,
 readonly back: string | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AccountsPageLayout = {
 readonly back: string | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 export type ActivityEntryResource = {
@@ -91,11 +96,12 @@ readonly updatedAt: string | null,
 };
 export type AgentGeneralPage = {
 facts: AgentRunFacts,
-target?: AgentPageTargetData,
+target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AgentListFilter = '' | 'all';
 export type AgentPageTargetData = {
@@ -196,11 +202,12 @@ readonly updatedAt: string | null,
 };
 export type AgentSessionsPage = {
 sessionItems: AgentSessionListItemData[],
-target?: AgentPageTargetData,
+target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AgentSheetData = {
 readonly key: string,
@@ -237,11 +244,12 @@ readonly updatedAt: string | null,
 };
 export type AgentSubagentsPage = {
 subagentItems: ListPageItemData[],
-target?: AgentPageTargetData,
+target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AgentToolCallResource = {
 readonly id: string,
@@ -257,9 +265,11 @@ readonly updatedAt: string,
 };
 export type AgentsIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type AgentsPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type Alignment = 'start' | 'center' | 'end' | 'between';
 export type AssignmentData = {
@@ -416,6 +426,7 @@ export type GatewaysPage = {
 readonly isSharingRunning: boolean,
 readonly revisions: GatewayRevisionData[],
 readonly configure: GatewayConfigureSectionData,
+title?: string | null,
 };
 export type GenerationStatus = 'ready' | 'failed' | 'retired';
 export type GivenSkill = {
@@ -449,6 +460,7 @@ unread?: HomeUnreadData,
 date: string,
 weekLabel: string,
 needsLabel: string,
+title?: string | null,
 };
 export type HomeUnreadData = {
 readonly label: string,
@@ -563,6 +575,7 @@ export type ListenerLane = 'in-command-transaction' | 'after-commit' | 'durable'
 export type LogicOperator = 'AND' | 'OR' | 'NOT';
 export type LoginPage = {
 readonly form: LoginInput,
+title?: string | null,
 };
 export type MarkTone = 'own' | 'current-color';
 export type MenuConfirmationData = {
@@ -975,6 +988,7 @@ readonly tests: ScriptTestPanelData,
 readonly editorPanelLabel: string,
 readonly editorPanel?: string,
 readonly editorConversation?: unknown,
+title?: string | null,
 };
 export type ProfileSettingsData = {
 readonly label: string,
@@ -1005,6 +1019,7 @@ target: ProfilePageTargetData,
 skills?: ProfileSkills,
 editor?: ProfileSettingsEditorData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ProfileSkillChange = {
 readonly skill: string,
@@ -1043,9 +1058,11 @@ readonly updatedAt: string | null,
 };
 export type ProfilesIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ProfilesPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ProjectAgentItem = {
 readonly id: string,
@@ -1149,6 +1166,7 @@ readonly exportAttempt: ProjectExportAttemptData | null,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ProjectWorktreeItem = {
 readonly id: string,
@@ -1186,6 +1204,7 @@ readonly exportAttempt: ProjectExportAttemptData | null,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ProjectsPageLayout = {
 readonly projects: ProjectData[],
@@ -1195,6 +1214,7 @@ readonly exportAttempt: ProjectExportAttemptData | null,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ReadEntitlementType = 'grant' | 'named' | 'resolver';
 export type ReadEvidence = 'claude-skill-tool' | 'full-file-read';
@@ -1352,11 +1372,13 @@ readonly approvedAt: string,
 };
 export type RunListPage = {
 readonly items: RunListItemData[],
+title?: string | null,
 };
 export type RunOrigin = 'host' | 'watched';
 export type RunOutcomePage = {
 readonly runId: string,
 readonly summary?: RunOutcomeSummaryData,
+title?: string | null,
 };
 export type RunOutcomeResource = {
 readonly id: string,
@@ -1369,6 +1391,7 @@ readonly updatedAt: string | null,
 export type RunPage = {
 readonly runId: string,
 readonly run?: RunWindowData,
+title?: string | null,
 };
 export type RunPresentation = 'starting' | 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
 export type RunResultConflictResource = {
@@ -1397,6 +1420,7 @@ readonly scenario: ScriptScenario,
 export type ScriptExampleShowPage = {
 target: ScriptTemplatePageTargetData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ScriptOperandType = 'command' | 'condition' | 'logic' | 'dispatch' | 'text';
 export type ScriptScenario = {
@@ -1449,12 +1473,15 @@ readonly description: string,
 export type ScriptTemplateShowPage = {
 target: ScriptTemplatePageTargetData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ScriptTemplatesIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ScriptTemplatesPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ScriptTestPanelData = {
 readonly recordings: Record<string, string[]>,
@@ -1614,8 +1641,9 @@ readonly section: string,
 readonly serviceGroup: ServiceGroup,
 readonly service: string,
 readonly isSetupRequired: boolean,
-readonly groups?: SettingsGroupView[],
+readonly groups: SettingsGroupView[],
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type SettingsRecordResource = {
 readonly id: string,
@@ -1643,6 +1671,7 @@ target: SharePageTargetData,
 controls: ShareControlsSectionData,
 runtime: ShareRuntimeData,
 tab: string,
+title?: string | null,
 };
 export type ShareAuditResource = {
 readonly id: string,
@@ -1659,6 +1688,7 @@ target: SharePageTargetData,
 controls: ShareControlsSectionData,
 runtime: ShareRuntimeData,
 tab: string,
+title?: string | null,
 };
 export type ShareDetailsView = {
 readonly state: string,
@@ -1731,6 +1761,7 @@ readonly tabs: ChildPageTabData[],
 };
 export type SharePreviewPage = {
 readonly preview: SharePreviewData,
+title?: string | null,
 };
 export type SharePreviewResource = {
 readonly id: string,
@@ -1769,6 +1800,7 @@ readonly updatedAt: string | null,
 export type SharesPage = {
 readonly filters: ShareFiltersData,
 readonly shares: ShareList,
+title?: string | null,
 };
 export type ShellCommandClassificationResource = {
 readonly id: string,
@@ -1801,7 +1833,8 @@ readonly target: string | null,
 };
 export type ShellRequestPage = {
 readonly requestId: string,
-readonly detail?: RequestWindowData,
+readonly detail: RequestWindowData,
+title?: string | null,
 };
 export type ShellRequestResource = {
 readonly id: string,
@@ -1821,9 +1854,10 @@ export type ShellRequestsPage = {
 readonly search: string | null,
 readonly status: RequestStatus | null,
 readonly sort: RequestSort,
-readonly requests?: RequestList,
-readonly ruleItems?: ClassificationRuleListItemData[],
-readonly bundles?: BundleListSectionData,
+readonly requests: RequestList,
+readonly ruleItems: ClassificationRuleListItemData[],
+readonly bundles: BundleListSectionData,
+title?: string | null,
 };
 export type SignInAttemptResource = {
 readonly id: string,
@@ -1912,13 +1946,16 @@ readonly createdAt: string,
 export type SkillShowPage = {
 target: SkillPageTargetData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type SkillStateFilter = '' | 'on' | 'off';
 export type SkillsIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type SkillsPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type StackMoment = 'onEnter' | 'onResume' | 'onExit' | 'onWorkAccepted';
 export type StackStatus = 'active' | 'closed';

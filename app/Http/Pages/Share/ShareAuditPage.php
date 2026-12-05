@@ -10,6 +10,7 @@ use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\Share\Resolvers\ShareAuditResolver;
 use App\Sharing\Data\ShareAuditData;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,7 +22,7 @@ final class ShareAuditPage extends SharePageLayout implements ChildPage
     public const string ROUTE = 'sharing.share-audit';
 
     #[Resolver(ShareAuditResolver::class)]
-    public ShareAuditData $audit;
+    public ClosureLazy|ShareAuditData $audit;
 
     public static function key(): string
     {

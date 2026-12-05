@@ -26,6 +26,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -42,7 +43,7 @@ final class NewChatPage extends PageObject
      */
     public function __construct(
         #[DataCollectionOf(ProfileResource::class), Resolver(ProfilesResolver::class)]
-        public readonly Collection $profiles,
+        public readonly ClosureLazy|Collection $profiles,
         #[Resolver(DefaultProfileKeyResolver::class)]
         public readonly string $defaultProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, live: LiveEvents::PAGE_CHANGES)]

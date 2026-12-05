@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
+use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\Pages\Share\Data\SharePageTargetData;
 use App\Http\Pages\Share\Resolvers\ShareControlsResolver;
 use App\Http\Pages\Share\Resolvers\SharePageTargetResolver;
@@ -15,6 +16,9 @@ use App\Http\Pages\Share\Resolvers\ShareRuntimeResolver;
 use App\Sharing\Data\ShareControlsSectionData;
 use App\Sharing\Data\ShareRuntimeData;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every page of one share or proposal: its header, what the viewer may do with it, how its tunnel runs, and its tabs,
@@ -27,13 +31,16 @@ abstract class SharePageLayout extends PageObject implements TabPageProvider
     public const string COMPONENT = 'sharing/Share';
 
     #[Resolver(SharePageTargetResolver::class)]
-    public SharePageTargetData $target;
+    public ClosureLazy|SharePageTargetData $target;
+
+    #[Hidden, FromContainer(ShareResolver::class)]
+    public ShareResolver $shareRecord;
 
     #[Resolver(ShareControlsResolver::class)]
-    public ShareControlsSectionData $controls;
+    public ClosureLazy|ShareControlsSectionData $controls;
 
     #[Resolver(ShareRuntimeResolver::class)]
-    public ShareRuntimeData $runtime;
+    public ClosureLazy|ShareRuntimeData $runtime;
 
     /**
      * The key of the tab this page is.
@@ -53,9 +60,10 @@ abstract class SharePageLayout extends PageObject implements TabPageProvider
      */
     public function title(): string
     {
-        $noun = $this->target->isProposal ? 'Proposal' : 'Share';
+        $share = $this->shareRecord->resolve();
+        $noun = $share->isProposal() ? 'Proposal' : 'Share';
 
-        return "{$noun} {$this->target->number}";
+        return "{$noun} {$share->number}";
     }
 
     public function component(): string

@@ -12,6 +12,7 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallResolver;
 use Inertia\OptionalProp;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,7 +24,7 @@ final class AgentActivitySheetPage extends AgentSheetPageLayout
     public const string ROUTE = 'agents.activity';
 
     #[Resolver(AgentToolCallsResolver::class)]
-    public AgentToolCallsData $activity;
+    public ClosureLazy|AgentToolCallsData $activity;
 
     /**
      * The tool call a line opens, read only by the reload that opens it.

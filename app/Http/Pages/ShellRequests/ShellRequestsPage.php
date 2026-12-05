@@ -36,9 +36,9 @@ final class ShellRequestsPage extends PageObject
         #[Resolver(ShellRequestSearchResolver::class)]
         public readonly string|null $search,
         #[Resolver(ShellRequestStatusResolver::class)]
-        public readonly RequestStatus|null $status,
+        public readonly ClosureLazy|RequestStatus|null $status,
         #[Resolver(ShellRequestSortResolver::class)]
-        public readonly RequestSort $sort,
+        public readonly ClosureLazy|RequestSort $sort,
         #[Resolver(ShellRequestsResolver::class)]
         public readonly ClosureLazy|RequestList $requests,
         #[DataCollectionOf(ClassificationRuleListItemData::class), Resolver(ShellRequestRuleItemsResolver::class)]

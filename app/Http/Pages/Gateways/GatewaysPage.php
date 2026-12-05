@@ -12,6 +12,7 @@ use App\Http\Pages\PageObject;
 use App\Sharing\Data\GatewayConfigureSectionData;
 use App\Sharing\Data\GatewayRevisionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,9 +31,9 @@ final class GatewaysPage extends PageObject
         #[Resolver(SharingRunningResolver::class)]
         public readonly bool $isSharingRunning,
         #[DataCollectionOf(GatewayRevisionData::class), Resolver(GatewayRevisionsResolver::class)]
-        public readonly array $revisions,
+        public readonly ClosureLazy|array $revisions,
         #[Resolver(GatewayConfigureResolver::class)]
-        public readonly GatewayConfigureSectionData $configure,
+        public readonly ClosureLazy|GatewayConfigureSectionData $configure,
     ) {}
 
     public function title(): string

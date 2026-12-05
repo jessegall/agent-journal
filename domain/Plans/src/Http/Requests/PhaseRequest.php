@@ -43,6 +43,14 @@ final class PhaseRequest extends TargetFormRequest
         return $this->planFilters();
     }
 
+    /**
+     * The number of the plan the address names, read without a query.
+     */
+    public function planNumber(): int
+    {
+        return $this->routeNumber('plan');
+    }
+
     public function phase(): Phase
     {
         $plan = Plan::query()->findOr(

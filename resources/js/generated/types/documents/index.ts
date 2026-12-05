@@ -58,6 +58,7 @@ target: DocumentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type DocumentDraftResource = {
 readonly id: string,
@@ -91,6 +92,7 @@ target: DocumentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type DocumentLinksPage = {
 links: RecordLinksSectionData,
@@ -98,6 +100,7 @@ target: DocumentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type DocumentPageTargetData = {
 readonly document: DocumentView,
@@ -153,6 +156,7 @@ target: DocumentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type DocumentTextTabData = {
 readonly isPublic: boolean,
@@ -182,9 +186,11 @@ readonly createdAt: string,
 };
 export type DocumentsIndexPage = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type DocumentsPageLayout = {
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type DraftEditorSectionData = {
 readonly number: string,
@@ -277,6 +283,7 @@ target: ReportPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ReportLinksPage = {
 links: RecordLinksSectionData,
@@ -284,6 +291,7 @@ target: ReportPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ReportPageTargetData = {
 readonly report: ReportView,
@@ -321,6 +329,7 @@ target: ReportPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
 export type ReportTextTabData = {
 readonly isPublic: boolean,
@@ -364,6 +373,7 @@ historicalLabel: string,
 emptyLabel: string,
 readonly revision: RevisionView,
 readonly bodyHtml: string,
+title?: string | null,
 };
 export type RevisionView = {
 readonly documentNumber: string,

@@ -10,6 +10,7 @@ use App\Http\Pages\Agents\Resolvers\AgentRunFactsResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,7 +22,7 @@ class AgentGeneralPage extends AgentShowPageLayout
     public const string ROUTE = 'agents.agent';
 
     #[Resolver(AgentRunFactsResolver::class)]
-    public AgentRunFacts $facts;
+    public ClosureLazy|AgentRunFacts $facts;
 
     public static function key(): string
     {

@@ -23,4 +23,5 @@ intervalOptions: IntegerChoiceOptionData[],
 readonly reporter: ReporterSwitchData,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
+title?: string | null,
 };

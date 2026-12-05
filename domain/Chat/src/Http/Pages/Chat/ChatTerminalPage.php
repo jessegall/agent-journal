@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class ChatTerminalPage extends ChatChildPageLayout
     public const string ROUTE = 'chat.agent-terminal';
 
     #[Resolver(AgentTerminalResolver::class)]
-    public AgentTerminalData $terminal;
+    public ClosureLazy|AgentTerminalData $terminal;
 
     public static function key(): string
     {

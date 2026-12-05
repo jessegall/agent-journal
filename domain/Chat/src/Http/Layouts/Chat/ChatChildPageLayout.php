@@ -11,8 +11,13 @@ use Domain\Chat\Data\ChatPageTargetData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatPageTargetResolver;
+use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * A page of one of the chat's agents opened beside the chat at its own address, such as its terminal. Any domain or
@@ -21,14 +26,17 @@ use Spatie\LaravelData\Optional;
 abstract class ChatChildPageLayout extends ChatPage implements ChildPage
 {
     #[Resolver(ChatPageTargetResolver::class)]
-    public ChatPageTargetData $target;
+    public ClosureLazy|ChatPageTargetData $target;
+
+    #[Hidden, FromContainer(ChatAgentPageRequest::class)]
+    public ChatAgentPageRequest $request;
 
     /**
      * The panel the page opens next to the chat.
      */
     #[Computed]
-    public ChatPanelData $panel {
-        get => $this->panel ??= $this->chatPanel();
+    public ClosureLazy|ChatPanelData $panel {
+        get => Lazy::closure($this->chatPanel(...));
     }
 
     /**
@@ -45,6 +53,6 @@ abstract class ChatChildPageLayout extends ChatPage implements ChildPage
     {
         $component = new PageComponentData('Chat', static::panelComponentPath());
 
-        return new ChatPanelData(static::key(), $this->target->id, static::label(), $component);
+        return new ChatPanelData(static::key(), $this->request->targetId(), static::label(), $component);
     }
 }

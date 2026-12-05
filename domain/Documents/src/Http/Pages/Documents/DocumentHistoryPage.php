@@ -9,6 +9,7 @@ use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentHistoryResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,10 +21,10 @@ final class DocumentHistoryPage extends DocumentShowPageLayout
     public const string ROUTE = 'documents.document-history';
 
     /**
-     * @var list<RevisionCard>
+     * @var ClosureLazy|list<RevisionCard>
      */
     #[Resolver(DocumentHistoryResolver::class), DataCollectionOf(RevisionCard::class)]
-    public array $history;
+    public ClosureLazy|array $history;
 
     public static function key(): string
     {

@@ -32,7 +32,7 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
                 ->where('figures.0.value', '0')
                 ->has('headline')
                 ->has('date')
-                ->missing('unread'),
+                ->where('unread', null),
         );
     }
 

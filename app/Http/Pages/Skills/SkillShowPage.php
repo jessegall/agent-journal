@@ -8,7 +8,11 @@ use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Skills\Resolvers\SkillPageTargetResolver;
+use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillPageTargetData;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,7 +25,10 @@ final class SkillShowPage extends SkillsPageLayout
     public const string ROUTE = 'accounts.skill';
 
     #[Resolver(SkillPageTargetResolver::class)]
-    public SkillPageTargetData $target;
+    public ClosureLazy|SkillPageTargetData $target;
+
+    #[Hidden, FromContainer(SkillsRequest::class)]
+    public SkillsRequest $request;
 
     protected function slotComponent(): PageComponentData
     {
@@ -30,6 +37,6 @@ final class SkillShowPage extends SkillsPageLayout
 
     protected function selectedKey(): string
     {
-        return $this->target->skill->key;
+        return (string) $this->request->targetSkillKey();
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskProofsResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class TaskProofsPage extends TaskShowPageLayout
     public const string ROUTE = 'tasks.proofs';
 
     #[Resolver(TaskProofsResolver::class)]
-    public TaskProofsData $proofs;
+    public ClosureLazy|TaskProofsData $proofs;
 
     public static function key(): string
     {

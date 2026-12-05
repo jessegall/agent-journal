@@ -11,6 +11,7 @@ use App\Http\Pages\Agents\Resolvers\AgentSessionItemsResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,10 +23,10 @@ final class AgentSessionsPage extends AgentShowPageLayout
     public const string ROUTE = 'agents.sessions';
 
     /**
-     * @var list<AgentSessionListItemData>
+     * @var ClosureLazy|list<AgentSessionListItemData>
      */
     #[Resolver(AgentSessionItemsResolver::class), DataCollectionOf(AgentSessionListItemData::class)]
-    public array $sessionItems;
+    public ClosureLazy|array $sessionItems;
 
     public static function key(): string
     {

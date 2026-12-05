@@ -16,6 +16,7 @@ use App\Http\Requests\Agents\AgentsRequest;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
@@ -47,16 +48,16 @@ abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage
      * The component drawn below the tabs.
      */
     #[Computed]
-    public PageComponentData $tabComponent {
-        get => $this->tabComponent ??= $this->tabComponent();
+    public ClosureLazy|PageComponentData $tabComponent {
+        get => Lazy::closure(fn () => $this->tabComponent());
     }
 
     /**
      * The sheet open beside the agent; none on a page without one, so a visit from a sheet to a tab closes it.
      */
     #[Computed]
-    public AgentSheetData|null $sheet {
-        get => null;
+    public ClosureLazy|AgentSheetData|null $sheet {
+        get => Lazy::closure(fn () => null);
     }
 
     /**

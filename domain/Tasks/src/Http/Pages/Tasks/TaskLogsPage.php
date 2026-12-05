@@ -8,6 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskLogsResolver;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +20,7 @@ final class TaskLogsPage extends TaskShowPageLayout
     public const string ROUTE = 'tasks.logs';
 
     #[Resolver(TaskLogsResolver::class)]
-    public TaskLogsData $logs;
+    public ClosureLazy|TaskLogsData $logs;
 
     public static function key(): string
     {

@@ -10,6 +10,7 @@ use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\Share\Resolvers\ShareDetailsResolver;
 use App\Http\View\Sharing\ShareDetailsView;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,7 +22,7 @@ final class ShareDetailsPage extends SharePageLayout implements ChildPage
     public const string ROUTE = 'sharing.share';
 
     #[Resolver(ShareDetailsResolver::class)]
-    public ShareDetailsView $details;
+    public ClosureLazy|ShareDetailsView $details;
 
     public static function key(): string
     {

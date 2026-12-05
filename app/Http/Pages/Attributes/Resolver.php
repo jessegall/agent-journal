@@ -19,6 +19,7 @@ use Inertia\SupportsLiveUpdates;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -85,9 +86,9 @@ final readonly class Resolver implements InjectsPropertyValue
     private function lazyOf(string $lazyType): mixed
     {
         return match ($lazyType) {
-            ClosureLazy::class => Lazy::closure($this->read(...)),
-            InertiaLazy::class => Lazy::inertia($this->read(...)),
-            InertiaDeferred::class => Lazy::inertiaDeferred($this->read(...)),
+            ClosureLazy::class => Lazy::closure($this->readOrNull(...)),
+            InertiaLazy::class => Lazy::inertia($this->readOrNull(...)),
+            InertiaDeferred::class => Lazy::inertiaDeferred($this->readOrNull(...)),
             default => $this->read(),
         };
     }
@@ -109,6 +110,21 @@ final readonly class Resolver implements InjectsPropertyValue
         $resolver = Container::getInstance()->make($this->resolver);
 
         return $resolver->resolve();
+    }
+
+    /**
+     * What the resolver resolves, read when the prop is sent; a lazy prop is already named in the page, so a value
+     * that is not there is sent as null.
+     */
+    private function readOrNull(): mixed
+    {
+        $value = $this->read();
+
+        if ($value instanceof Optional) {
+            return null;
+        }
+
+        return $value;
     }
 
     public function shouldBeReplacedWhenPresentInPayload(): bool

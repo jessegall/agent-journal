@@ -1,5 +1,7 @@
 import { RepositoryPageData } from '../connections';
 import { ListPageLayoutData } from '../core';
+export type CredentialServiceOperation = 'seal' | 'erase' | 'repositories' | 'verify-repository' | 'advertisement' | 'upload-pack';
+export type CredentialServiceRefusal = 'token_refused' | 'token_unanswered' | 'unreadable';
 export type CredentialSource = 'pasted-token' | 'cli-handover';
 export type GitBodyEncoding = '' | 'gzip';
 export type GitRead = 'info/refs' | 'git-upload-pack';
@@ -48,4 +50,5 @@ export type IntegrationsPage = {
 readonly github: GithubConnectionData | null,
 readonly repositories?: RepositoryPageData,
 layout: ListPageLayoutData,
+title?: string | null,
 };
