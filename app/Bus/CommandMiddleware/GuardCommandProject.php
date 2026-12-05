@@ -81,7 +81,13 @@ final readonly class GuardCommandProject implements CommandMiddleware
 
         $actor = $this->actors->actor();
 
-        if ($actor->isJournal() || ($actor->isAgent() && $selection->isForUnassignedAgentId($actor->id))) {
+        if ($this->actors->authority()->canUseEveryProject()) {
+            return;
+        }
+
+        $canUseAgentProject = $this->actors->authority()->canUseAgentProject();
+
+        if ($canUseAgentProject && $selection->isForUnassignedAgentId($actor->id)) {
             return;
         }
 
@@ -99,7 +105,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
 
         $actor = $this->actors->actor();
 
-        if (! $actor->isUser() || ! $this->owners->isOwner($actor)) {
+        if (! $this->owners->isOwner($actor)) {
             throw CrossProjectWrite::forOwner();
         }
     }

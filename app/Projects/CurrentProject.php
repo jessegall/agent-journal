@@ -65,15 +65,15 @@ final class CurrentProject implements CurrentProjectContract
 
         $actor = $this->actors->actor();
 
-        if ($actor->isAgent()) {
+        if ($this->actors->authority()->canUseAgentProject()) {
             return $this->selectionForAgent($actor->id);
         }
 
-        if ($actor->isJournal()) {
+        if ($this->actors->authority()->canUseEveryProject()) {
             return ProjectSelection::all();
         }
 
-        if ($actor->isUser() && $this->owners->isOwner($actor)) {
+        if ($this->owners->isOwner($actor)) {
             return $this->chosen->getOrElse(ProjectSelection::all());
         }
 

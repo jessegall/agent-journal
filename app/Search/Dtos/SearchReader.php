@@ -17,9 +17,4 @@ final class SearchReader extends Dto
         public readonly ActorReference $actor,
         public readonly SearchSurface $surface,
     ) {}
-
-    public function isAgent(): bool
-    {
-        return $this->actor->isAgent();
-    }
 }

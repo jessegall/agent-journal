@@ -192,9 +192,9 @@ final class ShellScript
         $lineNumber = 0;
 
         foreach ($this->lines as $index => $line) {
-            $part = trim($line);
+            $trimmed = trim($line);
 
-            if ($part === '' || str_starts_with($part, '#')) {
+            if ($trimmed === '' || str_starts_with($trimmed, '#')) {
                 continue;
             }
 
@@ -202,9 +202,9 @@ final class ShellScript
                 $lineNumber = $index + 1;
             }
 
-            $command = trim($command.' '.rtrim($part, '\\'));
+            $command = trim($command.' '.rtrim($trimmed, '\\'));
 
-            if (str_ends_with($part, '\\') || str_ends_with($part, '|')) {
+            if (str_ends_with($trimmed, '\\') || str_ends_with($trimmed, '|')) {
                 continue;
             }
 

@@ -124,7 +124,7 @@ final class ActorCategoryScan implements FileScan
 
             foreach ($calls as $call) {
                 if ($call->name instanceof Identifier
-                    && ($call->name->toLowerString() !== 'isagentof' || self::answersPermission($branch))) {
+                    && ($call->name->toLowerString() !== 'isagentof' || self::isPermissionBranch($branch))) {
                     yield $call;
                 }
             }
@@ -143,7 +143,7 @@ final class ActorCategoryScan implements FileScan
             && in_array($node->name->toLowerString(), self::CATEGORY_CALLS, true);
     }
 
-    private static function answersPermission(If_|ElseIf_|Expr\Ternary $branch): bool
+    private static function isPermissionBranch(If_|ElseIf_|Expr\Ternary $branch): bool
     {
         if ($branch instanceof Expr\Ternary) {
             return self::isPermissionOutcome($branch->if) || self::isPermissionOutcome($branch->else);

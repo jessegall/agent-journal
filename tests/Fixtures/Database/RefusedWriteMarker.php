@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('refused_write_sentinel')]
-final class RefusedWriteSentinel extends Model
+final class RefusedWriteMarker extends Model
 {
     public $timestamps = false;
 }

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Table('pg_database')]
 final class PostgresDatabase extends Model
 {
-    public static function namedOn(string $connection, string $name): bool
+    public static function existsOn(string $connection, string $name): bool
     {
         return self::on($connection)->where('datname', $name)->exists();
     }

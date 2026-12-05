@@ -11,4 +11,9 @@ enum SearchSurface: string
 {
     case AgentTool = 'agent_tool';
     case Palette = 'palette';
+
+    public function needsReadGrant(): bool
+    {
+        return $this === self::AgentTool;
+    }
 }

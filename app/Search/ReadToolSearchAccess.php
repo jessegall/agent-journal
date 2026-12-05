@@ -52,7 +52,7 @@ abstract readonly class ReadToolSearchAccess implements SearchAccess
      */
     public function constraints(SearchReader $reader): AdmittedConstraints
     {
-        if (! $reader->isAgent()) {
+        if (! $reader->surface->needsReadGrant()) {
             return AdmittedConstraints::unrestricted();
         }
 
@@ -68,7 +68,7 @@ abstract readonly class ReadToolSearchAccess implements SearchAccess
 
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
-        if (! $reader->isAgent()) {
+        if (! $reader->surface->needsReadGrant()) {
             return true;
         }
 

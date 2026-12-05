@@ -121,7 +121,7 @@ changed_files() {
 }
 
 # Matches migration paths only after Git returned a complete diff.
-includes_migrations() {
+has_migrations() {
     local path
     while IFS= read -r path; do
         case "$path" in
@@ -168,7 +168,7 @@ write_service_logs() {
     local folder=storage/installation/service-logs refreshed profiles services service
     has_journal || return 0
     refreshed=$(date +%s)
-    if service_logs_current "$folder" "$refreshed"; then return 0; fi
+    if has_current_service_logs "$folder" "$refreshed"; then return 0; fi
     . scripts/lib/settings.sh
     profiles="$(compose_profiles) --profile updater"
     mkdir -p "$folder"
@@ -180,7 +180,7 @@ write_service_logs() {
 }
 
 # Keeps a complete log snapshot for one minute while the Compose inputs stay the same.
-service_logs_current() {
+has_current_service_logs() {
     local stamp=$1/.refreshed refreshed service input age
     [ -s "$stamp" ] || return 1
     for input in compose.yaml compose.override.yaml compose.exports.yaml .env .installed-commit; do
@@ -333,13 +333,13 @@ run_migrations() {
     fi
 
     changed=$(changed_files --diff-filter=MDR) || return
-    if includes_migrations "$changed"; then
+    if has_migrations "$changed"; then
         artisan run migrate:fresh --force
         return
     fi
 
     changed=$(changed_files) || return
-    if includes_migrations "$changed"; then
+    if has_migrations "$changed"; then
         artisan run migrate --force
     fi
 }

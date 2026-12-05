@@ -26,12 +26,11 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
 
     public function admitsPastProfile(string $command): bool
     {
-        $caller = $this->actors->actor();
-
-        if (! $caller->isAgent() || ! $this->isDispatchStep($command)) {
+        if (! $this->actors->startProfileAuthority()->isDefined() || ! $this->isDispatchStep($command)) {
             return false;
         }
 
+        $caller = $this->actors->actor();
         $agent = Agent::findWithId($caller->id)->get();
 
         return $agent->isDispatchSetOn($this->profiles->profileAuthorizationOf($agent));

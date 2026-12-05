@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DispatchSubagent;
 
 use App\Actors\ActorReference;
+use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Exceptions\StartRefused;
@@ -15,6 +16,8 @@ use Generator;
 
 final readonly class DispatchSubagentHandler implements CommandHandler
 {
+    public function __construct(private CurrentActor $actors) {}
+
     /**
      * @return Generator<int, StartAgentCommand|OpenInboxCommand|SendMessageCommand, mixed, DispatchedAgentData>
      *
@@ -24,7 +27,7 @@ final readonly class DispatchSubagentHandler implements CommandHandler
     {
         $parent = $command->dispatchedBy();
 
-        if (! $parent->isAgent()) {
+        if (! $this->actors->startProfileAuthority()->isDefined()) {
             throw StartRefused::agentCallerRequired();
         }
 

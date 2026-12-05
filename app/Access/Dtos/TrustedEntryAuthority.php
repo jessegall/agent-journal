@@ -23,4 +23,14 @@ final class TrustedEntryAuthority extends Dto implements AuthoritySource
     {
         return false;
     }
+
+    public function canUseEveryProject(): bool
+    {
+        return true;
+    }
+
+    public function canUseAgentProject(): bool
+    {
+        return false;
+    }
 }

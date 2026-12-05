@@ -7,6 +7,7 @@ namespace App\Agents\Commands\StartAgent;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
+use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentProjectAssignment;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
@@ -23,6 +24,9 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileRepository;
 use Generator;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 #[AtomicChildren('A started agent has its default inbox.')]
 final readonly class StartAgentHandler implements CommandHandler
@@ -33,6 +37,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private ProfileRepository $profiles,
         private AgentProfiles $agentProfiles,
         private AgentProjectAssignment $projects,
+        private CurrentActor $actors,
     ) {}
 
     /**
@@ -45,10 +50,10 @@ final readonly class StartAgentHandler implements CommandHandler
     {
         $start = $command->start;
         $driver = $this->startableDriver($start);
-        $starter = $command->dispatchedBy();
-        $profile = $this->startableProfile($start, $starter, $driver);
+        $parent = $this->parentFor($start, $driver);
+        $profile = $this->startableProfile($start, $parent);
 
-        $agent = $this->startInProjects($start, $starter, $profile);
+        $agent = $this->startInProjects($start, $parent, $profile);
 
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
         $this->sessions->start($agent, $driver->key(), $start->accountId, $start->model, $start->effort);
@@ -56,24 +61,34 @@ final readonly class StartAgentHandler implements CommandHandler
         return $agent->id;
     }
 
-    /**
-     * The account runs on the driver chosen. The owner names any of the owner's accounts; an agent, which never reads accounts,
-     * starts its child on the account its own session runs on.
-     *
-     * @throws StartRefused
-     */
-    private function assertAccountFits(ActorReference $starter, string $accountId, AgentDriver $driver): void
+    /** @return Option<Agent> */
+    private function parentFor(AgentStart $start, AgentDriver $driver): Option
     {
-        if ($starter->isAgent()) {
-            $session = AgentSession::findLiveOf($starter->id) ?? throw StartRefused::notRunning($starter->id);
+        if (! $this->actors->startProfileAuthority()->isDefined()) {
+            $this->assertOwnerAccountFits($start->accountId, $driver);
 
-            if ($session->account_id !== $accountId || $session->driver_key !== $driver->key()) {
-                throw StartRefused::accountOfAnotherOwner($accountId);
-            }
-
-            return;
+            return None::create();
         }
 
+        $starter = $this->actors->actor();
+        $session = AgentSession::findLiveOf($starter->id) ?? throw StartRefused::notRunning($starter->id);
+
+        if ($session->account_id !== $start->accountId || $session->driver_key !== $driver->key()) {
+            throw StartRefused::accountOfAnotherOwner($start->accountId);
+        }
+
+        $parent = Agent::query()->findOrFail($starter->id);
+        $authorization = $this->agentProfiles->profileAuthorizationOf($parent);
+
+        if ($parent->isDispatchSetOff($authorization)) {
+            throw StartRefused::dispatchSetOff($parent->name);
+        }
+
+        return new Some($parent);
+    }
+
+    private function assertOwnerAccountFits(string $accountId, AgentDriver $driver): void
+    {
         $account = Account::query()->findOrFail($accountId);
 
         if ($account->driver !== $driver->key()) {
@@ -81,33 +96,11 @@ final readonly class StartAgentHandler implements CommandHandler
         }
     }
 
-    /**
-     * An agent whose dispatch is set off, by the owner or its profile, starts no agent, directly or by dispatch.
-     *
-     * @throws StartRefused
-     */
-    private function assertDispatchNotSetOff(ActorReference $starter): void
+    /** @param Option<Agent> $parent */
+    private function agentStartedBy(Option $parent, string $name, string $profileKey): Agent
     {
-        if (! $starter->isAgent()) {
-            return;
-        }
-
-        $agent = Agent::query()->findOrFail($starter->id);
-
-        if ($agent->isDispatchSetOff($this->agentProfiles->profileAuthorizationOf($agent))) {
-            throw StartRefused::dispatchSetOff($agent->name);
-        }
-    }
-
-    /**
-     * The new agent: a child of the agent that starts it, or a root agent of its own when the owner does.
-     */
-    private function agentStartedBy(ActorReference $starter, string $name, string $profileKey): Agent
-    {
-        if ($starter->isAgent()) {
-            $parent = Agent::query()->findOrFail($starter->id);
-
-            return Agent::createForParent($parent, $name, $profileKey);
+        if ($parent->isDefined()) {
+            return Agent::createForParent($parent->get(), $name, $profileKey);
         }
 
         return Agent::create($name, $profileKey);
@@ -121,25 +114,24 @@ final readonly class StartAgentHandler implements CommandHandler
         return $driver;
     }
 
-    private function startableProfile(AgentStart $start, ActorReference $starter, AgentDriver $driver): ProfileSnapshot
+    /** @param Option<Agent> $parent */
+    private function startableProfile(AgentStart $start, Option $parent): ProfileSnapshot
     {
-        $this->assertAccountFits($starter, $start->accountId, $driver);
-        $this->assertDispatchNotSetOff($starter);
+        $key = ProfileKey::fromString($start->profileKey);
+        $profile = $this->profiles->snapshotFor($key);
 
-        $profile = $this->profiles->snapshotFor(ProfileKey::fromString($start->profileKey));
-
-        // The owner starts only a profile meant to be talked to; an agent may start any profile as its child.
-        if (! $starter->isAgent() && ! $profile->isAttachable()) {
+        if ($parent->isEmpty() && ! $profile->isAttachable()) {
             throw StartRefused::profileOnlyForSubagents($start->profileKey);
         }
 
         return $profile;
     }
 
-    private function startInProjects(AgentStart $start, ActorReference $starter, ProfileSnapshot $profile): Agent
+    /** @param Option<Agent> $parent */
+    private function startInProjects(AgentStart $start, Option $parent, ProfileSnapshot $profile): Agent
     {
         $projects = $start->projectSet();
-        $agent = $this->agentStartedBy($starter, $start->name, $profile->key->key);
+        $agent = $this->agentStartedBy($parent, $start->name, $profile->key->key);
 
         if ($projects->projects !== []) {
             $this->projects->change($agent, $projects);
