@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\PublicMethodStories;
+
+/**
+ * Public methods that do not read as a short story, beside one that does and a private method that may do raw work.
+ */
+final class PropsReader
+{
+    /**
+     * @param  list<string>  $childProperties
+     * @return list<string>
+     */
+    public function nested(string $header, array $childProperties): array
+    {
+        return array_values(array_unique([...explode(',', $header), ...array_values($childProperties)]));
+    }
+
+    public function chosen(bool $isChild): array
+    {
+        return $isChild ? $this->childProps() : $this->wholePage();
+    }
+
+    public function long(): int
+    {
+        $one = 1;
+        $two = 2;
+        $three = 3;
+        $four = 4;
+        $five = 5;
+        $six = 6;
+        $seven = 7;
+        $eight = 8;
+
+        return $one + $two + $three + $four + $five + $six + $seven + $eight;
+    }
+
+    /**
+     * @param  list<string>  $childProperties
+     * @return list<string>
+     */
+    public function story(string $header, array $childProperties): array
+    {
+        $requested = $this->requestedIn($header);
+
+        return $this->merged($requested, $childProperties);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function requestedIn(string $header): array
+    {
+        return array_values(array_filter(explode(',', $header)));
+    }
+
+    /**
+     * @param  list<string>  $requested
+     * @param  list<string>  $childProperties
+     * @return list<string>
+     */
+    private function merged(array $requested, array $childProperties): array
+    {
+        return array_values(array_unique([...$requested, ...$childProperties]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function childProps(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function wholePage(): array
+    {
+        return [];
+    }
+}
