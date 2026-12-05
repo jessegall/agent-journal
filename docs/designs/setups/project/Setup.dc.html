@@ -162,7 +162,8 @@
         <sc-if value="{{folderFailed}}" hint-placeholder-val="{{false}}">
           <div class="jr-note danger" role="alert">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M8 4.9v3.6"/><path d="M8 10.9v.1"/></svg>
-            <span>{{failureText}}</span>
+            <span class="jr-grow">{{failureText}}</span>
+            <button type="button" class="jr-button bordered sm sf-note-action" onClick="{{pickFolder}}">Try again</button>
           </div>
           <nav class="jr-option-cards" aria-label="Another way">
             <button type="button" class="jr-option-card" onClick="{{goLocal}}">
@@ -182,9 +183,6 @@
           <sc-if value="{{folderChosen}}" hint-placeholder-val="{{false}}">
             <button type="button" class="jr-button ghost md" onClick="{{pickFolder}}">Choose another folder</button>
             <button type="button" class="jr-button primary md" onClick="{{connectFolder}}">Connect folder</button>
-          </sc-if>
-          <sc-if value="{{folderFailed}}" hint-placeholder-val="{{false}}">
-            <button type="button" class="jr-button primary md" onClick="{{pickFolder}}">Try again</button>
           </sc-if>
         </div>
       </div>
@@ -531,8 +529,8 @@ class Component extends DCLogic {
     const parent = path.slice(0, path.lastIndexOf('/'));
     const chosenPath = this.state.chosen ?? '/Users/octo/code/agent-journal';
     const failureTexts = {
-      unreachable: 'The folder picker on this machine does not answer. Start it again from the install menu, or use a command.',
-      refused: 'The folder picker did not show this folder. /Volumes/Backup is outside the folders it may show.',
+      unreachable: "We couldn't connect to the system bridge.",
+      refused: 'The system bridge did not show this folder. /Volumes/Backup is outside the folders it may show.',
       connect: 'The folder could not be connected. The journal could not open /Users/octo/code/agent-journal.'
     };
     const repos = [
