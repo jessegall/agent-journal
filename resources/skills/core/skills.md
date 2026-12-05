@@ -8,7 +8,7 @@ Load the skill using your driver’s skill reader.
 
 ## Missing skills
 
-If a required skill cannot be loaded, tell the person responsible which skill you need and what failed.
+If a required skill cannot be loaded, tell the user or agent who assigned the work which skill you need and what failed.
 
 If an action is refused, follow the refusal before trying again.
 

@@ -7,7 +7,7 @@ namespace Domain\Problems\Commands\RequestProblemHelp;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\RequestKey;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;

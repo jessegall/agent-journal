@@ -10,8 +10,8 @@ use App\States\Engine\Ticks\ElapsedTime;
 use App\States\Events\EngineTicked;
 use App\Support\Time\Contracts\MonotonicClock;
 use App\Support\Time\Contracts\Sleeper;
-use Carbon\CarbonImmutable;
 use App\Support\WorkerHeartbeat;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\DatabaseManager;
@@ -46,6 +46,7 @@ final class EngineLoop
         private readonly DatabaseManager $databases,
         private readonly LoggerInterface $log,
         private readonly Dispatcher $events,
+        private readonly WorkerHeartbeat $heartbeat,
     ) {}
 
     /**
@@ -80,7 +81,7 @@ final class EngineLoop
                     }
 
                     $previousPassStart = $this->runPass($boundary, $previousPassStart);
-                    WorkerHeartbeat::record();
+                    $this->heartbeat->record();
                 }
             });
         } finally {

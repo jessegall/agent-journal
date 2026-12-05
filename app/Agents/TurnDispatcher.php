@@ -44,6 +44,7 @@ final class TurnDispatcher
         private readonly Sleeper $sleeper,
         private readonly MonotonicClock $clock,
         private readonly TurnDispatchSettings $settings,
+        private readonly WorkerHeartbeat $heartbeat,
     ) {}
 
     /**
@@ -67,7 +68,7 @@ final class TurnDispatcher
         );
 
         while (! $this->isStopping || $this->children !== []) {
-            WorkerHeartbeat::record();
+            $this->heartbeat->record();
             $this->reapChildren();
 
             if (! $this->startNextDue()) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Contracts\Routing\UrlGenerator;
 

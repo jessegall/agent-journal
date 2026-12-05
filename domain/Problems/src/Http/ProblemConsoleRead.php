@@ -6,7 +6,7 @@ namespace Domain\Problems\Http;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Models\MessageReadEntry;
 use App\Support\ActorNames;
 use App\Support\BoundedReadBuilder;

@@ -126,14 +126,21 @@ function coreFiles(string $root): array
  */
 function mentionedDomain(string $line, array $domains): string|null
 {
+    $hasChatWord = namesChatWord($line);
+    $hasDomainPath = str_contains($line, 'Domain\\') || str_contains($line, 'domain/');
+
+    if (! $hasChatWord && ! $hasDomainPath) {
+        return null;
+    }
+
     foreach ($domains as $domain) {
         $lower = strtolower($domain);
 
-        if ($domain === 'Chat' && namesChatWord($line)) {
+        if ($domain === 'Chat' && $hasChatWord) {
             return $domain;
         }
 
-        if (preg_match('#Domain\\\\+'.$domain.'\b|domain/'.$domain.'\b|@domain/'.$lower.'\b#', $line) === 1) {
+        if ($hasDomainPath && preg_match('#Domain\\\\+'.$domain.'\b|domain/'.$domain.'\b|@domain/'.$lower.'\b#', $line) === 1) {
             return $domain;
         }
     }

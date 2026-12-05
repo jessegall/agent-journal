@@ -60,6 +60,16 @@ final readonly class RawRecordAccess implements FileScan
 
     public function resultsIn(ParsedFile $file): array
     {
+        $hasFacade = stripos($file->code, 'db') !== false;
+        $hasTableCall = array_any(
+            ['table', ...self::TABLE_NAMING_CALLS],
+            fn (string $method) => stripos($file->code, $method) !== false,
+        );
+
+        if (! $hasFacade && ! $hasTableCall) {
+            return [];
+        }
+
         $finder = new NodeFinder();
         $violations = [];
 

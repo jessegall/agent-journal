@@ -138,7 +138,11 @@ final class LexerCursor
 
     public function at(int $index): string
     {
-        return Option::fromArraysValue($this->source, $index)->getOrElse('');
+        if (! isset($this->source[$index])) {
+            return '';
+        }
+
+        return $this->source[$index];
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
+use App\Inboxes\Contracts\ProblemHandoff;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Models\ProcessRun;
 use App\Support\ProjectCode;
@@ -57,7 +58,6 @@ use Domain\Chat\Support\RunPresentationCodec;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
 use Domain\Chat\Support\Wire\ElementMap;
-use Domain\Problems\Contracts\ProblemHandoff;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Illuminate\Support\ServiceProvider;
 
@@ -93,10 +93,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->registerMembership($members, $memberRoutes, $notificationTargets);
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
-        $this->registerChildPages();
-        $children->addPanel(ProfileScriptPage::class, ScriptEditorChatPanel::class);
-        $children->addActions(AgentShowPageLayout::class, ChatOfAgent::class);
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+        $this->registerPages($children);
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 
@@ -130,8 +127,12 @@ final class ChatServiceProvider extends ServiceProvider
         $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
     }
 
-    private function registerChildPages(): void
+    private function registerPages(ChildPageRegistry $children): void
     {
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+        $children->addPanel(ProfileScriptPage::class, ScriptEditorChatPanel::class);
+        $children->addActions(AgentShowPageLayout::class, ChatOfAgent::class);
+
         AgentShowPageLayout::registerChild(AgentChatsPage::class);
         ChatPage::registerParentRoute(ChatPage::ROUTE);
         ChatPage::registerChild(ChatTerminalPage::class);

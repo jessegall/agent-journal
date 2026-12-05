@@ -10,7 +10,7 @@ x-journal-environment: &journal-environment
 
 x-worker-environment: &worker-environment
     <<: *journal-environment
-    JOURNAL_WORKER_HEARTBEAT: /run/journal-worker/heartbeat
+    JOURNAL_WORKER_HEARTBEAT: /tmp/journal-worker/heartbeat
 
 x-worker-health: &worker-health
     test: ["CMD", "php", ".docker/app/worker-health.php", "120"]
@@ -141,7 +141,7 @@ services:
             - uploads-data:/app/storage/app/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.
             - credentials-socket:/run/journal-credentials
-        tmpfs: ["/run/journal-worker"]
+        tmpfs: ["/tmp/journal-worker"]
         healthcheck: *worker-health
         depends_on:
             postgres:
@@ -172,7 +172,7 @@ services:
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
             - uploads-data:/app/storage/app/uploads
-        tmpfs: ["/run/journal-worker"]
+        tmpfs: ["/tmp/journal-worker"]
         healthcheck: *worker-health
         depends_on:
             postgres:
@@ -197,7 +197,7 @@ services:
             # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
-        tmpfs: ["/run/journal-worker"]
+        tmpfs: ["/tmp/journal-worker"]
         healthcheck:
             <<: *worker-health
             start_period: 90s
@@ -224,7 +224,7 @@ services:
             # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
-        tmpfs: ["/run/journal-worker"]
+        tmpfs: ["/tmp/journal-worker"]
         healthcheck: *worker-health
         depends_on:
             postgres:

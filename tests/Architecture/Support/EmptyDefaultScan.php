@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -30,6 +31,10 @@ final readonly class EmptyDefaultScan implements FileScan
 
     public function resultsIn(ParsedFile $file): array
     {
+        if (! str_contains($file->code, '??')) {
+            return [];
+        }
+
         $choices = new NodeFinder()->findInstanceOf($file->statements, Expr\BinaryOp\Coalesce::class);
         $findings = [];
 
@@ -93,7 +98,7 @@ final readonly class EmptyDefaultScan implements FileScan
             $types = $class instanceof Class_ && $class->extends !== null ? [$class->extends->toString()] : [];
         }
 
-        return array_any($types, fn (string $type) => is_a($type, Request::class, true));
+        return array_any($types, fn (string $type) => Reflector::matchesType($type, Request::class));
     }
 
     private static function readsAssignedInput(Expr\Variable $variable, int $depth): bool

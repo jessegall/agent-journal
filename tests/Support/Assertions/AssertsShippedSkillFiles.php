@@ -33,7 +33,8 @@ trait AssertsShippedSkillFiles
         preg_match_all('/^## (.+)$/m', $source, $written);
 
         $this->assertLessThanOrEqual(80, substr_count($source, "\n"));
-        $this->assertMatchesRegularExpression('/^1\. .+\R2\. /m', $source);
+        $hasSteps = preg_match('/^1\. .+\R2\. /m', $source) === 1;
+        $this->assertTrue($hasSteps);
         $this->assertSame($purpose === '' ? $written[1] : ['Purpose', ...$written[1]], $published[1]);
         $this->assertStringContainsString($purpose === '' ? "\n# " : $purpose, $rendered);
     }

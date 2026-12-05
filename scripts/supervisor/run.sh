@@ -2,18 +2,22 @@
 # Runs only the installed generation named by the private host reservation.
 set -eu
 
-main() (
+main() {
     [ "$#" -eq 1 ] || exit 64
     PATH=/usr/bin:/bin
     export PATH
     umask 077
-    base=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
-    . "$base/actions.sh"
+    CDPATH=
+    base=$(cd -P "$(dirname "$0")" && pwd)
+    . "$base/lib/actions.sh"
+    writer=$1/writer
+    open_reservation "$1" run_supervisor
+}
 
-    read_reservation "$1"
+run_supervisor() {
+    local sleeper=
     require_ready_generation
-    mkdir "$reservation/writer" || exit 75
-    sleeper=
+    mkdir "$writer" || exit 75
     trap 'release_writer' 0
     trap 'exit 1' HUP INT TERM
     require_ready_generation
@@ -26,6 +30,6 @@ main() (
         sleeper=
         require_ready_generation
     done
-)
+}
 
 main "$@"

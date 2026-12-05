@@ -7,7 +7,7 @@ namespace Domain\Problems\Support;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use App\Sessions\Contracts\AgentCatalogue;
 use Domain\Problems\Data\ProblemHelpData;
 use Domain\Problems\Data\ProblemRecipientData;

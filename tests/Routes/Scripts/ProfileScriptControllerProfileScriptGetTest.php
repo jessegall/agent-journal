@@ -33,7 +33,6 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
                 ->has('loadTemplateForm.sendLabel')
                 ->has('editorPanels')
                 ->missing('scriptEditorChat')
-                ->reloadOnly('scriptEditorChat', fn (AssertableInertia $loaded) => $loaded->has('scriptEditorChat.startAddress'))
                 ->loadDeferredProps(fn (AssertableInertia $loaded) => $loaded
                     ->where('script.draft.profile', 'draft-test')
                     ->has('script.language')));

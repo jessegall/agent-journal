@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Support;
 
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use Domain\Problems\Exceptions\ProblemRefused;
 
 /**

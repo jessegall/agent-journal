@@ -1,6 +1,6 @@
 # Inboxes
 
-Use the inbox you share with the person or agent you want to contact.
+Use the inbox you share with the user or agent you want to contact.
 
 ## Dispatching a subagent
 

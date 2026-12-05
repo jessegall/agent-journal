@@ -9,7 +9,6 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
 use App\Support\Exports;
-use Domain\Problems\Contracts\ProblemHandoff;
 use Domain\Problems\Policies\ProblemPolicy;
 
 /**
@@ -32,7 +31,7 @@ final class ProblemsDomain extends Domain implements PolicyProvider
 
     public function exports(): Exports
     {
-        return Exports::make()->contracts(ProblemHandoff::class)->build();
+        return Exports::make()->build();
     }
 
     public function policies(): array

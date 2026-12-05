@@ -56,7 +56,7 @@ final class BehaviourTypes
 
         try {
             $nodes = $parser->parse($source);
-            $resolved = $nodes === null ? [] : $traverser->traverse($nodes);
+            $resolved = $traverser->traverse($nodes ?? []);
         } catch (Error $failure) {
             throw BehaviourDeclarationUnreadable::malformedSource($owner, $failure);
         }

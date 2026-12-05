@@ -69,6 +69,7 @@ final class WatchedRunReport
     public function output(OutputStream $stream, string $bytes): void
     {
         $chunk = base64_encode($bytes);
+        $offset = Option::fromArraysValue($this->offsets, $stream->value)->getOrElse(0);
 
         $this->offsets[$stream->value] = $this->commands->runAsJournal(
             CommandEntry::Application,
@@ -79,7 +80,7 @@ final class WatchedRunReport
                 $this->segment->attempt,
                 $this->segment->operation,
                 $stream,
-                Option::fromArraysValue($this->offsets, $stream->value)->getOrElse(0),
+                $offset,
                 $chunk,
             ),
         );

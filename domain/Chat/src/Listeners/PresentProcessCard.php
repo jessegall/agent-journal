@@ -6,7 +6,6 @@ namespace Domain\Chat\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Processes\Events\ProcessEvent;
 use App\Processes\Events\ProcessRunAdmitted;
 use App\Processes\Events\ProcessRunHeartbeatRecorded;
 use App\Processes\Events\ProcessRunLost;
@@ -22,60 +21,69 @@ final readonly class PresentProcessCard implements Listener
 {
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
 
-    public function handleAdmission(ProcessRunAdmitted $event): void
+    public function handle(ProcessRunAdmitted $event): void
     {
         ProcessCard::create($event->runId, $event->inboxAddress);
     }
 
     public function handleWatched(ProcessRunWatched $event): void
     {
-        $this->present($event, RunPresentation::Starting);
+        $this->present($event->runId, RunPresentation::Starting);
     }
 
     public function handleSpawn(ProcessRunSpawned $event): void
     {
-        $this->present($event, RunPresentation::Running);
+        $this->presentIfShown($event->runId, RunPresentation::Running);
     }
 
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
     {
-        $this->present($event, RunPresentation::Running);
+        $card = ProcessCard::findLockedForRun($event->runId);
+
+        if ($card === null || $card->hasShown()) {
+            return;
+        }
+
+        $run = ProcessRun::findForAnyActor($event->runId);
+        $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
+
+        if ($visibleAt !== null && $visibleAt->isPast()) {
+            $card->present($run, RunPresentation::Running);
+        }
     }
 
     public function handleLost(ProcessRunLost $event): void
     {
-        $this->present($event, RunPresentation::Lost);
+        $this->presentIfShown($event->runId, RunPresentation::Lost);
     }
 
     public function handleOutcome(RunOutcomeRecorded $event): void
     {
         $next = RunPresentation::ofResult($event->result);
-        $this->present($event, $next);
+        $this->presentIfShown($event->runId, $next);
     }
 
-    private function present(
-        ProcessRunWatched|ProcessRunSpawned|ProcessRunHeartbeatRecorded|ProcessRunLost|RunOutcomeRecorded $event,
-        RunPresentation $next,
-    ): void {
-        $card = ProcessCard::findLockedForRun($event->runId);
-
-        if ($card === null) {
-            return;
-        }
-
-        $run = ProcessRun::findForAnyActor($event->runId);
-
-        if ($this->isVisible($card, $run, $event)) {
-            $card->present($run, $next);
-        }
-    }
-
-    private function isVisible(ProcessCard $card, ProcessRun $run, ProcessEvent $event): bool
+    private function present(string $runId, RunPresentation $next): void
     {
-        if ($event instanceof ProcessRunHeartbeatRecorded) {
-            return ! $card->hasShown() && $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT)->isPast() === true;
-        }
+        $card = ProcessCard::findLockedForRun($runId);
 
-        return $card->hasShown() || $event instanceof ProcessRunWatched;
+        if ($card !== null) {
+            $this->presentRun($card, $next);
+        }
+    }
+
+    private function presentIfShown(string $runId, RunPresentation $next): void
+    {
+        $card = ProcessCard::findLockedForRun($runId);
+
+        if ($card !== null && $card->hasShown()) {
+            $this->presentRun($card, $next);
+        }
+    }
+
+    private function presentRun(ProcessCard $card, RunPresentation $next): void
+    {
+        $run = ProcessRun::findForAnyActor($card->id);
+        $card->present($run, $next);
     }
 }

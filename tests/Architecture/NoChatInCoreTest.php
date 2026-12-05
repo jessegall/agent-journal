@@ -27,7 +27,10 @@ final class NoChatInCoreTest extends TestCase
 
         $this->assertSame(
             ["{$fixture}:1", "{$fixture}:7", "{$fixture}:8", "{$fixture}:10", "{$fixture}:12"],
-            self::locationsOf(explode("\n", self::faultLines($faults))),
+            array_map(
+                fn (string $finding) => explode("\t", $finding, 2)[0],
+                explode("\n", self::faultLines($faults)),
+            ),
         );
     }
 }

@@ -133,12 +133,21 @@ final class ScanCache
 
         foreach ($paths as $path) {
             $judged = [$path, ...self::dependenciesOf($scan, $path)];
-            $modified = max(array_map(fn (string $file) => (int) filemtime($file), $judged));
-            $stamp = implode(',', array_map(fn (string $file) => filemtime($file).':'.filesize($file), $judged));
+            $stamps = [];
+            $modified = 0;
+
+            foreach ($judged as $file) {
+                $mtime = filemtime($file);
+                $modified = max($modified, (int) $mtime);
+                $stamps[] = $mtime.':'.filesize($file);
+            }
+
+            $stamp = implode(',', $stamps);
 
             if (($stored[$path]['stamp'] ?? null) !== $stamp) {
-                $content = (string) file_get_contents($path);
-                $hash = sha1(implode("\0", array_map(fn (string $file) => (string) file_get_contents($file), $judged)));
+                $contents = array_map(fn (string $file) => (string) file_get_contents($file), $judged);
+                $content = $contents[0];
+                $hash = sha1(implode("\0", $contents));
 
                 if (($stored[$path]['hash'] ?? null) !== $hash) {
                     self::$parsedFiles++;

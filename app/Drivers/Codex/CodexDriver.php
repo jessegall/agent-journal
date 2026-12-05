@@ -156,12 +156,13 @@ final readonly class CodexDriver implements ContainerDriver
         }
 
         $url = AgentContainerService::JOURNAL_URL.BoostDocsServer::PATH;
+        $server = 'mcp_servers.'.BoostDocsServer::SERVER_NAME;
 
         return [
             '--config',
-            "mcp_servers.laravel-boost.url=\"{$url}\"",
+            "{$server}.url=\"{$url}\"",
             '--config',
-            'mcp_servers.laravel-boost.bearer_token_env_var="JOURNAL_TOKEN"',
+            $server.'.bearer_token_env_var="JOURNAL_TOKEN"',
         ];
     }
 }

@@ -1,0 +1,14 @@
+#!/bin/sh
+# A mock for the private supervisor's enrolled Docker engine.
+set -eu
+
+main() {
+    local folder
+    [ "$#" -eq 5 ] && [ "$1" = --host ] && [ "$3" = info ] && [ "$4" = --format ] && [ "$5" = '{{.ID}}' ] || return 1
+    folder=$(cat "$DOCKER_CONFIG/mock-folder")
+    printf '%s\n' "$*" >> "$folder/calls.log"
+    [ ! -f "$folder/engine-down" ] || return 1
+    cat "$folder/engine-id"
+}
+
+main "$@"

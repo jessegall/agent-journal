@@ -61,6 +61,10 @@ final class ActorCategoryScan implements FileScan
      */
     public function resultsIn(ParsedFile $file): array
     {
+        if (! self::canNameActorCategory($file->code)) {
+            return [];
+        }
+
         $finder = new NodeFinder();
         $results = [];
 
@@ -81,6 +85,14 @@ final class ActorCategoryScan implements FileScan
         }
 
         return $results;
+    }
+
+    private static function canNameActorCategory(string $code): bool
+    {
+        $names = ['storedType', 'AgentRole', 'RequiresActor', 'AllowsEngine'];
+        $names = [...$names, ...self::REMOVED_CALLS, ...self::CATEGORY_CALLS];
+
+        return array_any($names, fn (string $name) => stripos($code, $name) !== false);
     }
 
     private static function choosesByActorType(Node $node): bool

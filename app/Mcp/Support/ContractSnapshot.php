@@ -60,10 +60,9 @@ final readonly class ContractSnapshot
         $profiles = $this->profileNames($before, $after);
 
         foreach ($profiles as $profile) {
-            $tools = $this->changedFields(
-                Option::fromArraysValue($oldProfiles, $profile)->getOrElse([]),
-                Option::fromArraysValue($newProfiles, $profile)->getOrElse([]),
-            );
+            $oldTools = Option::fromArraysValue($oldProfiles, $profile)->getOrElse([]);
+            $newTools = Option::fromArraysValue($newProfiles, $profile)->getOrElse([]);
+            $tools = $this->changedFields($oldTools, $newTools);
 
             foreach ($tools as $tool) {
                 $changes[] = $profile.'/'.$tool;

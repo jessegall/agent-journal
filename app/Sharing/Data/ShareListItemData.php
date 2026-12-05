@@ -37,6 +37,7 @@ final class ShareListItemData extends Data
     public static function fromShare(Share $share, array $gatewayKeys): self
     {
         $shareResource = $share->asResource();
+        $gateway = Option::fromArraysValue($gatewayKeys, $shareResource->shareGatewayConfigurationId)->getOrNull();
 
         return new self(
             $shareResource->id,
@@ -44,7 +45,7 @@ final class ShareListItemData extends Data
             $shareResource->status,
             $shareResource->rootType,
             $shareResource->rootId,
-            Option::fromArraysValue($gatewayKeys, $shareResource->shareGatewayConfigurationId)->getOrNull(),
+            $gateway,
             $shareResource->expiresAt,
             $shareResource->status === ShareStatus::Proposed,
         );

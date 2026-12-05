@@ -32,6 +32,7 @@ use App\Drivers\Hooks\JournalTools;
 use App\Drivers\Inputs\Dtos\PromptDetails;
 use App\Drivers\Inputs\Dtos\SessionEndDetails;
 use App\Drivers\Inputs\Dtos\StopDetails;
+use App\Mcp\Servers\BoostDocsServer;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\Skills\Enums\ReadEvidence;
@@ -275,11 +276,16 @@ final readonly class CodexAdapter implements DriverAdapter
         return ToolOutcome::Failed;
     }
 
+    private function isBoostSearch(HookPayload $input): bool
+    {
+        return $input->toolNameText() === BoostDocsServer::TOOL_CALL && BoostDocsServer::isAvailable();
+    }
+
     private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
         $journalCall = JournalToolCall::starting(ToolAllowance::NoDecision);
 
-        if ($this->journalTools->names($hookInput->toolNameText())) {
+        if ($this->journalTools->names($hookInput->toolNameText()) || $this->isBoostSearch($hookInput)) {
             return $journalCall;
         }
 

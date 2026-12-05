@@ -139,7 +139,7 @@ final class PlanBuilder
             return $this->shell($node, $context, $argv, $redirects, $children, self::SHELLS[basename($program)]);
         }
 
-        $builtin = $program === null ? null : BuiltinCommand::tryFrom($program);
+        $builtin = self::builtinOf($program);
 
         $type = $builtin !== null && ! self::printsToAFile($builtin, $redirects)
             ? StepType::Builtin
@@ -157,6 +157,15 @@ final class PlanBuilder
             'assignments' => $assignments,
             'children' => $children,
         ]);
+    }
+
+    private static function builtinOf(string|null $program): BuiltinCommand|null
+    {
+        if ($program === null) {
+            return null;
+        }
+
+        return BuiltinCommand::tryFrom($program);
     }
 
     /**

@@ -6,8 +6,9 @@ refuse() {
     exit 78
 }
 
-read_reservation() {
-    reservation=$1
+open_reservation() {
+    local reservation="$1" action="$2" owner instance project engine
+    local instance_id generation endpoint docker state docker_config
     owner=$(id -u)
     require_private_folder "$reservation"
     require_trusted_ancestors "$reservation"
@@ -17,10 +18,6 @@ read_reservation() {
     engine=$(read_setting "$reservation/engine")
     require_private_folder "$instance"
     require_trusted_ancestors "$instance"
-    read_instance
-}
-
-read_instance() {
     instance_id=$(read_setting "$instance/id")
     generation=$(read_setting "$instance/active")
     endpoint=$(read_setting "$instance/endpoint")
@@ -34,8 +31,10 @@ read_instance() {
     require_private_folder "$instance/policy/$generation"
     [ "$base" = "$instance/policy/$generation" ] || refuse 'The supervisor executable is not the active generation.'
     require_private_script "$base/run.sh"
-    require_private_script "$base/actions.sh"
+    require_private_folder "$base/lib"
+    require_private_script "$base/lib/actions.sh"
     read_setting "$base/runtime.yaml" >/dev/null
+    "$action"
 }
 
 validate_identity() {
@@ -89,24 +88,32 @@ write_state() {
 }
 
 release_writer() {
-    if [ -n "$sleeper" ]; then
+    if [ -n "${sleeper-}" ]; then
         kill "$sleeper" 2>/dev/null || true
     fi
-    rmdir "$reservation/writer"
+    rmdir "$writer"
 }
 
 read_setting() {
-    local path=$1
-    [ -f "$path" ] && [ ! -L "$path" ] && [ "$(file_mode "$path")" = "$owner 600" ] ||         refuse "A required private file is missing or unsafe: $path"
+    local path="$1"
+    require_private_file "$path"
     cat "$path"
 }
 
+require_private_file() {
+    local path="$1"
+    [ -f "$path" ] && [ ! -L "$path" ] && [ "$(file_mode "$path")" = "$owner 600" ] ||
+        refuse "A required private file is missing or unsafe: $path"
+}
+
 require_private_folder() {
-    [ -d "$1" ] && [ ! -L "$1" ] && [ "$(file_mode "$1")" = "$owner 700" ] ||         refuse "A required private folder is missing or unsafe: $1"
+    [ -d "$1" ] && [ ! -L "$1" ] && [ "$(file_mode "$1")" = "$owner 700" ] ||
+        refuse "A required private folder is missing or unsafe: $1"
 }
 
 require_private_script() {
-    [ -f "$1" ] && [ -x "$1" ] && [ ! -L "$1" ] && [ "$(file_mode "$1")" = "$owner 700" ] ||         refuse "An installed script is missing or unsafe: $1"
+    [ -f "$1" ] && [ -x "$1" ] && [ ! -L "$1" ] && [ "$(file_mode "$1")" = "$owner 700" ] ||
+        refuse "An installed script is missing or unsafe: $1"
 }
 
 require_executable() {
@@ -116,8 +123,8 @@ require_executable() {
 }
 
 require_trusted_ancestors() {
-    local path=$1 canonical permissions holder mode
-    canonical=$(CDPATH= cd -P "$path" && pwd) || refuse "A host folder is unavailable: $path"
+    local path="$1" canonical permissions holder mode
+    canonical=$(cd -P "$path" && pwd) || refuse "A host folder is unavailable: $path"
     [ "$canonical" = "$path" ] || refuse "A host folder is not canonical: $path"
 
     while [ "$path" != / ]; do

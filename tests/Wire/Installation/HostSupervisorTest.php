@@ -49,7 +49,7 @@ final class HostSupervisorTest extends TestCase
             $this->assertCount(1, $starts);
             $this->assertContains([$uid, 'show-user', $uid, '--property=Linger', '--value'], $this->host->managerCalls('loginctl'));
 
-            $this->host->setStandIn('systemd-inactive');
+            $this->host->setMockFile('systemd-inactive');
             $this->assertTrue($this->host->register('systemd')->isSuccessful());
             $calls = $this->host->managerCalls('systemctl');
             $starts = array_filter($calls, fn (array $call) => $call === $start);
@@ -90,7 +90,7 @@ final class HostSupervisorTest extends TestCase
             $this->assertStringContainsString("<string>{$this->host->generation}/run.sh</string>", $definition);
             $this->assertSame(0600, fileperms($path) & 0777);
 
-            $this->host->setStandIn('launchd-mismatch');
+            $this->host->setMockFile('launchd-mismatch');
             $this->assertSame(78, $this->host->register('launchd')->getExitCode());
         } finally {
             $runner->stop();
@@ -100,14 +100,14 @@ final class HostSupervisorTest extends TestCase
     public function test_unavailable_managers_and_missing_linger_refuse_registration(): void
     {
         $this->host->useManager('systemctl');
-        $this->host->setStandIn('systemd-unavailable');
+        $this->host->setMockFile('systemd-unavailable');
         $this->assertSame(78, $this->host->register('systemd')->getExitCode());
         $this->assertSame('1', $this->host->managerStatuses('systemctl'));
-        $this->host->setStandIn('linger-disabled');
+        $this->host->setMockFile('linger-disabled');
         $this->assertSame(78, $this->host->register('systemd')->getExitCode());
 
         $this->host->useManager('launchctl');
-        $this->host->setStandIn('launchd-unavailable');
+        $this->host->setMockFile('launchd-unavailable');
         $this->assertSame(78, $this->host->register('launchd')->getExitCode());
         $this->assertSame('1', $this->host->managerStatuses('launchctl'));
     }
@@ -131,7 +131,7 @@ final class HostSupervisorTest extends TestCase
 
     public function test_an_unavailable_engine_keeps_the_writer_without_publishing_a_heartbeat(): void
     {
-        $this->host->setStandIn('engine-down');
+        $this->host->setMockFile('engine-down');
         $runner = $this->host->launch();
 
         try {

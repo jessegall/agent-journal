@@ -58,12 +58,13 @@ final readonly class SeparateTransactionListeners implements Pipe
                     continue;
                 }
 
+                $earlier = Option::fromArraysValue($inTransaction, $event)->getOrElse([]);
                 $this->assertTransactionListener(
                     $declarations,
                     $event,
                     $listener,
                     $transactionClass,
-                    Option::fromArraysValue($inTransaction, $event)->getOrElse([]),
+                    $earlier,
                 );
 
                 $inTransaction[$event][] = $listener;

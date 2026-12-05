@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
+use App\Records\Contracts\ReadableModel;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
@@ -24,8 +27,11 @@ use Illuminate\Support\Str;
  * @property RunPresentation|null $presentation
  * @property int $revision
  */
-final class ProcessCard extends JournalModel
+final class ProcessCard extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+
     public $timestamps = false;
 
     protected $attributes = ['revision' => 0];
@@ -54,6 +60,7 @@ final class ProcessCard extends JournalModel
 
     // ----------[ Mutations ]----------
 
+    /** Saves the visible status and publishes its new revision. */
     public function present(ProcessRun $run, RunPresentation $next): void
     {
         if (! $this->changesTo($next)) {
@@ -61,13 +68,10 @@ final class ProcessCard extends JournalModel
         }
 
         $now = CarbonImmutable::now();
-        $this->first_visible_at ??= $run->watched_accepted_at ?? $run->heartbeat_at ?? $now;
-        $this->presentation = $next;
-        $this->revision++;
-        $this->saveAndAssert();
-
+        $firstShownAt = $this->first_visible_at ?? $run->watched_accepted_at ?? $run->heartbeat_at ?? $now;
+        $this->recordPresentation($next, $firstShownAt);
         $origin = $this->originOf($run, $now);
-        $shownAt = $this->first_visible_at->toIso8601ZuluString('microsecond');
+        $shownAt = $firstShownAt->toIso8601ZuluString('microsecond');
         $this->raise(new RunPresentationChanged($run->id, $this->revision, $next, $shownAt, $origin));
     }
 
@@ -90,6 +94,16 @@ final class ProcessCard extends JournalModel
     public static function findLockedForRun(string $runId): self|null
     {
         return self::query()->whereKey($runId)->lockForUpdate()->first();
+    }
+
+    // ----------[ Internals ]----------
+
+    private function recordPresentation(RunPresentation $next, CarbonImmutable $firstShownAt): void
+    {
+        $this->first_visible_at = $firstShownAt;
+        $this->presentation = $next;
+        $this->revision++;
+        $this->saveAndAssert();
     }
 
     private function changesTo(RunPresentation $next): bool

@@ -5,7 +5,7 @@ Follow the steps of your assigned sequence in order.
 ## Current step
 
 Finish the current step before moving on. If you cannot find your assigned sequence, check its number with the
-person who assigned it.
+user or agent who assigned it.
 
 ## Next step
 
