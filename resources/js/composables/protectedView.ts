@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@/framework/appContext";
+import { CHILD_PAGE_PROPERTIES } from "@/framework/childPageVisits";
 import { LOADER_HEADER } from "@/framework/loaders";
 import type { ActiveVisit, PendingVisit } from "@inertiajs/core";
 import { HttpCancelledError, interceptors } from "@inertiajs/core";
@@ -92,6 +93,18 @@ function pageAddressOf(url: string): string {
     return `${address.pathname}${address.search}`;
 }
 
+/**
+ * Whether a visit asks for the whole page at its address: it names no props, or it is a child page visit, which the
+ * server answers with the page whole or with what differs from the same record's page shown.
+ */
+function asksForWholePage(visit: PendingVisit): boolean {
+    return visit.only.length === 0 || visit.only.some(isChildPagePlaceholder);
+}
+
+function isChildPagePlaceholder(key: string): boolean {
+    return key.startsWith(`${CHILD_PAGE_PROPERTIES}:`);
+}
+
 function hasSameScope(scope: VisitScope): boolean {
     const now = currentScope([]);
 
@@ -108,7 +121,7 @@ router.on("before", () => {
 });
 router.on("start", (event: CustomEvent<{ visit: PendingVisit }>) => {
     const visit = event.detail.visit;
-    const props = visit.only.length === 0 ? [EVERY_KEY] : visit.only;
+    const props = asksForWholePage(visit) ? [EVERY_KEY] : visit.only;
     props.forEach((key) => latestVisit.set(key, visit.id));
     started.set(visit.id, { ...currentScope(props), visitId: visit.id });
 });

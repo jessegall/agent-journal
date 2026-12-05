@@ -26,6 +26,8 @@ const { clearProtectedViews, isRevealed, onPurge, protectVisitResponses, purge, 
     "./protectedView"
 );
 
+const { CHILD_PAGE_PROPERTIES } = await import("@/framework/childPageVisits");
+
 let visitCount = 0;
 
 /** An active Inertia visit holding only the fields the response guard reads; it sends no header unless given. */
@@ -70,6 +72,15 @@ describe("protected views", () => {
 
         expect(isRevealed("navigationCounts")).toBe(true);
         expect(isRevealed("inspector")).toBe(false);
+    });
+
+    it("reveals every prop of the page a child page visit opens, which the server answers whole or as what differs", () => {
+        visit([]);
+        page.url = "/chats/2";
+
+        visit([`${CHILD_PAGE_PROPERTIES}:/chats/1`]);
+
+        expect(isRevealed("chat")).toBe(true);
     });
 
     it("hides protected props after a reconnect until a read that includes them succeeds", () => {
