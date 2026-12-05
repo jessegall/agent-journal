@@ -33,7 +33,7 @@ final class BindingRulesTest extends TestCase
 
     /**
      * The files that may name the actor store or set the actor: the store and its contracts, the middleware that
-     * authenticate a request, the engine pass, the actor provider, the public share bridge, and the consoles and
+     * authenticate a request, the engine pass, the actor provider, the share bridge, and the consoles and
      * listeners that act as the owner or the system.
      */
     private const array ACTOR_SITES = [

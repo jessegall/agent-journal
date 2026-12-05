@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home\Data;
 
+use App\Http\Data\RecordPanelData;
 use App\Processes\Enums\Tone;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One item that needs the owner: what it is, a line on where it comes from, and the one action that answers it.
+ * One item that needs the owner: what it is, a line on where it comes from, and the one action that answers it, which
+ * opens its record in a side panel when it names one and its address otherwise.
  */
 #[TypeScript]
 final class HomeNeedData extends Data
@@ -20,5 +23,6 @@ final class HomeNeedData extends Data
         public readonly string $actionLabel,
         public readonly string $href,
         public readonly Tone $tone,
+        public readonly RecordPanelData|Optional $panel = new Optional(),
     ) {}
 }

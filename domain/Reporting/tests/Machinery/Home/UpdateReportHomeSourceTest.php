@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Tests\Machinery\Home;
 
+use App\Http\Data\RecordPanelData;
 use App\Processes\Enums\Tone;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CloseReport\CloseReportCommand;
@@ -27,6 +28,8 @@ final class UpdateReportHomeSourceTest extends TestCase
 
     private const array TABLES = ['reporter_runs', 'links', 'reports', 'document_revisions', 'documents', 'number_groups'];
 
+    private const string REPORT_TITLE = 'Update report';
+
     private ReporterFixtures $runs;
 
     protected function setUp(): void
@@ -38,14 +41,17 @@ final class UpdateReportHomeSourceTest extends TestCase
         $this->runs = $this->journal->fixtures(ReporterFixtures::class)->run('Reporter', $until->subHours(4), $until);
     }
 
-    public function test_the_newest_filed_report_needs_the_owner_and_opens_in_the_report_reader(): void
+    public function test_the_newest_filed_report_needs_the_owner_and_opens_in_a_side_panel(): void
     {
         $report = $this->fileReport();
 
         $needs = $this->app->make(UpdateReportHomeSource::class)->needs();
+        $reportNumber = (string) $report->number;
+        $panel = new RecordPanelData(UpdateReportHomeSource::REPORT_RECORD_TYPE, $reportNumber, self::REPORT_TITLE);
 
         $this->assertCount(1, $needs);
         $this->assertSame(route('documents.report', ['report' => $report->number], false), $needs[0]->href);
+        $this->assertEquals($panel, $needs[0]->panel);
         $this->assertSame(Tone::Note, $needs[0]->tone);
     }
 
@@ -64,7 +70,7 @@ final class UpdateReportHomeSourceTest extends TestCase
 
     private function fileReport(): CreatedRecord
     {
-        $command = new CreateReportCommand('Update report', 'What changed', "Text\n", TestProjects::local()->id);
+        $command = new CreateReportCommand(self::REPORT_TITLE, 'What changed', "Text\n", TestProjects::local()->id);
         $report = $this->journal->asOwner($command);
         $this->runs->filed('Reporter', $report->id);
 

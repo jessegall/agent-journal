@@ -540,6 +540,12 @@
         "module": "generated/types/web/index.ts"
     },
     {
+        "class": "App\\Http\\Data\\RecordPanelData",
+        "owner": "core",
+        "symbol": "RecordPanelData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Data\\RunningCommandData",
         "owner": "core",
         "symbol": "RunningCommandData",
@@ -4161,6 +4167,18 @@
         "class": "Domain\\Documents\\Data\\RecoverDraftSectionData",
         "owner": "documents",
         "symbol": "RecoverDraftSectionData",
+        "module": "generated/types/documents/index.ts"
+    },
+    {
+        "class": "Domain\\Documents\\Data\\ReportPanelData",
+        "owner": "documents",
+        "symbol": "ReportPanelData",
+        "module": "generated/types/documents/index.ts"
+    },
+    {
+        "class": "Domain\\Documents\\Data\\ReportPanelInput",
+        "owner": "documents",
+        "symbol": "ReportPanelInput",
         "module": "generated/types/documents/index.ts"
     },
     {

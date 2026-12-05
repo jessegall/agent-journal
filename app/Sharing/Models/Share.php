@@ -704,7 +704,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
     }
 
     /**
-     * The share a token digest opens, with only its id, state, scope version and deadline: the one query the public
+     * The share a token digest opens, with only its id, state, scope version and deadline: the one query the share
      * bridge runs, as the system, before any read.
      *
      * @return Option<self>

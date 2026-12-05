@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Http\View\Settings;
 
 use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\Contracts\ChoiceConstraints;
+use App\Settings\Data\IntegerChoiceValueData;
 use App\Settings\Data\SettingData;
-use App\Settings\Data\StringChoiceConstraintsData;
 use App\Settings\Data\StringChoiceOptionData;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Enums\SettingSource;
 use App\Settings\Enums\SettingType;
 use App\Settings\SettingsValues;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,7 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SettingItemView extends Data
 {
     /**
-     * @param  list<string>  $options
+     * @param  list<StringChoiceOptionData>  $options
      */
     public function __construct(
         public readonly string $key,
@@ -33,13 +35,15 @@ final class SettingItemView extends Data
         public readonly string|null $text,
         public readonly bool $isEditable,
         public readonly string $editor,
+        #[DataCollectionOf(StringChoiceOptionData::class)]
         public readonly array $options,
         public readonly bool $isChanged,
     ) {}
 
     public static function fromSetting(SettingData $setting): self
     {
-        $isChoice = $setting->default instanceof StringChoiceValueData;
+        $default = $setting->default;
+        $isChoice = $default instanceof StringChoiceValueData || $default instanceof IntegerChoiceValueData;
         $constraints = $setting->constraints;
 
         $settingText = SettingsValues::textOf($setting);
@@ -51,7 +55,7 @@ final class SettingItemView extends Data
             default => 'text',
         };
 
-        $choiceKeys = self::choiceKeys($constraints);
+        $choiceOptions = self::choiceOptions($constraints);
 
         return new self(
             $setting->identity->key,
@@ -60,20 +64,18 @@ final class SettingItemView extends Data
             $settingText,
             $isSettingEditable,
             $editor,
-            $choiceKeys,
+            $choiceOptions,
             $setting->source === SettingSource::Override,
         );
     }
 
     /**
-     * @return list<string>
+     * The options of a choice as the form sends them back; none for any other setting.
+     *
+     * @return list<StringChoiceOptionData>
      */
-    private static function choiceKeys(CatalogueConstraints|Optional $constraints): array
+    private static function choiceOptions(CatalogueConstraints|Optional $constraints): array
     {
-        if (! $constraints instanceof StringChoiceConstraintsData) {
-            return [];
-        }
-
-        return array_map(fn (StringChoiceOptionData $option) => $option->optionKey, $constraints->options);
+        return $constraints instanceof ChoiceConstraints ? $constraints->formOptions() : [];
     }
 }

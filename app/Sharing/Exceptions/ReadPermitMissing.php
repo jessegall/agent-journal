@@ -7,7 +7,7 @@ namespace App\Sharing\Exceptions;
 use LogicException;
 
 /**
- * A read named a permit this request never issued, or one already taken: only the public bridge issues permits, and
+ * A read named a permit this request never issued, or one already taken: only the share bridge issues permits, and
  * each is taken once.
  */
 final class ReadPermitMissing extends LogicException

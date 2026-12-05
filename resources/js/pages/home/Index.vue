@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { HomePage, Tone } from "@/generated/types/core";
+import type { HomePage, RecordPanelData, Tone } from "@/generated/types/core";
+import { useSidePanels } from "@shared/sidePanels";
 import TextLink from "@components/Text/TextLink.vue";
 import { Link } from "@inertiajs/vue3";
 
@@ -7,6 +8,12 @@ import { Link } from "@inertiajs/vue3";
  * Home: a short briefing of what needs the owner and how the week went, every word from the server.
  */
 defineProps<HomePage>();
+
+const panels = useSidePanels();
+
+function openPanel(panel: RecordPanelData): void {
+    panels.open(panel.recordType, panel.recordKey, panel.label);
+}
 
 const numberTones: Record<Tone, string> = {
     neutral: "text-text-3",
@@ -49,7 +56,12 @@ const numberTones: Record<Tone, string> = {
                                 <p class="text-[15px] text-text">{{ need.label }}</p>
                                 <p class="truncate text-caption text-text-3">{{ need.line }}</p>
                             </div>
-                            <TextLink :href="need.href">{{ need.actionLabel }}</TextLink>
+                            <template v-if="need.panel">
+                                <TextLink @click="openPanel(need.panel)">{{ need.actionLabel }}</TextLink>
+                            </template>
+                            <template v-else>
+                                <TextLink :href="need.href">{{ need.actionLabel }}</TextLink>
+                            </template>
                         </li>
                     </template>
                 </ol>

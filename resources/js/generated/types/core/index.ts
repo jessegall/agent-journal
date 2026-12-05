@@ -2,8 +2,8 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
+import { StringChoiceOptionData, ServiceGroup } from '../settings';
 import { RecordMenuTargetData } from '../shell';
-import { ServiceGroup } from '../settings';
 import { SetupOptionData } from '../setups';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
@@ -431,6 +431,7 @@ readonly line: string,
 readonly actionLabel: string,
 readonly href: string,
 readonly tone: Tone,
+readonly panel?: RecordPanelData,
 };
 export type HomePage = {
 headline: string,
@@ -1238,6 +1239,11 @@ readonly abstract: string | null,
 readonly route: string | null,
 };
 export type RecordChangeType = 'created' | 'changed';
+export type RecordPanelData = {
+readonly recordType: string,
+readonly recordKey: string,
+readonly label: string,
+};
 export type RefusalCode = 'invalid_input' | 'unauthenticated' | 'forbidden' | 'record_unavailable' | 'state_blocked' | 'conflict' | 'request_key_conflict' | 'request_key_expired' | 'stale_continuation' | 'busy' | 'unavailable' | 'cancelled' | 'deadline_expired' | 'outcome_unknown' | 'unsupported_version' | 'profiles_unavailable' | 'admission_refused';
 export type ReplyType = 'delegate' | 'allow' | 'deny' | 'rewrite';
 export type ReportLineType = 'line' | 'error' | 'output';
@@ -1577,7 +1583,7 @@ readonly description: string | null,
 readonly text: string | null,
 readonly isEditable: boolean,
 readonly editor: string,
-readonly options: string[],
+readonly options: StringChoiceOptionData[],
 readonly isChanged: boolean,
 };
 export type SettingsGroupView = {

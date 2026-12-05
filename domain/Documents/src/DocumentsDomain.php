@@ -89,6 +89,7 @@ use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Http\Loaders\DocumentPanelLoader;
+use Domain\Documents\Http\Loaders\ReportPanelLoader;
 use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
 use Domain\Documents\Models\Document;
@@ -349,6 +350,7 @@ final class DocumentsDomain extends Domain implements
     {
         return [
             Loader::make('document-panel', DocumentPanelLoader::class),
+            Loader::make('report-panel', ReportPanelLoader::class),
         ];
     }
 

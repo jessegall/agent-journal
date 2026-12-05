@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local folder branch repository email owner_name journal_name bridge password private answers
+    local folder branch repository email owner_name journal_name system_bridge password private answers
     folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -19,7 +19,7 @@ main() {
     journal_name=${JOURNAL_NAME:-Journal}
     owner_name=${JOURNAL_OWNER_NAME:-$(id -un)}
     email=${JOURNAL_OWNER_EMAIL:-owner@journal.local}
-    bridge=${JOURNAL_BRIDGE:-off}
+    system_bridge=${JOURNAL_SYSTEM_BRIDGE:-off}
     if can_show_menu; then
         prepare_install_menu "$private"
         JOURNAL_BUNDLE=$private/menu/resources/terminal
@@ -30,15 +30,15 @@ main() {
         journal_name=$(menu_value "$answers" journal)
         owner_name=$(menu_value "$answers" username)
         email=$(menu_value "$answers" email)
-        bridge=$(menu_value "$answers" bridge)
+        system_bridge=$(menu_value "$answers" systemBridge)
     fi
-    check_choices "$journal_name" "$owner_name" "$email" "$bridge"
+    check_choices "$journal_name" "$owner_name" "$email" "$system_bridge"
     password=$(read_owner_password)
     offer_removal "$folder"
     unpack_branch "$private/branch.tar.gz" "$folder"
     cd "$folder"
     . scripts/lib/settings.sh
-    write_settings "$folder" "$branch" "$repository" "$email" "$bridge" "$journal_name"
+    write_settings "$folder" "$branch" "$repository" "$email" "$system_bridge" "$journal_name"
     take_given_settings
     choose_agent_network
     choose_front_door_port
@@ -129,7 +129,7 @@ check_choices() {
     [ "${#1}" -ge 1 ] && [ "${#1}" -le 200 ] || fail "The journal name needs 1 to 200 characters."
     [ "${#2}" -ge 1 ] && [ "${#2}" -le 200 ] || fail "Your name needs 1 to 200 characters."
     printf '%s' "$3" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$' || fail "$3 is no email address the journal takes."
-    case "$4" in off | on) ;; *) fail "The folder picker is off or on, never $4." ;; esac
+    case "$4" in off | on) ;; *) fail "The system bridge is off or on, never $4." ;; esac
 }
 
 write_settings() {
@@ -143,7 +143,7 @@ write_settings() {
     set_setting AGENTS_ARRANGEMENT contained
     set_setting COMPOSE_PROFILES contained
     set_setting JOURNAL_OWNER_EMAIL "$4"
-    set_setting JOURNAL_BRIDGE "$5"
+    set_setting JOURNAL_SYSTEM_BRIDGE "$5"
     set_setting JOURNAL_NAME "$6"
     set_setting APP_KEY "base64:$(openssl rand -base64 32)"
     set_setting INTEGRATION_CREDENTIALS_KEY "$(openssl rand -base64 32)"

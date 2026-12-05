@@ -6,32 +6,51 @@ namespace Domain\Reporting\Http\Pages;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Settings\Data\IntegerChoiceOptionData;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
 use Domain\Reporting\Http\Pages\Resolvers\ReporterSwitchResolver;
+use Domain\Reporting\Settings\ReporterSettings;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The update reports setup: what the reporter does, a switch that turns it on, and the button that finishes.
+ * The update reports setup: what the reporter does, a switch that turns it on or off, how often it reports, and the
+ * button that finishes.
  */
 #[TypeScript]
 final class UpdateReportsSetupPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'reporting/UpdateReportsSetup';
 
-    public string $newLabel;
+    public ListPageItemData $switchItem;
 
-    public string $onLine;
+    public ListPageItemData $intervalItem;
 
-    public string $turnOnLabel;
+    /**
+     * @var list<IntegerChoiceOptionData>
+     */
+    #[DataCollectionOf(IntegerChoiceOptionData::class)]
+    public array $intervalOptions;
 
     public function __construct(
         #[Resolver(ReporterSwitchResolver::class)]
         public readonly ReporterSwitchData $reporter,
     ) {
-        $this->newLabel = 'New in this update';
-        $this->onLine = 'Update reports are on. You can change how often they come in Settings.';
-        $this->turnOnLabel = 'Turn on update reports';
+        $switchLine = $reporter->isOn ? 'On. A report is filed every few hours.' : 'Off. No reports are filed.';
+        $this->switchItem = ListPageItemData::from([
+            'key' => 'update-reports',
+            'label' => 'Update reports',
+            'line' => $switchLine,
+        ]);
+        $this->intervalItem = ListPageItemData::from(['key' => 'interval', 'label' => 'How often']);
+        $this->intervalOptions = array_map($this->intervalOptionOf(...), array_keys(ReporterSettings::INTERVALS));
+    }
+
+    private function intervalOptionOf(int $hours): IntegerChoiceOptionData
+    {
+        return IntegerChoiceOptionData::from(['value' => $hours, 'label' => ReporterSettings::INTERVALS[$hours]]);
     }
 
     public function component(): string

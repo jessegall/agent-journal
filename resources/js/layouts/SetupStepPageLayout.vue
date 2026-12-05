@@ -69,7 +69,6 @@ function press(action: SetupActionData): void {
                 :class="[layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]', layout.isCentred ? 'items-center text-center' : '']"
                 data-setup-column
             >
-                <slot name="mark" />
                 <div class="flex flex-col gap-2" :class="layout.isCentred ? 'items-center text-center' : ''">
                     <h1 class="m-0 text-[24px] leading-[1.25] font-semibold tracking-[-0.01em] text-text">
                         {{ layout.title }}

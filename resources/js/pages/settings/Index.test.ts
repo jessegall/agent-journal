@@ -172,6 +172,28 @@ describe("the Settings page", () => {
         expect(posts[1].url).toBe("/settings/reset");
     });
 
+    it("draws a choice with each option's label", () => {
+        const interval = {
+            key: "interval_hours",
+            label: "How often",
+            description: null,
+            text: "4",
+            isEditable: true,
+            editor: "choice",
+            options: [
+                { value: "4", label: "Every 4 hours" },
+                { value: "12", label: "Twice a day" },
+            ],
+            isChanged: false,
+        };
+        const reporter = { ...general, key: "reporter", label: "Update reports", items: [interval] };
+        const view = mountSettings({
+            props: { section: "reporter", groups: [general, reporter], isSetupRequired: false },
+        });
+
+        expect(view.get("[data-setting='interval_hours']").text()).toContain("Every 4 hours");
+    });
+
     it("marks a stopped service and opens only the log the owner chooses", async () => {
         const view = mountSettings({ props: { section: "services", groups: [general], isSetupRequired: false } });
         await flushPromises();

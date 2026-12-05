@@ -3,7 +3,7 @@ import type { Loader } from '@/framework/loaders';
 import type { SignInReceiptInput, SignInReceiptData } from './types/accounts';
 import type { ChatItemsInput, ChatItemsPageData, ChatInput, ChatCandidatesData, AgentPageCursorData, AgentPageData, FoldedChatsInput, AgentInput, SubagentsData, AgentProjectsData, RunInput, TerminalOutputData, EarlierOutputData, LaterOutputData } from './types/chat';
 import type { RepositoryPageInput, RepositoryPageData } from './types/connections';
-import type { DocumentPanelInput, DocumentPanelData } from './types/documents';
+import type { DocumentPanelInput, DocumentPanelData, ReportPanelInput, ReportPanelData } from './types/documents';
 import type { RequestLogPageInput, RequestLogPageData, RequestLogEntryInput, RequestLogEntryData, ServicesInput, ServicesPageData, ServiceLogInput, ServiceLogData } from './types/settings';
 import type { SearchInput, PaletteSearchData, SearchSourcesInput, PaletteSourcesData, NotificationPageInput, NotificationPage, NotificationChangesInput, NotificationChangePage, RecordMenuTargetData, RecordMenuReplyData } from './types/shell';
 import type { AgentTasksInput, TaskListView } from './types/tasks';
@@ -92,6 +92,11 @@ export const tasksAgentTasks: Loader<AgentTasksInput, TaskListView> = {
 export const documentsDocumentPanel: Loader<DocumentPanelInput, DocumentPanelData> = {
     key: 'documents.document-panel',
     replyKey: 'load_documents_document_panel',
+};
+
+export const documentsReportPanel: Loader<ReportPanelInput, ReportPanelData> = {
+    key: 'documents.report-panel',
+    replyKey: 'load_documents_report_panel',
 };
 
 export const chatRows: Loader<ChatItemsInput, ChatItemsPageData> = {

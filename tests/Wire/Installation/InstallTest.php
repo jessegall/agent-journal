@@ -83,12 +83,12 @@ final class InstallTest extends TestCase
         $install = $this->install([
             'JOURNAL_NAME' => 'Orchard',
             'JOURNAL_OWNER_NAME' => 'Ada',
-            'JOURNAL_BRIDGE' => 'on',
+            'JOURNAL_SYSTEM_BRIDGE' => 'on',
             'TMPDIR' => $this->privateParent(),
         ]);
 
         $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
-        $this->assertSame('on', $this->setting('JOURNAL_BRIDGE'));
+        $this->assertSame('on', $this->setting('JOURNAL_SYSTEM_BRIDGE'));
         $this->assertTrue($this->docker->wasRequested('access:owner-provision', '--name=Ada'));
         $this->assertSame('Orchard', $this->setting('JOURNAL_NAME'));
         $this->assertSame([], File::files($this->privateParent()));
@@ -101,12 +101,12 @@ final class InstallTest extends TestCase
         $install = $this->install();
 
         $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
-        $this->assertSame('off', $this->setting('JOURNAL_BRIDGE'));
+        $this->assertSame('off', $this->setting('JOURNAL_SYSTEM_BRIDGE'));
     }
 
     public function test_a_choice_the_journal_cannot_take_is_refused_before_anything_is_installed(): void
     {
-        $install = $this->install(['JOURNAL_BRIDGE' => 'maybe']);
+        $install = $this->install(['JOURNAL_SYSTEM_BRIDGE' => 'maybe']);
 
         $this->assertFalse($install->isSuccessful());
         $this->assertDirectoryDoesNotExist($this->folder());

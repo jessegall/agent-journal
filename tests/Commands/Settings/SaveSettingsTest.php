@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Settings;
 
+use App\Domains\DomainRegistry;
 use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Dtos\SubmittedSetting;
@@ -16,7 +17,7 @@ use Tests\TestCase;
 /**
  * The owner saves the settings page as one action: a changed value is set at the revision the page read and the new
  * revision returned, a value the setting already holds is not sent and the revision stays, and a page read at an
- * older revision is refused with nothing changed.
+ * older revision is refused with nothing changed; a whole-number choice is set to the key chosen.
  */
 #[TestsCommand(SaveSettingsCommand::class)]
 final class SaveSettingsTest extends TestCase
@@ -24,6 +25,20 @@ final class SaveSettingsTest extends TestCase
     use RefreshHookDatabase;
 
     private const string NAME = 'Renamed';
+
+    private const string REPORTING_OWNER = 'Reporting';
+
+    private const string INTERVAL_KEY = 'interval_hours';
+
+    private const string CHOSEN_INTERVAL = '12';
+
+    /**
+     * The installed domains, so the Reporting domain's whole-number choice is there to save.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
+    }
 
     public function test_a_changed_value_is_set_and_the_new_revision_returned(): void
     {
@@ -53,6 +68,16 @@ final class SaveSettingsTest extends TestCase
         $this->assertSame(self::NAME, $this->displayName());
     }
 
+    public function test_a_whole_number_choice_is_set_to_the_chosen_key(): void
+    {
+        $this->journal->owner();
+        $interval = new SubmittedSetting(self::INTERVAL_KEY, self::CHOSEN_INTERVAL);
+
+        $this->journal->asOwner(new SaveSettingsCommand(self::REPORTING_OWNER, [$interval], 0));
+
+        $this->assertSame(self::CHOSEN_INTERVAL, $this->intervalText());
+    }
+
     private function save(string $name, int $revision): SaveSettingsCommand
     {
         return new SaveSettingsCommand('Core', [new SubmittedSetting('display_name', $name)], $revision);
@@ -65,5 +90,23 @@ final class SaveSettingsTest extends TestCase
 
             return SettingsValues::textOf($general->settings[0]);
         });
+    }
+
+    private function intervalText(): string
+    {
+        return $this->journal->asOwnerReading($this->readInterval(...));
+    }
+
+    private function readInterval(): string
+    {
+        foreach ($this->app->make(SettingsCatalogue::class)->owner(self::REPORTING_OWNER)->groups as $group) {
+            foreach ($group->settings as $setting) {
+                if ($setting->identity->key === self::INTERVAL_KEY) {
+                    return SettingsValues::textOf($setting);
+                }
+            }
+        }
+
+        $this->fail('The reporting interval setting is missing.');
     }
 }

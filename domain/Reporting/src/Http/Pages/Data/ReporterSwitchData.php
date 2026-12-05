@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reporting\Http\Pages\Data;
 
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,5 +20,6 @@ final class ReporterSwitchData extends Data
         public readonly string $group,
         public readonly int $revision,
         public readonly bool $isOn,
+        public readonly int|Optional $intervalHours,
     ) {}
 }

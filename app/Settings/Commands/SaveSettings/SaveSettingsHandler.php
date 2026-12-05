@@ -7,10 +7,12 @@ namespace App\Settings\Commands\SaveSettings;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
 use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
 use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
+use App\Settings\Data\IntegerChoiceValueData;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Data\StringChoiceValueData;
@@ -102,6 +104,7 @@ final readonly class SaveSettingsHandler implements CommandHandler
 
         return match (true) {
             $setting->default instanceof StringChoiceValueData => new SetStringChoiceCommand($reference, $text, $revision),
+            $setting->default instanceof IntegerChoiceValueData => new SetIntegerChoiceCommand($reference, (int) $text, $revision),
             $setting->type === SettingType::Boolean => new SetBooleanSettingCommand($reference, $text === '1', $revision),
             $setting->type === SettingType::Integer => new SetIntegerSettingCommand($reference, (int) $text, $revision),
             default => new SetStringSettingCommand($reference, $text, $revision),

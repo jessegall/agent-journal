@@ -15,7 +15,7 @@ use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use Illuminate\Http\Response;
 
 /**
- * The public bridge: turns the token into a permit within the read limits, acts as the system for exactly the one
+ * The share bridge: turns the token into a permit within the read limits, acts as the system for exactly the one
  * read command, and renders the page only after the read committed; its route clears the permits. No gateway
  * has a proven source-address header yet, so forwarded addresses are ignored.
  */

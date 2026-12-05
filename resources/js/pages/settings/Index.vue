@@ -172,7 +172,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                 <template v-else-if="row.editor === 'choice'">
                                     <Select
                                         :model-value="row.text"
-                                        :options="row.options.map((option) => ({ value: option, label: option }))"
+                                        :options="row.options"
                                         @update:model-value="
                                             (value: string | null) => saveSetting(chosen!, row, value ?? '')
                                         "

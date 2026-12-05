@@ -23,8 +23,8 @@ final class IntegerChoiceValueData extends Data implements CatalogueValue
         public readonly string $type = 'integerChoice',
     ) {}
 
-    public function formText(): string|null
+    public function formText(): string
     {
-        return null;
+        return (string) $this->selectedKey;
     }
 }

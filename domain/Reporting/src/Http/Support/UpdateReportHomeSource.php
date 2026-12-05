@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Http\Support;
 
+use App\Http\Data\RecordPanelData;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
@@ -13,11 +14,16 @@ use Domain\Documents\Enums\AttentionStatus;
 use Domain\Reporting\Models\ReporterRun;
 
 /**
- * Home's card for the newest update report the reporter filed, while that report is still open: a click opens it in
- * the report reader.
+ * Home's card for the newest update report the reporter filed, while that report is still open: Read opens it in a
+ * side panel beside Home.
  */
 final readonly class UpdateReportHomeSource implements HomeSource
 {
+    /**
+     * The record type whose side panel shows a report.
+     */
+    public const string REPORT_RECORD_TYPE = 'documents.report';
+
     public function __construct(private ReportRepository $reports) {}
 
     public function needs(): array
@@ -46,7 +52,19 @@ final readonly class UpdateReportHomeSource implements HomeSource
     private function needOf(PublicationCard $card): HomeNeedData
     {
         $address = route('documents.report', ['report' => $card->number], false);
+        $panel = RecordPanelData::from([
+            'recordType' => self::REPORT_RECORD_TYPE,
+            'recordKey' => $card->number,
+            'label' => $card->title,
+        ]);
 
-        return new HomeNeedData('Update report ready', $card->title, 'Read', $address, Tone::Note);
+        return HomeNeedData::from([
+            'label' => 'Update report ready',
+            'line' => $card->title,
+            'actionLabel' => 'Read',
+            'href' => $address,
+            'tone' => Tone::Note,
+            'panel' => $panel,
+        ]);
     }
 }

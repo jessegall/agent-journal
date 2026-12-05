@@ -12,8 +12,8 @@ use App\Support\Registry;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * The read permits of one request: the public bridge issues one from a token, the read command takes it once by its
- * reference, and the bridge clears the rest when the request ends. A token never leaves this class.
+ * The read permits of one request: the share bridge issues one from a token, the read command takes it once by its
+ * reference, and the share bridge clears the rest when the request ends. A token never leaves this class.
  */
 #[Scoped]
 final class ReadPermits

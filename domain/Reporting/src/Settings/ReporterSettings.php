@@ -6,7 +6,6 @@ namespace Domain\Reporting\Settings;
 
 use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\Declarations\ChoiceSetting;
-use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Choice;
@@ -34,7 +33,23 @@ final class ReporterSettings implements SettingsDefinition
 
     public const string PREFERRED_PROVIDER = 'claude';
 
-    public readonly IntegerSetting $intervalHours;
+    /**
+     * How often the owner can have a report, by the hours between two reports.
+     */
+    public const array INTERVALS = [
+        1 => 'Every hour',
+        2 => 'Every 2 hours',
+        4 => 'Every 4 hours',
+        12 => 'Twice a day',
+        24 => 'Every day',
+    ];
+
+    public const int PREFERRED_INTERVAL = 4;
+
+    /**
+     * @var ChoiceSetting<int>
+     */
+    public readonly ChoiceSetting $intervalHours;
 
     /**
      * @var ChoiceSetting<string>
@@ -50,13 +65,13 @@ final class ReporterSettings implements SettingsDefinition
 
     public function __construct()
     {
-        $this->intervalHours = IntegerSetting::make(
+        $intervals = array_map(Choice::make(...), array_keys(self::INTERVALS), self::INTERVALS);
+        $this->intervalHours = ChoiceSetting::make(
             'interval_hours',
-            'Every how many hours',
-            4,
-            minimum: 1,
-            maximum: 24,
-            description: 'How long the reporter waits after one report before it reads what changed again.',
+            'How often',
+            self::PREFERRED_INTERVAL,
+            $intervals,
+            'How long the reporter waits after one report before it reads what changed again.',
         );
 
         $providers = array_map(Choice::make(...), array_keys(self::PROVIDERS), self::PROVIDERS);

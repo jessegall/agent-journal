@@ -104,7 +104,7 @@ final readonly class ReporterStart
 
     private function intervalStart(EnabledSettingsGroup $group): CarbonImmutable
     {
-        $hours = $group->integer($this->settings->intervalHours);
+        $hours = (int) $group->choice($this->settings->intervalHours);
 
         return $this->clock->now()->subHours($hours);
     }

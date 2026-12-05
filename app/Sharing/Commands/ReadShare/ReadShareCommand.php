@@ -11,7 +11,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\SharedPage;
 
 /**
- * One public read of a share, run by the system for the public bridge: the permit it was given, the path from the
+ * One public read of a share, run by the system for the share bridge: the permit it was given, the path from the
  * shared record, where a page of children goes on, and whether only the head is wanted. The approved links, record
  * contents and related records are read without locking each row.
  *

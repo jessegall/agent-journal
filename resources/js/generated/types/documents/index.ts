@@ -291,6 +291,15 @@ readonly bodyHtml: string,
 readonly page: ReaderPage,
 readonly tabs: ChildPageTabData[],
 };
+export type ReportPanelData = {
+readonly number: string,
+readonly title: string,
+readonly filedAt: string,
+readonly bodyHtml: string,
+};
+export type ReportPanelInput = {
+readonly recordKey: string,
+};
 export type ReportResource = {
 readonly id: string,
 readonly projectId: string,

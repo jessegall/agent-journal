@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
+use App\Settings\Data\IntegerChoiceValueData;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Enums\SettingType;
@@ -23,11 +24,12 @@ final class SettingsValues
     }
 
     /**
-     * Whether the form edits this kind of setting: text, on or off, whole numbers and text choices.
+     * Whether the form edits this kind of setting: text, on or off, whole numbers and choices.
      */
     public static function isEditable(SettingData $setting): bool
     {
         return in_array($setting->type, [SettingType::String, SettingType::Boolean, SettingType::Integer], true)
-            || $setting->default instanceof StringChoiceValueData;
+            || $setting->default instanceof StringChoiceValueData
+            || $setting->default instanceof IntegerChoiceValueData;
     }
 }

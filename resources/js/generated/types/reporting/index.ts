@@ -1,5 +1,6 @@
+import { ListPageItemData, SetupStepLayoutData } from '../core';
+import { IntegerChoiceOptionData } from '../settings';
 import { SetupCursorData } from '../setups';
-import { SetupStepLayoutData } from '../core';
 export type ReporterRunResource = {
 readonly id: string,
 readonly windowFrom: string,
@@ -13,11 +14,12 @@ readonly owner: string,
 readonly group: string,
 readonly revision: number,
 readonly isOn: boolean,
+readonly intervalHours?: number,
 };
 export type UpdateReportsSetupPage = {
-newLabel: string,
-onLine: string,
-turnOnLabel: string,
+switchItem: ListPageItemData,
+intervalItem: ListPageItemData,
+intervalOptions: IntegerChoiceOptionData[],
 readonly reporter: ReporterSwitchData,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,

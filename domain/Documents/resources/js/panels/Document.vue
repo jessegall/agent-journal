@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import RichText from "@components/Text/RichText.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import { dateTime } from "@shared/format";
-import { documentsDocumentPanel, load } from "@shared/loaders";
+import { documentsDocumentPanel } from "@shared/loaders";
+import { usePanelRecord } from "../composables/usePanelRecord";
 import { useSidePanels } from "@shared/sidePanels";
 import { document as documentRoute } from "@generated/routes/documents";
-import type { DocumentPanelData } from "@generated/types/documents";
 import CopyButton from "@components/button/CopyButton.vue";
 
 /**
@@ -21,23 +20,9 @@ const emit = defineEmits<{ close: [] }>();
 const DOCUMENT_ADDRESS = /^\/documents\/docs\/(\d+)$/;
 const DOCUMENT_TYPE = "documents.document";
 
-const shown = ref<DocumentPanelData | null>(null);
-const failed = ref(false);
 const { open } = useSidePanels();
 
-function read(recordKey: string): void {
-    shown.value = null;
-    failed.value = false;
-    load(documentsDocumentPanel, { recordKey }).then(
-        (reply) => {
-            if (reply.status === "ok") shown.value = reply.value;
-            else failed.value = true;
-        },
-        () => (failed.value = true),
-    );
-}
-
-watch(() => props.recordKey, read, { immediate: true });
+const { shown, failed } = usePanelRecord(documentsDocumentPanel, () => props.recordKey);
 
 function addressOf(number: string): string {
     return new URL(documentRoute.url(number), window.location.origin).toString();

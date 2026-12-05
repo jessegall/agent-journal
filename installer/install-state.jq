@@ -3,8 +3,8 @@
     journal: $journal,
     username: $username,
     email: $email,
-    bridge: "off",
-    bridgeChoices: [
+    systemBridge: "off",
+    systemBridgeChoices: [
         {label: "Off: paste a command to link a folder", value: "off"},
         {label: "On: pick folders from the journal", value: "on"}
     ]
