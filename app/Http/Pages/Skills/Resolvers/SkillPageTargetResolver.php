@@ -34,9 +34,22 @@ final class SkillPageTargetResolver extends Resolver
     {
         $key = $this->request->targetSkillKey();
         $entry = $this->catalogue->find($key);
+        $profiles = $this->profileAccessesFor($key);
+
+        $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
+        $record = $this->records->itemOf($entry, DisabledSkill::resolveKeys(), count($granted));
+        $text = $entry->rendered->markdown;
+        $bodyHtml = MarkdownText::body(FrontMatter::without($text))->toSafeHtml();
+
+        return new SkillPageTargetData($record, FrontMatter::of($text), $bodyHtml, $profiles);
+    }
+
+    /** @return list<SkillProfileAccess> */
+    private function profileAccessesFor(string $key): array
+    {
         $accesses = ProfileSkill::resolveAccessesTo($key);
 
-        $profiles = array_map(
+        return array_map(
             function (Profile $profile) use ($accesses) {
                 $resource = $profile->asResource();
 
@@ -46,12 +59,5 @@ final class SkillPageTargetResolver extends Resolver
             },
             Profile::findListed(SkillItems::PROFILES),
         );
-
-        $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
-        $record = $this->records->itemOf($entry, DisabledSkill::resolveKeys(), count($granted));
-        $text = $entry->rendered->markdown;
-        $bodyHtml = MarkdownText::body(FrontMatter::without($text))->toSafeHtml();
-
-        return new SkillPageTargetData($record, FrontMatter::of($text), $bodyHtml, $profiles);
     }
 }

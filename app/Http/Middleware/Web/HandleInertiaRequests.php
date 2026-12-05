@@ -74,10 +74,14 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $shared = parent::share($request);
+        $context = AppContextData::from(['request' => $request])->toArray();
+        $shellProps = $this->shellProps->props();
+
         return [
-            ...parent::share($request),
-            ...AppContextData::from(['request' => $request])->toArray(),
-            ...$this->shellProps->props(),
+            ...$shared,
+            ...$context,
+            ...$shellProps,
             ...$this->loaders->of($request),
         ];
     }

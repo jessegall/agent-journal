@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProposeReader;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ProcessAdministration;
@@ -30,25 +31,10 @@ final readonly class ProposeReaderHandler implements CommandHandler
         $actor = $command->dispatchedBy();
         $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
-        if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
-            throw ReaderProposalRefused::notTheRequester($request->id);
-        }
+        $this->assertCanPropose($request, $actor);
 
-        if (! $request->status->isOpen()) {
-            throw ReaderProposalRefused::closed($request->id);
-        }
-
-        $declaration = RuleProposalRevision::query()->replying($request, $command->declarationRevision)->first();
-
-        if ($declaration === null) {
-            throw ReaderProposalRefused::declarationMissing($request->id, $command->declarationRevision);
-        }
-
+        $declaration = $this->declarationWithContract($request, $command->declarationRevision);
         $contracts = $declaration->payload->contracts;
-
-        if ($contracts === []) {
-            throw ReaderProposalRefused::noContract($request->id, $command->declarationRevision);
-        }
 
         if ($contracts[0]->output->isSummaryRequired() && ! $command->definition->hasRole(RecordRole::Summary)) {
             throw ReaderDefinitionInvalid::summaryMissing();
@@ -57,5 +43,33 @@ final readonly class ProposeReaderHandler implements CommandHandler
         $label = $contracts[0]->output->label();
 
         return ReaderRevision::create($request, $declaration->revision, $label, $command->definition, $actor)->getKey();
+    }
+
+    private function assertCanPropose(ShellRequest $request, ActorReference $actor): void
+    {
+        if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
+            throw ReaderProposalRefused::notTheRequester($request->id);
+        }
+
+        if (! $request->status->isOpen()) {
+            throw ReaderProposalRefused::closed($request->id);
+        }
+    }
+
+    private function declarationWithContract(ShellRequest $request, int $revision): RuleProposalRevision
+    {
+        $declaration = RuleProposalRevision::query()->replying($request, $revision)->first();
+
+        if ($declaration === null) {
+            throw ReaderProposalRefused::declarationMissing($request->id, $revision);
+        }
+
+        $contracts = $declaration->payload->contracts;
+
+        if ($contracts === []) {
+            throw ReaderProposalRefused::noContract($request->id, $revision);
+        }
+
+        return $declaration;
     }
 }

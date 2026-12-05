@@ -14,6 +14,7 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
+use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -53,16 +54,7 @@ final class RunWindowResolver extends Resolver
         $snapshot = $this->snapshots->snapshot($runId);
         $run = ProcessRun::query()->forActor()->whereKey($snapshot->runId)->firstOrFail();
         $segments = $run->segments()->limit(self::SHOWN_SEGMENT_LIMIT)->get();
-        $budget = self::SHOWN_BYTE_LIMIT;
-
-        $segmentOutputs = [];
-
-        // Each segment's outputs spend what is left of the one byte budget, so the segments are read in turn.
-        foreach ($segments as $segment) {
-            $outputs = $this->outputs($budget, $segment);
-            $budget -= array_sum(array_map(fn (SegmentOutputData $output) => strlen($output->text), $outputs));
-            $segmentOutputs[$segment->id] = $outputs;
-        }
+        $segmentOutputs = $this->outputsBySegment($segments);
 
         $problems = $segments->mapWithKeys($this->problemsKeyedBySegment(...))->all();
 
@@ -121,5 +113,26 @@ final class RunWindowResolver extends Resolver
         }
 
         return $this->outputsOf($segment);
+    }
+
+    /**
+     * @param  Collection<int, SegmentRun>  $segments
+     * @return array<string, list<SegmentOutputData>>
+     */
+    private function outputsBySegment(Collection $segments): array
+    {
+        $budget = self::SHOWN_BYTE_LIMIT;
+
+        $segmentOutputs = [];
+
+        // Each segment's outputs spend what is left of the one byte budget, so the segments are read in turn.
+        foreach ($segments as $segment) {
+            $outputs = $this->outputs($budget, $segment);
+            $lengths = array_map(fn (SegmentOutputData $output) => strlen($output->text), $outputs);
+            $budget -= array_sum($lengths);
+            $segmentOutputs[$segment->id] = $outputs;
+        }
+
+        return $segmentOutputs;
     }
 }

@@ -107,7 +107,8 @@ trait ReadsAutoAssignmentInput
      */
     public function recordReferences(): array
     {
-        $names = array_values(array_map(strval(...), $this->array('records')));
+        $records = array_map(strval(...), $this->array('records'));
+        $names = array_values($records);
 
         return array_map(RecordReference::parse(...), $names);
     }

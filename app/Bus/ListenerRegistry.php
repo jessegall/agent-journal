@@ -43,7 +43,9 @@ final readonly class ListenerRegistry
     {
         $available = array_filter($this->listenersOf($event, $lane), self::isOn(...));
 
-        return array_values(array_map(self::nameOf(...), $available));
+        $names = array_map(self::nameOf(...), $available);
+
+        return array_values($names);
     }
 
     /**

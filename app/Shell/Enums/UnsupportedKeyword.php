@@ -26,7 +26,9 @@ enum UnsupportedKeyword: string
      */
     public static function startsAt(TokenCursor $cursor): bool
     {
-        return in_array($cursor->currentLiteral(), array_column(self::cases(), 'value'), true);
+        $keywords = array_column(self::cases(), 'value');
+
+        return in_array($cursor->currentLiteral(), $keywords, true);
     }
 
     /**

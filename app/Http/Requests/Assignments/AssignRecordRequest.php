@@ -20,9 +20,12 @@ final class AssignRecordRequest extends FormRequest
      */
     public function rules(ActorTypes $actorTypes): array
     {
+        $recordRules = $this->recordRules();
+        $recipientRules = $this->recipientRules($actorTypes);
+
         return [
-            ...$this->recordRules(),
-            ...$this->recipientRules($actorTypes),
+            ...$recordRules,
+            ...$recipientRules,
         ];
     }
 }

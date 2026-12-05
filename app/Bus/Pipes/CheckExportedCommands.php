@@ -19,7 +19,9 @@ final readonly class CheckExportedCommands implements Pipe
             $registered = array_map(strtolower(...), $owner->commands);
 
             foreach ($owner->exports->commands as $exported) {
-                if (! in_array(strtolower($exported), $registered, true)) {
+                $name = strtolower($exported);
+
+                if (! in_array($name, $registered, true)) {
                     throw CommandDeclarationInvalid::exportedButNotRegistered($owner->name, $exported);
                 }
             }

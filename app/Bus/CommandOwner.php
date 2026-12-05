@@ -63,9 +63,12 @@ final readonly class CommandOwner
             return false;
         }
 
-        $inside = explode('\\', substr($class, strlen($this->namespace) + 1));
+        $relativeStart = strlen($this->namespace) + 1;
+        $relativeClass = substr($class, $relativeStart);
+        $inside = explode('\\', $relativeClass);
+        $folders = array_slice($inside, 0, -1);
 
-        return in_array($folder, array_slice($inside, 0, -1), true);
+        return in_array($folder, $folders, true);
     }
 
     /**

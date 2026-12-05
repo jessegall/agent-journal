@@ -74,19 +74,7 @@ final readonly class Resolver implements InjectsPropertyValue
             return $this->read();
         }
 
-        $live = Container::getInstance()->make(LivePageProps::class);
-
-        if ($valueType === LiveProp::class) {
-            return $live->on($this->read(...), $this->live);
-        }
-
-        $inertiaValue = new $valueType($this->read(...));
-
-        if ($this->live === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
-            return $inertiaValue;
-        }
-
-        return $live->markOn($inertiaValue, $this->live);
+        return $this->inertiaValueOf($valueType);
     }
 
     /**
@@ -126,5 +114,22 @@ final readonly class Resolver implements InjectsPropertyValue
     public function shouldBeReplacedWhenPresentInPayload(): bool
     {
         return false;
+    }
+
+    private function inertiaValueOf(string $valueType): mixed
+    {
+        $live = Container::getInstance()->make(LivePageProps::class);
+
+        if ($valueType === LiveProp::class) {
+            return $live->on($this->read(...), $this->live);
+        }
+
+        $inertiaValue = new $valueType($this->read(...));
+
+        if ($this->live === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
+            return $inertiaValue;
+        }
+
+        return $live->markOn($inertiaValue, $this->live);
     }
 }

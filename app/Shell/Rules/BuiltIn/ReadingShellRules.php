@@ -27,14 +27,44 @@ final readonly class ReadingShellRules
         $pathOperands = ArgumentGrammar::operands(OperandType::Path);
         $patternPathOperands = ArgumentGrammar::operands(OperandType::Pattern, OperandType::Path);
         $textOperands = ArgumentGrammar::operands(OperandType::Text);
-        $bytesOption = OptionGrammar::valued(OperandType::Count, '-c', '--bytes');
-        $maxCountOption = OptionGrammar::valued(OperandType::Count, '-m', '--max-count');
-        $maxDepthOption = OptionGrammar::valued(OperandType::Count, '-d', '--max-depth');
-        $linesOption = OptionGrammar::valued(OperandType::Count, '-n', '--lines');
-        $regexpOption = OptionGrammar::valued(OperandType::Pattern, '-e', '--regexp');
-        $colorOption = OptionGrammar::valued(OperandType::Text, '--color');
-
         $read = ShellClassSet::of(ShellClass::Read);
+        $files = $this->fileRules($nameOperands, $pathOperands, $textOperands, $read);
+        $tools = $this->searchAndTextRules($nameOperands, $pathOperands, $patternPathOperands, $textOperands, $read);
+
+        return [
+            ...$files,
+            ...$tools,
+        ];
+    }
+
+    private function reader(string $program, ArgumentGrammar $arguments, ShellClassSet $classes): ShellRule
+    {
+        return ShellRule::forProgram("core.{$program}", ProgramSpellings::from(['family' => $program]), [], $arguments, $classes);
+    }
+
+    private function paths(): ArgumentGrammar
+    {
+        return ArgumentGrammar::operands(OperandType::Path)->repeating()->endingOptionsAtDoubleDash();
+    }
+
+    /**
+     * @return list<OptionGrammar>
+     */
+    private function flags(string ...$names): array
+    {
+        return array_values(array_map(fn (string $name) => OptionGrammar::flag($name), $names));
+    }
+
+    /** @return list<ShellRule> */
+    private function fileRules(
+        ArgumentGrammar $nameOperands,
+        ArgumentGrammar $pathOperands,
+        ArgumentGrammar $textOperands,
+        ShellClassSet $read,
+    ): array {
+        $bytesOption = OptionGrammar::valued(OperandType::Count, '-c', '--bytes');
+        $linesOption = OptionGrammar::valued(OperandType::Count, '-n', '--lines');
+        $colorOption = $this->colorOption();
 
         return [
             $this->reader(
@@ -122,6 +152,20 @@ final readonly class ReadingShellRules
                 $textOperands->repeating(),
                 ShellClassSet::none(),
             ),
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function searchRules(
+        ArgumentGrammar $patternPathOperands,
+        ShellClassSet $read,
+        OptionGrammar $maxDepthOption,
+    ): array {
+        $maxCountOption = OptionGrammar::valued(OperandType::Count, '-m', '--max-count');
+        $regexpOption = OptionGrammar::valued(OperandType::Pattern, '-e', '--regexp');
+        $colorOption = $this->colorOption();
+
+        return [
             $this->reader('grep', $patternPathOperands->repeating()->endingOptionsAtDoubleDash()->withOptions(
                 $regexpOption,
                 OptionGrammar::valued(
@@ -235,6 +279,19 @@ final readonly class ReadingShellRules
                     '--sort-files',
                 ),
             ), $read),
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function textRules(
+        ArgumentGrammar $nameOperands,
+        ArgumentGrammar $pathOperands,
+        ArgumentGrammar $patternPathOperands,
+        ArgumentGrammar $textOperands,
+        ShellClassSet $read,
+        OptionGrammar $maxDepthOption,
+    ): array {
+        return [
             $this->reader(
                 'diff',
                 $this->paths()->withOptions(
@@ -425,21 +482,26 @@ final readonly class ReadingShellRules
         ];
     }
 
-    private function reader(string $program, ArgumentGrammar $arguments, ShellClassSet $classes): ShellRule
-    {
-        return ShellRule::forProgram("core.{$program}", ProgramSpellings::from(['family' => $program]), [], $arguments, $classes);
+    /** @return list<ShellRule> */
+    private function searchAndTextRules(
+        ArgumentGrammar $nameOperands,
+        ArgumentGrammar $pathOperands,
+        ArgumentGrammar $patternPathOperands,
+        ArgumentGrammar $textOperands,
+        ShellClassSet $read,
+    ): array {
+        $maxDepthOption = OptionGrammar::valued(OperandType::Count, '-d', '--max-depth');
+        $search = $this->searchRules($patternPathOperands, $read, $maxDepthOption);
+        $text = $this->textRules($nameOperands, $pathOperands, $patternPathOperands, $textOperands, $read, $maxDepthOption);
+
+        return [
+            ...$search,
+            ...$text,
+        ];
     }
 
-    private function paths(): ArgumentGrammar
+    private function colorOption(): OptionGrammar
     {
-        return ArgumentGrammar::operands(OperandType::Path)->repeating()->endingOptionsAtDoubleDash();
-    }
-
-    /**
-     * @return list<OptionGrammar>
-     */
-    private function flags(string ...$names): array
-    {
-        return array_values(array_map(fn (string $name) => OptionGrammar::flag($name), $names));
+        return OptionGrammar::valued(OperandType::Text, '--color');
     }
 }

@@ -21,7 +21,8 @@ final readonly class DraftReplies
      */
     public static function of(array $replies): self
     {
-        $trimmed = array_pad(array_map(trim(...), $replies), self::QUESTION_COUNT, '');
+        $trimmedReplies = array_map(trim(...), $replies);
+        $trimmed = array_pad($trimmedReplies, self::QUESTION_COUNT, '');
 
         foreach (range(1, self::QUESTION_COUNT) as $number) {
             if ($trimmed[$number - 1] === '') {

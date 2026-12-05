@@ -88,6 +88,8 @@ final readonly class WrapperShellRules
             ], ShellClassSet::none()),
         ];
 
-        return array_combine(array_map(fn (WrapperRule $rule) => $rule->family, $rules), $rules);
+        $families = array_map(fn (WrapperRule $rule) => $rule->family, $rules);
+
+        return array_combine($families, $rules);
     }
 }

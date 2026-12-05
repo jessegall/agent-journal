@@ -29,7 +29,9 @@ final class AllowedNames extends Dto
      */
     public static function only(array $names): self
     {
-        return new self(true, array_values(array_unique($names)));
+        $unique = array_unique($names);
+
+        return new self(true, array_values($unique));
     }
 
     public function admits(string $name): bool

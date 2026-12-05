@@ -69,13 +69,7 @@ final class RuleProposalRevision extends JournalModel implements ReadableModel
     public static function create(RuleProposal $proposal, ProposedRule $proposed, ActorReference $author): self
     {
         $ruleProposalRevision = new self();
-        $ruleProposalRevision->rule_proposal_id = $proposal->id;
-        $ruleProposalRevision->revision = $proposal->current_revision + 1;
-        $ruleProposalRevision->payload = $proposed->rule;
-        $ruleProposalRevision->evidence = $proposed->evidence;
-        $ruleProposalRevision->examples = RuleExample::collect($proposed->examples, DataCollection::class);
-        $ruleProposalRevision->author_type = $author->type;
-        $ruleProposalRevision->author_id = $author->id;
+        $ruleProposalRevision->setRevision($proposal, $proposed, $author);
         $ruleProposalRevision->save();
 
         return $ruleProposalRevision;
@@ -121,6 +115,19 @@ final class RuleProposalRevision extends JournalModel implements ReadableModel
     private function assertUnedited(): never
     {
         throw RevisionImmutable::proposal($this->id);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setRevision(RuleProposal $proposal, ProposedRule $proposed, ActorReference $author): void
+    {
+        $this->rule_proposal_id = $proposal->id;
+        $this->revision = $proposal->current_revision + 1;
+        $this->payload = $proposed->rule;
+        $this->evidence = $proposed->evidence;
+        $this->examples = RuleExample::collect($proposed->examples, DataCollection::class);
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
     }
 
     // ----------[ Scopes ]----------

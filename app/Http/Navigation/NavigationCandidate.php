@@ -112,9 +112,11 @@ final readonly class NavigationCandidate
      */
     public function withDescendants(): array
     {
+        $descendants = array_map(fn (self $child) => $child->withDescendants(), $this->children);
+
         return [
             $this,
-            ...array_merge([], ...array_map(fn (self $child) => $child->withDescendants(), $this->children)),
+            ...array_merge([], ...$descendants),
         ];
     }
 

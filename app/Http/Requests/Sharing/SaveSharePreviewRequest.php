@@ -37,6 +37,8 @@ final class SaveSharePreviewRequest extends FormRequest
      */
     public function selectedIds(): array
     {
-        return array_values(array_map(strval(...), $this->array('selected')));
+        $selected = array_map(strval(...), $this->array('selected'));
+
+        return array_values($selected);
     }
 }

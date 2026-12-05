@@ -22,7 +22,9 @@ final readonly class NavigationIndex
      */
     public function entries(): array
     {
-        return array_merge([], ...array_map(fn (NavigationCandidate $root) => $root->withDescendants(), $this->roots));
+        $trees = array_map(fn (NavigationCandidate $root) => $root->withDescendants(), $this->roots);
+
+        return array_merge([], ...$trees);
     }
 
     /**
@@ -49,6 +51,9 @@ final readonly class NavigationIndex
     {
         $grouped = array_filter($this->roots, fn (NavigationCandidate $root) => $root->isGrouped());
 
-        return array_values(array_unique(array_map(fn (NavigationCandidate $root) => $root->group(), $grouped)));
+        $groups = array_map(fn (NavigationCandidate $root) => $root->group(), $grouped);
+        $unique = array_unique($groups);
+
+        return array_values($unique);
     }
 }

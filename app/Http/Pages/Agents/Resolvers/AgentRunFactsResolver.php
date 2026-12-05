@@ -27,8 +27,7 @@ final class AgentRunFactsResolver extends Resolver
 
     public function resolve(): AgentRunFacts
     {
-        $agent = Agent::findRequired($this->request->targetId());
-        $agent->loadMissing(['latestSession', 'project']);
+        $agent = $this->agentWithSession();
         $resource = $agent->asResource();
         $session = $agent->latestSession?->asResource();
         $liveSession = AgentSession::resolveLiveResourceOf($resource->id);
@@ -68,5 +67,13 @@ final class AgentRunFactsResolver extends Resolver
         }
 
         return Agent::findRequired($agent->parent_agent_id)->name;
+    }
+
+    private function agentWithSession(): Agent
+    {
+        $agent = Agent::findRequired($this->request->targetId());
+        $agent->loadMissing(['latestSession', 'project']);
+
+        return $agent;
     }
 }

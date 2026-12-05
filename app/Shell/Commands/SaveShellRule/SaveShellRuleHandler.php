@@ -12,6 +12,7 @@ use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
+use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
 use App\Shell\ProposalChecks;
 use App\Shell\RuleProposals;
@@ -52,9 +53,14 @@ final readonly class SaveShellRuleHandler implements CommandHandler
             return ApprovalReceipt::of($approved);
         }
 
+        return yield $this->approvalFor($proposal, $command);
+    }
+
+    private function approvalFor(RuleProposal $proposal, SaveShellRuleCommand $command): ApproveRuleProposalCommand
+    {
         $expected = $command->expectedActiveRevision;
         $approval = new OwnerApproval($proposal->current_revision, $expected, [], $command->reason);
 
-        return yield new ApproveRuleProposalCommand($proposal->id, $approval);
+        return new ApproveRuleProposalCommand($proposal->id, $approval);
     }
 }

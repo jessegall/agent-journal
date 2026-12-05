@@ -20,9 +20,12 @@ final class UnassignRecordRequest extends FormRequest
      */
     public function rules(ActorTypes $actorTypes): array
     {
+        $recordRules = $this->recordRules();
+        $expectedRules = $this->expectedRules($actorTypes);
+
         return [
-            ...$this->recordRules(),
-            ...$this->expectedRules($actorTypes),
+            ...$recordRules,
+            ...$expectedRules,
         ];
     }
 }

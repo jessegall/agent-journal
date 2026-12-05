@@ -20,10 +20,14 @@ final class ReassignRecordRequest extends FormRequest
      */
     public function rules(ActorTypes $actorTypes): array
     {
+        $recordRules = $this->recordRules();
+        $expectedRules = $this->expectedRules($actorTypes);
+        $recipientRules = $this->recipientRules($actorTypes);
+
         return [
-            ...$this->recordRules(),
-            ...$this->expectedRules($actorTypes),
-            ...$this->recipientRules($actorTypes),
+            ...$recordRules,
+            ...$expectedRules,
+            ...$recipientRules,
         ];
     }
 }

@@ -34,25 +34,32 @@ final readonly class ApproveSampleHandler implements CommandHandler
             throw SampleRefused::otherCommand($request->id);
         }
 
-        $declaration = RuleProposalRevision::query()->replying($request, $command->expectedRevision)->first();
+        $declaration = $this->declarationFor($request, $command->expectedRevision);
+
+        $permit = $this->evidence->issueForRequest($request, $declaration->payload);
+        $request->approveSample();
+
+        return $permit->getKey();
+    }
+
+    private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision
+    {
+        $declaration = RuleProposalRevision::query()->replying($request, $revision)->first();
 
         if ($declaration === null) {
-            throw SampleRefused::declarationMissing($request->id, $command->expectedRevision);
+            throw SampleRefused::declarationMissing($request->id, $revision);
         }
 
         $proposal = RuleProposal::query()->whereKey($declaration->rule_proposal_id)->sole();
 
-        if ($proposal->current_revision !== $command->expectedRevision) {
-            throw SampleRefused::stale($request->id, $command->expectedRevision, $proposal->current_revision);
+        if ($proposal->current_revision !== $revision) {
+            throw SampleRefused::stale($request->id, $revision, $proposal->current_revision);
         }
 
         if ($declaration->payload->classes->isEmpty()) {
             throw SampleRefused::effectsUnknown($request->id);
         }
 
-        $permit = $this->evidence->issueForRequest($request, $declaration->payload);
-        $request->approveSample();
-
-        return $permit->getKey();
+        return $declaration;
     }
 }

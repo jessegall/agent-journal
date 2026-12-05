@@ -28,11 +28,7 @@ final class ShareListResolver extends Resolver
         $found = Share::findListPage($this->request->toData()->toFilters(), self::ITEMS);
         $items = array_slice($found, 0, self::ITEMS);
 
-        $shareGatewayConfigurationIds = array_unique(
-            array_filter(array_map(fn (Share $share) => $share->share_gateway_configuration_id, $items)),
-        );
-
-        $ids = array_values($shareGatewayConfigurationIds);
+        $ids = $this->gatewayIds($items);
 
         $gatewayKeys = ShareGatewayConfiguration::resolveGatewayKeysOf($ids);
 
@@ -54,5 +50,18 @@ final class ShareListResolver extends Resolver
         }
 
         return $items[array_key_last($items)];
+    }
+
+    /**
+     * @param  list<Share>  $shares
+     * @return list<string>
+     */
+    private function gatewayIds(array $shares): array
+    {
+        $assignedIds = array_map(fn (Share $share) => $share->share_gateway_configuration_id, $shares);
+        $gatewayIds = array_filter($assignedIds);
+        $unique = array_unique($gatewayIds);
+
+        return array_values($unique);
     }
 }

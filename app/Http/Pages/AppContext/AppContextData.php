@@ -153,39 +153,8 @@ final class AppContextData extends Data
             ->map(fn (CurrentUser $signedIn) => "{$this->type->value}.{$signedIn->id}")
             ->getOrElse('guest');
 
-        $this->installation = ContextLazy::once(
-            fn () => $this->resolveInstallation(),
-            $this->isStale,
-            "installation.{$this->viewerKey}",
-        );
-
-        $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
-
-        $this->shell = $this->user
-            ->map(fn () => ContextLazy::once($this->resolveShell(...), $this->isStale, "shell.{$this->viewerKey}"))
-            ->getOrElse(Optional::create());
-
-        $this->update = $this->user
-            ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
-            ->getOrElse(Optional::create());
-
-        $this->toolCallsVersion = $this->ownerUser()
-            ->map(fn () => ContextLazy::resolved($this->live->version(PageData::ToolCalls)))
-            ->getOrElse(Optional::create());
-
-        $this->drivers = ContextLazy::once(
-            fn () => $this->resolveDrivers(),
-            $this->isStale,
-            "drivers.{$this->viewerKey}",
-        );
-
-        $this->startAccounts = $this->resolveStartAccounts();
-
-        $this->refusalCode = $this->resolveRefusalCode();
-        $this->navigation = $this->resolveNavigation();
-        $this->navigationCounts = $this->resolveNavigationCounts();
-        $this->projects = $this->resolveProjects();
-        $this->selectedProject = $this->resolveSelectedProject();
+        $this->setViewerProps();
+        $this->setNavigationProps();
     }
 
     // ----------[ Resolvers ]----------
@@ -384,5 +353,45 @@ final class AppContextData extends Data
         $listeners = LiveListeners::pageChanges($signedIn->id);
 
         return ContextLazy::live(fn () => $this->accountList->forStarts(), $listeners);
+    }
+
+    private function setViewerProps(): void
+    {
+        $this->installation = ContextLazy::once(
+            fn () => $this->resolveInstallation(),
+            $this->isStale,
+            "installation.{$this->viewerKey}",
+        );
+
+        $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
+
+        $this->shell = $this->user
+            ->map(fn () => ContextLazy::once($this->resolveShell(...), $this->isStale, "shell.{$this->viewerKey}"))
+            ->getOrElse(Optional::create());
+
+        $this->update = $this->user
+            ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
+            ->getOrElse(Optional::create());
+
+        $this->toolCallsVersion = $this->ownerUser()
+            ->map(fn () => ContextLazy::resolved($this->live->version(PageData::ToolCalls)))
+            ->getOrElse(Optional::create());
+
+        $this->drivers = ContextLazy::once(
+            fn () => $this->resolveDrivers(),
+            $this->isStale,
+            "drivers.{$this->viewerKey}",
+        );
+
+        $this->startAccounts = $this->resolveStartAccounts();
+    }
+
+    private function setNavigationProps(): void
+    {
+        $this->refusalCode = $this->resolveRefusalCode();
+        $this->navigation = $this->resolveNavigation();
+        $this->navigationCounts = $this->resolveNavigationCounts();
+        $this->projects = $this->resolveProjects();
+        $this->selectedProject = $this->resolveSelectedProject();
     }
 }

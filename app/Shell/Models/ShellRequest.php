@@ -80,17 +80,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
     public static function create(Project $project, ActorReference $actor, OpenShellRequestCommand $command): self
     {
         $shellRequest = new self();
-        $shellRequest->project_id = $project->id;
-        $shellRequest->actor_type = $actor->type;
-        $shellRequest->actor_id = $actor->id;
-        $shellRequest->operation = $command->operation;
-        $shellRequest->binding_digest = $command->bindingDigest;
-        $shellRequest->source_digest = hash('sha256', $command->line);
-        $shellRequest->source_excerpt = self::resolveExcerptOf($command->line);
-        $shellRequest->source_line = $command->line;
-        $shellRequest->working_folder = $command->workingFolder;
-        $shellRequest->pause_reason = $command->reason;
-        $shellRequest->status = RequestStatus::CollectingDeclaration;
+        $shellRequest->setOpenRequest($project, $actor, $command);
         $shellRequest->save();
 
         return $shellRequest;
@@ -154,6 +144,21 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
     private function refusal(RequestStatus $next): RequestTransitionRefused
     {
         return RequestTransitionRefused::from($this->status, $next, implode('; ', $this->next_step->steps));
+    }
+
+    private function setOpenRequest(Project $project, ActorReference $actor, OpenShellRequestCommand $command): void
+    {
+        $this->project_id = $project->id;
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->operation = $command->operation;
+        $this->binding_digest = $command->bindingDigest;
+        $this->source_digest = hash('sha256', $command->line);
+        $this->source_excerpt = self::resolveExcerptOf($command->line);
+        $this->source_line = $command->line;
+        $this->working_folder = $command->workingFolder;
+        $this->pause_reason = $command->reason;
+        $this->status = RequestStatus::CollectingDeclaration;
     }
 
     // ----------[ Queries ]----------

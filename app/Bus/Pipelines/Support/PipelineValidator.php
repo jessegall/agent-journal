@@ -56,7 +56,9 @@ final readonly class PipelineValidator
      */
     public function faultsOf(array $pipelines): array
     {
-        $faults = array_unique(array_merge([], ...array_map($this->faultsOfOne(...), $pipelines)));
+        $faultsByPipeline = array_map($this->faultsOfOne(...), $pipelines);
+        $allFaults = array_merge([], ...$faultsByPipeline);
+        $faults = array_unique($allFaults);
         sort($faults);
 
         return $faults;

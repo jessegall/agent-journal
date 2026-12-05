@@ -60,7 +60,8 @@ final readonly class AdvisoryLock
      */
     public function lockAll(array $names, Closure $work): mixed
     {
-        $ordered = array_values(array_unique($names));
+        $unique = array_unique($names);
+        $ordered = array_values($unique);
         rsort($ordered);
 
         return $this->lockedInOrder(array_reverse($ordered), $work);

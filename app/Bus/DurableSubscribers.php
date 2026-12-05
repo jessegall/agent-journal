@@ -45,8 +45,10 @@ final readonly class DurableSubscribers
     public function listenerOf(string $key): DurableListener|null
     {
         $events = array_keys($this->listeners->byEvent(ListenerLane::Durable));
-        $names = array_merge([], ...array_map($this->availableNamesOf(...), $events));
-        $listeners = array_filter(array_map($this->durableListenerNamed(...), $names));
+        $namesByEvent = array_map($this->availableNamesOf(...), $events);
+        $names = array_merge([], ...$namesByEvent);
+        $declared = array_map($this->durableListenerNamed(...), $names);
+        $listeners = array_filter($declared);
 
         return array_find($listeners, fn (DurableListener $listener) => self::keyOf($listener::class) === $key);
     }

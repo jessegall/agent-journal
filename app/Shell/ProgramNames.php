@@ -57,6 +57,8 @@ final readonly class ProgramNames
             fn (ProgramSpellings $family) => $family->resembles($program->family),
         );
 
-        return array_values(array_map(fn (ProgramSpellings $family) => $family->family, $matchingFamilies));
+        $names = array_map(fn (ProgramSpellings $family) => $family->family, $matchingFamilies);
+
+        return array_values($names);
     }
 }

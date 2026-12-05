@@ -38,15 +38,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
             throw ClassificationRuleRefused::stale($rule->rule_id, $command->expectedRevision, $rule->active_revision);
         }
 
-        $earlier = RuleRevision::query()
-            ->inProject($rule->project_id)
-            ->ofRule($rule->scope, $rule->rule_id)
-            ->withRevision($command->fromRevision)
-            ->sole();
-
-        $declaration = RuleProposalRevision::query()->whereKey($earlier->rule_proposal_revision_id)->sole();
-        $evidence = "Restore of approved revision {$earlier->revision}: {$declaration->evidence}";
-        $proposed = new ProposedRule($declaration->payload, $evidence, $declaration->examples->items());
+        $proposed = $this->proposalForRevision($rule, $command->fromRevision);
         $owner = $command->dispatchedBy();
 
         $proposal = $this->proposals->open($rule->project, $owner, $command->requestId, $proposed, null);
@@ -55,5 +47,19 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
             $proposal,
             $proposed,
         );
+    }
+
+    private function proposalForRevision(ClassificationRule $rule, int $revision): ProposedRule
+    {
+        $earlier = RuleRevision::query()
+            ->inProject($rule->project_id)
+            ->ofRule($rule->scope, $rule->rule_id)
+            ->withRevision($revision)
+            ->sole();
+
+        $declaration = RuleProposalRevision::query()->whereKey($earlier->rule_proposal_revision_id)->sole();
+        $evidence = "Restore of approved revision {$earlier->revision}: {$declaration->evidence}";
+
+        return new ProposedRule($declaration->payload, $evidence, $declaration->examples->items());
     }
 }

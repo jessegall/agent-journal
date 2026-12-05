@@ -64,12 +64,18 @@ final readonly class ToolShellRules
      */
     public function rules(): array
     {
+        $githubRules = $this->github();
+        $dockerRules = $this->docker();
+        $goRules = $this->go();
+        $databasesRules = $this->databases();
+        $packagesRules = $this->packages();
+
         return [
-            ...$this->github(),
-            ...$this->docker(),
-            ...$this->go(),
-            ...$this->databases(),
-            ...$this->packages(),
+            ...$githubRules,
+            ...$dockerRules,
+            ...$goRules,
+            ...$databasesRules,
+            ...$packagesRules,
         ];
     }
 

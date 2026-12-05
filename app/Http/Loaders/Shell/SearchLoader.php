@@ -44,7 +44,9 @@ final readonly class SearchLoader
 
     public function __invoke(SearchInput $input): PaletteSearchData
     {
-        if ($input->continuation === null && mb_strlen(trim($input->query)) < SearchWords::CHARACTER_MINIMUM) {
+        $term = trim($input->query);
+
+        if ($input->continuation === null && mb_strlen($term) < SearchWords::CHARACTER_MINIMUM) {
             return $this->tooShort($input->query);
         }
 

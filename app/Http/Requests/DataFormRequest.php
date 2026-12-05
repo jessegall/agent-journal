@@ -32,7 +32,8 @@ abstract class DataFormRequest extends FormRequest
         $rules = array_map($this->requiredFirst(...), $this->dataClass()::getValidationRules($this->all()));
 
         foreach ($this->defaultedFields() as $field) {
-            $rules[$field] = array_values(array_filter($rules[$field] ?? [], $this->isNotRequired(...)));
+            $optional = array_filter($rules[$field] ?? [], $this->isNotRequired(...));
+            $rules[$field] = array_values($optional);
         }
 
         return $rules;

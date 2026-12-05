@@ -6,6 +6,7 @@ namespace App\Bus;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\RecordCommand;
 use App\Support\CommandRegistry;
@@ -48,7 +49,7 @@ final class CommandSubjects
         }
 
         $command = $call->command();
-        $subject = $command instanceof RecordCommand ? $command->subject() : $authorize->policy::model();
+        $subject = $this->authorizationSubject($command, $authorize);
 
         if (! $this->creationAccesses->admitsPastProfile($call->name(), $authorize)) {
             $this->authorizer->authorize($authorize->policy, $subject, $authorize->access);
@@ -68,7 +69,8 @@ final class CommandSubjects
     {
         $authorized = $this->authorizedCall($call);
         // A class subject was authorized on the class alone; the handler takes only its command.
-        $subjects = array_values(array_filter($authorized->authorizedSubject(), is_object(...)));
+        $objects = array_filter($authorized->authorizedSubject(), is_object(...));
+        $subjects = array_values($objects);
 
         foreach ($subjects as $subject) {
             $this->handedOver[] = [
@@ -110,5 +112,15 @@ final class CommandSubjects
         }
 
         return $this->authorized($call);
+    }
+
+    /** @param Command<mixed> $command */
+    private function authorizationSubject(Command $command, Authorize $authorize): object|string
+    {
+        if ($command instanceof RecordCommand) {
+            return $command->subject();
+        }
+
+        return $authorize->policy::model();
     }
 }

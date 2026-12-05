@@ -47,20 +47,9 @@ final readonly class ProveReaderHandler implements CommandHandler
     {
         $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
-        if (! $request->awaitsProof()) {
-            throw ReaderProofFailed::notAwaiting($request->nextStep->command);
-        }
+        $reader = $this->readerForProof($request, $command->readerRevisionId);
 
-        $reader = ReaderRevision::query()
-            ->whereKey($command->readerRevisionId)
-            ->ofShellRequest($request->id)
-            ->sole();
-
-        $declaration = RuleProposalRevision::query()->replying($request, $reader->declaration_revision)->first();
-
-        if ($declaration === null || $declaration->payload->contracts === []) {
-            throw ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);
-        }
+        $declaration = $this->declarationForProof($request, $reader);
 
         $branches = $this->check->prove($request, $reader, $declaration->payload->contracts[0], $command->runIds);
         $proof = ReaderProof::create($reader, $declaration, $branches, $command->dispatchedBy());
@@ -107,5 +96,28 @@ final readonly class ProveReaderHandler implements CommandHandler
         );
 
         return new ApproveProvenReaderCommand($request->id, $reader->id, $proof->id, $approval);
+    }
+
+    private function readerForProof(ShellRequest $request, string $readerId): ReaderRevision
+    {
+        if (! $request->awaitsProof()) {
+            throw ReaderProofFailed::notAwaiting($request->next_step->command);
+        }
+
+        return ReaderRevision::query()
+            ->whereKey($readerId)
+            ->ofShellRequest($request->id)
+            ->sole();
+    }
+
+    private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
+    {
+        $declaration = RuleProposalRevision::query()->replying($request, $reader->declaration_revision)->first();
+
+        if ($declaration === null || $declaration->payload->contracts === []) {
+            throw ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);
+        }
+
+        return $declaration;
     }
 }

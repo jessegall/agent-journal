@@ -21,9 +21,12 @@ final class DisableAutoAssignmentRequest extends FormRequest
      */
     public function rules(ActorTypes $actorTypes): array
     {
+        $keyRules = $this->keyRules($actorTypes);
+        $revisionRules = $this->revisionRules();
+
         return [
-            ...$this->keyRules($actorTypes),
-            ...$this->revisionRules(),
+            ...$keyRules,
+            ...$revisionRules,
         ];
     }
 

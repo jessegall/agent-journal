@@ -33,7 +33,10 @@ final readonly class OneTimeCode
      */
     public function make(): string
     {
-        return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $encoded = base64_encode(random_bytes(32));
+        $urlCode = strtr($encoded, '+/', '-_');
+
+        return rtrim($urlCode, '=');
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
 use App\Shell\Data\ReaderApproval;
+use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
@@ -45,6 +46,13 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
             return false;
         }
 
+        return yield from $this->installForRule($command, $core);
+    }
+
+    /** @return Generator<int, OpenShellRequestCommand|ProposeShellRuleCommand|RecordShippedSampleCommand|ProposeReaderCommand|ProveReaderCommand|ApproveRuleProposalCommand, mixed, bool> */
+    private function installForRule(InstallShippedReaderCommand $command, ShellRule $core): Generator
+    {
+        $reader = $command->reader;
         $bindingDigest = hash('sha256', $reader->invocation);
 
         $requestId = yield new OpenShellRequestCommand(

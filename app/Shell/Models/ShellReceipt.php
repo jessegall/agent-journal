@@ -103,17 +103,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
         $now = CarbonImmutable::now();
 
         $receipt = new self();
-        $receipt->author_type = $caller->actor->type;
-        $receipt->author_id = $caller->actor->id;
-        $receipt->session_id = $caller->sessionId;
-        $receipt->contract_major = self::CONTRACT_MAJOR;
-        $receipt->request_key = $requestKey;
-        $receipt->command = $command::class;
-        $receipt->fingerprint = PlainValue::digestOf($command);
-        $receipt->target = $command instanceof TargetedCommand ? $command->receiptTarget() : null;
-        $receipt->answers_until = $retention->repliesUntil($now);
-        $receipt->refuses_until = $retention->refusesUntil($now);
-        $receipt->status = ReceiptStatus::Taken;
+        $receipt->setRequestReceipt($caller, $requestKey, $command, $retention, $now);
         $receipt->saveAndAssert();
 
         return $receipt;
@@ -269,6 +259,26 @@ final class ShellReceipt extends JournalModel implements ReadableModel
         }
 
         return self::query()->whereKey($ids)->pluck('request_key', 'id')->all();
+    }
+
+    private function setRequestReceipt(
+        ReceiptCaller $caller,
+        string $requestKey,
+        object $command,
+        ReceiptRetention $retention,
+        CarbonImmutable $now,
+    ): void {
+        $this->author_type = $caller->actor->type;
+        $this->author_id = $caller->actor->id;
+        $this->session_id = $caller->sessionId;
+        $this->contract_major = self::CONTRACT_MAJOR;
+        $this->request_key = $requestKey;
+        $this->command = $command::class;
+        $this->fingerprint = PlainValue::digestOf($command);
+        $this->target = $command instanceof TargetedCommand ? $command->receiptTarget() : null;
+        $this->answers_until = $retention->repliesUntil($now);
+        $this->refuses_until = $retention->refusesUntil($now);
+        $this->status = ReceiptStatus::Taken;
     }
 
     // ----------[ Queries ]----------

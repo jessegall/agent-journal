@@ -6,6 +6,7 @@ namespace App\Http\Hooks;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
+use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\NativeHookObservation;
@@ -44,6 +45,11 @@ final readonly class DriverHookReplies
             return DriverReplies::denyTool($reason, []);
         }
 
+        return $this->replyToHook($adapter, $hookInput);
+    }
+
+    private function replyToHook(DriverAdapter $adapter, HookInput $hookInput): DriverReply
+    {
         $identity = $this->access->hookIdentity();
         $observation = NativeHookObservation::fromPayload($this->request->driver(), $identity, $hookInput);
         $call = $adapter->callFor($hookInput, $identity);
