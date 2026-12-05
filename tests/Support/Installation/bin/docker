@@ -228,6 +228,8 @@ save_archive() {
 reply_compose() {
     case "$*" in
         *recordings:play*) reply_play "$@" ;;
+        "exec -T "*".docker/app/worker-health.php "*) shift 3; "$@" ;;
+        "exec -T web wget -q -O /dev/null http://127.0.0.1:54700/up") [ -f "$STAND_IN/web-ready" ] ;;
         *"exec -T accounts "*) cat "$STAND_IN/held-account/$(read_last "$@")" ;;
         *"ps --status running --quiet"*) echo "container-$(read_last "$@")" ;;
         *"config --services"*) cat "$replies/compose-services.txt" ;;

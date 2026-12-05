@@ -11,6 +11,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Support\Time\Contracts\MonotonicClock;
 use App\Support\Time\Contracts\Sleeper;
+use App\Support\WorkerHeartbeat;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Process\Factory;
 use Psr\Log\LoggerInterface;
@@ -66,6 +67,7 @@ final class TurnDispatcher
         );
 
         while (! $this->isStopping || $this->children !== []) {
+            WorkerHeartbeat::record();
             $this->reapChildren();
 
             if (! $this->startNextDue()) {

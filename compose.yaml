@@ -8,6 +8,17 @@ x-journal-environment: &journal-environment
     REVERB_PORT: "54705"
     # Where agents run (doc 61): local on this machine, or contained in the agent daemon's containers.
 
+x-worker-environment: &worker-environment
+    <<: *journal-environment
+    JOURNAL_WORKER_HEARTBEAT: /run/journal-worker/heartbeat
+
+x-worker-health: &worker-health
+    test: ["CMD", "php", ".docker/app/worker-health.php", "120"]
+    interval: 10s
+    timeout: 5s
+    retries: 3
+    start_period: 60s
+
 services:
     app:
         labels:
@@ -69,6 +80,12 @@ services:
         build:
             context: .
             dockerfile: .docker/web/Dockerfile
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:54700/up"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 60s
         ports:
             - "127.0.0.1:${APP_PORT:-54700}:54700"
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
@@ -109,7 +126,7 @@ services:
         env_file:
             - path: .env
               required: false
-        environment: *journal-environment
+        environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
@@ -124,9 +141,8 @@ services:
             - uploads-data:/app/storage/app/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.
             - credentials-socket:/run/journal-credentials
-        # A worker listens on no port; the image's web server check does not apply.
-        healthcheck:
-            disable: true
+        tmpfs: ["/run/journal-worker"]
+        healthcheck: *worker-health
         depends_on:
             postgres:
                 condition: service_healthy
@@ -143,7 +159,7 @@ services:
         env_file:
             - path: .env
               required: false
-        environment: *journal-environment
+        environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
         command: ["php", "artisan", "agents:dispatch-turns"]
@@ -156,9 +172,8 @@ services:
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
             - uploads-data:/app/storage/app/uploads
-        # The dispatcher listens on no port; the image's web server check does not apply.
-        healthcheck:
-            disable: true
+        tmpfs: ["/run/journal-worker"]
+        healthcheck: *worker-health
         depends_on:
             postgres:
                 condition: service_healthy
@@ -173,7 +188,7 @@ services:
         env_file:
             - path: .env
               required: false
-        environment: *journal-environment
+        environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
         command: ["php", "artisan", "schedule:work"]
@@ -182,9 +197,10 @@ services:
             # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
-        # The scheduler listens on no port; the image's web server check does not apply.
+        tmpfs: ["/run/journal-worker"]
         healthcheck:
-            disable: true
+            <<: *worker-health
+            start_period: 90s
         depends_on:
             postgres:
                 condition: service_healthy
@@ -199,7 +215,7 @@ services:
         env_file:
             - path: .env
               required: false
-        environment: *journal-environment
+        environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
         command: ["php", "artisan", "engine:tick"]
@@ -208,9 +224,8 @@ services:
             # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
             - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
-        # The ticker listens on no port; the image's web server check does not apply.
-        healthcheck:
-            disable: true
+        tmpfs: ["/run/journal-worker"]
+        healthcheck: *worker-health
         depends_on:
             postgres:
                 condition: service_healthy
