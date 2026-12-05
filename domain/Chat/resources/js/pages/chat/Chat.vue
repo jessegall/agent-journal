@@ -29,6 +29,7 @@ const isSplit = computed(() => panelView.value !== null || split.shown.value !==
 provideHostProp("chat");
 
 const split = useChatSplit();
+const shownSplit = split.shown;
 
 const page = useTemplateRef<HTMLElement>("page");
 const chatShare = ref(0.5);
@@ -92,17 +93,17 @@ function closePanel(): void {
                     <component :is="panelView" v-bind="{ ...$attrs, agentId: panel.agentId }" @close="closePanel" />
                 </section>
             </template>
-            <template v-else-if="split.shown.value">
+            <template v-else-if="shownSplit">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" aria-label="Width of the chat" />
                 <section
                     class="flex min-w-0 flex-1 flex-col border-l border-border bg-raised"
-                    :aria-label="`${split.shown.value.label} beside the chat`"
+                    :aria-label="`${shownSplit.label} beside the chat`"
                     data-chat-split
                     @keydown.esc.stop="split.close"
                 >
                     <PanelContent
-                        :record-type="split.shown.value.recordType"
-                        :record-key="split.shown.value.recordKey"
+                        :record-type="shownSplit.recordType"
+                        :record-key="shownSplit.recordKey"
                         @close="split.close"
                     />
                 </section>

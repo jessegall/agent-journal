@@ -227,12 +227,6 @@ readonly assignedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type DockInput = {
-readonly inboxId: string,
-readonly type: string,
-readonly id: string,
-readonly presentation: string,
-};
 export type DockOutcome = 'added' | 'present' | 'removed' | 'unavailable';
 export type DockPageData = {
 readonly cards: DockCardEnvelope[],

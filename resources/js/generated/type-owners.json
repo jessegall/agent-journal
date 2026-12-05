@@ -3780,12 +3780,6 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\DockInput",
-        "owner": "chat",
-        "symbol": "DockInput",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
         "class": "Domain\\Chat\\Data\\DockPageData",
         "owner": "chat",
         "symbol": "DockPageData",

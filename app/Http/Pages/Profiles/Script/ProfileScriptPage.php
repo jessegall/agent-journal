@@ -28,6 +28,7 @@ use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
+use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -215,8 +216,9 @@ final class ProfileScriptPage extends PageObject
         public readonly string $profile,
         #[Resolver(ProfileScriptResolver::class)]
         public readonly InertiaDeferred|ProfileScriptData $script,
+        #[TypeScriptOptional]
         #[Resolver(ScriptExamplesResolver::class)]
-        #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[] | undefined')]
+        #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[]')]
         public readonly InertiaDeferred|array $examples,
         #[Resolver(ScriptTemplateChoicesResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoices $templates,
@@ -226,6 +228,7 @@ final class ProfileScriptPage extends PageObject
         public readonly string $editorPanelLabel,
         #[Resolver(ScriptEditorPanelResolver::class)]
         public readonly string|Optional $editorPanel,
+        #[TypeScriptOptional]
         #[LiteralTypeScriptType('unknown')]
         #[Resolver(ScriptEditorConversationResolver::class)]
         public readonly OptionalProp|Data|Optional $editorConversation,

@@ -33,6 +33,7 @@ use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
+use App\States\Data\ClaimedTurn;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
@@ -59,16 +60,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private array $pending = [];
 
-    private TurnRequest|null $attempt = null;
-
-    /**
-     * The text of each origin the claimed turn carries, so a retry sends each one once.
-     *
-     * @var array<string, string>
-     */
-    private array $attemptTexts = [];
-
-    private bool $isAttemptDelivered = false;
+    private ClaimedTurn|null $claimed = null;
 
     /**
      * Whether the running turn's closing words were shared already, so a stop asked again within the turn shares none.
@@ -120,7 +112,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     {
         return $this->isTerminalSession
             && ! $this->isHeldForRestart
-            && $this->attempt === null
+            && $this->claimed === null
             && $this->pending !== [];
     }
 
@@ -134,10 +126,10 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
-        if ($this->attempt !== null) {
-            yield new AcceptTurnPromptCommand($this->sessionId, $this->attempt->id, $input->prompt->text);
+        if ($this->claimed !== null) {
+            yield new AcceptTurnPromptCommand($this->sessionId, $this->claimed->turnId(), $input->prompt->text);
         } elseif ($this->isTerminalSession) {
-            yield $this->observedTurnOf($input->prompt->text);
+            yield $this->observedTurnOf($input->prompt->text, []);
         }
 
         yield Decision::delegate();
@@ -156,8 +148,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         $offered = $this->pending;
         $work = $this->promptFor($offered);
-        $turn = $this->observedTurnOf($work);
-        $this->attemptTexts = $offered;
+        $turn = $this->observedTurnOf($work, $offered);
         $this->pending = [];
         $originKeys = array_keys($offered);
 
@@ -185,14 +176,14 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             yield new ShareClosingWordsCommand($stack, $input->stop->closingWords);
         }
 
-        if (! $this->isTerminalSession || $this->attempt === null) {
+        if (! $this->isTerminalSession || $this->claimed === null) {
             yield Decision::delegate();
 
             return;
         }
 
         if ($this->pending === []) {
-            yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->attempt->id);
+            yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->claimed->turnId());
 
             yield Decision::delegate();
 
@@ -201,16 +192,13 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         $offered = $this->pending;
 
-        $this->attemptTexts = [
-            ...$this->attemptTexts,
-            ...$offered,
-        ];
+        $this->claimed = $this->claimed->offering($offered);
 
         $this->pending = [];
         $this->isClosingShared = false;
         $originKeys = array_keys($offered);
 
-        yield new OfferTurnWorkCommand($this->agentId, $this->sessionId, $this->attempt->id, $originKeys);
+        yield new OfferTurnWorkCommand($this->agentId, $this->sessionId, $this->claimed->turnId(), $originKeys);
         $work = $this->promptFor($offered);
 
         yield Decision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));
@@ -225,8 +213,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onTurnWorkArrived(TurnWorkArrived $event): Generator
     {
-        $isClaimed = in_array($event->originKey, $this->attempt->originKeys ?? [], true)
-            || isset($this->attemptTexts[$event->originKey]);
+        $isClaimed = $this->claimed !== null && $this->claimed->carries($event->originKey);
 
         if (isset($this->held[$event->originKey]) || $isClaimed) {
             return;
@@ -255,11 +242,11 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onSessionTurnPromptAccepted(SessionTurnPromptAccepted $event): void
     {
-        if ($this->attempt === null || $event->turnId !== $this->attempt->id) {
+        if ($this->claimed === null || ! $this->claimed->isTurn($event->turnId)) {
             return;
         }
 
-        $this->isAttemptDelivered = true;
+        $this->claimed = $this->claimed->delivered();
     }
 
     /**
@@ -270,18 +257,16 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onSessionTurnRecorded(SessionTurnRecorded $event): Generator
     {
-        if ($this->attempt === null || $event->turnId !== $this->attempt->id || $event->status->isLive()) {
+        if ($this->claimed === null || ! $this->claimed->isTurn($event->turnId) || $event->status->isLive()) {
             return;
         }
 
-        if (! $this->isAttemptDelivered) {
-            $this->putBack();
+        if (! $this->claimed->isDelivered) {
+            $this->putBack($this->claimed);
         }
 
-        $stack = new StackTarget($this->attempt->agentId, $event->sessionId);
-        $this->attempt = null;
-        $this->attemptTexts = [];
-        $this->isAttemptDelivered = false;
+        $stack = new StackTarget($this->agentId, $event->sessionId);
+        $this->claimed = null;
         $this->isClosingShared = false;
         $queued = $this->claim();
 
@@ -336,16 +321,17 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     // ----------[ Internals ]----------
 
     /**
-     * The turn a prompt typed in the terminal opens: it carries no waiting work, and its prompt is the agent's already.
+     * The turn the terminal opens: its prompt is the agent's already, and it carries the work offered with it.
+     *
+     * @param  array<string, string>  $offered
      */
-    private function observedTurnOf(string $prompt): OpenObservedTurnCommand
+    private function observedTurnOf(string $prompt, array $offered): OpenObservedTurnCommand
     {
         $id = strtolower((string) Str::ulid());
-        $this->attempt = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, []);
-        $this->attemptTexts = [];
-        $this->isAttemptDelivered = true;
+        $request = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, []);
+        $this->claimed = ClaimedTurn::observed($request, $offered);
 
-        return new OpenObservedTurnCommand($this->attempt);
+        return new OpenObservedTurnCommand($request);
     }
 
     /**
@@ -372,19 +358,18 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private function claim(): QueueTurnCommand|null
     {
-        if ($this->attempt !== null || $this->pending === [] || $this->isHeldForRestart || $this->isTerminalSession) {
+        if ($this->claimed !== null || $this->pending === [] || $this->isHeldForRestart || $this->isTerminalSession) {
             return null;
         }
 
         $id = strtolower((string) Str::ulid());
         $prompt = $this->promptFor($this->pending);
         $originKeys = array_keys($this->pending);
-        $this->attempt = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, $originKeys);
-
-        $this->attemptTexts = $this->pending;
+        $request = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, $originKeys);
+        $this->claimed = ClaimedTurn::queued($request, $this->pending);
         $this->pending = [];
 
-        return new QueueTurnCommand($this->attempt);
+        return new QueueTurnCommand($request);
     }
 
     /**
@@ -395,9 +380,9 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return implode("\n\n", array_unique($work));
     }
 
-    private function putBack(): void
+    private function putBack(ClaimedTurn $claimed): void
     {
-        foreach ($this->attemptTexts as $originKey => $text) {
+        foreach ($claimed->texts as $originKey => $text) {
             $tries = $this->retries[$originKey] ?? 0;
 
             if ($tries >= self::RETRY_LIMIT) {

@@ -99,11 +99,20 @@ const diagnostics = computed(() => (isChecked.value ? draft.value.diagnostics : 
 const problemCount = computed(() => diagnostics.value.length);
 const newestRun = computed(() => props.tests.runs[0]);
 const testFailures = computed(() => newestRun.value?.results.filter((result) => !result.matches).length);
-const tabs = computed(() => [
-    { key: "check", label: say("check"), count: problemCount.value || undefined },
-    { key: "test", label: say("test"), count: testFailures.value || undefined },
-    ...(chatPanel.value === null ? [] : [{ key: "chat", label: props.editorPanelLabel }]),
-]);
+const tabs = computed(() => {
+    const shown = [
+        { key: "check", label: say("check"), count: problemCount.value || undefined },
+        { key: "test", label: say("test"), count: testFailures.value || undefined },
+    ];
+
+    if (chatPanel.value !== null) {
+        shown.push({ key: "chat", label: props.editorPanelLabel, count: undefined });
+    }
+
+    return shown;
+});
+const sharedDraft = computed(() => props.script.draft);
+const languageEvents = computed(() => props.script.language.events);
 const statusLabel = computed(() => {
     if (isChecking.value) return say("checking");
     if (checkFailed.value) return say("checkFailed");
@@ -321,13 +330,8 @@ function receiveDraft(received: ProfileDraftData, sent: string): void {
 function receiveSharedDraft(): void {
     const received = props.script.draft;
     const current = working.value;
-    if (
-        isWriting.value ||
-        hasConflict.value ||
-        received.workingVersion < current.workingVersion ||
-        received.revision < current.revision
-    )
-        return;
+    const isOlderThanWorking = received.workingVersion < current.workingVersion || received.revision < current.revision;
+    if (isWriting.value || hasConflict.value || isOlderThanWorking) return;
 
     if (text() !== current.source) {
         if (received.revision > current.revision) hasConflict.value = true;
@@ -344,12 +348,15 @@ watch(vocabulary, (current) => {
     editor.value?.dispatch({ effects: highlighting.reconfigure(scriptHighlighting(current)) });
 });
 
+/** What a save that nobody waits on does once it lands. */
+function afterNothing(): void {}
+
 function scheduleEdit(): void {
     clearTimeout(editTimer);
     editTimer = setTimeout(() => persist(), 500);
 }
 
-function persist(onSaved?: () => void): void {
+function persist(onSaved: () => void = afterNothing): void {
     clearTimeout(editTimer);
     if (isWriting.value) {
         editWaits = true;
@@ -364,7 +371,7 @@ function persist(onSaved?: () => void): void {
     const source = text();
     const current = working.value;
     if (source === current.source) {
-        onSaved?.();
+        onSaved();
         return;
     }
 
@@ -415,7 +422,7 @@ function persist(onSaved?: () => void): void {
                     return;
                 }
 
-                onSaved?.();
+                onSaved();
             },
         },
         ["script"],
@@ -717,11 +724,11 @@ onBeforeUnmount(() => {
                     <template #actions>
                         <Button size="sm" variant="bordered" @click="showsShared = !showsShared">
                             {{
-                                showsShared ? say("hideShared") : say("openShared", { revision: script.draft.revision })
+                                showsShared ? say("hideShared") : say("openShared", { revision: sharedDraft.revision })
                             }}
                         </Button>
                         <Button size="sm" variant="primary" :disabled="isStale" @click="saveOverShared">
-                            {{ say("saveOverShared", { revision: script.draft.revision + 1 }) }}
+                            {{ say("saveOverShared", { revision: sharedDraft.revision + 1 }) }}
                         </Button>
                     </template>
                 </StatusBanner>
@@ -744,7 +751,7 @@ onBeforeUnmount(() => {
             </template>
             <template v-if="hasConflict && showsShared">
                 <div class="my-2 rounded-menu border border-line bg-bg-2 p-3">
-                    <pre class="max-h-40 overflow-auto font-mono text-small">{{ script.draft.source }}</pre>
+                    <pre class="max-h-40 overflow-auto font-mono text-small">{{ sharedDraft.source }}</pre>
                     <Button size="sm" variant="bordered" @click="useSharedDraft">{{ say("useShared") }}</Button>
                 </div>
             </template>
@@ -808,7 +815,7 @@ onBeforeUnmount(() => {
                         :panel="tests"
                         :form="testForm"
                         :examples="examples"
-                        :events="script.language.events"
+                        :events="languageEvents"
                         :working-version="working.workingVersion"
                         :can-run="!isWriting && !hasConflict && !isStale && text() === working.source"
                         :can-use-example="isStarting || text() === ''"
