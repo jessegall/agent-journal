@@ -6,7 +6,6 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ActorCategoryScan;
 use Tests\Support\ScanCache\DomainFiles;
-use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -27,7 +26,6 @@ final class ActorCategoryRuleTest extends TestCase
      */
     private const array ALLOWED = [
         'app/Sharing/Enums/ShareAuditActor.php' => 'maps the kind of actor to the label an audit line shows',
-        'app/Actors/ActorReference.php' => 'answers whether a reference points at an agent or a user, builds the actor of a request, and keeps the journal out of text from outside',
     ];
 
     public function test_no_code_chooses_behaviour_by_the_type_of_actor(): void
@@ -43,10 +41,18 @@ final class ActorCategoryRuleTest extends TestCase
     {
         $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php';
 
-        $results = new ActorCategoryScan()->resultsIn(ParsedFile::fromPath($fixture));
+        $results = ScanCache::findings(new ActorCategoryScan(), [$fixture]);
 
         $this->assertCount(1, $results);
         $this->assertStringContainsString(self::ACTOR_TYPE_RESULT, $results[0]);
+    }
+
+    public function test_the_scan_finds_predicates_that_choose_behaviour_and_leaves_identity_matching(): void
+    {
+        $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/ActorChoices.php';
+        $results = ScanCache::findings(new ActorCategoryScan(), [$fixture]);
+
+        $this->assertSame(["{$fixture}:13", "{$fixture}:17", "{$fixture}:21", "{$fixture}:26"], self::locationsOf($results));
     }
 
     /**
