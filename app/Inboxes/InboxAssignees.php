@@ -52,7 +52,9 @@ final readonly class InboxAssignees implements AssigneeProvider
     public function names(array $assignees): array
     {
         $this->actors->actor();
-        $ids = array_values(array_unique(array_map(fn (AssigneeIdentity $assignee) => $assignee->id, $assignees)));
+        $inboxIds = array_map(fn (AssigneeIdentity $assignee) => $assignee->id, $assignees);
+        $uniqueIds = array_unique($inboxIds);
+        $ids = array_values($uniqueIds);
 
         $inboxes = Inbox::query()->named()->whereKey($ids)->oldestFirst()->get();
 

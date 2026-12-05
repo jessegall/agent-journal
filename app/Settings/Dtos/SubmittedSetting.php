@@ -21,7 +21,10 @@ final class SubmittedSetting extends Dto
      */
     public static function listOf(array $values): array
     {
-        return array_map(self::submitted(...), array_map(strval(...), array_keys($values)), $values);
+        $keys = array_keys($values);
+        $names = array_map(strval(...), $keys);
+
+        return array_map(self::submitted(...), $names, $values);
     }
 
     private static function submitted(string $key, mixed $value): self

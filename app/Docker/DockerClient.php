@@ -193,7 +193,9 @@ final readonly class DockerClient
     {
         $listed = $this->containers()->get('json', ['all' => 1])->throw()->json();
 
-        return array_values(array_map(ContainerSummary::from(...), $listed));
+        $containers = array_map(ContainerSummary::from(...), $listed);
+
+        return array_values($containers);
     }
 
     /**

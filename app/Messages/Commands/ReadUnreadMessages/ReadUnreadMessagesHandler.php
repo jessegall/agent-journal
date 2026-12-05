@@ -16,6 +16,7 @@ use App\Messages\ShownMessage;
 use App\Messages\ShownMessages;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Returns the reader's unread messages and records a read of each one it returns, and only of those: the messages are
@@ -36,14 +37,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         Message::lockInIdOrder($unread);
 
         $actor = ActorReference::of($reader);
-        $ids = array_values(array_unique($unread->pluck('inbox_id')->all()));
-
-        $attached = InboxMember::resolveAttachedInboxIdsAmong(
-            $actor,
-            $ids,
-        );
-
-        $readable = $unread->filter(fn (Message $message) => in_array($message->inbox_id, $attached, true))->values();
+        $readable = $this->inAttachedInboxes($unread, $actor);
         $at = $this->clock->now();
 
         foreach ($readable as $message) {
@@ -52,6 +46,32 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
             }
         }
 
-        return new ShownMessages(array_values($readable->map(ShownMessage::of(...))->all()));
+        return $this->shown($readable);
+    }
+
+    /**
+     * @param  Collection<int, Message>  $unread
+     * @return Collection<int, Message>
+     */
+    private function inAttachedInboxes(Collection $unread, ActorReference $actor): Collection
+    {
+        $inboxIds = $unread->pluck('inbox_id')->all();
+        $uniqueIds = array_unique($inboxIds);
+        $ids = array_values($uniqueIds);
+
+        $attached = InboxMember::resolveAttachedInboxIdsAmong(
+            $actor,
+            $ids,
+        );
+
+        return $unread->filter(fn (Message $message) => in_array($message->inbox_id, $attached, true))->values();
+    }
+
+    /** @param Collection<int, Message> $readable */
+    private function shown(Collection $readable): ShownMessages
+    {
+        $messages = $readable->map(ShownMessage::of(...))->all();
+
+        return new ShownMessages(array_values($messages));
     }
 }

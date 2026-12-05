@@ -47,20 +47,7 @@ final readonly class DeclaredSearch
             return $this->signedCursor($continuation);
         }
 
-        $query = $arguments->optionalString('query');
-        $within = $arguments->optionalString('within');
-        $limit = $arguments->optionalPositiveInteger('limit');
-        $shouldDiscover = $arguments->flag('discover');
-        $prefix = $arguments->optionalString('prefix');
-
-        $request = SearchRequest::parse(
-            query: $query,
-            within: $within,
-            limit: $limit,
-            continuation: $continuation,
-            shouldDiscover: $shouldDiscover,
-            prefix: $prefix,
-        );
+        $request = $this->requestFrom($arguments, $continuation);
 
         if ($request->isDiscovery()) {
             return $this->discover($request->discoveryPrefix(), $request->limit, null);
@@ -187,5 +174,23 @@ final readonly class DeclaredSearch
     private static function isSignedCursor(string $continuation): bool
     {
         return substr_count($continuation, '.') === 1;
+    }
+
+    private function requestFrom(ToolArguments $arguments, string|null $continuation): SearchRequest
+    {
+        $query = $arguments->optionalString('query');
+        $within = $arguments->optionalString('within');
+        $limit = $arguments->optionalPositiveInteger('limit');
+        $shouldDiscover = $arguments->flag('discover');
+        $prefix = $arguments->optionalString('prefix');
+
+        return SearchRequest::parse(
+            query: $query,
+            within: $within,
+            limit: $limit,
+            continuation: $continuation,
+            shouldDiscover: $shouldDiscover,
+            prefix: $prefix,
+        );
     }
 }

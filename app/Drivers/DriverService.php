@@ -38,9 +38,12 @@ final readonly class DriverService
      */
     public function all(): array
     {
+        $containers = $this->containerDrivers();
+        $terminals = $this->terminalDrivers();
+
         return [
-            ...$this->containerDrivers(),
-            ...$this->terminalDrivers(),
+            ...$containers,
+            ...$terminals,
         ];
     }
 

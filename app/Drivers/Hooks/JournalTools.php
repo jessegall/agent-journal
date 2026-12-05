@@ -26,8 +26,14 @@ final readonly class JournalTools
 
     public function names(string $toolName): bool
     {
-        return str_starts_with($toolName, self::TOOL_PREFIX)
-            && in_array(substr($toolName, strlen(self::TOOL_PREFIX)), $this->names->toolNames(), true);
+        if (! str_starts_with($toolName, self::TOOL_PREFIX)) {
+            return false;
+        }
+
+        $prefixLength = strlen(self::TOOL_PREFIX);
+        $name = substr($toolName, $prefixLength);
+
+        return in_array($name, $this->names->toolNames(), true);
     }
 
     /**

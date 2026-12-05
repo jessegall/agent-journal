@@ -66,14 +66,7 @@ final class NotificationScope extends JournalModel implements ReadableModel
     public static function create(string $key, ActorReference $recipient): self
     {
         $scope = new self();
-        $scope->scope_key = $key;
-        $scope->recipient_type = $recipient->type;
-        $scope->recipient_id = $recipient->id;
-        $scope->next_sequence = 1;
-        $scope->mutation_version = 0;
-        $scope->unread_count = 0;
-
-        $scope->id = $scope->newUniqueId();
+        $scope->prepare($key, $recipient);
         $scope->insertIfAbsent();
 
         return $scope;
@@ -176,6 +169,18 @@ final class NotificationScope extends JournalModel implements ReadableModel
         $this->mutation_version++;
         $this->saveAndAssert();
         $this->raise(new NotificationsChanged($this->id));
+    }
+
+    private function prepare(string $key, ActorReference $recipient): void
+    {
+        $this->scope_key = $key;
+        $this->recipient_type = $recipient->type;
+        $this->recipient_id = $recipient->id;
+        $this->next_sequence = 1;
+        $this->mutation_version = 0;
+        $this->unread_count = 0;
+
+        $this->id = $this->newUniqueId();
     }
 
     // ----------[ Queries ]----------

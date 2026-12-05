@@ -94,14 +94,7 @@ final class PendingFactDelivery extends Model implements Identifiable, ReadableM
         array $fields,
     ): self {
         $delivery = new self();
-        $delivery->subscriber = $subscriber;
-        $delivery->fact_type = $factType;
-        $delivery->fact_version = $version;
-        $delivery->occurrence_id = $occurrenceId;
-        $delivery->fields = new DeliveredFields($fields);
-        $delivery->status = FactDeliveryStatus::Pending;
-        $delivery->attempts = 0;
-        $delivery->due_at = CarbonImmutable::now();
+        $delivery->prepare($subscriber, $factType, $version, $occurrenceId, $fields);
 
         $delivery->insertIfAbsent();
 
@@ -158,6 +151,25 @@ final class PendingFactDelivery extends Model implements Identifiable, ReadableM
     public function prunable(): Builder
     {
         return self::query()->finishedBefore(CarbonImmutable::now());
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(
+        string $subscriber,
+        string $factType,
+        int $version,
+        string $occurrenceId,
+        array $fields,
+    ): void {
+        $this->subscriber = $subscriber;
+        $this->fact_type = $factType;
+        $this->fact_version = $version;
+        $this->occurrence_id = $occurrenceId;
+        $this->fields = new DeliveredFields($fields);
+        $this->status = FactDeliveryStatus::Pending;
+        $this->attempts = 0;
+        $this->due_at = CarbonImmutable::now();
     }
 
     // ----------[ Queries ]----------

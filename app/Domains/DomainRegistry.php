@@ -208,9 +208,8 @@ final readonly class DomainRegistry
      */
     public function commandRules(array $coreRules): ShellRuleRegistry
     {
-        $domainRules = array_merge(
-            ...array_map(fn (DomainEntry $entry) => $entry->commandRules(), $this->all()),
-        );
+        $groups = array_map(fn (DomainEntry $entry) => $entry->commandRules(), $this->all());
+        $domainRules = array_merge(...$groups);
 
         return ShellRuleRegistry::from([...$coreRules, ...$domainRules]);
     }
@@ -334,8 +333,10 @@ final readonly class DomainRegistry
             return $installed;
         }
 
-        $booted = array_filter(explode(',', $named));
+        $names = explode(',', $named);
+        $booted = array_filter($names);
+        $selected = array_filter($installed, fn (string $class) => in_array($class, $booted, true));
 
-        return array_values(array_filter($installed, fn (string $class) => in_array($class, $booted, true)));
+        return array_values($selected);
     }
 }

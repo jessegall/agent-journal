@@ -103,7 +103,9 @@ final class SearchBatch extends Dto
      */
     public function byteSize(): int
     {
-        return array_sum(array_map(fn (SearchResult $hit) => $hit->byteSize(), $this->hits));
+        $sizes = array_map(fn (SearchResult $hit) => $hit->byteSize(), $this->hits);
+
+        return array_sum($sizes);
     }
 
     public function hasFailed(): bool

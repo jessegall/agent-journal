@@ -77,11 +77,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Projec
         }
 
         $link = new self();
-        $link->source_type = $source->getMorphClass();
-        $link->source_id = $source->getKey();
-        $link->target_type = $target->getMorphClass();
-        $link->target_id = $target->getKey();
-        $link->assignOwner($owner);
+        $link->setEnds($source, $target, $owner);
         $link->save();
 
         return $link;
@@ -230,6 +226,15 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Projec
         }
 
         return ProjectOwner::global();
+    }
+
+    private function setEnds(Model $source, Model $target, ProjectOwner $owner): void
+    {
+        $this->source_type = $source->getMorphClass();
+        $this->source_id = $source->getKey();
+        $this->target_type = $target->getMorphClass();
+        $this->target_id = $target->getKey();
+        $this->assignOwner($owner);
     }
 
     // ----------[ Queries ]----------

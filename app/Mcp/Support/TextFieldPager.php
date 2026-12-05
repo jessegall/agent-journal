@@ -37,7 +37,8 @@ final readonly class TextFieldPager implements TextFieldPagerContract
      */
     public function startAt(Continuation $record, array $text, string $field, int $line, int $character): Continuation
     {
-        $index = array_search($field, array_keys($text), true);
+        $fields = array_keys($text);
+        $index = array_search($field, $fields, true);
 
         return new Continuation(
             $record->tool,

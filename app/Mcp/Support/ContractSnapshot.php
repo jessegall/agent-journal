@@ -26,7 +26,7 @@ final readonly class ContractSnapshot
             $profiles[$profile->value] = $this->catalogue->toolDefinitionsFor($profile->toolClasses());
         }
 
-        $versions = array_unique([...ProtocolVersion::serverSupported(), ...ProtocolVersion::initializeSupported()]);
+        $versions = $this->protocolVersions();
 
         sort($versions);
         $refusals = array_column(RefusalCode::cases(), 'value');
@@ -51,15 +51,14 @@ final readonly class ContractSnapshot
         $before = RecordedContract::from(json_decode($recorded, true, flags: JSON_THROW_ON_ERROR));
         $after = RecordedContract::from(json_decode($current, true, flags: JSON_THROW_ON_ERROR));
 
-        $changes = [
-            ...$this->changedFields($before->topLevelFields(), $after->topLevelFields()),
-            ...$this->changedFields($before->resources, $after->resources),
-        ];
+        $changes = $this->changedDeclarations($before, $after);
 
         $oldProfiles = $before->profiles;
         $newProfiles = $after->profiles;
 
-        foreach (array_unique([...array_keys($oldProfiles), ...array_keys($newProfiles)]) as $profile) {
+        $profiles = $this->profileNames($before, $after);
+
+        foreach ($profiles as $profile) {
             $tools = $this->changedFields(
                 $oldProfiles[$profile] ?? [],
                 $newProfiles[$profile] ?? [],
@@ -102,5 +101,37 @@ final readonly class ContractSnapshot
         }
 
         return array_map(self::sorted(...), $node);
+    }
+
+    /** @return list<string> */
+    private function changedDeclarations(RecordedContract $before, RecordedContract $after): array
+    {
+        $beforeFields = $before->topLevelFields();
+        $afterFields = $after->topLevelFields();
+        $fields = $this->changedFields($beforeFields, $afterFields);
+        $resources = $this->changedFields($before->resources, $after->resources);
+
+        return [
+            ...$fields,
+            ...$resources,
+        ];
+    }
+
+    /** @return array<int, string> */
+    private function profileNames(RecordedContract $before, RecordedContract $after): array
+    {
+        $oldProfiles = array_keys($before->profiles);
+        $newProfiles = array_keys($after->profiles);
+
+        return array_unique([...$oldProfiles, ...$newProfiles]);
+    }
+
+    /** @return array<int, string> */
+    private function protocolVersions(): array
+    {
+        $supported = ProtocolVersion::serverSupported();
+        $initialize = ProtocolVersion::initializeSupported();
+
+        return array_unique([...$supported, ...$initialize]);
     }
 }

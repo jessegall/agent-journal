@@ -51,15 +51,8 @@ final class SettingsDocumentCast implements CastsAttributes
             throw SettingsDocumentInvalid::wrongWrapper($owner);
         }
 
-        $entries = $this->entries($owner, 'settings', $wrapper->settings);
-
-        $settings = array_map(
-            fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
-            $entries,
-        );
-
-        $toggleEntries = $this->entries($owner, 'toggles', $wrapper->toggles);
-        $toggles = array_map(fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']), $toggleEntries);
+        $settings = $this->encodedEntries($owner, 'settings', $wrapper->settings);
+        $toggles = $this->encodedEntries($owner, 'toggles', $wrapper->toggles);
 
         return new SettingsDocument(
             $settings,
@@ -149,5 +142,16 @@ final class SettingsDocumentCast implements CastsAttributes
             && $this->holdsExactly($wrapper, ['settings', 'toggles'])
             && is_array($wrapper->settings) && array_is_list($wrapper->settings)
             && is_array($wrapper->toggles) && array_is_list($wrapper->toggles);
+    }
+
+    /**
+     * @param  list<mixed>  $records
+     * @return array<string, EncodedEntry>
+     */
+    private function encodedEntries(string $owner, string $listName, array $records): array
+    {
+        $entries = $this->entries($owner, $listName, $records);
+
+        return array_map(fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']), $entries);
     }
 }

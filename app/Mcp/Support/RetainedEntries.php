@@ -29,6 +29,10 @@ final readonly class RetainedEntries
      */
     public static function wholePage(array $records): self
     {
-        return new self($records, array_flip(array_map(strval(...), array_keys($records))), 0);
+        $keys = array_keys($records);
+        $names = array_map(strval(...), $keys);
+        $positions = array_flip($names);
+
+        return new self($records, $positions, 0);
     }
 }

@@ -88,14 +88,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         MessagePurpose $purpose,
     ): self {
         $message = new self();
-        $message->inbox_id = $inbox->id;
-        $message->number = $number;
-        $message->sender_type = $from->type;
-        $message->sender_id = $from->id;
-        $message->driver_key = self::driverKeyOf($from);
-        $message->body = $body;
-        $message->target_message_id = $target?->id;
-        $message->purpose = $purpose;
+        $message->prepare($inbox, $number, $from, $body, $target, $purpose);
         $message->saveAndAssert();
 
         $message->raise(
@@ -258,6 +251,26 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class)->acrossActors()->oldest('created_at');
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(
+        Inbox $inbox,
+        int $number,
+        ActorReference $from,
+        string $body,
+        self|null $target,
+        MessagePurpose $purpose,
+    ): void {
+        $this->inbox_id = $inbox->id;
+        $this->number = $number;
+        $this->sender_type = $from->type;
+        $this->sender_id = $from->id;
+        $this->driver_key = self::driverKeyOf($from);
+        $this->body = $body;
+        $this->target_message_id = $target?->id;
+        $this->purpose = $purpose;
     }
 
     // ----------[ Queries ]----------

@@ -61,11 +61,7 @@ final class Upload extends JournalModel implements ReadableModel
         string $storedPath,
     ): self {
         $upload = new self();
-        $upload->belongTo($actor);
-        $upload->name = $name;
-        $upload->mime_type = $mimeType;
-        $upload->size = $size;
-        $upload->stored_path = $storedPath;
+        $upload->prepare($actor, $name, $mimeType, $size, $storedPath);
         $upload->saveAndAssert();
         $upload->raise(new UploadStored($upload->id));
 
@@ -102,6 +98,17 @@ final class Upload extends JournalModel implements ReadableModel
     public function message(): BelongsTo
     {
         return $this->belongsTo(Message::class);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(ActorReference $actor, string $name, string $mimeType, int $size, string $storedPath): void
+    {
+        $this->belongTo($actor);
+        $this->name = $name;
+        $this->mime_type = $mimeType;
+        $this->size = $size;
+        $this->stored_path = $storedPath;
     }
 
     // ----------[ Queries ]----------

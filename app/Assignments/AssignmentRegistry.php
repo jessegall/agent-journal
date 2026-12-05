@@ -148,23 +148,10 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     {
         $this->requireOwner($owner);
         $type = $definition->type;
-        $assignerClass = $definition->assignerClass;
-        $workProviderClass = $definition->workProviderClass;
 
-        $recordOwner = $this->recordOwners->find($type)
-            ->getOrThrow(AutoAssignmentDeclarationRefused::typeNotAssignable($type, $owner));
+        $this->assertAutoAssigner($definition, $owner);
 
-        if ($recordOwner !== $owner) {
-            throw AutoAssignmentDeclarationRefused::assignerOfAnotherOwner($type, $owner, $recordOwner);
-        }
-
-        $refusal = AssignmentProviderInvalid::forAutoAssigner($type, $assignerClass);
-        $this->assertSubclass($assignerClass, AutoAssigner::class, $refusal);
-
-        $refusal = AssignmentProviderInvalid::forAssignedWork($type, $workProviderClass);
-        $this->assertSubclass($workProviderClass, AssignedWorkProvider::class, $refusal);
-
-        $this->autoAssigners->put($type, new AutoAssignerDefinition($type, $assignerClass, $workProviderClass));
+        $this->autoAssigners->put($type, $definition);
     }
 
     /**
@@ -390,5 +377,25 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         }
 
         return $built;
+    }
+
+    private function assertAutoAssigner(AutoAssignerDefinition $definition, string $owner): void
+    {
+        $type = $definition->type;
+        $assignerClass = $definition->assignerClass;
+        $workProviderClass = $definition->workProviderClass;
+
+        $recordOwner = $this->recordOwners->find($type)
+            ->getOrThrow(AutoAssignmentDeclarationRefused::typeNotAssignable($type, $owner));
+
+        if ($recordOwner !== $owner) {
+            throw AutoAssignmentDeclarationRefused::assignerOfAnotherOwner($type, $owner, $recordOwner);
+        }
+
+        $refusal = AssignmentProviderInvalid::forAutoAssigner($type, $assignerClass);
+        $this->assertSubclass($assignerClass, AutoAssigner::class, $refusal);
+
+        $refusal = AssignmentProviderInvalid::forAssignedWork($type, $workProviderClass);
+        $this->assertSubclass($workProviderClass, AssignedWorkProvider::class, $refusal);
     }
 }

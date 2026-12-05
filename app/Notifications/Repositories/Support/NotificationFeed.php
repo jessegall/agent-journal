@@ -121,7 +121,9 @@ final readonly class NotificationFeed
         $links = [];
 
         foreach ($idsByKey as $key => $ids) {
-            $links[$key] = $this->targets->resolverFor($key)->linksFor(array_values(array_unique($ids)));
+            $uniqueIds = array_unique($ids);
+            $targetIds = array_values($uniqueIds);
+            $links[$key] = $this->targets->resolverFor($key)->linksFor($targetIds);
         }
 
         $items = [];

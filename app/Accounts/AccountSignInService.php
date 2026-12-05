@@ -138,10 +138,7 @@ final readonly class AccountSignInService
             $this->jobs->dispatch(new WatchSignIn($attemptId));
         }
 
-        foreach ([
-            ...SignInAttempt::resolveCleanupIds(),
-            ...SignInAttempt::resolveOrphanedGenerationIds(),
-        ] as $attemptId) {
+        foreach ($this->cleanupAttemptIds() as $attemptId) {
             $this->jobs->dispatch(new CleanSignIn($attemptId));
         }
     }
@@ -236,7 +233,9 @@ final readonly class AccountSignInService
             return false;
         }
 
-        if ($attempt->container_id === null) {
+        $containerId = $attempt->container_id;
+
+        if ($containerId === null) {
             if ($startedContainer !== null) {
                 $attempt->runIn($startedContainer);
             }
@@ -244,24 +243,7 @@ final readonly class AccountSignInService
             return true;
         }
 
-        $output = $this->docker->outputOf($attempt->container_id);
-        $challenge = $protocol->challengeFrom($output);
-
-        if ($attempt->status === SignInStatus::Starting && $challenge !== null) {
-            $attempt->showChallenge($challenge->address, $challenge->code);
-        }
-
-        $exitCode = $this->docker->exitCodeOf($attempt->container_id);
-
-        if ($exitCode === null) {
-            $attempt->touch();
-
-            return true;
-        }
-
-        $this->finish($attempt, $exitCode === 0, $output);
-
-        return false;
+        return $this->watchContainer($attempt, $protocol, $containerId);
     }
 
     private function startLogin(SignInAttempt $attempt, ContainerSignIn $protocol): string
@@ -406,5 +388,39 @@ final readonly class AccountSignInService
         $lines = array_filter(array_map('trim', preg_split('/\R/', $plain) ?: []));
 
         return mb_substr((string) (end($lines) ?: 'The sign-in ended without signing in.'), 0, 500);
+    }
+
+    /** @return list<string> */
+    private function cleanupAttemptIds(): array
+    {
+        $ready = SignInAttempt::resolveCleanupIds();
+        $orphaned = SignInAttempt::resolveOrphanedGenerationIds();
+
+        return [
+            ...$ready,
+            ...$orphaned,
+        ];
+    }
+
+    private function watchContainer(SignInAttempt $attempt, ContainerSignIn $protocol, string $containerId): bool
+    {
+        $output = $this->docker->outputOf($containerId);
+        $challenge = $protocol->challengeFrom($output);
+
+        if ($attempt->status === SignInStatus::Starting && $challenge !== null) {
+            $attempt->showChallenge($challenge->address, $challenge->code);
+        }
+
+        $exitCode = $this->docker->exitCodeOf($containerId);
+
+        if ($exitCode === null) {
+            $attempt->touch();
+
+            return true;
+        }
+
+        $this->finish($attempt, $exitCode === 0, $output);
+
+        return false;
     }
 }
