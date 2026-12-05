@@ -29,27 +29,12 @@ final readonly class ReflectorNegation
      */
     public function __call(string $method, array $arguments): bool
     {
-        if (! self::isQuestion($method)) {
+        $isTrue = $this->type->{$method}(...$arguments);
+
+        if (! is_bool($isTrue)) {
             throw QuestionNotNegatable::for($method);
         }
 
-        return ! $this->type->{$method}(...$arguments);
-    }
-
-    /**
-     * Whether the Reflector has a public instance method of this name that answers bool.
-     */
-    private static function isQuestion(string $method): bool
-    {
-        $reflector = Reflector::of(Reflector::class);
-
-        if (! $reflector->hasMethod($method)) {
-            return false;
-        }
-
-        $question = $reflector->method($method);
-
-        return $question->isPublicInstance()
-            && $question->returnType()->filter(fn (DeclaredType $type) => $type->isNamedAs('bool'))->isDefined();
+        return ! $isTrue;
     }
 }

@@ -168,16 +168,25 @@ final class PipelineRunner implements PipelineRunnerContract
     }
 
     /**
+     * A class is looked up the first time the run reaches it and kept for the rest of the run, so a step repeated
+     * for every token is built once.
+     *
      * @param  class-string<Pipable>|Step  $step
      * @return Closure(object, Closure(object): object): object
      */
     private function runOf(string|Step $step): Closure
     {
-        if (is_string($step)) {
-            return fn (object $carried, Closure $next): object => $this->step($step)($carried, $next);
+        if (! is_string($step)) {
+            return $step->run($this->sequence(...));
         }
 
-        return $step->run($this->sequence(...));
+        $built = null;
+
+        return function (object $carried, Closure $next) use ($step, &$built): object {
+            $built ??= $this->step($step);
+
+            return $built($carried, $next);
+        };
     }
 
     /**

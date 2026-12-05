@@ -18,13 +18,17 @@ final readonly class ResolverStep extends Step
     {
         $resolve = $this->resolve;
 
-        return function (object $carried, Closure $next) use ($resolve, $sequence): object {
+        $sequences = [];
+
+        // Each chosen class is chained once per run and kept, so a resolver asked for every token builds nothing new.
+        return function (object $carried, Closure $next) use ($resolve, $sequence, &$sequences): object {
             /**
              * @var class-string<Pipable> $chosen
              */
             $chosen = $resolve($carried);
+            $sequences[$chosen] ??= $sequence([$chosen]);
 
-            return $sequence([$chosen])($carried, $next);
+            return $sequences[$chosen]($carried, $next);
         };
     }
 
