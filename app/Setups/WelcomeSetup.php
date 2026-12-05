@@ -8,9 +8,11 @@ use App\Http\Pages\Setups\LocalCommandPage;
 use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
 use App\Http\Pages\Setups\ReadyPage;
+use App\Http\Pages\Setups\RepositoryPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Installation\Contracts\AppContext;
 use App\Setups\Commands\ChooseSetupFolder\ChooseSetupFolderCommand;
+use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Dtos\Support\Setup;
 use App\Setups\Dtos\Support\SetupStep;
@@ -37,10 +39,11 @@ final readonly class WelcomeSetup
             SetupStep::waiting(
                 'machine-folder',
                 MachineFolderPage::class,
-                ['back' => 'welcome', 'cli' => 'local-command'],
+                ['back' => 'welcome', 'cli' => 'local-command', 'repository' => 'repository'],
                 [ChooseSetupFolderCommand::CHOSEN => 'projects-connected'],
             ),
             $this->localCommandStep('machine-folder'),
+            $this->repositoryStep('machine-folder'),
             ...$this->connectedSteps('machine-folder'),
         ]);
     }
@@ -53,6 +56,7 @@ final readonly class WelcomeSetup
         return new Setup(self::KEY, self::TITLE, [
             SetupStep::page('welcome', WelcomePage::class, ['continue' => 'local-command']),
             $this->localCommandStep('welcome'),
+            $this->repositoryStep('local-command'),
             ...$this->connectedSteps('local-command'),
         ]);
     }
@@ -65,8 +69,21 @@ final readonly class WelcomeSetup
         return SetupStep::waiting(
             'local-command',
             LocalCommandPage::class,
-            ['back' => $backStep],
+            ['back' => $backStep, 'repository' => 'repository'],
             [ConfirmSetupFolderCommand::CONNECTED => 'projects-connected'],
+        );
+    }
+
+    /**
+     * The step that clones a GitHub repository into a new project, with a way back to the step that offered it.
+     */
+    private function repositoryStep(string $backStep): SetupStep
+    {
+        return SetupStep::waiting(
+            'repository',
+            RepositoryPage::class,
+            ['back' => $backStep, 'cli' => 'local-command'],
+            [ChooseSetupRepositoryCommand::CHOSEN => 'projects-connected'],
         );
     }
 

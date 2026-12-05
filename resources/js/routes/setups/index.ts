@@ -394,6 +394,80 @@ machineFolderForm.post = (args: { run: string | number } | [run: string | number
 machineFolder.form = machineFolderForm
 
 /**
+* @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @route '/setups/{run}/repository'
+*/
+export const repository = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: repository.url(args, options),
+    method: 'post',
+})
+
+repository.definition = {
+    methods: ["post"],
+    url: '/setups/{run}/repository',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @route '/setups/{run}/repository'
+*/
+repository.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { run: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            run: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        run: args.run,
+    }
+
+    return repository.definition.url
+            .replace('{run}', parsedArgs.run.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @route '/setups/{run}/repository'
+*/
+repository.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: repository.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @route '/setups/{run}/repository'
+*/
+const repositoryForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: repository.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @route '/setups/{run}/repository'
+*/
+repositoryForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: repository.url(args, options),
+    method: 'post',
+})
+
+repository.form = repositoryForm
+
+/**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
 * @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
@@ -695,6 +769,7 @@ const setups = {
     commandLine: Object.assign(commandLine, commandLine),
     folder: Object.assign(folder, folder),
     machineFolder: Object.assign(machineFolder, machineFolder),
+    repository: Object.assign(repository, repository),
     open: Object.assign(open, open),
     dismiss: Object.assign(dismiss, dismiss),
     restart: Object.assign(restart, restart),

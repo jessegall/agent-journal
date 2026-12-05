@@ -1,4 +1,4 @@
-import { ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData } from '../core';
+import { ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, RepositoryAccountData } from '../core';
 export type LocalCommandPage = {
 title: string,
 line: string,
@@ -8,6 +8,8 @@ waitingLine: string,
 connectingLine: string,
 expiredLine: string,
 backChoice: string,
+repositoryChoice: string,
+repositoryLabel: string,
 backLabel: string,
 awaitedAttempt?: ProjectExportAttemptData,
 readonly cursor: SetupCursorData,
@@ -16,6 +18,8 @@ export type MachineFolderPage = {
 title: string,
 line: string,
 backChoice: string,
+repositoryChoice: string,
+repositoryLabel: string,
 commandChoice: string,
 backLabel: string,
 readonly cursor: SetupCursorData,
@@ -34,6 +38,16 @@ export type ReadyPage = {
 title: string,
 line: string,
 finishLabel: string,
+readonly cursor: SetupCursorData,
+};
+export type RepositoryPage = {
+title: string,
+line: string,
+cloneLabel: string,
+backChoice: string,
+backLabel: string,
+commandChoice: string,
+githubAccount: RepositoryAccountData,
 readonly cursor: SetupCursorData,
 };
 export type SetupCursorData = {

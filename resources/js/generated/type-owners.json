@@ -1038,6 +1038,12 @@
         "module": "generated/types/setups/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Setups\\RepositoryPage",
+        "owner": "setups",
+        "symbol": "RepositoryPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Setups\\SetupsPage",
         "owner": "setups",
         "symbol": "SetupsPage",

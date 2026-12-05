@@ -14,6 +14,7 @@ use App\Http\Pages\Setups\LocalCommandPage;
 use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
 use App\Http\Pages\Setups\ReadyPage;
+use App\Http\Pages\Setups\RepositoryPage;
 use App\Http\Pages\Setups\SetupsPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Http\Resolvers\Setups\SetupContinueChoiceResolver;
@@ -70,6 +71,7 @@ final class SetupsPages implements MenuProvider, TypeProvider
             ReadyPage::class,
             LocalCommandPage::class,
             MachineFolderPage::class,
+            RepositoryPage::class,
             ProjectsConnectedPage::class,
         ];
     }

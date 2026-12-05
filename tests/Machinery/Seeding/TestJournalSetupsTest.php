@@ -21,6 +21,13 @@ final class TestJournalSetupsTest extends TestCase
         $this->assertSame(['ready', 4], [$run->step_key, $run->revision]);
     }
 
+    public function test_the_welcome_run_reaches_its_repository_step_from_the_folder_step(): void
+    {
+        $run = $this->journal->welcomeRunAtRepository();
+
+        $this->assertSame(['repository', 3], [$run->step_key, $run->revision]);
+    }
+
     public function test_a_finished_folder_search_offers_its_paths(): void
     {
         $search = $this->journal->foundFolders('shop', ['/srv/shop']);

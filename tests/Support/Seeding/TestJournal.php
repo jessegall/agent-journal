@@ -545,6 +545,18 @@ final class TestJournal
     }
 
     /**
+     * The owner's welcome setup on its repository step, reached the way the owner would: on through the welcome, then
+     * the folder step's choice to start from a GitHub repository instead.
+     */
+    public function welcomeRunAtRepository(): SetupRun
+    {
+        $run = $this->welcomeRunAt('machine-folder');
+        $this->asOwner(new ChooseSetupActionCommand($run->id, $run->revision, 'repository'));
+
+        return $run->refresh();
+    }
+
+    /**
      * The owner searched this machine for a folder of that name, and the search finished with these paths.
      *
      * @param  list<string>  $paths

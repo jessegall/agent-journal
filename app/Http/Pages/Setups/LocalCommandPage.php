@@ -41,6 +41,10 @@ final class LocalCommandPage extends PageObject
 
     public string $backChoice;
 
+    public string $repositoryChoice;
+
+    public string $repositoryLabel;
+
     public string $backLabel;
 
     #[Resolver(AwaitedAttemptResolver::class)]
@@ -66,6 +70,8 @@ final class LocalCommandPage extends PageObject
         $this->connectingLine = 'Connecting the folder your machine reported';
         $this->expiredLine = 'This command has expired. Show a new one to try again.';
         $this->backChoice = 'back';
+        $this->repositoryChoice = 'repository';
+        $this->repositoryLabel = 'Start from a GitHub repository instead';
         $this->backLabel = 'Back';
     }
 

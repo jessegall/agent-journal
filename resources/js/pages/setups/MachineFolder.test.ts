@@ -6,7 +6,7 @@ import MachineFolder from "./MachineFolder.vue";
 
 const post = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post, visit: vi.fn() } }));
+vi.mock("@inertiajs/vue3", () => ({ router: { post, visit: vi.fn(), on: vi.fn() } }));
 
 const cursor = {
     runId: "01J0000000000000000000RUN1",
@@ -22,6 +22,8 @@ const page = {
     title: "Choose your project folder",
     line: "A line",
     backChoice: "back",
+    repositoryChoice: "repository",
+    repositoryLabel: "Start from a GitHub repository instead",
     commandChoice: "cli",
     backLabel: "Back",
 };

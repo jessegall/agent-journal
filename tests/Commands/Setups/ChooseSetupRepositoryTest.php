@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Setups;
+
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
+use App\Setups\Exceptions\SetupRefused;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsCommand(ChooseSetupRepositoryCommand::class)]
+final class ChooseSetupRepositoryTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_without_a_repository_service_nothing_is_cloned_and_the_run_stays(): void
+    {
+        $run = $this->journal->welcomeRunAtRepository();
+
+        try {
+            $this->journal->asOwner(new ChooseSetupRepositoryCommand($run->id, 3, '9000', 'octo-owner/shop'));
+            $this->fail('The choice went through without a repository service.');
+        } catch (ProjectFolderRefused $refusal) {
+            $this->assertEquals(ProjectFolderRefused::repositoriesUnavailable(), $refusal);
+        }
+
+        $this->assertSame(['repository', 3], [$run->refresh()->step_key, $run->revision]);
+    }
+
+    public function test_a_page_showing_an_older_revision_is_refused(): void
+    {
+        $run = $this->journal->welcomeRunAtRepository();
+
+        $this->expectExceptionObject(SetupRefused::changedMeanwhile());
+
+        $this->journal->asOwner(new ChooseSetupRepositoryCommand($run->id, 2, '9000', 'octo-owner/shop'));
+    }
+}

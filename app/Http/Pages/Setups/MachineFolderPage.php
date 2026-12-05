@@ -29,6 +29,10 @@ final class MachineFolderPage extends PageObject
 
     public string $backChoice;
 
+    public string $repositoryChoice;
+
+    public string $repositoryLabel;
+
     public string $commandChoice;
 
     public string $backLabel;
@@ -42,6 +46,8 @@ final class MachineFolderPage extends PageObject
         $this->title = 'Choose your project folder';
         $this->line = 'Pick the folder your agents should work in. The journal finds it on this machine and connects it.';
         $this->backChoice = 'back';
+        $this->repositoryChoice = 'repository';
+        $this->repositoryLabel = 'Start from a GitHub repository instead';
         $this->commandChoice = 'cli';
         $this->backLabel = 'Back';
     }

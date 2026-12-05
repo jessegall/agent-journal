@@ -31,6 +31,8 @@ const page = {
     connectingLine: "Connecting",
     expiredLine: "Expired",
     backChoice: "back",
+    repositoryChoice: "repository",
+    repositoryLabel: "Start from a GitHub repository instead",
     backLabel: "Back",
 };
 const later = new Date(Date.now() + 600_000).toISOString();

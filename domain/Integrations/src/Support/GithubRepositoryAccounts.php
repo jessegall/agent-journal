@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
+use App\Bus\Command;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
+use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\GithubImportResource;
@@ -92,5 +94,10 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
             'progress' => $progress,
             'stopAddress' => $stop,
         ]);
+    }
+
+    public function githubImport(string $repositoryId, string $fullName): Command
+    {
+        return new ImportGithubRepositoryCommand($repositoryId, $fullName);
     }
 }

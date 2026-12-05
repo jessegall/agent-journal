@@ -42,8 +42,8 @@ function confirmFolder(isNowReported: boolean): void {
     if (isNowReported) router.post(folder(props.cursor.runId).url, { revision: props.cursor.revision });
 }
 
-function goBack(): void {
-    router.post(choose({ run: props.cursor.runId, choice: props.backChoice }).url, { revision: props.cursor.revision });
+function chooseStep(choice: string): void {
+    router.post(choose({ run: props.cursor.runId, choice }).url, { revision: props.cursor.revision });
 }
 </script>
 
@@ -73,6 +73,9 @@ function goBack(): void {
                 issueLabel
             }}</Button>
         </template>
-        <Button variant="ghost" size="sm" data-setup-back @click="goBack">{{ backLabel }}</Button>
+        <Button variant="bare" data-setup-repository-choice @click="chooseStep(repositoryChoice)">{{
+            repositoryLabel
+        }}</Button>
+        <Button variant="ghost" size="sm" data-setup-back @click="chooseStep(backChoice)">{{ backLabel }}</Button>
     </SetupStep>
 </template>

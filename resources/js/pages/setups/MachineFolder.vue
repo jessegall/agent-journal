@@ -41,6 +41,9 @@ function chooseStep(choice: string): void {
         <template v-if="notice !== null">
             <p role="status" class="text-small text-text-3" data-setup-notice>{{ notice }}</p>
         </template>
+        <Button variant="bare" data-setup-repository-choice @click="chooseStep(repositoryChoice)">{{
+            repositoryLabel
+        }}</Button>
         <Button variant="ghost" size="sm" data-setup-back @click="chooseStep(backChoice)">{{ backLabel }}</Button>
     </SetupStep>
 </template>

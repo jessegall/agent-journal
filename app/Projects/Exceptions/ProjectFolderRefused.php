@@ -40,6 +40,11 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self($message, RefusalCode::Conflict);
     }
 
+    public static function repositoriesUnavailable(): self
+    {
+        return new self('Repositories are not available: switch Integrations on to clone one.', RefusalCode::Unavailable);
+    }
+
     public static function attemptEnded(): self
     {
         return new self('This request to add a folder has ended: copy a new link command from the Projects page and run it in the folder.', RefusalCode::Conflict);

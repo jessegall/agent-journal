@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Actors\ActorReference;
+use App\Bus\Command;
 use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
+use App\Projects\Exceptions\ProjectFolderRefused;
 
 /**
  * Whether an owner has an account connected that the journal reads repositories with, such as GitHub, and where to
@@ -31,4 +33,13 @@ interface RepositoryAccounts
      * account is connected.
      */
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData;
+
+    /**
+     * The command that clones a GitHub repository into a new project, for an action that yields it as one of its steps.
+     *
+     * @return Command<mixed>
+     *
+     * @throws ProjectFolderRefused when no repository service is on
+     */
+    public function githubImport(string $repositoryId, string $fullName): Command;
 }

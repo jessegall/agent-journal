@@ -9,7 +9,15 @@ const visit = vi.hoisted(() => vi.fn());
 
 vi.mock("@inertiajs/vue3", () => ({ router: { post, visit } }));
 
-const cursor = { runId: "01J0000000000000000000RUN1", revision: 3, stepKey: "welcome", setupTitle: "Welcome", position: 1, stepCount: 2, dismissLabel: "Not right now" };
+const cursor = {
+    runId: "01J0000000000000000000RUN1",
+    revision: 3,
+    stepKey: "welcome",
+    setupTitle: "Welcome",
+    position: 1,
+    stepCount: 2,
+    dismissLabel: "Not right now",
+};
 const step = { cursor, title: "Hello", line: "A line", actionLabel: "Go on" };
 
 describe("a setup step", () => {

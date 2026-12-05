@@ -7,6 +7,7 @@ namespace Tests\Routes\Setups;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
+use App\Setups\SetupCatalogue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -26,12 +27,13 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
         $run = SetupRun::query()->acrossActors()->firstOrFail();
 
         $address = route('setups.show', ['run' => $run->id]);
+        $stepCount = count($this->journal->service(SetupCatalogue::class)->find($run->setup_key)->steps);
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->component(WelcomePage::COMPONENT)
                 ->where('cursor.runId', $run->id)
                 ->where('cursor.position', 1)
-                ->where('cursor.stepCount', 5)
+                ->where('cursor.stepCount', $stepCount)
                 ->etc(),
         );
     }
