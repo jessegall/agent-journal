@@ -17,4 +17,5 @@ enum ProblemReason: string
     case Stopped = 'stopped';
     case Unhealthy = 'unhealthy';
     case FailedStep = 'failed-step';
+    case BrowserError = 'browser-error';
 }

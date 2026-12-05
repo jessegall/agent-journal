@@ -10,7 +10,6 @@ import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";
 import ProblemHistoryList from "./ProblemHistoryList.vue";
 import ProblemItem from "./ProblemItem.vue";
-import BrowserProblemList from "./BrowserProblemList.vue";
 import type { ProblemHelpChoice, ProblemHistory } from "./problemTypes";
 import { useProblems } from "./useProblems";
 
@@ -22,7 +21,6 @@ import { useProblems } from "./useProblems";
 const problems = useProblems();
 const {
     summary,
-    tabProblems,
     console: open,
     history,
     candidates,
@@ -39,7 +37,7 @@ const items = useTemplateRef<HTMLElement>("rows");
 const heading = useTemplateRef<HTMLElement>("heading");
 
 const total = computed(() => (summary.value?.errors ?? 0) + (summary.value?.warnings ?? 0));
-const openCount = computed(() => total.value + tabProblems.value.length);
+const openCount = computed(() => total.value);
 const groups = computed<{ value: ProblemHistory["section"]; label: string; count: number }[]>(() => [
     { value: "cleared", label: "Cleared", count: summary.value?.cleared ?? 0 },
     { value: "fixed", label: "Fixed for you", count: summary.value?.fixed ?? 0 },
@@ -116,7 +114,6 @@ function request(choice: ProblemHelpChoice, note: string): void {
     <template v-if="summary">
         <ProblemPill
             :summary="summary"
-            :browser-errors="tabProblems.length"
             :pulse="pulse"
             :notice="notice"
             :ping="ping"
@@ -155,7 +152,6 @@ function request(choice: ProblemHelpChoice, note: string): void {
                 <template v-if="conversationUrl">
                     <Link :href="conversationUrl" class="text-small">Open the chat</Link>
                 </template>
-                <BrowserProblemList :problems="tabProblems" />
                 <template v-if="!open">
                     <ProblemSkeleton label="Reading problems" />
                 </template>
@@ -167,7 +163,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                 {{ total }} open.
                             </p>
                         </template>
-                        <template v-else-if="!open.items.length && !tabProblems.length">
+                        <template v-else-if="!open.items.length">
                             <p class="m-0 py-6 text-center text-small text-text-3">
                                 <b class="block text-card font-medium text-text">{{
                                     summary.cleared || summary.fixed ? "All clear" : "No problems"

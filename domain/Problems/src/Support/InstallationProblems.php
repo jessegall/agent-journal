@@ -62,7 +62,8 @@ final readonly class InstallationProblems
     {
         $snapshot = $scan->installation;
 
-        if (! $snapshot->isAvailable) {
+        // A subject the scan does not read, such as a browser error, stays as recorded until the owner closes it.
+        if (! $subject->type->isScanned() || ! $snapshot->isAvailable) {
             return ProblemCheck::unavailable();
         }
 

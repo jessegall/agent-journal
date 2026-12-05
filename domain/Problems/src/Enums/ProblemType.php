@@ -5,10 +5,20 @@ declare(strict_types=1);
 namespace Domain\Problems\Enums;
 
 /**
- * What a problem is about: a host's link, a contained host gone quiet, a host on another release, or an installation
- * service the updater gave up on.
+ * What a problem is about: an installation service the updater gave up on, or an error the app's own scripts raised
+ * in the owner's browser.
  */
 enum ProblemType: string
 {
     case InstallationService = 'installation-service';
+    case BrowserError = 'browser-error';
+
+    /**
+     * Whether the problem scan checks this subject again: a browser error is reported once and stays until the owner
+     * closes it.
+     */
+    public function isScanned(): bool
+    {
+        return $this === self::InstallationService;
+    }
 }

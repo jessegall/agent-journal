@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Problems\Http\Controllers\ChangeProblemController;
+use Domain\Problems\Http\Controllers\RecordBrowserErrorController;
 use Domain\Problems\Http\Controllers\RequestProblemHelpController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,4 +14,5 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Problems', 'jo
     ->group(function (): void {
         Route::post('action', ChangeProblemController::class)->name('change');
         Route::post('help', RequestProblemHelpController::class)->name('help');
+        Route::post('browser-errors', RecordBrowserErrorController::class)->name('browser-errors');
     });

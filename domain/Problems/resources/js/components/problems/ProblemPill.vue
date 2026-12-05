@@ -9,16 +9,15 @@ import type { ProblemSummaryData } from "@generated/types/problems";
  * the most severe problem and the open count, its severities in words in its label; Fixed or All clear for four
  * seconds. A new problem is announced politely.
  */
-const props = withDefaults(defineProps<{
+const props = defineProps<{
     summary: ProblemSummaryData;
-    browserErrors?: number;
     pulse: string;
     notice: string;
     ping: boolean;
-}>(), { browserErrors: 0 });
+}>();
 const emit = defineEmits<{ open: [] }>();
 
-const errors = computed(() => props.summary.errors + props.browserErrors);
+const errors = computed(() => props.summary.errors);
 const count = computed(() => errors.value + props.summary.warnings);
 
 function counted(amount: number, word: string): string {

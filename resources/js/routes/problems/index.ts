@@ -111,9 +111,66 @@ helpForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 
 help.form = helpForm
 
+/**
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @route '/problems/browser-errors'
+*/
+export const browserErrors = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: browserErrors.url(options),
+    method: 'post',
+})
+
+browserErrors.definition = {
+    methods: ["post"],
+    url: '/problems/browser-errors',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @route '/problems/browser-errors'
+*/
+browserErrors.url = (options?: RouteQueryOptions) => {
+    return browserErrors.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @route '/problems/browser-errors'
+*/
+browserErrors.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: browserErrors.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @route '/problems/browser-errors'
+*/
+const browserErrorsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: browserErrors.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Problems\Http\Controllers\RecordBrowserErrorController::__invoke
+* @see domain/Problems/src/Http/Controllers/RecordBrowserErrorController.php:20
+* @route '/problems/browser-errors'
+*/
+browserErrorsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: browserErrors.url(options),
+    method: 'post',
+})
+
+browserErrors.form = browserErrorsForm
+
 const problems = {
     change: Object.assign(change, change),
     help: Object.assign(help, help),
+    browserErrors: Object.assign(browserErrors, browserErrors),
 }
 
 export default problems

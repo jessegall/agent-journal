@@ -5,7 +5,6 @@ import { ref, shallowRef } from "vue";
 
 const state = {
     summary: ref<Record<string, unknown> | undefined>(),
-    tabProblems: shallowRef<{ message: string; source: string }[]>([]),
     console: shallowRef<Record<string, unknown> | undefined>(),
     history: shallowRef(),
     candidates: shallowRef(),
@@ -81,22 +80,11 @@ function openConsole(rows: ReturnType<typeof problem>[], extra: Record<string, u
 }
 
 afterEach(() => {
-    state.tabProblems.value = [];
     document.body.innerHTML = "";
     vi.clearAllMocks();
 });
 
 describe("the problems console", () => {
-    it("shows a browser problem and its source when there are no open server problems", async () => {
-        const view = openConsole([], { errors: 0, warnings: 0, cleared: 0 });
-        state.tabProblems.value = [{ message: "Failed", source: "/build/assets/app.js:8:2" }];
-        await view.vm.$nextTick();
-
-        expect(document.body.querySelector("[data-browser-problems]")?.textContent).toContain("Failed");
-        expect(document.body.querySelector("[data-browser-problems] code")?.textContent).toBe("/build/assets/app.js:8:2");
-        expect(document.body.querySelector("[data-problem-pill]")?.textContent).toContain("1");
-    });
-
     it("shows the filters above three open problems", async () => {
         const view = openConsole([
             problem("a", "error"),
