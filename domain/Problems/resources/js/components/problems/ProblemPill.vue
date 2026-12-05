@@ -9,15 +9,17 @@ import type { ProblemSummaryData } from "@generated/types/problems";
  * the most severe problem and the open count, its severities in words in its label; Fixed or All clear for four
  * seconds. A new problem is announced politely.
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     summary: ProblemSummaryData;
+    browserErrors?: number;
     pulse: string;
     notice: string;
     ping: boolean;
-}>();
+}>(), { browserErrors: 0 });
 const emit = defineEmits<{ open: [] }>();
 
-const count = computed(() => props.summary.errors + props.summary.warnings);
+const errors = computed(() => props.summary.errors + props.browserErrors);
+const count = computed(() => errors.value + props.summary.warnings);
 
 function counted(amount: number, word: string): string {
     if (amount === 0) {
@@ -32,7 +34,7 @@ const label = computed(() => {
         return props.pulse;
     }
 
-    const types = [counted(props.summary.errors, "error"), counted(props.summary.warnings, "warning")];
+    const types = [counted(errors.value, "error"), counted(props.summary.warnings, "warning")];
 
     return `${count.value} · ${types.filter(Boolean).join(", ")}`;
 });
@@ -60,8 +62,8 @@ const compact = computed(() => {
                 </template>
                 <template v-else>
                     <Icon
-                        :name="summary.errors ? 'alert' : 'warn'"
-                        :class="summary.errors ? 'text-danger' : 'text-warning'"
+                        :name="errors ? 'alert' : 'warn'"
+                        :class="errors ? 'text-danger' : 'text-warning'"
                     />
                 </template>
                 <span class="tabular-nums">{{ compact }}</span>

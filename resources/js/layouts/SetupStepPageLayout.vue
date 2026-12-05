@@ -52,7 +52,7 @@ function press(action: SetupActionData): void {
 
 <template>
     <div class="relative flex min-h-dvh flex-col bg-bg text-text" data-setup-step>
-        <header class="flex h-[52px] flex-none items-center gap-2.5 px-4">
+        <header class="flex h-[52px] flex-none items-center gap-2.5 px-4" data-setup-header>
             <span class="text-field font-medium text-text-2" data-setup-title>{{ cursor.setupTitle }}</span>
             <span class="flex-1" />
             <template v-if="cursor.stage !== null">
@@ -69,7 +69,7 @@ function press(action: SetupActionData): void {
                 :class="[layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]', layout.isCentred ? 'items-center text-center' : '']"
                 data-setup-column
             >
-                <div class="flex flex-col gap-2" :class="layout.isCentred ? 'items-center text-center' : ''">
+                <div class="flex flex-col gap-2" :class="layout.isCentred ? 'items-center text-center' : ''" data-setup-heading>
                     <h1 class="m-0 text-[24px] leading-[1.25] font-semibold tracking-[-0.01em] text-text">
                         {{ layout.title }}
                     </h1>
