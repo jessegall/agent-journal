@@ -23,6 +23,7 @@ import { keyedPost } from "@shared/keyedPost";
 import Composer from "./partials/Composer.vue";
 import AgentItem from "./partials/AgentItem.vue";
 import ChatStarting from "./partials/ChatStarting.vue";
+import ChatSkeleton from "../../components/chat/ChatSkeleton.vue";
 import { chatRuns } from "../../chatRuns";
 import RecordPanel from "./partials/RecordPanel.vue";
 import DockStack from "./partials/DockStack.vue";
@@ -514,7 +515,7 @@ watch(isShown, readOnOpen);
                 </template>
             </template>
             <template v-else>
-                <p class="m-auto text-empty text-text-3" role="status">Loading the chat…</p>
+                <ChatSkeleton />
             </template>
         </template>
         <template v-else>

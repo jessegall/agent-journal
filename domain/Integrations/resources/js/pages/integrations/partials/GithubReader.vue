@@ -2,7 +2,6 @@
 import { Deferred, router, useForm } from "@inertiajs/vue3";
 import AccountConnectChoices from "@components/form/AccountConnectChoices.vue";
 import Button from "@components/button/Button.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import { githubDisconnect, githubHandovers, githubToken } from "@generated/routes/integrations";
 import type { IntegrationsPage } from "@generated/types/integrations";
 import RepositoryList from "./RepositoryList.vue";
@@ -42,7 +41,7 @@ function disconnect(): void {
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <Deferred data="repositories">
-                    <template #fallback><SkeletonLines :count="4" /></template>
+                    <template #fallback><RepositoryList /></template>
                     <template v-if="repositories">
                         <RepositoryList :page="repositories" @read="readRepositories" />
                     </template>

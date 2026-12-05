@@ -7,7 +7,7 @@ namespace App\Http\Middleware\Web;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Exceptions\ProjectUnavailable;
-use App\Projects\Contracts\ProjectChoices;
+use App\Http\Pages\Projects\ProjectChoices;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use Closure;

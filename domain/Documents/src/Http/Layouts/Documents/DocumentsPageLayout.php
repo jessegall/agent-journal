@@ -14,7 +14,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Projects\Contracts\ProjectItemLabel;
+use App\Http\Pages\ListPage\ProjectItemLabel;
 use App\Projects\Dtos\ProjectOwner;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;

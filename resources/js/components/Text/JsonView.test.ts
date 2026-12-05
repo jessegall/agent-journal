@@ -19,4 +19,23 @@ describe("JsonView", () => {
 
         expect([view.findAll("[data-masked]").length, view.text().includes('"[masked]"')]).toEqual([0, true]);
     });
+
+    it("keeps the JSON heading and code frame while replacing the skeleton with the reply", async () => {
+        const view = mount(JsonView, {
+            props: { heading: "Reply", text: null },
+            global: { stubs: { CopyButton: true } },
+        });
+        const frame = view.get("[data-json-view='reply']").element;
+
+        expect(view.attributes("aria-busy")).toBe("true");
+        expect(view.get("h3").text()).toBe("Reply");
+        expect(view.findAll(".skeleton-shimmer")).toHaveLength(5);
+
+        await view.setProps({ text: JSON.stringify({ status: "ok" }) });
+
+        expect(view.attributes("aria-busy")).toBe("false");
+        expect(view.get("[data-json-view='reply']").element).toBe(frame);
+        expect(view.find(".skeleton-shimmer").exists()).toBe(false);
+        expect(view.get("[data-json-piece='key']").text()).toContain("status");
+    });
 });

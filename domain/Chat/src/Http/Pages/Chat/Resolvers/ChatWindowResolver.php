@@ -17,7 +17,7 @@ use Domain\Chat\Data\ChatWindowDataFields;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentList;
-use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Http\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Support\ChatCatalogue;
 use PhpOption\None;

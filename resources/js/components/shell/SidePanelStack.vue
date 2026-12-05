@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { onBeforeUnmount, onMounted } from "vue";
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { OVERLAY_LAYER_ID } from "@/composables/overlayLayer";
-import { useSidePanels } from "@/composables/sidePanels";
-import Scrim from "@components/dialog/Scrim.vue";
+import { useSidePanels, type SidePanel } from "@/composables/sidePanels";
 import SidePanelFrame from "./SidePanelFrame.vue";
 
 /**
@@ -11,6 +10,40 @@ import SidePanelFrame from "./SidePanelFrame.vue";
  * later one over an earlier one: a backdrop's click or Escape closes the top one, and another page closes them all.
  */
 const { panels, closeFrom, closeTop, closeAll } = useSidePanels();
+
+type ShownSidePanel = {
+    panel: SidePanel;
+    index: number;
+    total: number;
+    below: SidePanel | null;
+    isOpen: boolean;
+};
+
+const leaving = shallowRef<ShownSidePanel[]>([]);
+const shown = computed(() => [...presentPanels(panels.value), ...leaving.value]);
+
+watch(panels, (open, previous) => {
+    const openIds = new Set(open.map((panel) => panel.id));
+    const closed = presentPanels(previous)
+        .filter(({ panel }) => !openIds.has(panel.id))
+        .map((panel) => ({ ...panel, isOpen: false }));
+
+    leaving.value = [...leaving.value, ...closed];
+});
+
+function presentPanels(open: readonly SidePanel[]): ShownSidePanel[] {
+    return open.map((panel, index) => ({
+        panel,
+        index,
+        total: open.length,
+        below: open[index - 1] ?? null,
+        isOpen: true,
+    }));
+}
+
+function removeClosedPanel(id: string): void {
+    leaving.value = leaving.value.filter(({ panel }) => panel.id !== id);
+}
 
 // Escape belongs to the panels while one is open and nothing nearer, such as a menu, took it first.
 function isEscapeForPanels(event: KeyboardEvent): boolean {
@@ -52,15 +85,12 @@ onBeforeUnmount(() => {
 <template>
     <Teleport :to="`#${OVERLAY_LAYER_ID}`" defer>
         <div class="pointer-events-none fixed inset-0 z-(--z-scrim)" data-side-panels>
-            <template v-for="(panel, index) in panels" :key="panel.id">
-                <div class="pointer-events-auto absolute inset-0 isolate" data-side-panel-layer>
-                    <Scrim @close="closeFrom(index)" />
+            <template v-for="sheet in shown" :key="sheet.panel.id">
+                <div class="absolute inset-0 isolate" :class="{ 'pointer-events-auto': sheet.isOpen }" data-side-panel-layer>
                     <SidePanelFrame
-                        :panel="panel"
-                        :index="index"
-                        :total="panels.length"
-                        :below="index > 0 ? (panels[index - 1] ?? null) : null"
+                        v-bind="sheet"
                         @close-from="closeFrom"
+                        @closed="removeClosedPanel"
                     />
                 </div>
             </template>

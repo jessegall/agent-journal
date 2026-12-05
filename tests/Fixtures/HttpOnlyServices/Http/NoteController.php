@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Notes\Contracts\ListedTitles;
 use App\Notes\Support\NoteCounter;
 use App\Notes\Support\NoteTitles;
 
@@ -12,8 +13,8 @@ use App\Notes\Support\NoteTitles;
  */
 final class NoteController
 {
-    public function __invoke(NoteTitles $titles, NoteCounter $counter): array
+    public function __invoke(NoteTitles $titles, NoteCounter $counter, ListedTitles $listed): array
     {
-        return [$titles->titles(), $counter->count()];
+        return [$titles->titles(), $counter->count(), $listed->titles()];
     }
 }

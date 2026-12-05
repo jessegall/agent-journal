@@ -2,7 +2,8 @@
 import Button from "@components/button/Button.vue";
 import Chip from "@components/display/Chip.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import SkeletonBar from "@components/feedback/SkeletonBar.vue";
+import ChatSkeleton from "../components/chat/ChatSkeleton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import StatusBanner from "@components/feedback/StatusBanner.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -180,6 +181,15 @@ function loadDock(token: string): void {
         </StatusBanner>
     </template>
     <template v-else>
-        <SkeletonLines :count="4" :label="words.loading" />
+        <div class="flex min-h-full flex-col">
+            <div class="flex flex-wrap items-center gap-2 border-b border-line px-4 pb-2.5">
+                <div class="mr-auto space-y-1.5">
+                    <SkeletonBar height="item" width="74px" />
+                    <SkeletonBar height="argument" width="44px" />
+                </div>
+                <SkeletonBar height="tall" width="56px" />
+            </div>
+            <ChatSkeleton :label="words.loading" class="px-[clamp(16px,4%,24px)]" />
+        </div>
     </template>
 </template>

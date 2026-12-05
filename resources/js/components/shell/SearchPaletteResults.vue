@@ -7,6 +7,7 @@ import ListBox from "@components/list/ListBox.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
+import MenuSkeleton from "@components/menu/MenuSkeleton.vue";
 import type { PaletteHitData, PaletteSourceData } from "@/types/generated";
 import type { useSearchPalette } from "./useSearchPalette";
 
@@ -162,7 +163,7 @@ defineExpose({ press, listId, activeId });
                 <Button variant="bordered" size="small" @click="search.searchSoon()">Retry</Button>
             </template>
             <template v-else-if="search.loading.value">
-                <span role="status">Searching</span>
+                <MenuSkeleton label="Searching" class="w-full" />
             </template>
             <template v-else-if="status === 'no_sources'">
                 <span role="status">No sources are available to search.</span>

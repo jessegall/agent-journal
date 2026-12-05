@@ -8,7 +8,6 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Text\TextSectionsRequest;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Data\TextSections;
-use App\Records\Reads\Contracts\TextRepository;
 
 /**
  * The page of sections of the requested record's text, after the section the request names.

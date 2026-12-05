@@ -2,6 +2,7 @@
 import { Link } from "@inertiajs/vue3";
 import CopyButton from "@components/button/CopyButton.vue";
 import RichText from "@components/Text/RichText.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import { dateTime } from "@shared/format";
 import { documentsReportPanel } from "@shared/loaders";
@@ -54,7 +55,7 @@ function addressOf(number: string): string {
                 <p class="text-text-2">This report could not be read.</p>
             </template>
             <template v-else>
-                <p class="text-text-3">Reading the report…</p>
+                <SkeletonLines bare height="item" :count="9" label="Reading the report" />
             </template>
         </div>
     </div>

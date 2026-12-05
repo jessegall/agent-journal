@@ -3,8 +3,7 @@ import { computed } from "vue";
 
 /**
  * A thin share bar from 0 to its maximum (100 unless given): a meter with its value, maximum and a label such as 72%
- * used, read aloud with its unit. Its width is fixed or fluid up to 220 px, and its track changes inside a selected
- * row.
+ * used, read aloud with its unit. A meter can use a fixed width, fit its container, or grow up to 220 px.
  */
 const props = withDefaults(
     defineProps<{
@@ -12,11 +11,12 @@ const props = withDefaults(
         max?: number;
         unit?: string;
         size?: "sm" | "md" | "lg";
-        width?: number;
+        width?: number | "full";
         fluid?: boolean;
         label: string;
         valueText?: string;
         progress?: boolean;
+        tone?: "brand" | "progress";
     }>(),
     { max: 100, unit: undefined, size: "sm", width: 56, fluid: false },
 );
@@ -26,6 +26,13 @@ const share = computed(() => (props.max === 0 ? 0 : (reading.value / props.max) 
 const spoken = computed(() =>
     props.valueText ?? (props.unit === undefined ? undefined : `${reading.value} of ${props.max} ${props.unit}`),
 );
+const widthStyle = computed(() => {
+    if (props.fluid) return undefined;
+
+    return { width: props.width === "full" ? "100%" : `${props.width}px` };
+});
+const defaultTone = computed(() => (props.progress ? "progress" : "brand"));
+const fillTone = computed(() => props.tone ?? defaultTone.value);
 </script>
 
 <template>
@@ -46,8 +53,8 @@ const spoken = computed(() =>
                 'h-1.5 rounded-[3px]': size === 'lg',
             },
         ]"
-        :style="fluid ? undefined : { width: `${width}px` }"
+        :style="widthStyle"
     >
-        <span class="block h-full" :class="progress ? 'bg-progress' : 'bg-brand'" :style="{ width: `${share}%` }" />
+        <span class="block h-full" :class="fillTone === 'progress' ? 'bg-progress' : 'bg-brand'" :style="{ width: `${share}%` }" />
     </span>
 </template>

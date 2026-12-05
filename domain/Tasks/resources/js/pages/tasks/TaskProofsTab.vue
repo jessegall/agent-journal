@@ -2,7 +2,7 @@
 import HistoryEntry from "./partials/HistoryEntry.vue";
 import MetaLine from "./partials/MetaLine.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import TaskHistorySkeleton from "./partials/TaskHistorySkeleton.vue";
 import { dateTime } from "@shared/format";
 import { onMounted, reactive, watch } from "vue";
 import Button from "@components/button/Button.vue";
@@ -88,7 +88,7 @@ onMounted(() => {
                 </RetryNotice>
             </template>
             <template v-if="state.proofs.length === 0" #loading>
-                <InlineLoading>Loading the proofs</InlineLoading>
+                <TaskHistorySkeleton label="Loading the proofs" proof />
             </template>
             <template v-if="state.proofs.length === 0" #shown>
                 <p class="text-body text-text-3">No proofs yet</p>

@@ -6,14 +6,14 @@ namespace Domain\Rules\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
-use App\Sessions\Contracts\ProfileRules;
+use App\Http\Pages\Profiles\Contracts\ProfileRules;
 use Domain\Rules\Contracts\RuleRepository as RuleResolverContract;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
+use Domain\Rules\Http\Support\ProfileRuleProvider;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\Repositories\RuleRepository;
-use Domain\Rules\Support\ProfileRuleProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Routing\Redirector;

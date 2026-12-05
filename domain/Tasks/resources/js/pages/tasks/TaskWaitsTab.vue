@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import { dateTime } from "@shared/format";
 import { Link } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
@@ -113,9 +113,6 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
                 </template>
             </RetryNotice>
         </template>
-        <template v-else-if="status === 'loading' && shown === undefined">
-            <InlineLoading>Loading the waits</InlineLoading>
-        </template>
         <template v-if="actions?.reason !== undefined">
             <HintText>{{ actions.reason }}</HintText>
         </template>
@@ -126,13 +123,14 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
                 >
             </div>
         </template>
-        <template v-if="shown !== undefined">
+        <template v-if="shown !== undefined || status === 'loading'">
             <template v-for="direction in ['waitsFor', 'holdsUp'] as const" :key="direction">
                 <TitledSection :title="direction === 'waitsFor' ? 'Waits for' : 'Holds up'" :level="3" compact :aria-label="direction === 'waitsFor' ? 'Waits for' : 'Holds up'">
-                    <template v-if="shown[direction].length === 0">
+                    <SkeletonLines v-if="shown === undefined" bare height="item" :count="2" label="Loading the waits" />
+                    <template v-else-if="shown[direction].length === 0">
                         <HintText>None</HintText>
                     </template>
-                    <ul class="flex flex-col gap-1">
+                    <ul v-if="shown !== undefined" class="flex flex-col gap-1">
                         <template
                             v-for="(item, index) in shown[direction]"
                             :key="`${item.type}-${item.number ?? index}`"

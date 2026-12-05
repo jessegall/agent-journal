@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import ListSkeleton from "./ListSkeleton.vue";
 
 /**
  * The last row of a list that has more: it asks for the next page once it scrolls into view, and offers Load more for
@@ -31,13 +30,11 @@ function requestWhenSeen(entries: IntersectionObserverEntry[]): void {
 
 <template>
     <div ref="row" class="flex justify-center p-2" data-list-end-loader>
-        <template v-if="isLoading && automatic">
-            <div class="w-full">
-                <SkeletonLines :count="2" :label="loadingLabel" />
-            </div>
-        </template>
-        <template v-else-if="isLoading">
-            <InlineLoading>Loading more…</InlineLoading>
+        <template v-if="isLoading">
+            <span class="sr-only" role="status">{{ loadingLabel ?? "Loading more" }}</span>
+            <slot name="loading">
+                <ListSkeleton :count="2" :label="loadingLabel ?? 'Loading more'" class="w-full" />
+            </slot>
         </template>
         <template v-else-if="!automatic || !canObserve">
             <Button size="small" variant="bare" data-list-end-load @click="emit('load')">Load more</Button>

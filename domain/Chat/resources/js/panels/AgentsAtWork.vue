@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import ListSkeleton from "@components/list/ListSkeleton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
@@ -65,7 +65,7 @@ watch(() => page.props.chat, read);
                     </EmptyState>
                 </template>
                 <template v-else-if="branch === null">
-                    <SkeletonLines :count="5" />
+                    <ListSkeleton :count="5" lead trail label="Loading subagents" class="py-1" />
                 </template>
                 <template v-else-if="branch.children.length === 0">
                     <EmptyState density="panel" title="No subagents" text="This agent hasn’t started any subagents yet." />

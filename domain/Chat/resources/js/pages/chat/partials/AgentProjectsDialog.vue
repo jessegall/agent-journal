@@ -2,7 +2,7 @@
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import HintText from "@components/Text/HintText.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import ListSkeleton from "@components/list/ListSkeleton.vue";
 import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
 import { changeProjects } from "@generated/routes/chat";
 import { keyedPost } from "@shared/keyedPost";
@@ -87,7 +87,7 @@ function save(): void {
     <Dialog :open="true" :title="`${agent.name}'s projects`" :return-focus="returnFocus" @close="emit('close')">
         <div class="flex min-h-48 flex-col gap-3" data-agent-projects>
             <template v-if="projects === undefined && !shownRefusal">
-                <SkeletonLines :count="4" label="Loading projects" />
+                <ListSkeleton variant="two" lead label="Loading projects" />
             </template>
             <template v-else-if="projects?.isTerminal">
                 <template v-if="projects.terminalPath !== null">

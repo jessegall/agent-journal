@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import Chip from "@components/display/Chip.vue";
 import ItemAction from "@components/button/ItemAction.vue";
-import SkeletonBar from "@components/feedback/SkeletonBar.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { milliseconds, timeOfDayToTheSecond } from "@shared/format";
 import type { AgentToolCallDetailData, AgentToolCallListItemData } from "@shared/CoreTypes";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import JsonView from "@components/Text/JsonView.vue";
+import { useLoadOnOpen } from "../../composables/useLoadOnOpen";
 
 /**
  * One line of the tool call log, 34 px high: the tool, a refusal's code, how long the call took and when. Opening it
@@ -22,26 +21,15 @@ const props = defineProps<{
 
 // A name longer than this is cut off on the line, so it shows whole in the opened detail.
 const LONGEST_NAME_ON_THE_LINE = 34;
-const SKELETON_BAR_WIDTHS = ["40%", "72%", "58%", "30%"];
 
-const isOpen = ref(false);
-const detail = ref<AgentToolCallDetailData | "reading" | "unreadable">("reading");
-const detailStatus = computed(() => (typeof detail.value === "string" ? detail.value : "read"));
-const readDetail = computed(() => detail.value as AgentToolCallDetailData);
+const { isOpen, status: detailStatus, reply: readDetail, toggle } = useLoadOnOpen(
+    (callId: string) => props.readCall(callId),
+    () => props.call.id,
+);
 const isLongName = computed(() => props.call.tool.length > LONGEST_NAME_ON_THE_LINE);
 const duration = computed(() => milliseconds(props.call.milliseconds));
 const detailId = computed(() => `tool-call-${props.call.id}`);
 
-function toggle(): void {
-    isOpen.value = !isOpen.value;
-
-    if (!isOpen.value || detail.value !== "reading") return;
-
-    props.readCall(props.call.id).then(
-        (read) => (detail.value = read),
-        () => (detail.value = "unreadable"),
-    );
-}
 </script>
 
 <template>
@@ -79,26 +67,13 @@ function toggle(): void {
                     </div>
                 </template>
                 <SwitchCase :value="detailStatus">
-                    <template #reading>
-                        <div>
-                            <div class="mb-1 text-badge font-medium text-text-3">Arguments</div>
-                            <div
-                                class="flex h-24 flex-col gap-[7px] rounded-field border border-line bg-code-bg p-2.5"
-                                aria-label="Reading the call"
-                            >
-                                <template v-for="width in SKELETON_BAR_WIDTHS" :key="width">
-                                    <SkeletonBar height="argument" :width="width" />
-                                </template>
-                            </div>
-                        </div>
-                        <InlineLoading>Reading the call…</InlineLoading>
-                    </template>
                     <template #unreadable>
                         <p class="text-small text-danger" role="alert">This call could not be read.</p>
                     </template>
-                    <template #read>
-                        <JsonView heading="Arguments" :text="readDetail.arguments" />
-                        <JsonView heading="Reply" :text="readDetail.reply" />
+                    <template #default>
+                        <span v-if="readDetail === null" class="sr-only" role="status">Reading the call…</span>
+                        <JsonView heading="Arguments" :text="readDetail?.arguments ?? null" />
+                        <JsonView heading="Reply" :text="readDetail?.reply ?? null" />
                     </template>
                 </SwitchCase>
             </div>

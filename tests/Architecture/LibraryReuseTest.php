@@ -52,6 +52,25 @@ final class LibraryReuseTest extends TestCase
         $this->assertSame([], $new, self::USE_THE_LIBRARY);
     }
 
+    public function test_library_roles_are_caught_on_any_tag_outside_the_library(): void
+    {
+        $root = dirname(__DIR__).'/Fixtures/LibraryRoles';
+        $found = LibraryReuse::in($root, [$root.'/domain', $root.'/resources']);
+        $component = 'domain/Notes/resources/js/components/Progress.vue';
+
+        $this->assertSame(
+            [
+                "{$component}:role=progressbar",
+                "{$component}:role=meter",
+                "{$component}:role=tab",
+                "{$component}:role=tablist",
+                "{$component}:role=menuitemcheckbox",
+                "{$component}:role=alertdialog",
+            ],
+            array_values($found),
+        );
+    }
+
     public function test_the_baseline_only_shrinks(): void
     {
         $offenders = array_values(array_unique($this->offenders()));

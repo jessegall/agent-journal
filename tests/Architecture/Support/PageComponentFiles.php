@@ -14,13 +14,13 @@ use Tests\Support\ScanCache\ParsedFile;
  * The Vue files a page object renders: the page it names in its COMPONENT constant, and each component path it hands
  * on to draw a part of it, such as the component of a tab.
  *
- * @implements FileScan<array{page: string, component: string}>
+ * @implements FileScan<array{page: string, component: string, line: int}>
  */
 final readonly class PageComponentFiles implements FileScan
 {
     public function key(): string
     {
-        return 'page-component-files-2';
+        return 'page-component-files-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -33,15 +33,20 @@ final readonly class PageComponentFiles implements FileScan
         $results = [];
 
         foreach ($finder->findInstanceOf($file->statements, Const_::class) as $constant) {
-            if ($constant->name->toString() === 'COMPONENT' && $constant->value instanceof String_) {
-                $results[] = ['page' => $constant->value->value, 'component' => ''];
+            if ($constant->name->toString() !== 'COMPONENT' || ! $constant->value instanceof String_) {
+                continue;
             }
+
+            $page = $constant->value->value;
+            $component = PageComponentLoadScan::componentFileOf($file->path, "pages/{$page}");
+            $results[] = ['page' => $page, 'component' => $component, 'line' => $constant->getStartLine()];
         }
 
         $strings = $finder->findInstanceOf($file->statements, String_::class);
 
         foreach (array_filter($strings, PageComponentLoadScan::isComponentPath(...)) as $path) {
-            $results[] = ['page' => '', 'component' => PageComponentLoadScan::componentFileOf($file->path, $path->value)];
+            $component = PageComponentLoadScan::componentFileOf($file->path, $path->value);
+            $results[] = ['page' => '', 'component' => $component, 'line' => $path->getStartLine()];
         }
 
         return $results;

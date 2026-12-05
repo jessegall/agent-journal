@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Pages\Resolver;
+use App\Http\Sharing\ShareStatusQuery;
 use App\Records\Contracts\RecordRepository;
-use App\Sharing\Contracts\ShareStatusQuery;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentRepository;

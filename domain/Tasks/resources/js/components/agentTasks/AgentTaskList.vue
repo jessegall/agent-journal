@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import ListSkeleton from "@components/list/ListSkeleton.vue";
 import LinkedListItem from "@components/list/LinkedListItem.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { load, tasksAgentTasks } from "@shared/loaders";
@@ -28,7 +28,7 @@ watch(
 
 <template>
     <template v-if="tasks === null">
-        <InlineLoading class="p-3">Reading the tasks…</InlineLoading>
+        <ListSkeleton lead label="Reading the tasks" />
     </template>
     <template v-else-if="tasks.items.length === 0">
         <div class="p-6"><EmptyState title="No tasks" text="The child holds no task." /></div>

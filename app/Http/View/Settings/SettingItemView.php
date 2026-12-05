@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\View\Settings;
 
 use App\Settings\Contracts\CatalogueConstraints;
-use App\Settings\Contracts\ChoiceConstraints;
+use App\Settings\Data\IntegerChoiceConstraintsData;
+use App\Settings\Data\IntegerChoiceOptionData;
 use App\Settings\Data\IntegerChoiceValueData;
 use App\Settings\Data\SettingData;
+use App\Settings\Data\StringChoiceConstraintsData;
 use App\Settings\Data\StringChoiceOptionData;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Enums\SettingSource;
@@ -76,10 +78,19 @@ final class SettingItemView extends Data
      */
     private static function choiceOptions(CatalogueConstraints|Optional $constraints): array
     {
-        if ($constraints instanceof ChoiceConstraints) {
-            return $constraints->formOptions();
+        if ($constraints instanceof IntegerChoiceConstraintsData) {
+            return array_map(self::textOption(...), $constraints->options);
+        }
+
+        if ($constraints instanceof StringChoiceConstraintsData) {
+            return $constraints->options;
         }
 
         return [];
+    }
+
+    private static function textOption(IntegerChoiceOptionData $option): StringChoiceOptionData
+    {
+        return StringChoiceOptionData::from(['value' => (string) $option->optionKey, 'label' => $option->label]);
     }
 }

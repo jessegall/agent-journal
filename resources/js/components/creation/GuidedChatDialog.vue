@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import InlineLoading from "@components/feedback/InlineLoading.vue";
+import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import { computed, nextTick, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import ChipButton from "@components/button/ChipButton.vue";
@@ -138,7 +139,19 @@ function openDraft(): void {
     >
         <div ref="root" class="flex flex-col gap-3" :aria-busy="stage === 'drafting' || stage === 'loading'">
             <template v-if="stage === 'loading'">
-                <InlineLoading>Reading the questions</InlineLoading>
+                <div class="flex flex-col gap-3" aria-busy="true" aria-label="Reading the questions">
+                    <SkeletonBar height="argument" width="80px" />
+                    <SkeletonBar height="item" width="84%" />
+                    <div class="flex flex-wrap gap-2">
+                        <SkeletonBar height="tall" width="96px" />
+                        <SkeletonBar height="tall" width="74px" />
+                        <SkeletonBar height="tall" width="112px" />
+                    </div>
+                    <div class="min-h-20 rounded-field border border-line p-3">
+                        <SkeletonBar height="item" width="46%" />
+                    </div>
+                    <SkeletonBar height="tall" width="56px" />
+                </div>
             </template>
             <template v-else-if="stage === 'asking' && question !== undefined">
                 <HintText>Question {{ step + 1 }} of {{ questions.length }}</HintText>

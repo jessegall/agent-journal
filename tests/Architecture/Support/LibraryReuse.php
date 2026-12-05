@@ -28,10 +28,14 @@ final readonly class LibraryReuse
      */
     public const array ROLES = [
         'dialog' => 'Dialog',
+        'alertdialog' => 'ConfirmAction',
         'menu' => 'Menu',
         'menuitem' => 'MenuItem',
+        'menuitemcheckbox' => 'MenuItem',
+        'menuitemradio' => 'MenuItem',
         'tab' => 'Tabs',
         'tablist' => 'Tabs',
+        'tabpanel' => 'TabPanel',
         'listbox' => 'ListBox',
         'option' => 'ListBox',
         'switch' => 'Toggle',
@@ -39,6 +43,7 @@ final readonly class LibraryReuse
         'radio' => 'SegmentedControl',
         'tooltip' => 'Tooltip',
         'meter' => 'Meter',
+        'progressbar' => 'Meter',
     ];
 
     /**
@@ -50,9 +55,23 @@ final readonly class LibraryReuse
     private const string FLOATING_CLASSES = '/\babsolute\b.*\bshadow-(?:pop|\(--shadow-pop\))|\bshadow-(?:pop|\(--shadow-pop\)).*\babsolute\b/';
 
     /**
-     * Folders whose files are the library itself or generated, never judged.
+     * Generated frontend folders.
      */
-    private const array SKIPPED = ['/resources/js/components/', '/resources/js/layouts/', '/generated/', '/actions/', '/routes/'];
+    private const array SKIPPED = ['/generated/', '/actions/', '/routes/'];
+
+    private const string TAGS = <<<'PATTERN'
+        ~<!--.*?-->(*SKIP)(*F)|<[a-zA-Z][\w.-]*(?:[^<>"']|"[^"]*"|'[^']*')*>~s
+        PATTERN;
+
+    private const string ROLE = <<<'PATTERN'
+        ~
+        "[^"]*"(*SKIP)(*F) | '[^']*'(*SKIP)(*F)
+        | (?<=\s) (?|
+            role \s*=\s* (?| "([^"]*)" | '([^']*)' | ([^\s"'>/]+) )
+            | (?:v-bind)?:role \s*=\s* (?| "'([^']*)'" | '"([^"]*)"' )
+        )
+        ~ix
+        PATTERN;
 
     /**
      * Every offending element under the folders, as `path:element` keyed by `path:line:element`, paths from the root.
@@ -107,26 +126,49 @@ final readonly class LibraryReuse
     private static function offendersIn(string $path, string $source): array
     {
         $template = self::templateOf($source);
-        $found = [];
+        $found = self::roleOffenders($path, $template['text'], $template['firstLine']);
         $elements = '/<('.implode('|', array_keys(self::ELEMENTS)).')(?=[\s>\/]|$)/';
-        $roles = '/\brole="('.implode('|', array_keys(self::ROLES)).')"/';
 
         foreach (explode("\n", $template['text']) as $index => $line) {
             $number = $template['firstLine'] + $index;
 
             preg_match_all($elements, $line, $elementMatches);
-            preg_match_all($roles, $line, $roleMatches);
 
             foreach ($elementMatches[1] as $element) {
                 $found["{$path}:{$number}:{$element}"] = "{$path}:{$element}";
             }
 
-            foreach ($roleMatches[1] as $role) {
-                $found["{$path}:{$number}:role={$role}"] = "{$path}:role={$role}";
-            }
-
             if (preg_match(self::FLOATING_CLASSES, $line) === 1) {
                 $found["{$path}:{$number}:".self::FLOATING] = "{$path}:".self::FLOATING;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function roleOffenders(string $path, string $template, int $firstLine): array
+    {
+        preg_match_all(self::TAGS, $template, $tags, PREG_OFFSET_CAPTURE);
+        $found = [];
+
+        foreach ($tags[0] as [$tag, $tagOffset]) {
+            preg_match_all(self::ROLE, $tag, $attributes, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+            foreach ($attributes as $attribute) {
+                $offset = $tagOffset + $attribute[0][1];
+                $line = $firstLine + substr_count($template, "\n", 0, $offset);
+                $roles = preg_split('/\s+/', trim($attribute[1][0])) ?: [];
+
+                foreach ($roles as $role) {
+                    if (! isset(self::ROLES[$role])) {
+                        continue;
+                    }
+
+                    $found["{$path}:{$line}:role={$role}"] = "{$path}:role={$role}";
+                }
             }
         }
 
@@ -155,6 +197,10 @@ final readonly class LibraryReuse
 
     private static function isSkipped(string $path): bool
     {
+        if (str_starts_with($path, 'resources/js/components/')) {
+            return true;
+        }
+
         foreach (self::SKIPPED as $folder) {
             if (str_contains("/{$path}", $folder)) {
                 return true;

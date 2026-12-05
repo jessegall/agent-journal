@@ -183,7 +183,11 @@ describe("ChatPane", () => {
     it("keeps the conversation hidden and reads nothing until a read that included its prop answered", async () => {
         const pane = mountPane();
 
-        expect(pane.text()).toContain("Loading the chat…");
+        const skeleton = pane.get("[data-chat-skeleton]");
+        expect(skeleton.find('[data-chat-skeleton-message="incoming"]').exists()).toBe(true);
+        expect(skeleton.find('[data-chat-skeleton-message="outgoing"]').exists()).toBe(true);
+        expect(skeleton.find("[data-chat-skeleton-composer]").exists()).toBe(true);
+        expect(skeleton.find("[data-chat-skeleton-agent]").exists()).toBe(true);
         expect(pane.find('[aria-label="Messages"]').exists()).toBe(false);
         expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
         revealedProps.value = new Set(["navigationCounts"]);
@@ -198,6 +202,7 @@ describe("ChatPane", () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         await flushPromises();
         expect(pane.find('[aria-label="Messages"]').exists()).toBe(true);
+        expect(pane.find("[data-chat-skeleton]").exists()).toBe(false);
         expect(reads).toHaveLength(1);
 
         revealedProps.value = new Set();

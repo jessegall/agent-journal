@@ -11,7 +11,6 @@ use App\Access\Contracts\OperationNames as OperationNamesContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Contracts\StartProfileAdmission as StartProfileAdmissionContract;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Access\ReadAdmission;
@@ -25,21 +24,20 @@ use App\Agents\Models\Agent;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
+use App\Http\Pages\Profiles\Contracts\ProfileRules;
+use App\Http\Pages\Profiles\Script\Contracts\ScriptEditorConversationContribution;
+use App\Http\Pages\Profiles\Script\EmptyScriptEditorConversation;
+use App\Http\Pages\Profiles\UnreadProfileRules;
 use App\Profiles\BuiltInAuthorizations;
-use App\Profiles\Contracts\ScriptEditorConversationContribution;
-use App\Profiles\EmptyScriptEditorConversation;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\OperationNames;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileAuthorizerProvider;
 use App\Profiles\Queries\CommandPermissionQuery;
 use App\Profiles\Repositories\ProfileRepository;
-use App\Profiles\StartProfileAdmission;
-use App\Profiles\UnreadProfileRules;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
-use App\Sessions\Contracts\ProfileRules;
 use App\Support\AgentImage;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
@@ -59,7 +57,6 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->bindProfileAdmission();
         $this->bindProfileReads();
         $this->callAfterResolving(Schedule::class, $this->scheduleIdleEditors(...));
-        $this->app->bind(StartProfileAdmissionContract::class, StartProfileAdmission::class);
 
         $this->app->singleton(AgentImage::class, fn () => AgentImage::fromConfig(
             $this->app->make('config')->string('journal.agents.agent_image'),

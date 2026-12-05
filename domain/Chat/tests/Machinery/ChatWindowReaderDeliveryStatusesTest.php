@@ -12,7 +12,7 @@ use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;
-use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Http\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;

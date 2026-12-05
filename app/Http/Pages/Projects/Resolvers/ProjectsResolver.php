@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects\Resolvers;
 
+use App\Http\Pages\Projects\ProjectChoices;
 use App\Http\Pages\Resolver;
-use App\Projects\Contracts\ProjectChoices;
 use App\Projects\Data\ProjectData;
 
 /**

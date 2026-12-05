@@ -7,13 +7,11 @@ namespace App\Providers;
 use App\Access\Contracts\OperationRepository as OperationResolverContract;
 use App\Access\Repositories\OperationRepository;
 use App\Bus\AcceptedReceipt;
-use App\Bus\CallerReceipts;
 use App\Bus\CommandEnd;
 use App\Bus\CommandOriginChecks;
 use App\Bus\CommandStops;
 use App\Bus\CommandTransaction;
 use App\Bus\CommittedListenerFailures;
-use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandFacts;
@@ -129,7 +127,6 @@ final class CommandBusServiceProvider extends ServiceProvider
     private function bindReceiptsAndRefusals(): void
     {
         $this->app->alias(RequestKey::class, RequestKeyContract::class);
-        $this->app->bind(CallerReceiptsContract::class, CallerReceipts::class);
         $this->app->bind(CommandEndContract::class, CommandEnd::class);
         $this->app->bind(OperationResolverContract::class, OperationRepository::class);
         $this->app->bind(RefusalMapperContract::class, RefusalMapper::class);

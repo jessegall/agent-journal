@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\ListPage;
+
+use App\Http\Pages\Projects\ProjectChoices;
+use App\Projects\Contracts\CurrentProject;
+use App\Projects\Data\ProjectData;
+use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Enums\ProjectSelectionType;
+
+/**
+ * The words a list row names its project by: under All projects the project's label, with its key beside a label two
+ * projects share; a Global row says Global under every choice; a row of the one project chosen says nothing.
+ */
+final class ProjectItemLabel
+{
+    private const string GLOBAL_LABEL = 'Global';
+
+    /**
+     * Each project's label by id, read once for all the rows of a page.
+     *
+     * @var array<string, string>|null
+     */
+    private array|null $labels = null;
+
+    public function __construct(
+        private readonly CurrentProject $projects,
+        private readonly ProjectChoices $choices,
+    ) {}
+
+    public function labelFor(ProjectOwner $owner): string|null
+    {
+        if ($owner->isGlobal()) {
+            return self::GLOBAL_LABEL;
+        }
+
+        if ($this->projects->selection()->type !== ProjectSelectionType::All) {
+            return null;
+        }
+
+        return $this->labels()[$owner->projectId()];
+    }
+
+    public function lineFor(ProjectOwner $owner, string $line): string
+    {
+        $pieces = [
+            $this->labelFor($owner),
+            $line,
+        ];
+
+        $shown = array_filter($pieces, fn (string|null $piece) => $piece !== null && $piece !== '');
+
+        return implode(' · ', $shown);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function labels(): array
+    {
+        if ($this->labels !== null) {
+            return $this->labels;
+        }
+
+        $listed = $this->choices->listed();
+        $this->labels = [];
+
+        foreach ($listed as $project) {
+            $this->labels[$project->id] = self::labelOf($project, $listed);
+        }
+
+        return $this->labels;
+    }
+
+    /**
+     * A project's label, with its key beside it when another listed project shares the label.
+     *
+     * @param  list<ProjectData>  $listed
+     */
+    private static function labelOf(ProjectData $project, array $listed): string
+    {
+        foreach ($listed as $other) {
+            if ($project->sharesLabelWith($other)) {
+                return "{$project->label} · {$project->key}";
+            }
+        }
+
+        return $project->label;
+    }
+}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Projects;
 
+use App\Http\Pages\ListPage\ProjectItemLabel;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\ProjectItemLabel;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ItemAction from "@components/button/ItemAction.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 
 /**
  * The line at the top of a terminal that has earlier lines: it reads the next page of them when pressed, says so while
@@ -13,7 +13,7 @@ defineEmits<{ read: [] }>();
 <template>
     <div class="pt-1.5 text-term-dim" data-earlier-lines>
         <template v-if="isReading">
-            <InlineLoading>Reading earlier lines</InlineLoading>
+            <SkeletonLines bare height="argument" :count="2" label="Reading earlier lines" class="pb-1.5" />
         </template>
         <template v-else>
             <ItemAction appearance="log" class="text-term-dim hover:text-term-text" @click="$emit('read')">

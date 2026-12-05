@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Resolvers;
 
+use App\Http\Pages\Profiles\Contracts\ProfileRules;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfilePageTargetData;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Sessions\Contracts\ProfileRepository;
-use App\Sessions\Contracts\ProfileRules;
 
 /**
  * The profile the Profiles page's address names, read in full: its kind, the work it does, its preferred driver, how many run, its rules and script; a retired one says only that. None while the page names none.

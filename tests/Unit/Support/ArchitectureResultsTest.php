@@ -15,9 +15,22 @@ use Tests\TestCase;
  */
 final class ArchitectureResultsTest extends TestCase
 {
+    private string|false $changedFiles;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->changedFiles = getenv(ArchitectureTestCase::CHANGED_FILES);
+        putenv(ArchitectureTestCase::CHANGED_FILES);
+    }
+
     protected function tearDown(): void
     {
-        putenv(ArchitectureTestCase::CHANGED_FILES);
+        $name = ArchitectureTestCase::CHANGED_FILES;
+        $setting = $this->changedFiles === false ? $name : "{$name}={$this->changedFiles}";
+        putenv($setting);
+
         parent::tearDown();
     }
 

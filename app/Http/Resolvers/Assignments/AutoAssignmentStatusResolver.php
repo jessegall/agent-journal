@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Resolvers\Assignments;
 
-use App\Assignments\Contracts\AutoAssignmentRepository;
 use App\Assignments\Data\AutoAssignmentStatusData;
+use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Assignments\ShowAutoAssignmentRequest;
 
