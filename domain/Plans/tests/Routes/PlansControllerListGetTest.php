@@ -8,7 +8,7 @@ use App\Domains\DomainRegistry;
 use App\Http\Responses\PageActionResponses;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Dtos\GroupReference;
-use Domain\Plans\Http\Controllers\PlansController;
+use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Inertia\Testing\AssertableInertia;
@@ -33,7 +33,7 @@ final class PlansControllerListGetTest extends GuardedRouteEntryTestCase
         $plans->createPlan('Something else');
 
         $this->actingAs($journal->ownerUser())->get(route('plans.list', ['q' => 'example']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(PlansController::PAGE)
+            fn (AssertableInertia $page) => $page->component(PlansPageLayout::COMPONENT)
                 ->where('layout.search.words', 'example')
                 ->where('layout.total', 1)
                 ->where('layout.items.0.label', 'Plan 1 · An example')

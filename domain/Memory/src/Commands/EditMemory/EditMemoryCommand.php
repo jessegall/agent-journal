@@ -7,7 +7,7 @@ namespace Domain\Memory\Commands\EditMemory;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use Domain\Memory\Models\Memory;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Policies\MemoryPolicy;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -27,7 +27,7 @@ final readonly class EditMemoryCommand extends Command
         public int $expectedRevision,
         #[Filled, RequiredWithout('weight')]
         public string|null $text,
-        #[Between(Memory::LIGHTEST, Memory::HEAVIEST)]
+        #[Between(MemoryWeightLimit::Lightest->value, MemoryWeightLimit::Heaviest->value)]
         public int|null $weight,
     ) {}
 }

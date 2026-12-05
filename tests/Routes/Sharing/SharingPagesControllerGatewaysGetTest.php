@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Sharing;
 
-use App\Http\Controllers\Sharing\SharingPagesController;
+use App\Http\Pages\Gateways\GatewaysPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -23,7 +23,7 @@ final class SharingPagesControllerGatewaysGetTest extends GuardedRouteEntryTestC
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('sharing.gateways'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(SharingPagesController::GATEWAYS_PAGE)
+            fn (AssertableInertia $page) => $page->component(GatewaysPage::COMPONENT)
                 ->where('isSharingRunning', false)
                 ->has('revisions', 0)
                 ->has('configure.gatewayKeys'),

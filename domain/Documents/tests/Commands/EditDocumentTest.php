@@ -19,7 +19,6 @@ use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
-use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -71,7 +70,7 @@ final class EditDocumentTest extends TestCase
             TestProjects::local()->id,
         ));
 
-        foreach (str_split($replacement, TextUpload::CHUNK_BYTES) as $index => $chunk) {
+        foreach (str_split($replacement, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $chunk) {
             $bus->run(new AppendUploadCommand($id, $index, $chunk, hash('sha256', $chunk)));
         }
 

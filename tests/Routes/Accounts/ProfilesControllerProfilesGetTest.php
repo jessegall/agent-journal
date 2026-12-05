@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Http\Controllers\ProfilesController;
+use App\Http\Layouts\Profiles\ProfilesPageLayout;
 use App\Profiles\Data\ProfileBase;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -25,7 +25,7 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
                 ->where('layout.items', fn (Collection $rows) => $rows->pluck('key')->contains('agent'))
                 ->missing('target')
                 ->missing('layout.slotComponent'),
@@ -38,7 +38,7 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
         $scriptEditor = ProfileBase::scriptEditor()->key;
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
                 ->where('layout.items', fn (Collection $rows) => ! $rows->pluck('key')->contains($scriptEditor))
                 ->etc(),
         );

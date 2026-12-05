@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Web;
 
 use App\Domains\DomainEntry;
-use App\Http\Controllers\Web\LoginController;
+use App\Http\Pages\Login\LoginPage;
 use App\Support\ClientDeclarations;
 use InvalidArgumentException;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
@@ -30,14 +30,14 @@ final class PageComponentsTest extends TestCase
     {
         $finder = $this->app->make('inertia.view-finder');
 
-        $this->assertStringEndsWith('resources/js/pages/login/Index.vue', $finder->find(LoginController::PAGE));
+        $this->assertStringEndsWith('resources/js/pages/login/Index.vue', $finder->find(LoginPage::COMPONENT));
     }
 
     public function test_the_page_entry_is_the_component_file_from_the_project_root(): void
     {
         $finder = $this->app->make('inertia.view-finder');
 
-        $this->assertSame('resources/js/pages/login/Index.vue', $finder->entry(LoginController::PAGE));
+        $this->assertSame('resources/js/pages/login/Index.vue', $finder->entry(LoginPage::COMPONENT));
     }
 
     public function test_an_unknown_component_is_refused(): void

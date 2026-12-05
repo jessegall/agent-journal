@@ -54,8 +54,6 @@ final readonly class CodexAdapter implements DriverAdapter
 
     private const string DRIVER = 'Codex';
 
-    private const ToolAllowance ALLOWANCE = ToolAllowance::NoDecision;
-
     /**
      * The tokens a Codex context holds at most when its rollout names no window; its reader sends the model's own.
      */
@@ -198,7 +196,13 @@ final readonly class CodexAdapter implements DriverAdapter
 
     public function renderShell(HookReply $reply, DriverToolInput $original, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::shell($reply, $original, RewriteSupport::NeedsApproval, self::ALLOWANCE, $texts);
+        return DriverReplies::shell(
+            $reply,
+            $original,
+            RewriteSupport::NeedsApproval,
+            ToolAllowance::NoDecision,
+            $texts,
+        );
     }
 
     public function renderStop(HookReply $reply, AgentTextRenderer $texts): DriverReply
@@ -258,7 +262,7 @@ final readonly class CodexAdapter implements DriverAdapter
 
     private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
-        $journalCall = JournalToolCall::starting(self::ALLOWANCE);
+        $journalCall = JournalToolCall::starting(ToolAllowance::NoDecision);
 
         if ($this->journalTools->names($hookInput->toolNameText())) {
             return $journalCall;

@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Http\Controllers\ChatController;
+use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -42,7 +42,7 @@ final class ChatControllerHomeGetTest extends GuardedRouteEntryTestCase
 
         $inboxes = Inbox::query()->count();
         $this->actingAs($this->journal->ownerUser())->get(route('chat.home'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
                 ->missing('chat.conversation')
                 ->missing('chat.selectedInboxId')
                 ->where('chat.chats', [])
@@ -57,7 +57,7 @@ final class ChatControllerHomeGetTest extends GuardedRouteEntryTestCase
         $this->journal->owner();
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.home'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
                 ->where('chat.addAccountAddress', route('accounts.new', [], false))
                 ->etc(),
         );
@@ -68,7 +68,7 @@ final class ChatControllerHomeGetTest extends GuardedRouteEntryTestCase
         $this->journal->owner()->account('Work');
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.home'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
                 ->missing('chat.addAccountAddress')
                 ->etc(),
         );

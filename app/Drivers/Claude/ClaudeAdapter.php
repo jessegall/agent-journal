@@ -63,8 +63,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     private const string DRIVER = 'Claude Code';
 
-    private const ToolAllowance ALLOWANCE = ToolAllowance::AllowDecision;
-
     /**
      * The tools of each recorded build that start or reach another agent.
      */
@@ -208,7 +206,13 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     public function renderShell(HookReply $reply, DriverToolInput $original, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::shell($reply, $original, RewriteSupport::WithoutApproval, self::ALLOWANCE, $texts);
+        return DriverReplies::shell(
+            $reply,
+            $original,
+            RewriteSupport::WithoutApproval,
+            ToolAllowance::AllowDecision,
+            $texts,
+        );
     }
 
     public function renderStop(HookReply $reply, AgentTextRenderer $texts): DriverReply
@@ -229,7 +233,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
-        $journalCall = JournalToolCall::starting(self::ALLOWANCE);
+        $journalCall = JournalToolCall::starting(ToolAllowance::AllowDecision);
 
         if ($this->journalTools->names($hookInput->toolNameText())) {
             return $journalCall;
@@ -280,7 +284,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
         }
 
         if ($tool->hasSeparateTaskList() || $tool->loadsSkill()) {
-            return new UnguardedCall(DriverReplies::allowTool([], self::ALLOWANCE));
+            return new UnguardedCall(DriverReplies::allowTool([], ToolAllowance::AllowDecision));
         }
 
         return $this->guardedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput);

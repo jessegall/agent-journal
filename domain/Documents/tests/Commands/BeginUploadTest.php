@@ -55,7 +55,7 @@ final class BeginUploadTest extends TestCase
             fn () => $this->journal->run(
                 new BeginUploadCommand(
                     UploadType::DocumentBody,
-                    BeginUploadCommand::MAX_BYTES + 1,
+                    BeginUploadCommand::BYTE_LIMIT + 1,
                     hash('sha256', ''),
                     TestProjects::local()->id,
                 ),

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Sharing;
 
-use App\Http\Controllers\Sharing\SharingPagesController;
+use App\Http\Layouts\Share\SharePageLayout;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
@@ -33,7 +33,7 @@ final class SharingPagesControllerShareGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get(route('sharing.share', ['share' => $share->id]))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->component(SharingPagesController::SHARE_PAGE)
+                ->component(SharePageLayout::COMPONENT)
                 ->where('target.number', $share->number)
                 ->where('tab', 'share')
                 ->has('controls')

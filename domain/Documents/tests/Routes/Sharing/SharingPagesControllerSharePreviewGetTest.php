@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Sharing;
 
-use App\Http\Controllers\Sharing\SharingPagesController;
+use App\Http\Pages\Shares\Preview\SharePreviewPage;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Inertia\Testing\AssertableInertia;
@@ -30,7 +30,7 @@ final class SharingPagesControllerSharePreviewGetTest extends GuardedRouteEntryT
 
         $visit->assertOk()->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->component(SharingPagesController::PREVIEW_PAGE)
+                ->component(SharePreviewPage::COMPONENT)
                 ->where('preview.rootTitle', 'Design')
                 ->has('preview.candidates')
                 ->etc(),

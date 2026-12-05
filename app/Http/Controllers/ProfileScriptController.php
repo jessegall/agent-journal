@@ -11,8 +11,6 @@ use App\Http\Pages\Profiles\Script\ProfileScriptPage;
  */
 final readonly class ProfileScriptController
 {
-    public const string PAGE = ProfileScriptPage::COMPONENT;
-
     public function __invoke(): ProfileScriptPage
     {
         return ProfileScriptPage::from();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
-use App\Http\Controllers\SettingsController;
+use App\Http\Pages\Settings\SettingsPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -23,7 +23,7 @@ final class SettingsControllerServiceGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('settings.service', ['group' => 'engine', 'service' => 'scheduler']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(SettingsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'services')
                 ->where('serviceGroup', 'engine')
                 ->where('service', 'scheduler')

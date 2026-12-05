@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\Http\Controllers\Pages\ProcessRunsController;
+use App\Http\Pages\Run\RunPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -24,7 +24,7 @@ final class ProcessRunsControllerRunGetTest extends GuardedRouteEntryTestCase
     public function test_the_run_of_the_route_is_sent_with_its_pieces(): void
     {
         $this->send($this->arrangedCall(), Caller::User)->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProcessRunsController::RUN_PAGE)
+            fn (AssertableInertia $page) => $page->component(RunPage::COMPONENT)
                 ->has('run.snapshot')
                 ->has('run.outputs')
                 ->etc(),

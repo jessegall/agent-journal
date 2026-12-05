@@ -7,6 +7,7 @@ namespace Domain\Memory\Commands\SaveMemory;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Policies\MemoryPolicy;
 use Spatie\LaravelData\Attributes\Validation\Between;
@@ -24,7 +25,7 @@ final readonly class SaveMemoryCommand extends Command
     public function __construct(
         #[Required]
         public string $text,
-        #[Between(Memory::LIGHTEST, Memory::HEAVIEST)]
+        #[Between(MemoryWeightLimit::Lightest->value, MemoryWeightLimit::Heaviest->value)]
         public int $weight,
     ) {}
 }

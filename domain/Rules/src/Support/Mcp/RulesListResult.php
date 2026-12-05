@@ -53,6 +53,6 @@ final readonly class RulesListResult
             ];
         }
 
-        return new ListedPage($cards, $page->page, RuleRepository::PER_PAGE, $page->total);
+        return new ListedPage($cards, $page->page, RuleFilters::PAGE_SIZE, $page->total);
     }
 }

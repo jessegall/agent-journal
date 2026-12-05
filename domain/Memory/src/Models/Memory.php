@@ -14,6 +14,7 @@ use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Events\MemoryRevised;
 use Domain\Memory\Events\MemorySaved;
 use Domain\Memory\Events\MemoryWeighed;
@@ -42,15 +43,6 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
     use FindsForUpdate;
     use HasNumber;
     use Linkable;
-
-    /**
-     * A memory weighed this low is removed at the next compaction.
-     */
-    public const int FORGOTTEN = 0;
-
-    public const int LIGHTEST = 1;
-
-    public const int HEAVIEST = 10;
 
     /**
      * @return array<string, string>
@@ -109,7 +101,7 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
      */
     public function fade(): void
     {
-        if ($this->weight <= self::LIGHTEST) {
+        if ($this->weight <= MemoryWeightLimit::Lightest->value) {
             $this->delete();
 
             return;

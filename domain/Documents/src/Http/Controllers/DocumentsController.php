@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers;
 
-use Domain\Documents\Http\Layouts\Documents\DocumentsPageLayout;
 use Domain\Documents\Http\Pages\Documents\DocumentDetailsPage;
 use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
@@ -20,10 +19,6 @@ use Domain\Documents\Http\Pages\Revision\RevisionPage;
  */
 final readonly class DocumentsController
 {
-    public const string PAGE = DocumentsPageLayout::COMPONENT;
-
-    public const string REVISION_PAGE = RevisionPage::COMPONENT;
-
     public function index(): DocumentsIndexPage
     {
         return DocumentsIndexPage::from();

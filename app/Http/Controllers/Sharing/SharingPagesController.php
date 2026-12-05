@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Http\Layouts\Share\SharePageLayout;
 use App\Http\Pages\Gateways\GatewaysPage;
 use App\Http\Pages\Share\ShareAuditPage;
 use App\Http\Pages\Share\ShareDetailsPage;
@@ -18,14 +17,6 @@ use App\Http\Requests\Sharing\ShareRequest;
  */
 final readonly class SharingPagesController
 {
-    public const string SHARES_PAGE = SharesPage::COMPONENT;
-
-    public const string PREVIEW_PAGE = SharePreviewPage::COMPONENT;
-
-    public const string GATEWAYS_PAGE = GatewaysPage::COMPONENT;
-
-    public const string SHARE_PAGE = SharePageLayout::COMPONENT;
-
     public function shares(): SharesPage
     {
         return SharesPage::from();

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes;
 
-use App\Http\Controllers\Web\LoginController;
 use App\Http\Data\LoginInput;
+use App\Http\Pages\Login\LoginPage;
 use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -24,7 +24,7 @@ final class LoginControllerLoginGetTest extends GuardedRouteEntryTestCase
     public function test_a_guest_gets_the_sign_in_page_blank_and_neither_encrypted_nor_cleared(): void
     {
         $this->get(route('login'))->assertInertia(function (AssertableInertia $page): void {
-            $page->component(LoginController::PAGE)
+            $page->component(LoginPage::COMPONENT)
                 ->where('title', 'Sign in')
                 ->where('form', LoginInput::blank()->toArray());
             $this->assertArrayNotHasKey('encryptHistory', $page->toArray());
@@ -40,7 +40,7 @@ final class LoginControllerLoginGetTest extends GuardedRouteEntryTestCase
         $filled = LoginInput::filledWith('sample@example.test', 'local-test-password');
 
         $this->get(route('login'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(LoginController::PAGE)->where('form', $filled->toArray()),
+            fn (AssertableInertia $page) => $page->component(LoginPage::COMPONENT)->where('form', $filled->toArray()),
         );
     }
 

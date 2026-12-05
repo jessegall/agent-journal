@@ -13,12 +13,6 @@ use App\Http\Pages\RunOutcome\RunOutcomePage;
  */
 final readonly class ProcessRunsController
 {
-    public const string RUNS_PAGE = RunListPage::COMPONENT;
-
-    public const string RUN_PAGE = RunPage::COMPONENT;
-
-    public const string OUTCOME_PAGE = RunOutcomePage::COMPONENT;
-
     public function runs(): RunListPage
     {
         return RunListPage::from();

@@ -9,7 +9,6 @@ use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\UploadChunkConflict;
-use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
@@ -40,7 +39,7 @@ final class AppendUploadTest extends TestCase
     public function test_a_chunk_is_kept_once_and_other_text_at_its_index_conflicts(): void
     {
         $this->journal->signedStart('Test agent')->startRequest($this->app);
-        $piece = str_repeat('a', TextUpload::CHUNK_BYTES);
+        $piece = str_repeat('a', AppendUploadCommand::CHUNK_BYTE_LIMIT);
         $text = str_repeat($piece, 2);
         $bus = $this->app->make(CommandBus::class);
         $digest = hash('sha256', $text);

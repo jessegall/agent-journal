@@ -7,6 +7,7 @@ namespace Domain\Memory\Tests\Commands;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Dtos\MemoryWeight;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Tests\Fixtures\MemoryFixtures;
 use Domain\Memory\Tests\TestCase;
@@ -44,7 +45,7 @@ final class WeighMemoriesTest extends TestCase
     {
         $weighed = $this->journal->run(new WeighMemoriesCommand([
             new MemoryWeight($this->first->id, 9),
-            new MemoryWeight($this->second->id, Memory::FORGOTTEN),
+            new MemoryWeight($this->second->id, MemoryWeightLimit::Forgotten->value),
         ]));
 
         $this->assertSame(2, $weighed);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Routes;
 
-use Domain\Rules\Http\Controllers\RulesController;
+use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;
 use Inertia\Testing\AssertableInertia;
@@ -30,7 +30,7 @@ final class RulesControllerListGetTest extends GuardedRouteEntryTestCase
         $id = $rules->ruleCalled('Tidy')->id;
 
         $this->actingAs($journal->ownerUser())->get(route('rules.list', ['q' => 'service']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(RulesController::PAGE)
+            fn (AssertableInertia $page) => $page->component(RulesPageLayout::COMPONENT)
                 ->where('layout.total', 1)
                 ->where('layout.items.0.key', $id)
                 ->where('layout.items.0.label', 'Keep the service tidy')

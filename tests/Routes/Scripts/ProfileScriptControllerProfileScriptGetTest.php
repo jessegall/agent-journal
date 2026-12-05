@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Http\Controllers\ProfileScriptController;
+use App\Http\Pages\Profiles\Script\ProfileScriptPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -24,7 +24,7 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
 
         $journal->get('scripts.profile-script', ['profile' => 'draft-test'], ['profile' => 'ignored'])
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(ProfileScriptController::PAGE)
+                ->component(ProfileScriptPage::COMPONENT)
                 ->where('profile', 'draft-test')
                 ->missing('script')
                 ->has('texts.loading')

@@ -12,8 +12,6 @@ use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
  */
 final readonly class SequencesController
 {
-    public const string PAGE = SequencesPage::COMPONENT;
-
     public function __invoke(): SequencesPage
     {
         return SequencesPage::from();

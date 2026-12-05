@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Routes;
 
-use Domain\Sequences\Http\Controllers\SequencesController;
+use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
 use Domain\Sequences\SequencesDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -28,7 +28,7 @@ final class SequencesControllerNewGetTest extends GuardedRouteEntryTestCase
             'name' => 'Release',
             'steps' => "Build\nShip",
         ]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesController::PAGE)
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)
                 ->where('editor.method', 'POST')
                 ->where('editor.name', 'Release')
                 ->where('editor.steps.1.title', 'Ship')

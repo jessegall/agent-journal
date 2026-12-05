@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Dtos\SequenceStep;
-use Domain\Sequences\Http\Controllers\SequencesController;
+use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
 use Domain\Sequences\SequencesDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -32,7 +32,7 @@ final class SequencesControllerEditGetTest extends GuardedRouteEntryTestCase
         ], TestProjects::localOwner()->key()));
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.edit', ['sequence' => $sequenceId]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesController::PAGE)
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)
                 ->where('editor.method', 'PATCH')
                 ->where('editor.steps.0.title', 'Build')
                 ->missing('chosen')

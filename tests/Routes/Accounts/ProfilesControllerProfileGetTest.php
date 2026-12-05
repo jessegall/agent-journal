@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Http\Controllers\ProfilesController;
+use App\Http\Layouts\Profiles\ProfilesPageLayout;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
@@ -25,7 +25,7 @@ final class ProfilesControllerProfileGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
                 ->where('target.key', 'agent')
                 ->where('layout.selectedKey', 'agent')
                 ->where('layout.slotComponent.path', 'pages/profiles/partials/ProfileReader')
@@ -44,7 +44,7 @@ final class ProfilesControllerProfileGetTest extends GuardedRouteEntryTestCase
         $journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::None));
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
                 ->where('skills.addable.0.key', 'journal-shell')
                 ->etc(),
         );

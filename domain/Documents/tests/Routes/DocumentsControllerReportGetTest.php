@@ -6,7 +6,7 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Http\Controllers\DocumentsController;
+use Domain\Documents\Http\Layouts\Documents\DocumentsPageLayout;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -30,7 +30,7 @@ final class DocumentsControllerReportGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('documents.report', $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(DocumentsController::PAGE)
+                ->component(DocumentsPageLayout::COMPONENT)
                 ->where('target.report.title', 'Trace')
                 ->where('tab', 'text')
                 ->where('target.bodyHtml', fn (string $html) => str_contains($html, 'Found it.'))

@@ -13,6 +13,7 @@ use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Events\TextUploadChunkCounted;
 use Domain\Documents\Events\TextUploadConsumed;
@@ -46,10 +47,6 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-
-    public const int BYTE_LIMIT = 2 * 1024 * 1024;
-
-    public const int CHUNK_BYTES = 48 * 1024;
 
     public const string SESSION_SCOPE = 'upload_session';
 
@@ -177,7 +174,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
      */
     private static function assertDeclarationValid(int $bytes, string $digest): void
     {
-        if ($bytes < 1 || $bytes > self::BYTE_LIMIT || ! self::isDigest($digest)) {
+        if ($bytes < 1 || $bytes > UploadLimit::Total->value || ! self::isDigest($digest)) {
             throw UploadInvalid::forDeclaration();
         }
     }
@@ -191,7 +188,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
     {
         $bytes = strlen($text);
 
-        if ($bytes < 1 || $bytes > self::CHUNK_BYTES || ! mb_check_encoding($text, 'UTF-8')
+        if ($bytes < 1 || $bytes > UploadLimit::Chunk->value || ! mb_check_encoding($text, 'UTF-8')
             || ! hash_equals(hash('sha256', $text), strtolower($digest))) {
             throw UploadInvalid::forChunk();
         }

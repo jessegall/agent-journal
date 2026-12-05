@@ -21,7 +21,6 @@ use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -117,7 +116,7 @@ final class CloseReportTest extends TestCase
             ),
         );
 
-        foreach (str_split($results, TextUpload::CHUNK_BYTES) as $index => $piece) {
+        foreach (str_split($results, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $piece) {
             $bus->run(new AppendUploadCommand($upload, $index, $piece, hash('sha256', $piece)));
         }
 

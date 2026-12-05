@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -16,20 +17,10 @@ use Spatie\LaravelData\Dto;
 #[ValidationOnRead]
 final class MemoryWeight extends Dto
 {
-    /**
-     * The weight that removes a memory at the next compaction.
-     */
-    public const int FORGOTTEN = Memory::FORGOTTEN;
-
-    /**
-     * The most a memory weighs.
-     */
-    public const int HEAVIEST = Memory::HEAVIEST;
-
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        #[Between(self::FORGOTTEN, self::HEAVIEST)]
+        #[Between(MemoryWeightLimit::Forgotten->value, MemoryWeightLimit::Heaviest->value)]
         public readonly int $weight,
     ) {}
 }

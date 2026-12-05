@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\SetupsController::__invoke
-* @see Http/Controllers/Setups/SetupsController.php:20
+* @see Http/Controllers/Setups/SetupsController.php:18
 * @route '/settings/setups'
 */
 const SetupsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SetupsController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\SetupsController::__invoke
-* @see Http/Controllers/Setups/SetupsController.php:20
+* @see Http/Controllers/Setups/SetupsController.php:18
 * @route '/settings/setups'
 */
 SetupsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SetupsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setups\SetupsController::__invoke
-* @see Http/Controllers/Setups/SetupsController.php:20
+* @see Http/Controllers/Setups/SetupsController.php:18
 * @route '/settings/setups'
 */
 SetupsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SetupsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Setups\SetupsController::__invoke
-* @see Http/Controllers/Setups/SetupsController.php:20
+* @see Http/Controllers/Setups/SetupsController.php:18
 * @route '/settings/setups'
 */
 SetupsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SetupsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =
 
 /**
 * @see \App\Http\Controllers\Setups\SetupsController::__invoke
-* @see Http/Controllers/Setups/SetupsController.php:20
+* @see Http/Controllers/Setups/SetupsController.php:18
 * @route '/settings/setups'
 */
 const SetupsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SetupsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \App\Http\Controllers\Setups\SetupsController::__invoke
-* @see Http/Controllers/Setups/SetupsController.php:20
+* @see Http/Controllers/Setups/SetupsController.php:18
 * @route '/settings/setups'
 */
 SetupsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SetupsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \App\Http\Controllers\Setups\SetupsController::__invoke
-* @see Http/Controllers/Setups/SetupsController.php:20
+* @see Http/Controllers/Setups/SetupsController.php:18
 * @route '/settings/setups'
 */
 SetupsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -41,8 +41,6 @@ use PhpOption\Option;
 #[Scoped]
 final readonly class PlanRepository implements PlanResolverContract
 {
-    public const int PER_PAGE = PlanFilters::PAGE_SIZE;
-
     public function __construct(
         private CurrentActor $actors,
         private AssignmentRepository $assignments,

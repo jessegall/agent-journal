@@ -11,8 +11,6 @@ use App\Http\Pages\Login\LoginPage;
  */
 final readonly class LoginController
 {
-    public const string PAGE = LoginPage::COMPONENT;
-
     public function __invoke(): LoginPage
     {
         return LoginPage::from();

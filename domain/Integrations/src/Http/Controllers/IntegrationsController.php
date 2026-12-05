@@ -11,8 +11,6 @@ use Domain\Integrations\Http\Pages\Integrations\IntegrationsPage;
  */
 final readonly class IntegrationsController
 {
-    public const string PAGE = IntegrationsPage::COMPONENT;
-
     public function __invoke(): IntegrationsPage
     {
         return IntegrationsPage::from();

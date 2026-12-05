@@ -7,7 +7,7 @@ namespace Domain\Memory\Tests\Commands;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Dtos\MemoryWeight;
-use Domain\Memory\Models\Memory;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Tests\Fixtures\MemoryFixtures;
 use Domain\Memory\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -27,10 +27,10 @@ final class FadeMemoriesTest extends TestCase
         $this->journal->owner()->agent('Keeper', 'read-only-helper')->agent('Other', 'read-only-helper')->actAs('Keeper');
         $memories = $this->journal->fixtures(MemoryFixtures::class);
         $heavy = $memories->createMemory('Heavy', 'Keeper', 'The release is on Friday.', 6);
-        $light = $memories->createMemory('Light', 'Keeper', 'A tab is open on the docs.', Memory::LIGHTEST);
+        $light = $memories->createMemory('Light', 'Keeper', 'A tab is open on the docs.', MemoryWeightLimit::Lightest->value);
         $forgotten = $memories->createMemory('Forgotten', 'Keeper', 'An old port number.', 3);
         $others = $memories->createMemory('Others', 'Other', 'Not the keeper\'s memory.', 5);
-        $this->journal->run(new WeighMemoriesCommand([new MemoryWeight($forgotten->id, Memory::FORGOTTEN)]));
+        $this->journal->run(new WeighMemoriesCommand([new MemoryWeight($forgotten->id, MemoryWeightLimit::Forgotten->value)]));
 
         $this->journal->run(new FadeMemoriesCommand());
 

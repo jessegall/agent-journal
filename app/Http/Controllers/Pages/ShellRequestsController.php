@@ -12,10 +12,6 @@ use App\Http\Pages\ShellRequests\ShellRequestsPage;
  */
 final readonly class ShellRequestsController
 {
-    public const string PAGE = ShellRequestsPage::COMPONENT;
-
-    public const string REQUEST_PAGE = ShellRequestPage::COMPONENT;
-
     public function index(): ShellRequestsPage
     {
         return ShellRequestsPage::from();

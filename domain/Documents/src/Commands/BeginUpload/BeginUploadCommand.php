@@ -9,8 +9,8 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Dtos\ProjectOwner;
+use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Enums\UploadType;
-use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
@@ -19,7 +19,10 @@ use Domain\Documents\Policies\UploadPolicy;
 #[Authorize(UploadPolicy::class, AccessType::Create)]
 final readonly class BeginUploadCommand extends Command implements ProjectCommand
 {
-    public const int MAX_BYTES = TextUpload::BYTE_LIMIT;
+    /**
+     * The most bytes a text upload holds in all.
+     */
+    public const int BYTE_LIMIT = UploadLimit::Total->value;
 
     public function __construct(
         public UploadType $type,

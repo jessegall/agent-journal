@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Controllers\Home\HomeController;
 use App\Http\Middleware\Web\OpenSetupOnEntry;
+use App\Http\Pages\Home\HomePage;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
 use Inertia\Testing\AssertableInertia;
@@ -34,7 +34,7 @@ final class OpenSetupOnEntryTest extends TestCase
 
         $response = $this->actingAs($this->journal->ownerUser())->get(route('home'));
 
-        $response->assertInertia(fn (AssertableInertia $page) => $page->component(HomeController::PAGE)->etc());
+        $response->assertInertia(fn (AssertableInertia $page) => $page->component(HomePage::COMPONENT)->etc());
     }
 
     public function test_a_member_opening_the_journal_is_offered_no_setup(): void

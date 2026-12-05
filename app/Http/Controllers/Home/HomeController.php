@@ -13,8 +13,6 @@ use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
  */
 final readonly class HomeController
 {
-    public const string PAGE = HomePage::COMPONENT;
-
     /**
      * Its route's OpenSetupOnEntry runs the entry first, so an owner with a setup still open never reaches Home.
      */

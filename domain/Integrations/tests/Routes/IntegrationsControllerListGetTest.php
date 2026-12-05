@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use Domain\Integrations\Http\Controllers\IntegrationsController;
+use Domain\Integrations\Http\Pages\Integrations\IntegrationsPage;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Inertia\Testing\AssertableInertia;
@@ -26,7 +26,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner();
 
         $journal->get('integrations.list')->assertInertia(
-            fn (AssertableInertia $page) => $page->component(IntegrationsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(IntegrationsPage::COMPONENT)
                 ->where('layout.items.0.key', 'github')
                 ->where('layout.items.0.line', 'Not connected')
                 ->where('layout.selectedKey', null)

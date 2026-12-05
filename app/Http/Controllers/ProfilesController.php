@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Layouts\Profiles\ProfilesPageLayout;
 use App\Http\Pages\Profiles\ProfileShowPage;
 use App\Http\Pages\Profiles\ProfilesIndexPage;
 
@@ -13,8 +12,6 @@ use App\Http\Pages\Profiles\ProfilesIndexPage;
  */
 final readonly class ProfilesController
 {
-    public const string PAGE = ProfilesPageLayout::COMPONENT;
-
     public function index(): ProfilesIndexPage
     {
         return ProfilesIndexPage::from();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes;
 
-use App\Http\Controllers\Home\HomeController;
+use App\Http\Pages\Home\HomePage;
 use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Data\SetupEntryData;
 use Inertia\Testing\AssertableInertia;
@@ -27,7 +27,7 @@ final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->component(HomeController::PAGE)
+                ->component(HomePage::COMPONENT)
                 ->where('needs', [])
                 ->where('figures.0.value', '0')
                 ->has('headline')

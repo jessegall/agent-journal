@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\Http\Controllers\Pages\ShellRequestsController;
+use App\Http\Pages\ShellRequest\ShellRequestPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -29,7 +29,7 @@ final class ShellRequestsControllerShellRequestGetTest extends GuardedRouteEntry
 
         $this->get(route('processes.shell-request', ['request' => $this->requestId]))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->component(ShellRequestsController::REQUEST_PAGE)
+                ->component(ShellRequestPage::COMPONENT)
                 ->where('detail.request.id', $this->requestId)
                 ->has('detail.steps')
                 ->etc(),

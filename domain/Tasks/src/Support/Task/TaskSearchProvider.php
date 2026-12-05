@@ -29,10 +29,6 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class TaskSearchProvider implements SearchProvider
 {
-    public const int BLOCK_ROW_LIMIT = TieredSearch::BLOCK_ROW_LIMIT;
-
-    public const int SEGMENT_CHARACTER_LIMIT = TieredSearch::SEGMENT_CHARACTER_LIMIT;
-
     private const int EXCERPT_CONTEXT_CHARACTERS = 60;
 
     public function __construct(
@@ -119,7 +115,7 @@ final readonly class TaskSearchProvider implements SearchProvider
             return null;
         }
 
-        $excerpt = $location->excerptOf($brief, $task->revision, self::SEGMENT_CHARACTER_LIMIT);
+        $excerpt = $location->excerptOf($brief, $task->revision, TieredSearch::SEGMENT_CHARACTER_LIMIT);
 
         if (! $words->isFoundIn($excerpt)) {
             return null;

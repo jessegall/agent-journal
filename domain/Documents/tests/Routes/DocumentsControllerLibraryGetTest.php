@@ -6,7 +6,7 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Http\Controllers\DocumentsController;
+use Domain\Documents\Http\Layouts\Documents\DocumentsPageLayout;
 use Domain\Documents\Tests\Fixtures\DocumentFixtures;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -35,7 +35,7 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
         $journal->runAs('Owner', new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id));
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(DocumentsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(DocumentsPageLayout::COMPONENT)
                 ->where('layout.total', 2)
                 ->where('layout.items.0.label', 'report 1 · Trace')
                 ->where('layout.items.1.label', 'doc 1 · Design')

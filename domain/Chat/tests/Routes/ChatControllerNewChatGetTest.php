@@ -9,7 +9,7 @@ use App\Http\Pages\Projects\ProjectListItem;
 use App\Inboxes\Models\Inbox;
 use App\Profiles\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Http\Controllers\ChatController;
+use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -53,7 +53,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
 
         $inboxes = Inbox::query()->count();
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ChatController::NEW_CHAT_PAGE)
+            fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
                 ->has('chat.agents', 1)
                 ->missing('chat.conversation')
                 ->where('chat.chats', [])

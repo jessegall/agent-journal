@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Web\LoginController::__invoke
-* @see Http/Controllers/Web/LoginController.php:16
+* @see Http/Controllers/Web/LoginController.php:14
 * @route '/login'
 */
 const LoginController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ LoginController.definition = {
 
 /**
 * @see \App\Http\Controllers\Web\LoginController::__invoke
-* @see Http/Controllers/Web/LoginController.php:16
+* @see Http/Controllers/Web/LoginController.php:14
 * @route '/login'
 */
 LoginController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ LoginController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Web\LoginController::__invoke
-* @see Http/Controllers/Web/LoginController.php:16
+* @see Http/Controllers/Web/LoginController.php:14
 * @route '/login'
 */
 LoginController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ LoginController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Web\LoginController::__invoke
-* @see Http/Controllers/Web/LoginController.php:16
+* @see Http/Controllers/Web/LoginController.php:14
 * @route '/login'
 */
 LoginController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ LoginController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
 /**
 * @see \App\Http\Controllers\Web\LoginController::__invoke
-* @see Http/Controllers/Web/LoginController.php:16
+* @see Http/Controllers/Web/LoginController.php:14
 * @route '/login'
 */
 const LoginControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const LoginControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \App\Http\Controllers\Web\LoginController::__invoke
-* @see Http/Controllers/Web/LoginController.php:16
+* @see Http/Controllers/Web/LoginController.php:14
 * @route '/login'
 */
 LoginControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ LoginControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'ge
 
 /**
 * @see \App\Http\Controllers\Web\LoginController::__invoke
-* @see Http/Controllers/Web/LoginController.php:16
+* @see Http/Controllers/Web/LoginController.php:14
 * @route '/login'
 */
 LoginControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

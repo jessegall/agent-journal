@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Sharing;
 
-use App\Http\Controllers\Sharing\SharingPagesController;
+use App\Http\Pages\Shares\SharesPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -23,7 +23,7 @@ final class SharingPagesControllerSharesGetTest extends GuardedRouteEntryTestCas
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('sharing.shares'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(SharingPagesController::SHARES_PAGE)
+            fn (AssertableInertia $page) => $page->component(SharesPage::COMPONENT)
                 ->has('filters')
                 ->has('shares.items')
                 ->where('shares.after', null),

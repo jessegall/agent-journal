@@ -16,8 +16,6 @@ use PhpOption\Option;
  */
 interface RuleRepository
 {
-    public const int PER_PAGE = RuleFilters::PAGE_SIZE;
-
     /**
      * The rules that match the filters.
      */

@@ -27,7 +27,7 @@ final class AppendUploadTool extends JournalWriteTool
         return [
             'upload_id' => $this->recordIdArgument($schema),
             'index' => $schema->integer()->min(0)->required(),
-            'text' => $schema->string()->min(1)->max(AppendUploadCommand::MAX_BYTES)->required(),
+            'text' => $schema->string()->min(1)->max(AppendUploadCommand::CHUNK_BYTE_LIMIT)->required(),
             'digest' => $schema->string()->min(64)->max(64)->required(),
         ];
     }

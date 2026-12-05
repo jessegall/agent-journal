@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/new'
 */
 export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ newMethod.definition = {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/new'
 */
 newMethod.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ newMethod.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/new'
 */
 newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/new'
 */
 newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/new'
 */
 const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const newMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/new'
 */
 newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ newMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/new'
 */
 newMethodForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ newMethod.form = newMethodForm
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs'
 */
 export const runs = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ runs.definition = {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs'
 */
 runs.url = (options?: RouteQueryOptions) => {
@@ -187,7 +187,7 @@ runs.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs'
 */
 runs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -197,7 +197,7 @@ runs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs'
 */
 runs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -207,7 +207,7 @@ runs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs'
 */
 const runsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -217,7 +217,7 @@ const runsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs'
 */
 runsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -227,7 +227,7 @@ runsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs'
 */
 runsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -244,7 +244,7 @@ runs.form = runsForm
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}/edit'
 */
 export const edit = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -259,7 +259,7 @@ edit.definition = {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}/edit'
 */
 edit.url = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -286,7 +286,7 @@ edit.url = (args: { sequence: string | number } | [sequence: string | number ] |
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}/edit'
 */
 edit.get = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -296,7 +296,7 @@ edit.get = (args: { sequence: string | number } | [sequence: string | number ] |
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}/edit'
 */
 edit.head = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -306,7 +306,7 @@ edit.head = (args: { sequence: string | number } | [sequence: string | number ] 
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}/edit'
 */
 const editForm = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -316,7 +316,7 @@ const editForm = (args: { sequence: string | number } | [sequence: string | numb
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}/edit'
 */
 editForm.get = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -326,7 +326,7 @@ editForm.get = (args: { sequence: string | number } | [sequence: string | number
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}/edit'
 */
 editForm.head = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -343,7 +343,7 @@ edit.form = editForm
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}'
 */
 export const sequence = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -358,7 +358,7 @@ sequence.definition = {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}'
 */
 sequence.url = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -385,7 +385,7 @@ sequence.url = (args: { sequence: string | number } | [sequence: string | number
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}'
 */
 sequence.get = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -395,7 +395,7 @@ sequence.get = (args: { sequence: string | number } | [sequence: string | number
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}'
 */
 sequence.head = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -405,7 +405,7 @@ sequence.head = (args: { sequence: string | number } | [sequence: string | numbe
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}'
 */
 const sequenceForm = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -415,7 +415,7 @@ const sequenceForm = (args: { sequence: string | number } | [sequence: string | 
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}'
 */
 sequenceForm.get = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -425,7 +425,7 @@ sequenceForm.get = (args: { sequence: string | number } | [sequence: string | nu
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequencesController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequencesController.php:17
+* @see domain/Sequences/src/Http/Controllers/SequencesController.php:15
 * @route '/sequences/{sequence}'
 */
 sequenceForm.head = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -442,7 +442,7 @@ sequence.form = sequenceForm
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs/{run}'
 */
 export const run = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -457,7 +457,7 @@ run.definition = {
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs/{run}'
 */
 run.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -484,7 +484,7 @@ run.url = (args: { run: string | number } | [run: string | number ] | string | n
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs/{run}'
 */
 run.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -494,7 +494,7 @@ run.get = (args: { run: string | number } | [run: string | number ] | string | n
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs/{run}'
 */
 run.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -504,7 +504,7 @@ run.head = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs/{run}'
 */
 const runForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -514,7 +514,7 @@ const runForm = (args: { run: string | number } | [run: string | number ] | stri
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs/{run}'
 */
 runForm.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -524,7 +524,7 @@ runForm.get = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \Domain\Sequences\Http\Controllers\SequenceRunsController::__invoke
-* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:16
+* @see domain/Sequences/src/Http/Controllers/SequenceRunsController.php:14
 * @route '/sequences/runs/{run}'
 */
 runForm.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

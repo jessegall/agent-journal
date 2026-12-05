@@ -6,7 +6,7 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Http\Controllers\DocumentsController;
+use Domain\Documents\Http\Layouts\Documents\DocumentsPageLayout;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -30,7 +30,7 @@ final class DocumentsControllerDocumentGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('documents.document', $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(DocumentsController::PAGE)
+                ->component(DocumentsPageLayout::COMPONENT)
                 ->where('target.document.title', 'Design')
                 ->where('tab', 'text')
                 ->has('text.lines')

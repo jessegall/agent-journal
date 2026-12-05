@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
-use Domain\Plans\Http\Controllers\PlansController;
+use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -30,7 +30,7 @@ final class PlansControllerPhaseGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route($this->entry()->name, $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(PlansController::PAGE)
+                ->component(PlansPageLayout::COMPONENT)
                 ->has('layout.items', 1)
                 ->where('target.title', 'Design')
                 ->where('target.totalTasks', 0)

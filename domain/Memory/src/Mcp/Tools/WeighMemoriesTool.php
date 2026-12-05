@@ -10,6 +10,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Dtos\MemoryWeight;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -27,7 +28,7 @@ final class WeighMemoriesTool extends JournalWriteTool
     {
         $weight = $schema->object([
             'id' => $this->recordIdArgument($schema),
-            'weight' => $schema->integer()->min(MemoryWeight::FORGOTTEN)->max(MemoryWeight::HEAVIEST)->required(),
+            'weight' => $schema->integer()->min(MemoryWeightLimit::Forgotten->value)->max(MemoryWeightLimit::Heaviest->value)->required(),
         ]);
 
         return [

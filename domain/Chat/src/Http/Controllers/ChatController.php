@@ -17,10 +17,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ChatController
 {
-    public const string PAGE = ChatPage::COMPONENT;
-
-    public const string NEW_CHAT_PAGE = NewChatPage::COMPONENT;
-
     public function home(ChatHome $home): ChatPage|RedirectResponse
     {
         return $home->response();

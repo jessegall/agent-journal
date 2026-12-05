@@ -11,8 +11,6 @@ use Domain\Sequences\Http\Pages\Sequences\Runs\SequenceRunsPage;
  */
 final readonly class SequenceRunsController
 {
-    public const string PAGE = SequenceRunsPage::COMPONENT;
-
     public function __invoke(): SequenceRunsPage
     {
         return SequenceRunsPage::from();

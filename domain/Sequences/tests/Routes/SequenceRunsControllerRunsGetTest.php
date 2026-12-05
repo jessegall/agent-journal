@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Routes;
 
-use Domain\Sequences\Http\Controllers\SequenceRunsController;
+use Domain\Sequences\Http\Pages\Sequences\Runs\SequenceRunsPage;
 use Domain\Sequences\SequencesDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -25,7 +25,7 @@ final class SequenceRunsControllerRunsGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.runs'))
-            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequenceRunsController::PAGE)
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequenceRunsPage::COMPONENT)
                 ->missing('run')
                 ->has('layout.items')
                 ->where('layout.views.1.isCurrent', true)

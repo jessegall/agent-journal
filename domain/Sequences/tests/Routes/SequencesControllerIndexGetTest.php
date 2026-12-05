@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Dtos\SequenceStep;
-use Domain\Sequences\Http\Controllers\SequencesController;
+use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
 use Domain\Sequences\SequencesDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -32,7 +32,7 @@ final class SequencesControllerIndexGetTest extends GuardedRouteEntryTestCase
         ], TestProjects::localOwner()->key()));
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.index'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(SequencesController::PAGE)
+            fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)
                 ->where('layout.items.0.key', $sequenceId)
                 ->where('layout.items.0.line', '1 step')
                 ->missing('chosen')

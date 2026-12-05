@@ -21,8 +21,6 @@ use App\Shell\Enums\ToolType;
  */
 final readonly class ToolShellRules
 {
-    private const ShellType CHECK = ShellType::Verification;
-
     private const array GH_READS = [
         'pr' => [
             'view',
@@ -208,7 +206,7 @@ final readonly class ToolShellRules
         $read = ShellClassSet::of(ShellClass::Read);
 
         return [
-            ShellRule::forCheck('core.go.vet', $go, ['vet'], $paths, $vet, self::CHECK, ToolType::Other),
+            ShellRule::forCheck('core.go.vet', $go, ['vet'], $paths, $vet, ShellType::Verification, ToolType::Other),
             ShellRule::forProgram('core.go.mod-tidy', $go, ['mod', 'tidy'], ArgumentGrammar::none(), $tidy),
             ShellRule::forProgram('core.go.mod-download', $go, ['mod', 'download'], $paths, $download),
             ShellRule::forProgram('core.go.version', $go, ['version'], ArgumentGrammar::none(), $read),
@@ -296,7 +294,7 @@ final readonly class ToolShellRules
                 ['run'],
                 $vitest,
                 $check,
-                self::CHECK,
+                ShellType::Verification,
                 ToolType::Other,
             ),
         ];

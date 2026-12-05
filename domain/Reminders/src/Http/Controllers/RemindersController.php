@@ -11,8 +11,6 @@ use Domain\Reminders\Http\Pages\Reminders\RemindersPage;
  */
 final readonly class RemindersController
 {
-    public const string PAGE = RemindersPage::COMPONENT;
-
     public function __invoke(): RemindersPage
     {
         return RemindersPage::from();

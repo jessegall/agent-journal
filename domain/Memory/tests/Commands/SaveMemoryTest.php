@@ -7,6 +7,7 @@ namespace Domain\Memory\Tests\Commands;
 use App\Actors\ActorReference;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Memory\Commands\SaveMemory\SaveMemoryCommand;
+use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
@@ -79,13 +80,13 @@ final class SaveMemoryTest extends TestCase
         );
 
         $this->assertThrows(
-            fn () => $this->journal->run(new SaveMemoryCommand('Light.', Memory::LIGHTEST - 1)),
+            fn () => $this->journal->run(new SaveMemoryCommand('Light.', MemoryWeightLimit::Lightest->value - 1)),
             CommandInputInvalid::class,
             'weight:',
         );
 
         $this->assertThrows(
-            fn () => $this->journal->run(new SaveMemoryCommand('Heavy.', Memory::HEAVIEST + 1)),
+            fn () => $this->journal->run(new SaveMemoryCommand('Heavy.', MemoryWeightLimit::Heaviest->value + 1)),
             CommandInputInvalid::class,
             'weight:',
         );
@@ -96,8 +97,8 @@ final class SaveMemoryTest extends TestCase
 
     public function test_the_lightest_and_the_heaviest_weight_are_kept_under_the_next_numbers(): void
     {
-        $this->journal->run(new SaveMemoryCommand('Lightest.', Memory::LIGHTEST));
-        $this->journal->run(new SaveMemoryCommand('Heaviest.', Memory::HEAVIEST));
+        $this->journal->run(new SaveMemoryCommand('Lightest.', MemoryWeightLimit::Lightest->value));
+        $this->journal->run(new SaveMemoryCommand('Heaviest.', MemoryWeightLimit::Heaviest->value));
 
         $memory = Memory::query()->orderBy('number')->pluck('number');
         $this->assertSame([1, 2], $memory->all());

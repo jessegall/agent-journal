@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Controllers;
 
-use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Pages\Plans\PlanPhasePage;
 use Domain\Plans\Http\Pages\Plans\PlansIndexPage;
@@ -16,8 +15,6 @@ use Domain\Plans\Http\Pages\Plans\PlanTasksPage;
  */
 final readonly class PlansController
 {
-    public const string PAGE = PlansPageLayout::COMPONENT;
-
     public function index(): PlansIndexPage
     {
         return PlansIndexPage::from();

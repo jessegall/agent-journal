@@ -33,7 +33,7 @@ final class BeginUploadTool extends JournalWriteTool
     {
         return [
             'type' => $this->caseArgument($schema, UploadType::class)->required(),
-            'bytes' => $this->wholeNumberArgument($schema, BeginUploadCommand::MAX_BYTES)->required(),
+            'bytes' => $this->wholeNumberArgument($schema, BeginUploadCommand::BYTE_LIMIT)->required(),
             'digest' => $schema->string()->min(64)->max(64)->required(),
         ];
     }
@@ -41,7 +41,7 @@ final class BeginUploadTool extends JournalWriteTool
     protected function command(ToolArguments $arguments): BeginUploadCommand
     {
         $type = $arguments->enum('type', UploadType::class);
-        $bytes = $arguments->positiveInteger('bytes', BeginUploadCommand::MAX_BYTES);
+        $bytes = $arguments->positiveInteger('bytes', BeginUploadCommand::BYTE_LIMIT);
         $digest = $arguments->text('digest');
 
         return new BeginUploadCommand(

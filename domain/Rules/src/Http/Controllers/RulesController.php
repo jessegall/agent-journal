@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Controllers;
 
-use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
 use Domain\Rules\Http\Pages\Rules\RuleShowPage;
 use Domain\Rules\Http\Pages\Rules\RulesIndexPage;
 
@@ -13,8 +12,6 @@ use Domain\Rules\Http\Pages\Rules\RulesIndexPage;
  */
 final readonly class RulesController
 {
-    public const string PAGE = RulesPageLayout::COMPONENT;
-
     public function index(): RulesIndexPage
     {
         return RulesIndexPage::from();

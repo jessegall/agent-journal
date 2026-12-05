@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use Domain\Integrations\Http\Controllers\IntegrationsController;
+use Domain\Integrations\Http\Pages\Integrations\IntegrationsPage;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Illuminate\Http\Client\Request;
@@ -28,7 +28,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
         $journal = $this->journal->owner();
 
         $journal->get('integrations.integration', ['integration' => 'github'])->assertInertia(
-            fn (AssertableInertia $page) => $page->component(IntegrationsController::PAGE)->missing('github')->etc(),
+            fn (AssertableInertia $page) => $page->component(IntegrationsPage::COMPONENT)->missing('github')->etc(),
         );
 
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');

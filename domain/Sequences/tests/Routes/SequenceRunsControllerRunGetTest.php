@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Routes;
 
-use Domain\Sequences\Http\Controllers\SequenceRunsController;
+use Domain\Sequences\Http\Pages\Sequences\Runs\SequenceRunsPage;
 use Domain\Sequences\SequencesDomain;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
 use Inertia\Testing\AssertableInertia;
@@ -27,7 +27,7 @@ final class SequenceRunsControllerRunGetTest extends GuardedRouteEntryTestCase
         $run = $journal->fixtures(SequenceFixtures::class)->createRun('Release', ['Build', 'Ship']);
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.run', ['run' => $run->number]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequenceRunsController::PAGE)
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequenceRunsPage::COMPONENT)
                 ->where('run.number', $run->number)
                 ->where('run.steps', ['Build', 'Ship'])
                 ->etc());

@@ -11,8 +11,6 @@ use App\Http\Pages\Settings\SettingsPage;
  */
 final readonly class SettingsController
 {
-    public const string PAGE = SettingsPage::COMPONENT;
-
     public function __invoke(): SettingsPage
     {
         return SettingsPage::from();

@@ -14,8 +14,6 @@ use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
  */
 final readonly class SetupsController
 {
-    public const string PAGE = SetupsPage::COMPONENT;
-
     #[Dispatches(OfferSetupsCommand::class)]
     public function __invoke(CommandBus $commands): SetupsPage
     {

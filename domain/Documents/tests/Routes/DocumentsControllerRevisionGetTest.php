@@ -6,7 +6,7 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Http\Controllers\DocumentsController;
+use Domain\Documents\Http\Pages\Revision\RevisionPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -30,7 +30,7 @@ final class DocumentsControllerRevisionGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())
             ->get(route('documents.revision', $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(DocumentsController::REVISION_PAGE)
+                ->component(RevisionPage::COMPONENT)
                 ->where('revision.number', '1')
                 ->has('bodyHtml'));
     }
