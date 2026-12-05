@@ -210,12 +210,11 @@ write_machine_mark() {
 # names the step it failed in (failed-building, failed-installing, failed-restarting).
 write_update_state() {
     local subject changed_at folder=storage/installation
-    update_step=$1
     subject=$(git --git-dir="$mirror" log -1 --format=%s "$newest") || return
     changed_at=$(now)
     mkdir -p "$folder"
     write_whole "$folder/update.json" php .docker/updater/php/encode-update-status.php \
-        "$newest" "$subject" "$update_step" "$started_at" "$changed_at" "$installed"
+        "$newest" "$subject" "$1" "$started_at" "$changed_at" "$installed"
 }
 
 # A reader never sees a half-written file: the command writes beside it, and the whole file then takes its place.
@@ -466,8 +465,10 @@ record_installed() {
 }
 
 record_failed() {
+    local step
     echo "$newest" > .failed-commit
-    write_update_state "failed-$update_step"
+    step=$(php .docker/updater/php/read-update-step.php storage/installation/update.json) || return
+    write_update_state "failed-$step"
     echo "$(now) $newest failed to install; the next commit is tried"
 }
 

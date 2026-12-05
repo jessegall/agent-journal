@@ -119,6 +119,7 @@ final class ShellScript
             ...$this->shapeFaults(),
             ...$this->commentFaults(),
             ...$this->languageFaults(),
+            ...$this->outputFaults(),
             ...$this->functionFaults(),
         ];
     }
@@ -181,6 +182,79 @@ final class ShellScript
         }
 
         return $faults;
+    }
+
+    /** @return list<string> */
+    private function outputFaults(): array
+    {
+        $faults = [];
+        $command = '';
+        $lineNumber = 0;
+
+        foreach ($this->lines as $index => $line) {
+            $part = trim($line);
+
+            if ($part === '' || str_starts_with($part, '#')) {
+                continue;
+            }
+
+            if ($command === '') {
+                $lineNumber = $index + 1;
+            }
+
+            $command = trim($command.' '.rtrim($part, '\\'));
+
+            if (str_ends_with($part, '\\') || str_ends_with($part, '|')) {
+                continue;
+            }
+
+            if (self::pipesGitIntoQuietGrep($command)) {
+                $faults[] = "line {$lineNumber}: check Git's status before searching its output";
+            }
+
+            if (self::substitutesJson($command)) {
+                $faults[] = "line {$lineNumber}: use a JSON encoder instead of text substitution";
+            }
+
+            $command = '';
+        }
+
+        return $faults;
+    }
+
+    private static function pipesGitIntoQuietGrep(string $command): bool
+    {
+        $code = self::withoutQuotes($command);
+        $gitPipe = self::STATEMENT_START.'(?:command\s+)?git\s+[^;|&]+\|(?:\s*[^;|&]+\|)*\s*grep';
+        $quiet = '\h+[^;|&]*?(?<!\S)(?:-[A-Za-z]*q[A-Za-z]*|--quiet|--silent)(?!\S)';
+
+        return preg_match('~'.$gitPipe.$quiet.'~', $code) === 1;
+    }
+
+    private static function substitutesJson(string $command): bool
+    {
+        $template = <<<'PATTERN'
+~\b(?:fill_template\s|sed\s+(?:-\S+\s+)*['"]s[^\w\s])~
+PATTERN;
+
+        if (str_contains($command, '.json') && preg_match($template, $command) === 1) {
+            return true;
+        }
+
+        $literal = <<<'PATTERN'
+~\b(?:printf|echo|cat)\s.*\{\s*(?:\\)?"[\w-]+(?:\\)?"\s*:~
+PATTERN;
+
+        if (preg_match($literal, $command) !== 1) {
+            return false;
+        }
+
+        $arguments = preg_split('/\s+>>?/', $command, 2)[0] ?? $command;
+        $expandable = (string) preg_replace("~'[^']*'~", '', $arguments);
+        $expansions = str_replace('\$', '', $expandable);
+
+        return preg_match('/\{\{[a-zA-Z_]\w*\}\}|\{[^}]*%[sd]/', $arguments) === 1
+            || preg_match('/\$(?:[a-zA-Z_{(0-9?@*])/', $expansions) === 1;
     }
 
     /**
@@ -267,7 +341,7 @@ final class ShellScript
         }
 
         // Quoted text is words, not code: a "for" in a message names no loop variable.
-        $line = (string) preg_replace('/"(?:[^"\\\\]|\\\\.)*"|\'[^\']*\'/', '""', $line);
+        $line = self::withoutQuotes($line);
         $names = [];
         preg_match_all('/'.self::STATEMENT_START.'(?:local\s+|export\s+|readonly\s+)?('.self::NAME.')=/', $line, $assigned);
         preg_match_all('/\bfor\s+('.self::NAME.')\b/', $line, $looped);
@@ -284,6 +358,11 @@ final class ShellScript
         }
 
         return array_values(array_unique(array_diff($names, ['do', 'IFS'])));
+    }
+
+    private static function withoutQuotes(string $line): string
+    {
+        return (string) preg_replace('/"(?:[^"\\\\]|\\\\.)*"|\'[^\']*\'/', '""', $line);
     }
 
     /**
