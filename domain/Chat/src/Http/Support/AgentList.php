@@ -94,10 +94,32 @@ final readonly class AgentList
 
     /**
      * @param  list<string>  $ids
+     * @return list<AgentOptionData>
+     */
+    public function selected(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->optionsOf($this->extra($ids, $this->pairChatIds()));
+    }
+
+    public function suggestedName(): string
+    {
+        $count = $this->agents->visibleQuery()->notDeleted()
+            ->whereNotIn('agents.id', ScriptEditorBinding::findAgentIds())
+            ->limit(self::PAGE_SIZE)->pluck('agents.id')->count();
+
+        return 'Agent '.($count + 1);
+    }
+
+    /**
+     * @param  list<string>  $ids
      */
     public function folded(array $ids): AgentPageData
     {
-        $agents = $this->optionsOf($this->extra($ids, $this->pairChatIds()));
+        $agents = $this->selected($ids);
         $active = array_filter($agents, fn (AgentOptionData $agent) => $agent->sessionId !== null && ! $agent->isRetired);
 
         return AgentPageData::from(['agents' => array_values($active), 'next' => Optional::create()]);

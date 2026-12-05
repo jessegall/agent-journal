@@ -1,157 +1,257 @@
-import { load, LoaderCancelled, chatEarlierOutput, chatLaterOutput } from "@shared/loaders";
+import { router, usePage, usePoll, useProp } from "@inertiajs/vue3";
+import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
+import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
+import type { Ref } from "vue";
+import type { StreamPositionData, TerminalFragmentData, TerminalLinesPageData, TerminalStatusData } from "@generated/types/chat";
+import type { ScrollReadFailureData, TerminalScrollScopeData } from "@generated/types/core";
 import { listenOnUserChannel } from "@shared/liveEvents";
-import type { EarlierOutputData, LaterOutputData, OutputBlockData } from "@generated/types/chat";
-import { computed, onScopeDispose, ref, watch } from "vue";
+import { onReconnected } from "@shared/retainedPages";
+import { terminalLines } from "./terminalLines";
 
-/**
- * What a terminal holds: its lines, a block for each stream, where its earlier lines continue and where its newer lines
- * start.
- */
-export type TerminalOutput = {
-    blocks: readonly OutputBlockData[];
-    earlier: EarlierOutputData | null;
-    later: LaterOutputData | null;
-};
+const outputChanged = "process.output-changed";
+const nextReadBudget = 16 * 1024;
+const hostByteBudget = 256 * 1024;
+const initialLineLimit = 100;
+const statusInterval = 5_000;
+const byteReads = new Set<string>();
 
-const OUTPUT_CHANGED_EVENT = "process.output-changed";
+export type TerminalAnchor = StreamPositionData & { top: number };
 
-/**
- * A block the terminal holds and changes: its own copy of the lines and the open flag.
- */
-type HeldBlock = { stream: OutputBlockData["stream"]; lines: string[]; isLastLineOpen: boolean };
 
-function heldCopyOf(block: OutputBlockData): HeldBlock {
-    return { stream: block.stream, lines: [...block.lines], isLastLineOpen: block.isLastLineOpen };
-}
+export function useTerminalOutput(
+    scope: TerminalScrollScopeData,
+    scroll: Readonly<Ref<InfiniteScrollRef | null>>,
+    dock: boolean,
+    rememberKey: string,
+    renew: () => void,
+) {
+    const page = usePage();
+    const { value: output } = useProp<TerminalLinesPageData | ScrollReadFailureData>(scope.output);
+    const { value: status } = useProp<TerminalStatusData | ScrollReadFailureData>(scope.status);
+    const failed = ref(false);
+    const denied = ref(false);
+    const shownLimit = ref(initialLineLimit);
+    const finalized = ref(false);
+    let cancel: (() => void) | undefined;
+    let active = false;
+    let dirty = false;
+    let finalReadWanted = false;
+    let pollingDelay = statusInterval;
+    let retryAt = 0;
+    const restore = ref<TerminalAnchor>();
+    const position = ref<TerminalAnchor>();
 
-/**
- * A terminal's lines kept current: scrolling up reads the earlier lines a page at a time, and each time its run says it
- * printed more, it reads only the lines after its own cursor and adds them below. What the server sends again replaces
- * the lines until earlier lines were read, and from then the terminal keeps its own.
- */
-export function useTerminalOutput(sent: () => TerminalOutput) {
-    const blocks = ref<HeldBlock[]>([]);
-    const earlier = ref<EarlierOutputData | null>(null);
-    const later = ref<LaterOutputData | null>(null);
-    const hasReadEarlier = ref(false);
-    const isReadingEarlier = ref(false);
-    const hasFailed = ref(false);
-    let isReadingLater = false;
-    let isLaterWanted = false;
+    const current = computed(() => {
+        const answer = output.value;
+        if (denied.value || status.value?.status === "denied" || answer?.status !== "ready" || !("fragments" in answer)) return undefined;
+        return answer.scope === scope.output && page.scrollProps?.[scope.output] !== undefined ? answer : undefined;
+    });
+    const run = computed(() => {
+        const answer = status.value;
+        return answer?.status === "ready" && "ends" in answer ? answer : undefined;
+    });
+    const fragments = computed(() => current.value?.fragments ?? []);
+    const allLines = computed(() => terminalLines(fragments.value, finalized.value, dock));
+    const lines = computed(() => allLines.value.slice(-shownLimit.value));
+    const hasHiddenLines = computed(() => allLines.value.length > shownLimit.value);
+    const byteEnds = computed(() => {
+        const ends = new Map<string, number>();
+        for (const fragment of fragments.value) {
+            ends.set(fragment.stream, Math.max(ends.get(fragment.stream) ?? 0, fragment.endByte));
+        }
+        return ends;
+    });
+    const params: ReloadOptions = {
+        data: { occurrence: scope.token },
+        preserveErrors: true,
+        onStart: () => {
+            byteReads.add(scope.output);
+            active = true;
+        },
+        onCancelToken: (token) => (cancel = token.cancel),
+        onNetworkError: fail,
+        onHttpException: fail,
+        onFinish: finish,
+    };
 
-    watch(sent, adopt, { immediate: true });
-
-    const lines = computed(() => blocks.value.flatMap((block) => block.lines));
-    const hasEarlier = computed(() => earlier.value !== null);
-
-    function adopt(output: TerminalOutput): void {
-        if (hasReadEarlier.value) return;
-
-        blocks.value = output.blocks.map(heldCopyOf);
-        earlier.value = output.earlier;
-        later.value = output.later;
+    function size(): number {
+        return [...byteEnds.value.values()].reduce((total, end) => total + end, 0);
     }
 
-    async function readEarlier(): Promise<void> {
-        const from = earlier.value;
+    function fail(): false {
+        failed.value = true;
+        dirty = true;
+        retryAt = Date.now() + pollingDelay;
+        pollingDelay = Math.min(30_000, pollingDelay * 2);
+        return false;
+    }
 
-        if (from === null || isReadingEarlier.value) return;
+    function succeed(): void {
+        failed.value = false;
+        pollingDelay = statusInterval;
+        retryAt = 0;
+    }
 
-        isReadingEarlier.value = true;
-        hasFailed.value = false;
+    function finish(): void {
+        byteReads.delete(scope.output);
+        active = false;
+        cancel = undefined;
+        if (!denied.value && Date.now() >= retryAt) drain();
+    }
 
-        try {
-            const reply = await load(chatEarlierOutput, from);
+    function seed(anchor?: TerminalAnchor): void {
+        if (active || denied.value) return;
+        if (!hasRoom(true)) {
+            fail();
+            return;
+        }
 
-            if (reply.status !== "ok") {
-                hasFailed.value = true;
+        finalized.value = false;
+        finalReadWanted = false;
+        router.reload({
+            ...params,
+            only: [scope.output],
+            reset: [scope.output],
+            preserveUrl: true,
+            data: { occurrence: scope.token, terminalStream: anchor?.stream, terminalByte: anchor?.byte },
+            onSuccess: () => {
+                succeed();
+                restore.value = anchor;
+            },
+        });
+    }
+
+    function keepPosition(anchor: TerminalAnchor | undefined): void {
+        position.value = anchor;
+        router.remember(anchor, rememberKey);
+    }
+
+    function statusOptions(): ReloadOptions {
+        return {
+            ...params,
+            only: [scope.status],
+            onStart: () => (active = true),
+            preserveUrl: true,
+            onBefore: () => !denied.value && !active && Date.now() >= retryAt,
+            onSuccess: () => {
+                dirty = false;
+                succeed();
+                if (finalReadWanted && run.value?.finished && !hasUnseenBytes()) {
+                    finalized.value = true;
+                    poll.stop();
+                }
+            },
+        };
+    }
+
+    const poll = usePoll(statusInterval, statusOptions, { autoStart: false, mode: "rest", background: "pause" });
+
+    function readStatus(): void {
+        if (active || denied.value || Date.now() < retryAt) return;
+        router.reload(statusOptions());
+    }
+
+    function hasUnseenBytes(): boolean {
+        return run.value?.ends.some(({ stream, byte }) => (byteEnds.value.get(stream) ?? 0) < byte) ?? false;
+    }
+
+    function hasRoom(replacing = false): boolean {
+        const bytes = Object.entries(page.props).reduce((total, [name, prop]) => {
+            if (replacing && name === scope.output) return total;
+            if (!name.startsWith("terminalOutput_") || typeof prop !== "object" || prop === null || !("fragments" in prop)) {
+                return total;
+            }
+            return total + (prop.fragments as TerminalFragmentData[])
+                .reduce((sum, { startByte, endByte }) => sum + endByte - startByte, 0);
+        }, 0);
+
+        return bytes + (byteReads.size + 1) * nextReadBudget <= hostByteBudget;
+    }
+
+    function drain(): void {
+        const observed = run.value;
+        const shown = current.value;
+
+        if (active || denied.value || finalized.value || failed.value) return;
+        if (shown === undefined || (observed !== undefined && shown.segmentId !== observed.segmentId)) {
+            seed();
+            return;
+        }
+        if (dirty || observed === undefined) {
+            readStatus();
+            return;
+        }
+        if (hasUnseenBytes() && scroll.value?.hasNext()) {
+            if (!hasRoom()) {
+                seed(position.value);
                 return;
             }
-
-            hasReadEarlier.value = true;
-            reply.value.blocks.slice().reverse().forEach(prepend);
-            earlier.value = reply.value.earlier;
-        } catch (error) {
-            if (!(error instanceof LoaderCancelled)) hasFailed.value = true;
-        } finally {
-            isReadingEarlier.value = false;
-        }
-    }
-
-    async function readLater(): Promise<void> {
-        const from = later.value;
-
-        if (from === null) return;
-
-        if (isReadingLater) {
-            isLaterWanted = true;
+            const before = size();
+            scroll.value.fetchNext({ onSuccess: () => {
+                succeed();
+                if (size() <= before) retryAt = Date.now() + statusInterval;
+            } });
             return;
         }
-
-        isReadingLater = true;
-
-        try {
-            const reply = await load(chatLaterOutput, from);
-
-            if (reply.status === "ok") {
-                reply.value.blocks.forEach(append);
-                later.value = reply.value.later;
-            }
-        } catch (error) {
-            if (!(error instanceof LoaderCancelled)) throw error;
-        } finally {
-            isReadingLater = false;
-        }
-
-        if (isLaterWanted) {
-            isLaterWanted = false;
-            await readLater();
+        if (observed.finished && !hasUnseenBytes() && !finalReadWanted) {
+            finalReadWanted = true;
+            readStatus();
         }
     }
 
-    function prepend(block: OutputBlockData): void {
-        const first = blocks.value[0];
-
-        if (first !== undefined && first.stream === block.stream) {
-            first.lines.unshift(...block.lines);
+    function earlier(): void {
+        if (hasHiddenLines.value) {
+            shownLimit.value += initialLineLimit;
             return;
         }
-
-        blocks.value.unshift(heldCopyOf(block));
-    }
-
-    function append(block: OutputBlockData): void {
-        const kept = blocks.value.findLast((each) => each.stream === block.stream);
-
-        if (kept === undefined) {
-            if (block.lines.length > 0) blocks.value.splice(positionOf(block), 0, heldCopyOf(block));
+        if (!hasRoom()) {
+            seed(position.value);
             return;
         }
-
-        if (kept.isLastLineOpen) kept.lines.pop();
-
-        kept.lines.push(...block.lines);
-        kept.isLastLineOpen = block.isLastLineOpen;
+        shownLimit.value += initialLineLimit;
+        scroll.value?.fetchPrevious({ onSuccess: succeed });
     }
 
-    /**
-     * Where a stream's first block goes: before the block of the first stream the terminal shows after it.
-     */
-    function positionOf(block: OutputBlockData): number {
-        const order = later.value?.starts.map((start) => start.stream) ?? [];
-        const rank = order.indexOf(block.stream);
-        const after = blocks.value.findIndex((each) => order.indexOf(each.stream) > rank);
-
-        return after === -1 ? blocks.value.length : after;
+    function wake(): void {
+        finalized.value = false;
+        finalReadWanted = false;
+        dirty = true;
+        if (!active) readStatus();
     }
 
-    const stopListening = listenOnUserChannel(OUTPUT_CHANGED_EVENT, (payload) => {
-        const runId = (payload as { runId?: string }).runId;
+    function retry(): void {
+        succeed();
+        if (current.value === undefined) seed();
+        else wake();
+    }
 
-        if (later.value !== null && runId === later.value.runId) void readLater();
+    watch(scroll, drain);
+    watch([output, status], ([bytes, state]) => {
+        if (bytes?.status === "denied" || state?.status === "denied") {
+            denied.value = true;
+            cancel?.();
+            poll.stop();
+            router.clearHistory();
+        }
+        if (bytes?.status === "expired") renew();
+    });
+    const stopListening = listenOnUserChannel(outputChanged, (payload) => {
+        if ((payload as { runId?: string }).runId === scope.runId) wake();
+    });
+    onReconnected(wake);
+    onMounted(() => {
+        seed(router.restore<TerminalAnchor>(rememberKey));
+        poll.start();
+    });
+    onScopeDispose(() => {
+        denied.value = true;
+        poll.stop();
+        cancel?.();
+        stopListening();
+        byteReads.delete(scope.output);
+        router.replaceProp(scope.output, undefined);
+        router.replaceProp(scope.status, undefined);
     });
 
-    onScopeDispose(stopListening);
-
-    return { lines, hasEarlier, isReadingEarlier, hasFailed, readEarlier, readLater };
+    return { current, lines, run, params, denied, failed, hasHiddenLines, earlier, retry, wake, restore, keepPosition };
 }

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PropType } from "vue";
 import { provideHostKey } from "@shared/hostKey";
-import { CHAT_DOCK_HEADER } from "../../chatReload";
 import type { ChatData, ConversationData } from "@generated/types/chat";
 
 type Reload = { only: string[]; headers?: Record<string, string> };
@@ -21,9 +20,8 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 vi.mock("./ChatPane.vue", () => ({
     default: {
-        props: ["chat", "loadMore"],
-        template:
-            '<section data-pane :data-agent="chat.selectedAgentId" @click="loadMore(\'page-2\')">{{ chat.conversation?.agentId }}</section>',
+        props: ["chat"],
+        template: '<section data-pane :data-agent="chat.selectedAgentId">{{ chat.conversation?.agentId }}</section>',
     },
 }));
 
@@ -31,7 +29,7 @@ const { default: ChatSection } = await import("./ChatSection.vue");
 
 function chatWith(selectedAgentId: string): ChatData {
     return {
-        agents: [
+        selectedAgents: [
             { id: "agent-2", sessionId: null },
             { id: "agent-3", sessionId: null },
         ],
@@ -68,15 +66,5 @@ describe("ChatSection", () => {
         expect(chat.findAll("[data-pane]")).toHaveLength(1);
         expect(chat.get("[data-pane]").text()).toBe("agent-2");
         expect(reloads).toEqual([]);
-    });
-
-    it("reads the dock's next page by reloading the chat prop alone, the page named in the chat's header", async () => {
-        const chat = mountOnChatPage(chatWith("agent-2"));
-        await flushPromises();
-
-        await chat.get("[data-pane]").trigger("click");
-
-        expect(reloads).toHaveLength(1);
-        expect(reloads[0]).toMatchObject({ only: ["chat"], headers: { [CHAT_DOCK_HEADER]: "page-2" } });
     });
 });

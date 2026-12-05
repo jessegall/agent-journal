@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Http\Enums\ScrollReadStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -23,5 +24,8 @@ final class AgentPageData extends Data
         #[DataCollectionOf(AgentOptionData::class)]
         public readonly array $agents,
         public readonly AgentPageCursorData|Optional $next,
+        public readonly ScrollReadStatus|Optional $status,
+        public readonly AgentChoiceScopeData|Optional $scope,
+        public readonly int|Optional $requestId,
     ) {}
 }

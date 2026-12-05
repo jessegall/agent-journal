@@ -1,111 +1,71 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import { defineComponent, nextTick, ref } from "vue";
-import type { ChatEntryData, ChatItemsPageData, ConversationData } from "@generated/types/chat";
-import { notifyChatAccessEnded } from "@shared/chatAccess";
-import { useChatTimeline } from "./useChatTimeline";
-import type { ChatTimelineClient, ChatTimelineView } from "./useChatTimeline";
+import type { ReloadOptions } from "@inertiajs/core";
+import { describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick, reactive, ref } from "vue";
+import type { ChatScrollScopeData, ChatScrollScopesData } from "@generated/types/core";
+import { provideChatScrollScopes, useChatScrollScope } from "./useChatScrollScopes";
 
-function entry(number: number, body = `message ${number}`): ChatEntryData {
+const requests: ReloadOptions[] = vi.hoisted(() => []);
+const page = reactive({ url: "/chat/host", props: { chatScrollScopes: undefined as ChatScrollScopesData | undefined } });
+
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => page,
+    router: { reload: (options: ReloadOptions) => requests.push(options) },
+}));
+vi.mock("@shared/protectedView", () => ({ protectedViewGeneration: ref(0) }));
+
+function scope(slot: string, key: string): ChatScrollScopeData {
     return {
-        id: `m${number}`,
-        type: "message",
-        groupNumber: number,
-        author: "user:ada",
-        authorLabel: "Ada",
-        createdAt: `2026-11-25T10:00:${String(number).padStart(2, "0")}Z`,
-        message: {
-            id: `m${number}`,
-            number,
-            body,
-            targetMessageId: null,
-            targetNumber: null,
-            isReadByViewer: false,
-        },
-    } as ChatEntryData;
-}
-
-function conversationOf(entries: ChatEntryData[], hasOlder = false): ConversationData {
-    return {
-        inboxId: "design",
-        viewer: "user:bea",
-        participants: [],
-        hasOlder,
-        entries,
-    } as unknown as ConversationData;
-}
-
-/**
- * A server whose reads of older entries wait until the test releases them, so a read can still be out when the
- * chat is lost.
- */
-function heldClient() {
-    const releases: (() => void)[] = [];
-    const client: ChatTimelineClient = {
-        rows: () =>
-            new Promise<ChatItemsPageData>((resolve) =>
-                releases.push(() => resolve({ entries: [entry(1), entry(2)], hasOlder: false } as ChatItemsPageData)),
-            ),
-    };
-
-    return {
-        client,
-        releaseAll: () => releases.splice(0).forEach((release) => release()),
+        slot, inboxId: "inbox", binding: null, record: null, token: "token-" + key,
+        history: "chatHistory_" + key, review: "chatReview_" + key,
+        before: "chatBefore_" + key, dock: "dockCards_" + key, dockAfter: "dockAfter_" + key,
     };
 }
 
-function mountTimeline(conversation: ReturnType<typeof ref<ConversationData | undefined>>, client: ChatTimelineClient) {
-    let view: ChatTimelineView | undefined;
-    mount(
-        defineComponent({
-            setup() {
-                view = useChatTimeline(conversation as never, client);
+function answer(request: ReloadOptions, scopes: ChatScrollScopeData[]): void {
+    page.props.chatScrollScopes = { registration: Number((request.data as Record<string, unknown> | undefined)?.registration), scopes, terminals: [] };
+    request.onSuccess?.(page as never);
+    request.onFinish?.({} as never);
+}
 
-                return () => null;
+describe("chat scroll registration", () => {
+    it("coalesces mounts into one snapshot and ignores the earlier answer", async () => {
+        requests.length = 0;
+        const beside = ref(true);
+        const Pane = defineComponent({
+            props: { slotName: { type: String, required: true } },
+            setup(props) {
+                const shown = useChatScrollScope(props.slotName, ref("inbox"));
+                return () => h("span", { "data-scope": shown.scope.value?.history });
             },
-        }),
-    );
+        });
+        const Host = defineComponent({
+            setup() {
+                provideChatScrollScopes();
+                return () => [h(Pane, { key: "main", slotName: "main" }),
+                    beside.value ? h(Pane, { key: "beside", slotName: "beside" }) : null];
+            },
+        });
+        const view = mount(Host);
 
-    return view as ChatTimelineView;
-}
-
-function shownIds(view: ChatTimelineView): string[] {
-    return view.entries.value.map((shown) => shown.id);
-}
-
-describe("useChatTimeline", () => {
-    it("merges a newer page by id, so a changed entry replaces the one it held", async () => {
-        const conversation = ref<ConversationData | undefined>(conversationOf([entry(10)]));
-        const view = mountTimeline(conversation, heldClient().client);
+        expect(requests).toHaveLength(1);
+        answer(requests[0], [scope("main", "old")]);
         await nextTick();
+        expect(view.find('[data-scope="chatHistory_old"]').exists()).toBe(false);
 
-        conversation.value = conversationOf([entry(10, "edited"), entry(11)]);
+        expect((requests[1].data as Record<string, unknown> | undefined)?.slots).toEqual([
+            { slot: "main", binding: undefined, record: undefined, token: undefined }, { slot: "beside", binding: undefined, record: undefined, token: undefined },
+        ]);
+        answer(requests[1], [scope("main", "main"), scope("beside", "beside")]);
         await nextTick();
+        expect(view.findAll("[data-scope]").map((item) => item.attributes("data-scope")))
+            .toEqual(["chatHistory_main", "chatHistory_beside"]);
 
-        expect(shownIds(view)).toEqual(["m10", "m11"]);
-        expect(view.entries.value[0].message?.body).toBe("edited");
-        expect(view.unreadShown.value).toEqual(["m10", "m11"]);
-    });
-
-    it("clears a lost chat, ignores the older read still out, and a rejoin starts from the fresh page", async () => {
-        const conversation = ref<ConversationData | undefined>(conversationOf([entry(10)], true));
-        const server = heldClient();
-        const view = mountTimeline(conversation, server.client);
+        beside.value = false;
         await nextTick();
-
-        const olderRead = view.loadOlder();
-        notifyChatAccessEnded("design");
-        server.releaseAll();
-        await olderRead;
-
-        expect(view.accessEnded.value).toBe(true);
-        expect(view.entries.value).toEqual([]);
-
-        conversation.value = conversationOf([entry(10), entry(11), entry(12)]);
-        await nextTick();
-
-        expect(view.accessEnded.value).toBe(false);
-        expect(shownIds(view)).toEqual(["m10", "m11", "m12"]);
+        expect((requests[2].data as Record<string, unknown> | undefined)?.slots).toEqual([{ slot: "main", binding: undefined, record: undefined, token: "token-main" }]);
+        expect(view.find('[data-scope="chatHistory_beside"]').exists()).toBe(false);
+        view.unmount();
     });
 });

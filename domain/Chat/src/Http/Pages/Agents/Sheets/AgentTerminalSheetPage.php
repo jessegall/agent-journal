@@ -8,6 +8,7 @@ use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Data\AgentTerminalData;
+use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,6 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentTerminalSheetPage extends AgentSheetPageLayout
 {
+    use HasChatScroll;
+
     public const string ROUTE = 'agents.terminal';
 
     #[Resolver(AgentTerminalResolver::class)]
@@ -36,6 +39,11 @@ final class AgentTerminalSheetPage extends AgentSheetPageLayout
     public static function route(): string
     {
         return self::ROUTE;
+    }
+
+    public function with(): array
+    {
+        return [...parent::with(), ...$this->scroll->properties()];
     }
 
     protected static function sheetComponent(): PageComponentData

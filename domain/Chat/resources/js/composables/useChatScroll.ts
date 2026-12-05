@@ -71,15 +71,13 @@ export function useChatScroll(
         to(element, Math.max(0, element.scrollHeight - element.clientHeight));
     }
 
-    watch([itemKeys, pendingKey, viewerKey], ([keys, sent, viewer], [previous, lastSent]) => {
+    watch([itemKeys, pendingKey, viewerKey], ([, sent, viewer], [, lastSent]) => {
         const element = log.value;
 
         if (element === null) {
             return;
         }
 
-        const heightBefore = element.scrollHeight;
-        const loadedAbove = previous.length > 0 && keys.at(-1) === previous.at(-1) && keys[0] !== previous[0];
         const justSent = sent !== undefined && sent !== lastSent;
 
         if (justSent) {
@@ -95,10 +93,6 @@ export function useChatScroll(
                 content.value
                     ?.querySelector<HTMLElement>(`[data-scroll-key="${CSS.escape(sent)}"]`)
                     ?.classList.add("chat-message-land");
-            }
-
-            if (mode === "free" && loadedAbove) {
-                to(element, element.scrollTop + element.scrollHeight - heightBefore);
             }
 
             position();

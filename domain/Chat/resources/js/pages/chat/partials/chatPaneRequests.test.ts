@@ -20,6 +20,7 @@ vi.mock("@shared/protectedView", () => ({
 }));
 vi.mock("../../../composables/useConversationIntents", () => ({
     useConversationIntents: () => ({
+        confirmedIds: () => [],
         rows: (entries: unknown[]) => entries.map((entry) => ({ kind: "entry", entry })),
         settle: () => undefined,
         recoveryEntries: () => [],
@@ -31,18 +32,21 @@ vi.mock("../../../composables/useChatTimeline", async () => {
     const { computed, ref } = await import("vue");
 
     return {
-        chatTimelineFor: () => ({}),
         useChatTimeline: (conversation: {
             value?: { entries?: { message: { id: string; isReadByViewer: boolean } }[] };
         }) => ({
             entries: computed(() => conversation.value?.entries ?? []),
-            unreadShown: computed(() =>
-                (conversation.value?.entries ?? [])
-                    .filter((entry) => !entry.message.isReadByViewer)
-                    .map((entry) => entry.message.id),
-            ),
-            hasOlder: ref(false),
-            loadOlder: vi.fn(),
+            scope: ref({ history: "chatHistory_test", dock: "dockCards_test" }),
+            scroller: ref(null),
+            ready: ref(true),
+            params: ref({}),
+            arrivals: ref([]),
+            receiptIds: ref([]),
+            readReceipts: ref([]),
+            failed: ref(false),
+            anchored: ref(false),
+            restore: ref(undefined),
+            showingNewer: ref(false),
             accessEnded: ref(false),
         }),
     };
@@ -60,9 +64,8 @@ const PROP = "window_chat_conversation";
 
 // The owner's group chat with one message the owner has not read yet.
 const chat = {
-    agents: [],
+    selectedAgents: [],
     selectedAgentId: null,
-    nextAgents: undefined,
     chats: [],
     canCreateChats: false,
     conversation: {
@@ -91,38 +94,18 @@ function pane() {
     return mount(ChatPane, {
         props: {
             chat,
-            agentUrl: () => "/chat",
-            questionUrl: () => "/chat?question=1",
-            loadMore: () => undefined,
             protectedProp: PROP,
         },
     });
 }
 
 describe("the Inertia posts of the chat pane, as the page sends them", () => {
-    it("marks the rows it shows as read, and refuses a question asked of the viewer", async () => {
+    it("sends the read request for visible messages", async () => {
         const shown = pane();
         revealedProps.value = new Set([PROP]);
         await flushPromises();
+        shown.findComponent({ name: "MessageList" }).vm.$emit("seen", [RECORDED.message]);
         holdsContract("chat-read", sent.at(-1));
-
-        shown.findComponent({ name: "MessageList" }).vm.$emit("decline", { id: RECORDED.question });
-        await flushPromises();
-        holdsContract("chat-refuse", sent.at(-1));
         shown.unmount();
-    });
-
-    it("marks what it shows as read again when the user comes back to the page, with no link to press", async () => {
-        const shown = pane();
-        revealedProps.value = new Set([PROP]);
-        await flushPromises();
-        const before = sent.length;
-        vi.spyOn(document, "hasFocus").mockReturnValue(true);
-
-        window.dispatchEvent(new Event("focus"));
-        await flushPromises();
-
-        holdsContract("chat-read", sent.at(-1));
-        expect([sent.length - before, shown.text().includes("Read shown messages")]).toEqual([1, false]);
     });
 });

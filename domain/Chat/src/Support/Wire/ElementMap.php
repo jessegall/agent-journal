@@ -16,6 +16,7 @@ use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Exceptions\ElementMapInvalid;
 use Domain\Chat\Support\Cards\Button;
+use Domain\Chat\Data\TerminalSelectorData;
 use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\CountedProgress;
 use Domain\Chat\Support\Cards\Disclosure;
@@ -140,15 +141,13 @@ final class ElementMap
     {
         $open = DestinationField::named('open');
         $stream = EnumField::named('stream', ConsoleStream::class);
-        $blocks = DataField::named('blocks', ConsoleOutput::BLOCKS_TYPE);
-        $earlier = DataField::named('earlier', ConsoleOutput::EARLIER_TYPE);
-        $later = DataField::named('later', ConsoleOutput::LATER_TYPE);
+        $selector = DataField::named('selector', TerminalSelectorData::WIRE_TYPE);
         $messages = ExcerptField::named('messages');
         $emphasis = EnumField::named('emphasis', Emphasis::class);
         $target = DestinationField::named('target');
         $html = TextField::named('html');
 
-        $this->element(ConsoleOutput::class, ElementType::ConsoleOutput, $stream, $blocks, $earlier, $later, $open);
+        $this->element(ConsoleOutput::class, ElementType::ConsoleOutput, $stream, $selector, $open);
         $this->element(MessagesExcerpt::class, ElementType::MessagesExcerpt, $messages, $open);
         $this->element(Button::class, ElementType::Button, $label, $emphasis, $target);
         $this->element(RichText::class, ElementType::RichText, $html);

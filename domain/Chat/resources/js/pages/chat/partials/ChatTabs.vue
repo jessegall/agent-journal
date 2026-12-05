@@ -13,13 +13,13 @@ import Toast from "@components/feedback/Toast.vue";
 import { useAppContext } from "@shared/appContext";
 import { chatFoldedChats, load } from "@shared/loaders";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
+import type { AgentOptionData } from "@generated/types/chat";
 import { agentStateOf, driverOf } from "../../../sessionStyles";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ConversationMenu from "./ConversationMenu.vue";
 import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarRequests";
 import { chooseChat } from "../../../chatChoice";
-import { router } from "@inertiajs/vue3";
+import { router, useProp } from "@inertiajs/vue3";
 import { newChat } from "@generated/routes/chat";
 
 /**
@@ -28,8 +28,6 @@ import { newChat } from "@generated/routes/chat";
  */
 const props = defineProps<{
     agents: AgentOptionData[];
-    // Where the chat list's next page starts; none when the agents given are all there are.
-    nextAgents?: AgentPageCursorData;
     selectedAgentId: string | undefined;
     // The chats that have a column side by side, which their tabs underline.
 }>();
@@ -38,9 +36,25 @@ const { viewer } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const openChats = useOpenChats(viewerId);
 
-const tabs = computed(() =>
-    openChats.chats.agentIds.flatMap((id) => props.agents.filter((agent) => agent.id === id && !agent.isRetired)),
-);
+const { value: openSummaries } = useProp<AgentOptionData[]>("chatTabAgents");
+const tabAgents = computed(() => [...props.agents, ...(openSummaries.value ?? [])]);
+const tabs = computed(() => openChats.chats.agentIds.flatMap((id) => {
+    const agent = tabAgents.value.find((item) => item.id === id && !item.isRetired);
+    return agent === undefined ? [] : [agent];
+}));
+
+function readTabs(): void {
+    router.reload({
+        only: ["chatTabAgents"],
+        data: { tabAgents: openChats.chats.agentIds.slice(0, 20) },
+        preserveUrl: true,
+        preserveErrors: true,
+    });
+}
+
+onMounted(readTabs);
+watch(() => [...openChats.chats.agentIds], readTabs);
+watch(() => props.agents, readTabs);
 const otherFolded = ref<AgentOptionData[]>([]);
 const foldedMissing = computed(() =>
     openChats.chats.foldedAgentIds.filter((id) => !props.agents.some((agent) => agent.id === id)),
@@ -251,8 +265,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                 </Menu>
             </template>
             <ConversationMenu
-                :agents="agents"
-                :next-agents="nextAgents"
+                :agents="tabs"
                 :selected-agent-id="selectedAgentId"
                 :open-agent-ids="openChats.chats.agentIds"
                 @new-chat="openNewChat"

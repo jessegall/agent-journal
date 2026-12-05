@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { provideChatScrollScopes } from "../composables/useChatScrollScopes";
 import Button from "@components/button/Button.vue";
 import Chip from "@components/display/Chip.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
@@ -10,10 +11,16 @@ import Icon from "@components/icon/Icon.vue";
 import { router, usePage } from "@inertiajs/vue3";
 import type { ScriptEditorChatData } from "@generated/types/chat";
 import { keyedPost } from "@shared/keyedPost";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import ChatPane from "../pages/chat/ChatPane.vue";
 
-const props = defineProps<{ workingVersion: number; texts: Record<string, string>; hasTests: boolean }>();
+provideChatScrollScopes();
+const props = defineProps<{
+    workingVersion?: number;
+    texts?: Record<string, string>;
+    hasTests?: boolean;
+    recordKey?: string;
+}>();
 
 // The panel's own words; the page's texts give only the shared ones, Try again and the unanswered notice.
 const words = {
@@ -37,21 +44,30 @@ const words = {
     loading: "Loading the script editor chat…",
     readFailed: "The chat could not be read",
     testResults: "See test results",
+    retry: "Try again",
+    noAnswer: "The journal did not answer",
 };
 const emit = defineEmits<{ showTests: [] }>();
-const page = usePage<{ scriptEditorChat?: ScriptEditorChatData }>();
-const editor = computed(() => page.props.scriptEditorChat);
+const page = usePage<{ scriptEditorChat?: ScriptEditorChatData | null }>();
+const answeredFor = ref<string | undefined>();
+const editor = computed(() => answeredFor.value === props.recordKey ? page.props.scriptEditorChat : undefined);
 const isSubmitting = ref(false);
 const readFailed = ref(false);
 const notice = ref("");
-const agent = computed(() => editor.value?.chat?.agents.find(({ id }) => id === editor.value?.chat?.selectedAgentId));
+const agent = computed(() => editor.value?.chat?.selectedAgents.find(({ id }) => id === editor.value?.chat?.selectedAgentId));
 const capabilities = computed(() => [words.reads, words.writes, words.checks, words.tests, words.saves]);
 
 function load(): void {
     readFailed.value = false;
+    const record = props.recordKey;
     router.reload({
         only: ["scriptEditorChat"],
         preserveErrors: true,
+        preserveUrl: true,
+        data: { editorRecord: record },
+        onSuccess: () => {
+            if (record === props.recordKey) answeredFor.value = record;
+        },
         onHttpException: failedRead,
         onNetworkError: failedRead,
     });
@@ -63,6 +79,11 @@ function failedRead(): false {
 }
 
 onMounted(load);
+watch(() => props.recordKey, load);
+const stopLive = router.on("live", (event) => {
+    if (props.recordKey !== undefined && event.detail.props.includes("chat")) load();
+});
+onScopeDispose(stopLive);
 
 function change(address: string): void {
     notice.value = "";
@@ -73,16 +94,14 @@ function change(address: string): void {
         crypto.randomUUID(),
         {
             onRefused: (reason) => (notice.value = reason ?? words.refused),
-            onUncertain: () => (notice.value = props.texts.noAnswer),
+            onUncertain: () => (notice.value = props.texts?.noAnswer ?? words.noAnswer),
+            onAccepted: load,
             onFinish: () => (isSubmitting.value = false),
         },
         ["scriptEditorChat"],
     );
 }
 
-function loadDock(token: string): void {
-    router.reload({ only: ["scriptEditorChat"], data: { dock: token }, preserveErrors: true });
-}
 </script>
 
 <template>
@@ -128,10 +147,10 @@ function loadDock(token: string): void {
                 </template>
                 <ChatPane
                     :chat="editor.chat"
-                    :load-more="loadDock"
                     protected-prop="scriptEditorChat"
                     :editor-working-version="workingVersion"
-                    :editor-position="editor.position ?? undefined"
+                    :editor-placement="editor.position ?? undefined"
+                    :editor-record="recordKey"
                 />
                 <template v-if="hasTests">
                     <div class="flex justify-end border-t border-line px-4 py-2">
@@ -173,10 +192,10 @@ function loadDock(token: string): void {
             </template>
         </div>
     </template>
-    <template v-else-if="readFailed">
+    <template v-else-if="readFailed || editor === null">
         <StatusBanner :title="words.readFailed" tone="danger" class="mx-4">
             <template #actions
-                ><Button size="sm" variant="bordered" @click="load">{{ texts.retry }}</Button></template
+                ><Button size="sm" variant="bordered" @click="load">{{ texts?.retry ?? words.retry }}</Button></template
             >
         </StatusBanner>
     </template>

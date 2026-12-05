@@ -6,10 +6,8 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Models\ProcessRun;
-use Domain\Chat\Support\Cards\ConsoleOutput;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Docking\DockedRun;
-use Domain\Chat\Support\RunTails;
 use Domain\Chat\Tests\Fixtures\Docking\OpenGate;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -37,9 +35,8 @@ final class DockedRunTest extends TestCase
     private function stateOf(ProcessRun $run): StateLabel|null
     {
         $run = ProcessRun::query()->acrossActors()->withAllSegments()->whereKey($run->id)->sole();
-        $printed = $this->app->make(RunTails::class)->of($run, ConsoleOutput::LINE_LIMIT);
         $context = new OpenGate()->contextFor($this->journal->actorCalled('Owner'));
 
-        return new DockedRun($run, $printed)->composeDockCard($context)->header->state;
+        return new DockedRun($run)->composeDockCard($context)->header->state;
     }
 }

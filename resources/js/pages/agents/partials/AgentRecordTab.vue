@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { InfiniteScroll, router } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { InfiniteScroll, router, usePage } from "@inertiajs/vue3";
+import { computed, onScopeDispose, ref, watch } from "vue";
+import Button from "@components/button/Button.vue";
+import { listenOnUserChannel } from "@shared/liveEvents";
+import { onReconnected } from "@shared/retainedPages";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import ListSkeleton from "@components/list/ListSkeleton.vue";
 import SearchField from "@components/form/SearchField.vue";
@@ -14,24 +17,52 @@ import type { AgentPageTargetData } from "@/generated/types/core";
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: AgentPageTargetData; list: AgentRecordListData; records: AgentItemPageData }>();
 
-const words = ref("");
-
+const page = usePage();
+const words = ref(props.records.search);
 const items = computed(() => props.records.items);
 const total = computed(() => props.records.total);
-const searching = computed(() => words.value.trim() !== "");
+const ready = computed(() => words.value.trim() === props.records.search);
+let cancel: (() => void) | undefined;
+const nextOptions = computed(() => {
+    const expected = props.records.total;
+    return {
+        data: { search: props.records.search },
+        onCancelToken: (token: { cancel: () => void }) => (cancel = token.cancel),
+        onFinish: () => (cancel = undefined),
+        onSuccess: () => {
+            if (props.records.total !== expected) rebase();
+        },
+    };
+});
+const searching = computed(() => props.records.search !== "");
 const closingLine = computed(() =>
     searching.value ? `${items.value.length} of ${total.value} ${props.list.label.toLowerCase()}` : `All ${total.value} ${props.list.label.toLowerCase()}`,
 );
 
-/** Reads the first page again with the words searched for, replacing the pages read so far. */
-function search(searched: string): void {
-    words.value = searched;
-    router.reload({
+function first(search: string): void {
+    cancel?.();
+    router.get(page.url, { search: search.trim(), page: 1 }, {
         only: ["records"],
-        data: { search: searched.trim() || undefined, page: undefined },
         reset: ["records"],
+        preserveScroll: true,
+        preserveState: true,
+        preserveErrors: true,
+        onCancelToken: (token) => (cancel = token.cancel),
+        onFinish: () => (cancel = undefined),
     });
 }
+
+function rebase(): void {
+    first(props.records.search);
+}
+
+watch(() => props.records.search, (search) => (words.value = search));
+onReconnected(rebase);
+const stopChanges = listenOnUserChannel("page.changed", rebase);
+onScopeDispose(() => {
+    stopChanges();
+    cancel?.();
+});
 </script>
 
 <template>
@@ -42,22 +73,34 @@ function search(searched: string): void {
             :label="`Search ${list.label.toLowerCase()}`"
             :search-delay="300"
             data-list-search
-            @search="search"
+            @search="first"
         />
-        <template v-if="items.length === 0">
+        <template v-if="ready && items.length === 0">
             <p class="px-1 py-3 text-small text-text-3" data-agent-records-empty>
                 {{ searching ? `Nothing matches "${words.trim()}"` : list.emptyNotice }}
             </p>
         </template>
-        <InfiniteScroll data="records" only-next preserve-url as="ul" class="flex flex-col">
-            <template v-for="row in items" :key="row.key">
-                <li><ListPageItem :item="row" :selected="false" /></li>
+        <Button v-if="records.page > 1 && items.length <= 25" variant="bare" @click="rebase">
+            Start at first page
+        </Button>
+        <InfiniteScroll
+            v-if="ready && page.scrollProps?.records"
+            :key="`${target.id}:${list.key}:${records.search}`"
+            data="records"
+            :params="nextOptions"
+            only-next
+            preserve-url
+            as="ul"
+            class="flex flex-col"
+        >
+            <template v-for="item in items" :key="item.key">
+                <li><ListPageItem :item="item" :selected="false" /></li>
             </template>
             <template #loading>
-                <ListSkeleton :label="`Loading more ${list.label.toLowerCase()}`" />
+                <ListSkeleton :label="'Loading more ' + list.label.toLowerCase()" />
             </template>
         </InfiniteScroll>
-        <template v-if="items.length >= total && (searching || items.length > 1)">
+        <template v-if="ready && items.length >= total && (searching || items.length > 1)">
             <p class="px-1 text-meta text-text-4" data-agent-records-count>{{ closingLine }}</p>
         </template>
     </div>

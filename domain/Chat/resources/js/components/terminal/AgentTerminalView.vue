@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { provideChatScrollScopes } from "../../composables/useChatScrollScopes";
 import { computed } from "vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
@@ -10,6 +11,7 @@ import TerminalCommandLine from "./TerminalCommandLine.vue";
  * An agent's terminal as it was sent: each command it ran on one line, oldest first, opening to what it printed.
  */
 defineOptions({ inheritAttrs: false });
+provideChatScrollScopes();
 const props = defineProps<{ terminal: AgentTerminalData }>();
 const emit = defineEmits<{ close: [] }>();
 const subline = computed(() => `Commands ${props.terminal.agentName} ran`);

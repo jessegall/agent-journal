@@ -65,7 +65,7 @@ final readonly class ChatWindowReader
         private QuestionSummaryReader $questions,
     ) {}
 
-    public function pageFor(ChatAgent|null $agent, Inbox $inbox, string|null $dockToken): ConversationData
+    public function pageFor(ChatAgent|null $agent, Inbox $inbox): ConversationData
     {
         $inboxResource = $inbox->asResource();
 
@@ -75,7 +75,6 @@ final readonly class ChatWindowReader
         $participants = $this->participantsFor($members);
         $capabilities = $this->capabilitiesOf($viewer, count($members));
         $reader = $this->viewerModel();
-        $page = $this->entriesOfPage($inbox->id, null, $reader);
 
         return ConversationData::from([
             'inboxId' => $inboxResource->id,
@@ -87,9 +86,6 @@ final readonly class ChatWindowReader
             'canEditParticipants' => $capabilities->canAdd || $capabilities->canRemove,
             'capabilities' => $capabilities,
             'unreadCount' => Message::query()->inInbox($inboxResource->id)->unreadBy($reader)->count(),
-            'hasOlder' => $page->hasOlder,
-            'entries' => $page->entries,
-            'dock' => $this->dock->page($inbox, $dockToken),
             'runningCommand' => $this->runningCommand($agent),
         ]);
     }
@@ -121,6 +117,54 @@ final readonly class ChatWindowReader
     public function entriesBefore(string $inboxId, string|null $beforeId): ChatItemsPageData
     {
         return $this->entriesOfPage($inboxId, $beforeId, $this->viewerModel());
+    }
+
+    public function entriesAfter(string $inboxId, string $afterId): ChatItemsPageData
+    {
+        $cursor = ChatMessage::query()->ofInbox($inboxId)->findOrFail($afterId);
+        $records = ChatMessage::query()->pageAfter($cursor)
+            ->withSource()
+            ->limit(ChatMessage::PAGE_SIZE + 1)
+            ->get();
+
+        return ChatItemsPageData::from([
+            'entries' => $this->entriesOf($records->take(ChatMessage::PAGE_SIZE), $this->viewerModel()),
+            'hasOlder' => true,
+            'hasNewer' => $records->count() > ChatMessage::PAGE_SIZE,
+        ]);
+    }
+
+    public function entriesAround(string $inboxId, string $anchorId): ChatItemsPageData
+    {
+        $anchor = ChatMessage::query()->ofInbox($inboxId)->withSource()->findOrFail($anchorId);
+        $half = intdiv(ChatMessage::PAGE_SIZE, 2);
+        $before = ChatMessage::query()->pageBefore($inboxId, $anchor)->withSource()->limit($half + 1)->get();
+        $after = ChatMessage::query()->pageAfter($anchor)->withSource()->limit($half + 1)->get();
+        $window = $before->take($half)->reverse()->values()->push($anchor)->merge($after->take($half));
+
+        return ChatItemsPageData::from([
+            'entries' => $this->entriesOf($window, $this->viewerModel()),
+            'hasOlder' => $before->count() > $half,
+            'hasNewer' => $after->count() > $half,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $entryIds
+     * @param  list<string>  $messageIds
+     */
+    public function reviewEntries(string $inboxId, array $entryIds, array $messageIds): ChatItemsPageData
+    {
+        $query = ChatMessage::query()->ofInbox($inboxId)->where(fn ($wanted) => $wanted
+            ->whereIn('id', $entryIds)
+            ->orWhere(fn ($message) => $message->ofType(ChatMessageType::Message)->whereIn('source_id', $messageIds)));
+
+        $records = $query->withSource()->limit(count($entryIds) + count($messageIds))->get();
+
+        return ChatItemsPageData::from([
+            'entries' => $this->entriesOf($records, $this->viewerModel()),
+            'hasOlder' => false,
+        ]);
     }
 
     /**

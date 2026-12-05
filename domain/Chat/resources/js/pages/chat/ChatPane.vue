@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useAppContext } from "@shared/appContext";
 import { router } from "@inertiajs/vue3";
-import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
+import { visibleChatReads } from "../../composables/chatReadReceipts";
 import { arrivalAnnouncement } from "../../composables/arrivalAnnouncement";
-import { chatTimelineFor, useChatTimeline } from "../../composables/useChatTimeline";
+import { useChatTimeline } from "../../composables/useChatTimeline";
 import { openedRecordOf, recordKey } from "../../recordPanel";
 import { useChosenAgent, useOpenSessionDialog } from "../../composables/useChosenAgent";
 import { useConversationIntents } from "../../composables/useConversationIntents";
@@ -12,7 +13,7 @@ import { panelContentOf } from "@shared/panelContents";
 import { useChatSplit } from "../../composables/useChatSplit";
 import { useHandOver } from "../../composables/useHandOver";
 import { draftKey } from "../../composables/useMessageDrafts";
-import type { AgentOptionData, ChatData } from "@generated/types/chat";
+import type { AgentOptionData, ChatData, ChatEntryData } from "@generated/types/chat";
 import type { DockCardEnvelope } from "@shared/dockCards";
 import type { ReplyTarget } from "../../composables/useConversationIntents";
 import Button from "@components/button/Button.vue";
@@ -37,10 +38,10 @@ import SessionForm from "./partials/SessionForm.vue";
  */
 const props = defineProps<{
     chat: ChatData;
-    loadMore: (token: string) => void;
     protectedProp: string;
     editorWorkingVersion?: number;
     editorPlacement?: string;
+    editorRecord?: string;
 }>();
 
 const { viewer } = useAppContext();
@@ -93,7 +94,7 @@ const selected = computed(() => {
             ? chosenAgentId.value
             : (conversation.value?.agentId ?? ids[0]);
 
-    return props.chat.agents.find((agent) => agent.id === wanted);
+    return props.chat.selectedAgents.find((agent) => agent.id === wanted);
 });
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
 // While the chosen agent starts, the user's last messages wait under their bubble for it.
@@ -132,8 +133,15 @@ function closeSwitch(): void {
  */
 const timeline = useChatTimeline(
     conversation,
-    chatTimelineFor(() => props.editorPlacement),
+    props.protectedProp === "scriptEditorChat" ? "editor" : "main",
+    () => props.editorPlacement,
+    () => props.editorRecord,
+    announceNewEntries,
+    (entries) => owner.value?.settle(entries),
 );
+
+const messageList = useTemplateRef<InstanceType<typeof MessageList>>("messageList");
+watch(() => messageList.value?.historyScroll, (scroll) => (timeline.scroller.value = scroll ?? null));
 
 const paneElement = useTemplateRef<HTMLElement>("paneElement");
 
@@ -183,7 +191,7 @@ const startsChat = computed(() => {
 
     return (
         isEmptyChat.value &&
-        !timeline.hasOlder.value &&
+        timeline.ready.value &&
         (state === "starting" || state === "failed" || state === "refused")
     );
 });
@@ -275,7 +283,8 @@ function closeRecord(): void {
 }
 
 // A read that returned the user's own sends settles them.
-watch(timeline.entries, () => owner.value?.settle());
+watch(timeline.entries, (entries) => owner.value?.settle(entries));
+watch(() => owner.value?.confirmedIds(), (ids) => (timeline.receiptIds.value = ids ?? []));
 
 // A message waiting for this chat's agent, a handed record or a new chat's first message, is sent once the chat opens.
 const handOver = useHandOver();
@@ -313,7 +322,7 @@ watch(
  */
 const arrival = ref<string | null>(null);
 function freshAnnouncer(): ReturnType<typeof arrivalAnnouncement> {
-    return arrivalAnnouncement(() => conversation.value?.viewer ?? "");
+    return arrivalAnnouncement(() => conversation.value?.viewer ?? "", () => conversation.value?.inboxId);
 }
 
 let announceArrivals = freshAnnouncer();
@@ -321,14 +330,17 @@ watch(
     () => conversation.value?.inboxId,
     () => (announceArrivals = freshAnnouncer()),
 );
-watch(timeline.entries, (entries) => {
+watch(timeline.ready, (ready) => {
+    if (ready) announceArrivals(timeline.entries.value);
+});
+function announceNewEntries(entries: ChatEntryData[]): void {
     const announcement = announceArrivals(entries);
 
     if (announcement !== null) {
         arrival.value = announcement;
     }
-});
-const unreadShown = timeline.unreadShown;
+}
+const unreadShown = ref<string[]>([]);
 
 /**
  * Marks the messages by others this view shows as read by the viewer alone; acknowledging one already read changes
@@ -342,72 +354,40 @@ function readShown(): void {
         return;
     }
 
+    const read = visibleChatReads(shown.viewer, shown.inboxId, unreadShown.value);
+    if (read.ids.length === 0) return;
+
     router.post(
         readRoute().url,
         {
             inboxId: shown.inboxId,
-            messageIds: unreadShown.value,
+            messageIds: read.ids,
             agent: shown.agentId,
         },
-        { preserveScroll: true, preserveState: true },
+        {
+            async: true,
+            only: [props.protectedProp],
+            preserveScroll: true,
+            preserveState: true,
+            onFinish: read.finish,
+        },
     );
 }
 
 /**
  * Whether an authorized read that included this chat's prop answered; until then the conversation stays hidden.
  */
-const isShown = computed(() => isRevealed(props.protectedProp));
-
-let openedConversationId: string | undefined;
-
-/**
- * Reads what the conversation shows once each time the user opens a conversation, when it is first shown; showing
- * the same conversation again after a reload reads nothing.
- */
-function readOnOpen(): void {
-    const id = conversation.value?.inboxId;
-
-    if (!isShown.value || id === undefined || id === openedConversationId) {
-        return;
-    }
-
-    openedConversationId = id;
-    readShown();
-}
-
-onMounted(readOnOpen);
-
-/**
- * Whether the user can see the page now: it is in view and its window has the focus.
- */
-function isSeen(): boolean {
-    return document.visibilityState === "visible" && document.hasFocus();
-}
-
-function readWhenSeen(): void {
-    if (isShown.value && isSeen()) {
-        readShown();
-    }
-}
-
-watch(() => unreadShown.value.length, readWhenSeen);
-onMounted(() => {
-    window.addEventListener("focus", readWhenSeen);
-    document.addEventListener("visibilitychange", readWhenSeen);
-});
-onUnmounted(() => {
-    window.removeEventListener("focus", readWhenSeen);
-    document.removeEventListener("visibilitychange", readWhenSeen);
-});
-
-watch(
-    () => conversation.value?.inboxId,
-    () => {
-        replyingTo.value = null;
-        readOnOpen();
-    },
+const isShown = computed(() =>
+    !timeline.accessEnded.value && isRevealed(props.protectedProp)
+    && (props.protectedProp !== "scriptEditorChat" || props.editorPlacement !== undefined),
 );
-watch(isShown, readOnOpen);
+
+function observeUnread(ids: string[]): void {
+    unreadShown.value = ids;
+    if (isShown.value && document.visibilityState === "visible") readShown();
+}
+
+watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
 </script>
 
 <template>
@@ -447,12 +427,18 @@ watch(isShown, readOnOpen);
                         :class="isEmptyChat ? 'mt-auto' : 'flex-1'"
                         data-chat-shown
                     >
-                        <template v-if="!isEmptyChat">
+                        <template v-if="timeline.scope.value && timeline.ready.value && (!isEmptyChat || runs.length > 0)">
                             <MessageList
-                                :key="conversation.inboxId"
+                                ref="messageList"
+                                :render-key="owner?.renderKey"
+                                :key="timeline.scope.value.history"
+                                :scroll-data="timeline.scope.value.history"
+                                :scroll-params="timeline.params.value"
+                                :anchored="timeline.anchored.value"
+                                :restore="timeline.restore.value"
+                                :showing-newer="timeline.showingNewer.value"
                                 :runs="runs"
                                 :entries="timeline.entries.value"
-                                :has-older="timeline.hasOlder.value"
                                 :pending="pending"
                                 :refused="refused"
                                 :viewer="conversation.viewer"
@@ -461,13 +447,19 @@ watch(isShown, readOnOpen);
                                 :start-wait="startWait"
                                 :addressee-name="selected?.name ?? 'the chat'"
                                 @reply="startReply"
-                                @older="timeline.loadOlder"
+                                @seen="observeUnread"
+                                @position="timeline.keepPosition"
+                                @older="timeline.older"
+                                @latest="timeline.latest"
                                 @check-again="(intent) => owner?.retry(intent, protectedProp)"
                                 @restore="(intentKey) => owner?.restore(intentKey)"
                                 @discard="(intentKey) => owner?.discardRecovery(intentKey)"
                                 @open-record="openRecord"
                             />
                         </template>
+                        <Button v-if="timeline.failed.value" variant="bordered" @click="timeline.retry">
+                            Retry messages
+                        </Button>
                         <template v-if="openedRecord !== null">
                             <RecordPanel :card="openedRecord" :at="openedEntry?.createdAt" :by="openedEntry?.authorLabel" @close="closeRecord" />
                         </template>
@@ -475,10 +467,13 @@ watch(isShown, readOnOpen);
                             {{ owner?.announcement.value }} {{ arrival }}
                         </p>
                         <DockStack
-                            :key="conversation.inboxId"
-                            :dock="conversation.dock"
-                            :inbox-id="conversation.inboxId"
-                            :load-more="loadMore"
+                            v-if="timeline.scope.value"
+                            :key="timeline.scope.value.dock"
+                            :scope="timeline.scope.value"
+                            :refresh-on="conversation"
+                            :host-prop="protectedProp"
+                            @expired="timeline.retire"
+                            @denied="timeline.deny"
                         />
                     </div>
                 </Transition>

@@ -12,6 +12,8 @@ use App\Processes\Models\SegmentRun;
  */
 interface StoredOutput
 {
+    public function range(SegmentRun $segment, OutputStream $stream, int $firstByte, int $length): string;
+
     /**
      * The last lines of a stream, how many bytes come before them and where they end.
      *

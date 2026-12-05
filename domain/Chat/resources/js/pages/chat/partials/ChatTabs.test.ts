@@ -10,9 +10,10 @@ const started: Array<Record<string, unknown>> = [];
 const loader = vi.hoisted(() => ({ load: vi.fn() }));
 
 vi.mock("@inertiajs/vue3", () => ({
+    useProp: () => ({ value: { value: undefined } }),
     Link: { props: ["href"], template: '<a :href="href?.url ?? href"><slot /></a>' },
     usePage: () => ({ url: "/", props: { drivers: declaredStyles, viewer: { id: "user-tabs" } } }),
-    router: {
+    router: { reload: vi.fn(),
         on: () => () => undefined,
         // Choosing a chat visits its page, the inbox last in the address; New chat visits its own page.
         visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? ""),
@@ -21,7 +22,6 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 vi.mock("@shared/loaders", () => ({
-    chatAgentPage: { key: "chat.agent-page" },
     chatFoldedChats: { key: "chat.folded-chats" },
     load: loader.load,
     LoaderCancelled: class extends Error {},
@@ -53,7 +53,6 @@ function tabsFor(selectedAgentId: string) {
     return mount(ChatTabs, {
         props: {
             agents,
-            nextAgents: undefined,
             selectedAgentId,
         },
     });
@@ -113,8 +112,7 @@ describe("ChatTabs", () => {
         const tabs = mount(ChatTabs, {
             props: {
                 agents: [...agents, { ...agentWithChat("agent-5", "Agent 5"), inboxId: null }],
-                nextAgents: undefined,
-                selectedAgentId: "agent-2",
+                    selectedAgentId: "agent-2",
             },
         });
 

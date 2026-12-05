@@ -324,6 +324,20 @@ final class ChatMessage extends JournalModel implements ReadableModel
             ->orderByDesc('id');
     }
 
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function pageAfter(Builder $query, self $cursor): void
+    {
+        $query->ofInbox($cursor->inbox_id)
+            ->where(fn (Builder $after) => $after
+                ->where('created_at', '>', $cursor->created_at)
+                ->orWhere(fn (Builder $tied) => $tied
+                    ->where('created_at', $cursor->created_at)
+                    ->where('id', '>', $cursor->id)))
+            ->orderBy('created_at')
+            ->orderBy('id');
+    }
+
     /**
      * The rows of the given inbox.
      *

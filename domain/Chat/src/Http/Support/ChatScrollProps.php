@@ -1,0 +1,285 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Support;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Http\Data\ChatScrollScopeData;
+use App\Http\Data\ChatScrollScopesData;
+use App\Http\Data\ScrollReadFailureData;
+use App\Http\Data\TerminalScrollScopeData;
+use App\Http\Enums\ScrollReadStatus;
+use App\Http\Pages\ScrollPageProp;
+use App\Http\Requests\Scripts\ProfileScriptRequest;
+use App\Inboxes\Models\Inbox;
+use Domain\Chat\Data\ChatItemsPageData;
+use Domain\Chat\Data\DockPageData;
+use Domain\Chat\Data\ScriptEditorChatData;
+use Domain\Chat\Data\TerminalLinesPageData;
+use Domain\Chat\Data\TerminalStatusData;
+use Domain\Chat\Exceptions\ChatUnavailable;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
+use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\ChatScrollRequest;
+use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Support\Docking\DockPageReader;
+use Inertia\Inertia;
+use Inertia\OptionalProp;
+use Inertia\ScrollProp;
+
+final readonly class ChatScrollProps
+{
+    public function __construct(
+        private CurrentActor $actors,
+        private ChatRequest $chat,
+        private ProfileScriptRequest $script,
+        private ChatScrollRequest $request,
+        private ChatCatalogue $chats,
+        private ScriptEditorChat $editor,
+        private ChatOccurrenceTokens $tokens,
+        private EmbeddedEditorChat $embeddedEditor,
+        private ChatWindowReader $reader,
+        private DockPageReader $dock,
+        private TerminalScrollProps $terminals,
+    ) {}
+
+    public function scopes(): ChatScrollScopesData
+    {
+        $slots = $this->request->slots();
+
+        if ($slots === []) {
+            return ChatScrollScopesData::from(['registration' => $this->request->registration(), 'scopes' => []]);
+        }
+
+        $subject = $this->subject();
+        $scopes = [];
+
+        foreach ($slots as $placement) {
+            if (isset($placement['runId'])) {
+                continue;
+            }
+
+            $record = $placement['record'] ?? null;
+            $admitted = $this->placementSubject($subject, $record);
+
+            if ($admitted === null || $admitted->binding !== ($placement['binding'] ?? null)) {
+                continue;
+            }
+
+            $current = $this->occurrence($admitted, $placement['slot'], $record);
+            $previous = $this->tokens->read($placement['token'] ?? '');
+
+            if ($previous !== null && $previous->matches($current)) {
+                $scopes[] = $previous->descriptor($placement['token']);
+
+                continue;
+            }
+
+            $scopes[] = $current->descriptor($this->tokens->issue($current));
+        }
+
+        return ChatScrollScopesData::from([
+            'registration' => $this->request->registration(),
+            'scopes' => $scopes,
+            'terminals' => $this->terminalScopes($subject),
+        ]);
+    }
+
+    public function editorPanel(): OptionalProp
+    {
+        return Inertia::optional($this->embeddedConversation(...));
+    }
+
+    private function embeddedConversation(): ScriptEditorChatData|null
+    {
+        $record = $this->request->editorRecord();
+
+        if ($record === null || $this->subject() === null) {
+            return null;
+        }
+
+        return $this->embeddedEditor->conversation($record);
+    }
+
+    /** @return array<string, OptionalProp> */
+    public function properties(): array
+    {
+        $props = [];
+
+        foreach ($this->request->requestedScrollProps() as $property) {
+            $props[$property] = Inertia::optional(fn () => $this->read($property));
+        }
+
+        return $props;
+    }
+
+    /**
+     * @return ChatItemsPageData|ScrollReadFailureData|TerminalStatusData
+     *     |ScrollProp<ChatItemsPageData>|ScrollProp<DockPageData>|ScrollProp<TerminalLinesPageData>
+     */
+    private function read(string $property): ChatItemsPageData|ScrollReadFailureData|TerminalStatusData|ScrollProp
+    {
+        if (str_starts_with($property, 'terminal')) {
+            return $this->terminals->read($property, $this->subject());
+        }
+
+        $descriptor = $this->authorizedScope();
+
+        return match ($property) {
+            $descriptor?->history => $this->history($descriptor),
+            $descriptor?->review => $this->review($descriptor),
+            $descriptor?->dock => $this->dockCards($descriptor),
+            default => $this->failure(ScrollReadStatus::Denied),
+        };
+    }
+
+    /** @return ScrollReadFailureData|ScrollProp<ChatItemsPageData> */
+    private function history(ChatScrollScopeData $descriptor): ScrollReadFailureData|ScrollProp
+    {
+        $before = $this->request->cursor($descriptor->before);
+
+        $position = $before === null ? null : ChatHistoryPosition::read($before);
+
+        if ($before !== null && $position === null) {
+            return $this->failure(ScrollReadStatus::Expired);
+        }
+
+        $anchor = $this->request->cursor('chatAnchor');
+        $boundary = $position?->entryId ?? $anchor;
+
+        if ($boundary !== null
+            && ! ChatMessage::query()->ofInbox($descriptor->inboxId)->whereKey($boundary)->exists()) {
+            return $this->failure(ScrollReadStatus::Expired);
+        }
+
+        return ScrollPageProp::make(new ChatHistoryResolver(
+            $this->reader,
+            $descriptor->inboxId,
+            $before,
+            $position,
+            $descriptor->before,
+            $descriptor->history,
+            $this->request->requestId(),
+            $position === null ? $anchor : null,
+        ), 'id');
+    }
+
+    private function review(ChatScrollScopeData $scope): ChatItemsPageData
+    {
+        $reviewed = $this->reader->reviewEntries(
+            $scope->inboxId,
+            $this->request->entryIds(),
+            $this->request->messageIds(),
+        );
+
+        return ChatItemsPageData::from([
+            'entries' => $reviewed->entries,
+            'hasOlder' => false,
+            'status' => ScrollReadStatus::Ready,
+            'scope' => $scope->review,
+            'requestId' => $this->request->requestId(),
+        ]);
+    }
+
+    /** @return ScrollReadFailureData|ScrollProp<DockPageData> */
+    private function dockCards(ChatScrollScopeData $scope): ScrollReadFailureData|ScrollProp
+    {
+        $inbox = Inbox::findById($scope->inboxId);
+        $token = $this->request->cursor($scope->dockAfter);
+
+        if ($token !== null && ! $this->dock->accepts($inbox, $token)) {
+            return $this->failure(ScrollReadStatus::Expired);
+        }
+
+        return ScrollPageProp::make(new DockCardsResolver(
+            $this->dock,
+            $inbox,
+            $scope,
+            $token,
+            $this->request->requestId(),
+        ), 'entryId');
+    }
+
+    private function authorizedScope(): ChatScrollScopeData|null
+    {
+        $token = $this->request->occurrence();
+        $occurrence = $this->tokens->read($token);
+
+        if ($occurrence === null || $occurrence->host !== $this->request->host()) {
+            return null;
+        }
+
+        $subject = $this->placementSubject($this->subject(), $occurrence->record);
+
+        if ($subject === null) {
+            return null;
+        }
+
+        if (! $occurrence->matches($this->occurrence($subject, $occurrence->slot, $occurrence->record))) {
+            return null;
+        }
+
+        return $occurrence->descriptor($token);
+    }
+
+    /** @return list<TerminalScrollScopeData> */
+    private function terminalScopes(ChatScrollSubject|null $subject): array
+    {
+        if ($subject === null && ($this->chat->chosenInbox()->isDefined() || is_string($this->script->route('profile')))) {
+            return [];
+        }
+
+        return $this->terminals->scopes($subject);
+    }
+
+    private function failure(ScrollReadStatus $status): ScrollReadFailureData
+    {
+        return ScrollReadFailureData::from(['status' => $status, 'requestId' => $this->request->requestId()]);
+    }
+
+    private function subject(): ChatScrollSubject|null
+    {
+        if (is_string($this->script->route('profile'))) {
+            $binding = $this->editor->currentBinding($this->script->profileKey());
+
+            return $binding === null ? null : new ChatScrollSubject($binding->inbox_id, $binding->id);
+        }
+
+        $inbox = $this->chat->chosenInbox();
+
+        if ($inbox->isEmpty()) {
+            return null;
+        }
+
+        try {
+            return new ChatScrollSubject($this->chats->attached($inbox->get())->id, null);
+        } catch (ChatUnavailable) {
+            return null;
+        }
+    }
+
+    private function placementSubject(ChatScrollSubject|null $host, string|null $record): ChatScrollSubject|null
+    {
+        if ($host === null || $record === null) {
+            return $host;
+        }
+
+        return $this->embeddedEditor->subject($record);
+    }
+
+    private function occurrence(ChatScrollSubject $subject, string $slot, string|null $record): ChatOccurrence
+    {
+        return new ChatOccurrence(
+            $this->actors->actor()->text(),
+            $this->request->host(),
+            $slot,
+            $subject->inboxId,
+            $subject->binding,
+            bin2hex(random_bytes(16)),
+            $record,
+        );
+    }
+}

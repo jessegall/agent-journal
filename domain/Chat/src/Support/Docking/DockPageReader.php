@@ -15,6 +15,7 @@ use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Data\DockedSourceData;
 use Domain\Chat\Data\DockListData;
 use Domain\Chat\Data\DockPageData;
+use Domain\Chat\Data\OversizedDockCardData;
 use Domain\Chat\Enums\DockedStatus;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Cards\DockIdentity;
@@ -95,13 +96,20 @@ final readonly class DockPageReader
         return $cards;
     }
 
+    public function accepts(Inbox $inbox, string $token): bool
+    {
+        return DockCursor::read($this->encrypter, $token, $this->actors->actor()->text(), $inbox->id)->isDefined();
+    }
+
     public function of(Inbox $inbox, int $limit): DockListData
     {
         $page = $this->page($inbox, null, $limit);
         $shown = [];
 
         foreach ($page->cards as $card) {
-            $shown[$card->entryId] = $card;
+            if ($card instanceof EncodedCard) {
+                $shown[$card->entryId] = $card;
+            }
         }
 
         $entries = DockEntry::query()
@@ -207,7 +215,7 @@ final readonly class DockPageReader
     ): DockPageData {
         $context = $this->gate->contextFor($actor);
         $cards = [];
-        $bytes = 0;
+        $bytes = strlen(json_encode(new DockPageData([], $end->token($this->encrypter), true), JSON_THROW_ON_ERROR));
         $scanned = 0;
         $location = $start;
         $wanted = max(1, min($limit, self::LARGEST_CARD_LIMIT));
@@ -228,7 +236,12 @@ final readonly class DockPageReader
                 }
 
                 $encoded = $this->encoder->encode($card->get(), $entry->id, $entry->source);
-                $size = strlen((string) json_encode($encoded));
+                if (strlen(json_encode($encoded, JSON_THROW_ON_ERROR)) + $bytes > self::BYTE_LIMIT
+                    && $cards === []) {
+                    $encoded = OversizedDockCardData::from(['entryId' => $entry->id]);
+                }
+
+                $size = 1 + strlen(json_encode($encoded, JSON_THROW_ON_ERROR));
 
                 if ($bytes + $size > self::BYTE_LIMIT) {
                     return new DockPageData($cards, $location->token($this->encrypter), true);

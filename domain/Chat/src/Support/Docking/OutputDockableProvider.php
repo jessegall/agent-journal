@@ -15,8 +15,6 @@ use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Dtos\DockedOutput;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Support\Cards\ConsoleOutput;
-use Domain\Chat\Support\RunTails;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\None;
 use PhpOption\Option;
@@ -33,8 +31,6 @@ final readonly class OutputDockableProvider implements DockableProvider
      * The type docked output goes under.
      */
     public const string DOCK_TYPE = 'process.output';
-
-    public function __construct(private RunTails $tails) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
@@ -105,9 +101,7 @@ final readonly class OutputDockableProvider implements DockableProvider
 
     private function docked(ProcessRun $run, SegmentRun $attempt, OutputStream $stream): DockedOutput
     {
-        $printed = $this->tails->ofStream($run, $attempt, $stream, ConsoleOutput::LINE_LIMIT);
-
-        return new DockedOutput($run->id, $attempt->syntax_node, $stream, $attempt->attempt, $printed);
+        return new DockedOutput($run->id, $attempt->syntax_node, $stream, $attempt->attempt);
     }
 
     /**

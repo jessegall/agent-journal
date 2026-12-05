@@ -11,12 +11,12 @@ use Spatie\LaravelData\Optional;
 trait ChatProperties
 {
     /**
-     * @param  list<AgentOptionData>  $agents
+     * @param  list<AgentOptionData>  $selectedAgents
      * @param  list<ChatSummaryData>  $chats
      */
     public function __construct(
         #[DataCollectionOf(AgentOptionData::class)]
-        public readonly array $agents,
+        public readonly array $selectedAgents,
         #[Ulid]
         public readonly string|Optional $selectedAgentId = new Optional(),
         public readonly ConversationData|Optional $conversation = new Optional(),
@@ -29,7 +29,5 @@ trait ChatProperties
         // Where the account wizard opens, given only while no account is signed in: the page then shows No accounts
         // yet in place of the conversation.
         public readonly string|Optional $addAccountAddress = new Optional(),
-        // Where the chat list's next page starts; none when the agents shown are all there are.
-        public readonly AgentPageCursorData|Optional $nextAgents = new Optional(),
     ) {}
 }

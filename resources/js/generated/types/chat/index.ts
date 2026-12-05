@@ -1,9 +1,9 @@
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
-import { AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
+import { ScrollReadFailureData, ChatScrollScopesData, AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, ScrollReadStatus, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
-import { DockCardEnvelope } from '../shared';
 import { OutputStream } from '../processes';
+import { DockCardEnvelope } from '../shared';
 import { RecordMenuTargetData } from '../shell';
 export type ActivityMarkResource = {
 readonly id: string,
@@ -35,6 +35,12 @@ tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
 layout: ListPageLayoutData,
 title?: string | null,
+};
+export type AgentChoiceScopeData = {
+readonly viewer: string,
+readonly search: string,
+readonly filter: string,
+readonly showsRetired: boolean,
 };
 export type AgentDispatchInput = {
 readonly agentId: string,
@@ -88,6 +94,9 @@ readonly afterActiveAt: string | null,
 export type AgentPageData = {
 readonly agents: AgentOptionData[],
 readonly next?: AgentPageCursorData,
+readonly status?: ScrollReadStatus,
+readonly scope?: AgentChoiceScopeData,
+readonly requestId?: number,
 };
 export type AgentProjectsData = {
 readonly agentId: string,
@@ -115,6 +124,9 @@ readonly commands: TerminalCommandData[],
 };
 export type AgentTerminalSheetPage = {
 terminal: AgentTerminalData,
+agentChoices?: AgentPageData | ScrollReadFailureData,
+chatTabAgents?: AgentOptionData[],
+chatScrollScopes: ChatScrollScopesData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFacts,
@@ -130,8 +142,12 @@ activity: AgentToolCallsData,
 toolCall?: AgentToolCallDetailData,
 target: ChatPageTargetData,
 panel: ChatPanelData | null,
+scriptEditorChat?: ScriptEditorChatData | null,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
+agentChoices?: AgentPageData | ScrollReadFailureData,
+chatTabAgents?: AgentOptionData[],
+chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
 export type ChatCandidatesData = {
@@ -145,14 +161,13 @@ readonly canLeave: boolean,
 readonly canClose: boolean,
 };
 export type ChatData = {
-readonly agents: AgentOptionData[],
+readonly selectedAgents: AgentOptionData[],
 readonly selectedAgentId?: string,
 readonly conversation?: ConversationData,
 readonly chats: ChatSummaryData[],
 readonly canCreateChats: boolean,
 readonly selectedInboxId?: string,
 readonly addAccountAddress?: string,
-readonly nextAgents?: AgentPageCursorData,
 };
 export type ChatEntryData = {
 readonly id: string,
@@ -169,14 +184,13 @@ readonly event?: DockCardEnvelope,
 export type ChatInput = {
 readonly inboxId: string,
 };
-export type ChatItemsInput = {
-readonly inboxId: string,
-readonly beforeId: string | null,
-readonly editorPosition: string | null,
-};
 export type ChatItemsPageData = {
 readonly entries: ChatEntryData[],
 readonly hasOlder: boolean,
+readonly status?: ScrollReadStatus,
+readonly scope?: string,
+readonly requestId?: number,
+readonly hasNewer: boolean,
 };
 export type ChatMessageResource = {
 readonly id: string,
@@ -193,8 +207,12 @@ readonly updatedAt: string | null,
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
 export type ChatPage = {
 panel: ChatPanelData | null,
+scriptEditorChat?: ScriptEditorChatData | null,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
+agentChoices?: AgentPageData | ScrollReadFailureData,
+chatTabAgents?: AgentOptionData[],
+chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
 export type ChatPageTargetData = {
@@ -216,19 +234,22 @@ export type ChatTerminalPage = {
 terminal: AgentTerminalData,
 target: ChatPageTargetData,
 panel: ChatPanelData | null,
+scriptEditorChat?: ScriptEditorChatData | null,
 readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
+agentChoices?: AgentPageData | ScrollReadFailureData,
+chatTabAgents?: AgentOptionData[],
+chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
 export type ChatWindowData = {
-readonly agents: AgentOptionData[],
+readonly selectedAgents: AgentOptionData[],
 readonly selectedAgentId?: string,
 readonly conversation?: ConversationData,
 readonly chats: ChatSummaryData[],
 readonly canCreateChats: boolean,
 readonly selectedInboxId?: string,
 readonly addAccountAddress?: string,
-readonly nextAgents?: AgentPageCursorData,
 };
 export type ConsoleStream = 'stdout' | 'stderr' | 'combined';
 export type ConversationData = {
@@ -241,9 +262,6 @@ readonly participants: ParticipantData[],
 readonly canEditParticipants: boolean,
 readonly capabilities: ChatCapabilitiesData,
 readonly unreadCount: number,
-readonly hasOlder: boolean,
-readonly entries: ChatEntryData[],
-readonly dock: DockPageData,
 readonly runningCommand?: RunningCommandData,
 readonly debugLines: AgentLogLineData[],
 };
@@ -267,9 +285,12 @@ readonly updatedAt: string | null,
 };
 export type DockOutcome = 'added' | 'present' | 'removed' | 'unavailable';
 export type DockPageData = {
-readonly cards: DockCardEnvelope[],
+readonly cards: (DockCardEnvelope | OversizedDockCardData)[],
 readonly more: string,
 readonly hasMore: boolean,
+readonly status?: ScrollReadStatus,
+readonly scope?: string,
+readonly requestId?: number,
 };
 export type DockReplyData = {
 readonly outcome: DockOutcome,
@@ -327,6 +348,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type NewChatPage = {
+suggestedName: string,
 readonly profiles: ProfileResource[],
 readonly defaultProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
@@ -334,12 +356,19 @@ readonly startProjectId: string | null,
 readonly chat: ChatWindowData,
 readonly addAccountForm?: AccountListData,
 readonly signInReceipt: SignInReceiptData | null,
+agentChoices?: AgentPageData | ScrollReadFailureData,
+chatTabAgents?: AgentOptionData[],
+chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
 export type OutputBlockData = {
 readonly stream: OutputStream,
 readonly lines: string[],
 readonly isLastLineOpen: boolean,
+};
+export type OversizedDockCardData = {
+readonly entryId: string,
+readonly type: 'oversized',
 };
 export type ParticipantData = {
 readonly actor: string,
@@ -368,9 +397,6 @@ export type ReadShownInput = {
 readonly inboxId: string,
 readonly messageIds: string[],
 readonly agent: string | null,
-};
-export type RunInput = {
-readonly runId: string,
 };
 export type RunPresentation = 'starting' | 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
 export type ScriptEditorChatData = {
@@ -416,12 +442,45 @@ readonly isRunning: boolean,
 readonly exitCode: number | null,
 readonly startedAt: string | null,
 };
+export type TerminalDirection = 'earlier' | 'later';
+export type TerminalFragmentData = {
+readonly fragmentId: string,
+readonly stream: OutputStream,
+readonly startByte: number,
+readonly endByte: number,
+readonly bytesBase64: string,
+};
+export type TerminalLinesPageData = {
+readonly status: ScrollReadStatus,
+readonly requestId: number,
+readonly scope: string,
+readonly segmentId: string | null,
+readonly fragments: TerminalFragmentData[],
+readonly starts: StreamPositionData[],
+readonly ends: StreamPositionData[],
+readonly earlier: string | null,
+readonly later: string | null,
+};
 export type TerminalOutputData = {
 readonly runId: string,
 readonly blocks: OutputBlockData[],
 readonly stream: ConsoleStream,
 readonly earlier: EarlierOutputData | null,
 readonly later: LaterOutputData | null,
+};
+export type TerminalSelectorData = {
+readonly runId: string,
+readonly piece: number | null,
+readonly stream: OutputStream | null,
+readonly segmentId: string | null,
+};
+export type TerminalStatusData = {
+readonly status: ScrollReadStatus,
+readonly segmentId: string | null,
+readonly finished: boolean,
+readonly incomplete: boolean,
+readonly drained: boolean,
+readonly ends: StreamPositionData[],
 };
 export type UndockInput = {
 readonly inboxId: string,

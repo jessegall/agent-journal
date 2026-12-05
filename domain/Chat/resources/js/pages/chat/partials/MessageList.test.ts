@@ -7,6 +7,7 @@ import type { ChatRun } from "../../../chatRuns";
 import type { ConversationIntent } from "../../../composables/useConversationIntents";
 
 vi.mock("@inertiajs/vue3", () => ({
+    InfiniteScroll: { template: "<div><slot /></div>" },
     Link: { template: "<a><slot /></a>" },
     router: { on: vi.fn(), post: vi.fn() },
     usePage: () => ({ props: { drivers: [] } }),
@@ -27,8 +28,7 @@ function intent(status: ConversationIntent["status"]): ConversationIntent {
         status,
         refusal: null,
         isTransportOpen: status === "sending",
-        isReadAfterConfirm: false,
-        isReadAfterCheck: false,
+        messageId: null,
     };
 }
 
@@ -86,7 +86,6 @@ function listOf(
     return mount(MessageList, {
         props: {
             entries: props.entries ?? [],
-            hasOlder: false,
             pending: props.pending ?? [],
             refused: props.refused ?? [],
             viewer: props.viewer ?? "user:user-1",

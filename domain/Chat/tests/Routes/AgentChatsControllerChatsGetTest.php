@@ -35,6 +35,10 @@ final class AgentChatsControllerChatsGetTest extends GuardedRouteEntryTestCase
                 ->where('tabComponent.path', 'pages/agents/partials/AgentRecordTab')
                 ->where('target.tabs', fn ($tabs): bool => in_array('chats', array_column($tabs->all(), 'key'), true))
                 ->missing('facts')
+                ->reloadOnly('records', fn (AssertableInertia $records) => $records
+                    ->where('records.search', '')
+                    ->where('records.page', 1)
+                    ->etc())
                 ->etc(),
         );
     }

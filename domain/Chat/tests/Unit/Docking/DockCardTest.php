@@ -8,8 +8,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\DisclosureStatus;
 use App\Processes\Enums\OutputStream;
 use Domain\Chat\Contracts\Docking\DockElement;
-use Domain\Chat\Data\OutputBlockData;
-use Domain\Chat\Data\TerminalOutputData;
+use Domain\Chat\Data\TerminalSelectorData;
 use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Exceptions\DockCardInvalid;
 use Domain\Chat\Support\Cards\ConsoleOutput;
@@ -77,13 +76,13 @@ final class DockCardTest extends TestCase
         $this->assertTrue(DockCard::named(new DockHeader('Many', Icon::Plan), Stack::of('root', ...$lines))->isOverBudget);
     }
 
-    public function test_console_lines_lose_their_terminal_controls(): void
+    public function test_console_output_names_the_stream_and_subject(): void
     {
-        $block = new OutputBlockData(OutputStream::Stderr, ["\e[31mfailed\e[0m\x07"], false);
-        $printed = new TerminalOutputData(self::RUN_ID, [$block], ConsoleStream::Stderr, null, null);
+        $selector = TerminalSelectorData::from(['runId' => self::RUN_ID, 'piece' => 3, 'stream' => OutputStream::Stderr]);
+        $output = new ConsoleOutput('stderr', $selector);
 
-        $output = new ConsoleOutput('stderr', $printed);
-
-        $this->assertSame(['failed'], $output->blocks[0]->lines);
+        $this->assertSame(ConsoleStream::Stderr, $output->stream);
+        $this->assertSame(self::RUN_ID, $output->selector->runId);
+        $this->assertSame(3, $output->selector->piece);
     }
 }

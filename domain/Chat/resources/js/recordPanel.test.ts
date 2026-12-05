@@ -51,9 +51,7 @@ describe("bodyElements", () => {
             type: "console-output",
             key: "output",
             stream: "stderr",
-            blocks: [{ stream: "stderr", lines: ["x"], isLastLineOpen: false }],
-            earlier: null,
-            later: null,
+            selector: { runId: "run", piece: 1, stream: "stderr", segmentId: null },
             open: null,
         };
         const withTerminal: DockCardEnvelope = {

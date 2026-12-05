@@ -2,7 +2,7 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import type { ChatData } from "@generated/types/chat";
+import type { ChatEntryData, ChatData } from "@generated/types/chat";
 import { notifyRunningCommand, type RunningCommandData } from "@shared/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
@@ -16,7 +16,10 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { viewer: { type: "owner", id: "user-1", canShare: true }, drivers: [] } }),
     router: {
         on: vi.fn(),
-        post: (_url: string, body: Record<string, unknown>) => reads.push(body),
+        post: (_url: string, body: Record<string, unknown>, options: { onFinish?: () => void }) => {
+            reads.push(body);
+            options.onFinish?.();
+        },
     },
 }));
 vi.mock("@shared/notifications", () => ({
@@ -37,6 +40,7 @@ vi.mock("@generated/routes/chat", () => ({
 }));
 vi.mock("../../../composables/useConversationIntents", () => ({
     useConversationIntents: () => ({
+        confirmedIds: () => [],
         rows: (entries: unknown[]) => entries.map((entry) => ({ kind: "entry", entry })),
         settle: () => undefined,
         recoveryEntries: () => [],
@@ -49,18 +53,21 @@ vi.mock("../../../composables/useChatTimeline", async () => {
     const { computed, ref } = await import("vue");
 
     return {
-        chatTimelineFor: () => ({}),
         useChatTimeline: (conversation: {
             value?: { entries?: { message: { id: string; isReadByViewer: boolean } }[] };
         }) => ({
             entries: computed(() => conversation.value?.entries ?? []),
-            unreadShown: computed(() =>
-                (conversation.value?.entries ?? [])
-                    .filter((entry) => !entry.message.isReadByViewer)
-                    .map((entry) => entry.message.id),
-            ),
-            hasOlder: ref(false),
-            loadOlder: vi.fn(),
+            scope: ref({ history: "chatHistory_test", dock: "dockCards_test" }),
+            scroller: ref(null),
+            ready: ref(true),
+            params: ref({}),
+            arrivals: ref([]),
+            receiptIds: ref([]),
+            readReceipts: ref([]),
+            failed: ref(false),
+            anchored: ref(false),
+            restore: ref(undefined),
+            showingNewer: ref(false),
             accessEnded: ref(false),
         }),
     };
@@ -88,13 +95,12 @@ function chatWith(
     inboxId: string,
     runningCommand: RunningCommandData | undefined = undefined,
     hasEntries = true,
-): ChatData {
+) {
     const messageId = `${inboxId}-unread`;
 
-    return {
-        agents: [chatAgent("agent-1", "Main agent", { status: chatAgentStatus("working", "Working") })],
+    const chat = {
+        selectedAgents: [chatAgent("agent-1", "Main agent", { status: chatAgentStatus("working", "Working") })],
         selectedAgentId: "agent-1",
-        nextAgents: undefined,
         chats: [],
         canCreateChats: false,
         conversation: {
@@ -113,10 +119,8 @@ function chatWith(
             },
             sessionId: null,
             unreadCount: hasEntries ? 1 : 0,
-            hasOlder: false,
             runningCommand,
             debugLines: [],
-            dock: { cards: [], more: "end", hasMore: false },
             entries: hasEntries
                 ? [
                       {
@@ -141,19 +145,18 @@ function chatWith(
                               attachments: [],
                           },
                       },
-                  ]
+                  ] as ChatEntryData[]
                 : [],
         },
-    };
+    } satisfies ChatData & { conversation: { entries: ChatEntryData[] } };
+
+    return chat;
 }
 
 function mountPane(inboxId = "conversation-1", runningCommand: RunningCommandData | undefined = undefined) {
     return mount(ChatPane, {
         props: {
             chat: chatWith(inboxId, runningCommand),
-            agentUrl: () => "/chat",
-            questionUrl: () => "/chat?question=1",
-            loadMore: () => undefined,
             protectedProp: "window_chat_conversation",
         },
     });
@@ -196,13 +199,15 @@ describe("ChatPane", () => {
         expect(reads).toEqual([]);
     });
 
-    it("reads what it shows once when first revealed, and not again when the same conversation returns", async () => {
+    it("waits for visibility before marking a revealed message as read", async () => {
         const pane = mountPane();
 
         revealedProps.value = new Set(["window_chat_conversation"]);
         await flushPromises();
         expect(pane.find('[aria-label="Messages"]').exists()).toBe(true);
         expect(pane.find("[data-chat-skeleton]").exists()).toBe(false);
+        expect(reads).toHaveLength(0);
+        pane.findComponent({ name: "MessageList" }).vm.$emit("seen", ["conversation-1-unread"]);
         expect(reads).toHaveLength(1);
 
         revealedProps.value = new Set();
@@ -218,7 +223,9 @@ describe("ChatPane", () => {
         const pane = mountPane();
         await flushPromises();
 
+        pane.findComponent({ name: "MessageList" }).vm.$emit("seen", ["conversation-1-unread"]);
         await pane.setProps({ chat: chatWith("conversation-2") });
+        pane.findComponent({ name: "MessageList" }).vm.$emit("seen", ["conversation-2-unread"]);
 
         expect(reads.map((read) => read.messageIds)).toEqual([["conversation-1-unread"], ["conversation-2-unread"]]);
     });
@@ -279,7 +286,6 @@ describe("ChatPane", () => {
             mount(ChatPane, {
                 props: {
                     chat: chatWith("conversation-1", undefined, hasEntries),
-                    loadMore: () => undefined,
                     protectedProp: "window_chat_conversation",
                 },
             });
@@ -299,7 +305,6 @@ describe("ChatPane", () => {
         const pane = mount(ChatPane, {
             props: {
                 chat: { ...chatWith("conversation-1"), conversation: undefined },
-                loadMore: () => undefined,
                 protectedProp: "chat",
             },
         });
@@ -314,9 +319,6 @@ describe("ChatPane", () => {
         const pane = mount(ChatPane, {
             props: {
                 chat: { ...chatWith("conversation-1"), addAccountAddress: "/accounts/new" },
-                agentUrl: () => "/chat",
-                questionUrl: () => "/chat?question=1",
-                loadMore: () => undefined,
                 protectedProp: "window_chat_conversation",
             },
         });
@@ -341,11 +343,10 @@ describe("ChatPane", () => {
     it("keeps an ended chat's history and its composer, whose message asks the agent for a turn, and its agent menu", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const chat = chatWith("conversation-1");
-        chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("stopped", "Stopped") };
+        chat.selectedAgents[0] = { ...chat.selectedAgents[0], status: chatAgentStatus("stopped", "Stopped") };
         const pane = mount(ChatPane, {
             props: {
                 chat,
-                loadMore: () => undefined,
                 protectedProp: "window_chat_conversation",
             },
         });
@@ -363,7 +364,7 @@ describe("ChatPane", () => {
 
         const row = pane.get("[data-agent-row]");
         expect(row.findComponent({ name: "AgentMenu" }).props("agent")).toMatchObject({
-            id: pane.props("chat").agents[0].id,
+            id: pane.props("chat").selectedAgents[0].id,
         });
         expect(row.findComponent({ name: "ConversationMenu" }).exists()).toBe(false);
     });
@@ -374,7 +375,6 @@ describe("ChatPane", () => {
             attachTo: document.body,
             props: {
                 chat: chatWith("conversation-1", undefined, false),
-                loadMore: () => undefined,
                 protectedProp: "window_chat_conversation",
             },
         });
@@ -390,7 +390,6 @@ describe("ChatPane", () => {
             attachTo: document.body,
             props: {
                 chat: chatWith("conversation-1"),
-                loadMore: () => undefined,
                 protectedProp: "window_chat_conversation",
             },
         });
@@ -412,7 +411,6 @@ describe("ChatPane", () => {
             attachTo: document.body,
             props: {
                 chat: chatWith("conversation-1"),
-                loadMore: () => undefined,
                 protectedProp: "window_chat_conversation",
             },
         });
@@ -429,10 +427,11 @@ describe("ChatPane", () => {
     it("unfolds a new chat’s steps alone, with no composer, and shows and focuses the composer when ready", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const chat = chatWith("conversation-1", undefined, false);
-        chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
+        const paneProps = { chat, protectedProp: "window_chat_conversation" };
+        chat.selectedAgents[0] = { ...chat.selectedAgents[0], status: chatAgentStatus("starting", "Starting the session") };
         const pane = mount(ChatPane, {
             attachTo: document.body,
-            props: { chat, loadMore: () => undefined, protectedProp: "window_chat_conversation" },
+            props: paneProps,
         });
         await flushPromises();
 
@@ -455,13 +454,14 @@ describe("ChatPane", () => {
     it("keeps the conversation and its composer once the owner wrote, while the agent starts after the message", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const chat = chatWith("conversation-1");
+        const paneProps = { chat, protectedProp: "window_chat_conversation" };
         const written = chat.conversation!.entries[0];
         chat.conversation!.entries[0] = { ...written, author: "user:user-1", authorLabel: "Owner" };
-        chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
+        chat.selectedAgents[0] = { ...chat.selectedAgents[0], status: chatAgentStatus("starting", "Starting the session") };
 
         const pane = mount(ChatPane, {
             attachTo: document.body,
-            props: { chat, loadMore: () => undefined, protectedProp: "window_chat_conversation" },
+            props: paneProps,
         });
         await flushPromises();
 

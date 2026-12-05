@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { InfiniteScroll } from "@inertiajs/vue3";
 import MenuFooter from "./MenuFooter.vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
@@ -10,11 +11,11 @@ import Popover from "@components/menu/Popover.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { useHostKey } from "@shared/hostKey";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
+import type { AgentOptionData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListItems, type ChatListFilter } from "../../../chatList";
 import ConversationItem from "./ConversationItem.vue";
 import { requestChatChoice } from "../../../composables/useChatBarRequests";
-import { useAgentPages } from "../../../composables/useAgentPages";
+import { useAgentChoices } from "../../../composables/useAgentChoices";
 import { chooseChat } from "../../../chatChoice";
 import { carriesRecord, droppedRecord, handOverText, useHandOver } from "../../../composables/useHandOver";
 
@@ -23,17 +24,11 @@ import { carriesRecord, droppedRecord, handOverText, useHandOver } from "../../.
  * search, filters, the chats on Home then the recent ones, retired agents behind a toggle, and New chat at its bottom.
  * A dropped record is handed to that agent.
  */
-const props = withDefaults(
-    defineProps<{
-        agents: AgentOptionData[];
-        // Where the list's next page starts; none when the agents given are all there are.
-        nextAgents?: AgentPageCursorData;
-        selectedAgentId: string | undefined;
-        // The chats Home shows now, listed first under On Home.
-        openAgentIds: string[];
-    }>(),
-    { nextAgents: undefined },
-);
+const props = defineProps<{
+    agents: AgentOptionData[];
+    selectedAgentId: string | undefined;
+    openAgentIds: string[];
+}>();
 
 const emit = defineEmits<{
     newChat: [];
@@ -49,25 +44,19 @@ const filter = ref<ChatListFilter>("all");
 const showsRetired = ref(false);
 const activeIndex = ref(0);
 
-// The list reads its next page as it is scrolled to its end, or on Show more chats when it cannot scroll.
-const pages = useAgentPages(
-    () => props.agents,
-    () => props.nextAgents,
-);
-const retiredCount = computed(() => pages.listed.value.filter((agent) => agent.isRetired).length);
-const waitingCount = computed(() => pages.listed.value.filter((agent) => agent.waitsOnYou && !agent.isRetired).length);
-const matching = computed(() => chatListItems(pages.listed.value, filter.value, search.value));
+const choices = useAgentChoices(isOpen, computed(() => ({
+    search: search.value.trim().slice(0, 200),
+    filter: filter.value,
+    showsRetired: showsRetired.value,
+})));
+const ranked = computed(() => {
+    const ids = new Set(choices.agents.value.map((agent) => agent.id));
+    return [...props.agents.filter((agent) => !ids.has(agent.id)), ...choices.agents.value];
+});
+const retiredCount = computed(() => ranked.value.filter((agent) => agent.isRetired).length);
+const waitingCount = computed(() => ranked.value.filter((agent) => agent.waitsOnYou && !agent.isRetired).length);
+const matching = computed(() => chatListItems(ranked.value, filter.value, search.value));
 
-// How near the end of the list, in pixels, its next page is read.
-const NEAR_END = 48;
-
-function readMoreNearEnd(event: Event): void {
-    const list = event.target as HTMLElement;
-
-    if (list.scrollTop + list.clientHeight >= list.scrollHeight - NEAR_END) {
-        pages.loadMore();
-    }
-}
 const hiddenRetired = computed(() =>
     showsRetired.value ? 0 : matching.value.filter((agent) => agent.isRetired).length,
 );
@@ -108,9 +97,13 @@ const activeItemId = computed({
 watch([search, filter, showsRetired], () => (activeIndex.value = 0));
 // Each opening of the list starts on its first row, never where the last one was left.
 watch(isOpen, (open) => {
-    if (open) {
-        activeIndex.value = 0;
-    }
+    if (open) activeIndex.value = 0;
+});
+
+watch(shownItems, (items, previous) => {
+    const active = previous[activeIndex.value]?.id;
+    const retained = items.findIndex((agent) => agent.id === active);
+    activeIndex.value = retained >= 0 ? retained : Math.max(0, Math.min(activeIndex.value, items.length - 1));
 });
 
 function itemId(agent: AgentOptionData): string {
@@ -221,7 +214,6 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                 v-model:active-id="activeItemId"
                 class="max-h-[336px] overflow-y-auto pb-1"
                 data-chat-list
-                @scroll="readMoreNearEnd"
             >
                 <template v-for="group in groups" :key="group.label">
                     <div
@@ -268,18 +260,6 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                         </span>
                     </div>
                 </template>
-                <template v-if="pages.hasMore.value">
-                    <Button
-                        variant="bare"
-                        type="button"
-                        class="w-full px-3 py-1.5 text-left text-small text-text-3 hover:bg-hover"
-                        :disabled="pages.isLoading.value"
-                        data-more-chats
-                        @click="pages.loadMore()"
-                    >
-                        {{ pages.isLoading.value ? "Reading more chats…" : "Show more chats" }}
-                    </Button>
-                </template>
                 <template v-if="retiredCount > 0 && (shownItems.length > 0 || showsRetired)">
                     <Button
                         variant="bare"
@@ -291,6 +271,22 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                         {{ showsRetired ? "Hide retired agents" : `Show ${retiredCount} retired agents` }}
                     </Button>
                 </template>
+                <InfiniteScroll
+                    v-if="choices.ready.value"
+                    :key="choices.requestId.value"
+                    data="agentChoices"
+                    :params="choices.params.value"
+                    :buffer="48"
+                    only-next
+                    preserve-url
+                >
+                    <template #next="{ fetch, hasMore, loading }">
+                        <Button v-if="hasMore" variant="bare" :disabled="loading" data-more-chats @click="fetch">
+                            {{ loading ? "Reading more chats…" : "Show more chats" }}
+                        </Button>
+                    </template>
+                </InfiniteScroll>
+                <Button v-if="choices.failed.value" variant="bare" @click="choices.refresh">Retry chats</Button>
             </ListBox>
             <MenuFooter class="px-3 py-2">
                 <Button

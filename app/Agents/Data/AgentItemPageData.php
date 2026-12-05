@@ -22,5 +22,7 @@ final class AgentItemPageData extends Data
         #[DataCollectionOf(ListPageItemData::class)]
         public readonly array $items,
         public readonly int $total,
+        public readonly string $search = '',
+        public readonly int $page = 1,
     ) {}
 }

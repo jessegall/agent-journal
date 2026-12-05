@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\RequestKey;
 use App\Http\Responses\PageActionResponses;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Data\MessageInput;
@@ -18,9 +19,13 @@ use Illuminate\Http\RedirectResponse;
 final readonly class SendMessageController
 {
     #[Dispatches(PostChatMessageCommand::class)]
-    public function __invoke(MessageInput $input, CommandBus $commands, PageActionResponses $responses): RedirectResponse
-    {
-        $commands->run(new PostChatMessageCommand(
+    public function __invoke(
+        MessageInput $input,
+        CommandBus $commands,
+        PageActionResponses $responses,
+        RequestKey $requestKey,
+    ): RedirectResponse {
+        $messageId = $commands->run(new PostChatMessageCommand(
             $input->inboxId,
             $input->body,
             $input->targetMessageNumber,
@@ -28,6 +33,6 @@ final readonly class SendMessageController
             $input->editorSaveVersion,
         ));
 
-        return $responses->back();
+        return $responses->backWith('chatSendReceipt', ['key' => $requestKey->key(), 'messageId' => $messageId]);
     }
 }

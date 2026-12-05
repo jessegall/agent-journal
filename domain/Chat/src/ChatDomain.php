@@ -27,16 +27,11 @@ use App\Support\SearchSource;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
-use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\AgentProjectsLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
-use Domain\Chat\Http\Loaders\ChatItemsLoader;
-use Domain\Chat\Http\Loaders\EarlierOutputLoader;
 use Domain\Chat\Http\Loaders\FoldedChatsLoader;
-use Domain\Chat\Http\Loaders\LaterOutputLoader;
 use Domain\Chat\Http\Loaders\SubagentChatLoader;
 use Domain\Chat\Http\Loaders\SubagentsLoader;
-use Domain\Chat\Http\Loaders\TerminalOutputLoader;
 use Domain\Chat\Policies\DockEntryPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Menus\ChatMenuSubject;
@@ -136,16 +131,11 @@ final class ChatDomain extends Domain implements
     public function loaders(): array
     {
         return [
-            Loader::make('rows', ChatItemsLoader::class),
             Loader::make('candidates', ChatCandidatesLoader::class),
-            Loader::make('agent-page', AgentPageLoader::class),
             Loader::make('folded-chats', FoldedChatsLoader::class),
             Loader::make('subagents', SubagentsLoader::class),
             Loader::make('subagent-chat', SubagentChatLoader::class),
             Loader::make('agent-projects', AgentProjectsLoader::class)->visibleWhen(ConnectionsOwnerCheck::class),
-            Loader::make('terminal-output', TerminalOutputLoader::class),
-            Loader::make('earlier-output', EarlierOutputLoader::class),
-            Loader::make('later-output', LaterOutputLoader::class),
         ];
     }
 

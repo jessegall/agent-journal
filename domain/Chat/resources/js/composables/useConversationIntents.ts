@@ -6,7 +6,6 @@ import { keyedPost } from "@shared/keyedPost";
 import { onPurge } from "@shared/protectedView";
 import { newRequestId } from "@shared/requestId";
 import { send as sendRoute } from "@generated/routes/chat";
-import { reloadChat } from "../chatReload";
 import { useMessageDrafts } from "./useMessageDrafts";
 
 /**
@@ -27,9 +26,7 @@ export type ConversationIntent = {
     status: IntentStatus;
     refusal: string | null;
     isTransportOpen: boolean;
-    // Whether the chat was read again after the server took the send, or after its answer never came.
-    isReadAfterConfirm: boolean;
-    isReadAfterCheck: boolean;
+    messageId: string | null;
 };
 
 /**
@@ -80,6 +77,7 @@ function createOwner(draftKey: string) {
     const drafts = useMessageDrafts();
     const intents = reactive<ConversationIntent[]>([]);
     const refusals = reactive(new Map<string, string>());
+    const renderKeys = reactive(new Map<string, string>());
 
     /**
      * What a screen reader receives next about the sends: Sending, Sent, or why one was refused, once each.
@@ -115,8 +113,7 @@ function createOwner(draftKey: string) {
             status: "sending",
             refusal: null,
             isTransportOpen: true,
-            isReadAfterConfirm: false,
-            isReadAfterCheck: false,
+            messageId: null,
         };
         intents.push(intent);
         announcement.value = "Sending";
@@ -206,7 +203,7 @@ function createOwner(draftKey: string) {
             intent.body,
             intent.key,
             {
-                onAccepted: () => confirmBy(intent),
+                onAccepted: (flash) => confirmBy(intent, flash.chatSendReceipt),
                 onRefused: (reason) => refuse(intent, reason),
                 onUncertain: () => checkByRead(intent),
                 onFinish: () => finishTransport(intent),
@@ -215,35 +212,25 @@ function createOwner(draftKey: string) {
         );
     }
 
-    /**
-     * The server took the send; the conversation it reads back shows its entry.
-     */
-    function confirmBy(intent: ConversationIntent): void {
-        if (!isPurged && intent.status === "sending") {
-            intent.status = "confirmed";
-            reloadChat({ onSuccess: () => (intent.isReadAfterConfirm = true) });
-            drafts.confirm(intent.key);
-            announcement.value = "Sent";
-        }
-    }
+    function confirmBy(intent: ConversationIntent, receipt: unknown): void {
+        if (isPurged || intent.status !== "sending") return;
 
-    /**
-     * The answer never came: the conversation is read again, and a read that answered leaves it unknown, with Check
-     * again, which sends it once more under its own request key.
-     */
-    function checkByRead(intent: ConversationIntent): void {
-        if (isPurged || intent.status === "confirmed") {
+        if (typeof receipt !== "object" || receipt === null || !("key" in receipt)
+            || receipt.key !== intent.key || !("messageId" in receipt) || typeof receipt.messageId !== "string") {
+            checkByRead(intent);
             return;
         }
 
-        intent.status = "uncertain";
-        intent.isReadAfterCheck = false;
-        reloadChat({ onSuccess: () => (intent.isReadAfterCheck = true) });
+        intent.status = "confirmed";
+        intent.messageId = receipt.messageId;
+        renderKeys.set(receipt.messageId, intent.key);
+        announcement.value = "Sent";
     }
 
-    /**
-     * Reads the conversation again for an intention left unknown.
-     */
+    function checkByRead(intent: ConversationIntent): void {
+        if (!isPurged && intent.status !== "confirmed") intent.status = "unknown";
+    }
+
     function checkAgain(intent: ConversationIntent): void {
         checkByRead(intent);
     }
@@ -265,40 +252,41 @@ function createOwner(draftKey: string) {
         intent.isTransportOpen = false;
     }
 
-    /**
-     * Whether a read that began after the intention's confirmation answered, so an older snapshot never takes a
-     * confirmed send away and a newer one, which shows its entry, removes it.
-     */
-    function isSettled(intent: ConversationIntent): boolean {
-        return intent.status === "confirmed" && intent.isReadAfterConfirm;
+    function hasArrived(intent: ConversationIntent, ids: ReadonlySet<string>): boolean {
+        return intent.messageId !== null && ids.has(intent.messageId);
     }
 
-    /**
-     * The rows to show: the entries the server returned, with each of the user's own sends still settling after them.
-     */
+    function messageIds(entries: ChatEntryData[]): Set<string> {
+        return new Set(entries.flatMap((entry) => entry.message === undefined ? [] : [entry.message.id]));
+    }
+
     function items(entries: ChatEntryData[]): ConversationItem[] {
+        const ids = messageIds(entries);
+
         return [
             ...entries.map((entry): ConversationItem => ({ kind: "entry", entry })),
             ...intents
-                .filter((intent) => !isSettled(intent))
+                .filter((intent) => !hasArrived(intent, ids))
                 .map((intent): ConversationItem => ({ kind: "intent", intent })),
         ];
     }
 
-    /**
-     * Forgets the intentions a read settled; called when a read was applied.
-     */
-    function settle(): void {
-        for (const intent of intents.filter((pending) => isSettled(pending))) {
+    function settle(entries: ChatEntryData[]): void {
+        const ids = messageIds(entries);
+
+        for (const intent of intents.filter((pending) => hasArrived(pending, ids))) {
             intents.splice(intents.indexOf(intent), 1);
             drafts.confirm(intent.key);
         }
+    }
 
-        for (const intent of intents.filter((pending) => pending.status === "uncertain")) {
-            if (intent.isReadAfterCheck) {
-                intent.status = "unknown";
-            }
-        }
+    function confirmedIds(): string[] {
+        return intents.flatMap((intent) => intent.messageId === null ? [] : [intent.messageId]);
+    }
+
+    function renderKey(entry: ChatEntryData): string {
+        if (entry.message === undefined) return entry.id;
+        return renderKeys.get(entry.message.id) ?? entry.id;
     }
 
     /**
@@ -315,6 +303,7 @@ function createOwner(draftKey: string) {
         isPurged = true;
         intents.splice(0, intents.length);
         refusals.clear();
+        renderKeys.clear();
     }
 
     return {
@@ -328,6 +317,8 @@ function createOwner(draftKey: string) {
         finishTransport,
         rows: items,
         settle,
+        confirmedIds,
+        renderKey,
         isSending,
         announcement,
         lastRefusal,
