@@ -14,6 +14,9 @@ use Inertia\ResponseFactory;
  */
 abstract readonly class JournalController
 {
+    /**
+     * Inertia's response factory, which every page is rendered through.
+     */
     public function __construct(private ResponseFactory $inertia) {}
 
     /**

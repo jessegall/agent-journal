@@ -91,7 +91,7 @@ readonly updatedAt: string | null,
 };
 export type AgentGeneralPage = {
 facts: AgentRunFacts,
-target: AgentPageTargetData,
+target?: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -196,7 +196,7 @@ readonly updatedAt: string | null,
 };
 export type AgentSessionsPage = {
 sessionItems: AgentSessionListItemData[],
-target: AgentPageTargetData,
+target?: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -237,7 +237,7 @@ readonly updatedAt: string | null,
 };
 export type AgentSubagentsPage = {
 subagentItems: ListPageItemData[],
-target: AgentPageTargetData,
+target?: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,

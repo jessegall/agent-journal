@@ -10,8 +10,8 @@ use App\Agents\Models\Agent;
 use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
-use Domain\Chat\Http\Pages\AgentSheets\AgentActivitySheetPage;
-use Domain\Chat\Http\Pages\AgentSheets\AgentTerminalSheetPage;
+use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
+use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
 
 /**
  * The viewer's chat with an agent opens on that chat's own page; its other ways open the agent's terminal or recent

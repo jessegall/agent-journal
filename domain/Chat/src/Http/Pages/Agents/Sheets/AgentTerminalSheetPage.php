@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http\Pages\AgentSheets;
+namespace Domain\Chat\Http\Pages\Agents\Sheets;
 
 use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Pages\Attributes\Resolver;

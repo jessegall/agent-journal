@@ -7,7 +7,7 @@ readonly agentId: string,
 export type AgentTasksPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,
-target: AgentPageTargetData,
+target?: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,

@@ -29,7 +29,7 @@ $folders = [
     "{$root}/app",
     ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [],
 ];
-$faults = DataExits::misbasedIn($folders);
+$faults = DataExits::wrongBaseIn($folders);
 
 $moves = [];
 $takenNames = takenNamesIn($folders);

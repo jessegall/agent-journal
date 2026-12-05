@@ -3918,21 +3918,21 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Http\\Pages\\AgentSheets\\AgentActivitySheetPage",
+        "class": "Domain\\Chat\\Http\\Pages\\Agents\\AgentChatsPage",
+        "owner": "chat",
+        "symbol": "AgentChatsPage",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Http\\Pages\\Agents\\Sheets\\AgentActivitySheetPage",
         "owner": "chat",
         "symbol": "AgentActivitySheetPage",
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Http\\Pages\\AgentSheets\\AgentTerminalSheetPage",
+        "class": "Domain\\Chat\\Http\\Pages\\Agents\\Sheets\\AgentTerminalSheetPage",
         "owner": "chat",
         "symbol": "AgentTerminalSheetPage",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Http\\Pages\\Agents\\AgentChatsPage",
-        "owner": "chat",
-        "symbol": "AgentChatsPage",
         "module": "generated/types/chat/index.ts"
     },
     {

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Controllers\JournalController;
-use Domain\Chat\Http\Pages\AgentSheets\AgentActivitySheetPage;
-use Domain\Chat\Http\Pages\AgentSheets\AgentTerminalSheetPage;
+use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
+use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
 use Inertia\Response;
 
 /**

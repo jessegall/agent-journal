@@ -1,5 +1,5 @@
-import { AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
+import { AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData } from '../accounts';
 import { DockCardEnvelope } from '../shared';
@@ -21,14 +21,14 @@ toolCall?: AgentToolCallDetailData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFacts,
-target: AgentPageTargetData,
+target?: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 };
 export type AgentChatsPage = {
 list: AgentRecordListData,
 records: AgentItemPageData,
-target: AgentPageTargetData,
+target?: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
 sheet: AgentSheetData | null,
@@ -116,7 +116,7 @@ terminal: AgentTerminalData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFacts,
-target: AgentPageTargetData,
+target?: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 };

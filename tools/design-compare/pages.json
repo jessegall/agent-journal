@@ -4,7 +4,7 @@
             "sidebar"
         ]
     },
-    "chat.home": {
+    "chat.index": {
         "views": [
             "ended-chat",
             "helper-start-line",
