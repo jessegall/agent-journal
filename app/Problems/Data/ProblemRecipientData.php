@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
-use App\Support\HomeAgent;
+use App\Agents\Enums\AgentPresence;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,13 +26,19 @@ final class ProblemRecipientData extends Data
         public readonly string|null $expectedSessionId,
     ) {}
 
-    public static function fromHomeAgent(HomeAgent $agent): self
+    /**
+     * The agent as the picker offers it, with the session it runs now, if any.
+     */
+    public static function ofAgent(Agent $agent, AgentSession|null $session): self
     {
+        $resource = $agent->asResource();
+        $presence = AgentPresence::of($agent->isRetired(), $session !== null);
+
         return self::from([
-            'id' => $agent->agentId,
-            'label' => $agent->name,
-            'state' => $agent->presence->label(),
-            'expectedSessionId' => $agent->sessionId,
+            'id' => $resource->id,
+            'label' => $resource->name,
+            'state' => $presence->label(),
+            'expectedSessionId' => $session?->asResource()->id,
         ]);
     }
 }

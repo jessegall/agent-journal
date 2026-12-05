@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Home\Resolvers;
+
+use App\Http\Pages\Home\Contracts\HomeUnreadSource;
+use App\Http\Pages\Home\Data\HomeUnreadData;
+use App\Http\Pages\Home\HomeSources;
+use App\Http\Pages\Resolver;
+use Spatie\LaravelData\Optional;
+
+/**
+ * The unread messages of the first source that holds messages, for the pill at Home's top right; none while nothing waits unread.
+ *
+ * @extends Resolver<HomeUnreadData|Optional>
+ */
+final class HomeUnreadResolver extends Resolver
+{
+    public function __construct(private readonly HomeSources $sources) {}
+
+    public function resolve(): HomeUnreadData|Optional
+    {
+        foreach ($this->sources->all() as $source) {
+            if ($source instanceof HomeUnreadSource) {
+                return $source->unread();
+            }
+        }
+
+        return Optional::create();
+    }
+}

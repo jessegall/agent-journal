@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Problems\Problem;
 
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemHelpData;
+use App\Problems\Data\ProblemRecipientData;
 use App\Problems\Dtos\ProblemHelpRecipient;
 use App\Problems\Dtos\ProblemPage;
 use App\Problems\Dtos\ProblemPicker;
@@ -14,7 +17,6 @@ use App\Problems\Dtos\ProblemRecipient;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Sessions\Contracts\AgentDirectory;
-use App\Support\HomeAgent;
 
 /**
  * Who helps with a problem and what they are told: an agent the owner may see, or a new agent in the local
@@ -22,6 +24,11 @@ use App\Support\HomeAgent;
  */
 final readonly class ProblemHelp
 {
+    /**
+     * The most agents the picker reads; more agents than this is not a working setup.
+     */
+    private const int AGENTS_READ_LIMIT = 50;
+
     public function __construct(
         private AgentDirectory $agents,
         private ProblemAccess $access,
@@ -43,18 +50,15 @@ final readonly class ProblemHelp
 
         $this->conversation->assertAvailable();
 
-        $visible = array_filter(
-            $this->agents->visible(),
-            fn (HomeAgent $agent) => ! $agent->isRetired && $this->matches($agent, $picker->query),
-        );
-
+        $agents = $this->agents->visibleQuery()->byCreatedAt()->limit(self::AGENTS_READ_LIMIT)->get()->all();
+        $visible = array_filter($agents, fn (Agent $agent) => $this->isOffered($agent, $picker->query));
         $matching = array_values($visible);
-
         $shown = array_slice($matching, $picker->page->offset, ProblemPage::SIZE);
+        $recipients = $this->recipientsOf($shown);
 
         return ProblemHelpData::from([
             'readKey' => $picker->readKey,
-            'recipients' => $shown,
+            'recipients' => $recipients,
             'next' => $this->next($matching, $picker, $owner),
             'previous' => $picker->page->previous($owner),
         ]);
@@ -70,11 +74,11 @@ final readonly class ProblemHelp
     {
         $agent = $this->agents->visibleAgent($choice->actorId);
 
-        if ($agent->isRetired) {
+        if ($agent->isRetired()) {
             throw ProblemRefused::recipientUnavailable();
         }
 
-        return new ProblemRecipient(ActorReference::forAgent($agent->agentId), $choice->expectedSessionId);
+        return new ProblemRecipient(ActorReference::forAgent($agent->id), $choice->expectedSessionId);
     }
 
     /**
@@ -99,17 +103,45 @@ final readonly class ProblemHelp
     }
 
     /**
-     * Whether the agent's name, or else its id, holds the search; an empty search matches every agent.
+     * Whether the picker offers the agent: it still works and its name or id holds the search.
      */
-    private function matches(HomeAgent $agent, string $query): bool
+    private function isOffered(Agent $agent, string $query): bool
     {
-        return $query === ''
-            || mb_stripos($agent->name, $query) !== false
-            || str_starts_with($agent->agentId, strtolower($query));
+        return ! $agent->isRetired() && $this->matches($agent, $query);
     }
 
     /**
-     * @param  list<HomeAgent>  $matching
+     * Whether the agent's name, or else its id, holds the search; an empty search matches every agent.
+     */
+    private function matches(Agent $agent, string $query): bool
+    {
+        return $query === ''
+            || mb_stripos($agent->name, $query) !== false
+            || str_starts_with($agent->id, strtolower($query));
+    }
+
+    /**
+     * Each agent as the picker offers it, with the session it runs now, read in one query.
+     *
+     * @param  list<Agent>  $agents
+     * @return list<ProblemRecipientData>
+     */
+    private function recipientsOf(array $agents): array
+    {
+        $ids = array_map(fn (Agent $agent) => $agent->id, $agents);
+        $sessions = AgentSession::query()->ofAgents($ids)->running()->get()->keyBy('agent_id');
+
+        $recipients = [];
+
+        foreach ($agents as $agent) {
+            $recipients[] = ProblemRecipientData::ofAgent($agent, $sessions->get($agent->id));
+        }
+
+        return $recipients;
+    }
+
+    /**
+     * @param  list<Agent>  $matching
      */
     private function next(array $matching, ProblemPicker $picker, ActorReference $owner): string|null
     {

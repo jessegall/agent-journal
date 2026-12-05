@@ -12,7 +12,6 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Projects\Dtos\ProjectOwner;
-use App\Sessions\Contracts\AgentDirectory;
 use App\States\Exceptions\StackTargetRefused;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
@@ -31,7 +30,7 @@ use Illuminate\Container\Container;
 final readonly class DockRequests
 {
     public function __construct(
-        private AgentDirectory $agents,
+        private ChatAgents $agents,
         private ChatDirectory $chats,
         private DockRegistry $registry,
         private Container $container,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Support\HomeAgent;
+use Domain\Chat\Dtos\Support\ChatAgent;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -25,7 +25,7 @@ final class SubagentData extends Data
         public readonly int $childCount,
     ) {}
 
-    public static function fromHomeAgent(HomeAgent $agent, int $childCount): self
+    public static function fromChatAgent(ChatAgent $agent, int $childCount): self
     {
         $status = AgentStatusData::fromAgentStatus($agent->status);
 

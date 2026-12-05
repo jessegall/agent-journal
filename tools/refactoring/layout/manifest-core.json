@@ -72615,10 +72615,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "493ab853633e3fda470bf9a3bbe38e1376e330d0",
-        "old_path": "app/Support/HomeAgent.php",
-        "old_class": "App\\Support\\HomeAgent",
-        "final_path": "app/Support/HomeAgent.php",
-        "final_class": "App\\Support\\HomeAgent",
+        "old_path": "domain/Chat/src/Dtos/ChatAgent.php",
+        "old_class": "Domain\\Chat\\Dtos\\ChatAgent",
+        "final_path": "domain/Chat/src/Dtos/ChatAgent.php",
+        "final_class": "Domain\\Chat\\Dtos\\ChatAgent",
         "status": "stay",
         "kind": "class",
         "generator": {

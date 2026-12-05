@@ -21,6 +21,13 @@ interface QuestionSummaryReader
     public function byIds(array $ids): array;
 
     /**
+     * The newest questions nobody has answered yet, at most the limit.
+     *
+     * @return list<QuestionSummary>
+     */
+    public function unanswered(int $limit): array;
+
+    /**
      * The questions with these ids that exist, whole: text, options, target and answer.
      *
      * @param  list<string>  $ids

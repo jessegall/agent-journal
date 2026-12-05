@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Loaders;
 
 use App\Agents\Models\Agent;
-use App\Sessions\Contracts\AgentDirectory;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
+use Domain\Chat\Support\ChatAgents;
 
 /**
  * The agents one agent dispatched, each with its status and how many it dispatched in turn, read when the subagent
@@ -16,7 +16,7 @@ use Domain\Chat\Data\SubagentsData;
  */
 final readonly class SubagentsLoader
 {
-    public function __construct(private AgentDirectory $agents) {}
+    public function __construct(private ChatAgents $agents) {}
 
     public function __invoke(AgentInput $input): SubagentsData
     {
@@ -31,7 +31,7 @@ final readonly class SubagentsLoader
         $subagents = [];
 
         foreach ($this->agents->visibleAmong(array_keys($childCounts)) as $child) {
-            $subagents[] = SubagentData::fromHomeAgent($child, $childCounts[$child->agentId]);
+            $subagents[] = SubagentData::fromChatAgent($child, $childCounts[$child->agentId]);
         }
 
         return SubagentsData::from(['children' => $subagents]);

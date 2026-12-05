@@ -7,11 +7,11 @@ namespace Domain\Chat\Http\Loaders;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Exceptions\ModelMissing;
-use App\Sessions\Contracts\AgentDirectory;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\ChatRowsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
 use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Support\ChatAgents;
 
 /**
  * The newest page of the conversation in the inbox a subagent shares with its parent, its brief first, read when the
@@ -19,7 +19,7 @@ use Domain\Chat\Repositories\Support\ChatWindowReader;
  */
 final readonly class SubagentChatLoader
 {
-    public function __construct(private AgentDirectory $agents, private ChatWindowReader $pages) {}
+    public function __construct(private ChatAgents $agents, private ChatWindowReader $pages) {}
 
     public function __invoke(AgentInput $input): ChatRowsPageData
     {

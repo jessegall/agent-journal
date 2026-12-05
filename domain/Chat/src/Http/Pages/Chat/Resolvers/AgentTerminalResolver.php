@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Processes\Models\ProcessRun;
-use App\Sessions\Contracts\AgentDirectory;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
+use Domain\Chat\Support\ChatAgents;
 
 /**
  * The terminal of the agent the chat's terminal page is about: the newest commands it ran, oldest first.
@@ -25,7 +25,7 @@ final class AgentTerminalResolver extends Resolver
 
     public function __construct(
         private readonly ChatAgentPageRequest $request,
-        private readonly AgentDirectory $agents,
+        private readonly ChatAgents $agents,
     ) {}
 
     public function resolve(): AgentTerminalData

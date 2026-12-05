@@ -6,7 +6,6 @@ namespace App\Sessions\Contracts;
 
 use App\Agents\Models\Agent;
 use App\States\Exceptions\StackTargetRefused;
-use App\Support\HomeAgent;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -16,24 +15,11 @@ use Illuminate\Database\Eloquent\Builder;
 interface AgentDirectory
 {
     /**
-     * @return list<HomeAgent>
-     */
-    public function visible(): array;
-
-    /**
-     * The agents among those ids the actor may see, in the order of the ids; one out of sight is left out.
-     *
-     * @param  list<string>  $ids
-     * @return list<HomeAgent>
-     */
-    public function visibleAmong(array $ids): array;
-
-    /**
      * One agent the actor may see, refused like a missing one when it is out of sight.
      *
      * @throws StackTargetRefused
      */
-    public function visibleAgent(string $agentId): HomeAgent;
+    public function visibleAgent(string $agentId): Agent;
 
     /**
      * A query of agents visible to the current actor, for a bounded listing that sets its own order.

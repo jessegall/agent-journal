@@ -23,7 +23,7 @@
                 "login": "owner@journal.local"
             },
             {
-                "goto": "http://localhost:54700/"
+                "goto": "http://localhost:54700/chats"
             },
             {
                 "wait": 800

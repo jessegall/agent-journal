@@ -9,16 +9,16 @@ use App\Agents\Models\Agent;
 use App\Http\Pages\Resolver;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Sessions\Contracts\AgentDirectory;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Exceptions\PrivateRecordMissing;
-use App\Support\HomeAgent;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Data\ChatWindowDataFields;
+use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Support\ChatDirectory;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ final class ChatWindowResolver extends Resolver
 {
     public function __construct(
         private readonly ConversationRequest $request,
-        private readonly AgentDirectory $agents,
+        private readonly ChatAgents $agents,
         private readonly ChatWindowReader $pages,
         private readonly ChatDirectory $chats,
         private readonly AgentList $listing,
@@ -55,7 +55,7 @@ final class ChatWindowResolver extends Resolver
 
         return $this->fillShell($fields, $this->listing->firstPageWith($this->idOf($agent)))
             ->selectedInboxId($inbox->id)
-            ->selectedAgentId($agent->map(fn (HomeAgent $shown) => $shown->agentId)->getOrElse(Optional::create()))
+            ->selectedAgentId($agent->map(fn (ChatAgent $shown) => $shown->agentId)->getOrElse(Optional::create()))
             ->conversation($conversation)
             ->finish();
     }
@@ -74,7 +74,7 @@ final class ChatWindowResolver extends Resolver
     /**
      * The agent a chat is with when it holds exactly one; a chat of several agents, or of none, is with no one agent.
      *
-     * @return Option<HomeAgent>
+     * @return Option<ChatAgent>
      */
     private function agentOf(Inbox $inbox): Option
     {
@@ -100,12 +100,12 @@ final class ChatWindowResolver extends Resolver
     }
 
     /**
-     * @param  Option<HomeAgent>  $agent
+     * @param  Option<ChatAgent>  $agent
      * @return list<string>
      */
     private function idOf(Option $agent): array
     {
-        return $agent->map(fn (HomeAgent $shown) => [$shown->agentId])->getOrElse([]);
+        return $agent->map(fn (ChatAgent $shown) => [$shown->agentId])->getOrElse([]);
     }
 
     /**
@@ -113,7 +113,7 @@ final class ChatWindowResolver extends Resolver
      *
      * @throws PrivateRecordMissing
      */
-    private function visibleOrPrivate(string $agentId): HomeAgent
+    private function visibleOrPrivate(string $agentId): ChatAgent
     {
         try {
             return $this->agents->visibleAgent($agentId);

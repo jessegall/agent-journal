@@ -14,15 +14,15 @@ use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Contracts\ProjectDirectory;
-use App\Sessions\Contracts\AgentDirectory;
-use App\Support\HomeAgent;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;
+use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\AgentChatSummary;
+use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Support\ChatDirectory;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
@@ -47,7 +47,7 @@ final readonly class AgentList
     public const int PAGE_SIZE = 20;
 
     public function __construct(
-        private AgentDirectory $agents,
+        private ChatAgents $agents,
         private ChatDirectory $chats,
         private CurrentActor $actors,
         private MessageParticipants $participants,
@@ -157,7 +157,7 @@ final readonly class AgentList
         $restarts = AgentRestart::findOpenOfAgents(array_keys($byAgent));
         $canEditProjects = $this->projectAccess->isGranted();
 
-        return array_map(function (HomeAgent $agent) use (
+        return array_map(function (ChatAgent $agent) use (
             $byAgent,
             $unread,
             $waiting,

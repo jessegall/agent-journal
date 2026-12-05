@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Home\Resolvers;
+
+use App\Http\Pages\Resolver;
+use Carbon\CarbonImmutable;
+
+/**
+ * Home's one sentence: a greeting for the time of day and how many items need the owner.
+ *
+ * @extends Resolver<string>
+ */
+final class HomeHeadlineResolver extends Resolver
+{
+    private const array COUNT_PHRASES = [
+        'Nothing',
+        'One thing',
+        'Two things',
+        'Three things',
+        'Four things',
+        'Five things',
+    ];
+
+    public function __construct(private readonly HomeNeedsResolver $needs) {}
+
+    public function resolve(): string
+    {
+        $count = count($this->needs->resolve());
+        $greeting = $this->greeting();
+
+        if ($count === 0) {
+            return "{$greeting}. Nothing needs you.";
+        }
+
+        $countPhrase = self::COUNT_PHRASES[$count];
+        $verb = $count === 1 ? 'needs' : 'need';
+
+        return "{$greeting}. {$countPhrase} {$verb} you.";
+    }
+
+    private function greeting(): string
+    {
+        $hour = CarbonImmutable::now()->hour;
+
+        return match (true) {
+            $hour < 12 => 'Good morning',
+            $hour < 18 => 'Good afternoon',
+            default => 'Good evening',
+        };
+    }
+}

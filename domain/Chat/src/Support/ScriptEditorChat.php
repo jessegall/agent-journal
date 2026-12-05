@@ -10,7 +10,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Profiles\Contracts\ScriptEditorConversationContribution;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ScriptEditorBinding;
-use App\Sessions\Contracts\AgentDirectory;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
@@ -23,7 +22,7 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
     public function __construct(
         private CurrentActor $actors,
         private UrlGenerator $urls,
-        private AgentDirectory $agents,
+        private ChatAgents $agents,
         private ChatWindowReader $pages,
     ) {}
 

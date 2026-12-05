@@ -1017,7 +1017,7 @@
     "App\\Support\\AgentChatAdmission",
     "App\\Agents\\AgentDrivers",
     "App\\Agents\\AgentLabel",
-    "App\\Support\\HomeAgent",
+    "Domain\\Chat\\Dtos\\ChatAgent",
     "App\\Support\\AgentStatus",
     "App\\Assignments\\AssigneeDefinition",
     "App\\Support\\Assign\\AssigneeIdentity",

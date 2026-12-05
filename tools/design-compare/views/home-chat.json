@@ -11,7 +11,7 @@
     },
     "app": {
         "url": "http://localhost:54700/login",
-        "steps": [{"login": "owner@journal.local"}, {"goto": "http://localhost:54700/"}],
+        "steps": [{"login": "owner@journal.local"}, {"goto": "http://localhost:54700/chats"}],
         "part": "section[aria-label=Chat]"
     }
 }

@@ -8,6 +8,7 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\ReadEntitlement;
 use App\Http\Pages\Agents\AgentShowPage;
+use App\Http\Pages\Home\HomeSourceRegistry;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
@@ -23,6 +24,7 @@ use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskShowPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
+use Domain\Tasks\Http\Support\TasksHomeSource;
 use Domain\Tasks\Listeners\BindTaskCheckResults;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
@@ -57,6 +59,7 @@ final class TasksServiceProvider extends ServiceProvider
         ReadEntitlements $reads,
         RecordSummaryRegistryContract $summaries,
         SystemEntryPolicies $systemEntries,
+        HomeSourceRegistry $homeSources,
     ): void {
         $readGrant = ReadEntitlement::grant(TaskPolicy::class);
 
@@ -65,6 +68,7 @@ final class TasksServiceProvider extends ServiceProvider
         $reads->declare('tasks_list', $readGrant);
         $reads->declare('tasks_assigned', $readGrant);
         $systemEntries->allow(BindTaskCheckResults::ENTRY, TaskPolicy::class);
+        $homeSources->add(TasksHomeSource::class);
         AgentShowPage::registerChild(AgentTasksPage::class);
         TaskShowPage::registerChild(TaskWaitsPage::class);
         TaskShowPage::registerChild(TaskLogsPage::class);

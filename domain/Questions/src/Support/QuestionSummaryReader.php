@@ -17,6 +17,13 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
         return array_map(fn (Question $question) => $question->summary, $this->questionsOf($ids));
     }
 
+    public function unanswered(int $limit): array
+    {
+        $questions = Question::query()->unansweredNewestFirst()->limit($limit)->get()->all();
+
+        return array_map(fn (Question $question) => $question->summary, array_values($questions));
+    }
+
     public function shownByIds(array $ids): array
     {
         return array_map(fn (Question $question) => $question->shown, $this->questionsOf($ids));

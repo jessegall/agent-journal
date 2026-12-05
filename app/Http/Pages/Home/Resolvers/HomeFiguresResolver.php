@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Home\Resolvers;
+
+use App\Http\Pages\Home\Contracts\HomeSource;
+use App\Http\Pages\Home\Data\HomeFigureData;
+use App\Http\Pages\Home\HomeSources;
+use App\Http\Pages\Resolver;
+
+/**
+ * This week's numbers across the journal, at most four, in the order the sources give them.
+ *
+ * @extends Resolver<list<HomeFigureData>>
+ */
+final class HomeFiguresResolver extends Resolver
+{
+    public const int FIGURES_SHOWN_LIMIT = 4;
+
+    public function __construct(private readonly HomeSources $sources) {}
+
+    public function resolve(): array
+    {
+        $figures = array_merge(...array_map($this->figuresOf(...), $this->sources->all()));
+
+        return array_slice($figures, 0, self::FIGURES_SHOWN_LIMIT);
+    }
+
+    /**
+     * @return list<HomeFigureData>
+     */
+    private function figuresOf(HomeSource $source): array
+    {
+        return $source->figures();
+    }
+}

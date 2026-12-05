@@ -8,12 +8,12 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
-use App\Sessions\Contracts\AgentDirectory;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Support\ChatAgents;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
@@ -103,7 +103,7 @@ final class ChatWindowReaderDeliveryStatusesTest extends TestCase
     private function shown(Inbox $chat): MessageEntryData
     {
         $planner = $this->journal->agentCalled('Planner')->id;
-        $agent = $this->app->make(AgentDirectory::class)->visibleAgent($planner);
+        $agent = $this->app->make(ChatAgents::class)->visibleAgent($planner);
         $entries = $this->app->make(ChatWindowReader::class)->pageFor($agent, $chat, null)->entries;
 
         return $entries[array_key_last($entries)]->message;

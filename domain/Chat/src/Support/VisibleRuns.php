@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Processes\Models\ProcessRun;
-use App\Sessions\Contracts\AgentDirectory;
-use App\Support\HomeAgent;
+use Domain\Chat\Dtos\Support\ChatAgent;
 
 /**
  * The process runs the viewer may see in a chat: its own, and those of the agents it can see, whose chats show what
@@ -14,7 +13,7 @@ use App\Support\HomeAgent;
  */
 final readonly class VisibleRuns
 {
-    public function __construct(private AgentDirectory $agents) {}
+    public function __construct(private ChatAgents $agents) {}
 
     /**
      * The visible runs among these ids.
@@ -27,7 +26,7 @@ final readonly class VisibleRuns
         $runs = ProcessRun::query()->acrossActors()->withAllParts()->whereKey($ids)->limit(count($ids))->get();
         $ownRunIds = ProcessRun::query()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
         $agentIds = array_values(array_unique(array_filter($runs->pluck('actor_id')->all())));
-        $seenAgentIds = array_map(fn (HomeAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
+        $seenAgentIds = array_map(fn (ChatAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
         $visible = [];
 
         foreach ($runs as $run) {

@@ -33,7 +33,7 @@ final readonly class RequestDocumentFeedbackPageController
 
         $members = [
             $actors->actor(),
-            ActorReference::ofClass(Agent::class, $agent->agentId),
+            ActorReference::ofClass(Agent::class, $agent->id),
         ];
 
         $commands->run(new StartChatCommand(

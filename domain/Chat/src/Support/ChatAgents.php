@@ -2,10 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Problems\Repositories\Support;
+namespace Domain\Chat\Support;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Agents\AgentInspection;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\StatusActionType;
@@ -16,34 +14,38 @@ use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
-use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
+use App\Sessions\Contracts\AgentDirectory;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\AgentStatus;
-use App\Support\HomeAgent;
 use App\Support\StatusAction;
+use Domain\Chat\Dtos\Support\ChatAgent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
- * Reads the agents the actor may see, each with its live session, in two queries: the agents, and their running
- * sessions.
+ * The agents the actor may see as the chat shows them, each with its live session, read in two queries: the agents,
+ * and their running sessions.
  */
-final readonly class AgentDirectory implements AgentDirectoryContract
+final readonly class ChatAgents
 {
     /**
-     * How many agents Home lists; more agents than this is not a working setup.
+     * How many agents the chat lists; more agents than this is not a working setup.
      */
     public const int AGENTS_SHOWN = 50;
 
     public function __construct(
-        private CurrentActor $actors,
-        private AgentInspection $inspection,
+        private AgentDirectory $directory,
         private DriverService $drivers,
         private ProfileRepository $profiles,
     ) {}
 
+    /**
+     * The agents the actor may see, oldest first, as the chat shows them.
+     *
+     * @return list<ChatAgent>
+     */
     public function visible(): array
     {
         $agents = $this->visibleQuery()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get();
@@ -51,6 +53,12 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         return $this->optionsOf($agents);
     }
 
+    /**
+     * The agents among those ids the actor may see, in the order of the ids; one out of sight is left out.
+     *
+     * @param  list<string>  $ids
+     * @return list<ChatAgent>
+     */
     public function visibleAmong(array $ids): array
     {
         $positions = array_flip($ids);
@@ -59,7 +67,12 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         return $this->optionsOf($found->sortBy(fn (Agent $agent) => $positions[$agent->id])->values());
     }
 
-    public function visibleAgent(string $agentId): HomeAgent
+    /**
+     * One agent the actor may see, refused like a missing one when it is out of sight.
+     *
+     * @throws StackTargetRefused
+     */
+    public function visibleAgent(string $agentId): ChatAgent
     {
         $found = $this->visibleAmong([$agentId]);
 
@@ -70,14 +83,19 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         return $found[0];
     }
 
+    /**
+     * A query of agents visible to the current actor, for a bounded listing that sets its own order.
+     *
+     * @return Builder<Agent>
+     */
     public function visibleQuery(): Builder
     {
-        return $this->inspection->agentsSeenBy($this->actors->actor());
+        return $this->directory->visibleQuery();
     }
 
     /**
      * @param  EloquentCollection<int, Agent>  $agents
-     * @return list<HomeAgent>
+     * @return list<ChatAgent>
      */
     private function optionsOf(EloquentCollection $agents): array
     {
@@ -132,7 +150,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         AgentSession|null $session,
         array|null $nextStart,
         ProfileAuthorization $profile,
-    ): HomeAgent {
+    ): ChatAgent {
         $isLive = $session !== null;
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
         $offered = AgentAction::offeredFor($agent->isRetired(), $isLive);
@@ -162,7 +180,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         $sessionDriver = $session?->driver_key;
         $sessionDriverLabel = $this->sessionDriverLabel($session);
 
-        return new HomeAgent(
+        return new ChatAgent(
             $agent->id,
             $agent->name,
             $agent->profile_key,

@@ -21,7 +21,6 @@ use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
-use App\Support\HomeAgent;
 use App\Support\MarkdownText;
 use App\Support\Reads\Dtos\RelationRead;
 use Closure;
@@ -35,6 +34,7 @@ use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Data\MessageInput;
 use Domain\Chat\Data\ParticipantData;
 use Domain\Chat\Data\QuestionEntryData;
+use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Models\ChatMessage;
@@ -63,7 +63,7 @@ final readonly class ChatWindowReader
         private QuestionSummaryReader $questions,
     ) {}
 
-    public function pageFor(HomeAgent|null $agent, Inbox $inbox, string|null $dockToken): ConversationData
+    public function pageFor(ChatAgent|null $agent, Inbox $inbox, string|null $dockToken): ConversationData
     {
         $inboxResource = $inbox->asResource();
 
@@ -104,7 +104,7 @@ final readonly class ChatWindowReader
     /**
      * The tool call the agent's chat line names now, the seed the pushed changes follow; none before its first call.
      */
-    private function runningCommandOf(HomeAgent $agent): RunningCommandData|Optional
+    private function runningCommandOf(ChatAgent $agent): RunningCommandData|Optional
     {
         return AgentRunningTool::findShownOf($agent->agentId)
             ->map(function (AgentRunningTool $tool) {
@@ -373,7 +373,7 @@ final readonly class ChatWindowReader
         return $this->participants->reader($this->actors->actor());
     }
 
-    private function runningCommand(HomeAgent|null $agent): RunningCommandData|Optional
+    private function runningCommand(ChatAgent|null $agent): RunningCommandData|Optional
     {
         if ($agent === null) {
             return Optional::create();

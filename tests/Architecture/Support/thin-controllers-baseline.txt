@@ -2,7 +2,6 @@
 # The list may only shrink: ThinControllersTest fails on a line that no longer offends.
 app/Http/Controllers/Connections/FolderReportScriptController.php::__invoke
 app/Http/Controllers/Connections/RecordProjectExportPathController.php::__invoke
-app/Http/Controllers/Home/HomeController.php::__invoke
 app/Http/Controllers/Hooks/HookController.php::__invoke
 app/Http/Controllers/Hooks/NarrationController.php::__invoke
 app/Http/Controllers/Hooks/TerminalWakeController.php::__invoke

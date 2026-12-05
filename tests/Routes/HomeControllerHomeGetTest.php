@@ -19,12 +19,18 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'home')]
 final class HomeControllerHomeGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_home_with_no_domain_to_open_shows_its_own_empty_page(): void
+    public function test_home_shows_the_overview_with_the_week_figures_and_nothing_waiting(): void
     {
         $this->journal->owner()->installProfiles();
 
         $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(HomeController::PAGE),
+            fn (AssertableInertia $page) => $page
+                ->component(HomeController::PAGE)
+                ->where('needs', [])
+                ->where('figures.0.value', '0')
+                ->has('headline')
+                ->has('date')
+                ->missing('unread'),
         );
     }
 

@@ -8,8 +8,8 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
 use App\Http\Contracts\AgentConversationOpening;
-use App\Http\Contracts\HomeDestination;
 use App\Http\Pages\Agents\AgentShowPage;
+use App\Http\Pages\Home\HomeSourceRegistry;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
@@ -29,12 +29,12 @@ use Domain\Chat\Http\Pages\Agents\AgentChatsPage;
 use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
+use Domain\Chat\Http\Support\ChatHomeSource;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartureService;
-use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
 use Domain\Chat\Support\DockedSourceQuery;
 use Domain\Chat\Support\Docking\ActivityMarkDockableProvider;
@@ -74,7 +74,6 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->singleton(ChatMarkRegistry::class);
         $this->app->make(TypeScriptProviders::class)->add(DockNodeTypes::class);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
-        $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);
         $this->app->bind(AgentConversationOpening::class, ChatOfAgent::class);
         $this->app->bind(DepartingInboxes::class, ChatDepartureService::class);
@@ -87,8 +86,10 @@ final class ChatServiceProvider extends ServiceProvider
         NotificationTargetRegistryContract $notificationTargets,
         DockRegistrationContract $docks,
         ChatMarkRegistry $marks,
+        HomeSourceRegistry $homeSources,
     ): void {
         RecordChatMark::registerMarks($marks);
+        $homeSources->add(ChatHomeSource::class);
         $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);
         $docks->register(AgentRestart::linkType(), DockedRestart::class, RestartDockableProvider::class);
         $docks->register(ActivityMark::linkType(), DockedActivityMark::class, ActivityMarkDockableProvider::class);

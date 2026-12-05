@@ -4,27 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Home;
 
-use App\Http\Contracts\HomeDestination;
 use App\Http\Pages\Home\HomePage;
-use Illuminate\Http\RedirectResponse;
 
 /**
- * Home opens the page a domain makes the journal's front; with none, Home shows its own empty page.
+ * Home: the overview of what needs the owner and how the week went, rendered from its page object.
  */
 final readonly class HomeController
 {
     public const string PAGE = HomePage::COMPONENT;
 
-    public function __construct(private HomeDestination $destination) {}
-
-    public function __invoke(): HomePage|RedirectResponse
+    public function __invoke(): HomePage
     {
-        $address = $this->destination->address();
-
-        if ($address === null) {
-            return HomePage::from();
-        }
-
-        return redirect($address);
+        return HomePage::from();
     }
 }

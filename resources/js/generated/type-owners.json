@@ -798,6 +798,24 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Home\\Data\\HomeFigureData",
+        "owner": "core",
+        "symbol": "HomeFigureData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Home\\Data\\HomeNeedData",
+        "owner": "core",
+        "symbol": "HomeNeedData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Home\\Data\\HomeUnreadData",
+        "owner": "core",
+        "symbol": "HomeUnreadData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Home\\HomePage",
         "owner": "core",
         "symbol": "HomePage",

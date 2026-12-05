@@ -252,6 +252,17 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     }
 
     /**
+     * The questions nobody has answered yet, newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unansweredNewestFirst(Builder $query): void
+    {
+        $query->whereNull('answered_at')->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
      * The rows of the given inbox.
      *
      * @param  Builder<self>  $query

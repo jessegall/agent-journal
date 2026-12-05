@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Support;
 
-use App\Http\Contracts\HomeDestination;
 use App\Http\Navigation\Contracts\NavigationRecords as NavigationRecordsContract;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
@@ -39,7 +38,6 @@ final readonly class NavigationRecords implements NavigationRecordsContract
         private Container $container,
         private UrlGenerator $urls,
         private LoggerInterface $log,
-        private HomeDestination $home,
     ) {}
 
     public function tree(Request $request): NavigationData
@@ -160,17 +158,13 @@ final readonly class NavigationRecords implements NavigationRecordsContract
     }
 
     /**
-     * The Home item's keys on a page at or under the address Home opens, such as the page a domain makes the
-     * journal's front; none anywhere else.
+     * The Home item's keys on the home page; none anywhere else.
      *
      * @return list<string>
      */
     private function homePathAt(Request $request, NavigationIndex $index): array
     {
-        $front = $this->home->address();
-        $path = '/'.ltrim($request->path(), '/');
-
-        if ($front === null || ($path !== $front && ! str_starts_with($path, rtrim($front, '/').'/'))) {
+        if (! $request->routeIs(self::HOME_ROUTE)) {
             return [];
         }
 

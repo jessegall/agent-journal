@@ -420,7 +420,30 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type GroupSignal = 'TERM' | 'KILL';
-export type HomePage = object;
+export type HomeFigureData = {
+readonly value: string,
+readonly label: string,
+};
+export type HomeNeedData = {
+readonly label: string,
+readonly line: string,
+readonly actionLabel: string,
+readonly href: string,
+readonly tone: Tone,
+};
+export type HomePage = {
+headline: string,
+needs: HomeNeedData[],
+figures: HomeFigureData[],
+unread?: HomeUnreadData,
+date: string,
+weekLabel: string,
+needsLabel: string,
+};
+export type HomeUnreadData = {
+readonly label: string,
+readonly href: string,
+};
 export type HookCallResource = {
 readonly id: string,
 readonly agentId: string,

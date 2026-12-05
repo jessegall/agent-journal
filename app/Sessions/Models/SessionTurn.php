@@ -366,6 +366,15 @@ final class SessionTurn extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function createdSince(Builder $query, CarbonImmutable $since): void
+    {
+        $query->where('created_at', '>=', $since);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('created_at')->orderBy('id');

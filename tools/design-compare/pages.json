@@ -1,6 +1,11 @@
 {
     "home": {
         "views": [
+            "sidebar"
+        ]
+    },
+    "chat.home": {
+        "views": [
             "ended-chat",
             "helper-start-line",
             "home-chat",
@@ -10,8 +15,7 @@
             "problems-console",
             "problems-picker",
             "problems-pill",
-            "problems-row",
-            "sidebar"
+            "problems-row"
         ]
     },
     "tasks.list": {

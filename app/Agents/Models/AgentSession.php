@@ -734,6 +734,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * The running sessions whose last turn failed, most recently failed first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function failedRecentFirst(Builder $query): void
+    {
+        $query->running()->whereNotNull('turn_failure')->orderByDesc('updated_at')->orderByDesc('id');
+    }
+
+    /**
      * The sessions that may still act.
      *
      * @param  Builder<self>  $query

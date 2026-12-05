@@ -10,9 +10,11 @@ use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\MenuProvider;
+use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
+use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
@@ -51,6 +53,7 @@ final class ChatDomain extends Domain implements
     LoaderProvider,
     McpToolProvider,
     MenuProvider,
+    NavigationProvider,
     PolicyProvider,
     SkillProvider
 {
@@ -67,6 +70,11 @@ final class ChatDomain extends Domain implements
     /**
      * A chat message's context menu, which inbox members may open for Reply, React and Copy.
      */
+    public function navigation(): array
+    {
+        return [NavigationItem::link('chats', 'Chats', 'chat.home', Icon::Speech, position: 5)];
+    }
+
     public function menus(): array
     {
         return [

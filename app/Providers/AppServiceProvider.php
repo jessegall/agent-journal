@@ -11,6 +11,9 @@ use App\Http\Pages\Agents\AgentSessionsPage;
 use App\Http\Pages\Agents\AgentShowPage;
 use App\Http\Pages\Agents\AgentSubagentsPage;
 use App\Http\Pages\ChildPages\ChildPageRegistry;
+use App\Http\Pages\Home\HomeSourceRegistry;
+use App\Http\Pages\Home\HomeSources;
+use App\Http\Pages\Home\Sources\AgentsHomeSource;
 use App\Installation\AppContext;
 use App\Installation\Contracts\AppContext as AppContextContract;
 use App\Projects\Exceptions\ModelMissing;
@@ -35,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(TraitRequirements::class);
         $this->app->singleton(ChildPageRegistry::class);
+        $this->app->singleton(HomeSourceRegistry::class);
+        $this->app->scoped(HomeSources::class);
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
 
@@ -59,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
         $this->refuseDestructiveCommandsOutsideTestDatabases();
         $this->enforceMorphAliases();
         $this->registerAgentTabs();
+        $this->app->make(HomeSourceRegistry::class)->add(AgentsHomeSource::class);
     }
 
     /**

@@ -614,6 +614,28 @@ final class Task extends JournalModel implements
     }
 
     /**
+     * The blocked tasks, longest blocked first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function blockedLongestFirst(Builder $query): void
+    {
+        $query->where('status', TaskStatus::Blocked)->orderBy('updated_at')->orderBy('id');
+    }
+
+    /**
+     * The tasks finished since the moment.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function finishedSince(Builder $query, CarbonImmutable $since): void
+    {
+        $query->where('status', TaskStatus::Finished)->where('updated_at', '>=', $since);
+    }
+
+    /**
      * The finished tasks.
      *
      * @param  Builder<self>  $query

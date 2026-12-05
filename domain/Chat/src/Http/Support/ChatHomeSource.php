@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Support;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Http\Pages\Home\Contracts\HomeUnreadSource;
+use App\Http\Pages\Home\Data\HomeNeedData;
+use App\Http\Pages\Home\Data\HomeUnreadData;
+use App\Messages\Contracts\MessageParticipants;
+use App\Messages\Models\Message;
+use App\Processes\Enums\Tone;
+use Domain\Questions\Contracts\QuestionSummaryReader;
+use Domain\Questions\Dtos\QuestionSummary;
+use Spatie\LaravelData\Optional;
+
+/**
+ * Home's view of the chat: the questions agents wait on need the owner, and the unread messages show at the top.
+ */
+final readonly class ChatHomeSource implements HomeUnreadSource
+{
+    private const int QUESTIONS_SHOWN_LIMIT = 3;
+
+    public function __construct(
+        private QuestionSummaryReader $questions,
+        private MessageParticipants $participants,
+        private CurrentActor $actors,
+    ) {}
+
+    public function needs(): array
+    {
+        $waiting = $this->questions->unanswered(self::QUESTIONS_SHOWN_LIMIT);
+
+        return array_map($this->needOf(...), $waiting);
+    }
+
+    public function figures(): array
+    {
+        return [];
+    }
+
+    public function unread(): HomeUnreadData|Optional
+    {
+        $reader = $this->participants->reader($this->actors->actor());
+        $count = Message::query()->unreadBy($reader)->count();
+
+        if ($count === 0) {
+            return Optional::create();
+        }
+
+        $noun = $count === 1 ? 'message' : 'messages';
+        $address = route('chat.home', [], false);
+
+        return new HomeUnreadData("{$count} unread {$noun}", $address);
+    }
+
+    private function needOf(QuestionSummary $question): HomeNeedData
+    {
+        $address = route('chat.conversation', ['conversation' => $question->inboxId], false);
+
+        return new HomeNeedData($question->firstLine, 'An agent waits on your answer', 'Answer', $address, Tone::Note);
+    }
+}

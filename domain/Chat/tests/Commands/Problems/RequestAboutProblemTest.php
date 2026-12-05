@@ -16,9 +16,9 @@ use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
-use App\Sessions\Contracts\AgentDirectory;
 use Carbon\CarbonImmutable;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Support\ChatAgents;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -121,7 +121,7 @@ final class RequestAboutProblemTest extends TestCase
 
     private function recipient(): ProblemHelpRecipient
     {
-        $agent = $this->app->make(AgentDirectory::class)->visibleAgent($this->agentId());
+        $agent = $this->app->make(ChatAgents::class)->visibleAgent($this->agentId());
 
         return new ProblemHelpRecipient($agent->agentId, $agent->sessionId);
     }

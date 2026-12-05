@@ -7,8 +7,8 @@ namespace Domain\Chat\Data;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\RestartSetting;
-use App\Support\HomeAgent;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Support\AgentChatSummary;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -64,7 +64,7 @@ final class AgentOptionData extends Data
      * @param  list<RestartSetting>  $pendingRestart
      */
     public static function fromAgentOption(
-        HomeAgent $agent,
+        ChatAgent $agent,
         AgentChatSummary $activity,
         string $scratchFolderDescription,
         bool $canEditDispatch,
