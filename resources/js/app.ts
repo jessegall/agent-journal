@@ -4,6 +4,7 @@ import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@/echo";
 import { pressedButtons } from "@/framework/pressedButtons";
 import { watchRequestBursts } from "@/framework/requestBursts";
+import { watchBrowserErrors } from "@/framework/browserErrors";
 import { registerInertiaMiddleware } from "@/framework/inertiaMiddleware";
 import { childPageVisit } from "@/framework/childPageVisits";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
@@ -28,6 +29,10 @@ const pages = Object.fromEntries(
         ...import.meta.glob<{ default: DefineComponent }>("../../domain/*/resources/js/pages/**/*.vue"),
     }).map(([file, load]) => [file.replace(/^.*?\/pages\//, "").replace(/\.vue$/, ""), load]),
 );
+
+const browserErrors = import.meta.env.SSR ? null : watchBrowserErrors(window, import.meta.url, import.meta.env.DEV);
+
+if (browserErrors !== null) import.meta.hot?.dispose(browserErrors.stop);
 
 // The same entry renders pages on the server, where there is no page to watch: these run only in the browser.
 if (!import.meta.env.SSR) {
@@ -54,6 +59,7 @@ void createInertiaApp({
     // Each page's head title is whole already: its own title and the journal's name (framework/documentTitle).
     title: (title) => title,
     layout: layoutOf,
+    withApp: (app) => browserErrors?.attachVueErrors(app),
     // The thin progress bar shows at once on every navigation, so a pressed link answers within a frame.
     progress: {
         color: "#5e64c9",

@@ -10,6 +10,7 @@ import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";
 import ProblemHistoryList from "./ProblemHistoryList.vue";
 import ProblemItem from "./ProblemItem.vue";
+import BrowserProblemList from "./BrowserProblemList.vue";
 import type { ProblemHelpChoice, ProblemHistory } from "./problemTypes";
 import { useProblems } from "./useProblems";
 
@@ -21,6 +22,7 @@ import { useProblems } from "./useProblems";
 const problems = useProblems();
 const {
     summary,
+    tabProblems,
     console: open,
     history,
     candidates,
@@ -37,6 +39,7 @@ const items = useTemplateRef<HTMLElement>("rows");
 const heading = useTemplateRef<HTMLElement>("heading");
 
 const total = computed(() => (summary.value?.errors ?? 0) + (summary.value?.warnings ?? 0));
+const openCount = computed(() => total.value + tabProblems.value.length);
 const groups = computed<{ value: ProblemHistory["section"]; label: string; count: number }[]>(() => [
     { value: "cleared", label: "Cleared", count: summary.value?.cleared ?? 0 },
     { value: "fixed", label: "Fixed for you", count: summary.value?.fixed ?? 0 },
@@ -111,7 +114,14 @@ function request(choice: ProblemHelpChoice, note: string): void {
 
 <template>
     <template v-if="summary">
-        <ProblemPill :summary="summary" :pulse="pulse" :notice="notice" :ping="ping" @open="problems.show()" />
+        <ProblemPill
+            :summary="summary"
+            :browser-errors="tabProblems.length"
+            :pulse="pulse"
+            :notice="notice"
+            :ping="ping"
+            @open="problems.show()"
+        />
         <Dialog
             :open="opened"
             :suspended="!!picking"
@@ -120,10 +130,10 @@ function request(choice: ProblemHelpChoice, note: string): void {
             mobile-sheet
             @close="problems.hide()"
         >
-            <div class="space-y-3" @keydown="move">
+            <div ref="rows" class="space-y-3" @keydown="move">
                 <div class="flex items-center gap-2">
                     <span ref="heading" tabindex="-1" class="flex-1 text-small text-text-3">
-                        {{ total ? `${total} open · newest first` : "none open" }}
+                        {{ openCount ? `${openCount} open · newest first` : "none open" }}
                     </span>
                 </div>
                 <template v-if="total > 3 && open">
@@ -145,18 +155,19 @@ function request(choice: ProblemHelpChoice, note: string): void {
                 <template v-if="conversationUrl">
                     <Link :href="conversationUrl" class="text-small">Open the chat</Link>
                 </template>
+                <BrowserProblemList :problems="tabProblems" />
                 <template v-if="!open">
                     <ProblemSkeleton label="Reading problems" />
                 </template>
                 <template v-else>
-                    <div ref="rows">
+                    <div>
                         <template v-if="!open.items.length && open.severity">
                             <p class="m-0 py-6 text-center text-small text-text-3">
                                 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the
                                 {{ total }} open.
                             </p>
                         </template>
-                        <template v-else-if="!open.items.length">
+                        <template v-else-if="!open.items.length && !tabProblems.length">
                             <p class="m-0 py-6 text-center text-small text-text-3">
                                 <b class="block text-card font-medium text-text">{{
                                     summary.cleared || summary.fixed ? "All clear" : "No problems"

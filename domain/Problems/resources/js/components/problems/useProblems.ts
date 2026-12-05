@@ -5,6 +5,7 @@ import { liveGeneration } from "@shared/liveConnection";
 import { useShellOverlays } from "@shared/shellOverlays";
 import { sendPageAction, type PageActionOptions } from "@shared/pageActions";
 import { newRequestId } from "@shared/requestId";
+import { browserProblems, clearBrowserProblems } from "@shared/browserProblems";
 import { change, help } from "@generated/routes/problems";
 import type {
     ProblemAction,
@@ -56,6 +57,7 @@ export function useProblems() {
 
         return isRevealed("problemSummary") ? candidate : undefined;
     });
+    const tabProblems = computed(() => (summary.value === undefined ? [] : browserProblems.value));
     const picking = shallowRef<ProblemListItemData>();
     const view = ref<ProblemView>({});
     const historyView = ref<ProblemHistory>();
@@ -112,7 +114,8 @@ export function useProblems() {
         }
 
         const settled = caught.entries.findLast((entry) => entry.type === "fixed" || entry.type === "cleared");
-        const isAllClear = settled?.type === "cleared" && !summary.value?.errors && !summary.value?.warnings;
+        const remainsOpen = !!summary.value?.errors || !!summary.value?.warnings || tabProblems.value.length > 0;
+        const isAllClear = settled?.type === "cleared" && !remainsOpen;
 
         if (settled?.type === "fixed") {
             startPulse(`Fixed · ${settled.label}`);
@@ -328,6 +331,7 @@ export function useProblems() {
     );
 
     const removePurger = onPurge(() => {
+        clearBrowserProblems();
         hide();
         transitionSequence = undefined;
         conversationUrl.value = "";
@@ -345,6 +349,7 @@ export function useProblems() {
 
     return {
         summary,
+        tabProblems,
         console,
         history,
         candidates,
