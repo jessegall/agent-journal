@@ -161,7 +161,9 @@ final class TaskWait extends JournalModel implements ReadableModel
             ->limit($limit)
             ->pluck('prerequisite_task_id');
 
-        return array_values(array_map(strval(...), $ids->all()));
+        $prerequisiteIds = array_map(strval(...), $ids->all());
+
+        return array_values($prerequisiteIds);
     }
 
     /**
@@ -177,7 +179,9 @@ final class TaskWait extends JournalModel implements ReadableModel
             ->onePerDependent()
             ->pluck('dependent_task_id');
 
-        return array_values(array_map(strval(...), $waiting->all()));
+        $dependentIds = array_map(strval(...), $waiting->all());
+
+        return array_values($dependentIds);
     }
 
     /**

@@ -73,9 +73,12 @@ final class NewChatPage extends PageObject
     {
         $receipts = PageData::SignInReceipts;
 
+        $props = parent::with();
+        $dialog = $this->dialog->onRequest();
+
         return [
-            ...parent::with(),
-            ...$this->dialog->onRequest(),
+            ...$props,
+            ...$dialog,
             $receipts->value => $this->live->version($receipts),
         ];
     }

@@ -75,17 +75,7 @@ final class TaskHistoryEntry extends JournalModel implements ReadableModel
         string|null $text,
     ): self {
         $entry = new self();
-        $entry->task_id = $task->id;
-        $entry->task_run_id = $run?->id;
-        $entry->run_number = $run?->run_number;
-        $entry->actor_type = $actor->type;
-        $entry->actor_id = $actor->id;
-        $entry->from_state = $fromStatus;
-        $entry->to_state = $task->status;
-        $entry->text = $text;
-        $entry->sequence = self::lastSequenceOf($task->id) + 1;
-
-        $entry->id = $id;
+        $entry->setChange($id, $task, $run, $actor, $fromStatus, $text);
         $entry->save();
 
         return $entry;
@@ -143,6 +133,27 @@ final class TaskHistoryEntry extends JournalModel implements ReadableModel
     private static function lastSequenceOf(string $taskId): int
     {
         return (int) self::query()->ofTask($taskId)->max('sequence');
+    }
+
+    private function setChange(
+        string $id,
+        Task $task,
+        TaskRun|null $run,
+        ActorReference $actor,
+        TaskStatus $fromStatus,
+        string|null $text,
+    ): void {
+        $this->task_id = $task->id;
+        $this->task_run_id = $run?->id;
+        $this->run_number = $run?->run_number;
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->from_state = $fromStatus;
+        $this->to_state = $task->status;
+        $this->text = $text;
+        $this->sequence = self::lastSequenceOf($task->id) + 1;
+
+        $this->id = $id;
     }
 
     // ----------[ Queries ]----------

@@ -29,12 +29,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
-        $binding = ScriptEditorBinding::findLockedForInbox($command->inboxId);
-        $actor = $command->dispatchedBy();
-
-        if ($binding !== null && ($binding->removed_at !== null || ! $actor->isUser() || $actor->id !== $binding->owner_id)) {
-            throw ProfileDraftRefused::scriptEditorNotBound();
-        }
+        $binding = $this->editorBindingOf($command);
 
         $uploadIds = [];
 
@@ -59,5 +54,17 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         }
 
         return $messageId;
+    }
+
+    private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
+    {
+        $binding = ScriptEditorBinding::findLockedForInbox($command->inboxId);
+        $actor = $command->dispatchedBy();
+
+        if ($binding !== null && ($binding->removed_at !== null || ! $actor->isUser() || $actor->id !== $binding->owner_id)) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+
+        return $binding;
     }
 }

@@ -59,14 +59,7 @@ final class TaskWaitHistory extends JournalModel implements ReadableModel
         string|null $batchId,
     ): self {
         $taskWaitHistory = new self();
-        $taskWaitHistory->task_wait_id = $wait->id;
-        $taskWaitHistory->dependent_task_id = $wait->dependent_task_id;
-        $taskWaitHistory->prerequisite_task_id = $wait->prerequisite_task_id;
-        $taskWaitHistory->change = $change;
-        $taskWaitHistory->actor_type = $actor->type;
-        $taskWaitHistory->actor_id = $actor->id;
-        $taskWaitHistory->reason = $reason;
-        $taskWaitHistory->batch_id = $batchId;
+        $taskWaitHistory->setChange($wait, $change, $actor, $reason, $batchId);
         $taskWaitHistory->save();
 
         return $taskWaitHistory;
@@ -80,5 +73,24 @@ final class TaskWaitHistory extends JournalModel implements ReadableModel
     public function asResource(): TaskWaitHistoryResource
     {
         return TaskWaitHistoryResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setChange(
+        TaskWait $wait,
+        TaskWaitChange $change,
+        ActorReference $actor,
+        string|null $reason,
+        string|null $batchId,
+    ): void {
+        $this->task_wait_id = $wait->id;
+        $this->dependent_task_id = $wait->dependent_task_id;
+        $this->prerequisite_task_id = $wait->prerequisite_task_id;
+        $this->change = $change;
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->reason = $reason;
+        $this->batch_id = $batchId;
     }
 }

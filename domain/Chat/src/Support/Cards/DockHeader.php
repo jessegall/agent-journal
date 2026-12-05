@@ -35,7 +35,10 @@ final readonly class DockHeader
 
         $keys = array_map(fn (DockElement $detail) => $detail->key(), $details);
 
-        foreach (array_diff_assoc($keys, array_unique($keys)) as $repeated) {
+        $unique = array_unique($keys);
+        $repeatedKeys = array_diff_assoc($keys, $unique);
+
+        foreach ($repeatedKeys as $repeated) {
             throw DockCardInvalid::repeatedKey($repeated);
         }
     }

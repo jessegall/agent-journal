@@ -85,17 +85,7 @@ final class ChatMessage extends JournalModel implements ReadableModel
             return $existing;
         }
 
-        $author = $source->author();
-        $latest = self::findLockedNewestInInbox($inboxId);
-
-        $entry = new self();
-        $entry->inbox_id = $inboxId;
-        $entry->source_type = $source->getMorphClass();
-        $entry->source_id = $source->getKey();
-        $entry->type = $type;
-        $entry->group_number = self::groupAfter($latest, $author, $at);
-        $entry->author_type = $author->type;
-        $entry->author_id = $author->id;
+        $entry = self::newEntry($inboxId, $source, $type, $at);
         $entry->saveAndAssert();
 
         $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
@@ -193,6 +183,27 @@ final class ChatMessage extends JournalModel implements ReadableModel
     private function isWithinGroupWindow(CarbonImmutable $at): bool
     {
         return $this->created_at->diffInSeconds($at) <= self::GROUP_SECONDS_LIMIT;
+    }
+
+    private static function newEntry(
+        string $inboxId,
+        AuthoredModel $source,
+        ChatMessageType $type,
+        CarbonImmutable $at,
+    ): self {
+        $author = $source->author();
+        $latest = self::findLockedNewestInInbox($inboxId);
+
+        $entry = new self();
+        $entry->inbox_id = $inboxId;
+        $entry->source_type = $source->getMorphClass();
+        $entry->source_id = $source->getKey();
+        $entry->type = $type;
+        $entry->group_number = self::groupAfter($latest, $author, $at);
+        $entry->author_type = $author->type;
+        $entry->author_id = $author->id;
+
+        return $entry;
     }
 
     // ----------[ Queries ]----------

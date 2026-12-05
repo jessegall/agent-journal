@@ -67,8 +67,7 @@ final readonly class AgentList
     {
         $pairIds = $this->pairChatIds();
         $read = $this->pageItems($this->ranked($pairIds));
-        $onPage = array_map(fn (RankedAgent $record) => $record->agentId, array_slice($read, 0, self::PAGE_SIZE));
-        $missing = array_values(array_unique(array_diff($targetAgentIds, $onPage)));
+        $missing = $this->missingAgents($read, $targetAgentIds);
 
         $extra = $this->extra($missing, $pairIds);
 
@@ -331,5 +330,20 @@ final readonly class AgentList
                 ->where('activity.last_active_at', '=', $lastActiveAt)
                 ->where('agents.id', '<', $cursor->afterAgentId))
             ->orWhereNull('activity.last_active_at');
+    }
+
+    /**
+     * @param  list<RankedAgent>  $read
+     * @param  list<string>  $targetAgentIds
+     * @return list<string>
+     */
+    private function missingAgents(array $read, array $targetAgentIds): array
+    {
+        $shown = array_slice($read, 0, self::PAGE_SIZE);
+        $onPage = array_map(fn (RankedAgent $record) => $record->agentId, $shown);
+        $missing = array_diff($targetAgentIds, $onPage);
+        $unique = array_unique($missing);
+
+        return array_values($unique);
     }
 }

@@ -32,16 +32,28 @@ final readonly class CreateGroupChatController
         $chats->assertCanCreate();
         $viewer = $actors->actor();
 
-        $userIds = array_values(array_unique($input->userIds));
+        $others = $this->otherUsers($input->userIds, $viewer);
+        $inboxId = $commands->run(new StartChatCommand([$viewer, ...$others], $input->title));
+
+        return $redirect->route('chat.show', ['chat' => $inboxId], status: 303);
+    }
+
+    /**
+     * @param  list<string>  $requestedIds
+     * @return list<ActorReference>
+     */
+    private function otherUsers(array $requestedIds, ActorReference $viewer): array
+    {
+        $unique = array_unique($requestedIds);
+        $userIds = array_values($unique);
 
         $users = array_map(
             fn (string $userId) => ActorReference::ofClass(User::class, $userId),
             $userIds,
         );
 
-        $others = array_values(array_filter($users, fn (ActorReference $user) => ! $user->isSameAs($viewer)));
-        $inboxId = $commands->run(new StartChatCommand([$viewer, ...$others], $input->title));
+        $invited = array_filter($users, fn (ActorReference $user) => ! $user->isSameAs($viewer));
 
-        return $redirect->route('chat.show', ['chat' => $inboxId], status: 303);
+        return array_values($invited);
     }
 }

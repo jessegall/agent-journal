@@ -40,7 +40,9 @@ final readonly class DataField implements ElementField
         }
 
         if (is_array($value)) {
-            return array_values(array_map(self::encoded(...), $value));
+            $encoded = array_map(self::encoded(...), $value);
+
+            return array_values($encoded);
         }
 
         return null;

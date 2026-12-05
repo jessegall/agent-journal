@@ -464,7 +464,8 @@ final class Task extends JournalModel implements
             return [];
         }
 
-        $unique = array_values(array_unique($ids));
+        $distinct = array_unique($ids);
+        $unique = array_values($distinct);
 
         // Whole rows, as each one is read through its Resource.
         return self::query()->whereKey($unique)->get()->keyBy('id')->all();

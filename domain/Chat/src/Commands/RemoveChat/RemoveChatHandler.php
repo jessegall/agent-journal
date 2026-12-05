@@ -10,6 +10,7 @@ use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Support\Lifecycle\AgentLocks;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -32,24 +33,10 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
      */
     public function handle(RemoveChatCommand $command): Generator
     {
-        $inbox = $this->chats->lockForRemoval($command->inboxId);
-        $inbox->beginRemoval();
+        $inbox = $this->beginRemoval($command->inboxId);
 
-        $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
-        $agents = $this->lockAgents(array_map(fn (ActorReference $member) => $member->id, $members));
-        $inboxes = [$inbox->id];
-
-        foreach ($agents as $agent) {
-            if ($agent->parent_agent_id === null || ! isset($agents[$agent->parent_agent_id])) {
-                continue;
-            }
-
-            $privateChat = $agent->findInboxSharedWithParent();
-
-            if ($privateChat !== null) {
-                $inboxes[] = $privateChat->id;
-            }
-        }
+        $agents = $this->lockAgentsOf($inbox);
+        $inboxes = $this->inboxesRemovedWith($inbox, $agents);
 
         foreach ($agents as $agent) {
             yield new DeleteAgentCommand($agent->id);
@@ -59,7 +46,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
         yield new LeaveInboxCommand($inbox->id, $viewers);
 
-        $this->jobs->dispatch(new FinishChatRemoval(array_values(array_unique($inboxes)), array_keys($agents)));
+        $this->scheduleRemoval($inboxes, $agents);
 
         return null;
     }
@@ -87,5 +74,58 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         }
 
         return $locked;
+    }
+
+    private function beginRemoval(string $inboxId): Inbox
+    {
+        $inbox = $this->chats->lockForRemoval($inboxId);
+        $inbox->beginRemoval();
+
+        return $inbox;
+    }
+
+    /** @return array<string, Agent> */
+    private function lockAgentsOf(Inbox $inbox): array
+    {
+        $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+        $ids = array_map(fn (ActorReference $member) => $member->id, $members);
+
+        return $this->lockAgents($ids);
+    }
+
+    /**
+     * @param  array<string, Agent>  $agents
+     * @return list<string>
+     */
+    private function inboxesRemovedWith(Inbox $inbox, array $agents): array
+    {
+        $inboxes = [$inbox->id];
+
+        foreach ($agents as $agent) {
+            if ($agent->parent_agent_id === null || ! isset($agents[$agent->parent_agent_id])) {
+                continue;
+            }
+
+            $privateChat = $agent->findInboxSharedWithParent();
+
+            if ($privateChat !== null) {
+                $inboxes[] = $privateChat->id;
+            }
+        }
+
+        return $inboxes;
+    }
+
+    /**
+     * @param  list<string>  $inboxes
+     * @param  array<string, Agent>  $agents
+     */
+    private function scheduleRemoval(array $inboxes, array $agents): void
+    {
+        $unique = array_unique($inboxes);
+        $inboxIds = array_values($unique);
+        $agentIds = array_keys($agents);
+
+        $this->jobs->dispatch(new FinishChatRemoval($inboxIds, $agentIds));
     }
 }

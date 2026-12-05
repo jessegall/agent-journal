@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\AddTaskWait;
 
+use App\Actors\ActorReference;
 use App\Projects\Exceptions\CrossProjectEdge;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskVisibility;
@@ -41,10 +42,21 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
         $this->tasks->requireVisible($command->prerequisiteTaskId);
         [$dependent, $locked] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
         $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $command->prerequisiteTaskId);
+        $this->assertCanWait($dependent, $prerequisite);
+        $actor = $command->dispatchedBy();
+
+        return $this->recordWait($dependent, $prerequisite, $actor);
+    }
+
+    private function assertCanWait(Task $dependent, Task $prerequisite): void
+    {
         $prerequisite->assertSameProjectAs($dependent);
 
         $this->rules->assertNoCycle($dependent, $prerequisite);
-        $actor = $command->dispatchedBy();
+    }
+
+    private function recordWait(Task $dependent, Task $prerequisite, ActorReference $actor): string
+    {
         $wait = TaskWait::create($dependent, $prerequisite, $actor);
         TaskWaitHistory::create($wait, TaskWaitChange::Added, $actor, null, null);
 

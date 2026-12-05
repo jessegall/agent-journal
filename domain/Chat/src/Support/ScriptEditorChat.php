@@ -46,6 +46,14 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
             return new ScriptEditorChatData($start, null, null, false, Optional::create());
         }
 
+        return $this->attachedConversation($profile, $binding, $start);
+    }
+
+    private function attachedConversation(
+        ProfileKey $profile,
+        ScriptEditorBinding $binding,
+        string $start,
+    ): ScriptEditorChatData {
         $position = [
             'profile' => $profile->key,
             'placement' => $binding->id,

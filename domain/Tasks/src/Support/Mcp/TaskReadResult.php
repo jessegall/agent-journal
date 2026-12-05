@@ -54,25 +54,8 @@ final readonly class TaskReadResult
         $cursor = $arguments->continuation();
         $view = $this->view($cursor, $arguments);
         $task = $this->tasks->details($taskId, $view);
-        $summary = $task->summaryFields();
-        $text = $this->text($task);
-        $encoded = json_encode($text, JSON_THROW_ON_ERROR);
 
-        if ($cursor !== null) {
-            $position = $this->continuations->open($cursor, self::TOOL, $taskId);
-            $position->assertCurrentRevision($task->revision);
-
-            return $this->fields->page($summary, $text, $position, 'task_id');
-        }
-
-        if (strlen($encoded) <= self::INLINE_TEXT_BYTES) {
-            return ToolResult::succeeded([...$summary, ...$text]);
-        }
-
-        $read = new Continuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
-        $position = $this->fields->start($read, $text);
-
-        return $this->fields->page($summary, $text, $position, 'task_id');
+        return $this->readText($taskId, $task, $cursor);
     }
 
     /**
@@ -122,5 +105,28 @@ final readonly class TaskReadResult
         }
 
         return $arguments->enumOr('view', ReadView::Summary);
+    }
+
+    private function readText(string $taskId, TaskDetails $task, string|null $cursor): ToolResult
+    {
+        $summary = $task->summaryFields();
+        $text = $this->text($task);
+        $encoded = json_encode($text, JSON_THROW_ON_ERROR);
+
+        if ($cursor !== null) {
+            $position = $this->continuations->open($cursor, self::TOOL, $taskId);
+            $position->assertCurrentRevision($task->revision);
+
+            return $this->fields->page($summary, $text, $position, 'task_id');
+        }
+
+        if (strlen($encoded) <= self::INLINE_TEXT_BYTES) {
+            return ToolResult::succeeded([...$summary, ...$text]);
+        }
+
+        $read = new Continuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
+        $position = $this->fields->start($read, $text);
+
+        return $this->fields->page($summary, $text, $position, 'task_id');
     }
 }

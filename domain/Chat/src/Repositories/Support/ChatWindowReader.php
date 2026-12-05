@@ -70,13 +70,8 @@ final readonly class ChatWindowReader
 
         $viewer = $this->actors->actor();
 
-        $members = [
-            ...InboxMember::resolveAttachedTo([$inbox->id], User::class),
-            ...InboxMember::resolveAttachedTo([$inbox->id], Agent::class),
-        ];
-
-        $names = $this->labels->labelsFor($members);
-        $drivers = $this->agentDrivers->driversOf($members);
+        $members = $this->membersOf($inbox);
+        $participants = $this->participantsFor($members);
         $capabilities = $this->capabilitiesOf($viewer, count($members));
         $reader = $this->viewerModel();
         $page = $this->entriesOfPage($inbox->id, null, $reader);
@@ -87,11 +82,7 @@ final readonly class ChatWindowReader
             'agentId' => $agent?->agentId,
             'sessionId' => $agent?->sessionId,
             'viewer' => $viewer->text(),
-            'participants' => array_map(fn (ActorReference $member) => ParticipantData::from([
-                'actor' => $member->text(),
-                'label' => $names->nameOf($member) ?? $member->text(),
-                'driver' => $drivers[$member->text()] ?? null,
-            ]), $members),
+            'participants' => $participants,
             'canEditParticipants' => $capabilities->canAdd || $capabilities->canRemove,
             'capabilities' => $capabilities,
             'unreadCount' => Message::query()->inInbox($inboxResource->id)->unreadBy($reader)->count(),
@@ -412,5 +403,30 @@ final readonly class ChatWindowReader
     private function dockIdentityOf(ChatMessage $message): array
     {
         return [$message->id => new DockIdentity($message->source_type, $message->source_id)];
+    }
+
+    /** @return list<ActorReference> */
+    private function membersOf(Inbox $inbox): array
+    {
+        return [
+            ...InboxMember::resolveAttachedTo([$inbox->id], User::class),
+            ...InboxMember::resolveAttachedTo([$inbox->id], Agent::class),
+        ];
+    }
+
+    /**
+     * @param  list<ActorReference>  $members
+     * @return list<ParticipantData>
+     */
+    private function participantsFor(array $members): array
+    {
+        $names = $this->labels->labelsFor($members);
+        $drivers = $this->agentDrivers->driversOf($members);
+
+        return array_map(fn (ActorReference $member) => ParticipantData::from([
+            'actor' => $member->text(),
+            'label' => $names->nameOf($member) ?? $member->text(),
+            'driver' => $drivers[$member->text()] ?? null,
+        ]), $members);
     }
 }

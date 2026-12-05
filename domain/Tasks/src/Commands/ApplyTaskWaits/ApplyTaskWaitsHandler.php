@@ -42,24 +42,7 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
             throw TaskGraphChanged::since($command->baseVersion);
         }
 
-        foreach ([
-            ...$command->removed,
-            ...$command->added,
-        ] as $pair) {
-            $dependent = $locked[$pair->dependentTaskId];
-
-            if (! $this->rules->canChange($dependent)) {
-                throw TaskWaitRefused::notEditable($dependent->number);
-            }
-        }
-
-        $removed = array_map(
-            fn (TaskWaitPair $pair) => $this->rules->existingToRemove(
-                $locked[$pair->dependentTaskId],
-                $pair->prerequisiteTaskId,
-            ),
-            $command->removed,
-        );
+        $removed = $this->removalTargets($command, $locked);
 
         $actor = $command->dispatchedBy();
         $batchId = (string) str()->ulid();
@@ -103,5 +86,31 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
         );
 
         return array_merge(...$pairIds);
+    }
+
+    /**
+     * @param  array<string, Task>  $locked
+     * @return list<TaskWait>
+     */
+    private function removalTargets(ApplyTaskWaitsCommand $command, array $locked): array
+    {
+        foreach ([
+            ...$command->removed,
+            ...$command->added,
+        ] as $pair) {
+            $dependent = $locked[$pair->dependentTaskId];
+
+            if (! $this->rules->canChange($dependent)) {
+                throw TaskWaitRefused::notEditable($dependent->number);
+            }
+        }
+
+        return array_map(
+            fn (TaskWaitPair $pair) => $this->rules->existingToRemove(
+                $locked[$pair->dependentTaskId],
+                $pair->prerequisiteTaskId,
+            ),
+            $command->removed,
+        );
     }
 }

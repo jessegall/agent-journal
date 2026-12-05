@@ -65,13 +65,7 @@ final class TaskLogEntry extends JournalModel implements ReadableModel
     public static function create(Task $task, TaskRun $run, ActorReference $actor, string $text): self
     {
         $entry = new self();
-        $entry->task_id = $task->id;
-        $entry->task_run_id = $run->id;
-        $entry->run_number = $run->run_number;
-        $entry->actor_type = $actor->type;
-        $entry->actor_id = $actor->id;
-        $entry->text = $text;
-        $entry->sequence = self::resolveNextSequence($task);
+        $entry->setLog($task, $run, $actor, $text);
 
         $entry->saveAndAssert();
         $entry->raise(new TaskLogged($task->id, $entry->id));
@@ -124,6 +118,17 @@ final class TaskLogEntry extends JournalModel implements ReadableModel
             $this->sequence,
             $createdAt,
         );
+    }
+
+    private function setLog(Task $task, TaskRun $run, ActorReference $actor, string $text): void
+    {
+        $this->task_id = $task->id;
+        $this->task_run_id = $run->id;
+        $this->run_number = $run->run_number;
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->text = $text;
+        $this->sequence = self::resolveNextSequence($task);
     }
 
     // ----------[ Queries ]----------

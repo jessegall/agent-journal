@@ -64,75 +64,12 @@ final class ElementMap
 
     public static function standard(): self
     {
-        $openField = DestinationField::named('open');
-        $labelField = TextField::named('label');
-        $textField = TextField::named('text');
-
         $map = new self();
-        $map->element(Stack::class, ElementType::Stack);
-        $map->element(Inline::class, ElementType::Inline, EnumField::named('alignment', Alignment::class));
-        $map->element(Group::class, ElementType::Group, $labelField);
+        $label = TextField::named('label');
 
-        $map->element(
-            Disclosure::class,
-            ElementType::Disclosure,
-            TextField::named('title'),
-            EnumField::named('initial', DisclosureStatus::class),
-        );
-
-        $map->element(Subtitle::class, ElementType::Subtitle, $textField);
-
-        $map->element(
-            StateLabel::class,
-            ElementType::StateLabel,
-            $textField,
-            EnumField::named('tone', Tone::class),
-            EnumField::optional('mark', StateMark::class),
-        );
-
-        $map->element(
-            CountedProgress::class,
-            ElementType::CountedProgress,
-            NumberField::named('completed'),
-            NumberField::named('total'),
-        );
-
-        $map->element(IndeterminateProgress::class, ElementType::IndeterminateProgress, $labelField);
-
-        $map->element(
-            Duration::class,
-            ElementType::Duration,
-            InstantField::named('startedAt'),
-            InstantField::optional('finishedAt'),
-        );
-
-        $map->element(
-            ConsoleOutput::class,
-            ElementType::ConsoleOutput,
-            EnumField::named('stream', ConsoleStream::class),
-            DataField::named('blocks', ConsoleOutput::BLOCKS_TYPE),
-            DataField::named('earlier', ConsoleOutput::EARLIER_TYPE),
-            DataField::named('later', ConsoleOutput::LATER_TYPE),
-            $openField,
-        );
-
-        $map->element(
-            MessagesExcerpt::class,
-            ElementType::MessagesExcerpt,
-            ExcerptField::named('messages'),
-            $openField,
-        );
-
-        $map->element(
-            Button::class,
-            ElementType::Button,
-            $labelField,
-            EnumField::named('emphasis', Emphasis::class),
-            DestinationField::named('target'),
-        );
-
-        $map->element(RichText::class, ElementType::RichText, TextField::named('html'));
-
+        $map->mapLayouts($label);
+        $map->mapStatus($label);
+        $map->mapContent($label);
         $map->assertEveryTypeMapped();
 
         return $map;
@@ -168,5 +105,52 @@ final class ElementMap
                 throw ElementMapInvalid::unmappedType($type->value);
             }
         }
+    }
+
+    private function mapLayouts(TextField $label): void
+    {
+        $alignment = EnumField::named('alignment', Alignment::class);
+        $title = TextField::named('title');
+        $initial = EnumField::named('initial', DisclosureStatus::class);
+
+        $this->element(Stack::class, ElementType::Stack);
+        $this->element(Inline::class, ElementType::Inline, $alignment);
+        $this->element(Group::class, ElementType::Group, $label);
+        $this->element(Disclosure::class, ElementType::Disclosure, $title, $initial);
+    }
+
+    private function mapStatus(TextField $label): void
+    {
+        $text = TextField::named('text');
+        $tone = EnumField::named('tone', Tone::class);
+        $mark = EnumField::optional('mark', StateMark::class);
+        $completed = NumberField::named('completed');
+        $total = NumberField::named('total');
+        $startedAt = InstantField::named('startedAt');
+        $finishedAt = InstantField::optional('finishedAt');
+
+        $this->element(Subtitle::class, ElementType::Subtitle, $text);
+        $this->element(StateLabel::class, ElementType::StateLabel, $text, $tone, $mark);
+        $this->element(CountedProgress::class, ElementType::CountedProgress, $completed, $total);
+        $this->element(IndeterminateProgress::class, ElementType::IndeterminateProgress, $label);
+        $this->element(Duration::class, ElementType::Duration, $startedAt, $finishedAt);
+    }
+
+    private function mapContent(TextField $label): void
+    {
+        $open = DestinationField::named('open');
+        $stream = EnumField::named('stream', ConsoleStream::class);
+        $blocks = DataField::named('blocks', ConsoleOutput::BLOCKS_TYPE);
+        $earlier = DataField::named('earlier', ConsoleOutput::EARLIER_TYPE);
+        $later = DataField::named('later', ConsoleOutput::LATER_TYPE);
+        $messages = ExcerptField::named('messages');
+        $emphasis = EnumField::named('emphasis', Emphasis::class);
+        $target = DestinationField::named('target');
+        $html = TextField::named('html');
+
+        $this->element(ConsoleOutput::class, ElementType::ConsoleOutput, $stream, $blocks, $earlier, $later, $open);
+        $this->element(MessagesExcerpt::class, ElementType::MessagesExcerpt, $messages, $open);
+        $this->element(Button::class, ElementType::Button, $label, $emphasis, $target);
+        $this->element(RichText::class, ElementType::RichText, $html);
     }
 }

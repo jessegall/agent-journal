@@ -71,14 +71,7 @@ final class DockEntry extends JournalModel implements ProjectOwned, ReadableMode
         ActorReference $assignedBy,
     ): self {
         $entry = new self();
-        $entry->assignOwner($sourceOwner);
-        $entry->inbox_id = $inbox->id;
-        $entry->dockable_type = $source->type;
-        $entry->dockable_id = $source->id;
-        $entry->presentation = $presentation;
-        $entry->assigned_by_type = $assignedBy->type;
-        $entry->assigned_by_id = $assignedBy->id;
-        $entry->assigned_at = CarbonImmutable::now();
+        $entry->setDock($inbox, $source, $sourceOwner, $presentation, $assignedBy);
 
         $entry->saveAndAssert();
         $entry->raise(new DockChanged($inbox->id));
@@ -127,6 +120,25 @@ final class DockEntry extends JournalModel implements ProjectOwned, ReadableMode
     protected function source(): Attribute
     {
         return Accessor::get(fn () => new DockIdentity($this->dockable_type, $this->dockable_id));
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setDock(
+        Inbox $inbox,
+        DockIdentity $source,
+        ProjectOwner $sourceOwner,
+        string $presentation,
+        ActorReference $assignedBy,
+    ): void {
+        $this->assignOwner($sourceOwner);
+        $this->inbox_id = $inbox->id;
+        $this->dockable_type = $source->type;
+        $this->dockable_id = $source->id;
+        $this->presentation = $presentation;
+        $this->assigned_by_type = $assignedBy->type;
+        $this->assigned_by_id = $assignedBy->id;
+        $this->assigned_at = CarbonImmutable::now();
     }
 
     // ----------[ Queries ]----------

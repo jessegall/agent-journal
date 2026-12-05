@@ -71,11 +71,7 @@ final class TaskRun extends JournalModel implements ReadableModel
         }
 
         $run = new self();
-        $run->task_id = $task->id;
-        $run->run_number = $task->run_number;
-        $run->started_by_type = $starter->type;
-        $run->started_by_id = $starter->id;
-        $run->status = TaskRunStatus::Running;
+        $run->setOpening($task, $starter);
 
         $run->save();
 
@@ -140,6 +136,17 @@ final class TaskRun extends JournalModel implements ReadableModel
         if ($this->isFinished()) {
             throw TaskRunFinished::forRun($this->id);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setOpening(Task $task, ActorReference $starter): void
+    {
+        $this->task_id = $task->id;
+        $this->run_number = $task->run_number;
+        $this->started_by_type = $starter->type;
+        $this->started_by_id = $starter->id;
+        $this->status = TaskRunStatus::Running;
     }
 
     // ----------[ Queries ]----------

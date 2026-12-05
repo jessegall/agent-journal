@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers\Membership;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
@@ -29,11 +30,18 @@ final readonly class CloseChatController
     ): RedirectResponse {
         $chats->assertEdits($input->inboxId);
 
-        $commands->run(new LeaveInboxCommand($input->inboxId, [
-            ...InboxMember::resolveAttachedTo([$input->inboxId], User::class),
-            ...InboxMember::resolveAttachedTo([$input->inboxId], Agent::class),
-        ]));
+        $members = $this->membersOf($input->inboxId);
+        $commands->run(new LeaveInboxCommand($input->inboxId, $members));
 
         return $responses->back();
+    }
+
+    /** @return list<ActorReference> */
+    private function membersOf(string $inboxId): array
+    {
+        return [
+            ...InboxMember::resolveAttachedTo([$inboxId], User::class),
+            ...InboxMember::resolveAttachedTo([$inboxId], Agent::class),
+        ];
     }
 }

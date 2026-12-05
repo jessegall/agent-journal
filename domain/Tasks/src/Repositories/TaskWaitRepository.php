@@ -13,6 +13,7 @@ use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Dtos\TaskWaits;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the waits between tasks with a fixed number of queries: the waits, then the other tasks of the page in one
@@ -33,32 +34,12 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         $waits = TaskWait::findWaitsOf($taskId, self::MOST_WAITS_SHOWN);
         $holds = TaskWait::findHoldersOf($taskId, self::MOST_WAITS_SHOWN);
 
-        $ids = array_values([
-            ...array_map(strval(...), $waits->pluck('prerequisite_task_id')->all()),
-            ...array_map(strval(...), $holds->pluck('dependent_task_id')->all()),
-        ]);
-
-        $others = Task::findForIds($ids);
+        $others = $this->relatedTasks($waits, $holds);
 
         $self = Task::findForId($taskId);
 
-        $prerequisiteLinks = $waits->map(fn (TaskWait $wait) => self::linkOf(
-            $wait,
-            $others[$wait->prerequisite_task_id] ?? null,
-            $wait->prerequisite_task_id,
-            $others[$wait->prerequisite_task_id] ?? null,
-        ));
-
-        $waitsFor = array_values($prerequisiteLinks->all());
-
-        $dependentLinks = $holds->map(fn (TaskWait $wait) => self::linkOf(
-            $wait,
-            $others[$wait->dependent_task_id] ?? null,
-            $wait->dependent_task_id,
-            $self,
-        ));
-
-        $holdsUp = array_values($dependentLinks->all());
+        $waitsFor = self::prerequisiteLinks($waits, $others);
+        $holdsUp = self::dependentLinks($holds, $others, $self);
 
         return new TaskWaits(
             $waitsFor,
@@ -78,9 +59,8 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         $this->actors->actor();
         $waits = TaskWait::findWaitsOfTasks($ids);
 
-        $prerequisites = Task::findForIds(
-            array_values(array_map(strval(...), $waits->pluck('prerequisite_task_id')->all())),
-        );
+        $idsOfPrerequisites = self::prerequisiteIds($waits);
+        $prerequisites = Task::findForIds($idsOfPrerequisites);
 
         $blocked = [];
 
@@ -90,7 +70,9 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
             }
         }
 
-        return array_values(array_filter($ids, fn (string $id) => ! isset($blocked[$id])));
+        $ready = array_filter($ids, fn (string $id) => ! isset($blocked[$id]));
+
+        return array_values($ready);
     }
 
     /**
@@ -139,5 +121,64 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         }
 
         return ActorReference::fromStored($wait->skipped_by_type, $wait->skipped_by_id);
+    }
+
+    /**
+     * @param  Collection<int, TaskWait>  $waits
+     * @param  Collection<int, TaskWait>  $holds
+     * @return array<string, Task>
+     */
+    private function relatedTasks(Collection $waits, Collection $holds): array
+    {
+        $prerequisites = self::prerequisiteIds($waits);
+        $dependents = array_map(strval(...), $holds->pluck('dependent_task_id')->all());
+        $ids = array_values([...$prerequisites, ...$dependents]);
+
+        return Task::findForIds($ids);
+    }
+
+    /**
+     * @param  Collection<int, TaskWait>  $waits
+     * @return list<string>
+     */
+    private static function prerequisiteIds(Collection $waits): array
+    {
+        $ids = array_map(strval(...), $waits->pluck('prerequisite_task_id')->all());
+
+        return array_values($ids);
+    }
+
+    /**
+     * @param  Collection<int, TaskWait>  $waits
+     * @param  array<string, Task>  $others
+     * @return list<TaskWaitLink>
+     */
+    private static function prerequisiteLinks(Collection $waits, array $others): array
+    {
+        $prerequisiteLinks = $waits->map(fn (TaskWait $wait) => self::linkOf(
+            $wait,
+            $others[$wait->prerequisite_task_id] ?? null,
+            $wait->prerequisite_task_id,
+            $others[$wait->prerequisite_task_id] ?? null,
+        ));
+
+        return array_values($prerequisiteLinks->all());
+    }
+
+    /**
+     * @param  Collection<int, TaskWait>  $holds
+     * @param  array<string, Task>  $others
+     * @return list<TaskWaitLink>
+     */
+    private static function dependentLinks(Collection $holds, array $others, Task $self): array
+    {
+        $dependentLinks = $holds->map(fn (TaskWait $wait) => self::linkOf(
+            $wait,
+            $others[$wait->dependent_task_id] ?? null,
+            $wait->dependent_task_id,
+            $self,
+        ));
+
+        return array_values($dependentLinks->all());
     }
 }

@@ -45,6 +45,12 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
             return $this->conversation->authorizedUrl($handedTo);
         }
 
+        return yield from $this->openHelpConversation($command, $problem, $key);
+    }
+
+    /** @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, string> */
+    private function openHelpConversation(RequestProblemHelpCommand $command, Problem $problem, string $key): Generator
+    {
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
         $inboxId = yield new OpenInboxCommand([$command->dispatchedBy(), $recipient->actor]);

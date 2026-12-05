@@ -12,6 +12,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
+use App\Support\Data\RecordIdentity;
 use App\Support\Lifecycle\AgentLocks;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
@@ -40,10 +41,7 @@ final readonly class TaskHolders
     {
         $record = $task->assignmentIdentity();
 
-        if ($actor->isAgent()) {
-            $agent = $this->agents->lockShared($actor->id);
-            $this->release->assertJoinable($agent->projectOwner(), $record);
-        }
+        $this->assertAgentCanJoin($actor, $record);
 
         $holder = AssigneeIdentity::ofActorReference($actor);
         $current = $this->store->lockCurrent($record);
@@ -52,17 +50,7 @@ final readonly class TaskHolders
             return $this->store->assignIfUnassigned($record, $holder);
         }
 
-        $held = $current->get();
-
-        if ($held->holder()->isSameAs($holder)) {
-            return $held;
-        }
-
-        if (! $this->isMemberOfHoldingInbox($held, $actor)) {
-            throw TaskRunTaken::forTask($task);
-        }
-
-        return $this->store->replace($held, $holder);
+        return $this->takeOver($current->get(), $holder, $task, $actor);
     }
 
     /**
@@ -126,5 +114,28 @@ final readonly class TaskHolders
         }
 
         return [$assignment->record->id => ActorReference::fromStored($holder->type, $holder->id)];
+    }
+
+    private function assertAgentCanJoin(ActorReference $actor, RecordIdentity $record): void
+    {
+        if (! $actor->isAgent()) {
+            return;
+        }
+
+        $agent = $this->agents->lockShared($actor->id);
+        $this->release->assertJoinable($agent->projectOwner(), $record);
+    }
+
+    private function takeOver(Assignment $held, AssigneeIdentity $holder, Task $task, ActorReference $actor): Assignment
+    {
+        if ($held->holder()->isSameAs($holder)) {
+            return $held;
+        }
+
+        if (! $this->isMemberOfHoldingInbox($held, $actor)) {
+            throw TaskRunTaken::forTask($task);
+        }
+
+        return $this->store->replace($held, $holder);
     }
 }

@@ -30,6 +30,8 @@ final class TaskWaits extends Dto
     {
         $skippedBy = array_map(fn (TaskWaitLink $link) => $link->skippedBy, [...$this->waitsFor, ...$this->holdsUp]);
 
-        return array_values(array_filter($skippedBy));
+        $actors = array_filter($skippedBy);
+
+        return array_values($actors);
     }
 }

@@ -53,7 +53,8 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
     public function progressByGroup(array $idGroups): array
     {
         $this->actors->actor();
-        $allTaskIds = array_merge(...array_values($idGroups));
+        $groups = array_values($idGroups);
+        $allTaskIds = array_merge(...$groups);
 
         $stateOfTask = Task::query()->whereKey($allTaskIds)->pluck('status', 'id')->all();
 

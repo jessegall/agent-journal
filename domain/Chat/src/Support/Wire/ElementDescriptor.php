@@ -21,7 +21,11 @@ final readonly class ElementDescriptor
 
     public function nodeName(): string
     {
-        return str_replace(' ', '', ucwords(str_replace('-', ' ', $this->type->value))).'Node';
+        $words = str_replace('-', ' ', $this->type->value);
+        $capitalised = ucwords($words);
+        $name = str_replace(' ', '', $capitalised);
+
+        return $name.'Node';
     }
 
     public function typeScript(): string

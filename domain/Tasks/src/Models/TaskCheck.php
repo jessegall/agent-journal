@@ -70,13 +70,7 @@ final class TaskCheck extends JournalModel implements ReadableModel
         string $processRunId,
     ): self {
         $check = new self();
-        $check->task_id = $run->task_id;
-        $check->task_run_id = $run->id;
-        $check->run_number = $run->run_number;
-        $check->operation = $operation;
-        $check->caller_type = $caller->type;
-        $check->caller_id = $caller->id;
-        $check->process_run_id = $processRunId;
+        $check->setProcessRun($run, $operation, $caller, $processRunId);
 
         $check->saveAndAssert();
 
@@ -157,6 +151,17 @@ final class TaskCheck extends JournalModel implements ReadableModel
             $createdAt,
             $boundAt,
         );
+    }
+
+    private function setProcessRun(TaskRun $run, string $operation, ActorReference $caller, string $processRunId): void
+    {
+        $this->task_id = $run->task_id;
+        $this->task_run_id = $run->id;
+        $this->run_number = $run->run_number;
+        $this->operation = $operation;
+        $this->caller_type = $caller->type;
+        $this->caller_id = $caller->id;
+        $this->process_run_id = $processRunId;
     }
 
     // ----------[ Queries ]----------
