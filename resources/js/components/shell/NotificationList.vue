@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import ListSkeleton from "@components/list/ListSkeleton.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
 import type { NotificationItem } from "@/generated/types/core";
 import type { NotificationPage } from "@/types/generated";
@@ -97,7 +97,7 @@ defineExpose({ focusHeading });
         </template>
         <SwitchCase :value="state">
             <template #loading>
-                <InlineLoading class="px-2 py-3">Loading notifications…</InlineLoading>
+                <ListSkeleton variant="two" lead label="Loading notifications" />
             </template>
             <template #failed>
                 <RetryNotice role="alert" stacked class="px-2 py-3">

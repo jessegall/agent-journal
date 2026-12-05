@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import Chip from "@components/display/Chip.vue";
 import ItemAction from "@components/button/ItemAction.vue";
-import SkeletonBar from "@components/feedback/SkeletonBar.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { milliseconds, timeOfDayToTheSecond } from "@shared/format";
@@ -23,7 +21,6 @@ const props = defineProps<{
 
 // A name longer than this is cut off on the line, so it shows whole in the opened detail.
 const LONGEST_NAME_ON_THE_LINE = 34;
-const SKELETON_BAR_WIDTHS = ["40%", "72%", "58%", "30%"];
 
 const { isOpen, status: detailStatus, reply: readDetail, toggle } = useLoadOnOpen(
     (callId: string) => props.readCall(callId),
@@ -70,28 +67,13 @@ const detailId = computed(() => `tool-call-${props.call.id}`);
                     </div>
                 </template>
                 <SwitchCase :value="detailStatus">
-                    <template #reading>
-                        <div>
-                            <div class="mb-1 text-badge font-medium text-text-3">Arguments</div>
-                            <div
-                                class="flex h-24 flex-col gap-[7px] rounded-field border border-line bg-code-bg p-2.5"
-                                aria-label="Reading the call"
-                            >
-                                <template v-for="width in SKELETON_BAR_WIDTHS" :key="width">
-                                    <SkeletonBar height="argument" :width="width" />
-                                </template>
-                            </div>
-                        </div>
-                        <InlineLoading>Reading the call…</InlineLoading>
-                    </template>
                     <template #unreadable>
                         <p class="text-small text-danger" role="alert">This call could not be read.</p>
                     </template>
-                    <template #read>
-                        <template v-if="readDetail !== null">
-                            <JsonView heading="Arguments" :text="readDetail.arguments" />
-                            <JsonView heading="Reply" :text="readDetail.reply" />
-                        </template>
+                    <template #default>
+                        <span v-if="readDetail === null" class="sr-only" role="status">Reading the call…</span>
+                        <JsonView heading="Arguments" :text="readDetail?.arguments ?? null" />
+                        <JsonView heading="Reply" :text="readDetail?.reply ?? null" />
                     </template>
                 </SwitchCase>
             </div>

@@ -3,7 +3,7 @@ import HistoryEntry from "./partials/HistoryEntry.vue";
 import Stack from "@components/layout/Stack.vue";
 import MetaLine from "./partials/MetaLine.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import TaskHistorySkeleton from "./partials/TaskHistorySkeleton.vue";
 import { dateTime } from "@shared/format";
 import { computed, onMounted } from "vue";
 import Button from "@components/button/Button.vue";
@@ -68,7 +68,7 @@ function changeText(entry: TaskStreamEntryData): string {
             </template>
         </SwitchCase>
         <template v-if="logs.status === 'loading' && logs.entries.length === 0">
-            <InlineLoading>Loading the logs</InlineLoading>
+            <TaskHistorySkeleton label="Loading the logs" />
         </template>
         <template v-else-if="logs.status === 'shown' && logs.entries.length === 0">
             <p class="text-body text-text-3">No log entries yet</p>

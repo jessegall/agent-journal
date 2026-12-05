@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import Button from "@components/button/Button.vue";
+import ListSkeleton from "@components/list/ListSkeleton.vue";
+import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import ChoiceList from "./ChoiceList.vue";
 import type { ScriptTemplateChoice, ScriptTemplateChoices } from "@generated/types/core";
@@ -54,7 +56,8 @@ onMounted(() => read());
                 <p class="text-small text-tone-danger" role="alert">{{ error }}</p>
             </template>
             <template v-if="loading && !choices">
-                <p class="text-small text-text-3" role="status">{{ texts.loadingTemplates }}</p>
+                <SkeletonBar height="tall" />
+                <ListSkeleton variant="two" lead :label="texts.loadingTemplates" />
             </template>
             <template v-else>
                 <ChoiceList

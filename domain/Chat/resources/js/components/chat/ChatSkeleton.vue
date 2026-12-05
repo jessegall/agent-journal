@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 
+withDefaults(defineProps<{ label?: string }>(), { label: "Loading the chat…" });
+
 const MESSAGES = [
     { own: true, width: "43%", lines: ["82%"] },
     { own: false, width: "64%", lines: ["92%", "65%", "73%"] },
@@ -11,7 +13,7 @@ const MESSAGES = [
 
 <template>
     <div role="status" class="flex min-h-0 flex-1 flex-col gap-2" data-chat-skeleton>
-        <span class="sr-only">Loading the chat…</span>
+        <span class="sr-only">{{ label }}</span>
         <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden pt-[22px] pb-[18px]" aria-hidden="true">
             <template v-for="message in MESSAGES" :key="message.width">
                 <div

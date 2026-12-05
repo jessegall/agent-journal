@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ItemAction from "@components/button/ItemAction.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import EarlierLinesButton from "./EarlierLinesButton.vue";
 import { useLoadOnOpen } from "../../composables/useLoadOnOpen";
 import { useTerminalOutput } from "../../composables/useTerminalOutput";
@@ -65,7 +65,7 @@ async function readOutput(runId: string): Promise<TerminalOutputData | null> {
             <div :id="outputId" class="px-3 pb-1.5 pl-6.5 text-term-out" data-terminal-output>
                 <SwitchCase :value="outputState">
                     <template #reading>
-                        <InlineLoading>Reading the output</InlineLoading>
+                        <SkeletonLines bare height="argument" :count="4" label="Reading the output" />
                     </template>
                     <template #unreadable>
                         <p class="text-term-dim">The output could not be read.</p>

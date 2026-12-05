@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import ListSkeleton from "@components/list/ListSkeleton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
@@ -88,16 +88,11 @@ function openChat(): void {
             fill
         >
             <template #chat>
-                <template v-if="conversation === null">
-                    <SkeletonLines :count="4" />
-                </template>
-                <template v-else>
-                    <SubagentChat :entries="conversation.entries" />
-                </template>
+                <SubagentChat :entries="conversation?.entries ?? null" />
             </template>
             <template #activity>
                 <template v-if="activity === null">
-                    <p class="p-3 text-small text-text-3" role="status">Loading activity…</p>
+                    <ListSkeleton lead trail label="Loading activity" />
                 </template>
                 <template v-else-if="activity.items.length === 0">
                     <div class="p-6">

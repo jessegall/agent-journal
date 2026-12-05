@@ -8,6 +8,7 @@ import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import MenuSkeleton from "@components/menu/MenuSkeleton.vue";
 import Toast from "@components/feedback/Toast.vue";
 import { useAppContext } from "@shared/appContext";
 import { chatFoldedChats, load } from "@shared/loaders";
@@ -242,7 +243,7 @@ const focusMode = useFocusMode();
                         </MenuItem>
                     </template>
                     <template v-if="isReadingFolded">
-                        <p role="status" class="px-2 py-1 text-small text-text-3">Loading folded chats…</p>
+                        <MenuSkeleton label="Loading folded chats" />
                     </template>
                     <template v-else-if="foldedReadFailed">
                         <p role="status" class="px-2 py-1 text-small text-text-3">Could not load folded chats.</p>

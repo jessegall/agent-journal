@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SearchField from "@components/form/SearchField.vue";
 import { usePage } from "@inertiajs/vue3";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import TableSkeleton from "./TableSkeleton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
@@ -175,7 +175,12 @@ watch(isPaused, readAgain);
                     </EmptyState>
                 </template>
                 <template v-else-if="page === null">
-                    <SkeletonLines :count="8" height="tall" />
+                    <TableSkeleton
+                        :count="8"
+                        label="Reading the request log"
+                        columns="4rem 3.5rem minmax(0, 1fr) 3rem 4rem 4rem"
+                        :widths="['90%', '70%', '82%', '60%', '70%', '72%']"
+                    />
                 </template>
                 <template v-else-if="items.length === 0">
                     <div class="p-8">

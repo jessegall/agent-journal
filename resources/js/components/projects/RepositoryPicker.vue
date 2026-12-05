@@ -4,7 +4,7 @@ import ListEndLoader from "@components/list/ListEndLoader.vue";
 import ListBox from "@components/list/ListBox.vue";
 import ListItem from "@components/list/ListItem.vue";
 import SearchField from "@components/form/SearchField.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import ListSkeleton from "@components/list/ListSkeleton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -108,10 +108,14 @@ function refuse(error: Error): void {
                 </EmptyState>
             </template>
             <template v-else-if="page?.hasNextPage && repositories.length > 0">
-                <ListEndLoader :key="page.page" :is-loading="isReading" automatic loading-label="Loading more repositories" @load="readMore" />
+                <ListEndLoader :key="page.page" :is-loading="isReading" automatic @load="readMore">
+                    <template #loading>
+                        <ListSkeleton :count="2" variant="two" lead label="Loading more repositories" class="w-full" />
+                    </template>
+                </ListEndLoader>
             </template>
             <template v-else-if="isReading">
-                <SkeletonLines :count="3" label="Reading your repositories" />
+                <ListSkeleton :count="3" variant="two" lead label="Reading your repositories" />
             </template>
             <template v-else-if="repositories.length === 0">
                 <EmptyState :title="words ? `No repository matches “${words}”` : 'No repositories found'" data-no-repositories>

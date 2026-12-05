@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import ProblemSkeleton from "./ProblemSkeleton.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed, nextTick, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
@@ -146,7 +146,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                     <Link :href="conversationUrl" class="text-small">Open the chat</Link>
                 </template>
                 <template v-if="!open">
-                    <InlineLoading>Reading problems</InlineLoading>
+                    <ProblemSkeleton label="Reading problems" />
                 </template>
                 <template v-else>
                     <div ref="rows">
@@ -200,7 +200,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                     </Button>
                                     <template v-if="openHistory && openSection === group.value">
                                         <template v-if="!history">
-                                            <InlineLoading>Reading {{ group.label }}</InlineLoading>
+                                            <ProblemSkeleton :label="`Reading ${group.label}`" />
                                         </template>
                                         <template v-else>
                                             <ProblemHistoryList

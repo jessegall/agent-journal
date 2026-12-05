@@ -5,7 +5,7 @@ import Button from "@components/button/Button.vue";
 import CodeBlock from "@components/Text/CodeBlock.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import IconButton from "@components/button/IconButton.vue";
-import InlineLoading from "@components/feedback/InlineLoading.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import TerminalScreen from "@components/display/TerminalScreen.vue";
 import CopyButton from "@components/button/CopyButton.vue";
@@ -57,7 +57,7 @@ watch(() => props.log, async () => {
             </EmptyState>
         </template>
         <template v-else-if="log === null">
-            <InlineLoading class="p-4">Reading the log…</InlineLoading>
+            <SkeletonLines height="item" :count="8" label="Reading the log" class="min-h-0 flex-1" />
         </template>
         <template v-else-if="lines.length === 0 || !log.text">
             <EmptyState title="No log lines available" density="panel" />

@@ -5,7 +5,7 @@ import { computed, ref, watch } from "vue";
 import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import TableSkeleton from "./TableSkeleton.vue";
 import Tab from "@components/tabs/Tab.vue";
 import TabPanel from "@components/tabs/TabPanel.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -115,7 +115,14 @@ watch(() => props.requestedService, (name) => {
                             <div class="min-h-0 min-w-0 flex-1 overflow-y-auto"
                                 :class="{ 'hidden md:block': logItem }">
                                 <template v-if="report === undefined">
-                                    <SkeletonLines :count="5" label="Reading services" />
+                                    <TableSkeleton
+                                        :count="6"
+                                        label="Reading services"
+                                        columns="minmax(0, 1fr) 112px"
+                                        wide-columns="minmax(0, 1fr) 112px 88px 96px 72px"
+                                        :compact-count="2"
+                                        :widths="['62%', '50%', '62%', '56%', '33%']"
+                                    />
                                 </template>
                                 <template v-else>
                                     <template v-if="!isReported && group.key === 'engine'">

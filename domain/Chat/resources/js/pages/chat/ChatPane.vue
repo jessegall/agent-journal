@@ -23,7 +23,7 @@ import { keyedPost } from "@shared/keyedPost";
 import Composer from "./partials/Composer.vue";
 import AgentItem from "./partials/AgentItem.vue";
 import ChatStarting from "./partials/ChatStarting.vue";
-import ChatSkeleton from "./partials/ChatSkeleton.vue";
+import ChatSkeleton from "../../components/chat/ChatSkeleton.vue";
 import { chatRuns } from "../../chatRuns";
 import RecordPanel from "./partials/RecordPanel.vue";
 import DockStack from "./partials/DockStack.vue";

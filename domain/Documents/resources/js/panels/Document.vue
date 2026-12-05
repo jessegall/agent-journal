@@ -2,6 +2,7 @@
 import { Link } from "@inertiajs/vue3";
 import IconButton from "@components/button/IconButton.vue";
 import RichText from "@components/Text/RichText.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import { dateTime } from "@shared/format";
 import { documentsDocumentPanel } from "@shared/loaders";
@@ -75,7 +76,7 @@ function openLinkedDocument(event: MouseEvent): void {
                 <p class="text-text-2">This document could not be read.</p>
             </template>
             <template v-else>
-                <p class="text-text-3">Reading the document…</p>
+                <SkeletonLines bare height="item" :count="9" label="Reading the document" />
             </template>
         </div>
     </div>
