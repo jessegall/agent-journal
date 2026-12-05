@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Agents\Data\AgentText;
 use App\Drivers\Exceptions\UnsupportedHook;
-use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\States\AgentStack;
 use App\States\Decisions\Decision;
@@ -16,7 +16,7 @@ use App\States\HookReply;
  * What the journal's contract with one driver covers: the reply schema it was written against, the hooks it maps and
  * how it takes a rewrite.
  */
-final readonly class DriverCapabilities implements HookDecider
+final readonly class DriverCapabilities implements HookResponder
 {
     /**
      * @param  list<string>  $hookMethods  the hook methods this adapter maps, such as onShellCommandRequested and onStopRequested

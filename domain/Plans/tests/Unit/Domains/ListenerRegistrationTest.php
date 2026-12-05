@@ -42,7 +42,7 @@ final class ListenerRegistrationTest extends TestCase
         return DomainBoot::withRequirements(InstalledPlansDomain::class);
     }
 
-    public function test_the_applications_own_listener_map_passes(): void
+    public function test_the_applications_listener_map_passes(): void
     {
         $provider = new DomainEventServiceProvider($this->app);
 

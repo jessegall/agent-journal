@@ -37,6 +37,6 @@ final readonly class SignedInScope implements Scope
             return;
         }
 
-        ($this->visibility)()->ownRows($builder, function (): void {});
+        ($this->visibility)()->ownedRows($builder, function (): void {});
     }
 }

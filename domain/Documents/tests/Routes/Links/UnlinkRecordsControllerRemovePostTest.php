@@ -36,13 +36,13 @@ final class UnlinkRecordsControllerRemovePostTest extends GuardedRouteEntryTestC
             ->publishedDocument('Spec', 'Owner', 'The spec.');
 
         $design = $documents->documentCalled('Design');
-        $spec = $documents->documentCalled('Spec');
+        $specification = $documents->documentCalled('Spec');
 
         return RouteCall::as(Caller::User)
-            ->payload(['source' => 'doc '.$design->number, 'target' => 'doc '.$spec->number])
+            ->payload(['source' => 'doc '.$design->number, 'target' => 'doc '.$specification->number])
             ->expects(UnlinkRecordsCommand::class, [
                 'source' => new RecordIdentity(Document::linkType(), $design->id),
-                'target' => new RecordIdentity(Document::linkType(), $spec->id),
+                'target' => new RecordIdentity(Document::linkType(), $specification->id),
             ]);
     }
 }

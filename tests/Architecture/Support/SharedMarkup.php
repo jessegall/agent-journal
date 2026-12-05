@@ -70,7 +70,7 @@ final readonly class SharedMarkup
     public static function in(string $root, array $folders): array
     {
         $pieces = [];
-        $looks = [];
+        $styles = [];
 
         foreach (self::filesIn($root, $folders) as $path => $source) {
             $template = self::templateOf($source);
@@ -80,11 +80,11 @@ final readonly class SharedMarkup
             }
 
             foreach (self::longClassListsOf($template) as $look) {
-                $looks[$look][$path] = true;
+                $styles[$look][$path] = true;
             }
         }
 
-        $shared = [...self::sharedAmong($pieces), ...self::repeatedLooks($looks)];
+        $shared = [...self::sharedAmong($pieces), ...self::repeatedStyles($styles)];
         sort($shared);
 
         return array_values(array_unique($shared));
@@ -130,17 +130,17 @@ final readonly class SharedMarkup
 
             if ($closing === '') {
                 $token = self::tokenOf($name, $attributes);
-                $looks = self::isPlain($name) ? self::looksOf($name, $attributes) : [];
+                $styles = self::isPlain($name) ? self::stylesOf($name, $attributes) : [];
 
                 foreach (array_keys($open) as $place) {
                     $open[$place]['shape'][] = $name;
-                    $open[$place]['look'] = [...$open[$place]['look'], ...$looks];
-                    $open[$place]['drawn'] += $looks === [] ? 0 : 1;
+                    $open[$place]['look'] = [...$open[$place]['look'], ...$styles];
+                    $open[$place]['drawn'] += $styles === [] ? 0 : 1;
                 }
 
                 if ($selfClosing === '' && ! in_array(strtolower($name), self::VOID, true) && $name !== 'template') {
-                    $drawn = $looks === [] ? 0 : 1;
-                    $open[] = ['tag' => $name, 'root' => $token, 'shape' => [$name], 'look' => $looks, 'drawn' => $drawn];
+                    $drawn = $styles === [] ? 0 : 1;
+                    $open[] = ['tag' => $name, 'root' => $token, 'shape' => [$name], 'look' => $styles, 'drawn' => $drawn];
                 }
 
                 continue;
@@ -169,7 +169,7 @@ final readonly class SharedMarkup
      *
      * @return list<string>
      */
-    private static function looksOf(string $name, string $attributes): array
+    private static function stylesOf(string $name, string $attributes): array
     {
         return array_map(fn (string $class) => "{$name}.{$class}", self::classesOf($attributes));
     }
@@ -226,13 +226,13 @@ final readonly class SharedMarkup
                 for ($second = $first + 1; $second < $count; $second++) {
                     $one = $sameTag[$first];
                     $other = $sameTag[$second];
-                    $kind = $one['path'] === $other['path'] ? null : self::kindOf($one, $other);
+                    $type = $one['path'] === $other['path'] ? null : self::typeOf($one, $other);
 
-                    if ($kind !== null) {
+                    if ($type !== null) {
                         $paths = [$one['path'], $other['path']];
                         sort($paths);
                         $size = max(count($one['shape']), count($other['shape']));
-                        $found[] = ['pair' => implode(' + ', $paths), 'size' => $size, 'line' => "{$kind}: %s: {$one['root']}"];
+                        $found[] = ['pair' => implode(' + ', $paths), 'size' => $size, 'line' => "{$type}: %s: {$one['root']}"];
                     }
                 }
             }
@@ -252,7 +252,7 @@ final readonly class SharedMarkup
      * @param  array{shape: list<string>, look: list<string>}  $one
      * @param  array{shape: list<string>, look: list<string>}  $other
      */
-    private static function kindOf(array $one, array $other): string|null
+    private static function typeOf(array $one, array $other): string|null
     {
         $look = self::likeness($one['look'], $other['look']);
         $shape = self::likeness($one['shape'], $other['shape']);
@@ -276,28 +276,28 @@ final readonly class SharedMarkup
     private static function longClassListsOf(string $template): array
     {
         preg_match_all(self::TAG, $template, $tags, PREG_SET_ORDER);
-        $looks = [];
+        $styles = [];
 
         foreach ($tags as $tag) {
             if ($tag[1] === '' && count(self::classesOf($tag[3])) >= self::LOOK_CLASS_MINIMUM) {
-                $looks[] = self::tokenOf($tag[2], $tag[3]);
+                $styles[] = self::tokenOf($tag[2], $tag[3]);
             }
         }
 
-        return $looks;
+        return $styles;
     }
 
     /**
      * Looks three files or more put on the same element.
      *
-     * @param  array<string, array<string, true>>  $looks
+     * @param  array<string, array<string, true>>  $styles
      * @return list<string>
      */
-    private static function repeatedLooks(array $looks): array
+    private static function repeatedStyles(array $styles): array
     {
         $shared = [];
 
-        foreach ($looks as $look => $files) {
+        foreach ($styles as $look => $files) {
             if (count($files) >= self::LOOK_FILE_MINIMUM) {
                 $paths = implode(' + ', array_keys($files));
                 $shared[] = self::LOOK.": {$paths}: {$look}";

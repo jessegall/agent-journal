@@ -43,13 +43,13 @@ final class TestsBoundaryTest extends TestCase
     public function test_a_core_test_naming_a_domain_and_a_domain_test_naming_an_unrequired_one_are_found(): void
     {
         $root = base_path(self::FIXTURE);
-        $faults = $this->faultsOf(DomainFiles::in([$root]), $root, ['Shelf' => ['Catalog'], 'Catalog' => [], 'Library' => []]);
+        $faults = $this->faultsOf(DomainFiles::in([$root]), $root, ['Bookcase' => ['Catalog'], 'Catalog' => [], 'Library' => []]);
 
         $this->assertSame([
-            'domain/Shelf/tests/Commands/ShelveBookTest.php:19 names the Library domain, which Shelf does not require',
-            'domain/Shelf/tests/Commands/ShelveBookTest.php:8 names the Library domain, which Shelf does not require',
-            'tests/Commands/BookShelvedTest.php:17 names the Shelf domain outside its tests folder',
-            'tests/Commands/BookShelvedTest.php:7 names the Shelf domain outside its tests folder',
+            'domain/Bookcase/tests/Commands/ShelveBookTest.php:19 names the Library domain, which Bookcase does not require',
+            'domain/Bookcase/tests/Commands/ShelveBookTest.php:8 names the Library domain, which Bookcase does not require',
+            'tests/Commands/BookShelvedTest.php:17 names the Bookcase domain outside its tests folder',
+            'tests/Commands/BookShelvedTest.php:7 names the Bookcase domain outside its tests folder',
         ], $faults);
     }
 

@@ -28,7 +28,7 @@ use App\Skills\Data\ProviderKey;
 use App\Skills\Dtos\AccessRequirement;
 use App\Skills\Dtos\ConditionNode;
 use App\Skills\Exceptions\SkillConditionInvalid;
-use App\Support\Reads\ReadOnlyStretch;
+use App\Support\Reads\ReadOnlyRange;
 use App\Support\Text\StableKey;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -57,7 +57,7 @@ final readonly class ConditionTree
     public function __construct(
         private ConditionRegistry $registry,
         private Container $container,
-        private ReadOnlyStretch $stretch,
+        private ReadOnlyRange $range,
         private ExceptionHandler $failures,
         private PolicyCatalogue $policies,
     ) {}
@@ -303,7 +303,7 @@ final readonly class ConditionTree
             $parameters,
             $conditionParameters,
             $evaluator,
-            $this->stretch,
+            $this->range,
             $this->failures,
         );
     }

@@ -69,7 +69,7 @@ final class RestartStateTest extends TestCase
     public function test_the_request_to_stop_comes_until_a_reply_held_it(): void
     {
         $this->journal->stateOn('Writer', $this->restartState(), fn (StateHandle $restart) => $restart
-            ->prompt(fn (StateAssert $state) => $state->notifies('core.restart.asked')->where('isTold', true))
+            ->prompt(fn (StateAssert $state) => $state->notifies('core.restart.asked')->where('isNotified', true))
             ->contextCompacted(fn (StateAssert $state) => $state->notifies('core.restart.asked')));
     }
 
@@ -105,12 +105,12 @@ final class RestartStateTest extends TestCase
         $restored = $builder->restore($type, $stored);
         self::assertInstanceOf(RestartState::class, $restored);
         $restored->onToolFinished($finished);
-        $belowLimit = $restored->behaviors()[0];
+        $belowLimit = $restored->behaviours()[0];
         self::assertInstanceOf(PreventsToolUse::class, $belowLimit);
         self::assertSame(ReplyType::Delegate, $belowLimit->onShellCommandRequested($newInput)->replyType());
 
         $stored['ranCalls'][] = 'fifth:input';
-        $atLimit = $builder->restore($type, $stored)->behaviors()[0];
+        $atLimit = $builder->restore($type, $stored)->behaviours()[0];
         self::assertInstanceOf(PreventsToolUse::class, $atLimit);
         self::assertSame(ReplyType::Delegate, $atLimit->onShellCommandRequested($replay)->replyType());
         self::assertSame(ReplyType::Deny, $atLimit->onShellCommandRequested($newInput)->replyType());

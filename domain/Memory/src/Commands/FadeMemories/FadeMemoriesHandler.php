@@ -11,7 +11,7 @@ final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 {
     public function handle(FadeMemoriesCommand $command): void
     {
-        foreach (Memory::findOwnForUpdate() as $memory) {
+        foreach (Memory::findOwnedForUpdate() as $memory) {
             $memory->fade();
         }
     }

@@ -35,7 +35,7 @@ final readonly class DraftCloser
     /**
      * The editor closes their own draft.
      */
-    public function closeOwn(DraftTarget $target): CloseResult
+    public function closeOwned(DraftTarget $target): CloseResult
     {
         return $this->closeTarget(
             $target,

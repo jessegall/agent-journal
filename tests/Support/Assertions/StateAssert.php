@@ -146,14 +146,14 @@ final class StateAssert extends Assert
      */
     public function replies(ReplyType $expected): static
     {
-        $own = array_values(
+        $hookedStates = array_values(
             array_filter($this->hookReply()->steps, fn (WalkStep $step) => $step->frameId === $this->frameId),
         );
 
-        PHPUnit::assertNotSame([], $own, "The state {$this->typeKeyOfState()} was not asked the last hook.");
-        $terminal = array_find($own, static fn (WalkStep $step) => $step->reply->endsFrameWalk());
-        $rewrite = array_find($own, static fn (WalkStep $step) => $step->reply === ReplyType::Rewrite);
-        $reply = $terminal ?? $rewrite ?? $own[0];
+        PHPUnit::assertNotSame([], $hookedStates, "The state {$this->typeKeyOfState()} was not asked the last hook.");
+        $terminal = array_find($hookedStates, static fn (WalkStep $step) => $step->reply->endsFrameWalk());
+        $rewrite = array_find($hookedStates, static fn (WalkStep $step) => $step->reply === ReplyType::Rewrite);
+        $reply = $terminal ?? $rewrite ?? $hookedStates[0];
 
         PHPUnit::assertSame($expected, $reply->reply);
 

@@ -26,7 +26,7 @@ use App\Drivers\Hooks\Hook\HookRetryWindow;
 use App\Drivers\Hooks\Hook\RetentionPeriods;
 use App\Drivers\Models\HookCall;
 use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
-use App\Processes\Contracts\StopPreparer;
+use App\Processes\Contracts\StopPlanner;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\Processes\Readers\WorkProgress;
 use App\Processes\Repositories\Support\StopEvidence;
@@ -115,7 +115,7 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->bind(DriverAdapterRegistryContract::class, DriverAdapterRegistry::class);
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
-        $this->app->bindIf(StopPreparer::class, NoStopPreparation::class);
+        $this->app->bindIf(StopPlanner::class, NoStopPreparation::class);
         $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
 
         $this->app->singleton(RetentionPeriods::class, $this->retentionPeriods(...));

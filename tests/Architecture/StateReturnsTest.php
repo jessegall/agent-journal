@@ -37,13 +37,13 @@ final class StateReturnsTest extends TestCase
         ], $this->faultsIn([base_path('tests/Fixtures/StateReturns')]));
     }
 
-    public function test_a_behavior_cannot_return_a_state_to_push(): void
+    public function test_a_behaviour_cannot_return_a_state_to_push(): void
     {
-        $path = base_path('tests/Fixtures/StateBehaviors/PushesStateBehavior.php');
+        $path = base_path('tests/Fixtures/StateBehaviours/PushesStateBehaviour.php');
         $findings = ScanCache::findingsByFile(new StateReturnScan(), [$path]);
 
         self::assertCount(1, $findings[$path]);
-        self::assertStringContainsString(StateReturnScan::BEHAVIOR_PUSH, $findings[$path][0]);
+        self::assertStringContainsString(StateReturnScan::BEHAVIOUR_PUSH, $findings[$path][0]);
     }
 
     /**

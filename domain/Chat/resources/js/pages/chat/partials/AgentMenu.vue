@@ -17,7 +17,7 @@ import StopConfirmation from "./StopConfirmation.vue";
 import { router, usePage } from "@inertiajs/vue3";
 import { agentActivity, agentTerminal, conversation } from "@generated/routes/chat";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
-import { driverOf } from "../../../sessionLooks";
+import { driverOf } from "../../../sessionStyles";
 
 /**
  * The agent's own menu, opened upward from its name above the composer: a header naming the agent and its driver, with
@@ -57,7 +57,7 @@ const MENU_CONTROLS =
     "button[data-agent-model], button[data-agent-effort], [data-dispatch-journal], [data-dispatch-native]:not([disabled]), " +
     "[data-agent-projects-menu], [data-switch-driver], [data-end-session]:not([disabled]), [data-remove-chat]";
 
-function focusables(): HTMLElement[] {
+function focusableElements(): HTMLElement[] {
     return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
 }
 
@@ -68,7 +68,7 @@ watch(isOpen, async (open) => {
     await nextTick();
 
     if (open) {
-        focusables()[0]?.focus();
+        focusableElements()[0]?.focus();
 
         return;
     }
@@ -86,7 +86,7 @@ function move(event: KeyboardEvent): void {
         return;
     }
 
-    const items = focusables();
+    const items = focusableElements();
     const at = items.indexOf(document.activeElement as HTMLElement);
     const step = event.key === "ArrowDown" ? 1 : -1;
     event.preventDefault();

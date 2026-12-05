@@ -25,7 +25,7 @@ final class ServiceNamesTest extends TestCase
         'ActorProvisioning' => 'the only implementation of the ActorProvisioning contract, named after it',
     ];
 
-    public function test_no_support_class_is_named_with_a_gerund_of_its_own(): void
+    public function test_no_support_class_is_named_with_a_gerund_alone(): void
     {
         $files = [...glob(app_path('Support/*ing.php')) ?: [], ...glob(base_path('domain/*/src/Support/*ing.php')) ?: []];
         $names = array_map(fn (string $file) => basename($file, '.php'), $files);

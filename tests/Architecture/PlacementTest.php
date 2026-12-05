@@ -30,7 +30,7 @@ final class PlacementTest extends TestCase
         $this->assertStringContainsString($moveLine, $check->output());
     }
 
-    public function test_a_value_outside_its_kind_folder_and_an_event_only_another_subject_uses_are_moved(): void
+    public function test_a_value_outside_its_type_folder_and_an_event_only_another_subject_uses_are_moved(): void
     {
         $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/placement.php', '--list', 'tests/Fixtures/Placement']);
 

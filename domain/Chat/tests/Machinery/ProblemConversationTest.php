@@ -34,7 +34,7 @@ final class ProblemConversationTest extends TestCase
         $this->assertInstanceOf(ProblemConversation::class, $this->app->make(ProblemConversationContract::class));
     }
 
-    public function test_the_route_of_the_owners_pair_chat_is_the_chats_own(): void
+    public function test_the_route_of_the_owners_pair_chat_is_the_chats(): void
     {
         $this->journal->owner()->idleAgent('Agent 2', 'agent');
         $agent = ActorReference::forAgent($this->journal->agentCalled('Agent 2')->id);

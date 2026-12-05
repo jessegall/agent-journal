@@ -34,7 +34,7 @@ final class SkillCatalogueTest extends TestCase
         );
     }
 
-    public function test_each_request_scope_builds_its_own_catalogue(): void
+    public function test_each_request_scope_builds_its_catalogue(): void
     {
         $first = $this->app->make(SkillRepository::class);
         $this->assertSame($first, $this->app->make(SkillRepository::class));

@@ -15,7 +15,7 @@ return [
     SettingsChanged::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Settings/Setting/SettingsWriter.php',
         ],
     ],
@@ -23,7 +23,7 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'SettingsRecord::revise',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new SettingsRevised('settings'),
     ],
 ];

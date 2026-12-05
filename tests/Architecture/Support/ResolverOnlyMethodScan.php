@@ -149,9 +149,9 @@ final readonly class ResolverOnlyMethodScan implements FileScan
         }
 
         foreach ($finder->findInstanceOf((array) $method->stmts, ClassConstFetch::class) as $fetch) {
-            $isOwn = $fetch->class instanceof Name && in_array($fetch->class->toLowerString(), ['self', 'static'], true);
+            $isSelf = $fetch->class instanceof Name && in_array($fetch->class->toLowerString(), ['self', 'static'], true);
 
-            if ($isOwn && $fetch->name instanceof Identifier) {
+            if ($isSelf && $fetch->name instanceof Identifier) {
                 $members[] = 'constant '.$fetch->name->toString();
             }
         }
@@ -224,9 +224,9 @@ final readonly class ResolverOnlyMethodScan implements FileScan
         $finder = new NodeFinder();
         $types = ['this' => $owner];
 
-        foreach ($finder->findInstanceOf($class->stmts, Param::class) as $param) {
-            if ($param->type instanceof Name && $param->var instanceof Variable && is_string($param->var->name)) {
-                $types[$param->var->name] = $param->type->toString();
+        foreach ($finder->findInstanceOf($class->stmts, Param::class) as $parameter) {
+            if ($parameter->type instanceof Name && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+                $types[$parameter->var->name] = $parameter->type->toString();
             }
         }
 
@@ -241,10 +241,10 @@ final readonly class ResolverOnlyMethodScan implements FileScan
 
     private static function receiverName(Expr $receiver): string
     {
-        $isOwnProperty = $receiver instanceof PropertyFetch && $receiver->var instanceof Variable
+        $isDeclaredProperty = $receiver instanceof PropertyFetch && $receiver->var instanceof Variable
             && $receiver->var->name === 'this';
 
-        if ($isOwnProperty && $receiver->name instanceof Identifier) {
+        if ($isDeclaredProperty && $receiver->name instanceof Identifier) {
             return $receiver->name->toString();
         }
 

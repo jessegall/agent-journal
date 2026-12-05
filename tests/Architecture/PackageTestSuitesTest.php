@@ -19,14 +19,14 @@ final class PackageTestSuitesTest extends TestCase
         $configuration = new SimpleXMLElement((string) file_get_contents($root.'/phpunit.xml'));
         $covered = [];
 
-        foreach ($configuration->xpath('//testsuites/testsuite/directory') ?: [] as $directory) {
-            $covered = [...$covered, ...(glob($root.'/'.$directory, GLOB_ONLYDIR) ?: [])];
+        foreach ($configuration->xpath('//testsuites/testsuite/directory') ?: [] as $folder) {
+            $covered = [...$covered, ...(glob($root.'/'.$folder, GLOB_ONLYDIR) ?: [])];
         }
 
         $folders = [];
 
-        foreach (['Unit', 'Machinery', 'Commands', 'States', 'Routes', 'Mcp', 'Middleware', 'Reads'] as $kind) {
-            $folders = [...$folders, ...(glob($root."/domain/*/tests/{$kind}", GLOB_ONLYDIR) ?: [])];
+        foreach (['Unit', 'Machinery', 'Commands', 'States', 'Routes', 'Mcp', 'Middleware', 'Reads'] as $type) {
+            $folders = [...$folders, ...(glob($root."/domain/*/tests/{$type}", GLOB_ONLYDIR) ?: [])];
         }
 
         $this->assertNotSame([], $folders);

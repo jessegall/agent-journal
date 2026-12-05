@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Support;
 
 use App\Agents\Models\Agent;
-use App\Sessions\Contracts\AgentDirectory;
+use App\Sessions\Contracts\AgentCatalogue;
 use Domain\Documents\Data\DocumentFeedbackPartData;
 use Domain\Documents\Data\DocumentRecipientData;
 
@@ -19,7 +19,7 @@ final readonly class DocumentFeedbackOffer
      */
     private const int AGENTS_READ_LIMIT = 50;
 
-    public function __construct(private AgentDirectory $agents) {}
+    public function __construct(private AgentCatalogue $agents) {}
 
     public function of(int $number): DocumentFeedbackPartData
     {

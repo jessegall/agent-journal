@@ -74,7 +74,7 @@ final class StartProcessTest extends TestCase
         $this->assertSame(ShellCommandGroup::Script, $classification->group);
     }
 
-    public function test_the_output_runs_on_behind_the_agent_who_is_told_when_it_ends(): void
+    public function test_the_output_runs_on_behind_the_agent_who_is_notified_when_it_ends(): void
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
@@ -101,7 +101,7 @@ final class StartProcessTest extends TestCase
         $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json && wc -l composer.json', 'count composer lines', ShellCommandGroup::Tool));
     }
 
-    public function test_a_pipe_is_dropped_and_the_agent_is_told(): void
+    public function test_a_pipe_is_dropped_and_the_agent_is_notified(): void
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 

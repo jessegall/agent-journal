@@ -15,18 +15,18 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptArray;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptObject;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
 use Tests\Fixtures\Web\Types\BookData;
-use Tests\Fixtures\Web\Types\Shelves\ShelfData;
+use Tests\Fixtures\Web\Types\Shelves\BookcaseData;
 use Tests\TestCase;
 
 final class HiddenAwareDataTransformerTest extends TestCase
 {
     public function test_a_traits_imported_collection_item_becomes_a_typescript_reference(): void
     {
-        $source = new LoadPhpClassNodeAction()->execute(base_path('tests/Fixtures/Web/Types/Shelves/ShelfData.php'));
+        $source = new LoadPhpClassNodeAction()->execute(base_path('tests/Fixtures/Web/Types/Shelves/BookcaseData.php'));
         $this->assertInstanceOf(PhpClassNode::class, $source);
         $transformer = new HiddenAwareDataTransformer(new SourceNodeAttributes());
 
-        foreach ([$source, PhpClassNode::fromClassString(ShelfData::class)] as $class) {
+        foreach ([$source, PhpClassNode::fromClassString(BookcaseData::class)] as $class) {
             $transformed = $transformer->transform($class, TransformationContext::createFromPhpClass($class));
             $this->assertInstanceOf(Transformed::class, $transformed);
             $alias = $transformed->getNode();

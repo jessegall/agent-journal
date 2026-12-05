@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Web;
 
 use Illuminate\Filesystem\Filesystem;
-use Tests\Fixtures\Web\Types\ShelfPage;
+use Tests\Fixtures\Web\Types\BookcasePage;
 use Tests\TestCase;
 
 /**
@@ -33,7 +33,7 @@ final class BrowserContractTest extends TestCase
 
     public function test_the_json_carries_the_computed_value_and_not_the_hidden_seed_or_service(): void
     {
-        $page = ShelfPage::from(['shelf' => 'poetry', 'books' => [['title' => 'Odes']], 'status' => 'open']);
+        $page = BookcasePage::from(['bookcase' => 'poetry', 'books' => [['title' => 'Odes']], 'status' => 'open']);
 
         $this->assertSame(['bookCount' => 6, 'books' => [['title' => 'Odes']], 'status' => 'open'], $page->toArray());
     }

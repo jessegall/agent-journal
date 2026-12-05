@@ -15,8 +15,8 @@ use App\Domains\DomainAvailability;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Mcp\Support\McpCatalogue;
-use App\Search\SearchablesRegistry;
 use App\Search\SearchDiagnostics;
+use App\Search\SearchSourceRegistry;
 use App\Settings\CoreSettings;
 use App\Settings\EmptySettingsDefinition;
 use App\Settings\Setting\SettingRegistry;
@@ -92,8 +92,8 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->scoped(DomainAvailabilityContract::class, DomainAvailability::class);
 
         $this->app->singleton(
-            SearchablesRegistry::class,
-            fn () => SearchablesRegistry::publishing($registry->searchableDeclarations()),
+            SearchSourceRegistry::class,
+            fn () => SearchSourceRegistry::publishing($registry->searchableDeclarations()),
         );
 
         $this->app->bind(
@@ -110,7 +110,7 @@ class DomainServiceProvider extends ServiceProvider
 
     /**
      * The domains' policies are registered during boot like Core's; once every provider has booted, the command and
-     * settings registries, the MCP catalogue, the searchables and the record policy mappings are checked, so a
+     * settings registries, the MCP catalogue, the search sources and the record policy mappings are checked, so a
      * declaration the application cannot start with fails the boot whichever provider registered its policy.
      */
     public function boot(
@@ -130,7 +130,7 @@ class DomainServiceProvider extends ServiceProvider
             $this->app->make(CommandRegistry::class);
             $this->app->make(SettingRegistry::class);
             $this->app->make(McpCatalogue::class);
-            $this->app->make(SearchablesRegistry::class);
+            $this->app->make(SearchSourceRegistry::class);
             $this->app->make(RecordPolicyMappings::class)->assertResolved();
             $this->app->forgetScopedInstances();
         });

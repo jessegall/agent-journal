@@ -13,7 +13,7 @@ use App\Messages\Contracts\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\ConnectionsOwnerAccess;
-use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Contracts\ProjectChoices;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -23,7 +23,7 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgents;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,11 +48,11 @@ final readonly class AgentList
 
     public function __construct(
         private ChatAgents $agents,
-        private ChatDirectory $chats,
+        private ChatCatalogue $chats,
         private CurrentActor $actors,
         private MessageParticipants $participants,
         private QuestionSummaryReader $questions,
-        private ProjectDirectory $projects,
+        private ProjectChoices $projects,
         private JournalAdmission $admission,
         private ConnectionsOwnerAccess $projectAccess,
     ) {}

@@ -67,7 +67,7 @@ class UserFactory extends Factory
     /**
      * A user with its personal desk, as admission gives one.
      */
-    public function withDesk(): static
+    public function withService(): static
     {
         return $this->afterCreating(function (User $user): void {
             Container::getInstance()->make(JournalCommands::class)->runAsJournal(

@@ -104,15 +104,18 @@ function readsRows(string $source, string $class, Class_ $model, ClassMethod $me
 
     foreach ($finder->findInstanceOf($method, Node\Expr\MethodCall::class) as $call) {
         $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
-        $isOwn = $call->var instanceof Node\Expr\Variable && $call->var->name === 'this';
+        $isSelf = $call->var instanceof Node\Expr\Variable && $call->var->name === 'this';
 
-        if (! $isOwn || in_array($name, $followed, true) || ! $type->hasMethod($name)) {
+        if (! $isSelf || in_array($name, $followed, true) || ! $type->hasMethod($name)) {
             continue;
         }
 
-        $own = $model->getMethod($name);
+        $modelMethod = $model->getMethod($name);
 
-        if ($own !== null && readsRows($source, $class, $model, $own, [...$followed, $method->name->toString()])) {
+        if ($modelMethod !== null && readsRows($source, $class, $model, $modelMethod, [
+            ...$followed,
+            $method->name->toString(),
+        ])) {
             return true;
         }
     }

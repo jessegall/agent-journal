@@ -27,7 +27,7 @@ use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\States\AgentStack;
 use App\States\AgentState;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\RecordsWorkAcceptance;
 use App\States\Contracts\Work\StackWork;
@@ -294,7 +294,7 @@ final readonly class StateEventDelivery
             $state = $offer instanceof RecoveryOffer ? $offer->state : $offer;
             $ready = $recovered->withoutExposedInactive();
 
-            if ($ready->hasRoom() || $ready->holdsLive($state)) {
+            if ($ready->hasCapacity() || $ready->holdsLive($state)) {
                 $recovered = $ready->withStateOnTop($state);
             }
 
@@ -380,7 +380,7 @@ final readonly class StateEventDelivery
         $reply = $selection->replyEvent($event);
 
         if ($reply instanceof StackWork) {
-            if ($selection->receiver instanceof Behavior) {
+            if ($selection->receiver instanceof Behaviour) {
                 throw StateReplyRefused::notAnEffect($selection->method->name, $reply);
             }
 

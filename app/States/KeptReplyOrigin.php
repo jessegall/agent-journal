@@ -12,7 +12,7 @@ use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultWork;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Concerns\NamesReplyMethod;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
@@ -75,7 +75,7 @@ final class KeptReplyOrigin implements ResultOrigin
 
     public function assertEffectAllowed(Event|AgentState $effect): void
     {
-        Behavior::assertEffectAllowed($this->receiver, $effect, $this->method());
+        Behaviour::assertEffectAllowed($this->receiver, $effect, $this->method());
 
         $this->keep($effect);
     }

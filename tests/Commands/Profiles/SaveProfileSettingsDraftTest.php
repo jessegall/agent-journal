@@ -21,7 +21,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_settings_draft_advances_its_own_version_and_refuses_a_stale_write(): void
+    public function test_a_settings_draft_advances_its_version_and_refuses_a_stale_write(): void
     {
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');

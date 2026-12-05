@@ -98,14 +98,14 @@ final readonly class PageDeclarationScan implements FileScan
     }
 
     /**
-     * @param  array<Node\Param>  $params
+     * @param  array<Node\Param>  $parameters
      */
-    private static function typesFactory(array $params, string $name): bool
+    private static function typesFactory(array $parameters, string $name): bool
     {
-        foreach ($params as $param) {
-            $isNamed = $param->var instanceof Expr\Variable && $param->var->name === $name;
+        foreach ($parameters as $parameter) {
+            $isNamed = $parameter->var instanceof Expr\Variable && $parameter->var->name === $name;
 
-            if ($isNamed && $param->type instanceof Node\Name && $param->type->toString() === ResponseFactory::class) {
+            if ($isNamed && $parameter->type instanceof Node\Name && $parameter->type->toString() === ResponseFactory::class) {
                 return true;
             }
         }
@@ -126,7 +126,7 @@ final readonly class PageDeclarationScan implements FileScan
         }
 
         $constructor = $class->getMethod('__construct');
-        $promoted = $constructor === null ? [] : array_filter($constructor->params, fn (Node\Param $param) => $param->flags !== 0);
+        $promoted = $constructor === null ? [] : array_filter($constructor->params, fn (Node\Param $parameter) => $parameter->flags !== 0);
 
         return self::typesFactory($promoted, $name);
     }

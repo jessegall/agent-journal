@@ -194,15 +194,15 @@ final class TerminalMenuTest extends TestCase
             $this->folder,
         ];
         $bundle = $this->app->make(TerminalBundle::class);
-        $directory = $this->folder.'/bundle';
-        File::ensureDirectoryExists($directory);
+        $folder = $this->folder.'/bundle';
+        File::ensureDirectoryExists($folder);
         $archive = $this->folder.'/bundle.tar';
         File::put($archive, $bundle->archiveOf($bundle->version()->digest));
-        new Process(['tar', '-xf', $archive, '-C', $directory])->mustRun();
+        new Process(['tar', '-xf', $archive, '-C', $folder])->mustRun();
         $environment = [
             ...$extraEnvironment,
             'HOME' => $this->folder.'/home',
-            'JOURNAL_BUNDLE' => $directory,
+            'JOURNAL_BUNDLE' => $folder,
             'TERM' => 'dumb',
             'TERMINAL_MENU_PROGRAM' => $program,
         ];

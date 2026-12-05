@@ -43,11 +43,11 @@ final readonly class InboxRepository implements InboxRepositoryContract
         return InboxMember::resolveActiveActorsOf($inboxId);
     }
 
-    public function assertCanManage(string $inboxId): void
+    public function assertCanEdit(string $inboxId): void
     {
         $this->assertAttached($inboxId);
 
-        if (! $this->eligibility->holds($this->actors->actor(), InboxPermission::ManageMembers)) {
+        if (! $this->eligibility->holds($this->actors->actor(), InboxPermission::EditMembers)) {
             throw InboxUnavailable::forId($inboxId);
         }
     }

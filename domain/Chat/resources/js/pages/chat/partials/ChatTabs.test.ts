@@ -2,7 +2,7 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 
 // The pages visited, each as the last part of its address, and the chats started.
 const visited: string[] = [];
@@ -11,7 +11,7 @@ const loader = vi.hoisted(() => ({ load: vi.fn() }));
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: '<a :href="href?.url ?? href"><slot /></a>' },
-    usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-tabs" } } }),
+    usePage: () => ({ url: "/", props: { drivers: declaredStyles, viewer: { id: "user-tabs" } } }),
     router: {
         on: () => () => undefined,
         // Choosing a chat visits its page, the inbox last in the address; New chat visits its own page.

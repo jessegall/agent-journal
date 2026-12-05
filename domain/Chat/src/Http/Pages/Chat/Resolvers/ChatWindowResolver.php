@@ -19,7 +19,7 @@ use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Repositories\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgents;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -36,7 +36,7 @@ final class ChatWindowResolver extends Resolver
         private readonly ConversationRequest $request,
         private readonly ChatAgents $agents,
         private readonly ChatWindowReader $pages,
-        private readonly ChatDirectory $chats,
+        private readonly ChatCatalogue $chats,
         private readonly AgentList $listing,
     ) {}
 

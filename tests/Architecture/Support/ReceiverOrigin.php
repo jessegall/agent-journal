@@ -9,12 +9,12 @@ namespace Tests\Architecture\Support;
  */
 enum ReceiverOrigin
 {
-    case Own;
+    case Itself;
     case NewRow;
-    case OwnQuery;
+    case SelfQuery;
     case Relation;
     case Property;
-    case OwnClass;
+    case SameClass;
     case OtherClass;
     case OtherQuery;
     case Unknown;
@@ -22,17 +22,17 @@ enum ReceiverOrigin
     /**
      * Whether a write on it stays on the model's own row, or on the new row its static constructor makes.
      */
-    public function isOwnRow(): bool
+    public function isSameRow(): bool
     {
-        return $this === self::Own || $this === self::NewRow;
+        return $this === self::Itself || $this === self::NewRow;
     }
 
     /**
      * Whether a call on it is a query builder step of its own class or on the object itself.
      */
-    public function isOwnSide(): bool
+    public function isSameSide(): bool
     {
-        return $this->isOwnRow() || $this === self::OwnQuery || $this === self::Relation;
+        return $this->isSameRow() || $this === self::SelfQuery || $this === self::Relation;
     }
 
     /**
@@ -40,7 +40,7 @@ enum ReceiverOrigin
      */
     public function isQuery(): bool
     {
-        return $this === self::OwnQuery || $this === self::OtherQuery || $this === self::Relation;
+        return $this === self::SelfQuery || $this === self::OtherQuery || $this === self::Relation;
     }
 
     /**
@@ -49,7 +49,7 @@ enum ReceiverOrigin
     public function rowOfQuery(): self
     {
         return match ($this) {
-            self::OwnQuery => self::OwnClass,
+            self::SelfQuery => self::SameClass,
             self::OtherQuery => self::OtherClass,
             default => self::Unknown,
         };

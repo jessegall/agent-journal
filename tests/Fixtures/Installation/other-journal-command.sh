@@ -8,14 +8,14 @@ main() {
 
 # Walks up from the working folder to the first folder holding an executable .journal/journal.
 find_project_script() {
-    local dir
-    dir="$(pwd)"
-    while [ "$dir" != "/" ]; do
-        if [ -x "$dir/.journal/journal" ]; then
-            echo "$dir/.journal/journal"
+    local folder
+    folder="$(pwd)"
+    while [ "$folder" != "/" ]; do
+        if [ -x "$folder/.journal/journal" ]; then
+            echo "$folder/.journal/journal"
             return 0
         fi
-        dir="$(dirname "$dir")"
+        folder="$(dirname "$folder")"
     done
     echo "no .journal/ here or above" >&2
     exit 1

@@ -115,7 +115,7 @@ final class ReplaceDocumentTextTest extends TestCase
         $this->assertSame(1, DocumentDraft::query()->sole()->version);
     }
 
-    public function test_an_edit_without_an_open_draft_names_doc_open(): void
+    public function test_an_edit_without_an_open_draft_names_documentation_open(): void
     {
         $this->expectException(DraftMissing::class);
         $this->expectExceptionMessage(DraftMissing::forDocument(1)->getMessage());

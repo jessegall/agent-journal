@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Rounds;
 
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\CandidatesDefinition;
-use App\Domains\Concerns\HasAssignables;
+use App\Domains\Concerns\HasAssignableRecords;
 use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\Errands\ErrandsDomain;
@@ -17,7 +17,7 @@ use Tests\Fixtures\Domains\Errands\OpenErrandCandidates;
  */
 final class RoundsDomain extends Domain implements AutoAssignmentProvider
 {
-    use HasAssignables;
+    use HasAssignableRecords;
 
     public function description(): string
     {

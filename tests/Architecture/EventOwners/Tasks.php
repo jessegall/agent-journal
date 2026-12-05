@@ -32,28 +32,28 @@ return [
     TaskFocusChanged::class => [
         'role' => EventRole::Request,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'domain/Tasks/src/Commands/FocusTask/FocusTaskHandler.php',
         ],
     ],
     TaskWorkAccepted::class => [
         'role' => EventRole::Request,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'domain/Tasks/src/Commands/StartTask/StartTaskHandler.php',
         ],
     ],
     TaskRunResumeRequested::class => [
         'role' => EventRole::Request,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php',
         ],
     ],
     TaskHeld::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php',
             'domain/Tasks/src/Commands/StartTask/StartTaskHandler.php',
         ],
@@ -62,41 +62,41 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'Task::block',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskBlocked('task', TaskStatus::Started, 'entry'),
     ],
     TaskCancelled::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Task::cancel',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskCancelled('task', TaskStatus::Open, 'entry'),
     ],
     TaskCheckRecorded::class => [
         'role' => EventRole::RowFact,
         'owner' => 'TaskCheck::bind',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskCheckRecorded('task', 'check'),
     ],
     TaskFinished::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Task::finish',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskFinished('task', TaskStatus::Started, 'entry'),
     ],
     TaskLogged::class => [
         'role' => EventRole::RowFact,
         'owner' => 'TaskLogEntry::create',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskLogged('task', 'entry'),
     ],
     TaskStartCommitted::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'domain/Tasks/src/Listeners/AnnounceTaskStart.php',
         ],
     ],
@@ -104,42 +104,42 @@ return [
         'role' => EventRole::RowFact,
         'owner' => ['TaskStartWait::create'],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new StartWaitRecorded('wait', 'task', 7, ActorReference::fromStored('agent', 'agent'), ['prerequisite']),
     ],
     StartWaitReviewed::class => [
         'role' => EventRole::RowFact,
         'owner' => ['TaskStartWait::review', 'TaskStartWait::endWith'],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new StartWaitReviewed('wait', 'task', ActorReference::fromStored('agent', 'agent'), 1, [], false),
     ],
     TaskWaitChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => ['TaskWait::create', 'TaskWait::skipWait', 'TaskWait::remove'],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskWaitChanged('wait', 'dependent', 'prerequisite', TaskWaitChange::Added),
     ],
     TaskStarted::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Task::start',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskStarted('task', ActorReference::system(), TaskStatus::Open, 'entry'),
     ],
     TaskDescribed::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Task::describe',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskDescribed('task'),
     ],
     TaskRunEnded::class => [
         'role' => EventRole::RowFact,
         'owner' => 'TaskRun::finish',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new TaskRunEnded('run', 'task'),
     ],
 ];

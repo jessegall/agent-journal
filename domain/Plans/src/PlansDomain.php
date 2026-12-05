@@ -10,11 +10,11 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
-use App\Domains\Concerns\HasAssignables;
+use App\Domains\Concerns\HasAssignableRecords;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
-use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
@@ -66,7 +66,7 @@ use Domain\Plans\Support\Plan\PlanReferenceRecognizer;
 use Domain\Plans\Support\Plan\PlanSearchAccess;
 use Domain\Plans\Support\Plan\PlanSearchProvider;
 use Domain\Plans\Support\PlanAssignmentProvider;
-use Domain\Plans\Support\PlanDraftProducer;
+use Domain\Plans\Support\PlanDraftBuilder;
 use Domain\Plans\Support\PlanRecords;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Support\Skills\PlanSkill;
@@ -80,7 +80,7 @@ final class PlansDomain extends Domain implements
     AssignableContributor,
     AutoAssignmentProvider,
     BaseStateProvider,
-    DraftProducerProvider,
+    DraftBuilderProvider,
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
@@ -89,7 +89,7 @@ final class PlansDomain extends Domain implements
     SkillProvider,
     StateProvider
 {
-    use HasAssignables;
+    use HasAssignableRecords;
     use HasLinkRecords;
     use HasStates;
 
@@ -98,9 +98,9 @@ final class PlansDomain extends Domain implements
         return 'A goal with phases and the tasks in each phase.';
     }
 
-    public function draftProducers(): array
+    public function draftBuilders(): array
     {
-        return ['plan' => PlanDraftProducer::class];
+        return ['plan' => PlanDraftBuilder::class];
     }
 
     /**
@@ -152,7 +152,7 @@ final class PlansDomain extends Domain implements
             ->build();
     }
 
-    public function assignables(): array
+    public function assignableRecords(): array
     {
         return [
             Plan::linkType() => PlanAssignmentProvider::class,
@@ -239,7 +239,7 @@ final class PlansDomain extends Domain implements
         return [HeldPlansOverview::class];
     }
 
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [
             SearchSource::make(

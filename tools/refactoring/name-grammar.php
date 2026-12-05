@@ -665,9 +665,9 @@ function getterFault(DeclaredName $declared): string|null
     $words = wordsOf($declared->name);
     $isFunction = in_array($declared->declarationType, ['method', 'function'], true);
 
-    $isOwnName = $declared->role !== 'override';
+    $isSameName = $declared->role !== 'override';
 
-    if ($isOwnName && $isFunction && count($words) > 1 && $words[0] === 'get') {
+    if ($isSameName && $isFunction && count($words) > 1 && $words[0] === 'get') {
         return 'named for its answer, never get first';
     }
 

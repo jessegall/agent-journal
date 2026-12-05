@@ -28,7 +28,7 @@ final readonly class OutputDiskCapacity
      * Whether the disk of the process-output place has the room the settings ask for; a disk whose room cannot be
      * read does not stop a run.
      */
-    public function hasRoom(): bool
+    public function hasCapacity(): bool
     {
         return $this->freeBytes()->map(fn (int $free) => $free >= $this->minimumFreeBytes)->getOrElse(true);
     }
@@ -37,7 +37,7 @@ final readonly class OutputDiskCapacity
      * Whether the disk shows the room the settings ask for: a command that can outlast its agent's wait starts only
      * on room the disk reports, never on room it cannot read.
      */
-    public function hasKnownRoom(): bool
+    public function hasKnownCapacity(): bool
     {
         return $this->freeBytes()->map(fn (int $free) => $free >= $this->minimumFreeBytes)->getOrElse(false);
     }

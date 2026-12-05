@@ -35,7 +35,7 @@ final readonly class AutoAssignmentStatuses
         private AssignmentProviders $providers,
         private DomainAvailability $domains,
         private AssignedWorkQuery $work,
-        private AssignmentRoom $room,
+        private AssignmentCapacity $capacity,
     ) {}
 
     public function of(AutoAssignment $row): AutoAssignmentView
@@ -84,13 +84,13 @@ final readonly class AutoAssignmentStatuses
         }
 
         $held = $this->work->count($fact->key->assignableType, AssigneeIdentity::ofActorReference($actor));
-        $room = min($fact->size, max(0, $this->room->available($fact, $held)));
+        $capacity = min($fact->size, max(0, $this->capacity->available($fact, $held)));
 
-        $totals = $this->totals($actor, $held, $room);
+        $totals = $this->totals($actor, $held, $capacity);
 
         $state = match (true) {
             $held > $fact->size => AutoAssignmentStatus::OverCapacity,
-            $room === 0 => AutoAssignmentStatus::Full,
+            $capacity === 0 => AutoAssignmentStatus::Full,
             default => AutoAssignmentStatus::Ready,
         };
 
@@ -130,12 +130,12 @@ final readonly class AutoAssignmentStatuses
     /**
      * @return None|Some<AssignmentTotals>
      */
-    private function totals(ActorReference $actor, int $held, int $room): None|Some
+    private function totals(ActorReference $actor, int $held, int $capacity): None|Some
     {
         if (! $this->access->canReadTotals($this->actors->actor(), $actor)) {
             return None::create();
         }
 
-        return Some::create(new AssignmentTotals($held, $room));
+        return Some::create(new AssignmentTotals($held, $capacity));
     }
 }

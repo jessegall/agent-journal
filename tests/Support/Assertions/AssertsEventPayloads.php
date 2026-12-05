@@ -39,7 +39,7 @@ trait AssertsEventPayloads
         $this->assertSame($fields, $declared);
         // A published fact is received after its command commits, never as a question answered at once.
         $this->assertFalse($declaration->implements(RepliedAtOnce::class));
-        $this->assertSame([], $this->unqueueableTypesIn($event, []));
+        $this->assertSame([], $this->typesThatCannotQueueIn($event, []));
     }
 
     /**
@@ -48,16 +48,16 @@ trait AssertsEventPayloads
      * @param  list<string>  $seen
      * @return list<string>
      */
-    private function unqueueableTypesIn(string $type, array $seen): array
+    private function typesThatCannotQueueIn(string $type, array $seen): array
     {
-        $unqueueable = [Model::class, Container::class, Closure::class];
+        $cannotQueue = [Model::class, Container::class, Closure::class];
         $declaration = Reflector::find($type)->filter(fn (Reflector $found) => $found->isClass());
 
         if (in_array($type, $seen, true) || $declaration->isEmpty()) {
             return [];
         }
 
-        $found = array_values(array_filter($unqueueable, fn (string $kind) => $declaration->get()->is($kind)));
+        $found = array_values(array_filter($cannotQueue, fn (string $type) => $declaration->get()->is($type)));
 
         if ($found !== [] || ! (str_starts_with($type, 'App\\') || str_starts_with($type, 'Domain\\'))) {
             return $found === [] ? [] : [$type];
@@ -70,7 +70,7 @@ trait AssertsEventPayloads
                 ->filter(fn (DeclaredType $declared) => $declared->isNamed() && ! $declared->isBuiltin());
 
             if ($propertyType->isDefined()) {
-                array_push($inside, ...$this->unqueueableTypesIn($propertyType->get()->name(), [...$seen, $type]));
+                array_push($inside, ...$this->typesThatCannotQueueIn($propertyType->get()->name(), [...$seen, $type]));
             }
         }
 

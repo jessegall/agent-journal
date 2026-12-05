@@ -17,15 +17,15 @@ final class CommentFaultsTest extends TestCase
     {
         $check = new Process(['php', 'tools/refactoring/comment-faults.php', 'tests/Fixtures/Comments'], base_path());
         $check->run();
-        $kinds = [];
+        $types = [];
 
         foreach (explode("\n", trim($check->getOutput())) as $line) {
             if (preg_match('/:(\d+)  (\w+)/', $line, $match) === 1) {
-                $kinds[(int) $match[1]] = $match[2];
+                $types[(int) $match[1]] = $match[2];
             }
         }
 
-        $this->assertSame([12 => 'history', 17 => 'narration', 22 => 'poetry', 27 => 'long'], $kinds);
+        $this->assertSame([12 => 'history', 17 => 'narration', 22 => 'poetry', 27 => 'long'], $types);
     }
 
     public function test_every_comment_of_the_project_passes(): void

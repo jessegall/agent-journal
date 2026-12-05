@@ -23,9 +23,9 @@ final readonly class PartResult
         public string|null $requestId = null,
     ) {}
 
-    public static function receipted(string $outcome, string $receiptId): self
+    public static function recorded(string $outcome, string $receiptId): self
     {
-        return new self(PartResultType::Receipted, $outcome, $receiptId, []);
+        return new self(PartResultType::Recorded, $outcome, $receiptId, []);
     }
 
     public static function evidenceOnly(): self
@@ -77,7 +77,7 @@ final readonly class PartResult
     public function describe(): string
     {
         return match ($this->type) {
-            PartResultType::Receipted => "result {$this->outcome}, receipt {$this->receiptId}",
+            PartResultType::Recorded => "result {$this->outcome}, receipt {$this->receiptId}",
             PartResultType::EvidenceOnly => 'evidence only',
             PartResultType::Unavailable => 'result unavailable: '.implode(', ', $this->problems),
             PartResultType::NoReader => "no reader reads this command's output: propose one for request {$this->requestId} "

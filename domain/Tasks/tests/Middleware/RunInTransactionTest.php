@@ -44,7 +44,7 @@ use Tests\Fixtures\Contracts\RefusesRename;
 use Tests\Fixtures\Contracts\RenamesAgain;
 use Tests\Fixtures\Contracts\RowNoted;
 use Tests\Fixtures\Contracts\RowRenamed;
-use Tests\Fixtures\ModelWrites\Models\OwnRowWriter;
+use Tests\Fixtures\ModelWrites\Models\SelfRowWriter;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\IgnoreFailedNote\IgnoreFailedNoteCommand;
@@ -109,7 +109,7 @@ final class RunInTransactionTest extends TestCase
         ];
     }
 
-    public function test_a_command_commits_in_its_isolation_and_a_repeatable_read_command_gets_its_own(): void
+    public function test_a_command_commits_in_its_isolation_and_a_repeatable_read_command_gets_alone(): void
     {
         $this->installCommandModules();
         $this->journal->actAsUserId(TestIds::of(1));
@@ -329,7 +329,7 @@ final class RunInTransactionTest extends TestCase
         $this->assertSame(['failing', 'next'], $received);
     }
 
-    public function test_a_commands_own_failure_survives_a_recorder_failing_on_an_earlier_listener(): void
+    public function test_a_commands_failure_survives_a_recorder_failing_on_an_earlier_listener(): void
     {
         $this->preparePublication();
         $recorder = $this->keptFailures(failingReports: 1);
@@ -681,11 +681,11 @@ final class RunInTransactionTest extends TestCase
     {
         $this->prepareEventUnit();
         new RaisingRow();
-        new OwnRowWriter();
+        new SelfRowWriter();
         $dispatcher = Model::getEventDispatcher();
 
         $this->assertTrue($dispatcher?->hasListeners('eloquent.saved: '.RaisingRow::class));
-        $this->assertFalse($dispatcher?->hasListeners('eloquent.saved: '.OwnRowWriter::class));
+        $this->assertFalse($dispatcher?->hasListeners('eloquent.saved: '.SelfRowWriter::class));
     }
 
     /**

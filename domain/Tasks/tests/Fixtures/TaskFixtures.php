@@ -42,8 +42,8 @@ final class TaskFixtures
     public function task(string $name, string $brief = self::BRIEF, Actor|null $creator = null): self
     {
         $this->aliases->claim($name);
-        $maker = $creator ?? $this->journal->ownerUser();
-        $task = Task::create($name, $brief, $maker, TestProjects::ownerOf($maker));
+        $builder = $creator ?? $this->journal->ownerUser();
+        $task = Task::create($name, $brief, $builder, TestProjects::ownerOf($builder));
         $this->aliases->remember($name, $task);
 
         return $this;

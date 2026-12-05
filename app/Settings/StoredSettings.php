@@ -47,7 +47,7 @@ final readonly class StoredSettings
      */
     public function requirePlain(Setting $setting): void
     {
-        $this->assertOwnSetting($setting);
+        $this->assertSameSetting($setting);
 
         if ($this->registry->isInToggleGroup($setting)) {
             throw GroupSnapshotRequired::for($this->owner, $setting->key());
@@ -57,7 +57,7 @@ final readonly class StoredSettings
     /**
      * @throws SettingUnavailable
      */
-    public function assertOwnSetting(Setting $setting): void
+    public function assertSameSetting(Setting $setting): void
     {
         if ($this->registry->ownerOf($setting)->owner !== $this->owner) {
             throw SettingUnavailable::for($this->owner, $setting->key());

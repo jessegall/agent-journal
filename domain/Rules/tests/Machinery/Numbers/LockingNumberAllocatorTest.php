@@ -74,7 +74,7 @@ final class LockingNumberAllocatorTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_each_group_counts_on_its_own(): void
+    public function test_each_group_counts_separately(): void
     {
         $first = $this->commands->run(new OpenLedgerCommand('first'));
         $second = $this->commands->run(new OpenLedgerCommand('second'));

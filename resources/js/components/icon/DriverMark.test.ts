@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 import DriverMark from "@components/icon/DriverMark.vue";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { drivers: declaredLooks } }),
+    usePage: () => ({ props: { drivers: declaredStyles } }),
 }));
 
 function drawn(driver: string) {

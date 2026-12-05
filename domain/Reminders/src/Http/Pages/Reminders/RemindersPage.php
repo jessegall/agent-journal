@@ -46,7 +46,7 @@ final class RemindersPage extends ListPage
 
     protected function query(): Builder
     {
-        return $this->reminders->own();
+        return $this->reminders->owned();
     }
 
     protected function emptyNotice(): PageNoticeData

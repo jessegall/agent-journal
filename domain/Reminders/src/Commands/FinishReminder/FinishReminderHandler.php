@@ -17,6 +17,6 @@ final readonly class FinishReminderHandler extends ReminderCommandHandler
      */
     public function handle(FinishReminderCommand $command): void
     {
-        Reminder::ownForUpdate($command->reminderId)->finish();
+        Reminder::ownedForUpdate($command->reminderId)->finish();
     }
 }

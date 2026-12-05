@@ -59,14 +59,14 @@ final class JoinInboxTest extends TestCase
         $this->assertTrue(InboxMember::isAttached($joined, $this->journal->actorCalled('Reviewer')));
     }
 
-    public function test_an_actors_own_inbox_stays_bound_to_it_after_a_join(): void
+    public function test_an_actors_inbox_stays_bound_to_it_after_a_join(): void
     {
         $owner = $this->journal->actorCalled('Owner');
-        $own = $this->journal->inboxes()->defaultOf($owner)->id;
+        $ownerInbox = $this->journal->inboxes()->defaultOf($owner)->id;
 
-        $this->journal->run(new JoinInboxCommand($own, $this->journal->actorCalled('Planner')));
+        $this->journal->run(new JoinInboxCommand($ownerInbox, $this->journal->actorCalled('Planner')));
 
-        $this->assertSame($own, $this->journal->inboxes()->defaultOf($owner)->id);
+        $this->assertSame($ownerInbox, $this->journal->inboxes()->defaultOf($owner)->id);
     }
 
     /**

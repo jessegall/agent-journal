@@ -25,7 +25,7 @@ final class ExportValidator
      */
     private const array CORE_SUPPORT = [
         'App\Domains\Domain',
-        'App\Domains\Concerns\HasAssignables',
+        'App\Domains\Concerns\HasAssignableRecords',
         'App\Domains\Concerns\HasLinkRecords',
         'App\Domains\Concerns\HasStates',
         'App\Support\Eloquent\BelongsToOneActor',
@@ -86,7 +86,7 @@ final class ExportValidator
      */
     private function event(string $name): string
     {
-        $type = $this->ownType('events', $name);
+        $type = $this->declaredType('events', $name);
         $className = $type->name();
 
         $isConcreteEvent = ! $type->isInterface() && ! $type->isAbstract() && $type->isFinal();
@@ -107,7 +107,7 @@ final class ExportValidator
      */
     private function contract(string $name): string
     {
-        $type = $this->ownType('contracts', $name);
+        $type = $this->declaredType('contracts', $name);
 
         if (! $type->isInterface()) {
             throw InvalidExports::notAnInterface($this->owner, $type->name());
@@ -121,7 +121,7 @@ final class ExportValidator
      */
     private function command(string $name): string
     {
-        $type = $this->ownType('commands', $name);
+        $type = $this->declaredType('commands', $name);
 
         $isConcreteCommand = ! $type->isInterface() && ! $type->isAbstract() && $type->isFinal()
             && $type->is(Command::class);
@@ -138,7 +138,7 @@ final class ExportValidator
      */
     private function exception(string $name): string
     {
-        $type = $this->ownType('exceptions', $name);
+        $type = $this->declaredType('exceptions', $name);
         $className = $type->name();
 
         if (! $type->is(Throwable::class) || ! str_contains($className, '\\Exceptions\\')) {
@@ -153,7 +153,7 @@ final class ExportValidator
      */
     private function value(string $name): string
     {
-        $type = $this->ownType('values', $name);
+        $type = $this->declaredType('values', $name);
         $reason = $this->reasonNotAValue($type);
 
         if ($reason !== null) {
@@ -186,7 +186,7 @@ final class ExportValidator
      */
     private function support(string $name): string
     {
-        $type = $this->ownType('support', $name);
+        $type = $this->declaredType('support', $name);
 
         if ($this->owner !== 'Core') {
             throw InvalidExports::supportOutsideCore($this->owner, $type->name());
@@ -204,7 +204,7 @@ final class ExportValidator
      *
      * @return Reflector<object>
      */
-    private function ownType(string $group, string $name): Reflector
+    private function declaredType(string $group, string $name): Reflector
     {
         $className = ltrim($name, '\\');
 

@@ -478,10 +478,10 @@ function typeIndex(array $files): array
                 }
             }
 
-            foreach ($type->getMethod('__construct')?->params ?? [] as $param) {
-                if (isPromoted($param)) {
-                    $properties[] = $param->var->name;
-                    $propertyTypes[$param->var->name] = typeName($param->type, $self);
+            foreach ($type->getMethod('__construct')?->params ?? [] as $parameter) {
+                if (isPromoted($parameter)) {
+                    $properties[] = $parameter->var->name;
+                    $propertyTypes[$parameter->var->name] = typeName($parameter->type, $self);
                 }
             }
 
@@ -743,11 +743,11 @@ function staticClass(Node\Name $name): string|null
 /**
  * The type a member of the class or one of its ancestors declares: a property's or a method's return type.
  *
- * @param  'propertyTypes'|'returns'  $kind
+ * @param  'propertyTypes'|'returns'  $type
  * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
  *     returns: array<string, string|null>}>  $index
  */
-function memberType(string|null $class, Node $name, string $kind, array $index): string|null
+function memberType(string|null $class, Node $name, string $type, array $index): string|null
 {
     if ($class === null || ! $name instanceof Node\Identifier) {
         return null;
@@ -758,11 +758,11 @@ function memberType(string|null $class, Node $name, string $kind, array $index):
     for ($at = 0; $at < count($line); $at++) {
         $entry = $index[$line[$at]] ?? [
             'related' => [],
-            $kind => [],
+            $type => [],
         ];
 
-        if (array_key_exists($name->toString(), $entry[$kind])) {
-            return $entry[$kind][$name->toString()];
+        if (array_key_exists($name->toString(), $entry[$type])) {
+            return $entry[$type][$name->toString()];
         }
 
         array_push($line, ...array_diff($entry['related'], $line));
@@ -786,9 +786,9 @@ function variableType(Node $at, string $name, array $index): string|null
         return null;
     }
 
-    foreach ($function->getParams() as $param) {
-        if ($param->var instanceof Node\Expr\Variable && $param->var->name === $name) {
-            return typeName($param->type, enclosingClass($function));
+    foreach ($function->getParams() as $parameter) {
+        if ($parameter->var instanceof Node\Expr\Variable && $parameter->var->name === $name) {
+            return typeName($parameter->type, enclosingClass($function));
         }
     }
 
@@ -879,12 +879,12 @@ function enclosingClass(Node $node): string|null
  *
  * @template T of Node
  *
- * @param  class-string<T>  $kind
+ * @param  class-string<T>  $type
  * @return T|null
  */
-function enclosing(Node $node, string $kind): Node|null
+function enclosing(Node $node, string $type): Node|null
 {
-    $type = Reflector::of($kind);
+    $type = Reflector::of($type);
 
     for ($parent = $node->getAttribute('parent'); $parent instanceof Node; $parent = $parent->getAttribute('parent')) {
         if ($type->isInstance($parent)) {
@@ -1032,7 +1032,7 @@ function promotedVariableSites(array $statements, string $old, string $new, arra
 
         $promoted = array_filter(
             $method->params,
-            static fn (Node\Param $param) => isPromoted($param) && $param->var->name === $old,
+            static fn (Node\Param $parameter) => isPromoted($parameter) && $parameter->var->name === $old,
         );
 
         if ($promoted === []) {
@@ -1105,7 +1105,7 @@ function parameterScope(array $statements, string $path, int $line, string $para
         $statements,
         static fn (Node $node) => $node instanceof Node\FunctionLike && array_any(
             $node->getParams(),
-            static fn (Node\Param $param) => isVariableNamed($param->var, $parameter) && $param->getStartLine() === $line && $param->flags === 0,
+            static fn (Node\Param $parameter) => isVariableNamed($parameter->var, $parameter) && $parameter->getStartLine() === $line && $parameter->flags === 0,
         ),
     );
     $innermost = array_find(
@@ -1125,18 +1125,18 @@ function parameterScope(array $statements, string $path, int $line, string $para
  *
  * @return list<array{int, int, string}>
  */
-function docSites(Doc|null $doc, string $old, string $new): array
+function docSites(Doc|null $documentation, string $old, string $new): array
 {
-    if ($doc === null) {
+    if ($documentation === null) {
         return [];
     }
 
-    preg_match_all('/\$'.preg_quote($old, '/').'\b/', $doc->getText(), $matches, PREG_OFFSET_CAPTURE);
+    preg_match_all('/\$'.preg_quote($old, '/').'\b/', $documentation->getText(), $matches, PREG_OFFSET_CAPTURE);
 
     return array_map(
         static fn (array $match) => [
-            $doc->getStartFilePos() + $match[1],
-            $doc->getStartFilePos() + $match[1] + strlen($match[0]) - 1,
+            $documentation->getStartFilePos() + $match[1],
+            $documentation->getStartFilePos() + $match[1] + strlen($match[0]) - 1,
             '$'.$new,
         ],
         $matches[0],
@@ -1275,7 +1275,7 @@ function namesCarriedBy(Node $node): array
         static fn ($argument) => $argument instanceof Node\Arg ? $argument->name?->toString() : null,
         $node->args,
     )) : [];
-    $ownNames = match (true) {
+    $declaredNames = match (true) {
         $node instanceof Node\Scalar\String_ => [$node->value],
         $node instanceof Node\Param && $node->var instanceof Node\Expr\Variable && is_string($node->var->name) => [$node->var->name],
         $name instanceof Node\Identifier || $name instanceof Node\VarLikeIdentifier => [$name->toString()],
@@ -1283,7 +1283,7 @@ function namesCarriedBy(Node $node): array
         default => [],
     };
 
-    return array_values(array_unique([...$ownNames, ...$argumentNames]));
+    return array_values(array_unique([...$declaredNames, ...$argumentNames]));
 }
 
 /**

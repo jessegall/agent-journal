@@ -44,7 +44,7 @@ final class OpenShellRequestTest extends TestCase
         $this->assertStringStartsWith(sprintf(self::PROPOSE_STEP, $first), $request->nextStep->command);
     }
 
-    public function test_another_agent_gets_its_own_request_in_its_own_project(): void
+    public function test_another_agent_gets_its_request_in_its_project(): void
     {
         $first = $this->open('Ada', '/projects/acme');
         $local = ShellRequest::query()->findOrFail($first)->project_id;

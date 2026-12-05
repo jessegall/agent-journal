@@ -19,7 +19,7 @@ import DeliveryLine from "./DeliveryLine.vue";
 const props = defineProps<{
     message: MessageEntryData;
     time: string;
-    isOwn: boolean;
+    isSelf: boolean;
     // The same author again in the same group: no name line, joined to the bubble above.
     continuesRun: boolean;
     // What a screen reader says for the row: who wrote it.
@@ -69,24 +69,24 @@ function react(emoji: string): void {
         :aria-label="label"
         :class="[
             'group/message relative flex flex-col gap-0.5 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus',
-            isOwn
+            isSelf
                 ? 'max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble'
                 : 'w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent',
-            continuesRun && !isOwn ? '-mt-1.5 rounded-tl-[4px]' : '',
+            continuesRun && !isSelf ? '-mt-1.5 rounded-tl-[4px]' : '',
         ]"
     >
-        <template v-if="isOwn || continuesRun">
+        <template v-if="isSelf || continuesRun">
             <span
                 data-message-actions
                 class="absolute -top-[22px] right-0 flex h-[18px] items-center gap-0.5 text-badge text-text-3 opacity-0 transition-opacity duration-(--duration-hover) group-focus-within/message:opacity-100 group-hover/message:opacity-100"
             >
-                <template v-if="continuesRun && !isOwn">
+                <template v-if="continuesRun && !isSelf">
                     <span class="pr-1">{{ time }}</span>
                 </template>
                 <MessageActions ref="actions" :author-label="name" @react="react" @reply="emit('reply')" />
             </span>
         </template>
-        <template v-if="!isOwn && !continuesRun">
+        <template v-if="!isSelf && !continuesRun">
             <MessageHead :name="name" :driver="driver" :time="time">
                 <template #actions>
                     <MessageActions ref="actions" :author-label="name" @react="react" @reply="emit('reply')" />
@@ -102,7 +102,7 @@ function react(emoji: string): void {
             />
         </template>
         <!-- An agent writes Markdown and its reply is drawn so; your own text stays as you typed it. Long words break. -->
-        <template v-if="isOwn">
+        <template v-if="isSelf">
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" data-context-copy>
                 {{ message.body }}
             </p>
@@ -120,7 +120,7 @@ function react(emoji: string): void {
             :conversation-prop="conversationProp"
         />
     </article>
-    <template v-if="isOwn">
+    <template v-if="isSelf">
         <DeliveryLine
             :message="message"
             :addressee-name="addresseeName"

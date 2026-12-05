@@ -17,19 +17,19 @@ use App\Shell\Enums\ShellType;
 final readonly class WrapperChildFacts
 {
     /**
-     * @param  list<ClassFact>  $ownFacts
-     * @param  list<UnresolvedFact>  $ownUnresolved
+     * @param  list<ClassFact>  $ownedFacts
+     * @param  list<UnresolvedFact>  $declaredUnresolved
      * @param  list<PartClassification>  $children
      */
     public static function join(
         int $node,
         ProgramIdentity $wrapper,
-        array $ownFacts,
-        array $ownUnresolved,
+        array $ownedFacts,
+        array $declaredUnresolved,
         array $children,
     ): PartClassification {
-        $facts = $ownFacts;
-        $unresolved = $ownUnresolved;
+        $facts = $ownedFacts;
+        $unresolved = $declaredUnresolved;
         $purpose = ShellType::Ordinary;
         $contracts = [];
 

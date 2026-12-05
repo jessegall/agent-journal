@@ -78,7 +78,7 @@ final readonly class FluentChains
             $type = Reflector::of($class);
             $shortName = $type->shortName();
 
-            foreach ($type->ownPublicInstanceMethods() as $method) {
+            foreach ($type->declaredPublicInstanceMethods() as $method) {
                 $returned = self::returnedClass($method);
                 $name = $shortName.'::'.$method->name();
                 $switches = $returned !== null && $returned !== $class && in_array($returned, $fluent, true);
@@ -111,7 +111,7 @@ final readonly class FluentChains
             return false;
         }
 
-        foreach ($type->ownPublicInstanceMethods() as $method) {
+        foreach ($type->declaredPublicInstanceMethods() as $method) {
             $returnsItself = $method->returnType()
                 ->map(fn (DeclaredType $type) => $type->isNamed()
                     && in_array($type->name(), ['self', 'static', $class], true))

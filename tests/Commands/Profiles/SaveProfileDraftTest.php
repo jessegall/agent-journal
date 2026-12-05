@@ -10,7 +10,7 @@ use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Dtos\DraftExpectations;
-use App\Profiles\Enums\CommandDirectory;
+use App\Profiles\Enums\CommandFolder;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftRevision;
@@ -69,7 +69,7 @@ final class SaveProfileDraftTest extends TestCase
         $latest = ProfileDraftRevision::query()->where('revision', 2)->sole();
         $this->assertSame(TestIds::of(1), $latest->getAttribute('author_id'));
         $this->assertSame($draft->toArray(), $latest->script_source->toArray());
-        $this->assertSame(CommandDirectory::Workspace, $latest->script_source->definitions()['tests']->directory);
+        $this->assertSame(CommandFolder::Workspace, $latest->script_source->definitions()['tests']->folder);
         $actor = $this->journal->idleAgent('Editor', 'writing-helper')->agentCalled('Editor');
         $this->journal->actAsAgentIds($actor->id, TestIds::of(87));
         $this->assertThrows(

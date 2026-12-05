@@ -271,19 +271,19 @@ function inlineFaultsOf(string $source, Class_ $class): array
 
     foreach ($class->getMethods() as $method) {
         $name = $method->name->toString();
-        $ownCallers = $callers[$name] ?? [];
+        $selfCallers = $callers[$name] ?? [];
         $outsideCount = staticCallCounts()["{$className}::{$name}"] ?? 0;
 
         $body = substr($source, $method->getStartFilePos(), $method->getEndFilePos() + 1 - $method->getStartFilePos());
 
         $isBuilder = $method->isStatic() && preg_match(ROW_MAKES, $body) === 1;
 
-        if (! $isBuilder || count($ownCallers) !== 1 || $outsideCount > 0) {
+        if (! $isBuilder || count($selfCallers) !== 1 || $outsideCount > 0) {
             continue;
         }
 
-        if (in_array($ownCallers[0], $constructors, true) && $ownCallers[0] !== $name) {
-            $faults[] = "{$method->getStartLine()}\tbuilder {$name} serves only the constructor {$ownCallers[0]}: inline it";
+        if (in_array($selfCallers[0], $constructors, true) && $selfCallers[0] !== $name) {
+            $faults[] = "{$method->getStartLine()}\tbuilder {$name} serves only the constructor {$selfCallers[0]}: inline it";
         }
     }
 
@@ -297,13 +297,13 @@ function inlineFaultsOf(string $source, Class_ $class): array
 function isOwnAssert(Node\Stmt $statement): bool
 {
     $call = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
-    $isOwn = $call instanceof MethodCall && $call->var instanceof Node\Expr\Variable && $call->var->name === 'this'
+    $isSelf = $call instanceof MethodCall && $call->var instanceof Node\Expr\Variable && $call->var->name === 'this'
         || $call instanceof StaticCall && $call->class instanceof Name && in_array($call->class->toLowerString(), [
             'self',
             'static',
         ], true);
 
-    return $isOwn && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
+    return $isSelf && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
 }
 
 /**
@@ -356,15 +356,15 @@ function assertFaultsOf(Class_ $class): array
     foreach ($class->getMethods() as $method) {
         $name = $method->name->toString();
 
-        foreach (str_starts_with($name, 'assert') ? $method->params : [] as $param) {
-            $types = $param->type instanceof UnionType ? $param->type->types : [$param->type];
-            $isNullable = $param->type instanceof NullableType
+        foreach (str_starts_with($name, 'assert') ? $method->params : [] as $parameter) {
+            $types = $parameter->type instanceof UnionType ? $parameter->type->types : [$parameter->type];
+            $isNullable = $parameter->type instanceof NullableType
                 || array_any($types, fn ($type) => $type instanceof Identifier && $type->toLowerString() === 'null');
-            $inner = $param->type instanceof NullableType ? [$param->type->type] : $types;
+            $inner = $parameter->type instanceof NullableType ? [$parameter->type->type] : $types;
             $takesModel = array_any($inner, fn ($type) => $type instanceof Name);
 
-            if ($isNullable && $takesModel && $param->var instanceof Node\Expr\Variable) {
-                $faults[] = "{$method->getStartLine()}\tassert {$name} takes the nullable \${$param->var->name}: an assert guards a"
+            if ($isNullable && $takesModel && $parameter->var instanceof Node\Expr\Variable) {
+                $faults[] = "{$method->getStartLine()}\tassert {$name} takes the nullable \${$parameter->var->name}: an assert guards a"
                     .' precondition, so read the row with firstOr or findOr instead';
             }
         }

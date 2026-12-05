@@ -332,7 +332,7 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
     }
 
-    public function test_a_folder_the_journal_manages_is_made_and_bound_between_commits(): void
+    public function test_a_folder_the_journal_keeps_is_made_and_bound_between_commits(): void
     {
         $this->installation->update();
         $this->installation->docker->forgetCalls();
@@ -407,7 +407,7 @@ final class UpdateTest extends TestCase
         $this->assertSame($pushed, $this->installation->installedCommit());
     }
 
-    public function test_a_round_of_the_loop_in_a_working_copy_runs_its_own_script_and_fetches_none(): void
+    public function test_a_round_of_the_loop_in_a_working_copy_runs_its_script_and_fetches_none(): void
     {
         $this->installation->update();
         $checkedOut = $this->installation->installedCommit();

@@ -43,9 +43,9 @@ final class MemoryReviewStateTest extends TestCase
 
     public function test_crossing_half_notifies_the_agent_once_then_refuses_its_writes_until_it_weighs(): void
     {
-        $told = AgentText::of('memory.review', ['percent' => 55, 'left' => 9]);
+        $notified = AgentText::of('memory.review', ['percent' => 55, 'left' => 9]);
         $this->journal->stateOn('Keeper', $this->reviewOf('Keeper'), fn (StateHandle $review) => $review
-            ->steps([SessionHook::toolFinished('ls')->measured(55)], fn (StateAssert $state) => $state->notifies($told))
+            ->steps([SessionHook::toolFinished('ls')->measured(55)], fn (StateAssert $state) => $state->notifies($notified))
             ->steps($this->toolsFinished(9), fn (StateAssert $state) => $state->isLive())
             ->fileEdit('src/Gateway.php', fn (StateAssert $state) => $state->replies(ReplyType::Deny))
             ->stop(fn (StateAssert $state) => $state->replies(ReplyType::Deny))

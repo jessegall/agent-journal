@@ -58,13 +58,13 @@ final class ProvisionActorInboxTest extends TestCase
     public function test_the_actor_still_names_its_inbox_after_a_member_joins_and_keeps_one_default(): void
     {
         $actor = $this->provision('Ada');
-        $own = $this->defaultInboxOf($actor);
+        $actorInbox = $this->defaultInboxOf($actor);
         $other = $this->provision('Bea');
 
-        $this->journal->runAsJournal(CommandEntry::Application, self::TRUSTED_ENTRY, new JoinInboxCommand($own, $other));
+        $this->journal->runAsJournal(CommandEntry::Application, self::TRUSTED_ENTRY, new JoinInboxCommand($actorInbox, $other));
         $this->journal->asSystem(new ProvisionActorInboxCommand($actor, 'Ada'));
 
-        $this->assertSame($own, $this->defaultInboxOf($actor));
+        $this->assertSame($actorInbox, $this->defaultInboxOf($actor));
     }
 
     private function provision(string $name): ActorReference

@@ -10,7 +10,7 @@ const props = withDefaults(defineProps<{ title: string; subline?: string; densit
     density: "panel",
 });
 
-const LOOKS = {
+const STYLES = {
     panel: { bar: "gap-3 px-4 py-3", tile: "size-8", icon: "lg", title: "", subline: "text-small" },
     card: {
         bar: "gap-2 py-1.5 pr-1.5 pl-2.5",
@@ -21,7 +21,7 @@ const LOOKS = {
     },
 } as const;
 
-const look = computed(() => LOOKS[props.density]);
+const look = computed(() => STYLES[props.density]);
 </script>
 
 <template>

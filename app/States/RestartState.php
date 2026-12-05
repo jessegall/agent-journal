@@ -76,7 +76,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
      */
     private array $passedCalls = [];
 
-    private bool $isTold = false;
+    private bool $isNotified = false;
 
     private CarbonImmutable|null $killRequestedAt = null;
 
@@ -113,11 +113,11 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
     public function acknowledgeContextLine(string $receiptKey): void
     {
         if ($receiptKey === self::RECEIPT_KEY) {
-            $this->isTold = true;
+            $this->isNotified = true;
         }
     }
 
-    public function behaviors(): array
+    public function behaviours(): array
     {
         return [new PreventsToolUse(
             $this->toolsRemaining(...),
@@ -166,7 +166,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
 
     public function onContextCompacted(ContextCompacted $input): ContextLine|Decision
     {
-        $this->isTold = false;
+        $this->isNotified = false;
 
         return $this->requestToStop();
     }
@@ -257,7 +257,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
      */
     private function requestToStop(): ContextLine|Decision
     {
-        if ($this->isTold) {
+        if ($this->isNotified) {
             return Decision::delegate();
         }
 

@@ -54,7 +54,7 @@ final class ForeignWriter extends Model
 
     public function addChild(): void
     {
-        OwnRowWriter::create('child');
+        SelfRowWriter::create('child');
     }
 
     public function announce(): void
@@ -78,19 +78,19 @@ final class ForeignWriter extends Model
     }
 
     /**
-     * @return HasMany<OwnRowWriter, $this>
+     * @return HasMany<SelfRowWriter, $this>
      */
     public function children(): HasMany
     {
-        return $this->hasMany(OwnRowWriter::class);
+        return $this->hasMany(SelfRowWriter::class);
     }
 
     /**
-     * @return BelongsToMany<OwnRowWriter, $this>
+     * @return BelongsToMany<SelfRowWriter, $this>
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(OwnRowWriter::class);
+        return $this->belongsToMany(SelfRowWriter::class);
     }
 
     private function runExport(): void

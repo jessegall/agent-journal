@@ -6,17 +6,17 @@ namespace Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote;
 
 use App\Bus\Contracts\CommandHandler;
 use Generator;
-use Tests\Fixtures\Modules\Notes\Commands\RoomNote\RoomNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\RoomNote\CapacityNoteCommand;
 
 final class TwoRoomsNoteHandler implements CommandHandler
 {
     /**
-     * @return Generator<int, RoomNoteCommand, int, list<int>>
+     * @return Generator<int, CapacityNoteCommand, int, list<int>>
      */
     public function handle(TwoRoomsNoteCommand $command): Generator
     {
-        $first = yield new RoomNoteCommand($command->first, 'first');
-        $second = yield new RoomNoteCommand($command->second, 'second');
+        $first = yield new CapacityNoteCommand($command->first, 'first');
+        $second = yield new CapacityNoteCommand($command->second, 'second');
 
         return [$first, $second];
     }

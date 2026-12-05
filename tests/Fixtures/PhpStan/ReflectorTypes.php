@@ -8,7 +8,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Concerns\Reflects;
 use App\Support\Reflection\Reflector;
 use Tests\Fixtures\Reflection\Attributes\Marker;
-use Tests\Fixtures\Reflection\Parcel;
+use Tests\Fixtures\Reflection\Package;
 
 use function PHPStan\Testing\assertType;
 
@@ -19,13 +19,13 @@ class ReflectorTypes
 {
     use Reflects;
 
-    public function reflectorTypes(Parcel $parcel): void
+    public function reflectorTypes(Package $package): void
     {
         assertType('App\Support\Reflection\Reflector<static(Tests\Fixtures\PhpStan\ReflectorTypes)>', $this->reflect());
-        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Parcel>', static::reflect(Parcel::class));
-        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Parcel>', static::reflect($parcel));
-        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Parcel>', Reflector::of(Parcel::class));
-        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Parcel>', Reflector::of($parcel));
+        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Package>', static::reflect(Package::class));
+        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Package>', static::reflect($package));
+        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Package>', Reflector::of(Package::class));
+        assertType('App\Support\Reflection\Reflector<Tests\Fixtures\Reflection\Package>', Reflector::of($package));
     }
 
     public function attributeTypes(): void
@@ -37,7 +37,7 @@ class ReflectorTypes
         );
         assertType('App\Bus\Attributes\RetainedActorRequestKey', $this->reflect()->attributes(RetainedActorRequestKey::class)->first()->get());
 
-        foreach (static::reflect(Parcel::class)->attributes(Marker::class) as $marker) {
+        foreach (static::reflect(Package::class)->attributes(Marker::class) as $marker) {
             assertType('Tests\Fixtures\Reflection\Attributes\Marker', $marker);
         }
     }

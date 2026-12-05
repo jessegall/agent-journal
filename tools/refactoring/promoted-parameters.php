@@ -11,7 +11,7 @@ use PhpParser\Node;
 /**
  * Whether the constructor parameter is promoted to a property, with a plain variable name.
  */
-function isPromoted(Node\Param $param): bool
+function isPromoted(Node\Param $parameter): bool
 {
-    return $param->flags !== 0 && $param->var instanceof Node\Expr\Variable && is_string($param->var->name);
+    return $parameter->flags !== 0 && $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name);
 }

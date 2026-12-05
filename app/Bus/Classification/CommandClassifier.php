@@ -459,7 +459,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     /**
      * The command a Composer @-reference names: @php and @composer run those programs, any other name another script.
      */
-    private function referencedCommand(string $manager, string $reference): string
+    private function referencedCommand(string $packageTool, string $reference): string
     {
         $first = strtok($reference, ' ');
 
@@ -467,7 +467,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             return $reference;
         }
 
-        return "{$manager} {$reference}";
+        return "{$packageTool} {$reference}";
     }
 
     /**
@@ -483,7 +483,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         int $depth,
         ExecutionContext $context,
     ): PartClassification {
-        $own = array_map(
+        $wrapperFacts = array_map(
             fn (ShellClass $class) => new ClassFact(
                 $class,
                 $node,
@@ -544,7 +544,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $child = array_slice($words, $index + $wrapper->leadingOperands);
 
         if ($child === []) {
-            return $this->defaultChildOf($wrapper, $program, $words[0], $node, $own, $unresolved, $depth, $context);
+            return $this->defaultChildOf($wrapper, $program, $words[0], $node, $wrapperFacts, $unresolved, $depth, $context);
         }
 
         if ($wrapper->family === 'xargs' && array_key_exists((string) $child[0]->literal(), self::SHELL_DIALECTS)) {
@@ -559,7 +559,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         return WrapperChildFacts::join(
             $node,
             $program,
-            $own,
+            $wrapperFacts,
             $unresolved,
             [$this->classifyWords($child, $node, $depth + 1, $context)],
         );
@@ -568,7 +568,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     /**
      * A wrapper with no child: xargs runs echo when echo is declared; any other wrapper only does its own part.
      *
-     * @param  list<ClassFact>  $own
+     * @param  list<ClassFact>  $wrapperFacts
      * @param  list<UnresolvedFact>  $unresolved
      */
     private function defaultChildOf(
@@ -576,13 +576,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
         ProgramIdentity $program,
         Word $programWord,
         int $node,
-        array $own,
+        array $wrapperFacts,
         array $unresolved,
         int $depth,
         ExecutionContext $context,
     ): PartClassification {
         if ($wrapper->family !== 'xargs') {
-            return WrapperChildFacts::join($node, $program, $own, $unresolved, []);
+            return WrapperChildFacts::join($node, $program, $wrapperFacts, $unresolved, []);
         }
 
         $echo = new Word([new WordSegment(WordSegmentType::Literal, 'echo', $programWord->range)], $programWord->range);
@@ -590,7 +590,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         return WrapperChildFacts::join(
             $node,
             $program,
-            $own,
+            $wrapperFacts,
             $unresolved,
             [$this->classifyWords([$echo], $node, $depth + 1, $context)],
         );
@@ -676,7 +676,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         ExecutionContext $context,
     ): PartClassification {
         $origin = new RuleOrigin('core.find', 1);
-        $own = [new ClassFact(ShellClass::Read, $node, $origin, 'find reads the folders it walks.')];
+        $wrapperFacts = [new ClassFact(ShellClass::Read, $node, $origin, 'find reads the folders it walks.')];
         $children = [];
 
         for ($index = 1; $index < count($words); $index++) {
@@ -710,13 +710,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 continue;
             }
 
-            $own = [
-                ...$own,
+            $wrapperFacts = [
+                ...$wrapperFacts,
                 ...$this->findActionFacts($text, $node, $origin),
             ];
         }
 
-        return WrapperChildFacts::join($node, $program, $own, [], $children);
+        return WrapperChildFacts::join($node, $program, $wrapperFacts, [], $children);
     }
 
     /**

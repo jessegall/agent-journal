@@ -41,6 +41,6 @@ final readonly class CheckCommandStart implements Pipe
     private function timesCompound(TokenCursor $cursor): bool
     {
         return $cursor->currentLiteral() === 'time'
-            && ($cursor->isNext(1, TokenType::OpenParen) || $cursor->isNext(1, TokenType::OpenBrace));
+            && ($cursor->isNext(1, TokenType::OpenParenthesis) || $cursor->isNext(1, TokenType::OpenBrace));
     }
 }

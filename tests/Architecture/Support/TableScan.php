@@ -148,7 +148,7 @@ final readonly class TableScan implements FileScan
             return [];
         }
 
-        if ($table instanceof String_ && ! self::looksLikeTable($table->value)) {
+        if ($table instanceof String_ && ! self::stylesLikeTable($table->value)) {
             return [];
         }
 
@@ -242,7 +242,7 @@ final readonly class TableScan implements FileScan
     /**
      * A table name, with or without an alias; a glue string such as ', ' given to a collection's join is no table.
      */
-    private static function looksLikeTable(string $value): bool
+    private static function stylesLikeTable(string $value): bool
     {
         return preg_match('/^[a-z_][a-z0-9_]*(\s+as\s+\w+)?$/i', $value) === 1;
     }

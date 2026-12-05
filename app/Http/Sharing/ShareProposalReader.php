@@ -19,7 +19,7 @@ final readonly class ShareProposalReader
     /**
      * @return list<ShareProposalStatus>
      */
-    public function ownProposals(): array
+    public function ownedProposals(): array
     {
         $proposer = $this->actors->actor();
 

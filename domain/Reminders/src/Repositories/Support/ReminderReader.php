@@ -25,7 +25,7 @@ final readonly class ReminderReader
      *
      * @throws ActorNotAllowed
      */
-    public function own(): Builder
+    public function owned(): Builder
     {
         $this->authorizer->authorize(ReminderPolicy::class, Reminder::class, AccessType::Read);
 

@@ -105,9 +105,9 @@ final class MessageRootState extends SessionRootState
 
     public function onSessionTurnRecorded(SessionTurnRecorded $event): RecoveryOffers
     {
-        $isOwnExit = $event->sessionId === $this->target->sessionId && $event->status === SessionTurnStatus::Exited;
+        $isSelfExit = $event->sessionId === $this->target->sessionId && $event->status === SessionTurnStatus::Exited;
 
-        if (! $isOwnExit) {
+        if (! $isSelfExit) {
             return RecoveryOffers::none();
         }
 

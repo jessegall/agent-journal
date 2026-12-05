@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import type { PlanCardData, PlanTasksTabData } from "@generated/types/plans";
-import { progressText } from "./planLooks";
+import { progressText } from "./planStyles";
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { on: vi.fn(), reload: vi.fn() },

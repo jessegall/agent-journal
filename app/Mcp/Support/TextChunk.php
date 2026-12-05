@@ -47,14 +47,14 @@ final readonly class TextChunk
 
         while ($line <= count($lines) && count($parts) < self::MAX_LINES) {
             $rest = mb_substr($lines[$line - 1], $character, null, self::ENCODING);
-            $room = $byteLimit - $bytes - (int) ($parts !== []);
+            $capacity = $byteLimit - $bytes - (int) ($parts !== []);
 
-            if ($room < 0) {
+            if ($capacity < 0) {
                 break;
             }
 
-            if (strlen($rest) > $room) {
-                $part = mb_strcut($rest, 0, $room, self::ENCODING);
+            if (strlen($rest) > $capacity) {
+                $part = mb_strcut($rest, 0, $capacity, self::ENCODING);
                 $parts[] = $part;
 
                 $chunkText = implode("\n", $parts);

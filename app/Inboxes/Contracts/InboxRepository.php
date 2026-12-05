@@ -39,5 +39,5 @@ interface InboxRepository
      *
      * @throws InboxUnavailable
      */
-    public function assertCanManage(string $inboxId): void;
+    public function assertCanEdit(string $inboxId): void;
 }

@@ -48,13 +48,13 @@ final readonly class MappedCollectionScan implements FileScan
         $path = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file->path);
 
         foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
-            $own = $declared->namespacedName?->toString() ?? '';
+            $className = $declared->namespacedName?->toString() ?? '';
 
             /** @var list<FunctionLike> $functions */
             $functions = $finder->find($declared->stmts, fn (Node $node) => $node instanceof Node\Stmt\ClassMethod);
 
             foreach ($functions as $function) {
-                foreach (self::slotsBuiltIn($function, $own) as [$class, $slot, $value]) {
+                foreach (self::slotsBuiltIn($function, $className) as [$class, $slot, $value]) {
                     $given = self::followed($value, $function);
 
                     if (self::isMappedByItem($given)) {
@@ -73,13 +73,13 @@ final readonly class MappedCollectionScan implements FileScan
      *
      * @return list<array{string, string, Expr}>
      */
-    private static function slotsBuiltIn(FunctionLike $function, string $own): array
+    private static function slotsBuiltIn(FunctionLike $function, string $className): array
     {
         $slots = [];
 
         foreach (new NodeFinder()->find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
             /** @var New_|StaticCall $build */
-            $class = self::classOf($build, $own);
+            $class = self::classOf($build, $className);
             $slots = [...$slots, ...self::slotsOf($build, $class)];
         }
 
@@ -236,11 +236,11 @@ final readonly class MappedCollectionScan implements FileScan
     /**
      * The class built, self and static read as the class the call is written in.
      */
-    private static function classOf(New_|StaticCall $build, string $own): string
+    private static function classOf(New_|StaticCall $build, string $className): string
     {
         $name = $build->class instanceof Name ? $build->class->toString() : '';
 
-        return in_array($name, ['self', 'static'], true) ? $own : $name;
+        return in_array($name, ['self', 'static'], true) ? $className : $name;
     }
 
     private static function parameterName(Node\Param $parameter): string

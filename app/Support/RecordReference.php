@@ -94,12 +94,12 @@ final readonly class RecordReference
      */
     public function label(): string
     {
-        $own = "{$this->type} {$this->number}";
+        $label = "{$this->type} {$this->number}";
 
         if ($this->parent === null) {
-            return $own;
+            return $label;
         }
 
-        return "{$this->parent->label()}, {$own}";
+        return "{$this->parent->label()}, {$label}";
     }
 }

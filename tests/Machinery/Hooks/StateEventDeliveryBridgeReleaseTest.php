@@ -81,7 +81,7 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_each_siblings_fact_reaches_its_own_audience_after_the_single_commit(): void
+    public function test_each_siblings_fact_reaches_its_audience_after_the_single_commit(): void
     {
         [$first, $second] = [TestActors::stack(1, 10), TestActors::stack(2, 20)];
         [$firstRow, $secondRow] = [$this->row(), $this->row()];
@@ -99,7 +99,7 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
         $this->assertSame(["first for {$first->sessionId}", "second for {$second->sessionId}"], $this->received);
     }
 
-    public function test_a_fact_reaches_the_frame_whose_behavior_alone_subscribes(): void
+    public function test_a_fact_reaches_the_frame_whose_behaviour_alone_subscribes(): void
     {
         $this->providerWithNotes()->boot();
         $this->journal->owner()->agent('Writer');

@@ -248,9 +248,9 @@ final class Reflector implements ReflectorContract
      *
      * @return Option<string>
      */
-    public function docComment(): Option
+    public function documentationComment(): Option
     {
-        return DocComment::of($this->type->getDocComment());
+        return DocumentationComment::of($this->type->getDocComment());
     }
 
     /**
@@ -494,7 +494,7 @@ final class Reflector implements ReflectorContract
             return true;
         }
 
-        return array_all($this->ownProperties(), fn (ReflectedProperty $property) => $property->isReadOnly());
+        return array_all($this->declaredProperties(), fn (ReflectedProperty $property) => $property->isReadOnly());
     }
 
     /**
@@ -578,14 +578,14 @@ final class Reflector implements ReflectorContract
      *
      * @return list<ReflectedProperty>
      */
-    public function ownProperties(): array
+    public function declaredProperties(): array
     {
-        $own = array_filter(
+        $declared = array_filter(
             $this->properties(),
             fn (ReflectedProperty $property) => $property->declaringClass()->name() === $this->type->getName(),
         );
 
-        return array_values($own);
+        return array_values($declared);
     }
 
     public function hasProperty(string $name): bool
@@ -663,7 +663,7 @@ final class Reflector implements ReflectorContract
      *
      * @return iterable<ReflectedMethod>
      */
-    public function ownPublicInstanceMethods(): iterable
+    public function declaredPublicInstanceMethods(): iterable
     {
         $class = $this->name();
 

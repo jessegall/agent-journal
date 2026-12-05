@@ -30,8 +30,8 @@ final class LexerCursor
         ],
         ';' => [';' => TokenType::Semicolon],
         '!' => ['!' => TokenType::Bang],
-        '(' => ['(' => TokenType::OpenParen],
-        ')' => [')' => TokenType::CloseParen],
+        '(' => ['(' => TokenType::OpenParenthesis],
+        ')' => [')' => TokenType::CloseParenthesis],
     ];
 
     private const array EXTENDED_OPERATORS = [
@@ -107,7 +107,7 @@ final class LexerCursor
                 TokenType::Pipe,
                 TokenType::PipeBoth,
                 TokenType::Bang,
-                TokenType::OpenParen,
+                TokenType::OpenParenthesis,
                 TokenType::OpenBrace,
             ],
             true,

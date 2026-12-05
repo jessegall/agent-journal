@@ -12,8 +12,8 @@ use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Support\ClientDeclarations;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItems;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfItems;
 use Tests\Fixtures\Domains\Books\BooksDomain;
 
 /**
@@ -45,9 +45,9 @@ final class ClientDeclarationsTest extends TestCase
         $declarations = DomainRegistry::from([LibraryDomain::class])->clientDeclarations();
         $shelves = $declarations->navigation()[0]->children[1];
 
-        $children = $declarations->childrenOf($shelves, new ShelfItems()->children());
+        $children = $declarations->childrenOf($shelves, new BookcaseItems()->children());
 
-        $this->assertSame(['library.shelf-1'], array_map(fn ($child) => $child->key, $children));
+        $this->assertSame(['library.bookcase-1'], array_map(fn ($child) => $child->key, $children));
     }
 
     public function test_a_key_that_names_its_domain_is_refused(): void

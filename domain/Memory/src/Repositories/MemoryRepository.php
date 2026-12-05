@@ -18,7 +18,7 @@ final readonly class MemoryRepository implements MemoryResolverContract
 {
     public function __construct(private CurrentActor $actors) {}
 
-    public function own(int $page): MemoryPage
+    public function owned(int $page): MemoryPage
     {
         $owner = $this->actors->actor();
         $query = Memory::query()->ownedBy($owner);

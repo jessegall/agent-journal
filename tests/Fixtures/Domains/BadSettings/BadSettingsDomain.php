@@ -32,7 +32,7 @@ final class BadSettingsDomain extends Domain implements SettingsProvider
     public function settings(): SettingsDefinition
     {
         return new SettingsList(
-            [SettingGroup::make('desk', 'Desk', [StringSetting::make('Greeting', 'Greeting', 'Welcome')])],
+            [SettingGroup::make('service', 'Desk', [StringSetting::make('Greeting', 'Greeting', 'Welcome')])],
         );
     }
 }

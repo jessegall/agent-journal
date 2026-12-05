@@ -12,7 +12,7 @@ import { task as taskRoute } from "@generated/routes/tasks";
 import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData, TaskPageTargetData } from "@generated/types/tasks";
 import TaskWaitDialog from "./partials/TaskWaitDialog.vue";
 import { rememberFollowedWait, takeFollowedWait } from "../../openedWaits";
-import { taskStateLook } from "../../taskLooks";
+import { taskStateLook } from "../../taskStyles";
 import HintText from "@components/Text/HintText.vue";
 
 /**

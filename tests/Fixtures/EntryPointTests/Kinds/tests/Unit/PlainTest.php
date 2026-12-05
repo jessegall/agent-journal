@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class PlainTest extends TestCase
 {
-    public function test_its_folder_gives_its_kind(): void
+    public function test_its_folder_gives_its_type(): void
     {
         $this->expectNotToPerformAssertions();
     }

@@ -30,10 +30,10 @@ final class CoreNamesNoDomainTest extends TestCase
 
         $this->assertSame(
             [
-                'app/Support/ShelfRepository.php:8',
+                'app/Support/BookcaseRepository.php:8',
                 'config/library.php:6',
-                'resources/js/pages/Shelf.ts:2',
-                'tests/Support/ShelfJournal.php:6',
+                'resources/js/pages/Bookcase.ts:2',
+                'tests/Support/BookcaseJournal.php:6',
             ],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );

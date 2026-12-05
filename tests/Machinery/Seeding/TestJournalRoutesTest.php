@@ -28,7 +28,7 @@ final class TestJournalRoutesTest extends TestCase
         $this->journal->asGuest()->post('actors.presence.heartbeat')->assertRedirect('/login');
     }
 
-    public function test_each_verb_sends_its_own_method(): void
+    public function test_each_verb_sends_its_method(): void
     {
         $this->journal->owner()->recordCommands();
         $account = $this->journal->createAccount('Work');

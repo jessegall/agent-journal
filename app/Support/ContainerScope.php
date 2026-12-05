@@ -53,14 +53,14 @@ final readonly class ContainerScope
      * @template TResult
      *
      * @param  class-string  $type
-     * @param  Closure(): object  $maker
+     * @param  Closure(): object  $builder
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function binding(string $type, Closure $maker, Closure $work): mixed
+    public function binding(string $type, Closure $builder, Closure $work): mixed
     {
         $before = $this->container->getBindings()[$type] ?? null;
-        $this->container->bind($type, $maker);
+        $this->container->bind($type, $builder);
 
         try {
             return $work();

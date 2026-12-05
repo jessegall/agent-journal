@@ -95,8 +95,8 @@ final class CastPropertyTypes implements ModelHookInterface
     {
         $config = new ParserConfig([]);
         $expressions = new ConstExprParser($config);
-        $docParser = new PhpDocParser($config, new TypeParser($config, $expressions), $expressions);
-        $tags = $docParser->parse(new TokenIterator(new Lexer($config)->tokenize($comment)))->getTagsByName('@column');
+        $documentationParser = new PhpDocParser($config, new TypeParser($config, $expressions), $expressions);
+        $tags = $documentationParser->parse(new TokenIterator(new Lexer($config)->tokenize($comment)))->getTagsByName('@column');
 
         return collect($tags)
             ->map(fn (PhpDocTagNode $tag) => explode(' ', (string) $tag->value, 2))

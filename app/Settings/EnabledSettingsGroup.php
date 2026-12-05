@@ -122,7 +122,7 @@ final readonly class EnabledSettingsGroup implements EnabledSettingsGroupContrac
      */
     private function requireMember(Setting $setting): void
     {
-        $this->stored->assertOwnSetting($setting);
+        $this->stored->assertSameSetting($setting);
 
         if ($this->registry->groupOf($setting) !== $this->group) {
             throw SettingUnavailable::for($this->owner, $setting->key());

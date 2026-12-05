@@ -9,7 +9,7 @@ use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentSession;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Projects\Models\HostMachineFolder;
-use App\Sessions\Contracts\AgentDirectory;
+use App\Sessions\Contracts\AgentCatalogue;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\AgentProjectsData;
 
@@ -19,7 +19,7 @@ use Domain\Chat\Data\AgentProjectsData;
  */
 final readonly class AgentProjectsLoader
 {
-    public function __construct(private ProjectChoicesResolver $choices, private AgentDirectory $agents) {}
+    public function __construct(private ProjectChoicesResolver $choices, private AgentCatalogue $agents) {}
 
     public function __invoke(AgentInput $input): AgentProjectsData
     {

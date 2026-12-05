@@ -35,7 +35,7 @@ final readonly class ReceiptCallers
      */
     public function of(ActorReference $actor): ReceiptCaller
     {
-        $sessions = $this->stackSessions->admittableSessions();
+        $sessions = $this->stackSessions->sessionsAllowedToStart();
 
         if ($sessions === []) {
             return ReceiptCaller::withoutSession($actor);

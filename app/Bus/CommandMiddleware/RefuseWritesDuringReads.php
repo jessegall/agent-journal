@@ -7,7 +7,7 @@ namespace App\Bus\CommandMiddleware;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\ReadOnlyWriteRefused;
-use App\Support\Reads\ReadOnlyStretch;
+use App\Support\Reads\ReadOnlyRange;
 use Closure;
 
 /**
@@ -16,12 +16,12 @@ use Closure;
 final readonly class RefuseWritesDuringReads implements CommandMiddleware
 {
     public function __construct(
-        private ReadOnlyStretch $stretch,
+        private ReadOnlyRange $range,
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        foreach ($this->stretch->reader() as $reader) {
+        foreach ($this->range->reader() as $reader) {
             throw ReadOnlyWriteRefused::for($call->command::class, $reader);
         }
 

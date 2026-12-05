@@ -76,7 +76,7 @@ final class TestJournalScenariosTest extends TestCase
         $this->assertSame($before, Agent::query()->withoutGlobalScopes()->count());
     }
 
-    public function test_a_failing_step_fails_with_its_own_exception_and_puts_the_actor_back(): void
+    public function test_a_failing_step_fails_with_its_exception_and_puts_the_actor_back(): void
     {
         $failing = new class implements StartScenario
         {

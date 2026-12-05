@@ -70,9 +70,9 @@ function main(array $paths): void
         }
 
         // A class that implements two contracts cannot carry both names; it keeps its own.
-        $ownContracts = array_filter($only['implements'], fn (string $named) => isset($contracts[$named]));
+        $declaredContracts = array_filter($only['implements'], fn (string $named) => isset($contracts[$named]));
 
-        if (count($ownContracts) > 1) {
+        if (count($declaredContracts) > 1) {
             continue;
         }
 

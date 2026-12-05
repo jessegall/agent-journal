@@ -38,7 +38,7 @@ final class WriteNoteState extends AgentState implements DurableState
         $this->watchesRemovals = false;
     }
 
-    public function behaviors(): array
+    public function behaviours(): array
     {
         if (! $this->watchesRemovals) {
             return [];

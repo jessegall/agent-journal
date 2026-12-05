@@ -179,9 +179,9 @@ final class ReflectedProperty
     /**
      * @return Option<string>
      */
-    public function docComment(): Option
+    public function documentationComment(): Option
     {
-        return DocComment::of($this->property->getDocComment());
+        return DocumentationComment::of($this->property->getDocComment());
     }
 
     /**

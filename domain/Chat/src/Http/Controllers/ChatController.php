@@ -8,7 +8,7 @@ use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -22,7 +22,7 @@ final readonly class ChatController
 
     public const string NEW_CHAT_PAGE = NewChatPage::COMPONENT;
 
-    public function home(ChatDirectory $chats, Redirector $redirect): ChatPage|RedirectResponse
+    public function home(ChatCatalogue $chats, Redirector $redirect): ChatPage|RedirectResponse
     {
         $newest = $chats->joined()->reorder()->newestFirst()->first();
 

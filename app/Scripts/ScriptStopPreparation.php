@@ -6,7 +6,7 @@ namespace App\Scripts;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
-use App\Processes\Contracts\StopPreparer;
+use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Profiles\Data\ProfileKey;
@@ -32,7 +32,7 @@ use PhpOption\Some;
  * none runs twice: a script that falls through admits the stop to the final checks, and a YIELD or failure hands it
  * back. Three returns on an unchanged workspace, or changed definitions, hold the work.
  */
-final readonly class ScriptStopPreparation implements StopPreparer
+final readonly class ScriptStopPreparation implements StopPlanner
 {
     /**
      * How many returns in a row on an unchanged workspace hold the work.

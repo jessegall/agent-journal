@@ -10,7 +10,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use Domain\Chat\Data\ChatInput;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,7 +21,7 @@ final readonly class LeaveChatController
     #[Dispatches(LeaveInboxCommand::class)]
     public function __invoke(
         ChatInput $input,
-        ChatDirectory $chats,
+        ChatCatalogue $chats,
         CurrentActor $actors,
         CommandBus $commands,
         PageActionResponses $responses,

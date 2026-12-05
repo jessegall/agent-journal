@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 [, $root, $within, $name, $limit] = $argv;
-$directory = realpath($root.$within);
+$folder = realpath($root.$within);
 
-if ($directory === false || ($directory !== $root && ! str_starts_with($directory, $root.'/'))) {
+if ($folder === false || ($folder !== $root && ! str_starts_with($folder, $root.'/'))) {
     exit(1);
 }
 
 $literalName = escapeshellarg(addcslashes($name, '*?[]\\'));
-$command = 'find '.escapeshellarg($directory)
+$command = 'find '.escapeshellarg($folder)
     .' -xdev -maxdepth 6 \( -name ".*" -o -name Library -o -name node_modules -o -name vendor \)'
     .' -prune -o -type d -name '.$literalName.' -print0';
 $find = popen($command, 'r');

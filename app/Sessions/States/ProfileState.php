@@ -13,7 +13,7 @@ use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolRequested;
 use App\Bus\Command;
 use App\Processes\Contracts\StopEvidence;
-use App\Processes\Contracts\StopPreparer;
+use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use App\Scripts\ScriptMomentExecution;
@@ -60,7 +60,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     /**
      * The work of a session no one started for other work: its own.
      */
-    private const string OWN_WORK = 'own-work';
+    private const string OWNED_WORK = 'own-work';
 
     private UnchangedFailures $unchangedFailures;
 
@@ -74,7 +74,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         SessionStart $start,
         private readonly SessionPolicyReader $policies,
         private readonly StopEvidence $evidence,
-        private readonly StopPreparer $preparer,
+        private readonly StopPlanner $stopPlanner,
         private readonly ScriptMomentExecution $scripts,
     ) {
         $this->agentId = $start->target->agentId;
@@ -221,9 +221,9 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             return StopPreparation::finalChecks();
         }
 
-        $work = WorkReference::free(self::OWN_WORK);
+        $work = WorkReference::free(self::OWNED_WORK);
 
-        return $this->preparer->prepare(new StopPreparationRequest(
+        return $this->stopPlanner->prepare(new StopPreparationRequest(
             new StackTarget($this->agentId, $this->sessionId)->actorReference(),
             $work,
             $policy->profileKey,

@@ -103,13 +103,13 @@ abstract class DocumentsPage extends ListPage
 
     protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Docs, 'No documents yet', 'Designs, plans and notes that you and the agents write are kept here.');
+        return new PageNoticeData(Icon::Documents, 'No documents yet', 'Designs, plans and notes that you and the agents write are kept here.');
     }
 
     protected function startNotice(): PageNoticeData
     {
         return new PageNoticeData(
-            Icon::Docs,
+            Icon::Documents,
             'Documents',
             'Choose a document or report to read it.',
         );
@@ -201,7 +201,7 @@ abstract class DocumentsPage extends ListPage
     {
         $menu = new RecordMenuTargetData(DocumentsDomain::DOCUMENT_ACTIONS, DocumentType::linkType(), $card->id);
 
-        return $this->rowOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Docs, $menu);
+        return $this->rowOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Documents, $menu);
     }
 
     private function reportRow(PublicationCard $card): ListPageItemData

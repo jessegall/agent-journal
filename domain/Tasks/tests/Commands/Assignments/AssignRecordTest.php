@@ -148,14 +148,14 @@ final class AssignRecordTest extends TestCase
     {
         $this->owner = $this->journal->ownerUser();
         $this->helper = $this->journal->signedStart('Helper', 'read-only-helper');
-        $ownTask = $this->tasks()->createTask('Write the commands')->assignmentIdentity();
+        $ownedTask = $this->tasks()->createTask('Write the commands')->assignmentIdentity();
         $helperTask = $this->tasks()->createTask('For an agent')->assignmentIdentity();
         $sessions = AgentSession::query()->withoutGlobalScopes()->count();
 
-        $this->journal->asOwner(new AssignRecordCommand($ownTask, AssigneeIdentity::of($this->owner)));
+        $this->journal->asOwner(new AssignRecordCommand($ownedTask, AssigneeIdentity::of($this->owner)));
         $this->journal->asOwner(new AssignRecordCommand($helperTask, AssigneeIdentity::of($this->helper->agent)));
 
-        $this->assertTrue($this->holderOf($ownTask)->isSameAs(AssigneeIdentity::of($this->owner)));
+        $this->assertTrue($this->holderOf($ownedTask)->isSameAs(AssigneeIdentity::of($this->owner)));
         $this->assertTrue($this->holderOf($helperTask)->isSameAs(AssigneeIdentity::of($this->helper->agent)));
         $this->assertSame($sessions, AgentSession::query()->withoutGlobalScopes()->count());
     }

@@ -75,8 +75,8 @@ final readonly class ResolverNameScan implements FileScan
     private static function resultOf(Param|Property $holder, string $resolver, array $pageWords): array
     {
         $names = self::fittingNamesOf($holder);
-        $byOwnName = $names[0];
-        $fits = in_array($resolver, $names, true) || self::fitsWithPagePrefix($resolver, $byOwnName, $pageWords);
+        $byDeclaredName = $names[0];
+        $fits = in_array($resolver, $names, true) || self::fitsWithPagePrefix($resolver, $byDeclaredName, $pageWords);
 
         $expected = implode(' or ', $names);
 

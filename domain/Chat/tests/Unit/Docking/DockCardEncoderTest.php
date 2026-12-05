@@ -25,9 +25,9 @@ use Domain\Chat\Tests\TestCase;
  */
 final class DockCardEncoderTest extends TestCase
 {
-    private const string EXAMPLE_ENVELOPE = '{"version":1,"placementId":"P7","source":{"type":"message","id":"M4"},"accessibleName":"Message 4","header":{"title":"Message 4","value":"","icon":"speech","state":{"type":"state-label","key":"state","text":"Sent","tone":"good","mark":null},"details":[{"type":"subtitle","key":"exit","text":"Exit 0"}],"width":"fitted"},"open":null,"root":{"type":"stack","key":"root","children":[{"type":"subtitle","key":"status","text":"Ready"}]}}';
+    private const string EXAMPLE_MESSAGE = '{"version":1,"placementId":"P7","source":{"type":"message","id":"M4"},"accessibleName":"Message 4","header":{"title":"Message 4","value":"","icon":"speech","state":{"type":"state-label","key":"state","text":"Sent","tone":"good","mark":null},"details":[{"type":"subtitle","key":"exit","text":"Exit 0"}],"width":"fitted"},"open":null,"root":{"type":"stack","key":"root","children":[{"type":"subtitle","key":"status","text":"Ready"}]}}';
 
-    public function test_the_design_example_card_is_written_as_its_envelope(): void
+    public function test_the_design_example_card_is_written_as_its_message(): void
     {
         $sent = new StateLabel('state', 'Sent', Tone::Good);
         $header = new DockHeader('Message 4', Icon::Speech, $sent, [new Subtitle('exit', 'Exit 0')]);
@@ -39,7 +39,7 @@ final class DockCardEncoderTest extends TestCase
             new DockIdentity('message', 'M4'),
         );
 
-        $this->assertSame(self::EXAMPLE_ENVELOPE, json_encode($encoded));
+        $this->assertSame(self::EXAMPLE_MESSAGE, json_encode($encoded));
     }
 
     public function test_a_card_over_its_budget_keeps_only_its_header(): void

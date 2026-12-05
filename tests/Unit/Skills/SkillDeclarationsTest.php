@@ -47,7 +47,7 @@ final class SkillDeclarationsTest extends TestCase
         $this->assertSame([], $documents->skills);
     }
 
-    public function test_a_registered_module_contributes_its_skill_under_its_own_name(): void
+    public function test_a_registered_module_contributes_its_skill_under_its_name(): void
     {
         $domainClasses = DomainRegistry::installedClasses(base_path());
         $owners = DomainRegistry::from(

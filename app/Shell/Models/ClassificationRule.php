@@ -111,7 +111,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Rea
     public function activate(RuleRevision $revision, int $expectedRevision): void
     {
         $this->assertExpectedRevision($expectedRevision);
-        $this->assertOwnRevision($revision);
+        $this->assertSameRevision($revision);
         $this->assertNewer($revision);
 
         $this->point($revision, "Revision {$revision->revision} approved.");
@@ -126,7 +126,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Rea
     public function restoreFrom(RuleRevision $earlier, int $expectedRevision): void
     {
         $this->assertExpectedRevision($expectedRevision);
-        $this->assertOwnRevision($earlier);
+        $this->assertSameRevision($earlier);
         $this->point($earlier, "Revision {$earlier->revision} restored.");
         $this->raise(new ClassificationRuleRestored($this->id));
     }
@@ -190,7 +190,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Rea
     /**
      * @throws ClassificationRuleRefused
      */
-    private function assertOwnRevision(RuleRevision $revision): void
+    private function assertSameRevision(RuleRevision $revision): void
     {
         if (! $revision->belongsToRule($this)) {
             throw ClassificationRuleRefused::otherRule($this->rule_id, $revision->rule_id);

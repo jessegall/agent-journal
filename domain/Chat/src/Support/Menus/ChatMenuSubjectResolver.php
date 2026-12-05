@@ -8,7 +8,7 @@ use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\Resolver;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -21,7 +21,7 @@ final class ChatMenuSubjectResolver extends Resolver
 {
     public function __construct(
         private readonly RecordMenuTargetData $target,
-        private readonly ChatDirectory $chats,
+        private readonly ChatCatalogue $chats,
     ) {}
 
     /**

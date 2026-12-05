@@ -35,7 +35,7 @@ final class QuestionFixturesTest extends TestCase
         $this->assertTrue($question->is($questions->questionCalled('Database')));
     }
 
-    public function test_an_answer_is_kept_trimmed_and_the_asker_is_told_once(): void
+    public function test_an_answer_is_kept_trimmed_and_the_asker_is_notified_once(): void
     {
         $chat = $this->journal->owner()->agent('Planner')->sharedInbox(
             'Owner',

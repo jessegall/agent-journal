@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Http\Pages\Resolver;
-use App\Sessions\Contracts\AgentDirectory;
+use App\Sessions\Contracts\AgentCatalogue;
 use Domain\Documents\Http\Requests\DocumentFeedbackRequest;
 
 /**
@@ -18,7 +18,7 @@ final class FeedbackAgentResolver extends Resolver
 {
     public function __construct(
         private readonly DocumentFeedbackRequest $request,
-        private readonly AgentDirectory $agents,
+        private readonly AgentCatalogue $agents,
     ) {}
 
     public function resolve(): Agent

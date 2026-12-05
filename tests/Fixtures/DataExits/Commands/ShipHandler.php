@@ -14,8 +14,8 @@ final class ShipHandler
 {
     public function handle(): Generator
     {
-        $parcel = yield 'parcel';
+        $package = yield 'package';
 
-        return new ShipmentReceipt((string) $parcel);
+        return new ShipmentReceipt((string) $package);
     }
 }

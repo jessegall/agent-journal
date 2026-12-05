@@ -307,9 +307,9 @@ final readonly class ModelWrites
      */
     private static function isWriter(array $method, string $class, array $writers): bool
     {
-        return $method['writesOwnRow']
+        return $method['writesSelfRow']
             || $method['writes'] !== []
-            || array_intersect($method['ownCalls'], $writers[$class]) !== []
+            || array_intersect($method['selfCalls'], $writers[$class]) !== []
             || self::callWrites($method, $class, $writers) !== [];
     }
 

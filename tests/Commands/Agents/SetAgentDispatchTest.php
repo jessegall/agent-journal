@@ -34,7 +34,7 @@ final class SetAgentDispatchTest extends TestCase
         $this->journal->owner()->installProfiles()->idleAgent('Lead')->idleAgent('Scout');
     }
 
-    public function test_each_setting_combines_with_the_profiles_own_setting_as_the_truth_table_says(): void
+    public function test_each_setting_combines_with_the_profiles_setting_as_the_truth_table_says(): void
     {
         $this->assertSame([true, false], $this->rightsOf('Lead'));
 
@@ -57,7 +57,7 @@ final class SetAgentDispatchTest extends TestCase
         $this->assertSame([false, false], $this->rightsOf('Lead'));
     }
 
-    public function test_each_agent_keeps_its_own_settings_and_a_repeat_changes_nothing(): void
+    public function test_each_agent_keeps_its_settings_and_a_repeat_changes_nothing(): void
     {
         $this->set('Lead', DispatchSetting::Journal, false);
         $this->set('Lead', DispatchSetting::Journal, false);

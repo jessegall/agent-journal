@@ -101,13 +101,13 @@ final class AccountSignInServiceTest extends TestCase
         $this->assertSame(SignInStatus::Complete, $attempt->status);
         $this->attemptId = $attempt->id;
         $account = Account::query()->findOrFail($attempt->result_account_id);
-        $directory = FilePath::in(Place::Accounts, $account->login_folder);
+        $folder = FilePath::in(Place::Accounts, $account->login_folder);
         $file = basename($this->app->make(TestDriver::class)->credentialsFile());
         $this->journal->asGuest();
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
 
-        $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($directory->child($file)));
+        $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($folder->child($file)));
     }
 
     private function rememberDockerPath(RequestInterface $request): RequestInterface

@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners\Marks;
 use App\Skills\Events\SkillRead;
 use Domain\Chat\Contracts\Marks\ChatMark;
 use Domain\Chat\Dtos\MarkChange;
-use Domain\Chat\Enums\ActivityMarkKind;
+use Domain\Chat\Enums\ActivityMarkType;
 
 /**
  * An agent read a skill while working in a conversation: that conversation shows one line naming the skill, and a
@@ -26,7 +26,7 @@ final readonly class SkillReadMark implements ChatMark
             return;
         }
 
-        $snapshot = ActivityMarkKind::SkillRead->snapshotOf($this->event->skillKey);
+        $snapshot = ActivityMarkType::SkillRead->snapshotOf($this->event->skillKey);
 
         yield MarkChange::occurrence($origin, $address, $snapshot);
     }

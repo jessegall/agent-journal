@@ -45,13 +45,13 @@ final readonly class AffectedTestSelection
     public static function nearestOf(array $ranked, int $most, int $reach): self
     {
         $taken = [];
-        $room = $most;
+        $capacity = $most;
         $leftOut = 0;
 
         foreach ($ranked as $test) {
-            $methods = array_slice($test['methods'], 0, max(0, $room));
+            $methods = array_slice($test['methods'], 0, max(0, $capacity));
             $leftOut += count($test['methods']) - count($methods);
-            $room -= count($methods);
+            $capacity -= count($methods);
 
             if ($methods !== []) {
                 $taken[$test['file']] = ['class' => $test['class'], 'methods' => $methods];

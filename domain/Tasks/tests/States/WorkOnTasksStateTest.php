@@ -90,7 +90,7 @@ final class WorkOnTasksStateTest extends TestCase
         $this->assertTrue($this->focus()->isEmpty());
     }
 
-    public function test_each_task_counts_its_own_tool_uses_toward_its_log(): void
+    public function test_each_task_counts_its_tool_uses_toward_its_log(): void
     {
         $nearlyDue = array_fill(0, TaskInHand::LOG_DUE_AFTER - 1, SessionHook::toolFinished());
 

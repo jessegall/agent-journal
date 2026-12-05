@@ -27,7 +27,7 @@ export interface StatusLook {
 }
 
 /** The mark and the word of each state: work, accounts, commands, terminal and agent bar. */
-export const statusLooks: Record<StatusState, StatusLook> = {
+export const statusStyles: Record<StatusState, StatusLook> = {
     working: { mark: "spinner", word: "Working" },
     done: { mark: "tick", word: "Done" },
     open: { mark: "hollow", word: "Open" },

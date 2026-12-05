@@ -104,9 +104,9 @@ final readonly class HttpServiceQueryScan implements FileScan
         $finder = new NodeFinder();
         $types = [];
 
-        foreach ($finder->findInstanceOf($class->stmts, Param::class) as $param) {
-            if ($param->type instanceof Name && $param->var instanceof Variable && is_string($param->var->name)) {
-                $types[$param->var->name] = $param->type->toString();
+        foreach ($finder->findInstanceOf($class->stmts, Param::class) as $parameter) {
+            if ($parameter->type instanceof Name && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+                $types[$parameter->var->name] = $parameter->type->toString();
             }
         }
 
@@ -146,10 +146,10 @@ final readonly class HttpServiceQueryScan implements FileScan
      */
     private static function receiverName(Expr $receiver): string
     {
-        $isOwnProperty = $receiver instanceof PropertyFetch && $receiver->var instanceof Variable
+        $isDeclaredProperty = $receiver instanceof PropertyFetch && $receiver->var instanceof Variable
             && $receiver->var->name === 'this';
 
-        if ($isOwnProperty && $receiver->name instanceof Identifier) {
+        if ($isDeclaredProperty && $receiver->name instanceof Identifier) {
             return $receiver->name->toString();
         }
 

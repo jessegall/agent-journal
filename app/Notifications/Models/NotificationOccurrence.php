@@ -114,7 +114,7 @@ final class NotificationOccurrence extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function aboutTarget(Builder $query, string $targetKey, string $targetId): void
+    protected function subjectTarget(Builder $query, string $targetKey, string $targetId): void
     {
         $query->where('target_key', $targetKey)->where('target_id', $targetId);
     }

@@ -11,7 +11,7 @@ use App\Agents\Inputs\ToolRequested;
 use App\States\Decisions\Decision;
 use Closure;
 
-final class PreventsToolUse extends Behavior
+final class PreventsToolUse extends Behaviour
 {
     /**
      * @param  Closure(): int  $remaining

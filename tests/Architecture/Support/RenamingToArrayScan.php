@@ -55,7 +55,7 @@ final readonly class RenamingToArrayScan implements FileScan
         }
 
         foreach ($statements[0]->expr->items as $item) {
-            if ($item->key === null || ! self::readsOwnProperty($item->value)) {
+            if ($item->key === null || ! self::readsSelfProperty($item->value)) {
                 return false;
             }
         }
@@ -66,7 +66,7 @@ final readonly class RenamingToArrayScan implements FileScan
     /**
      * $this->name, or $this->name->value of an enum property.
      */
-    private static function readsOwnProperty(Node $value): bool
+    private static function readsSelfProperty(Node $value): bool
     {
         if ($value instanceof PropertyFetch && $value->name instanceof Identifier && $value->name->toString() === 'value') {
             $value = $value->var;

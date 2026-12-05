@@ -57,9 +57,9 @@ function commitOf(array $checkout, string|null $branch): string|null
         return trim($output);
     }
 
-    [$refExitCode] = runGit([...$checkout, 'show-ref', '--verify', '-q', (string) $branch]);
+    [$referenceExitCode] = runGit([...$checkout, 'show-ref', '--verify', '-q', (string) $branch]);
 
-    if ($branch === null || $refExitCode === 0) {
+    if ($branch === null || $referenceExitCode === 0) {
         throw new RuntimeException('git_unreadable');
     }
 

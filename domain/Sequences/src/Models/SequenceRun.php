@@ -209,7 +209,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     public static function findLockedById(string $id): self
     {
         // A run belongs to no actor until it is started, so its start may also take a run nobody follows yet.
-        return self::lockedForActorOrUnheld($id, SequenceRunMissing::throwing()->forId($id));
+        return self::lockedForActorOrUnassigned($id, SequenceRunMissing::throwing()->forId($id));
     }
 
     // ----------[ Scopes ]----------

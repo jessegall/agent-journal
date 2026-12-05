@@ -165,7 +165,7 @@ final class ChatDomain extends Domain implements
     /**
      * Chat messages, searched and opened under the message visibility scope.
      */
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [SearchSource::make('message', 'Messages', Icon::Speech, MessageSearchAccess::class, MessageSearch::class)];
     }

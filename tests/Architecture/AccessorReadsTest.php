@@ -31,7 +31,7 @@ final class AccessorReadsTest extends TestCase
         preg_match_all('#AccessorReads/(\w+)\.php:(\d+)\t#', $this->checkOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['Parcel:20', 'ParcelDesk:15'],
+            ['Package:20', 'PackageService:15'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

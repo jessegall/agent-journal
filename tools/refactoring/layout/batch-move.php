@@ -218,11 +218,11 @@ foreach ($listed as $file) {
     }
 
     $text = (string) file_get_contents("{$root}/{$file}");
-    $repathed = renamedText($text, $renames, $paths);
+    $movedPaths = renamedText($text, $renames, $paths);
 
-    if ($repathed !== $text) {
-        file_put_contents("{$root}/{$file}", $repathed);
-        $rewritten[$file] = $repathed;
+    if ($movedPaths !== $text) {
+        file_put_contents("{$root}/{$file}", $movedPaths);
+        $rewritten[$file] = $movedPaths;
     }
 }
 

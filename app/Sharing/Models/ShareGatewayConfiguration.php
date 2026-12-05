@@ -131,9 +131,9 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
      *
      * @return list<Share>
      */
-    public function unendedShares(): array
+    public function openShares(): array
     {
-        return Share::findUnendedOf($this->id);
+        return Share::findOpenOf($this->id);
     }
 
     // ----------[ Answers ]----------

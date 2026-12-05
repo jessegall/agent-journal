@@ -11,12 +11,12 @@ use App\Assignments\Contracts\AssignedWorkProvider;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Assignments\Exceptions\AutoAssignmentDeclarationRefused;
-use App\Domains\Bootstrappers\AssignablesBootstrapper;
+use App\Domains\Bootstrappers\AssignableRecordsBootstrapper;
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
 use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\TasksDomain;
-use Tests\Fixtures\Domains\Errands\ErrandAssignables;
+use Tests\Fixtures\Domains\Errands\ErrandAssignableRecords;
 use Tests\Fixtures\Domains\Errands\ErrandAssigner;
 use Tests\Fixtures\Domains\Errands\ErrandsDomain;
 use Tests\Fixtures\Domains\Errands\ErrandWork;
@@ -141,7 +141,7 @@ final class AutoAssignmentRegistryTest extends TestCase
 
         $this->registry->registerRecord(
             'errands.chore',
-            ErrandAssignables::class,
+            ErrandAssignableRecords::class,
             'Errands'
         );
 
@@ -176,7 +176,7 @@ final class AutoAssignmentRegistryTest extends TestCase
 
         $this->registry->registerRecord(
             'errands.chore',
-            ErrandAssignables::class,
+            ErrandAssignableRecords::class,
             'Errands'
         );
 
@@ -236,7 +236,7 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->assertThrows(
             fn () => $this->registry->registerRecord(
                 ErrandsDomain::ERRAND,
-                ErrandAssignables::class,
+                ErrandAssignableRecords::class,
                 'Strays'
             ),
             AutoAssignmentDeclarationRefused::class,
@@ -263,7 +263,7 @@ final class AutoAssignmentRegistryTest extends TestCase
     private function boot(string ...$domains): void
     {
         foreach ($domains as $domain) {
-            new AssignablesBootstrapper($this->registry)(DomainEntry::fromClass($domain));
+            new AssignableRecordsBootstrapper($this->registry)(DomainEntry::fromClass($domain));
         }
     }
 

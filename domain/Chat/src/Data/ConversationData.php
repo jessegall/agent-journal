@@ -34,7 +34,7 @@ final class ConversationData extends Data
         public readonly string $viewer,
         #[DataCollectionOf(ParticipantData::class)]
         public readonly array $participants,
-        public readonly bool $canManageParticipants,
+        public readonly bool $canEditParticipants,
         public readonly ChatCapabilitiesData $capabilities,
         public readonly int $unreadCount,
         public readonly bool $hasOlder,

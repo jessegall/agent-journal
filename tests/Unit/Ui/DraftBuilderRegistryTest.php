@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Ui;
+
+use App\Http\Navigation\Support\DraftBuilders;
+use App\Support\Exceptions\DraftBuilderMissing;
+use App\Support\Exceptions\DraftBuilderRepeated;
+use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
+use Tests\TestCase;
+
+/**
+ * Guided creation is offered only for a noun with a registered draft producer, and a producer runs only on the answers.
+ */
+final class DraftBuilderRegistryTest extends TestCase
+{
+    public function test_with_no_builder_registered_no_noun_offers_guided_creation(): void
+    {
+        $builders = new DraftBuilders();
+
+        $this->assertFalse($builders->offersGuided('task'));
+        $this->assertThrows(fn () => $builders->builderFor('task'), DraftBuilderMissing::class);
+    }
+
+    public function test_a_registered_builder_drafts_from_replies_and_a_noun_takes_only_one(): void
+    {
+        $builders = new DraftBuilders();
+        $builders->register('task', StubDraftBuilder::class);
+
+        $draft = $builders->builderFor('task')->draft(['Ship it', 'Soon', 'Yes']);
+
+        $this->assertTrue($builders->offersGuided('task'));
+        $this->assertCount(3, $builders->builderFor('task')->questions());
+        $this->assertSame(['title' => 'Ship it'], $draft->fields);
+        $this->assertSame(StubDraftBuilder::AGENT, $draft->agent);
+
+        $this->assertThrows(
+            fn () => $builders->register('task', StubDraftBuilder::class),
+            DraftBuilderRepeated::class,
+        );
+    }
+}

@@ -72,18 +72,18 @@ final class BindTaskCheckTest extends TestCase
     {
         Event::fake([TaskCheckRecorded::class]);
         $task = $this->tasks()->createTask('task');
-        $own = (string) Str::ulid();
+        $ownerCheckId = (string) Str::ulid();
         $other = (string) Str::ulid();
 
         $this->actorsAre([
-            $own => ActorReference::of($this->journal->ownerUser()),
+            $ownerCheckId => ActorReference::of($this->journal->ownerUser()),
             $other => ActorReference::ofClass(User::class, TestIds::of(9)),
         ]);
 
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->runCommand(new StartTaskCommand($task->id));
 
-        $this->runCommand(new RunTaskCheckCommand($task->id, 1, $own, 'acme verify'));
+        $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, 'acme verify'));
 
         $this->assertThrows(
             fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $other, 'acme verify')),
@@ -91,26 +91,26 @@ final class BindTaskCheckTest extends TestCase
         );
 
         $this->assertThrows(
-            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $own, 'acme verify')),
+            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, 'acme verify')),
             TaskCheckRefused::class,
         );
 
-        $ownReceipt = strtolower((string) Str::ulid());
+        $ownedReceipt = strtolower((string) Str::ulid());
         $looseReceipt = strtolower((string) Str::ulid());
 
         $this->assertReceipts([
-            $ownReceipt => self::passed($ownReceipt, $own),
+            $ownedReceipt => self::passed($ownedReceipt, $ownerCheckId),
             $looseReceipt => self::passed($looseReceipt, (string) Str::ulid()),
         ]);
 
-        $this->bind($ownReceipt);
-        $this->bind($ownReceipt);
+        $this->bind($ownedReceipt);
+        $this->bind($ownedReceipt);
         $this->bind($looseReceipt);
 
         $check = TaskCheck::query()->where('task_id', $task->id)->sole();
 
         $this->assertSame(
-            [$ownReceipt, 'passed', 1],
+            [$ownedReceipt, 'passed', 1],
             [$check->result_receipt_id, $check->outcome, $check->run_number],
         );
 

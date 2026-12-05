@@ -39,7 +39,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      */
     public function handle(ResumeTaskRunCommand $command, Task $task): Generator
     {
-        $run = TaskRun::ownForUpdate($command->runId);
+        $run = TaskRun::ownedForUpdate($command->runId);
 
         if ($run->isFinished()) {
             throw TaskRunFinished::forRun($run->id);

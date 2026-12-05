@@ -116,7 +116,7 @@ final class TreeClassifierTest extends TestCase
         );
     }
 
-    public function test_wrappers_expose_their_child_and_keep_their_own_classes(): void
+    public function test_wrappers_expose_their_child_and_keep_their_classes(): void
     {
         $this->assertSame([ShellClass::Read], $this->classify('env -- cat a')->requiredClasses()->classes);
         $this->assertSame(

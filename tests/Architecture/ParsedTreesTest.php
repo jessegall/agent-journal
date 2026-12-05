@@ -33,7 +33,7 @@ final class ParsedTreesTest extends TestCase
         $this->assertEquals($first, $second);
     }
 
-    public function test_no_test_or_refactoring_tool_makes_a_parser_of_its_own(): void
+    public function test_no_test_or_refactoring_tool_makes_a_parser_alone(): void
     {
         $folders = [base_path('tests'), base_path('tools/refactoring')];
         $byFile = ScanCache::findingsInFolders(new ParserMakingScan(), $folders);

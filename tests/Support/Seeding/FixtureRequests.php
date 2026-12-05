@@ -155,14 +155,14 @@ final class FixtureRequests
      */
     public function during(Closure $selection, Closure $work): mixed
     {
-        $prior = $this->selected;
+        $previous = $this->selected;
 
         try {
             $this->select($selection);
 
             return $work();
         } finally {
-            $this->restore($prior);
+            $this->restore($previous);
         }
     }
 
@@ -176,12 +176,12 @@ final class FixtureRequests
      */
     public function keepingOnSuccess(Closure $work): mixed
     {
-        $prior = $this->selected;
+        $previous = $this->selected;
 
         try {
             return $work();
         } catch (Throwable $failure) {
-            $this->restore($prior);
+            $this->restore($previous);
 
             throw $failure;
         }
@@ -189,26 +189,26 @@ final class FixtureRequests
 
     private function select(Closure $selection): void
     {
-        $prior = $this->selected;
+        $previous = $this->selected;
 
         try {
             $this->clear();
             $selection();
             $this->selected = $selection;
         } catch (Throwable $failure) {
-            $this->restore($prior);
+            $this->restore($previous);
 
             throw $failure;
         }
     }
 
-    private function restore(Closure|null $prior): void
+    private function restore(Closure|null $previous): void
     {
         $this->clear();
-        $this->selected = $prior;
+        $this->selected = $previous;
 
-        if ($prior !== null) {
-            $prior();
+        if ($previous !== null) {
+            $previous();
         }
     }
 

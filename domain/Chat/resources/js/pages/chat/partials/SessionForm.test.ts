@@ -4,7 +4,7 @@ import type { VueWrapper } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import type { AgentOptionData, AgentStatusData } from "@generated/types/chat";
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 
 const posted: { url: string; body: Record<string, unknown> }[] = [];
 
@@ -124,7 +124,7 @@ beforeEach(() => {
     window.sessionStorage.clear();
     shownPage.props = {
         viewer: { id: "user-1" },
-        drivers: declaredLooks,
+        drivers: declaredStyles,
         startAccounts: [accountsOf("claude-code"), accountsOf("codex")],
     };
 });

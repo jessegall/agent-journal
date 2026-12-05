@@ -259,12 +259,12 @@ function promotedProperties(ClassMethod $method): array
 {
     $properties = [];
 
-    foreach ($method->params as $param) {
-        if (isPromoted($param)) {
+    foreach ($method->params as $parameter) {
+        if (isPromoted($parameter)) {
             $properties[] = [
                 'property',
-                '$'.$param->var->name,
-                roleOfType($param->type, returns: false),
+                '$'.$parameter->var->name,
+                roleOfType($parameter->type, returns: false),
             ];
         }
     }

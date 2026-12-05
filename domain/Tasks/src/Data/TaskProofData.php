@@ -23,9 +23,9 @@ final class TaskProofData extends Data
         public readonly string $id,
         public readonly string $operation,
         public readonly int $runNumber,
-        public readonly string $producerType,
+        public readonly string $authorType,
         #[Ulid]
-        public readonly string $producerId,
+        public readonly string $authorId,
         #[Ulid]
         public readonly string $processRunId,
         public readonly CarbonImmutable $registeredAt,
@@ -41,8 +41,8 @@ final class TaskProofData extends Data
             'id' => $proof->id,
             'operation' => $proof->operation,
             'runNumber' => $proof->runNumber,
-            'producerType' => $proof->producerType,
-            'producerId' => $proof->producerId,
+            'authorType' => $proof->authorType,
+            'authorId' => $proof->authorId,
             'processRunId' => $proof->processRunId,
             'registeredAt' => $proof->registeredAt,
             'receiptId' => $proof->receiptId,

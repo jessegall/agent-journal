@@ -38,7 +38,7 @@ final readonly class TypeShapeScan implements FileScan
 
             $shapes[] = [
                 'type' => $type->namespacedName->toString(),
-                'kind' => self::kindOf($type),
+                'kind' => self::typeOf($type),
                 'extends' => self::namesOf(match (true) {
                     $type instanceof Class_ => $type->extends === null ? [] : [$type->extends],
                     $type instanceof Interface_ => $type->extends,
@@ -55,7 +55,7 @@ final readonly class TypeShapeScan implements FileScan
         return $shapes;
     }
 
-    private static function kindOf(ClassLike $type): string
+    private static function typeOf(ClassLike $type): string
     {
         return match (true) {
             $type instanceof Interface_ => 'interface',

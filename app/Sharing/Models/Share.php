@@ -535,9 +535,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      *
      * @return list<self>
      */
-    public static function findUnendedOf(string $configurationId): array
+    public static function findOpenOf(string $configurationId): array
     {
-        $shares = self::query()->servedBy($configurationId)->unended()->oldestFirst()->limit(self::LIVE_LIMIT)->get();
+        $shares = self::query()->servedBy($configurationId)->stillOpen()->oldestFirst()->limit(self::LIVE_LIMIT)->get();
 
         return array_values($shares->all());
     }
@@ -547,11 +547,11 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      *
      * @return list<self>
      */
-    public static function findLockedUnendedOf(string $configurationId): array
+    public static function findLockedOpenOf(string $configurationId): array
     {
         $shares = self::query()
             ->servedBy($configurationId)
-            ->unended()
+            ->stillOpen()
             ->oldestFirst()
             ->lockForUpdate()
             ->limit(self::LIVE_LIMIT)
@@ -738,7 +738,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function unended(Builder $query): void
+    protected function stillOpen(Builder $query): void
     {
         $query->whereIn('status', array_map(fn (ShareStatus $status) => $status->value, ShareStatus::liveStates()));
     }

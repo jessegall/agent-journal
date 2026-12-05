@@ -24,7 +24,7 @@ final class JournalModelTest extends TestCase
         $this->assertSame([], self::looseModels(ProjectModels::all()), self::HOW_TO_FIX);
     }
 
-    public function test_a_model_on_eloquents_own_base_is_named(): void
+    public function test_a_model_on_eloquents_base_is_named(): void
     {
         $models = ProjectModels::in([base_path('tests/Fixtures/JournalModels')]);
 

@@ -10,7 +10,7 @@ import Button from "@components/button/Button.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { TaskLogsData, TaskStreamEntryData } from "@generated/types/tasks";
 import TaskLogFoundLine from "./partials/TaskLogFoundLine.vue";
-import { taskStateLook } from "../../taskLooks";
+import { taskStateLook } from "../../taskStyles";
 import { useTaskLogs } from "../../useTaskLogs";
 
 /**

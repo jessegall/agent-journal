@@ -103,7 +103,7 @@ final class MemoryReviewState extends AgentState implements BaseState, Instructi
         return ! $event instanceof MemoryWeighed || $event->owner->isSameAs(ActorReference::forAgent($this->agentId));
     }
 
-    public function behaviors(): array
+    public function behaviours(): array
     {
         return [new PreventsToolUse(fn (): int => $this->toolsLeft, $this->actNowText(...), $this->passesTool(...))];
     }

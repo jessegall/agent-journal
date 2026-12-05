@@ -33,7 +33,7 @@ use Tests\TestCase;
  */
 final class SettingsCatalogueDataTest extends TestCase
 {
-    public function test_a_catalogue_keeps_every_value_its_own_type_on_the_wire(): void
+    public function test_a_catalogue_keeps_every_value_its_type_on_the_wire(): void
     {
         $catalogue = SettingsCatalogueData::from([
             'owner' => 'Reviews',
@@ -119,12 +119,12 @@ final class SettingsCatalogueDataTest extends TestCase
             $class = Reflector::of('App\\Settings\\Data\\'.basename($file, '.php'));
             $this->assertTrue($class->isFinal(), $class->name());
 
-            $ownProperties = array_filter(
+            $declaredProperties = array_filter(
                 $class->properties(),
                 fn (ReflectedProperty $property) => $property->declaringClass() === $class,
             );
 
-            foreach ($ownProperties as $property) {
+            foreach ($declaredProperties as $property) {
                 $names = self::typeNamesOf($property->type());
 
                 $this->assertNotContains('mixed', $names, "{$class->name()}::\${$property->name()}");

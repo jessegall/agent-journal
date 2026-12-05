@@ -16,14 +16,14 @@ return [
     AssignmentsEnded::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Assignments/Storage/AssignmentStorage.php',
         ],
     ],
     AssignmentsChanged::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Assignments/StoredAssignmentWriter.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
         ],
@@ -32,7 +32,7 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'AutoAssignment::configure',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new AutoAssignmentConfigured('auto', true, 1),
     ],
 ];

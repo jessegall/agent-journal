@@ -6,7 +6,7 @@ import Disclosure from "./Disclosure.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
 import type { PhaseHeadingData, PlanOutlineData } from "@generated/types/plans";
 import PhaseTaskList from "./PhaseTaskList.vue";
-import { currentPhaseRule, progressText } from "../../../planLooks";
+import { currentPhaseRule, progressText } from "../../../planStyles";
 import { usePhasePages } from "../../../usePhasePages";
 
 /**

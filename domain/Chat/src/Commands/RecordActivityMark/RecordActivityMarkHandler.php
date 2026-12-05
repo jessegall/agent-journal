@@ -9,13 +9,13 @@ use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
 #[AtomicChildren('The mark and the chat line that shows it are made together.')]
 final readonly class RecordActivityMarkHandler extends ChatCommandHandler
 {
-    public function __construct(private ChatDirectory $chats) {}
+    public function __construct(private ChatCatalogue $chats) {}
 
     /**
      * Keeps the mark and shows it as an event line in each chat the agent takes part in; answers the mark's id.
@@ -24,7 +24,7 @@ final readonly class RecordActivityMarkHandler extends ChatCommandHandler
      */
     public function handle(RecordActivityMarkCommand $command): Generator
     {
-        $mark = ActivityMark::create($command->agent, $command->kind, $command->subject);
+        $mark = ActivityMark::create($command->agent, $command->type, $command->subject);
 
         foreach ($this->chats->chatIdsOf($command->agent) as $chat) {
             yield new CreateChatMessageCommand($chat, $mark, ChatMessageType::Event);

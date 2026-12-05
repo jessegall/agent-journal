@@ -140,9 +140,9 @@ final class ReflectedMethod
     /**
      * @return Option<string>
      */
-    public function docComment(): Option
+    public function documentationComment(): Option
     {
-        return DocComment::of($this->method->getDocComment());
+        return DocumentationComment::of($this->method->getDocComment());
     }
 
     /**

@@ -9,7 +9,7 @@ use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Results\ChildCommands;
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Data\StackTarget;
 use App\States\Engine\Enums\StackMoment;
 use App\States\FrameMoment;
@@ -34,9 +34,9 @@ final class FrameMomentReceiversTest extends TestCase
                 $this->enters++;
             }
 
-            public function behaviors(): array
+            public function behaviours(): array
             {
-                return [new class($this) extends Behavior
+                return [new class($this) extends Behaviour
                 {
                     public function __construct(private readonly AgentState $owner) {}
 
@@ -61,15 +61,15 @@ final class FrameMomentReceiversTest extends TestCase
         };
         $frame = new Frame('frame', 'test.frame', $state, CarbonImmutable::now());
         $enter = new FrameMoment($frame, StackMoment::Enter);
-        [$owner, $behavior] = $enter->selections();
+        [$owner, $behaviour] = $enter->selections();
         $ownerResult = StateEventResult::fromMoment($owner);
-        $behaviorResult = StateEventResult::fromMoment($behavior);
+        $behaviourResult = StateEventResult::fromMoment($behaviour);
         $type = RegisteredStateType::named('test.frame', $state::class);
         $builder = $this->app->make(StateBuilder::class);
-        $restored = $builder->restore($type, $behaviorResult->frame->values);
+        $restored = $builder->restore($type, $behaviourResult->frame->values);
 
-        self::assertSame([0, 1], [$ownerResult->slot, $behaviorResult->slot]);
-        self::assertEquals([new InboxOpened('1')], $behaviorResult->effects);
+        self::assertSame([0, 1], [$ownerResult->slot, $behaviourResult->slot]);
+        self::assertEquals([new InboxOpened('1')], $behaviourResult->effects);
         self::assertSame(2, $restored->enters);
 
         $resume = new FrameMoment($frame, StackMoment::Resume);
@@ -78,26 +78,26 @@ final class FrameMomentReceiversTest extends TestCase
         self::assertEquals([new InboxOpened('exited')], $exit->effects());
     }
 
-    public function test_a_behavior_cannot_push_a_state_through_a_live_lifecycle_origin(): void
+    public function test_a_behaviour_cannot_push_a_state_through_a_live_lifecycle_origin(): void
     {
-        $behavior = new class extends Behavior {};
+        $behaviour = new class extends Behaviour {};
         $state = new class extends AgentState {};
         $target = new StackTarget('agent', 'session');
         $children = $this->app->make(ChildCommands::class);
-        $origin = new MomentReplyOrigin($behavior, 'onEnter', $target, $children);
+        $origin = new MomentReplyOrigin($behaviour, 'onEnter', $target, $children);
 
         $this->expectException(HandlerResultRefused::class);
 
         $origin->assertEffectAllowed($state);
     }
 
-    public function test_a_behavior_cannot_push_a_state_through_collected_lifecycle_results(): void
+    public function test_a_behaviour_cannot_push_a_state_through_collected_lifecycle_results(): void
     {
         $state = new class extends AgentState
         {
-            public function behaviors(): array
+            public function behaviours(): array
             {
-                return [new class($this) extends Behavior
+                return [new class($this) extends Behaviour
                 {
                     public function __construct(private readonly AgentState $owner) {}
 

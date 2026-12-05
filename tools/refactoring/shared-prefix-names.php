@@ -128,7 +128,7 @@ function contextSays(string $word, string $class, string $method, array $paramet
  */
 function namesIn(ClassMethod $method): array
 {
-    $names = array_map(fn (Node\Param $param) => (string) $param->var->name, $method->getParams());
+    $names = array_map(fn (Node\Param $parameter) => (string) $parameter->var->name, $method->getParams());
     $variables = new NodeFinder()->find((array) $method->getStmts(), fn (Node $node) => $node instanceof Variable);
 
     foreach ($variables as $variable) {
@@ -161,16 +161,16 @@ function renamesIn(ClassMethod $method, string $old, string $new): array
         ];
     }
 
-    $doc = $method->getDocComment();
+    $documentation = $method->getDocComment();
 
-    if ($doc !== null) {
-        $text = $doc->getText();
+    if ($documentation !== null) {
+        $text = $documentation->getText();
         $renamed = (string) preg_replace('/\$'.$old.'\b/', '$'.$new, $text);
 
         if ($renamed !== $text) {
             $replacements[] = [
-                $doc->getStartFilePos(),
-                $doc->getEndFilePos(),
+                $documentation->getStartFilePos(),
+                $documentation->getEndFilePos(),
                 $renamed,
             ];
         }
@@ -201,12 +201,12 @@ foreach (array_values(array_diff(array_slice($argv, 1), ['--fix'])) as $path) {
                 }
 
                 $names = namesIn($method);
-                $parameters = array_map(fn (Node\Param $param) => (string) $param->var->name, $method->getParams());
+                $parameters = array_map(fn (Node\Param $parameter) => (string) $parameter->var->name, $method->getParams());
                 $className = $class->name?->toString() ?? '';
                 $shortenings = array_count_values(array_filter(array_map(shortened(...), $names)));
 
-                foreach ($method->getParams() as $param) {
-                    $name = (string) $param->var->name;
+                foreach ($method->getParams() as $parameter) {
+                    $name = (string) $parameter->var->name;
                     $short = shortened($name);
                     $isAmbiguous = $short === null || in_array($short, BARE_NAMES, true)
                         || in_array(leadingWord($name), QUESTION_WORDS, true)
@@ -225,7 +225,7 @@ foreach (array_values(array_diff(array_slice($argv, 1), ['--fix'])) as $path) {
                     printf(
                         "%s:%d\t%s::%s\t\$%s\t\$%s\n",
                         $file,
-                        $param->getStartLine(),
+                        $parameter->getStartLine(),
                         $class->name?->toString() ?? 'class',
                         $method->name->toString(),
                         $name,

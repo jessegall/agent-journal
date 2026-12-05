@@ -18,6 +18,6 @@ final readonly class AbandonTaskWaitHandler extends TaskCommandHandler
      */
     public function handle(AbandonTaskWaitCommand $command): void
     {
-        TaskStartWait::ownForUpdate($command->waitId)->endWith(TaskStartWaitEnd::Abandoned);
+        TaskStartWait::ownedForUpdate($command->waitId)->endWith(TaskStartWaitEnd::Abandoned);
     }
 }

@@ -20,7 +20,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'chat.create-group')]
 final class CreateGroupChatControllerCreateGroupPostTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_new_chat_opens_on_its_own_page(): void
+    public function test_the_new_chat_opens_on_its_page(): void
     {
         $inboxId = strtolower((string) Str::ulid());
         $this->journal->owner()->recordCommands()->recorderReply(StartChatCommand::class, $inboxId);

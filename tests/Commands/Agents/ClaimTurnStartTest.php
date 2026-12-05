@@ -41,7 +41,7 @@ final class ClaimTurnStartTest extends TestCase
         $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::findOfRequest($request->id)?->status);
     }
 
-    public function test_the_journal_claims_a_reserved_turn_under_its_own_entry_and_keeps_the_accounts_login_folder(): void
+    public function test_the_journal_claims_a_reserved_turn_under_its_entry_and_keeps_the_accounts_login_folder(): void
     {
         $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
 

@@ -11,7 +11,7 @@ use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrame;
 use App\Bus\Results\ResultWork;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
@@ -78,7 +78,7 @@ final class HookReplyOrigin implements ResultOrigin
 
     public function assertEffectAllowed(Event|AgentState $effect): void
     {
-        Behavior::assertEffectAllowed($this->receiver, $effect, $this->method());
+        Behaviour::assertEffectAllowed($this->receiver, $effect, $this->method());
 
         if ($effect instanceof AgentState) {
             $this->pushes[] = $effect;

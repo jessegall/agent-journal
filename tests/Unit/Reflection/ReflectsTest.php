@@ -6,10 +6,10 @@ namespace Tests\Unit\Reflection;
 
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
-use Tests\Fixtures\Reflection\Parcel;
-use Tests\Fixtures\Reflection\ReadonlyReflectingParcel;
-use Tests\Fixtures\Reflection\ReflectingParcel;
-use Tests\Fixtures\Reflection\ReflectingParcelChild;
+use Tests\Fixtures\Reflection\Package;
+use Tests\Fixtures\Reflection\ReadonlyReflectingPackage;
+use Tests\Fixtures\Reflection\ReflectingPackage;
+use Tests\Fixtures\Reflection\ReflectingPackageChild;
 use Tests\Fixtures\Reflection\ReflectingSize;
 use Tests\Support\ReflectionTestCase;
 
@@ -21,22 +21,22 @@ final class ReflectsTest extends ReflectionTestCase
 {
     public function test_a_class_reflects_itself_and_a_subclass_reflects_the_subclass(): void
     {
-        $this->assertSame(Reflector::of(ReflectingParcel::class), new ReflectingParcel()->reflectorOfItself());
-        $this->assertSame(Reflector::of(ReflectingParcelChild::class), new ReflectingParcelChild()->reflectorOfItself());
+        $this->assertSame(Reflector::of(ReflectingPackage::class), new ReflectingPackage()->reflectorOfItself());
+        $this->assertSame(Reflector::of(ReflectingPackageChild::class), new ReflectingPackageChild()->reflectorOfItself());
     }
 
     public function test_a_given_target_is_reflected_instead_of_the_caller(): void
     {
-        $this->assertSame(Reflector::of(Parcel::class), new ReflectingParcel()->reflectorOf(new Parcel()));
+        $this->assertSame(Reflector::of(Package::class), new ReflectingPackage()->reflectorOf(new Package()));
     }
 
-    public function test_a_final_readonly_class_and_an_enum_use_the_trait_without_a_property_of_its_own(): void
+    public function test_a_final_readonly_class_and_an_enum_use_the_trait_without_a_property_alone(): void
     {
-        $this->assertSame(ReadonlyReflectingParcel::class, ReadonlyReflectingParcel::reflector()->name());
+        $this->assertSame(ReadonlyReflectingPackage::class, ReadonlyReflectingPackage::reflector()->name());
         $this->assertSame(ReflectingSize::class, ReflectingSize::Large->reflector()->name());
         $this->assertSame(['label'], array_map(
             fn (ReflectedProperty $property) => $property->name(),
-            ReadonlyReflectingParcel::reflector()->properties(),
+            ReadonlyReflectingPackage::reflector()->properties(),
         ));
     }
 }

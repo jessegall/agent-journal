@@ -63,7 +63,7 @@ final class BindingRulesTest extends TestCase
         'app/Providers/AccessServiceProvider.php',
         'app/Providers/CommunicationServiceProvider.php',
         'app/Providers/CoreServiceProvider.php',
-        'app/Domains/Bootstrappers/AssignablesBootstrapper.php',
+        'app/Domains/Bootstrappers/AssignableRecordsBootstrapper.php',
     ];
 
     public function test_every_stated_binding_of_the_app_is_sound(): void

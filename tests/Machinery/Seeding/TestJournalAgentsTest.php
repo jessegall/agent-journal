@@ -46,7 +46,7 @@ final class TestJournalAgentsTest extends TestCase
         $this->assertSame($agent->id, $this->journal->sessionOf('Writer')->agent_id);
     }
 
-    public function test_a_subagent_is_dispatched_by_its_parent_and_runs_its_own_session(): void
+    public function test_a_subagent_is_dispatched_by_its_parent_and_runs_its_session(): void
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Reader');
         $reader = $this->journal->agentCalled('Reader');

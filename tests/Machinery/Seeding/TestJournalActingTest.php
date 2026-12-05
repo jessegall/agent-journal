@@ -75,7 +75,7 @@ final class TestJournalActingTest extends TestCase
         );
     }
 
-    public function test_an_agent_with_a_row_keeps_its_own_project_when_bare_agents_are_placed_locally(): void
+    public function test_an_agent_with_a_row_keeps_its_project_when_bare_agents_are_placed_locally(): void
     {
         $this->journal->placeBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')
             ->actAs('Cy');
@@ -186,7 +186,7 @@ final class TestJournalActingTest extends TestCase
         $this->assertSame($this->journal->userCalled('Sam'), $this->journal->userOrAgentCalled('Sam'));
     }
 
-    public function test_a_service_is_the_applications_own(): void
+    public function test_a_service_is_the_applications(): void
     {
         $this->assertSame($this->app->make(CommandRegistry::class), $this->journal->service(CommandRegistry::class));
     }

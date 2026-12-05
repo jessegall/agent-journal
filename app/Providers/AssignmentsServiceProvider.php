@@ -12,8 +12,8 @@ use App\Actors\Repositories\Support\ActorNameReader;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeLocks;
 use App\Assignments\AssignmentAdmissionService;
+use App\Assignments\AssignmentCapacity;
 use App\Assignments\AssignmentRegistry;
-use App\Assignments\AssignmentRoom;
 use App\Assignments\Contracts\AssignedWorkQuery as AssignedWorkResolverContract;
 use App\Assignments\Contracts\AssigneeLocks as AssigneeLocksContract;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
@@ -67,7 +67,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
         $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkQuery::class);
         $this->app->scoped(AutoAssignmentRepositoryContract::class, AutoAssignmentRepository::class);
-        $this->app->scoped(AssignmentRoom::class);
+        $this->app->scoped(AssignmentCapacity::class);
         $this->app->scoped(AutoAssignmentRepository::class);
     }
 

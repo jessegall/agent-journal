@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\MappedCollections;
 
 /**
- * A stored book a shelf item is made from.
+ * A stored book a bookcase item is made from.
  */
 final readonly class Book
 {

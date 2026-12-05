@@ -23,6 +23,6 @@ final readonly class WeighMemoriesHandler extends MemoryCommandHandler
 
     private function weigh(MemoryWeight $weight): void
     {
-        Memory::ownForUpdate($weight->id)->weigh($weight->weight);
+        Memory::ownedForUpdate($weight->id)->weigh($weight->weight);
     }
 }

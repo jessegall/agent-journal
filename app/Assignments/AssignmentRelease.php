@@ -20,9 +20,9 @@ final readonly class AssignmentRelease
 
     public function __construct(private AssignmentStorage $storage, private AssignmentProviders $providers) {}
 
-    public function releaseUnjoinable(AssigneeIdentity $holder, ProjectOwner $owner): AssignmentResult
+    public function releaseWhoCannotJoin(AssigneeIdentity $holder, ProjectOwner $owner): AssignmentResult
     {
-        return $this->storage->releaseWhere($holder, fn (array $rows) => $this->unjoinable($rows, $owner));
+        return $this->storage->releaseWhere($holder, fn (array $rows) => $this->whoCannotJoin($rows, $owner));
     }
 
     public function assertJoinable(ProjectOwner $owner, RecordIdentity $record): void
@@ -39,7 +39,7 @@ final readonly class AssignmentRelease
      * @param  list<Assignment>  $rows
      * @return list<Assignment>
      */
-    private function unjoinable(array $rows, ProjectOwner $owner): array
+    private function whoCannotJoin(array $rows, ProjectOwner $owner): array
     {
         $groups = [];
 

@@ -11,8 +11,8 @@ use ArrayObject;
 use Illuminate\Container\Container;
 use Symfony\Component\Process\Process;
 use Tests\Fixtures\Reflection\Labelled;
-use Tests\Fixtures\Reflection\Parcel;
-use Tests\Fixtures\Reflection\ParcelSize;
+use Tests\Fixtures\Reflection\Package;
+use Tests\Fixtures\Reflection\PackageSize;
 use Tests\Fixtures\Reflection\Stamped;
 use Tests\Support\ReflectionTestCase;
 use WeakReference;
@@ -25,46 +25,46 @@ final class ReflectorCatalogueTest extends ReflectionTestCase
 {
     public function test_a_class_name_and_an_object_of_it_share_one_reflector(): void
     {
-        $reflector = Reflector::of(Parcel::class);
+        $reflector = Reflector::of(Package::class);
 
-        $this->assertSame($reflector, Reflector::of(new Parcel()));
-        $this->assertSame($reflector, Reflector::of(new Parcel()));
-        $this->assertSame(Parcel::class, $reflector->name());
+        $this->assertSame($reflector, Reflector::of(new Package()));
+        $this->assertSame($reflector, Reflector::of(new Package()));
+        $this->assertSame(Package::class, $reflector->name());
     }
 
     public function test_an_alias_a_leading_backslash_and_another_letter_case_reach_the_canonical_reflector(): void
     {
-        if (! Reflector::exists('Tests\Fixtures\Reflection\ParcelAlias')) {
-            class_alias(Parcel::class, 'Tests\Fixtures\Reflection\ParcelAlias');
+        if (! Reflector::exists('Tests\Fixtures\Reflection\PackageAlias')) {
+            class_alias(Package::class, 'Tests\Fixtures\Reflection\PackageAlias');
         }
 
-        $reflector = Reflector::of(Parcel::class);
+        $reflector = Reflector::of(Package::class);
 
-        $this->assertSame($reflector, Reflector::of('Tests\Fixtures\Reflection\ParcelAlias'));
-        $this->assertSame($reflector, Reflector::of('\\'.Parcel::class));
-        $this->assertSame($reflector, Reflector::of('tests\fixtures\reflection\PARCEL'));
-        $this->assertSame(Parcel::class, Reflector::of('TESTS\FIXTURES\REFLECTION\parcel')->name());
+        $this->assertSame($reflector, Reflector::of('Tests\Fixtures\Reflection\PackageAlias'));
+        $this->assertSame($reflector, Reflector::of('\\'.Package::class));
+        $this->assertSame($reflector, Reflector::of('tests\fixtures\reflection\PACKAGE'));
+        $this->assertSame(Package::class, Reflector::of('TESTS\FIXTURES\REFLECTION\package')->name());
     }
 
     public function test_an_unknown_name_fails_every_time_it_is_requested(): void
     {
         foreach ([1, 2] as $attempt) {
             try {
-                Reflector::of('Tests\Fixtures\Reflection\NoSuchParcel');
+                Reflector::of('Tests\Fixtures\Reflection\NoSuchPackage');
                 $this->fail("Attempt {$attempt} found a class that does not exist.");
             } catch (ClassMissing $missing) {
-                $this->assertStringContainsString('Tests\Fixtures\Reflection\NoSuchParcel', $missing->getMessage());
+                $this->assertStringContainsString('Tests\Fixtures\Reflection\NoSuchPackage', $missing->getMessage());
             }
         }
     }
 
     public function test_the_reflected_object_is_not_kept_alive(): void
     {
-        $parcel = new Parcel();
-        $reference = WeakReference::create($parcel);
+        $package = new Package();
+        $reference = WeakReference::create($package);
 
-        Reflector::of($parcel);
-        unset($parcel);
+        Reflector::of($package);
+        unset($package);
 
         $this->assertNull($reference->get());
     }
@@ -75,7 +75,7 @@ final class ReflectorCatalogueTest extends ReflectionTestCase
 
         $this->assertSame(Labelled::class, Reflector::of(Labelled::class)->name());
         $this->assertSame(Stamped::class, Reflector::of(Stamped::class)->name());
-        $this->assertSame(ParcelSize::class, Reflector::of(ParcelSize::Small)->name());
+        $this->assertSame(PackageSize::class, Reflector::of(PackageSize::Small)->name());
         $this->assertSame($anonymous::class, Reflector::of($anonymous)->name());
         $this->assertSame(Reflector::of($anonymous), Reflector::of($anonymous::class));
         $this->assertSame(ArrayObject::class, Reflector::of('arrayobject')->name());
@@ -83,15 +83,15 @@ final class ReflectorCatalogueTest extends ReflectionTestCase
 
     public function test_reflectors_are_shared_only_within_their_application_catalogue(): void
     {
-        $first = Reflector::of(Parcel::class);
+        $first = Reflector::of(Package::class);
         $container = new Container();
         $container->singleton(ReflectionCatalogue::class);
         Container::setInstance($container);
 
-        $second = Reflector::of(Parcel::class);
+        $second = Reflector::of(Package::class);
 
         $this->assertNotSame($first, $second);
-        $this->assertSame($second, Reflector::of(Parcel::class));
+        $this->assertSame($second, Reflector::of(Package::class));
     }
 
     public function test_reflection_works_before_any_application_exists(): void

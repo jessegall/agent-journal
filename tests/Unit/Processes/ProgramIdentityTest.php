@@ -26,7 +26,7 @@ final class ProgramIdentityTest extends TestCase
 {
     private const string SPACED_PROGRAM = 'my tool';
 
-    public function test_a_path_and_a_bare_name_share_the_family_and_keep_their_own_token(): void
+    public function test_a_path_and_a_bare_name_share_the_family_and_keep_their_token(): void
     {
         $byPath = $this->program('/opt/tools/acme verify');
         $byName = $this->program('acme verify');

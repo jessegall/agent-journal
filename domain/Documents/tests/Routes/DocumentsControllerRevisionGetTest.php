@@ -22,7 +22,7 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'documents.revision')]
 final class DocumentsControllerRevisionGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_revision_opens_on_its_own_page_with_its_text(): void
+    public function test_the_revision_opens_on_its_page_with_its_text(): void
     {
         $call = $this->arrangedCall();
         $this->journal->installProfiles();

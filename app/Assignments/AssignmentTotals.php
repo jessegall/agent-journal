@@ -11,6 +11,6 @@ final readonly class AssignmentTotals
 {
     public function __construct(
         public int $held,
-        public int $room,
+        public int $capacity,
     ) {}
 }

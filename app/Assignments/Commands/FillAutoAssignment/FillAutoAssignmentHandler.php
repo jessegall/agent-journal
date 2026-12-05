@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments\Commands\FillAutoAssignment;
 
 use App\Access\Contracts\CleanupAdmission;
-use App\Assignments\AssignmentRoom;
+use App\Assignments\AssignmentCapacity;
 use App\Assignments\AutoAssignmentAvailability;
 use App\Assignments\AutoAssignmentOutcome;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
@@ -32,7 +32,7 @@ final readonly class FillAutoAssignmentHandler implements CommandHandler
         private AutoAssignmentAvailability $availability,
         private AssignmentProviders $providers,
         private AssignedWorkQuery $work,
-        private AssignmentRoom $room,
+        private AssignmentCapacity $capacity,
     ) {}
 
     /**
@@ -71,15 +71,15 @@ final readonly class FillAutoAssignmentHandler implements CommandHandler
         $holder = AssigneeIdentity::ofActorReference($actor);
         $this->providers->assigneeProvider($holder->type)->requireEligible($holder);
         $held = $this->work->count($type, $holder);
-        $room = min(1, $this->room->available($fact, $held));
+        $capacity = min(1, $this->capacity->available($fact, $held));
 
-        if ($room === 0) {
+        if ($capacity === 0) {
             return AutoAssignmentOutcome::full();
         }
 
         $candidates = $this->providers->candidatesFactory($fact->candidates->type)->open($fact->candidates, $actor);
         $assigner = $this->providers->autoAssigner($type);
-        $candidates = $assigner->pick($actor, $candidates, $room)->ids;
+        $candidates = $assigner->pick($actor, $candidates, $capacity)->ids;
 
         if ($candidates === []) {
             return AutoAssignmentOutcome::noCandidate();

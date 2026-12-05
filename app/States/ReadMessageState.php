@@ -100,7 +100,7 @@ final class ReadMessageState extends AgentState implements ConversationFrame, Du
         return $this->unreadText();
     }
 
-    public function behaviors(): array
+    public function behaviours(): array
     {
         return [
             new PreventsToolUse($this->toolsRemaining(...), $this->actNowText(...), PreventsToolUse::isReadOnly(...)),
@@ -162,7 +162,7 @@ final class ReadMessageState extends AgentState implements ConversationFrame, Du
      */
     public function onMessageSent(MessageSent $event): Generator
     {
-        if ($event->inboxId === $this->inboxId && ! $this->isOwnAgent($event->sender)) {
+        if ($event->inboxId === $this->inboxId && ! $this->isSameAgent($event->sender)) {
             yield $this->readUnreadPage();
         }
     }
@@ -174,7 +174,7 @@ final class ReadMessageState extends AgentState implements ConversationFrame, Du
      */
     public function onMessageRead(MessageRead $event): Generator
     {
-        if ($event->inboxId !== $this->inboxId || ! $this->isOwnAgent($event->reader)) {
+        if ($event->inboxId !== $this->inboxId || ! $this->isSameAgent($event->reader)) {
             return;
         }
 
@@ -193,7 +193,7 @@ final class ReadMessageState extends AgentState implements ConversationFrame, Du
      */
     public function onInboxLeft(InboxLeft $event): void
     {
-        if ($event->inboxId === $this->inboxId && $this->isOwnAgent($event->actor)) {
+        if ($event->inboxId === $this->inboxId && $this->isSameAgent($event->actor)) {
             $this->unreadIds = [];
         }
     }
@@ -229,7 +229,7 @@ final class ReadMessageState extends AgentState implements ConversationFrame, Du
         return $this->unreadIds !== [];
     }
 
-    private function isOwnAgent(ActorReference $actor): bool
+    private function isSameAgent(ActorReference $actor): bool
     {
         return $actor->isAgentOf($this->agentId);
     }

@@ -31,7 +31,7 @@ final readonly class InboxEligibility implements InboxEligibilityContract
         return $this->isOwner($user) || $permission->isHeldByMembers();
     }
 
-    public function invitableUserIds(int $limit): array
+    public function userIdsThatCanBeInvited(int $limit): array
     {
         return User::resolveEnabledIds($limit);
     }

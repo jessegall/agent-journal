@@ -18,17 +18,17 @@ final readonly class PageChangeBroadcastLog
 {
     public function __construct(private LoggerInterface $log) {}
 
-    public function record(JobProcessing $processing): void
+    public function record(JobProcessing $reading): void
     {
-        if (! in_array($processing->job->resolveName(), [PageChanged::class, AgentActivityChanged::class], true)) {
+        if (! in_array($reading->job->resolveName(), [PageChanged::class, AgentActivityChanged::class], true)) {
             return;
         }
 
-        $queuedAt = (int) $processing->job->payload()['createdAt'];
+        $queuedAt = (int) $reading->job->payload()['createdAt'];
 
         $this->log->info('A page change is being broadcast.', [
-            'job' => $processing->job->uuid(),
-            'queue' => $processing->job->getQueue(),
+            'job' => $reading->job->uuid(),
+            'queue' => $reading->job->getQueue(),
             'waited_seconds' => max(0, CarbonImmutable::now()->getTimestamp() - $queuedAt),
         ]);
     }

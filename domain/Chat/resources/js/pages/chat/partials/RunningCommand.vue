@@ -5,7 +5,7 @@ import Dot from "@components/feedback/Dot.vue";
 import { agentStateWords } from "@components/display/agentState";
 import type { RunningCommandData } from "@shared/runningCommands";
 import { useRunningCommand } from "../../../composables/useRunningCommand";
-import { agentStateOf } from "../../../sessionLooks";
+import { agentStateOf } from "../../../sessionStyles";
 
 /**
  * The line above the composer: the one dot of the chat, in the agent's state, beside its words: the command it runs,

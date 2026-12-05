@@ -47,7 +47,7 @@ final class FolderWalkerTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_one_level_is_the_folders_own_entries_sorted_without_dot_entries_or_closed_folders(): void
+    public function test_one_level_is_the_folders_entries_sorted_without_dot_entries_or_closed_folders(): void
     {
         $this->assertSame(
             ['.hidden', 'a.php', 'b.txt', 'empty', 'l1', 'mods', 'sub'],

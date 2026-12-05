@@ -36,7 +36,7 @@ final class FilesServiceTest extends TestCase
         $this->assertSame(ProjectCode::current()->folder($pattern), $this->app->make(FilesContract::class)->codeFolder($pattern));
     }
 
-    public function test_a_test_points_a_place_at_its_own_folder_and_reads_there(): void
+    public function test_a_test_points_a_place_at_its_folder_and_reads_there(): void
     {
         $folder = $this->placeInTemporaryFolder(Place::SharingSecrets);
         file_put_contents("{$folder}/gateway-token", 'secret');

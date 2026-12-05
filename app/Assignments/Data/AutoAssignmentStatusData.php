@@ -25,7 +25,7 @@ final class AutoAssignmentStatusData extends Data
         public readonly string|Optional $candidates = new Optional(),
         public readonly int|Optional $size = new Optional(),
         public readonly int|Optional $held = new Optional(),
-        public readonly int|Optional $room = new Optional(),
+        public readonly int|Optional $capacity = new Optional(),
         public readonly CarbonImmutable|Optional $lastAssignedAt = new Optional(),
     ) {}
 
@@ -42,7 +42,7 @@ final class AutoAssignmentStatusData extends Data
                 ->map(fn (AssignmentTotals $totals) => $totals->held)
                 ->getOrElse(Optional::create()),
             'room' => $status->totals
-                ->map(fn (AssignmentTotals $totals) => $totals->room)
+                ->map(fn (AssignmentTotals $totals) => $totals->capacity)
                 ->getOrElse(Optional::create()),
             'lastAssignedAt' => $status->lastAssignedAt
                 ->getOrElse(Optional::create()),

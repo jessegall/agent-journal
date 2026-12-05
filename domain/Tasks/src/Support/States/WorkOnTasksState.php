@@ -20,8 +20,8 @@ use App\States\Contracts\Work\WorkState;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\Support\Data\RecordIdentity;
+use Domain\Tasks\Commands\ClearTaskFocus\ClearTaskFocusCommand;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
-use Domain\Tasks\Commands\UnfocusTask\UnfocusTaskCommand;
 use Domain\Tasks\Data\TaskInHand;
 use Domain\Tasks\Data\TasksInHand;
 use Domain\Tasks\Events\TaskBlocked;
@@ -99,9 +99,9 @@ final class WorkOnTasksState extends AgentState implements DurableState, Finishi
         return $this->focusCommand();
     }
 
-    public function onExit(): UnfocusTaskCommand
+    public function onExit(): ClearTaskFocusCommand
     {
-        return new UnfocusTaskCommand($this->tasks->focused()->taskId);
+        return new ClearTaskFocusCommand($this->tasks->focused()->taskId);
     }
 
     // ----------[ Hooks ]----------

@@ -57,7 +57,7 @@ final readonly class ChildPageScan implements FileScan
         $targetRequests = array_filter($finder->findInstanceOf($file->statements, Class_::class), self::isTargetRequest(...));
 
         foreach ($targetRequests as $request) {
-            foreach ($finder->find($request->stmts, self::isOwnTargetIdRead(...)) as $read) {
+            foreach ($finder->find($request->stmts, self::isSelfTargetIdRead(...)) as $read) {
                 $results[] = ['line' => $read->getStartLine(), 'fault' => 'reads its target\'s id under a name of its own: use targetId() and override idOf()'];
             }
         }
@@ -121,7 +121,7 @@ final readonly class ChildPageScan implements FileScan
     /**
      * A method of a target request that hands out its target's id or key as text, where targetId() does.
      */
-    private static function isOwnTargetIdRead(Node $node): bool
+    private static function isSelfTargetIdRead(Node $node): bool
     {
         if (! $node instanceof ClassMethod || ! $node->returnType instanceof Identifier) {
             return false;

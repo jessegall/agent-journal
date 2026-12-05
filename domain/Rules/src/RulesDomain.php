@@ -148,7 +148,7 @@ final class RulesDomain extends Domain implements
         return [Rule::linkType() => RuleRecordProvider::class];
     }
 
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [
             SearchSource::make(

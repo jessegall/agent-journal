@@ -235,7 +235,7 @@ final readonly class ToolShellRules
             OptionGrammar::valued(OperandType::Path, '-i'),
         );
 
-        $information = ArgumentGrammar::none()->withOptions(
+        $configurationGrammar = ArgumentGrammar::none()->withOptions(
             OptionGrammar::flag('-v', '--version'),
             OptionGrammar::flag('-m'),
             OptionGrammar::flag('-i'),
@@ -261,7 +261,7 @@ final readonly class ToolShellRules
                 $login,
                 ShellClassSet::of(ShellClass::Network, ShellClass::ProcessControl),
             ),
-            ShellRule::forProgram('core.php.information', $php, [], $information, $read),
+            ShellRule::forProgram('core.php.information', $php, [], $configurationGrammar, $read),
         ];
     }
 

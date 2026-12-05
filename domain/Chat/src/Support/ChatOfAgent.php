@@ -27,7 +27,7 @@ final readonly class ChatOfAgent implements AgentConversationOpening
 
     public const string OPTIONS = 'More ways to open the chat';
 
-    public function __construct(private ChatDirectory $chats, private CurrentActor $actors) {}
+    public function __construct(private ChatCatalogue $chats, private CurrentActor $actors) {}
 
     public function openingOf(string $agentId): PageActionData|null
     {

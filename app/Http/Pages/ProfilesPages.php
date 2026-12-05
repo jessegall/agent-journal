@@ -37,7 +37,7 @@ use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Profiles\Data\ScriptDiagnostic;
 use App\Profiles\Enums\AuthorizationType;
-use App\Profiles\Enums\CommandDirectory;
+use App\Profiles\Enums\CommandFolder;
 use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\Enums\ProfileChangeType;
 use App\Records\Contracts\TypeProvider;
@@ -99,7 +99,7 @@ final class ProfilesPages implements LoaderProvider, NavigationProvider, TypePro
             UsageWindowSlot::class,
 
             AuthorizationType::class,
-            CommandDirectory::class,
+            CommandFolder::class,
             PolicyOriginType::class,
             ProfileChangeType::class,
         ];

@@ -83,7 +83,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     /**
      * @var array<string, true>
      */
-    private array $parked = [];
+    private array $held = [];
 
     /**
      * Whether a restart of the session is open, so work waits until it is applied or failed.
@@ -228,7 +228,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $isClaimed = in_array($event->originKey, $this->attempt->originKeys ?? [], true)
             || isset($this->attemptTexts[$event->originKey]);
 
-        if (isset($this->parked[$event->originKey]) || $isClaimed) {
+        if (isset($this->held[$event->originKey]) || $isClaimed) {
             return;
         }
 
@@ -401,7 +401,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             $tries = $this->retries[$originKey] ?? 0;
 
             if ($tries >= self::RETRY_LIMIT) {
-                $this->parked[$originKey] = true;
+                $this->held[$originKey] = true;
 
                 continue;
             }

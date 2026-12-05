@@ -28,7 +28,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 #[TestsMachinery(ChatMarkRegistry::class)]
 final class ChatMarkRegistryTest extends TestCase
 {
-    public function test_an_event_takes_its_own_factory_before_its_group(): void
+    public function test_an_event_takes_its_factory_before_its_group(): void
     {
         $registry = $this->app->make(ChatMarkRegistry::class);
 

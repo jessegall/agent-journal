@@ -8,7 +8,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
-use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\AcknowledgesContextLines;
@@ -38,7 +38,7 @@ use PhpOption\Some;
 /**
  * The immutable frame order of an agent's stack, with hook decisions collected from its live snapshot.
  */
-final readonly class AgentStack implements HookDecider
+final readonly class AgentStack implements HookResponder
 {
     /**
      * The most frames one stack holds, a guard against a state that pushes in a loop; a real stack is a few deep.
@@ -269,7 +269,7 @@ final readonly class AgentStack implements HookDecider
         return $this->liveFrameFor($state) !== null;
     }
 
-    public function hasRoom(): bool
+    public function hasCapacity(): bool
     {
         return count($this->frames) < self::DEPTH_LIMIT;
     }
@@ -329,7 +329,7 @@ final readonly class AgentStack implements HookDecider
             return $this;
         }
 
-        if (! $this->hasRoom()) {
+        if (! $this->hasCapacity()) {
             throw StackTooDeep::for($this->target->description(), self::DEPTH_LIMIT);
         }
 

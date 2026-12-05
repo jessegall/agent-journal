@@ -97,7 +97,7 @@ final class MemoryDomain extends Domain implements
         ];
     }
 
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [SearchSource::make('memory', 'Memories', Icon::Memory, MemorySearchAccess::class, MemorySearchProvider::class)];
     }

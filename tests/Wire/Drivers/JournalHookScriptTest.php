@@ -108,7 +108,7 @@ final class JournalHookScriptTest extends TestCase
         }
     }
 
-    public function test_the_tokens_the_context_holds_ride_along_read_from_the_transcripts_last_lines(): void
+    public function test_the_tokens_the_context_holds_come_along_read_from_the_transcripts_last_lines(): void
     {
         $this->reply(new HookResponse('', '', 0), 200);
         $transcript = "{$this->folder}/transcript.jsonl";

@@ -22,7 +22,7 @@ final readonly class ActorStackSessionProvider implements ActorStackSessionProvi
     /**
      * @return list<string>
      */
-    public function admittableSessions(): array
+    public function sessionsAllowedToStart(): array
     {
         if ($this->session->hasSession()) {
             return [$this->session->sessionId()];

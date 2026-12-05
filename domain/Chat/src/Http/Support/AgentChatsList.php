@@ -12,7 +12,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Inboxes\Models\Inbox;
 use App\Support\NumberedPage;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -57,7 +57,7 @@ final readonly class AgentChatsList implements AgentRecordList
     {
         $agent = ActorReference::ofClass(Agent::class, $agentId);
 
-        return ChatDirectory::conversations()->attachedTo($agent);
+        return ChatCatalogue::conversations()->attachedTo($agent);
     }
 
     private function rowOf(Inbox $chat): ListPageItemData

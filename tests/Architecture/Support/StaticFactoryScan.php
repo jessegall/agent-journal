@@ -60,7 +60,7 @@ final readonly class StaticFactoryScan implements FileScan
         foreach ($functions as $function) {
             $seen = [];
 
-            foreach (self::ownStaticCalls($function) as $call) {
+            foreach (self::selfStaticCalls($function) as $call) {
                 if (! $call->class instanceof Node\Name || ! $call->name instanceof Node\Identifier) {
                     continue;
                 }
@@ -108,7 +108,7 @@ final readonly class StaticFactoryScan implements FileScan
      *
      * @return list<Expr\StaticCall>
      */
-    private static function ownStaticCalls(FunctionLike $function): array
+    private static function selfStaticCalls(FunctionLike $function): array
     {
         $calls = [];
         $pending = $function->getStmts() ?? [];

@@ -10,7 +10,7 @@ use App\States\StateLoading\StateValues;
 use App\States\Support\StateLoading\StateBuilder;
 use Tests\Fixtures\Hooks\StateLoading\KeptValuesState;
 use Tests\Fixtures\Hooks\States\FinishedSubjects;
-use Tests\Fixtures\Web\Types\ShelfStatus;
+use Tests\Fixtures\Web\Types\BookcaseStatus;
 use Tests\TestCase;
 
 /**
@@ -31,23 +31,23 @@ final class StateBuilderTest extends TestCase
 
     public function test_a_saved_state_is_built_again_with_every_value_it_kept(): void
     {
-        $state = $this->build(['subject' => 'a', 'number' => 3, 'shelf' => 'closed', 'names' => ['x', 'y']]);
+        $state = $this->build(['subject' => 'a', 'number' => 3, 'bookcase' => 'closed', 'names' => ['x', 'y']]);
         $state->close();
 
         $built = $this->build(StateValues::of($state));
 
         $this->assertSame(StateValues::of($state), StateValues::of($built));
-        $this->assertSame(ShelfStatus::Closed, $built->shelf());
+        $this->assertSame(BookcaseStatus::Closed, $built->bookcase());
         $this->assertTrue($built->isFinished());
     }
 
     public function test_a_collaborator_is_given_by_the_container_and_never_saved(): void
     {
-        $state = $this->build(['subject' => 'a', 'number' => 3, 'shelf' => 'open', 'names' => []]);
+        $state = $this->build(['subject' => 'a', 'number' => 3, 'bookcase' => 'open', 'names' => []]);
 
         $this->assertSame($this->finished, $state->finished());
         $this->assertEqualsCanonicalizing(
-            ['subject', 'number', 'shelf', 'names', 'isOpen', 'counted'],
+            ['subject', 'number', 'bookcase', 'names', 'isOpen', 'counted'],
             array_keys(StateValues::of($state)),
         );
     }
@@ -56,14 +56,14 @@ final class StateBuilderTest extends TestCase
     {
         $this->expectExceptionObject(StateValuesRefused::missing('test.kept', 1, 'number'));
 
-        $this->build(['subject' => 'a', 'shelf' => 'open', 'names' => []]);
+        $this->build(['subject' => 'a', 'bookcase' => 'open', 'names' => []]);
     }
 
     public function test_a_value_of_the_wrong_type_is_refused(): void
     {
         $this->expectException(StateValuesRefused::class);
 
-        $this->build(['subject' => 'a', 'number' => 3, 'shelf' => 'lost', 'names' => []]);
+        $this->build(['subject' => 'a', 'number' => 3, 'bookcase' => 'lost', 'names' => []]);
     }
 
     /**

@@ -80,11 +80,11 @@ final readonly class CopyingFactoryScan implements FileScan
      */
     private static function valuesOf(Expr $built): array
     {
-        if ($built instanceof New_ && self::isOwn($built->class)) {
+        if ($built instanceof New_ && self::isSelf($built->class)) {
             return array_values(array_map(fn (Arg $argument) => $argument->value, $built->getArgs()));
         }
 
-        $isFrom = $built instanceof StaticCall && self::isOwn($built->class) && $built->name instanceof Identifier
+        $isFrom = $built instanceof StaticCall && self::isSelf($built->class) && $built->name instanceof Identifier
             && $built->name->toString() === 'from' && ! $built->isFirstClassCallable();
         $array = $isFrom && count($built->getArgs()) === 1 ? $built->getArgs()[0]->value : null;
 
@@ -95,7 +95,7 @@ final readonly class CopyingFactoryScan implements FileScan
         return array_values(array_map(fn (ArrayItem $item) => $item->value, $array->items));
     }
 
-    private static function isOwn(mixed $class): bool
+    private static function isSelf(mixed $class): bool
     {
         return $class instanceof Name && in_array($class->toString(), ['self', 'static'], true);
     }

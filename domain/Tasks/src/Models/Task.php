@@ -255,18 +255,18 @@ final class Task extends JournalModel implements
      * Who works on the task's latest run, with the runner's label when the caller may see it, and the agent whose focus
      * the task is in; it runs now while the task is started and an actor holds it.
      *
-     * @param  Option<ActorReference>  $focuser
+     * @param  Option<ActorReference>  $focusingAgent
      */
     public function executionBy(
         ActorReference $runner,
         ActorNames $labels,
         bool $isHeld,
-        Option $focuser,
+        Option $focusingAgent,
     ): TaskExecution {
         $actorLabel = $labels->nameOf($runner);
 
         $isRunningNow = $isHeld && $this->status === TaskStatus::Started;
-        $focusedBy = $focuser->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}");
+        $focusedBy = $focusingAgent->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}");
 
         return new TaskExecution(
             $runner->type,
@@ -425,12 +425,17 @@ final class Task extends JournalModel implements
      * @return list<self>
      */
     public static function findMadeByDuring(
-        ActorReference $maker,
+        ActorReference $creator,
         CarbonImmutable $from,
         CarbonImmutable $until,
         int $limit,
     ): array {
-        $tasks = self::query()->madeBy($maker)->createdBetween($from, $until)->oldestMadeFirst()->limit($limit)->get();
+        $tasks = self::query()
+            ->madeBy($creator)
+            ->createdBetween($from, $until)
+            ->oldestMadeFirst()
+            ->limit($limit)
+            ->get();
 
         return array_values($tasks->all());
     }
@@ -546,9 +551,9 @@ final class Task extends JournalModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function madeBy(Builder $query, ActorReference $maker): void
+    protected function madeBy(Builder $query, ActorReference $creator): void
     {
-        $query->where('creator_type', $maker->type)->where('creator_id', $maker->id);
+        $query->where('creator_type', $creator->type)->where('creator_id', $creator->id);
     }
 
     /**

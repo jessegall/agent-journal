@@ -29,7 +29,7 @@ final readonly class ReplayResultHandler implements CommandHandler
      */
     public function handle(ReplayResultCommand $command): string
     {
-        $part = PartRun::ownForUpdate($command->partRunId);
+        $part = PartRun::ownedForUpdate($command->partRunId);
         $run = ProcessRun::findForAnyActor($part->process_run_id);
         $actor = $command->dispatchedBy();
 

@@ -214,7 +214,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
     {
         $reads = EvidenceRead::query()->ofRunReadBy($run, $this->actor())->limit(1_000)->get();
 
-        if (! $reads->contains(fn (EvidenceRead $read) => $read->source === EvidenceSource::Envelope)) {
+        if (! $reads->contains(fn (EvidenceRead $read) => $read->source === EvidenceSource::Message)) {
             return false;
         }
 

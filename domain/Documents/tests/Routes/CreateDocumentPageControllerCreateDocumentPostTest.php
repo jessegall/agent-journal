@@ -29,7 +29,7 @@ final class CreateDocumentPageControllerCreateDocumentPostTest extends GuardedRo
         return DomainBoot::withRequirements(DocumentsDomain::class);
     }
 
-    public function test_the_new_document_opens_at_its_own_address(): void
+    public function test_the_new_document_opens_at_its_address(): void
     {
         $call = $this->arrange($this->journal);
         $this->journal->recordCommands()->recorderReplies($call->replies);
@@ -37,7 +37,7 @@ final class CreateDocumentPageControllerCreateDocumentPostTest extends GuardedRo
         $this->send($call, $call->caller)->assertRedirect(route('documents.document', ['document' => 7], false));
     }
 
-    public function test_a_missing_line_about_it_is_refused_by_the_name_the_form_shows(): void
+    public function test_a_missing_subject_line_is_refused_by_the_name_the_form_shows(): void
     {
         $this->journal->owner();
         $expected = trans('validation.required', ['attribute' => new CreateRecordRequest()->attributes()['abstract']]);

@@ -45,7 +45,7 @@ final class MemoriesListTool extends JournalReadTool
 
     private function page(int $number): ListedPage
     {
-        $page = $this->memories->own($number);
+        $page = $this->memories->owned($number);
         $cards = [];
 
         foreach ($page->cards as $memory) {

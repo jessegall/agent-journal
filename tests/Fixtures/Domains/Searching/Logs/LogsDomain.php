@@ -34,7 +34,7 @@ final class LogsDomain extends Domain
             ->build();
     }
 
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [
             SearchSource::make(

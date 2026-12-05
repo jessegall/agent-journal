@@ -57,10 +57,10 @@ final readonly class ConstructorThrows implements FileScan
             return true;
         }
 
-        /** @var list<MethodCall|StaticCall> $ownCalls */
-        $ownCalls = $finder->find($body, self::isOwnCall(...));
+        /** @var list<MethodCall|StaticCall> $selfCalls */
+        $selfCalls = $finder->find($body, self::isSelfCall(...));
 
-        foreach ($ownCalls as $call) {
+        foreach ($selfCalls as $call) {
             $method = $declared->getMethod(self::calledName($call));
 
             if ($method !== null && $finder->findFirstInstanceOf($method->stmts ?? [], Throw_::class) !== null) {
@@ -74,7 +74,7 @@ final readonly class ConstructorThrows implements FileScan
     /**
      * A call of a method of the class itself: $this->check() or self::check().
      */
-    private static function isOwnCall(Node $node): bool
+    private static function isSelfCall(Node $node): bool
     {
         $isThisCall = $node instanceof MethodCall && $node->var instanceof Variable && $node->var->name === 'this';
         $isSelfCall = $node instanceof StaticCall && $node->class instanceof Name

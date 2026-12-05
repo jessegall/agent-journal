@@ -13,7 +13,7 @@ final class CreateUserCommand extends Command
         {name : The name the user is shown by}
         {email : The address the user signs in with}';
 
-    protected $description = 'Create a user account with its own desk; the password is asked for';
+    protected $description = 'Create a user account with its own service; the password is asked for';
 
     public function handle(CreateNewUser $users): int
     {

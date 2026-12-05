@@ -36,7 +36,7 @@ final class StopCondition extends Data
         public readonly string $executable,
         public readonly array $arguments,
         public readonly array $accessTypes,
-        public readonly string $directory,
+        public readonly string $folder,
         #[Between(1, StopConditions::MOST_CONDITION_SECONDS)]
         public readonly int $timeoutSeconds,
         #[Between(1, self::OUTPUT_BYTES)]
@@ -54,7 +54,7 @@ final class StopCondition extends Data
             $this->executable,
             $this->arguments,
             array_map(fn (AccessType $type) => $type->value, $this->accessTypes),
-            $this->directory,
+            $this->folder,
             $this->timeoutSeconds,
             $this->outputBytes,
         ], JSON_THROW_ON_ERROR);

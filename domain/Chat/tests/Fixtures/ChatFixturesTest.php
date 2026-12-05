@@ -32,7 +32,7 @@ final class ChatFixturesTest extends TestCase
         $this->assertTrue(InboxMember::isAttached($chat->id, $this->journal->actorCalled('Planner')));
     }
 
-    public function test_a_member_takes_away_only_their_own_pin_and_the_message_stays(): void
+    public function test_a_member_takes_away_only_their_pin_and_the_message_stays(): void
     {
         $this->journal->owner()->agent('Planner');
 

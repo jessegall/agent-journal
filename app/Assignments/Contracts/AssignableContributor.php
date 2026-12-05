@@ -12,5 +12,5 @@ interface AssignableContributor
     /**
      * @return array<string, class-string<AssignableProvider>>
      */
-    public function assignables(): array;
+    public function assignableRecords(): array;
 }

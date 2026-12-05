@@ -52,7 +52,7 @@ final readonly class StateEventOriginGuard
             return CommandOriginStatus::Stale;
         }
 
-        if ($result->isFromBehavior()) {
+        if ($result->isFromBehaviour()) {
             return CommandOriginStatus::Eligible;
         }
 

@@ -35,7 +35,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
 
     private const string AFTER_LINE = 'after_line';
 
-    private const string HIGH_WATER = 'high_water';
+    private const string HIGH_LIMIT = 'high_water';
 
     private const array COLUMNS = [
         'id',
@@ -67,13 +67,13 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         }
 
         if ($query->position === null) {
-            $highWater = $this->lines($constraints)->max('id');
+            $highLimit = $this->lines($constraints)->max('id');
 
-            if (! is_string($highWater)) {
+            if (! is_string($highLimit)) {
                 return SearchBatch::nothing();
             }
 
-            return $this->scan($query, self::position(ScoreTier::ExactTitle, '', '', $highWater), $constraints);
+            return $this->scan($query, self::position(ScoreTier::ExactTitle, '', '', $highLimit), $constraints);
         }
 
         return $this->scan($query, $query->position, $constraints);
@@ -86,7 +86,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
     private function scan(SearchQuery $query, SourcePosition $position, AdmittedConstraints $constraints): SearchBatch
     {
         $tier = ScoreTier::from($position->integer(self::TIER));
-        $highWater = $position->text(self::HIGH_WATER);
+        $highLimit = $position->text(self::HIGH_LIMIT);
         $afterTask = $position->text(self::AFTER_TASK);
         $afterLine = $position->text(self::AFTER_LINE);
         $blockSize = max(1, min(self::BLOCK_ROW_LIMIT, $query->budget->remainingCandidates()));
@@ -95,7 +95,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
 
         $block = $this->deadline->within($query->budget->remainingMilliseconds(), fn () => $this->lines($constraints)
             ->whereLike('text', $pattern, caseSensitive: false)
-            ->where('id', '<=', $highWater)
+            ->where('id', '<=', $highLimit)
             ->afterSearchKey($afterTask, $afterLine)
             ->orderBy('task_id')
             ->orderBy('id')
@@ -124,16 +124,16 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         $nextTier = $tier->nextTitleTier();
 
         if ($tierFinished && $nextTier === null) {
-            return SearchBatch::exhausted($highWater, $hits);
+            return SearchBatch::exhausted($highLimit, $hits);
         }
 
-        $next = $this->next($tierFinished, $nextTier, $highWater, $tier, $afterTask, $afterLine);
+        $next = $this->next($tierFinished, $nextTier, $highLimit, $tier, $afterTask, $afterLine);
 
         if ($hits === []) {
-            return SearchBatch::scanning($highWater, $next);
+            return SearchBatch::scanning($highLimit, $next);
         }
 
-        return SearchBatch::more($highWater, $hits, $next);
+        return SearchBatch::more($highLimit, $hits, $next);
     }
 
     /**
@@ -197,28 +197,28 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         ScoreTier $tier,
         string $afterTask,
         string $afterLine,
-        string $highWater,
+        string $highLimit,
     ): SourcePosition {
         return SourcePosition::of([
             self::TIER => $tier->value,
             self::AFTER_TASK => $afterTask,
             self::AFTER_LINE => $afterLine,
-            self::HIGH_WATER => $highWater,
+            self::HIGH_LIMIT => $highLimit,
         ]);
     }
 
     private function next(
         bool $isFinished,
         ScoreTier|null $nextTier,
-        string $highWater,
+        string $highLimit,
         ScoreTier $tier,
         string $afterTask,
         string $afterLine,
     ): SourcePosition {
         if ($isFinished) {
-            return self::position($nextTier, '', '', $highWater);
+            return self::position($nextTier, '', '', $highLimit);
         }
 
-        return self::position($tier, $afterTask, $afterLine, $highWater);
+        return self::position($tier, $afterTask, $afterLine, $highLimit);
     }
 }

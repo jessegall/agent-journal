@@ -91,7 +91,7 @@ final class TestJournalStatesTest extends TestCase
                 ->steps([], fn (StateAssert $state) => $state->isOnTop()->present($task)));
     }
 
-    public function test_a_hook_is_replied_by_the_state_and_the_prior_actor_comes_back(): void
+    public function test_a_hook_is_replied_by_the_state_and_the_previous_actor_comes_back(): void
     {
         $this->journal->actAs('Owner');
 
@@ -103,7 +103,7 @@ final class TestJournalStatesTest extends TestCase
         $this->assertOwnerActs();
     }
 
-    public function test_a_hook_that_fails_still_puts_the_prior_actor_back(): void
+    public function test_a_hook_that_fails_still_puts_the_previous_actor_back(): void
     {
         $this->journal->actAs('Owner');
         $silent = new DriverCapabilities('Silent driver', 'no replies', [], RewriteSupport::WithoutApproval);

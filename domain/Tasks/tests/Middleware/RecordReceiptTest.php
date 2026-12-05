@@ -28,7 +28,7 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\KeepNote\KeepNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RetainNote\RetainNoteCommand;
-use Tests\Fixtures\Modules\Notes\Commands\RoomNote\RoomNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\RoomNote\CapacityNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
@@ -91,7 +91,7 @@ final class RecordReceiptTest extends TestCase
         );
     }
 
-    public function test_a_repeatable_read_assignment_is_receipted_and_replayed(): void
+    public function test_a_repeatable_read_assignment_is_recorded_and_replayed(): void
     {
         $this->prepareCommandReceipt();
         $task = Task::factory()->create(['title' => 'Keyed']);
@@ -116,7 +116,7 @@ final class RecordReceiptTest extends TestCase
         $this->assertSame(1, $rows->count());
     }
 
-    public function test_another_actor_with_the_same_key_runs_its_own_command(): void
+    public function test_another_actor_with_the_same_key_runs_its_command(): void
     {
         $this->prepareRetainedRequestKey();
         $first = $this->retainAs(1, 10, 'mine');
@@ -296,7 +296,7 @@ final class RecordReceiptTest extends TestCase
     /**
      * The setup the ShellReceipt cases share.
      */
-    public function test_a_normal_nested_call_has_no_receipt_of_its_own(): void
+    public function test_a_normal_nested_call_has_no_receipt_alone(): void
     {
         $this->prepareCommandReceipt();
 
@@ -308,11 +308,11 @@ final class RecordReceiptTest extends TestCase
         );
     }
 
-    public function test_a_partition_has_its_own_key_and_the_request_key_stays(): void
+    public function test_a_partition_has_its_key_and_the_request_key_stays(): void
     {
         $this->prepareCommandReceipt();
 
-        $this->app->make(CommandBus::class)->run(new RoomNoteCommand($this->members(), 'Room'));
+        $this->app->make(CommandBus::class)->run(new CapacityNoteCommand($this->members(), 'Room'));
 
         $receipt = ShellReceipt::query()->withoutGlobalScopes()->sole();
         $this->assertNotSame(self::KEY, $receipt->request_key);
@@ -324,13 +324,13 @@ final class RecordReceiptTest extends TestCase
         $this->prepareCommandReceipt();
         $bus = $this->app->make(CommandBus::class);
 
-        $first = $bus->run(new RoomNoteCommand($this->members(), 'Room'));
-        $replay = $bus->run(new RoomNoteCommand($this->members(), 'Room'));
+        $first = $bus->run(new CapacityNoteCommand($this->members(), 'Room'));
+        $replay = $bus->run(new CapacityNoteCommand($this->members(), 'Room'));
 
         $this->assertSame([$first, 1], [$replay, $this->rowCount()]);
 
         $this->assertThrows(
-            fn () => $bus->run(new RoomNoteCommand($this->members(), 'Renamed')),
+            fn () => $bus->run(new CapacityNoteCommand($this->members(), 'Renamed')),
             RequestKeyConflict::class,
         );
     }
@@ -346,7 +346,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame(
             2,
-            ShellReceipt::query()->withoutGlobalScopes()->where('command', RoomNoteCommand::class)->count(),
+            ShellReceipt::query()->withoutGlobalScopes()->where('command', CapacityNoteCommand::class)->count(),
         );
     }
 

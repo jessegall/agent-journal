@@ -10515,10 +10515,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c4db19adc3c5e2557689b63d0aaef5468a243191",
-        "old_path": "app/Domains/Concerns/HasAssignables.php",
-        "old_class": "App\\Domains\\Concerns\\HasAssignables",
-        "final_path": "app/Domains/Concerns/HasAssignables.php",
-        "final_class": "App\\Domains\\Concerns\\HasAssignables",
+        "old_path": "app/Domains/Concerns/HasAssignableRecords.php",
+        "old_class": "App\\Domains\\Concerns\\HasAssignableRecords",
+        "final_path": "app/Domains/Concerns/HasAssignableRecords.php",
+        "final_class": "App\\Domains\\Concerns\\HasAssignableRecords",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -36521,10 +36521,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fd8cd44f40923efbda7c5331b8d76052c28b54cc",
-        "old_path": "app/Support/Exceptions/DraftProducerMissing.php",
-        "old_class": "App\\Support\\Exceptions\\DraftProducerMissing",
-        "final_path": "app/Support/Exceptions/DraftProducerMissing.php",
-        "final_class": "App\\Support\\Exceptions\\DraftProducerMissing",
+        "old_path": "app/Support/Exceptions/DraftBuilderMissing.php",
+        "old_class": "App\\Support\\Exceptions\\DraftBuilderMissing",
+        "final_path": "app/Support/Exceptions/DraftBuilderMissing.php",
+        "final_class": "App\\Support\\Exceptions\\DraftBuilderMissing",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -36540,10 +36540,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c3a45b0cfd8642361e9a08a226b75599027dd82e",
-        "old_path": "app/Support/Exceptions/DraftProducerRepeated.php",
-        "old_class": "App\\Support\\Exceptions\\DraftProducerRepeated",
-        "final_path": "app/Support/Exceptions/DraftProducerRepeated.php",
-        "final_class": "App\\Support\\Exceptions\\DraftProducerRepeated",
+        "old_path": "app/Support/Exceptions/DraftBuilderRepeated.php",
+        "old_class": "App\\Support\\Exceptions\\DraftBuilderRepeated",
+        "final_path": "app/Support/Exceptions/DraftBuilderRepeated.php",
+        "final_class": "App\\Support\\Exceptions\\DraftBuilderRepeated",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -50214,10 +50214,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1f349fbf921d222bdeb53475993e78da13204175",
-        "old_path": "app/Domains/Support/McpToolDirectory.php",
-        "old_class": "App\\Domains\\Support\\McpToolDirectory",
-        "final_path": "app/Domains/Support/McpToolDirectory.php",
-        "final_class": "App\\Domains\\Support\\McpToolDirectory",
+        "old_path": "app/Domains/Support/McpToolDiscovery.php",
+        "old_class": "App\\Domains\\Support\\McpToolDiscovery",
+        "final_path": "app/Domains/Support/McpToolDiscovery.php",
+        "final_class": "App\\Domains\\Support\\McpToolDiscovery",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -73299,10 +73299,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d34ef11d526a99886428e0a0c389f8d342422b87",
-        "old_path": "app/Assignments/AssignmentRoom.php",
-        "old_class": "App\\Assignments\\AssignmentRoom",
-        "final_path": "app/Assignments/AssignmentRoom.php",
-        "final_class": "App\\Assignments\\AssignmentRoom",
+        "old_path": "app/Assignments/AssignmentCapacity.php",
+        "old_class": "App\\Assignments\\AssignmentCapacity",
+        "final_path": "app/Assignments/AssignmentCapacity.php",
+        "final_class": "App\\Assignments\\AssignmentCapacity",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -73850,10 +73850,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1476d58901619f9d26382eeede9065a4093eebea",
-        "old_path": "app/Domains/Bootstrappers/AssignablesBootstrapper.php",
-        "old_class": "App\\Domains\\Bootstrappers\\AssignablesBootstrapper",
-        "final_path": "app/Domains/Bootstrappers/AssignablesBootstrapper.php",
-        "final_class": "App\\Domains\\Bootstrappers\\AssignablesBootstrapper",
+        "old_path": "app/Domains/Bootstrappers/AssignableRecordsBootstrapper.php",
+        "old_class": "App\\Domains\\Bootstrappers\\AssignableRecordsBootstrapper",
+        "final_path": "app/Domains/Bootstrappers/AssignableRecordsBootstrapper.php",
+        "final_class": "App\\Domains\\Bootstrappers\\AssignableRecordsBootstrapper",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84281,10 +84281,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "bb8d0e0d756ef472e37c5a603f1e3252585a4140",
-        "old_path": "app/Support/ReceiptedWrite.php",
-        "old_class": "App\\Support\\ReceiptedWrite",
-        "final_path": "app/Support/ReceiptedWrite.php",
-        "final_class": "App\\Support\\ReceiptedWrite",
+        "old_path": "app/Support/RecordedWrite.php",
+        "old_class": "App\\Support\\RecordedWrite",
+        "final_path": "app/Support/RecordedWrite.php",
+        "final_class": "App\\Support\\RecordedWrite",
         "status": "stay",
         "kind": "class",
         "generator": {

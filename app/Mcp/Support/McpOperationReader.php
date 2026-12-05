@@ -8,7 +8,7 @@ use App\Access\Contracts\OperationRepository;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Support\ReceiptedWrite;
+use App\Support\RecordedWrite;
 
 /**
  * The caller's write under a request key as operations_read and its resource give it: where it stands, its refusal or
@@ -42,7 +42,7 @@ final readonly class McpOperationReader
         return $this->page($operation, $offset);
     }
 
-    private function page(ReceiptedWrite $operation, int $offset): ToolResult
+    private function page(RecordedWrite $operation, int $offset): ToolResult
     {
         $receiptFields = is_array($operation->commandReply)
             ? $operation->commandReply
@@ -114,7 +114,7 @@ final readonly class McpOperationReader
      * @param  list<mixed>  $outcomes
      * @return array{}|array{NextAction}
      */
-    private function nextActions(int $next, array $outcomes, ReceiptedWrite $operation): array
+    private function nextActions(int $next, array $outcomes, RecordedWrite $operation): array
     {
         if ($next >= count($outcomes)) {
             return [];

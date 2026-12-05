@@ -55,7 +55,7 @@ final class RootStateTest extends TestCase
         $this->journal->owner()->agent('Writer');
     }
 
-    public function test_the_guide_is_told_at_the_session_start_and_again_after_each_compaction(): void
+    public function test_the_guide_is_notified_at_the_session_start_and_again_after_each_compaction(): void
     {
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
             ->sessionStarted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())

@@ -7,7 +7,7 @@ import { notifyRunningCommand, type RunningCommandData } from "@shared/runningCo
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 const revealedProps = ref(new Set<string>());
-const purgers: Array<() => void> = [];
+const cleanups: Array<() => void> = [];
 const reads: Array<Record<string, unknown>> = [];
 
 vi.mock("./AgentsAtWorkButton.vue", () => ({ default: { template: "<div />" } }));
@@ -25,8 +25,8 @@ vi.mock("@shared/notifications", () => ({
 }));
 vi.mock("@shared/protectedView", () => ({
     isRevealed: (prop: string) => revealedProps.value.has(prop),
-    onPurge: (purger: () => void) => {
-        purgers.push(purger);
+    onPurge: (cleanup: () => void) => {
+        cleanups.push(cleanup);
 
         return () => undefined;
     },
@@ -103,7 +103,7 @@ function chatWith(
             agentId: "agent-1",
             viewer: "user:user-1",
             participants: [],
-            canManageParticipants: false,
+            canEditParticipants: false,
             capabilities: {
                 canAdd: false,
                 canRemove: false,

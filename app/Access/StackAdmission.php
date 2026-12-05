@@ -73,7 +73,7 @@ final class StackAdmission implements StackAdmissionContract
      */
     public function admitCaller(StackOperationDeadline $deadline, Closure $work): mixed
     {
-        $sessions = $this->stackSessions->admittableSessions();
+        $sessions = $this->stackSessions->sessionsAllowedToStart();
 
         return $this->admittedInOrder($sessions, $sessions, $deadline, $work);
     }

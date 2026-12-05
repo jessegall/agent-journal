@@ -12,9 +12,9 @@ use App\Http\Pages\Resolver;
 use App\Support\ClientDeclarations;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseSubject;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseSubjectResolver;
 use Tests\Fixtures\ClientDeclarations\Library\LendChoiceResolver;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfSubject;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfSubjectResolver;
 
 /**
  * A record menu that opens on a subject is checked at start-up: its subject is read by a resolver, an item built from
@@ -27,37 +27,37 @@ final class MenuDeclarationsTest extends TestCase
 
     public function test_a_subject_menu_and_its_subject_item_are_registered_with_member_settings(): void
     {
-        $menu = Menu::record('shelf', 'Shelf actions', 'shelf')
-            ->forSubject('shelf', ShelfSubject::class, ShelfSubjectResolver::class)
+        $menu = Menu::record('bookcase', 'Bookcase actions', 'bookcase')
+            ->forSubject('bookcase', BookcaseSubject::class, BookcaseSubjectResolver::class)
             ->admitInboxMembers()
             ->allowMemberItems(['library.lend']);
-        $item = MenuItem::fromSubject('lend', 'Lend', 'library.shelf', LendChoiceResolver::class);
+        $item = MenuItem::fromSubject('lend', 'Lend', 'library.bookcase', LendChoiceResolver::class);
 
         $declarations = ClientDeclarations::check([$this->owner([$menu], [$item])]);
-        $registered = $declarations->menu('library.shelf');
+        $registered = $declarations->menu('library.bookcase');
 
-        $this->assertSame(ShelfSubjectResolver::class, $registered->subject?->resolver);
+        $this->assertSame(BookcaseSubjectResolver::class, $registered->subject?->resolver);
         $this->assertTrue($registered->admitsMembers);
         $this->assertSame(['library.lend'], $registered->memberItems);
-        $this->assertSame(['library.lend'], array_map(fn ($each) => $each->key, $declarations->menuItems('library.shelf')));
+        $this->assertSame(['library.lend'], array_map(fn ($each) => $each->key, $declarations->menuItems('library.bookcase')));
     }
 
     public function test_a_subject_read_by_no_resolver_is_refused(): void
     {
         // @phpstan-ignore argument.type (the test hands a class that is no resolver, to see it refused)
-        $menu = Menu::record('shelf', 'Shelf actions', 'shelf')->forSubject('shelf', ShelfSubject::class, ShelfSubject::class);
+        $menu = Menu::record('bookcase', 'Bookcase actions', 'bookcase')->forSubject('bookcase', BookcaseSubject::class, BookcaseSubject::class);
 
-        $this->expectExceptionObject(ClientResolverInvalid::notA('library.shelf', ShelfSubject::class, Resolver::class));
+        $this->expectExceptionObject(ClientResolverInvalid::notA('library.bookcase', BookcaseSubject::class, Resolver::class));
 
         ClientDeclarations::check([$this->owner([$menu], [])]);
     }
 
     public function test_a_subject_item_on_a_menu_without_a_subject_is_refused(): void
     {
-        $menu = Menu::record('shelf', 'Shelf actions', 'shelf');
-        $item = MenuItem::fromSubject('lend', 'Lend', 'library.shelf', LendChoiceResolver::class);
+        $menu = Menu::record('bookcase', 'Bookcase actions', 'bookcase');
+        $item = MenuItem::fromSubject('lend', 'Lend', 'library.bookcase', LendChoiceResolver::class);
 
-        $this->expectExceptionObject(InvalidMenuDeclaration::subjectMissing('Library', 'library.lend', 'library.shelf'));
+        $this->expectExceptionObject(InvalidMenuDeclaration::subjectMissing('Library', 'library.lend', 'library.bookcase'));
 
         ClientDeclarations::check([$this->owner([$menu], [$item])]);
     }

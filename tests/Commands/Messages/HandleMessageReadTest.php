@@ -12,7 +12,7 @@ use App\Messages\Models\MessageHandling;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\MessageWorkScene;
+use Tests\Support\MessageWorkSetup;
 use Tests\TestCase;
 
 /**
@@ -23,7 +23,7 @@ use Tests\TestCase;
 final class HandleMessageReadTest extends TestCase
 {
     use CommitsHookRows;
-    use MessageWorkScene;
+    use MessageWorkSetup;
 
     private const array TABLES = ['messages', 'message_reads', 'message_handlings'];
 

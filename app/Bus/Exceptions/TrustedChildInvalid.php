@@ -13,14 +13,14 @@ use LogicException;
  */
 final class TrustedChildInvalid extends LogicException
 {
-    public static function repeated(string $producer, string $child): self
+    public static function repeated(string $builder, string $child): self
     {
-        return new self("The trusted edge from {$producer} to {$child} is declared twice; declare each pair once.");
+        return new self("The trusted edge from {$builder} to {$child} is declared twice; declare each pair once.");
     }
 
-    public static function unknownChild(string $producer, string $child): self
+    public static function unknownChild(string $builder, string $child): self
     {
-        return new self("The trusted edge from {$producer} names {$child}, which is no registered command.");
+        return new self("The trusted edge from {$builder} names {$child}, which is no registered command.");
     }
 
     public static function entryDiffers(string $child, CommandEntry $declared, CommandEntry $registered): self

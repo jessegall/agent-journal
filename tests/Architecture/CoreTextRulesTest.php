@@ -15,7 +15,7 @@ use Tests\Architecture\Support\DomainFiles;
 final class CoreTextRulesTest extends TestCase
 {
     private const array RULES = [
-        'a desk implements Actor (a desk is not an actor)' => 'implementsActor',
+        'a service implements Actor (a service is not an actor)' => 'implementsActor',
         'binds an interface with #[Bind]' => 'bindsInterface',
         'names a domain from Core (rule 26)' => 'namesDomain',
     ];
@@ -53,7 +53,7 @@ final class CoreTextRulesTest extends TestCase
     public static function plantedFiles(): array
     {
         return [
-            'a desk that is an actor' => [
+            'a service that is an actor' => [
                 'implementsActor',
                 <<<'TEXT'
                 <?php

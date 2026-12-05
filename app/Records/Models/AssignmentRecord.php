@@ -367,7 +367,7 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Readabl
     protected function heldOrSharedBy(Builder $query, AssigneeIdentity $holder, array $shared): void
     {
         $query->where(
-            fn (Builder $own) => $own->where('holder_type', $holder->type)->where('holder_id', $holder->id),
+            fn (Builder $holderQuery) => $holderQuery->where('holder_type', $holder->type)->where('holder_id', $holder->id),
         );
 
         foreach ($shared as $type => $ids) {

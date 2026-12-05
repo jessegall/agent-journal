@@ -93,7 +93,7 @@ final class ProfileRun extends JournalModel implements ReadableModel
         string $definitionDigest,
         string $reference,
     ): self {
-        $runs = self::query()->acrossActors()->ownedBy($actor)->aboutWork($work->key);
+        $runs = self::query()->acrossActors()->ownedBy($actor)->ofWork($work->key);
 
         $run = (clone $runs)->underTrigger($reference)->first() ?? (clone $runs)->unfinished()->first();
 
@@ -247,7 +247,7 @@ final class ProfileRun extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function aboutWork(Builder $query, string $work): void
+    protected function ofWork(Builder $query, string $work): void
     {
         $query->where('work', $work);
     }

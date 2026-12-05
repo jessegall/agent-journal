@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands;
 
-use Domain\Shelf\Models\Book;
+use Domain\Bookcase\Models\Book;
 use Tests\TestCase;
 
 /**

@@ -1,5 +1,5 @@
 import { load, LoaderCancelled, chatEarlierOutput, chatLaterOutput } from "@shared/loaders";
-import { listenOnOwnChannel } from "@shared/liveEvents";
+import { listenOnUserChannel } from "@shared/liveEvents";
 import type { EarlierOutputData, LaterOutputData, OutputBlockData } from "@generated/types/chat";
 import { computed, onScopeDispose, ref, watch } from "vue";
 
@@ -145,7 +145,7 @@ export function useTerminalOutput(sent: () => TerminalOutput) {
         return after === -1 ? blocks.value.length : after;
     }
 
-    const stopListening = listenOnOwnChannel(OUTPUT_CHANGED_EVENT, (payload) => {
+    const stopListening = listenOnUserChannel(OUTPUT_CHANGED_EVENT, (payload) => {
         const runId = (payload as { runId?: string }).runId;
 
         if (later.value !== null && runId === later.value.runId) void readLater();

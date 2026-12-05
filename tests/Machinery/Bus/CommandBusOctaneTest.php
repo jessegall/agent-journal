@@ -19,7 +19,7 @@ use Tests\Support\TestIds;
 #[TestsMachinery(CommandBus::class)]
 final class CommandBusOctaneTest extends CommandBusTestCase
 {
-    public function test_each_request_gets_its_own_bus_with_its_own_actor(): void
+    public function test_each_request_gets_its_bus_with_its_actor(): void
     {
         $this->installCommandModules();
         $this->journal->actAsUserId(TestIds::of(1));

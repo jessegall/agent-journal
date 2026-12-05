@@ -28,7 +28,7 @@ interface AssignmentStorage
      * Gives an unheld record to the holder and answers the record's assignment afterwards: the new one, or the one
      * another transaction made first.
      */
-    public function assignIfUnheld(RecordIdentity $record, AssigneeIdentity $holder): Assignment;
+    public function assignIfUnassigned(RecordIdentity $record, AssigneeIdentity $holder): Assignment;
 
     /**
      * Replaces the record's assignment with a new row for the holder, so the old reference no longer matches.

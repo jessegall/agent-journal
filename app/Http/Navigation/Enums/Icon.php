@@ -14,7 +14,7 @@ enum Icon: string
     case Plan = 'plan';
     case Tasks = 'todos';
     case Rules = 'rules';
-    case Docs = 'docs';
+    case Documents = 'docs';
     case Activity = 'activity';
     case Accounts = 'accounts';
     case Connections = 'connections';

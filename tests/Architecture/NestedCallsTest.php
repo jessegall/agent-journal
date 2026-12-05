@@ -28,7 +28,7 @@ final class NestedCallsTest extends TestCase
         preg_match_all('#NestedCalls/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['ParcelDesk:16', 'ParcelDesk:21', 'ParcelDesk:26', 'ParcelDesk:31'],
+            ['PackageService:16', 'PackageService:21', 'PackageService:26', 'PackageService:31'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

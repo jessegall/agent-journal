@@ -27,7 +27,7 @@ final class InboxMembersTest extends TestCase
         $this->assertSame(InboxMembers::of([$ada, $bob])->key(), InboxMembers::of([$bob, $ada])->key());
     }
 
-    public function test_one_member_is_a_valid_set_of_its_own(): void
+    public function test_one_member_is_a_valid_set_alone(): void
     {
         $ada = ActorReference::forUser(self::ADA);
 

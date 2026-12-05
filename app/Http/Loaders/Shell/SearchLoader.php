@@ -11,7 +11,7 @@ use App\Http\Palette\Data\SearchInput;
 use App\Mcp\Support\DeclaredSearch;
 use App\Records\Contracts\RecordRepository;
 use App\Search\Contracts\RecordSearch;
-use App\Search\Contracts\SearchSourceDirectory as SearchSourceDirectoryContract;
+use App\Search\Contracts\SearchSourceCatalogue as SearchSourceCatalogueContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\DeclaredSearchable;
 use App\Search\Dtos\SearchOutput;
@@ -34,8 +34,8 @@ final readonly class SearchLoader
     private const string TOO_SHORT = 'too_short';
 
     public function __construct(
-        private RecordSearch $coordinator,
-        private SearchSourceDirectoryContract $eligibility,
+        private RecordSearch $main,
+        private SearchSourceCatalogueContract $eligibility,
         private RecordRepository $records,
         private CurrentActor $actors,
         private SearchOwnerService $owners,
@@ -58,7 +58,7 @@ final readonly class SearchLoader
             continuation: $input->continuation,
         );
 
-        $output = $this->coordinator->search($owner, $reader, $request);
+        $output = $this->main->search($owner, $reader, $request);
 
         return $this->dataOf($output);
     }

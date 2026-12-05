@@ -45,7 +45,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         }
 
         $parts = $run->parts()->bySyntaxNodeThenAttempt()->limit(ProcessRun::PART_LIMIT)->get();
-        $envelopes = array_values($parts->map($this->envelopeOf(...))->all());
+        $envelopes = array_values($parts->map($this->messageOf(...))->all());
         $shown = RunOutcome::resolveVersionOf($run->id);
 
         yield new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
@@ -55,9 +55,9 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         return NumberedOutputRead::from(['run' => $run->id, 'parts' => $lines, 'tail' => $tail]);
     }
 
-    private function envelopeOf(PartRun $part): EvidenceRange
+    private function messageOf(PartRun $part): EvidenceRange
     {
-        return EvidenceRange::envelope($part->id);
+        return EvidenceRange::message($part->id);
     }
 
     private function describe(ProcessRun $run, PartRun $part): string

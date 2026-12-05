@@ -15,7 +15,7 @@ final class StartScenariosTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_second_task_of_the_same_worker_and_a_task_of_another_worker_keep_their_own_runs(): void
+    public function test_a_second_task_of_the_same_worker_and_a_task_of_another_worker_keep_their_runs(): void
     {
         $first = $this->journal->startScenario(AgentMidTask::class);
         $second = $this->journal->startScenario(new StartNamedTask(owner: 'Jo', worker: 'Writer', task: 'Edit'));

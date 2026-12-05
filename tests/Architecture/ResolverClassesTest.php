@@ -63,11 +63,11 @@ final class ResolverClassesTest extends TestCase
             return false;
         }
 
-        $own = array_filter(
+        $declared = array_filter(
             new ReflectionClass($class)->getMethods(ReflectionMethod::IS_PUBLIC),
             fn (ReflectionMethod $method) => ! in_array($method->getName(), ['__construct', '__invoke'], true),
         );
-        $names = array_values(array_map(fn (ReflectionMethod $method) => $method->getName(), $own));
+        $names = array_values(array_map(fn (ReflectionMethod $method) => $method->getName(), $declared));
 
         return $names === ['resolve'] && new ReflectionMethod($class, 'resolve')->getNumberOfParameters() === 0;
     }

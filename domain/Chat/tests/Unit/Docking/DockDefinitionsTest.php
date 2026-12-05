@@ -41,7 +41,7 @@ final class DockDefinitionsTest extends TestCase
 {
     private const string SUMMARIZED_TYPE = 'fixtures.summarized';
 
-    public function test_every_record_type_docks_and_one_with_no_owner_of_its_own_uses_the_fallback(): void
+    public function test_every_record_type_docks_and_one_with_no_owner_of_its_uses_the_fallback(): void
     {
         $types = $this->app->make(RecordRepository::class)->types();
 

@@ -5,7 +5,7 @@ import Dot from "@components/feedback/Dot.vue";
 import { load, chatSubagents } from "@shared/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
 import { computed, ref, watch } from "vue";
-import { agentStates } from "../../../sessionLooks";
+import { agentStates } from "../../../sessionStyles";
 
 /**
  * The chat bar's way to the subagents the chosen agent dispatched, with a working dot while one of them works; hidden

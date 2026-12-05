@@ -99,7 +99,7 @@ const rows = computed((): LogRow[] => {
 function lastReplyAfter(run: ChatRun): string {
     const last = rows.value.at(-1)?.entry;
 
-    if (last === undefined || last.message === undefined || isOwn(last) || run.state === "active") {
+    if (last === undefined || last.message === undefined || isSelf(last) || run.state === "active") {
         return "";
     }
 
@@ -118,7 +118,7 @@ const runsByRow = computed(() => {
             if (entry.message === undefined) return false;
 
             const written = Date.parse(entry.createdAt);
-            return mark ? written > time : !isOwn(entry) && written >= time;
+            return mark ? written > time : !isSelf(entry) && written >= time;
         });
         const key = reply?.entry.id ?? (mark ? "" : lastReplyAfter(run));
         runs.set(key, [...(runs.get(key) ?? []), run]);
@@ -157,7 +157,7 @@ function turnOf(row: LogRow): string | null {
         return ACTING_AGENT;
     }
 
-    return row.entry.author?.startsWith("agent:") === true && !isOwn(row.entry) ? row.entry.author : null;
+    return row.entry.author?.startsWith("agent:") === true && !isSelf(row.entry) ? row.entry.author : null;
 }
 
 /** The rows as the design spaces them: each agent turn close together, with the day that starts above it. */
@@ -175,7 +175,7 @@ function continuesRun(turnRows: LogRow[], index: number): boolean {
     const previous = index === 0 ? null : turnRows[index - 1].entry;
 
     return (
-        previous !== null && previous.type === "message" && !isOwn(entry) && previous.groupNumber === entry.groupNumber
+        previous !== null && previous.type === "message" && !isSelf(entry) && previous.groupNumber === entry.groupNumber
     );
 }
 
@@ -189,10 +189,10 @@ useChatScroll(
     spacer,
     () => rows.value.map((row) => row.entry.id),
     () => props.pending.at(-1)?.key,
-    () => props.entries.filter((entry) => entry.type === "message" && isOwn(entry)).at(-1)?.id,
+    () => props.entries.filter((entry) => entry.type === "message" && isSelf(entry)).at(-1)?.id,
 );
 
-function isOwn(entry: ChatEntryData): boolean {
+function isSelf(entry: ChatEntryData): boolean {
     return entry.author === props.viewer;
 }
 
@@ -210,7 +210,7 @@ function driverOf(entry: ChatEntryData): string | null {
 
 /** What a screen reader says for a message: who wrote it, with the driver for an agent. */
 function rowLabel(entry: ChatEntryData): string {
-    if (isOwn(entry)) {
+    if (isSelf(entry)) {
         return "You";
     }
 
@@ -263,7 +263,7 @@ const isEmpty = computed(
                         <template v-else-if="entry.question !== undefined">
                             <QuestionCard
                                 :question="entry.question"
-                                :asked-by="isOwn(entry) ? 'you' : nameOf(entry)"
+                                :asked-by="isSelf(entry) ? 'you' : nameOf(entry)"
                                 :time="time"
                                 :conversation-prop="conversationProp"
                             />
@@ -272,7 +272,7 @@ const isEmpty = computed(
                             <div
                                 :data-scroll-key="entry.id"
                                 :class="
-                                    isOwn(entry)
+                                    isSelf(entry)
                                         ? 'group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end'
                                         : 'contents'
                                 "
@@ -280,7 +280,7 @@ const isEmpty = computed(
                                 <MessageRow
                                     :message="entry.message"
                                     :time="time"
-                                    :is-own="isOwn(entry)"
+                                    :is-self="isSelf(entry)"
                                     :continues-run="continuesRun(turn.rows, index)"
                                     :label="rowLabel(entry)"
                                     :name="nameOf(entry)"

@@ -262,7 +262,7 @@ final class MoveToolTest extends TestCase
         );
     }
 
-    public function test_a_kept_class_that_injects_the_old_one_calls_its_own_methods_after_the_merge(): void
+    public function test_a_kept_class_that_injects_the_old_one_calls_its_methods_after_the_merge(): void
     {
         file_put_contents($this->tree.'/app/Values/Old.php', "<?php\n\nnamespace App\\Values;\n\nfinal readonly class Old\n{\n    public function size(): int\n    {\n        return 1;\n    }\n}\n");
         file_put_contents($this->tree.'/app/Values/Kept.php', "<?php\n\nnamespace App\\Values;\n\nfinal readonly class Kept\n{\n    public function __construct(private Old \$old) {}\n\n    public function twice(): int\n    {\n        return \$this->old->size() * 2;\n    }\n}\n");

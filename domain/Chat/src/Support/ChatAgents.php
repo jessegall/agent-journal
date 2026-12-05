@@ -14,7 +14,7 @@ use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
-use App\Sessions\Contracts\AgentDirectory;
+use App\Sessions\Contracts\AgentCatalogue;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\States\Exceptions\StackTargetRefused;
@@ -36,7 +36,7 @@ final readonly class ChatAgents
     public const int AGENTS_SHOWN = 50;
 
     public function __construct(
-        private AgentDirectory $directory,
+        private AgentCatalogue $catalogue,
         private DriverService $drivers,
         private ProfileRepository $profiles,
     ) {}
@@ -90,7 +90,7 @@ final readonly class ChatAgents
      */
     public function visibleQuery(): Builder
     {
-        return $this->directory->visibleQuery();
+        return $this->catalogue->visibleQuery();
     }
 
     /**

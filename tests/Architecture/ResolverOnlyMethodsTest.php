@@ -183,8 +183,8 @@ final class ResolverOnlyMethodsTest extends TestCase
      */
     private function isServiceFile(string $file): bool
     {
-        $kinds = 'Http|Models|Data|Dtos|Resources|Commands|Events|Listeners|States|Exceptions|Enums|Repositories';
+        $types = 'Http|Models|Data|Dtos|Resources|Commands|Events|Listeners|States|Exceptions|Enums|Repositories';
 
-        return preg_match("#/({$kinds})/#", $file) !== 1;
+        return preg_match("#/({$types})/#", $file) !== 1;
     }
 }

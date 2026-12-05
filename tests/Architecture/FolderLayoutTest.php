@@ -138,7 +138,7 @@ final class FolderLayoutTest extends TestCase
         $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
     }
 
-    public function test_repository_and_query_folders_require_their_own_role(): void
+    public function test_repository_and_query_folders_require_their_role(): void
     {
         $repositoryFolder = FolderType::ofFile(app_path('Processes/Repositories/ProcessRunRepository.php'));
         $queryFolder = FolderType::ofFile(app_path('Sharing/Queries/ShareStatusQuery.php'));
@@ -151,7 +151,7 @@ final class FolderLayoutTest extends TestCase
         $this->assertNotNull($queryFolder->requirementNotMetBy(Reflector::of(ProcessRunRepository::class)));
     }
 
-    public function test_every_type_folder_holds_only_its_own_type(): void
+    public function test_every_type_folder_holds_only_its_type(): void
     {
         $misfits = [];
 

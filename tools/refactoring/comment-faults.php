@@ -66,9 +66,9 @@ function commentRules(string $commentWords, string $forbiddenWords): array
     $rules = [];
 
     foreach (ruleLines($commentWords) as $line) {
-        [$kind, $words, $why] = explode("\t", $line);
+        [$type, $words, $why] = explode("\t", $line);
         $rules[] = [
-            $kind,
+            $type,
             rulePattern($words),
             $why,
         ];
@@ -125,9 +125,9 @@ function faultsOf(array $prose, array $rules): array
     $text = (string) preg_replace('/`[^`]*`|"[^"]*"|\'[^\'\s][^\']*\'/', '', implode(' ', $prose));
     $faults = [];
 
-    foreach ($rules as [$kind, $pattern, $why]) {
+    foreach ($rules as [$type, $pattern, $why]) {
         if (preg_match($pattern, $text, $match) === 1) {
-            $faults[] = "{$kind} \"{$match[0]}\": {$why}";
+            $faults[] = "{$type} \"{$match[0]}\": {$why}";
         }
     }
 

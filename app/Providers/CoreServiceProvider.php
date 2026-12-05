@@ -10,10 +10,10 @@ use App\Messages\MessageSearch;
 use App\Processes\Contracts\StatementDeadlines as StatementDeadlinesContract;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Contracts\RecordSearch as RecordSearchContract;
-use App\Search\Contracts\SearchSourceDirectory as SearchSourceDirectoryContract;
+use App\Search\Contracts\SearchSourceCatalogue as SearchSourceCatalogueContract;
 use App\Search\Contracts\TieredSearch as TieredSearchContract;
 use App\Search\RecordSearch;
-use App\Search\SearchSourceDirectory;
+use App\Search\SearchSourceCatalogue;
 use App\Search\StatementDeadlines;
 use App\Search\TieredSearch;
 use App\Support\ProjectCode;
@@ -30,7 +30,7 @@ final class CoreServiceProvider extends ServiceProvider
         $this->app->bind(PipelineRunnerContract::class, PipelineRunner::class);
         $this->app->bind(TieredSearchContract::class, TieredSearch::class);
         $this->app->bind(RecordSearchContract::class, RecordSearch::class);
-        $this->app->bind(SearchSourceDirectoryContract::class, SearchSourceDirectory::class);
+        $this->app->bind(SearchSourceCatalogueContract::class, SearchSourceCatalogue::class);
         $this->app->bind(StatementDeadlinesContract::class, StatementDeadlines::class);
         $this->app->bind(MessageSearchContract::class, MessageSearch::class);
     }

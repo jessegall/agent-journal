@@ -71,7 +71,7 @@ final class ShellAdmissionClaimTest extends TestCase
         $this->assertSame([null, true], [$claimed, $run->fresh()?->started_at !== null]);
     }
 
-    public function test_a_command_that_can_outlast_its_wait_needs_room_the_disk_reports(): void
+    public function test_a_command_that_can_outlast_its_wait_needs_capacity_the_disk_reports(): void
     {
         // A root under a file can never be made, so the disk cannot say how much room it has.
         config(['filesystems.disks.process-output.root' => base_path('composer.json/output')]);

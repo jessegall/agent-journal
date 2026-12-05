@@ -48,7 +48,7 @@ final class TaskFixturesTest extends TestCase
         $this->assertTrue($task->is($this->tasks->taskCalled('Write it')));
     }
 
-    public function test_a_started_task_is_held_by_the_named_agent_and_its_log_is_its_own(): void
+    public function test_a_started_task_is_held_by_the_named_agent_and_its_log_is_alone(): void
     {
         $this->tasks->task('Write it')->startRun('Write it', 'Ada')->assertStarted('Write it', holderName: 'Ada');
 

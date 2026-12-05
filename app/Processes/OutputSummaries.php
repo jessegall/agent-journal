@@ -56,7 +56,7 @@ final readonly class OutputSummaries
         $receipt = $this->receipts->forPart($part->id);
 
         if ($receipt->isDefined()) {
-            return PartResult::receipted($receipt->get()->outcome->value, $receipt->get()->receiptId);
+            return PartResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
         $result = OutputAssessment::findLatestOf($part);

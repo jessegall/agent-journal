@@ -21,16 +21,16 @@ final class UnitTestIsolationTest extends TestCase
     public function test_no_unit_test_uses_the_hook_database(): void
     {
         $folders = [base_path('tests/Unit'), ...glob(base_path('domain/*/tests/Unit'), GLOB_ONLYDIR) ?: []];
-        $databased = [];
+        $stored = [];
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
             foreach ($classes as $class) {
                 if (in_array(RefreshHookDatabase::class, class_uses_recursive($class), true)) {
-                    $databased[] = $class;
+                    $stored[] = $class;
                 }
             }
         }
 
-        $this->assertNoResults($databased, self::HOW_TO_FIX);
+        $this->assertNoResults($stored, self::HOW_TO_FIX);
     }
 }

@@ -105,7 +105,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
         return ! $event instanceof SkillSessionEvent || $event->sessionId === $this->sessionId;
     }
 
-    public function behaviors(): array
+    public function behaviours(): array
     {
         return [
             new PreventsToolUse($this->toolsRemaining(...), $this->actNowText(...), $this->passesTool(...)),

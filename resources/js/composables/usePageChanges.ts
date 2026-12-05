@@ -314,7 +314,7 @@ const staleProps = reactive(new Set<string>());
  * The header that marks this tab's own page read, so its before event is let through whenever it goes out, also when
  * it waited behind another reload.
  */
-const OWN_READ = "X-Journal-Own-Read";
+const OWNED_READ = "X-Journal-Own-Read";
 
 /**
  * The live props the page on screen holds: those the server marked live and the page asked for.
@@ -365,7 +365,7 @@ function readPage(wanted: string[], ended: (end: PageReadEnd, applied?: string[]
 
     router.reload({
         only,
-        headers: { [OWN_READ]: "1" },
+        headers: { [OWNED_READ]: "1" },
         async: true,
         preserveUrl: true,
         preserveErrors: true,
@@ -537,7 +537,7 @@ export function useLiveVisits(): void {
             router.on("before", (event) => {
                 const visit = event.detail.visit;
 
-                if (visit.headers[OWN_READ] !== undefined || !isLiveVisit(visit)) {
+                if (visit.headers[OWNED_READ] !== undefined || !isLiveVisit(visit)) {
                     return;
                 }
 

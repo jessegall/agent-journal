@@ -15,7 +15,7 @@ return [
     LinksRemoved::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Records/LinkRemoval.php',
         ],
     ],
@@ -23,7 +23,7 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'Link::remove',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new LinkRemoved('link'),
     ],
 ];

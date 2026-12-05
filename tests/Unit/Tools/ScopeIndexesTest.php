@@ -26,9 +26,9 @@ final class ScopeIndexesTest extends TestCase
 
         $this->assertTrue($run->successful(), $run->errorOutput());
         $this->assertSame(implode("\n", [
-            'parcels:',
+            'packages:',
             '  index (carrier_id, delivered_at, created_at) for 1 query:',
-            '    '.self::FIXTURE.'/ParcelQueue.php:19 Parcel::query()->ofCarrier()->undelivered()->newestFirst()->get()',
+            '    '.self::FIXTURE.'/PackageQueue.php:19 Package::query()->ofCarrier()->undelivered()->newestFirst()->get()',
         ])."\n", $run->output());
     }
 }

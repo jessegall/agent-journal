@@ -75,13 +75,13 @@ final class EntryPointTestsFixtureTest extends TestCase
         ], $results->untested());
     }
 
-    public function test_a_test_outside_every_kind_is_listed_and_a_unit_or_stand_in_test_is_not(): void
+    public function test_a_test_outside_every_type_is_listed_and_a_unit_or_stand_in_test_is_not(): void
     {
         $attributes = new EntryAttributes(base_path('tests/Fixtures/EntryPointTests/Kinds'));
 
         $this->assertSame(
             ['tests/Loose/LooseTest.php is a test of no kind: move what only it proves, then delete it.'],
-            $attributes->ofNoKind(),
+            $attributes->ofNoType(),
         );
     }
 

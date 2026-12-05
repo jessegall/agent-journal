@@ -470,10 +470,10 @@ final readonly class DomainEntry
      *
      * @return array<string, class-string<AssignableProvider>>
      */
-    public function assignables(): array
+    public function assignableRecords(): array
     {
         return $this->provided(AssignableContributor::class)
-            ->map(fn (AssignableContributor $domain) => $domain->assignables())
+            ->map(fn (AssignableContributor $domain) => $domain->assignableRecords())
             ->getOrElse([]);
     }
 
@@ -568,9 +568,9 @@ final readonly class DomainEntry
      *
      * @return list<SearchSource>
      */
-    public function searchables(): array
+    public function searchSources(): array
     {
-        return $this->domain->searchables();
+        return $this->domain->searchSources();
     }
 
     /**

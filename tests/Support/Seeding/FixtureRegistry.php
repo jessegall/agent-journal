@@ -38,7 +38,7 @@ final class FixtureRegistry
      * @param  class-string  $fixtures
      * @param  Closure(TestJournal): object  $maker
      */
-    public function register(DomainEntry $owner, string $fixtures, Closure $maker): void
+    public function register(DomainEntry $owner, string $fixtures, Closure $builder): void
     {
         if (! $owner->ownsName($fixtures)) {
             throw FixtureRefused::foreign($fixtures, $owner->className());
@@ -48,7 +48,7 @@ final class FixtureRegistry
             throw FixtureRefused::duplicate($fixtures);
         }
 
-        $this->makers[$fixtures] = $maker;
+        $this->makers[$fixtures] = $builder;
     }
 
     /**

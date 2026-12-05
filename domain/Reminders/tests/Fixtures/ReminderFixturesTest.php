@@ -35,13 +35,13 @@ final class ReminderFixturesTest extends TestCase
             ->reminder('Room', 'Owner', $due)
             ->reminder('Coffee', 'Colleague', $due);
 
-        $room = $reminders->reminderCalled('Room')->id;
+        $capacity = $reminders->reminderCalled('Room')->id;
 
-        $this->journal->runAs('Owner', new FinishReminderCommand($room));
+        $this->journal->runAs('Owner', new FinishReminderCommand($capacity));
 
         $this->journal->assertRefused(
             ReminderEnded::class,
-            fn () => $this->journal->runAs('Owner', new FinishReminderCommand($room)),
+            fn () => $this->journal->runAs('Owner', new FinishReminderCommand($capacity)),
         );
 
         $this->journal->assertRefused(

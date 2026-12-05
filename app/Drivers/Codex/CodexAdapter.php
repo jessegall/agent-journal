@@ -267,7 +267,7 @@ final readonly class CodexAdapter implements DriverAdapter
         $tool = CodexTool::named($hookInput->toolNameText());
 
         // Typing into the agent's own running terminal starts nothing new, so it passes as the journal's tools do.
-        if ($tool->writesToOwnTerminal()) {
+        if ($tool->writesToSeparateTerminal()) {
             return $journalCall;
         }
 

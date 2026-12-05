@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Projects\Contracts\CurrentProject;
-use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Contracts\ProjectChoices;
 use App\Projects\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Projects\Data\ProjectData;
 use App\Projects\Dtos\ProjectOwner;
@@ -28,7 +28,7 @@ final class ProjectRowLabel implements ProjectRowLabelContract
 
     public function __construct(
         private readonly CurrentProject $projects,
-        private readonly ProjectDirectory $directory,
+        private readonly ProjectChoices $choices,
     ) {}
 
     public function labelFor(ProjectOwner $owner): string|null
@@ -65,7 +65,7 @@ final class ProjectRowLabel implements ProjectRowLabelContract
             return $this->labels;
         }
 
-        $listed = $this->directory->listed();
+        $listed = $this->choices->listed();
         $this->labels = [];
 
         foreach ($listed as $project) {

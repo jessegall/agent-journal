@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\IdPropertyRules;
-use Tests\Fixtures\IdProperties\UnruledIds;
+use Tests\Fixtures\IdProperties\IdsWithoutRules;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,7 +19,7 @@ final class IdPropertiesTest extends TestCase
     public function test_an_id_without_its_rule_is_listed_and_a_ruled_one_passes(): void
     {
         $this->assertSame(
-            [UnruledIds::class.'::agentId', UnruledIds::class.'::id'],
+            [IdsWithoutRules::class.'::agentId', IdsWithoutRules::class.'::id'],
             IdPropertyRules::missingIn([base_path('tests/Fixtures/IdProperties')]),
         );
     }

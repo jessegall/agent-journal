@@ -26,7 +26,7 @@ final readonly class CallerStackTargets implements CallerStackTargetsContract
 
         return array_map(
             fn (string $sessionId) => new StackTarget($actorId, $sessionId),
-            $this->sessions->admittableSessions(),
+            $this->sessions->sessionsAllowedToStart(),
         );
     }
 }

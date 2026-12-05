@@ -18,8 +18,8 @@ final readonly class FixtureRegistration
      * @param  class-string  $fixtures
      * @param  Closure(TestJournal): object  $maker
      */
-    public function register(string $fixtures, Closure $maker): void
+    public function register(string $fixtures, Closure $builder): void
     {
-        $this->registry->register($this->owner, $fixtures, $maker);
+        $this->registry->register($this->owner, $fixtures, $builder);
     }
 }

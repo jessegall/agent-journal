@@ -94,16 +94,16 @@ describe("protected views", () => {
         expect(isRevealed("page")).toBe(false);
     });
 
-    it("clears what was revealed on a denial and calls every purger", () => {
-        const purger = vi.fn();
-        const stop = onPurge(purger);
+    it("clears what was revealed on a denial and calls every cleanup", () => {
+        const cleanup = vi.fn();
+        const stop = onPurge(cleanup);
         visit([]);
         expect(isRevealed("page")).toBe(true);
 
         purge();
 
         expect(isRevealed("page")).toBe(false);
-        expect(purger).toHaveBeenCalledOnce();
+        expect(cleanup).toHaveBeenCalledOnce();
         stop();
     });
 

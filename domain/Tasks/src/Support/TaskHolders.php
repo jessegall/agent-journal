@@ -49,7 +49,7 @@ final readonly class TaskHolders
         $current = $this->store->lockCurrent($record);
 
         if ($current->isEmpty()) {
-            return $this->store->assignIfUnheld($record, $holder);
+            return $this->store->assignIfUnassigned($record, $holder);
         }
 
         $held = $current->get();

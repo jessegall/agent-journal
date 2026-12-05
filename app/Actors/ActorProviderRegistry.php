@@ -165,7 +165,7 @@ final class ActorProviderRegistry implements
      * @param  Builder<covariant Model>  $query
      * @param  class-string<Scope<Model>>  $ownerScope
      */
-    public function ownRead(Builder $query, string $ownerScope): void
+    public function ownedRead(Builder $query, string $ownerScope): void
     {
         $actors = $this->currentActors();
 
@@ -176,7 +176,7 @@ final class ActorProviderRegistry implements
         $type = $actors->actor()->actorType();
 
         if ($this->visibilityProviders->has($type)) {
-            Container::getInstance()->make($this->visibilityProviders->get($type))->ownRead($query, $ownerScope);
+            Container::getInstance()->make($this->visibilityProviders->get($type))->ownedRead($query, $ownerScope);
         }
     }
 
@@ -210,7 +210,7 @@ final class ActorProviderRegistry implements
      * @param  Builder<covariant Model>  $query
      * @param  Closure(Builder<covariant Model>): void  $scope
      */
-    public function ownRows(Builder $query, Closure $scope): void
+    public function ownedRows(Builder $query, Closure $scope): void
     {
         $actors = $this->currentActors();
 
@@ -228,7 +228,7 @@ final class ActorProviderRegistry implements
             return;
         }
 
-        Container::getInstance()->make($this->visibilityProviders->get($type))->ownRows($query, $scope);
+        Container::getInstance()->make($this->visibilityProviders->get($type))->ownedRows($query, $scope);
     }
 
     /**
@@ -245,7 +245,7 @@ final class ActorProviderRegistry implements
      *
      * @return list<string>
      */
-    public function admittableSessions(): array
+    public function sessionsAllowedToStart(): array
     {
         $actors = $this->currentActors();
 
@@ -254,7 +254,7 @@ final class ActorProviderRegistry implements
         }
 
         $sessions = $this->stackSessionsOf($actors->actor()->actorType())
-            ->map(fn (ActorStackSessionProvider $provider) => $provider->admittableSessions())
+            ->map(fn (ActorStackSessionProvider $provider) => $provider->sessionsAllowedToStart())
             ->getOrElse([]);
 
         sort($sessions);

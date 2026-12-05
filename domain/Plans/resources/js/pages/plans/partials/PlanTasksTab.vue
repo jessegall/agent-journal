@@ -5,7 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import Reader from "@components/reader/Reader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { PlanTasksTabData } from "@generated/types/plans";
-import { currentPhaseRule, planHeading, planName, progressText, stateLook, typeIcon } from "../../../planLooks";
+import { currentPhaseRule, planHeading, planName, progressText, stateLook, typeIcon } from "../../../planStyles";
 import PhaseOutline from "./PhaseOutline.vue";
 import PlanReviewPanel from "./PlanReviewPanel.vue";
 import StartPlanForm from "./StartPlanForm.vue";

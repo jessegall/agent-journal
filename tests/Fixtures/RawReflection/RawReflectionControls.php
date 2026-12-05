@@ -8,7 +8,7 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use ReflectionException;
 use Tests\Fixtures\Reflection\Attributes\Marker;
-use Tests\Fixtures\Reflection\Parcel;
+use Tests\Fixtures\Reflection\Package;
 
 /**
  * Code the reflection rule leaves alone: the wrapper, an Eloquent row read, an unrelated factory, a comment and a
@@ -18,7 +18,7 @@ final class RawReflectionControls
 {
     public function wrapper(): Marker
     {
-        return Reflector::of(Parcel::class)->attribute(Marker::class);
+        return Reflector::of(Package::class)->attribute(Marker::class);
     }
 
     /**

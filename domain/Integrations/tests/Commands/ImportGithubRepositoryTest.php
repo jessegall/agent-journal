@@ -21,7 +21,7 @@ final class ImportGithubRepositoryTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_picked_repository_requests_its_own_managed_folder_and_queues_its_clone(): void
+    public function test_a_picked_repository_requests_its_managed_folder_and_queues_its_clone(): void
     {
         Queue::fake();
         $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');

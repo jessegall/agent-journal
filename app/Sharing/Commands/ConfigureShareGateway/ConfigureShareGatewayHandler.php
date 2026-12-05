@@ -40,7 +40,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     public function handle(ConfigureShareGatewayCommand $command): Generator
     {
         $owner = $command->dispatchedBy();
-        $this->policy->assertManager($owner);
+        $this->policy->assertEditor($owner);
 
         if (! $this->gateways->has($command->gatewayKey)) {
             throw UnknownShareGateway::forKey($command->gatewayKey);

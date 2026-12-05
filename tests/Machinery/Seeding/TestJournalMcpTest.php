@@ -18,7 +18,7 @@ final class TestJournalMcpTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_frame_keeps_its_own_id(): void
+    public function test_a_frame_keeps_its_id(): void
     {
         $this->journal->owner()->agent('Ada');
 

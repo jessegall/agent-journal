@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\ClientDeclarations\Bookcase;
+
+use App\Records\Contracts\CountQuery;
+use Tests\Support\Exceptions\SimulatedFailure;
+
+final class BrokenCount implements CountQuery
+{
+    public function count(): int
+    {
+        throw SimulatedFailure::of('The count query failed.');
+    }
+}

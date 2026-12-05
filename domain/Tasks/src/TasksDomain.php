@@ -14,11 +14,11 @@ use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\Domains\Concerns\HasAssignables;
+use App\Domains\Concerns\HasAssignableRecords;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
-use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\Loader;
@@ -104,7 +104,7 @@ use Domain\Tasks\Support\States\WorkOnTasksState;
 use Domain\Tasks\Support\Task\TaskReferenceRecognizer;
 use Domain\Tasks\Support\Task\TaskSearchAccess;
 use Domain\Tasks\Support\Task\TaskSearchProvider;
-use Domain\Tasks\Support\TaskDraftProducer;
+use Domain\Tasks\Support\TaskDraftBuilder;
 use Domain\Tasks\Support\TaskLogSearchAccess;
 use Domain\Tasks\Support\TaskLogSearchProvider;
 use Domain\Tasks\Support\TaskType;
@@ -114,7 +114,7 @@ final class TasksDomain extends Domain implements
     AutoAssignmentProvider,
     BaseStateProvider,
     CommandMiddlewareProvider,
-    DraftProducerProvider,
+    DraftBuilderProvider,
     LinkRecordProvider,
     LoaderProvider,
     McpToolProvider,
@@ -123,7 +123,7 @@ final class TasksDomain extends Domain implements
     SkillProvider,
     StateProvider
 {
-    use HasAssignables;
+    use HasAssignableRecords;
     use HasLinkRecords;
     use HasStates;
 
@@ -132,9 +132,9 @@ final class TasksDomain extends Domain implements
         return 'A task, its state, its log and what it waits on.';
     }
 
-    public function draftProducers(): array
+    public function draftBuilders(): array
     {
-        return ['task' => TaskDraftProducer::class];
+        return ['task' => TaskDraftBuilder::class];
     }
 
     /**
@@ -259,7 +259,7 @@ final class TasksDomain extends Domain implements
         ];
     }
 
-    public function assignables(): array
+    public function assignableRecords(): array
     {
         return [Task::linkType() => TaskAssignmentProvider::class];
     }
@@ -302,7 +302,7 @@ final class TasksDomain extends Domain implements
         return [HeldTasksOverview::class];
     }
 
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [
             SearchSource::make(

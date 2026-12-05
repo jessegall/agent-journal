@@ -9,7 +9,7 @@ import { timeAgo } from "@shared/format";
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { matchParts } from "../../../chatList";
-import { agentStateOf } from "../../../sessionLooks";
+import { agentStateOf } from "../../../sessionStyles";
 import { carriesRecord } from "../../../composables/useHandOver";
 
 /**
@@ -28,7 +28,7 @@ const props = defineProps<{
 const emit = defineEmits<{ choose: []; drop: [event: DragEvent] }>();
 
 const name = computed(() => matchParts(props.agent.name, props.search));
-const doing = computed(() => matchParts(props.agent.status.label, props.search));
+const active = computed(() => matchParts(props.agent.status.label, props.search));
 </script>
 
 <template>
@@ -60,7 +60,7 @@ const doing = computed(() => matchParts(props.agent.status.label, props.search))
                     </template>
                 </span>
             </template>
-            <template #subline>{{ doing.before }}<u>{{ doing.match }}</u>{{ doing.after }}</template>
+            <template #subline>{{ active.before }}<u>{{ active.match }}</u>{{ active.after }}</template>
         </NameBlock>
         <span class="flex items-center gap-1.5 text-badge text-text-3">
             <template v-if="agent.waitsOnYou">

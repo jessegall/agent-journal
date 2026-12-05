@@ -22,7 +22,7 @@ interface ActorVisibilityProvider
      * @param  Builder<covariant Model>  $query
      * @param  class-string<Scope<Model>>  $ownerScope  the global scope that keeps the rows of the current owner
      */
-    public function ownRead(Builder $query, string $ownerScope): void;
+    public function ownedRead(Builder $query, string $ownerScope): void;
 
     /**
      * Opens the read to the rows of every owner.
@@ -39,7 +39,7 @@ interface ActorVisibilityProvider
      * that sees no ordinary content gets none.
      *
      * @param  Builder<covariant Model>  $query
-     * @param  Closure(Builder<covariant Model>): void  $ownRowsScope
+     * @param  Closure(Builder<covariant Model>): void  $ownedRowsScope
      */
-    public function ownRows(Builder $query, Closure $ownRowsScope): void;
+    public function ownedRows(Builder $query, Closure $ownedRowsScope): void;
 }

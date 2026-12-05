@@ -22,10 +22,10 @@ function splitLiteral(string $literal, int $firstColumn, string $indent): string
     $quote = $literal[0];
     $body = substr($literal, 1, -1);
     $parts = [];
-    $room = LIMIT - $firstColumn - 3;
+    $capacity = LIMIT - $firstColumn - 3;
 
-    while (strlen($body) > $room) {
-        $cut = strrpos(substr($body, 0, $room), ' ');
+    while (strlen($body) > $capacity) {
+        $cut = strrpos(substr($body, 0, $capacity), ' ');
 
         if ($cut === false || $cut === 0) {
             break;
@@ -39,7 +39,7 @@ function splitLiteral(string $literal, int $firstColumn, string $indent): string
 
         $parts[] = $quote.$piece.$quote;
         $body = substr($body, $cut + 1);
-        $room = LIMIT - strlen($indent) - 5;
+        $capacity = LIMIT - strlen($indent) - 5;
     }
 
     $parts[] = $quote.$body.$quote;

@@ -69,7 +69,7 @@ final readonly class StoredAssignmentWriter implements
             return $this->unchangedIfHeldBy($current->get(), $admitted->resolved)->forRequest($admitted->request());
         }
 
-        $after = $this->store->assignIfUnheld($record, $admitted->resolved);
+        $after = $this->store->assignIfUnassigned($record, $admitted->resolved);
 
         return $this->changed(AssignmentReason::Assigned, $record, null, $after)->forRequest($admitted->request());
     }

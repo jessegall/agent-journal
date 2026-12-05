@@ -42,9 +42,9 @@ final readonly class ChildCommands
      *
      * @param  Command<mixed>  $command
      */
-    public function declare(string $producer, Command $command): ChildCommand
+    public function declare(string $builder, Command $command): ChildCommand
     {
-        $trusted = $this->trusted->of($producer, $command::class);
+        $trusted = $this->trusted->of($builder, $command::class);
 
         $dispatch = $trusted === null
             ? fn (Command $child) => $this->bus->run($child)

@@ -15,6 +15,6 @@ final readonly class ShareStatusController
 {
     public function __invoke(ShareStatusPayload $call, ShareProposalReader $proposals): ShareProposals
     {
-        return ShareProposals::from(['proposals' => $proposals->ownProposals()]);
+        return ShareProposals::from(['proposals' => $proposals->ownedProposals()]);
     }
 }

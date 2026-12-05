@@ -9,7 +9,7 @@ use App\Agents\Inputs\StopRequested;
 use App\States\Decisions\Decision;
 use Closure;
 
-final class RefusesStop extends Behavior
+final class RefusesStop extends Behaviour
 {
     /**
      * @param  Closure(StopRequested): bool  $releases

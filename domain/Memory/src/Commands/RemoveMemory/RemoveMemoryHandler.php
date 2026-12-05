@@ -18,7 +18,7 @@ final readonly class RemoveMemoryHandler extends MemoryCommandHandler
      */
     public function handle(RemoveMemoryCommand $command): string
     {
-        $memory = Memory::ownForUpdate($command->memoryId);
+        $memory = Memory::ownedForUpdate($command->memoryId);
         $memory->delete();
 
         return $memory->getKey();

@@ -467,7 +467,7 @@ function commandDefinitions() {
             {
                 executable: command.executable,
                 arguments: command.arguments,
-                directory: command.directory,
+                directory: command.folder,
                 effects: command.effects,
                 timeout_seconds: command.timeoutSeconds,
             },

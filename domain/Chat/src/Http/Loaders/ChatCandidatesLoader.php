@@ -11,7 +11,7 @@ use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Data\ChatCandidatesData;
 use Domain\Chat\Data\ChatInput;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 
 /**
  * The users the viewer may add to a group chat it manages: those who may be invited and are not in it yet, at most
@@ -22,14 +22,14 @@ final readonly class ChatCandidatesLoader
     public const int CANDIDATE_LIMIT = 50;
 
     public function __construct(
-        private ChatDirectory $chats,
+        private ChatCatalogue $chats,
         private InboxEligibility $eligibility,
         private ActorLabels $labels,
     ) {}
 
     public function __invoke(ChatInput $input): ChatCandidatesData
     {
-        $this->chats->assertManages($input->inboxId);
+        $this->chats->assertEdits($input->inboxId);
 
         $resolveAttachedTo = InboxMember::resolveAttachedTo([$input->inboxId], User::class);
 
@@ -38,8 +38,8 @@ final readonly class ChatCandidatesLoader
             $resolveAttachedTo,
         );
 
-        $invitable = $this->eligibility->invitableUserIds(self::CANDIDATE_LIMIT);
-        $outsiders = array_diff($invitable, $members);
+        $canBeInvited = $this->eligibility->userIdsThatCanBeInvited(self::CANDIDATE_LIMIT);
+        $outsiders = array_diff($canBeInvited, $members);
         $users = array_map(fn (string $userId) => ActorReference::ofClass(User::class, $userId), $outsiders);
         $candidates = array_values($users);
 

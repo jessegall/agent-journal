@@ -28,8 +28,8 @@ final readonly class UnparsedCompound
      */
     public static function openingAt(GrammarContext $context, int $depth): self
     {
-        if ($context->cursor->is(TokenType::OpenParen)) {
-            return new self($context, $depth, NodeType::Subshell, TokenType::CloseParen);
+        if ($context->cursor->is(TokenType::OpenParenthesis)) {
+            return new self($context, $depth, NodeType::Subshell, TokenType::CloseParenthesis);
         }
 
         return new self($context, $depth, NodeType::Group, TokenType::CloseBrace);
@@ -37,7 +37,7 @@ final readonly class UnparsedCompound
 
     public static function opensAt(TokenCursor $cursor): bool
     {
-        return $cursor->is(TokenType::OpenParen) || $cursor->is(TokenType::OpenBrace);
+        return $cursor->is(TokenType::OpenParenthesis) || $cursor->is(TokenType::OpenBrace);
     }
 
     /**

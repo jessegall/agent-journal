@@ -24,7 +24,7 @@ final class CommandRuleDiscoveryTest extends TestCase
         return [RulesDomain::class];
     }
 
-    public function test_a_test_module_declares_its_own_program_and_it_waits_for_review(): void
+    public function test_a_test_module_declares_its_program_and_it_waits_for_review(): void
     {
         $held = ShellRuleRegistry::from(DomainEntry::fromClass(NotesDomain::class)->commandRules())->awaitingReview();
 

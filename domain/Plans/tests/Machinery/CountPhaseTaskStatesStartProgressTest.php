@@ -70,7 +70,7 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
             ->sessionCalled('Worker');
     }
 
-    public function test_the_plan_holding_the_task_at_its_start_is_the_one_told_after_the_commit(): void
+    public function test_the_plan_holding_the_task_at_its_start_is_the_one_notified_after_the_commit(): void
     {
         $plan = Plan::factory()->create();
         $task = $this->tasks()->createTask('task');

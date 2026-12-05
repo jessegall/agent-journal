@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Problems\ChangeProblemController;
-use App\Http\Controllers\Problems\RequestAboutProblemController;
+use App\Http\Controllers\Problems\RequestProblemHelpController;
 use Illuminate\Support\Facades\Route;
 
 // The owner's problems actions: anyone else is refused before the route, with nothing about a problem.
@@ -12,5 +12,5 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.problem-owner', 'thro
     ->name('problems.')
     ->group(function (): void {
         Route::post('action', ChangeProblemController::class)->name('change');
-        Route::post('help', RequestAboutProblemController::class)->name('help');
+        Route::post('help', RequestProblemHelpController::class)->name('help');
     });

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domains;
 
-use App\Domains\Bootstrappers\DraftProducersBootstrapper;
+use App\Domains\Bootstrappers\DraftBuildersBootstrapper;
 use App\Domains\Bootstrappers\MigrationsBootstrapper;
 use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
 use App\Domains\Bootstrappers\ScriptDefinitionsBootstrapper;
 use App\Domains\Contracts\DomainBootstrapper;
-use App\Domains\Support\McpToolDirectory;
-use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Domains\Support\McpToolDiscovery;
+use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Mcp\Tools\JournalTool;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
@@ -58,7 +58,7 @@ abstract class Domain
      *
      * @return list<SearchSource>
      */
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [];
     }
@@ -68,7 +68,7 @@ abstract class Domain
      */
     public function mcpTools(): array
     {
-        return McpToolDirectory::classesIn($this->mcpRoot('Tools'));
+        return McpToolDiscovery::classesIn($this->mcpRoot('Tools'));
     }
 
     /**
@@ -78,7 +78,7 @@ abstract class Domain
     {
         $domainFile = Reflector::of($this)->fileName()->getOrElse('');
 
-        return McpToolDirectory::rootOf(dirname($domainFile), $role);
+        return McpToolDiscovery::rootOf(dirname($domainFile), $role);
     }
 
     /**
@@ -103,7 +103,7 @@ abstract class Domain
             ? [ScriptDefinitionsBootstrapper::class]
             : [];
 
-        $drafts = $this instanceof DraftProducerProvider ? [DraftProducersBootstrapper::class] : [];
+        $drafts = $this instanceof DraftBuilderProvider ? [DraftBuildersBootstrapper::class] : [];
 
         $bootstrappers = array_unique([
             MigrationsBootstrapper::class,

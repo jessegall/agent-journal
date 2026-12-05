@@ -19,9 +19,9 @@ final class TaskProof extends Dto
         public readonly string $id,
         public readonly string $operation,
         public readonly int $runNumber,
-        public readonly string $producerType,
+        public readonly string $authorType,
         #[Ulid]
-        public readonly string $producerId,
+        public readonly string $authorId,
         #[Ulid]
         public readonly string $processRunId,
         #[Ulid]

@@ -22,9 +22,9 @@ final class EvidenceRange extends Dto
         public readonly int $endByte,
     ) {}
 
-    public static function envelope(string $partRunId): self
+    public static function message(string $partRunId): self
     {
-        return new self($partRunId, EvidenceSource::Envelope, 0, 0);
+        return new self($partRunId, EvidenceSource::Message, 0, 0);
     }
 
     /**

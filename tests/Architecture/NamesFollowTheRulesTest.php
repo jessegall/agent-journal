@@ -57,7 +57,7 @@ final class NamesFollowTheRulesTest extends TestCase
 
     #[DataProvider('faults')]
     #[TimeLimit(seconds: 10, reason: 'The first data set makes the one scan of the fixture, of PHP, frontend and shell, that the others read.')]
-    public function test_the_scan_finds_each_kind_of_fault(string $fault): void
+    public function test_the_scan_finds_each_type_of_fault(string $fault): void
     {
         $scan = self::fixtureScan();
         $pattern = '/'.str_replace('%s', '[^)]*', preg_quote($fault, '/')).'/';

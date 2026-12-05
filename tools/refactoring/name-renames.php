@@ -112,15 +112,15 @@ function isChosen(DeclaredName $declared, array $options): bool
  */
 function renameLine(DeclaredName $declared, array $options): string
 {
-    $own = ltrim((string) preg_replace('/^.*::|\(\)$/', '', $declared->name), '$');
-    $renamed = replacedWord($own, $options);
+    $shortName = ltrim((string) preg_replace('/^.*::|\(\)$/', '', $declared->name), '$');
+    $renamed = replacedWord($shortName, $options);
     $file = (string) preg_replace('/:\d+$/', '', $declared->place);
 
     return match ($declared->declarationType) {
         'class', 'interface', 'trait', 'enum' => "{$declared->owner} {$renamed}",
-        'parameter', 'variable' => "variable {$file} {$own} {$renamed}",
-        'case' => "constant {$declared->owner} {$own} {$renamed}",
-        default => "{$declared->declarationType} {$declared->owner} {$own} {$renamed}",
+        'parameter', 'variable' => "variable {$file} {$shortName} {$renamed}",
+        'case' => "constant {$declared->owner} {$shortName} {$renamed}",
+        default => "{$declared->declarationType} {$declared->owner} {$shortName} {$renamed}",
     };
 }
 
@@ -271,9 +271,9 @@ function applyRenames(array $typeLines, array $memberLines): int
  */
 function frontendRenameLine(DeclaredName $declared, array $options): string
 {
-    $own = (string) preg_replace('/^.*::/', '', $declared->name);
+    $shortName = (string) preg_replace('/^.*::/', '', $declared->name);
 
-    return "{$declared->place} {$own} ".replacedWord($own, $options);
+    return "{$declared->place} {$shortName} ".replacedWord($shortName, $options);
 }
 
 /**

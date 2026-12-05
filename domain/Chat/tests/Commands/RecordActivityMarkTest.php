@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Commands;
 
 use Domain\Chat\Commands\RecordActivityMark\RecordActivityMarkCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
-use Domain\Chat\Enums\ActivityMarkKind;
+use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
@@ -30,12 +30,12 @@ final class RecordActivityMarkTest extends TestCase
         $agent = $this->journal->actorCalled('Builder');
         $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $agent]));
 
-        $this->journal->run(new RecordActivityMarkCommand($agent, ActivityMarkKind::SkillRead, 'journal-memory'));
+        $this->journal->run(new RecordActivityMarkCommand($agent, ActivityMarkType::SkillRead, 'journal-memory'));
 
         $mark = ActivityMark::query()->sole();
         $line = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $mark->id)->sole();
         $this->assertSame(ChatMessageType::Event, $line->type);
-        $this->assertSame(ActivityMarkKind::SkillRead->line(), $mark->line);
+        $this->assertSame(ActivityMarkType::SkillRead->line(), $mark->line);
         $this->assertSame('journal-memory', $mark->shown->value);
     }
 }

@@ -8,8 +8,8 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
-use Domain\Documents\Http\Resolvers\AboutRecordsResolver;
 use Domain\Documents\Http\Resolvers\DocumentOwnerResolver;
+use Domain\Documents\Http\Resolvers\SubjectRecordsResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -19,7 +19,7 @@ final readonly class CreateDocumentPageController
     public function __invoke(
         CreateRecordRequest $request,
         CommandBus $commands,
-        AboutRecordsResolver $about,
+        SubjectRecordsResolver $subjects,
         DocumentOwnerResolver $owner,
         Redirector $redirect,
     ): RedirectResponse {
@@ -31,7 +31,7 @@ final readonly class CreateDocumentPageController
                 $request->abstract(),
                 $request->body(),
                 $ownerKey,
-                $about->resolve(),
+                $subjects->resolve(),
             ),
         );
 

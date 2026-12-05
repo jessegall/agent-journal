@@ -9,7 +9,7 @@ use App\Bus\Exceptions\ReadOnlyWriteRefused;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Setting\SettingRegistry;
-use App\Support\Reads\ReadOnlyStretch;
+use App\Support\Reads\ReadOnlyRange;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -29,7 +29,7 @@ final class RefuseWritesDuringReadsTest extends TestCase
         $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
 
         $this->assertThrows(
-            fn () => $this->app->make(ReadOnlyStretch::class)->during('a skill condition', fn () => $this->journal->run($command)),
+            fn () => $this->app->make(ReadOnlyRange::class)->during('a skill condition', fn () => $this->journal->run($command)),
             ReadOnlyWriteRefused::class,
         );
         $this->assertSame(0, $this->journal->settingsRevision(SettingRegistry::CORE));

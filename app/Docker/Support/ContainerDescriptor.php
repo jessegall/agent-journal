@@ -90,11 +90,11 @@ final readonly class ContainerDescriptor
         array $labels,
         array $mounts,
     ): self {
-        $ownLabels = array_filter($labels, self::isComparedLabel(...), ARRAY_FILTER_USE_KEY);
-        ksort($ownLabels);
+        $declaredLabels = array_filter($labels, self::isComparedLabel(...), ARRAY_FILTER_USE_KEY);
+        ksort($declaredLabels);
         sort($mounts);
 
-        return new self($image, $command, $workingFolder, $ownLabels, $mounts);
+        return new self($image, $command, $workingFolder, $declaredLabels, $mounts);
     }
 
     private static function isComparedLabel(string $key): bool

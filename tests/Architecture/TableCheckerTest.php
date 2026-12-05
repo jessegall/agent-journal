@@ -25,7 +25,7 @@ final class TableCheckerTest extends TestCase
 
     private const string TABLE_CHANGED = 'changes table tasks of Tasks from database/migrations';
 
-    public function test_queries_pass_on_own_tables_and_fail_on_every_other_owners_even_a_required_one(): void
+    public function test_queries_pass_on_tables_and_fail_on_every_other_owners_even_a_required_one(): void
     {
         $this->assertSame([
             '21 uses table messages of Core; only Core reads, joins, keys or changes its tables, so use what Core exports',
@@ -48,7 +48,7 @@ final class TableCheckerTest extends TestCase
         );
     }
 
-    public function test_an_omitted_pivot_fails_and_a_written_own_pivot_passes(): void
+    public function test_an_omitted_pivot_fails_and_a_written_pivot_passes(): void
     {
         $this->assertSame(
             ['20 leaves the pivot table of $this->belongsToMany(\\Tests\\Fixtures\\Boundary\\Tables\\Tasks\\Models\\Task::class) to Laravel; write it out'],

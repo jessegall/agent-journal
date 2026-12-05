@@ -14,6 +14,6 @@ final readonly class CloseDocumentHandler extends DocumentCommandHandler
 
     public function handle(CloseDocumentCommand $command): CloseResult
     {
-        return $this->drafts->closeOwn($command->draft);
+        return $this->drafts->closeOwned($command->draft);
     }
 }

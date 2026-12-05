@@ -9,7 +9,7 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
-use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
@@ -20,14 +20,14 @@ use App\Support\Exports;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Policies\SequenceRunPolicy;
-use Domain\Sequences\Support\SequenceDraftProducer;
+use Domain\Sequences\Support\SequenceDraftBuilder;
 use Domain\Sequences\Support\Skills\SequencesSkill;
 use Domain\Sequences\Support\States\FollowSequenceState;
 use Domain\Sequences\Support\States\SequenceRootState;
 
 final class SequencesDomain extends Domain implements
     BaseStateProvider,
-    DraftProducerProvider,
+    DraftBuilderProvider,
     NavigationProvider,
     PolicyProvider,
     SkillProvider,
@@ -40,9 +40,9 @@ final class SequencesDomain extends Domain implements
         return 'Steps an agent follows one at a time.';
     }
 
-    public function draftProducers(): array
+    public function draftBuilders(): array
     {
-        return ['sequence' => SequenceDraftProducer::class];
+        return ['sequence' => SequenceDraftBuilder::class];
     }
 
     public function policies(): array

@@ -27,7 +27,7 @@ final class ClaudeAdapterPreToolUseTest extends TestCase
 
     private const string ROUTE = 'hooks.answer';
 
-    public function test_the_parents_call_of_its_own_subagent_tool_is_refused(): void
+    public function test_the_parents_call_of_its_subagent_tool_is_refused(): void
     {
         $this->assertRefused('unknown tool');
     }

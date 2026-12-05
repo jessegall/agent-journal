@@ -50,10 +50,10 @@ final class IdPropertyRules
         }
 
         $properties = new ReflectionClass($class)->getProperties(ReflectionProperty::IS_PUBLIC);
-        $own = array_filter($properties, fn (ReflectionProperty $property) => $property->getDeclaringClass()->getName() === $class);
-        $unruled = array_filter($own, self::lacksItsRule(...));
+        $declared = array_filter($properties, fn (ReflectionProperty $property) => $property->getDeclaringClass()->getName() === $class);
+        $withoutRules = array_filter($declared, self::lacksItsRule(...));
 
-        return array_values(array_map(fn (ReflectionProperty $property) => "{$class}::{$property->getName()}", $unruled));
+        return array_values(array_map(fn (ReflectionProperty $property) => "{$class}::{$property->getName()}", $withoutRules));
     }
 
     private static function lacksItsRule(ReflectionProperty $property): bool

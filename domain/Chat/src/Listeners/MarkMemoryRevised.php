@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use Domain\Chat\Commands\RecordActivityMark\RecordActivityMarkCommand;
-use Domain\Chat\Enums\ActivityMarkKind;
+use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Memory\Events\MemoryRevised;
 
 /**
@@ -24,6 +24,6 @@ final readonly class MarkMemoryRevised implements Listener
         }
 
         $number = (string) $event->number;
-        $this->commands->run(new RecordActivityMarkCommand($event->owner, ActivityMarkKind::MemoryRevised, $number));
+        $this->commands->run(new RecordActivityMarkCommand($event->owner, ActivityMarkType::MemoryRevised, $number));
     }
 }

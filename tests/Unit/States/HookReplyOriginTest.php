@@ -8,7 +8,7 @@ use App\Bus\Exceptions\HandlerResultRefused;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
@@ -92,15 +92,15 @@ final class HookReplyOriginTest extends TestCase
         })()), HookReplyRefused::class);
     }
 
-    public function test_a_behavior_cannot_push_a_state(): void
+    public function test_a_behaviour_cannot_push_a_state(): void
     {
-        $behavior = new class extends Behavior {};
+        $behaviour = new class extends Behaviour {};
         $state = $this->createStub(AgentState::class);
         $target = new StackTarget('agent', 'session');
 
         $this->expectException(HandlerResultRefused::class);
 
-        HookReplyOrigin::replying($state, $behavior, self::HOOK, $target);
+        HookReplyOrigin::replying($state, $behaviour, self::HOOK, $target);
     }
 
     public function test_an_array_is_refused_returned_or_yielded(): void

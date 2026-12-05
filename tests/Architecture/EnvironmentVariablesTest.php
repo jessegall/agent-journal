@@ -14,11 +14,11 @@ use Tests\TestCase;
 final class EnvironmentVariablesTest extends TestCase
 {
     // Variables Docker Compose reads itself, not through compose.yaml.
-    private const array COMPOSE_OWN = ['COMPOSE_PROFILES', 'COMPOSE_PROJECT_NAME'];
+    private const array COMPOSE_DECLARED = ['COMPOSE_PROFILES', 'COMPOSE_PROJECT_NAME'];
 
     public function test_every_variable_the_setup_writes_is_read(): void
     {
-        $unread = array_values(array_diff($this->written(), $this->read(), self::COMPOSE_OWN));
+        $unread = array_values(array_diff($this->written(), $this->read(), self::COMPOSE_DECLARED));
 
         $this->assertSame([], $unread, 'Written by the setup and read by nothing: '.implode(', ', $unread));
     }

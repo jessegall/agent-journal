@@ -12,7 +12,7 @@ use App\Actors\ActorStore;
 use App\Http\Exceptions\ProjectUnavailable;
 use App\Http\Middleware\Web\SelectProject;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
-use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Contracts\ProjectChoices;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use Illuminate\Http\Request;
@@ -132,13 +132,13 @@ final class SelectProjectTest extends TestCase
             $request->headers->set($name, $value);
         }
 
-        $middleware = new SelectProject($this->directory(), $this->store, $this->actors);
+        $middleware = new SelectProject($this->choices(), $this->store, $this->actors);
         $middleware->handle($request, fn (): Response => new Response());
     }
 
-    private function directory(): ProjectDirectory
+    private function choices(): ProjectChoices
     {
-        return new class implements ProjectDirectory
+        return new class implements ProjectChoices
         {
             public function isListed(string $id): bool
             {

@@ -50,7 +50,7 @@ final class SharingValuesTest extends TestCase
         $this->assertSame([ShareStatus::Pending, ShareStatus::Failed], $retryable);
     }
 
-    public function test_the_twelve_audit_types_split_into_reads_and_life_steps(): void
+    public function test_the_twelve_audit_types_split_into_reads_and_lifecycle_steps(): void
     {
         $reads = array_values(array_filter(ShareAuditType::cases(), fn (ShareAuditType $type) => $type->isRead()));
 

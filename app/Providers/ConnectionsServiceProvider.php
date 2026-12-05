@@ -13,8 +13,8 @@ use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\ProjectCheckouts as ProjectCheckoutsContract;
+use App\Projects\Contracts\ProjectChoices as ProjectChoicesContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
-use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Projects\Contracts\RepositoryAccounts;
@@ -23,8 +23,8 @@ use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\ProjectCheckouts;
 use App\Projects\Project\ProjectWorktreeService;
+use App\Projects\ProjectChoices;
 use App\Projects\ProjectDestination;
-use App\Projects\ProjectDirectory;
 use App\Projects\ProjectJoinValidator;
 use App\Projects\ProjectRowLabel;
 use App\Projects\Support\NoRepositoryAccounts;
@@ -44,7 +44,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(ProjectDirectoryContract::class, ProjectDirectory::class);
+        $this->app->bind(ProjectChoicesContract::class, ProjectChoices::class);
         $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckouts::class);
         $this->app->scoped(ProjectsResolver::class);
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);

@@ -105,7 +105,7 @@ final class CommandFolderTest extends TestCase
     {
         $registry = $this->app->make(CommandRegistry::class);
         $classes = array_values($registry->handlerMap());
-        $unbuildable = [];
+        $broken = [];
 
         foreach (array_keys($registry->handlerMap()) as $command) {
             array_push(
@@ -121,11 +121,11 @@ final class CommandFolderTest extends TestCase
             try {
                 $this->app->make($class);
             } catch (Throwable $failure) {
-                $unbuildable[] = "{$class}: {$failure->getMessage()}";
+                $broken[] = "{$class}: {$failure->getMessage()}";
             }
         }
 
-        $this->assertNoResults($unbuildable);
+        $this->assertNoResults($broken);
     }
 
     /**

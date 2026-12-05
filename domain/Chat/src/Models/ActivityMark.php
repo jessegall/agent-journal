@@ -15,7 +15,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
-use Domain\Chat\Enums\ActivityMarkKind;
+use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Events\ActivityMarkShown;
 use Domain\Chat\Resources\ActivityMarkResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,12 +25,12 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 /**
  * Something that happened beside the talk, marked in a chat: a skill an agent read, a memory it kept or weighed. A mark
  * projected from a committed fact keeps the chat, the source it stands for, its version and the snapshot it shows; an
- * older mark keeps its kind and subject.
+ * older mark keeps its type and subject.
  *
  * @property string $id
  * @property string $actor_type
  * @property string $actor_id
- * @property ActivityMarkKind|null $kind
+ * @property ActivityMarkType|null $type
  * @property string|null $subject
  * @property string|null $chat_id
  * @property string|null $source_type
@@ -59,7 +59,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
     protected function casts(): array
     {
         return [
-            'kind' => ActivityMarkKind::class,
+            'type' => ActivityMarkType::class,
             'version' => 'integer',
             'occurred_at' => 'immutable_datetime',
             'first_visible_at' => 'immutable_datetime',
@@ -72,12 +72,12 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
     /**
      * The agent did this, on this subject: a skill's key or a memory's number.
      */
-    public static function create(ActorReference $agent, ActivityMarkKind $kind, string $subject): self
+    public static function create(ActorReference $agent, ActivityMarkType $type, string $subject): self
     {
         $mark = new self();
         $mark->actor_type = $agent->actorType();
         $mark->actor_id = $agent->actorId();
-        $mark->kind = $kind;
+        $mark->type = $type;
         $mark->subject = $subject;
         $mark->save();
 
@@ -135,7 +135,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
     // ----------[ Accessors ]----------
 
     /**
-     * What the mark shows: the snapshot its fact was projected with, or the one of an older mark's kind.
+     * What the mark shows: the snapshot its fact was projected with, or the one of an older mark's type.
      *
      * @return Attribute<MarkSnapshot, never>
      */
@@ -146,7 +146,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
                 return $this->snapshot;
             }
 
-            return ActivityMarkKind::from((string) $this->kind?->value)->snapshotOf((string) $this->subject);
+            return ActivityMarkType::from((string) $this->type?->value)->snapshotOf((string) $this->subject);
         });
     }
 

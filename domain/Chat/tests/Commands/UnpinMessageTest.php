@@ -45,7 +45,7 @@ final class UnpinMessageTest extends TestCase
         );
     }
 
-    public function test_a_member_takes_away_their_own_pin_and_leaves_the_others(): void
+    public function test_a_member_takes_away_their_pin_and_leaves_the_others(): void
     {
         $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner');
 
@@ -60,8 +60,8 @@ final class UnpinMessageTest extends TestCase
 
     public function test_a_message_outside_the_inbox_is_refused(): void
     {
-        $own = $this->journal->inboxCalled('Owner');
-        $elsewhere = $this->journal->postMessage('Owner', $own, 'Mine.');
+        $ownerInbox = $this->journal->inboxCalled('Owner');
+        $elsewhere = $this->journal->postMessage('Owner', $ownerInbox, 'Mine.');
 
         $this->assertThrows(
             fn () => $this->journal->run(new UnpinMessageCommand($this->chatId, $elsewhere->id)),

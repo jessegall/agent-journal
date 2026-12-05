@@ -8,7 +8,7 @@ use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\CandidatesDefinition;
-use App\Domains\Concerns\HasAssignables;
+use App\Domains\Concerns\HasAssignableRecords;
 use App\Domains\Domain;
 use App\Support\Exports;
 
@@ -17,7 +17,7 @@ use App\Support\Exports;
  */
 final class ErrandsDomain extends Domain implements AssignableContributor, AutoAssignmentProvider
 {
-    use HasAssignables;
+    use HasAssignableRecords;
 
     public const string ERRAND = 'errands.errand';
 
@@ -37,9 +37,9 @@ final class ErrandsDomain extends Domain implements AssignableContributor, AutoA
             ->build();
     }
 
-    public function assignables(): array
+    public function assignableRecords(): array
     {
-        return [self::ERRAND => ErrandAssignables::class];
+        return [self::ERRAND => ErrandAssignableRecords::class];
     }
 
     public function autoAssigners(): array

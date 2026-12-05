@@ -27,7 +27,7 @@ final class NegatedConditionsTest extends TestCase
         preg_match_all('#NegatedConditions/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['ShelfCheck:14', 'ShelfCheck:19'],
+            ['BookcaseCheck:14', 'BookcaseCheck:19'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

@@ -31,7 +31,7 @@ final readonly class DockRequests
 {
     public function __construct(
         private ChatAgents $agents,
-        private ChatDirectory $chats,
+        private ChatCatalogue $chats,
         private DockRegistry $registry,
         private Container $container,
         private CurrentActor $actors,

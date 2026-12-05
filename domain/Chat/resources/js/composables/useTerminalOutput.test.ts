@@ -8,7 +8,7 @@ const answers: { key: string; value: TerminalOutputData }[] = [];
 const asked: { key: string; input: unknown }[] = [];
 
 vi.mock("@shared/liveEvents", () => ({
-    listenOnOwnChannel: (event: string, handler: Handler) => {
+    listenOnUserChannel: (event: string, handler: Handler) => {
         handlers.set(event, handler);
 
         return () => handlers.delete(event);

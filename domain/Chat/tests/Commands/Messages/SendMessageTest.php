@@ -60,7 +60,7 @@ final class SendMessageTest extends TestCase
         'activity_entries',
     ];
 
-    private string $ownInboxId;
+    private string $ownedInboxId;
 
     private string $builderInboxId;
 
@@ -88,19 +88,19 @@ final class SendMessageTest extends TestCase
         parent::setUp();
 
         $this->journal->agent('Builder', 'read-only-helper')->owner();
-        $this->ownInboxId = $this->journal->inboxCalled('Owner')->id;
+        $this->ownedInboxId = $this->journal->inboxCalled('Owner')->id;
         $this->builderInboxId = $this->journal->inboxCalled('Builder')->id;
     }
 
     public function test_a_sent_message_keeps_its_text_and_sender_under_the_inboxs_next_number(): void
     {
         Event::fake([MessageSent::class]);
-        $firstId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'First.'));
-        $messageId = $this->journal->run(new SendMessageCommand($this->ownInboxId, self::BUILD_NOTICE));
+        $firstId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'First.'));
+        $messageId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, self::BUILD_NOTICE));
 
         $message = Message::query()->findOrFail($messageId);
         $this->assertSame(self::BUILD_NOTICE, $message->body);
-        $this->assertSame($this->ownInboxId, $message->inbox_id);
+        $this->assertSame($this->ownedInboxId, $message->inbox_id);
         $this->assertSame(ActorReference::of($this->journal->ownerUser())->id, $message->sender_id);
         $this->assertSame(Message::query()->findOrFail($firstId)->number + 1, $message->number);
         Event::assertDispatched(MessageSent::class, fn (MessageSent $sent) => $sent->messageId === $messageId);
@@ -108,15 +108,15 @@ final class SendMessageTest extends TestCase
 
     public function test_a_reply_names_its_target_by_number_and_an_unknown_number_sends_nothing(): void
     {
-        $targetId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'Ready?'));
+        $targetId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Ready?'));
         $target = Message::query()->findOrFail($targetId);
 
-        $replyId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'Yes.', $target->number));
+        $replyId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Yes.', $target->number));
 
         $this->assertSame($targetId, Message::query()->findOrFail($replyId)->target_message_id);
 
         $this->assertThrows(
-            fn () => $this->journal->run(new SendMessageCommand($this->ownInboxId, 'To nothing.', $target->number + 5)),
+            fn () => $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'To nothing.', $target->number + 5)),
             ModelNotFoundException::class,
         );
 
@@ -126,7 +126,7 @@ final class SendMessageTest extends TestCase
     public function test_the_same_request_sent_again_gives_back_the_same_message(): void
     {
         $key = (string) Str::ulid();
-        $command = new SendMessageCommand($this->ownInboxId, 'Once.');
+        $command = new SendMessageCommand($this->ownedInboxId, 'Once.');
 
         $first = $this->journal->run($command, $key);
         $this->journal->actAs('Owner');
@@ -154,7 +154,7 @@ final class SendMessageTest extends TestCase
     public function test_a_blank_message_is_refused_naming_its_body_and_nothing_is_sent(): void
     {
         $this->assertThrows(
-            fn () => $this->journal->run(new SendMessageCommand($this->ownInboxId, "  \n")),
+            fn () => $this->journal->run(new SendMessageCommand($this->ownedInboxId, "  \n")),
             CommandInputInvalid::class,
             self::BODY_REQUIRED,
         );
@@ -229,10 +229,10 @@ final class SendMessageTest extends TestCase
     public function test_an_agents_message_into_an_inbox_a_user_is_attached_to_is_a_post_of_that_agent(): void
     {
         $builder = $this->journal->agentCalled('Builder');
-        InboxMember::create($this->ownInboxId, ActorReference::of($builder), CarbonImmutable::now());
+        InboxMember::create($this->ownedInboxId, ActorReference::of($builder), CarbonImmutable::now());
         $this->journal->actAsAgentId($builder->id);
 
-        $this->journal->run(new SendMessageCommand($this->ownInboxId, 'The build is green.'));
+        $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'The build is green.'));
 
         $entry = ActivityEntry::query()->sole();
         $this->assertSame(ActivityType::Posted, $entry->type);
@@ -242,11 +242,11 @@ final class SendMessageTest extends TestCase
     public function test_an_agents_message_keeps_the_driver_it_was_written_on_and_a_users_keeps_none(): void
     {
         $builder = $this->journal->agentCalled('Builder');
-        InboxMember::create($this->ownInboxId, ActorReference::of($builder), CarbonImmutable::now());
-        $ownersId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'Build it.'));
+        InboxMember::create($this->ownedInboxId, ActorReference::of($builder), CarbonImmutable::now());
+        $ownersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Build it.'));
         $this->journal->actAsAgentId($builder->id);
 
-        $buildersId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'The build is green.'));
+        $buildersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'The build is green.'));
 
         $this->assertNull(Message::query()->findOrFail($ownersId)->driver_key);
         $this->assertSame(

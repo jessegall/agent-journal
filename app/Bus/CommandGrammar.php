@@ -58,7 +58,7 @@ final readonly class CommandGrammar
      */
     public function problemWithProperties(string $class, array $seen = []): string|null
     {
-        foreach (Reflector::of($class)->ownProperties() as $property) {
+        foreach (Reflector::of($class)->declaredProperties() as $property) {
             if ($property->isMarkedWith(PropertyForMorph::class)) {
                 continue;
             }
@@ -205,12 +205,12 @@ final readonly class CommandGrammar
             return self::UNLISTED_ARRAY;
         }
 
-        $doc = $property->declaringClass()->constructor()
-            ->flatMap(fn (ReflectedMethod $constructor) => $constructor->docComment())
-            ->orElse($property->docComment())
+        $documentation = $property->declaringClass()->constructor()
+            ->flatMap(fn (ReflectedMethod $constructor) => $constructor->documentationComment())
+            ->orElse($property->documentationComment())
             ->getOrElse('');
 
-        if (preg_match('/list<([A-Za-z\\\\]+)>(?:\|null)?\s+\$'.$property->name().'\b/', $doc, $match) !== 1) {
+        if (preg_match('/list<([A-Za-z\\\\]+)>(?:\|null)?\s+\$'.$property->name().'\b/', $documentation, $match) !== 1) {
             return self::UNLISTED_ARRAY;
         }
 

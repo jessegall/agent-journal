@@ -23,7 +23,7 @@ final class AcceptTurnPromptTest extends TestCase
 
     private const string PROMPT = 'Read your new messages.';
 
-    public function test_the_turns_own_prompt_marks_it_delivered_and_another_does_not(): void
+    public function test_the_turns_prompt_marks_it_delivered_and_another_does_not(): void
     {
         $this->journal->owner()->agent('Writer')->actAs('Writer');
         $session = $this->journal->sessionCalled('Writer');

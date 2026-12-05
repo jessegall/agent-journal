@@ -70,7 +70,7 @@ const repliedGeneration = ref(0);
  */
 const inFlightReads = new Set<{ cancel: () => void }>();
 
-const purgers = new Set<() => void>();
+const cleanups = new Set<() => void>();
 
 function currentScope(props: string[]): VisitScope {
     const page = usePage();
@@ -200,16 +200,16 @@ export function purge(): void {
     clearProtectedViews();
     revealed.value = new Map();
     latestVisit.clear();
-    purgers.forEach((purger) => purger());
+    cleanups.forEach((cleanup) => cleanup());
 }
 
 /**
  * Registers what a view clears on a denial; the answer takes it off again.
  */
-export function onPurge(purger: () => void): () => void {
-    purgers.add(purger);
+export function onPurge(cleanup: () => void): () => void {
+    cleanups.add(cleanup);
 
-    return () => purgers.delete(purger);
+    return () => cleanups.delete(cleanup);
 }
 
 /**

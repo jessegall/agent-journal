@@ -10,7 +10,7 @@ type Reload = {
 };
 
 const reloads: Reload[] = [];
-const purgers: Array<() => void> = [];
+const cleanups: Array<() => void> = [];
 const generation = ref(0);
 const revealed = ref(true);
 const props = reactive<Record<string, unknown>>({});
@@ -25,8 +25,8 @@ vi.mock("@inertiajs/vue3", () => ({
 
 vi.mock("@/composables/protectedView", () => ({
     isRevealed: () => revealed.value,
-    onPurge: (purger: () => void) => {
-        purgers.push(purger);
+    onPurge: (cleanup: () => void) => {
+        cleanups.push(cleanup);
 
         return () => undefined;
     },
@@ -75,7 +75,7 @@ function answer(reload: Reload, reply: Record<string, unknown>): void {
 describe("the problems console reads", () => {
     beforeEach(() => {
         reloads.length = 0;
-        purgers.length = 0;
+        cleanups.length = 0;
         revealed.value = true;
         useShellOverlays().isProblemsOpen.value = false;
         Object.assign(props, {
@@ -124,7 +124,7 @@ describe("the problems console reads", () => {
         await nextTick();
         answer(reloads.at(-1) as Reload, { problemConsole: { items: [] } });
 
-        purgers.forEach((purger) => purger());
+        cleanups.forEach((cleanup) => cleanup());
 
         expect(problems.opened.value).toBe(false);
         expect(problems.conversationUrl.value).toBe("");

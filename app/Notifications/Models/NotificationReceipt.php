@@ -260,7 +260,7 @@ final class NotificationReceipt extends JournalModel implements ReadableModel
     {
         $receipts = self::query()
             ->inScope($scopeId)
-            ->ofOccurrences(NotificationOccurrence::query()->aboutTarget($targetKey, $targetId))
+            ->ofOccurrences(NotificationOccurrence::query()->subjectTarget($targetKey, $targetId))
             ->limit($limit)
             ->get();
 
@@ -276,7 +276,7 @@ final class NotificationReceipt extends JournalModel implements ReadableModel
     {
         $receipt = self::query()
             ->inScope($scopeId)
-            ->ofOccurrences(NotificationOccurrence::query()->aboutTarget($targetKey, $targetId))
+            ->ofOccurrences(NotificationOccurrence::query()->subjectTarget($targetKey, $targetId))
             ->first();
 
         return Option::fromValue($receipt);

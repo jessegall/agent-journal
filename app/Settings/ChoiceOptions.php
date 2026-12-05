@@ -47,7 +47,7 @@ final readonly class ChoiceOptions
             throw SettingDeclarationInvalid::badOptionCount($key, self::MOST);
         }
 
-        $optionCatalog = [];
+        $optionCatalogue = [];
 
         foreach ($options as $option) {
             if (get_debug_type($option->optionKey) !== get_debug_type($default)) {
@@ -59,11 +59,11 @@ final readonly class ChoiceOptions
                 throw SettingDeclarationInvalid::badBounds($key);
             }
 
-            if (in_array($option->optionKey, $optionCatalog, true)) {
+            if (in_array($option->optionKey, $optionCatalogue, true)) {
                 throw SettingDeclarationInvalid::optionTwice($key);
             }
 
-            $optionCatalog[] = $option->optionKey;
+            $optionCatalogue[] = $option->optionKey;
         }
 
         $checked = new self($options);

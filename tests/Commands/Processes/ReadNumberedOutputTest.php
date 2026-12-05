@@ -57,7 +57,7 @@ final class ReadNumberedOutputTest extends TestCase
         $this->assertEquals([[], OutputTail::ofNoPart(OutputStream::Stdout)], [$read->parts, $read->tail]);
     }
 
-    public function test_a_read_records_the_envelope_of_every_part_and_the_stream_it_showed(): void
+    public function test_a_read_records_the_message_of_every_part_and_the_stream_it_showed(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'cat composer.json')
@@ -70,7 +70,7 @@ final class ReadNumberedOutputTest extends TestCase
         $bus->run(new ReadNumberedOutputCommand((int) ProcessOutput::findOfRun($run->id)?->number, OutputStream::Stdout, 5));
 
         $sources = EvidenceRead::query()->where('process_run_id', $run->id)->pluck('source')->all();
-        $this->assertEqualsCanonicalizing([EvidenceSource::Envelope, EvidenceSource::of(OutputStream::Stdout)], $sources);
+        $this->assertEqualsCanonicalizing([EvidenceSource::Message, EvidenceSource::of(OutputStream::Stdout)], $sources);
     }
 
     public function test_a_number_no_run_holds_is_refused(): void

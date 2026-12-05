@@ -39,7 +39,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 {
     private const string RECEIPT_KEY = 'core.projects.arrived';
 
-    private int|null $lastToldRevision = null;
+    private int|null $lastNotifiedRevision = null;
 
     private readonly string $agentId;
 
@@ -91,7 +91,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     public function acknowledgeContextLine(string $receiptKey): void
     {
         if ($receiptKey === self::RECEIPT_KEY) {
-            $this->lastToldRevision = $this->revision();
+            $this->lastNotifiedRevision = $this->revision();
         }
     }
 
@@ -109,7 +109,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 
     public function onContextCompacted(ContextCompacted $input): ContextLine|Decision
     {
-        $this->lastToldRevision = null;
+        $this->lastNotifiedRevision = null;
 
         return $this->arrival();
     }
@@ -165,7 +165,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
             'folder' => $folder,
         ]);
 
-        $this->lastToldRevision = null;
+        $this->lastNotifiedRevision = null;
     }
 
     private function matches(SessionProjectVersion $version): bool
@@ -194,7 +194,7 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
      */
     private function arrival(): ContextLine|Decision
     {
-        if ($this->lastToldRevision === $this->revision()) {
+        if ($this->lastNotifiedRevision === $this->revision()) {
             return Decision::delegate();
         }
 

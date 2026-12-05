@@ -4,16 +4,16 @@ import { AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileReso
 import { DockCardEnvelope } from '../shared';
 import { OutputStream } from '../processes';
 import { RecordMenuTargetData } from '../shell';
-export type ActivityMarkKind = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
 export type ActivityMarkResource = {
 readonly id: string,
 readonly actorType: string,
 readonly actorId: string,
-readonly kind: ActivityMarkKind | null,
+readonly type: ActivityMarkType | null,
 readonly subject: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type ActivityMarkType = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
 export type AgentChatsPage = {
 list: AgentRecordListData,
 records: AgentRecordPageData,
@@ -200,7 +200,7 @@ readonly agentId: string | null,
 readonly sessionId: string | null,
 readonly viewer: string,
 readonly participants: ParticipantData[],
-readonly canManageParticipants: boolean,
+readonly canEditParticipants: boolean,
 readonly capabilities: ChatCapabilitiesData,
 readonly unreadCount: number,
 readonly hasOlder: boolean,

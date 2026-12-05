@@ -24,7 +24,7 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
     public function handle(SaveSharePreviewCommand $command): SavedSharePreview
     {
         $owner = $command->dispatchedBy();
-        $this->policy->assertManager($owner);
+        $this->policy->assertEditor($owner);
         $root = $command->root;
 
         $configuration = $this->configuration($command);

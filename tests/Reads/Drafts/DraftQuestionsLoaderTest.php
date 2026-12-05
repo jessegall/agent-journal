@@ -6,10 +6,10 @@ namespace Tests\Reads\Drafts;
 
 use App\Http\Drafts\Data\DraftQuestionsInput;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
-use App\Http\Navigation\Support\DraftProducers;
+use App\Http\Navigation\Support\DraftBuilders;
 use App\Messages\Data\DraftQuestionsData;
-use App\Support\Exceptions\DraftProducerMissing;
-use Tests\Fixtures\ClientDeclarations\StubDraftProducer;
+use App\Support\Exceptions\DraftBuilderMissing;
+use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -22,9 +22,9 @@ final class DraftQuestionsLoaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_producers_questions_are_its_reply(): void
+    public function test_the_builders_questions_are_its_reply(): void
     {
-        $this->app->make(DraftProducers::class)->register('note', StubDraftProducer::class);
+        $this->app->make(DraftBuilders::class)->register('note', StubDraftBuilder::class);
 
         $reply = $this->read('note');
 
@@ -34,9 +34,9 @@ final class DraftQuestionsLoaderTest extends TestCase
         );
     }
 
-    public function test_a_noun_with_no_producer_is_unavailable(): void
+    public function test_a_noun_with_no_builder_is_unavailable(): void
     {
-        $this->expectException(DraftProducerMissing::class);
+        $this->expectException(DraftBuilderMissing::class);
 
         $this->read('nothing');
     }

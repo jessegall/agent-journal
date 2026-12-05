@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, vi } from "vitest";
 import { reactive } from "vue";
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 
 /**
  * The ids every recorded request names, one for each record a route or a body points at; the server's replay
@@ -63,7 +63,7 @@ type FormRoute = { url: string; method: string };
  */
 export function recordingInertia(sent: SentRequest[]) {
     return {
-        usePage: () => ({ props: { viewer: { type: "owner", id: "owner", canShare: true }, drivers: declaredLooks } }),
+        usePage: () => ({ props: { viewer: { type: "owner", id: "owner", canShare: true }, drivers: declaredStyles } }),
         router: {
             post: (url: string, body: unknown, options: VisitOptions = {}) =>
                 sent.push({ method: "POST", url, body: body ?? null, headers: options.headers ?? {} }),

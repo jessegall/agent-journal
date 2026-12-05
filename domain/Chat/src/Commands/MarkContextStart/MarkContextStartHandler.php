@@ -18,14 +18,14 @@ use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Enums\StateMark;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 use Illuminate\Support\Str;
 
 #[AtomicChildren('Every chat the agent takes part in shows the start together.')]
 final readonly class MarkContextStartHandler extends ChatCommandHandler
 {
-    public function __construct(private ChatDirectory $chats) {}
+    public function __construct(private ChatCatalogue $chats) {}
 
     /**
      * Shows the start as one mark in each chat the agent takes part in: a session start or resume as a check line, a

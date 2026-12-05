@@ -35,18 +35,18 @@ final class SettingRegistryTest extends TestCase
             ['Library', 'greeting'],
             [$registry->ownerOf($library->greeting)->owner, $registry->ownerOf($library->greeting)->key],
         );
-        $this->assertSame('desk', $registry->ownerOf($library->desk)->key);
+        $this->assertSame('service', $registry->ownerOf($library->service)->key);
         $this->assertSame($library, $registry->definition('Library'));
     }
 
     public function test_a_group_key_used_by_a_plain_and_a_toggle_group_is_refused(): void
     {
         $this->expectException(SettingDeclarationInvalid::class);
-        $this->expectExceptionMessage(SettingDeclarationInvalid::groupTwice('Library', 'desk')->getMessage());
+        $this->expectExceptionMessage(SettingDeclarationInvalid::groupTwice('Library', 'service')->getMessage());
 
         SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
-            SettingGroup::make('desk', 'Desk', []),
-            ToggleGroup::make('desk', 'Desk', true, []),
+            SettingGroup::make('service', 'Desk', []),
+            ToggleGroup::make('service', 'Desk', true, []),
         ])]);
     }
 
@@ -58,7 +58,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('Library', 'greeting')->getMessage());
 
         SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
-            SettingGroup::make('desk', 'Desk', [$greeting]),
+            SettingGroup::make('service', 'Desk', [$greeting]),
             ToggleGroup::make('door', 'Door', true, [$greeting]),
         ])]);
     }
@@ -114,7 +114,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('Library', 'greeting')->getMessage());
 
         SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
-            SettingGroup::make('desk', 'Desk', [StringSetting::make('greeting', 'Greeting', 'Hi')]),
+            SettingGroup::make('service', 'Desk', [StringSetting::make('greeting', 'Greeting', 'Hi')]),
             SettingGroup::make('door', 'Door', [StringSetting::make('greeting', 'Greeting', 'Hi')]),
         ])]);
     }
@@ -122,11 +122,11 @@ final class SettingRegistryTest extends TestCase
     public function test_a_group_key_twice_is_refused(): void
     {
         $this->expectException(SettingDeclarationInvalid::class);
-        $this->expectExceptionMessage('desk');
+        $this->expectExceptionMessage('service');
 
         SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
-            SettingGroup::make('desk', 'Desk', []),
-            SettingGroup::make('desk', 'Desk', []),
+            SettingGroup::make('service', 'Desk', []),
+            SettingGroup::make('service', 'Desk', []),
         ])]);
     }
 

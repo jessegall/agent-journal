@@ -14,11 +14,11 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
+use Tests\Fixtures\ClientDeclarations\Bookcase\BookcaseDomain;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsData;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsInput;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsLoader;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
-use Tests\Fixtures\ClientDeclarations\Shelf\ShelfDomain;
 use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 use Throwable;
@@ -40,10 +40,10 @@ final class ClientManifestTest extends TestCase
         return DomainRegistry::installedClasses(dirname(__DIR__, 3));
     }
 
-    private const string LOADER_IMPORT = "import type { ShelfRowsInput, ShelfRowsData } from './types/library';";
+    private const string LOADER_IMPORT = "import type { BookcaseRowsInput, BookcaseRowsData } from './types/library';";
 
-    private const string LOADER_DESCRIPTOR = 'export const libraryShelfRows: Loader<ShelfRowsInput, ShelfRowsData> = '
-        ."{\n    key: 'library.shelf-rows',\n    prop: 'load_library_shelf_rows',\n"
+    private const string LOADER_DESCRIPTOR = 'export const libraryBookcaseRows: Loader<BookcaseRowsInput, BookcaseRowsData> = '
+        ."{\n    key: 'library.bookcase-rows',\n    prop: 'load_library_bookcase_rows',\n"
         .'};';
 
     protected function setUp(): void
@@ -55,7 +55,7 @@ final class ClientManifestTest extends TestCase
 
     public function test_every_generated_file_carries_the_digest_of_the_installed_domains(): void
     {
-        $digest = $this->manifest([$this->library(), $this->shelf()])->write($this->root);
+        $digest = $this->manifest([$this->library(), $this->bookcase()])->write($this->root);
 
         foreach ([
             'tsconfig.domains.json',
@@ -66,14 +66,14 @@ final class ClientManifestTest extends TestCase
         }
 
         $config = json_decode(File::get("{$this->root}/tsconfig.domains.json"), true);
-        $this->assertArrayHasKey('@domain/shelf/*', $config['compilerOptions']['paths']);
+        $this->assertArrayHasKey('@domain/bookcase/*', $config['compilerOptions']['paths']);
         $this->assertContains('resources/js/**/*.vue', $config['include']);
         $this->assertSame([], glob("{$this->root}/**/*.tmp") ?: []);
     }
 
     public function test_a_generation_that_fails_midway_puts_every_file_it_replaced_back(): void
     {
-        $this->manifest([$this->library(), $this->shelf()])->write($this->root);
+        $this->manifest([$this->library(), $this->bookcase()])->write($this->root);
         $before = File::get("{$this->root}/vite.domains.ts");
         $next = $this->manifest([$this->library()]);
         $nextRoot = $this->root;
@@ -96,12 +96,12 @@ final class ClientManifestTest extends TestCase
 
     public function test_a_removed_domain_leaves_the_generated_files_on_the_next_run(): void
     {
-        $this->manifest([$this->library(), $this->shelf()])->write($this->root);
+        $this->manifest([$this->library(), $this->bookcase()])->write($this->root);
         $this->manifest([$this->library()])->write($this->root);
 
-        $this->assertStringNotContainsString('@domain/shelf', File::get("{$this->root}/vite.domains.ts"));
+        $this->assertStringNotContainsString('@domain/bookcase', File::get("{$this->root}/vite.domains.ts"));
         $this->assertStringNotContainsString(
-            'Shelf',
+            'Bookcase',
             File::get("{$this->root}/resources/css/generated/domain-sources.css"),
         );
     }
@@ -109,10 +109,10 @@ final class ClientManifestTest extends TestCase
     public function test_each_loader_gets_a_descriptor_typed_with_its_input_and_reply(): void
     {
         $library = DomainEntry::fromClass(LibraryDomain::class)->declaring(
-            types: [ShelfRowsInput::class, ShelfRowsData::class],
-            loaders: [Loader::make('shelf-rows', ShelfRowsLoader::class)],
+            types: [BookcaseRowsInput::class, BookcaseRowsData::class],
+            loaders: [Loader::make('bookcase-rows', BookcaseRowsLoader::class)],
         );
-        $this->manifest([$library, $this->shelf()])->write($this->root);
+        $this->manifest([$library, $this->bookcase()])->write($this->root);
         $loaders = File::get("{$this->root}/resources/js/generated/loaders.ts");
 
         $this->assertStringContainsString(self::LOADER_IMPORT, $loaders);
@@ -151,8 +151,8 @@ final class ClientManifestTest extends TestCase
         return DomainEntry::fromClass(LibraryDomain::class)->declaring();
     }
 
-    private function shelf(): DomainClient
+    private function bookcase(): DomainClient
     {
-        return DomainEntry::fromClass(ShelfDomain::class)->declaring();
+        return DomainEntry::fromClass(BookcaseDomain::class)->declaring();
     }
 }

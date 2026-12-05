@@ -28,7 +28,7 @@ final class UndockControllerUndockPostTest extends GuardedRouteEntryTestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_undocking_on_chats_own_page_returns_to_that_page_and_its_dock_page(): void
+    public function test_undocking_on_chats_page_returns_to_that_page_and_its_dock_page(): void
     {
         $call = $this->arrangedCall();
         $this->journal->recordCommands()->recorderReplies($call->replies);

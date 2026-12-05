@@ -32,7 +32,7 @@ final class CreateReminderTest extends TestCase
         $this->journal->owner();
     }
 
-    public function test_a_reminder_keeps_its_title_and_due_time_for_its_maker_and_is_open(): void
+    public function test_a_reminder_keeps_its_title_and_due_time_for_its_author_and_is_open(): void
     {
         $reminderId = $this->journal->run(new CreateReminderCommand('Read the review', self::DUE_AT));
 

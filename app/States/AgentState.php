@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 
 /**
  * One state on an agent's stack.
@@ -12,9 +12,9 @@ use App\States\Behaviors\Behavior;
 abstract class AgentState extends StateParticipant
 {
     /**
-     * @return list<Behavior>
+     * @return list<Behaviour>
      */
-    public function behaviors(): array
+    public function behaviours(): array
     {
         return [];
     }

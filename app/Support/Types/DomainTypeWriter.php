@@ -90,8 +90,8 @@ final readonly class DomainTypeWriter implements Writer
         $owners = array_count_values(array_merge(...array_values($names)));
         $exports = [];
 
-        foreach ($names as $path => $ownNames) {
-            $unique = array_values(array_filter($ownNames, fn (string $name) => $owners[$name] === 1));
+        foreach ($names as $path => $declaredNames) {
+            $unique = array_values(array_filter($declaredNames, fn (string $name) => $owners[$name] === 1));
             sort($unique);
             $modulePath = preg_replace('/\/index\.ts$/', '', $path);
             $exports[] = 'export type { '.implode(', ', $unique)." } from '../../{$modulePath}';";

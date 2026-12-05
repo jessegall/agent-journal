@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\States\Declarations;
+
+use App\States\AgentState;
+use App\States\Behaviors\Behaviour;
+use App\States\Exceptions\BehaviourDeclarationUnreadable;
+use App\Support\Files\Contracts\Files;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\ReflectedMethod;
+use PhpParser\Error;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
+
+final class BehaviourTypes
+{
+    /**
+     * @var array<string, list<class-string<Behaviour>>>
+     */
+    private array $byMethod = [];
+
+    public function __construct(private readonly ReflectorFactory $reflectors, private readonly Files $files) {}
+
+    /**
+     * @param  class-string<AgentState>  $state
+     * @return list<class-string<Behaviour>>
+     */
+    public function of(string $state): array
+    {
+        $method = $this->reflectors->make($state)->method('behaviours');
+        $owner = $method->declaringClass()->name();
+        $key = $owner.'::behaviors';
+
+        return $this->byMethod[$key] ??= $this->declaredBy($method);
+    }
+
+    /**
+     * @return list<class-string<Behaviour>>
+     */
+    private function declaredBy(ReflectedMethod $method): array
+    {
+        $owner = $method->declaringClass()->name();
+        $path = $method->fileName()->getOrThrow(BehaviourDeclarationUnreadable::missingSource($owner));
+        $file = $this->files->filePathOf($path);
+        $source = $this->files->codeFile($file);
+
+        $parser = new ParserFactory()->createForNewestSupportedVersion();
+        $traverser = new NodeTraverser(new NameResolver());
+
+        try {
+            $nodes = $parser->parse($source);
+            $resolved = $traverser->traverse($nodes ?? []);
+        } catch (Error $failure) {
+            throw BehaviourDeclarationUnreadable::malformedSource($owner, $failure);
+        }
+
+        $finder = new NodeFinder();
+        $methods = $finder->findInstanceOf($resolved, ClassMethod::class);
+
+        foreach ($methods as $candidate) {
+            if ($candidate->name->toString() === 'behaviours'
+                && $candidate->name->getStartLine() === $method->startLine()) {
+                return $this->constructions($candidate, $finder);
+            }
+        }
+
+        throw BehaviourDeclarationUnreadable::missingMethod($owner);
+    }
+
+    /**
+     * @return list<class-string<Behaviour>>
+     */
+    private function constructions(ClassMethod $method, NodeFinder $finder): array
+    {
+        $classes = [];
+
+        $statements = $method->getStmts();
+
+        if ($statements === null) {
+            return [];
+        }
+
+        $constructions = $finder->findInstanceOf($statements, New_::class);
+
+        foreach ($constructions as $construction) {
+            if (! $construction->class instanceof Name) {
+                continue;
+            }
+
+            $class = $construction->class->toString();
+
+            if ($this->reflectors->isSubclassOf($class, Behaviour::class)) {
+                $classes[] = $class;
+            }
+        }
+
+        return array_values(array_unique($classes));
+    }
+}

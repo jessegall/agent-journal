@@ -90,12 +90,12 @@ final class SequenceFixtures
     /**
      * No one follows the run, and it is still at the step and in the state it had.
      */
-    public function assertUnassigned(string $name, int $priorStep, SequenceRunStatus $priorStatus): self
+    public function assertUnassigned(string $name, int $previousStep, SequenceRunStatus $previousStatus): self
     {
         $run = $this->runCalled($name);
 
         Assert::assertSame(
-            [null, null, $priorStep, $priorStatus],
+            [null, null, $previousStep, $previousStatus],
             [$run->actor_type, $run->actor_id, $run->current_step, $run->status],
             "The run {$name} was taken or moved.",
         );

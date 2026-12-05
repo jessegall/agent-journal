@@ -34,7 +34,7 @@ final readonly class LocalFolderSearch
     public function __construct(
         private Files $files,
         #[Config('project-exports.folder_search_directory')]
-        private string $directory,
+        private string $folder,
     ) {}
 
     public function start(string $name, string $within): void
@@ -107,6 +107,6 @@ final readonly class LocalFolderSearch
 
     private function path(string $path): FilePath
     {
-        return FilePath::in(Place::Project, $this->directory.'/'.$path);
+        return FilePath::in(Place::Project, $this->folder.'/'.$path);
     }
 }

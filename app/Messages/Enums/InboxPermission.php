@@ -11,7 +11,7 @@ namespace App\Messages\Enums;
 enum InboxPermission: string
 {
     case OpenInboxes = 'open_inboxes';
-    case ManageMembers = 'manage_members';
+    case EditMembers = 'manage_members';
     case ReceiveInvitations = 'receive_invitations';
 
     /**
@@ -19,6 +19,6 @@ enum InboxPermission: string
      */
     public function isHeldByMembers(): bool
     {
-        return $this !== self::ManageMembers;
+        return $this !== self::EditMembers;
     }
 }

@@ -79,14 +79,14 @@ final class PackageScriptsTest extends TestCase
     {
         $root = $this->project(['check' => 'rm -rf build']);
         $site = $this->subfolder($root, 'site', ['check' => 'vp check']);
-        $docs = $this->subfolder($root, 'docs', ['check' => 'rm -rf public']);
+        $documentation = $this->subfolder($root, 'docs', ['check' => 'rm -rf public']);
 
         $this->assertSame(
             [ShellType::Verification, ShellType::Ordinary, [ShellClass::Delete]],
             [
                 $this->classifyIn('npm run check', $root, $site)->parts[0]->purpose,
-                $this->classifyIn('npm run check', $root, $docs)->parts[0]->purpose,
-                $this->classifyIn('npm run check', $root, "{$docs}/nested")->requiredClasses()->classes,
+                $this->classifyIn('npm run check', $root, $documentation)->parts[0]->purpose,
+                $this->classifyIn('npm run check', $root, "{$documentation}/nested")->requiredClasses()->classes,
             ],
         );
     }

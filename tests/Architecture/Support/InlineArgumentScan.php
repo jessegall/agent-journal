@@ -202,10 +202,10 @@ final readonly class InlineArgumentScan implements FileScan
      */
     private static function holdsCallWithArguments(Expr $value): bool
     {
-        $isOwnWork = $value instanceof Expr\Closure || $value instanceof Expr\ArrowFunction;
+        $isSameWork = $value instanceof Expr\Closure || $value instanceof Expr\ArrowFunction;
         $listsValues = $value instanceof Expr\Array_ || $value instanceof New_;
 
-        if ($isOwnWork || $listsValues || self::isConstant($value)) {
+        if ($isSameWork || $listsValues || self::isConstant($value)) {
             return false;
         }
 

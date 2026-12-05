@@ -123,7 +123,7 @@ final readonly class DataExitScan implements FileScan
      */
     private static function heldTypesOf(Class_ $class): array
     {
-        $types = self::docTypesOf($class);
+        $types = self::documentationTypesOf($class);
 
         foreach ($class->getProperties() as $property) {
             if (! self::hasAttribute($property->attrGroups, 'Hidden')) {
@@ -149,7 +149,7 @@ final readonly class DataExitScan implements FileScan
      *
      * @return list<string>
      */
-    private static function docTypesOf(Class_ $class): array
+    private static function documentationTypesOf(Class_ $class): array
     {
         $comments = array_map(fn ($property) => (string) $property->getDocComment()?->getText(), $class->getProperties());
         $comments[] = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
@@ -324,7 +324,7 @@ final readonly class DataExitScan implements FileScan
             foreach ($finder->findInstanceOf([$method], MethodCall::class) as $call) {
                 if ($call->name instanceof Node\Identifier && in_array($call->name->toString(), self::OUTPUT_METHODS, true)) {
                     // A value that turns itself into output, such as $this->toJson() in a cursor, crosses the edge.
-                    $receiver = self::isOwnValue($call->var) ? [$class->namespacedName?->toString() ?? ''] : [];
+                    $receiver = self::isSelfValue($call->var) ? [$class->namespacedName?->toString() ?? ''] : [];
                     array_push($types, ...$receiver, ...self::typesOf($call->var, $known, $properties, $returns));
                 }
             }
@@ -514,12 +514,12 @@ final readonly class DataExitScan implements FileScan
      * Whether the value is the class's own: $this, or what a self:: or static:: factory makes, such as
      * self::fromExecution($execution)->toArray().
      */
-    private static function isOwnValue(Node\Expr $value): bool
+    private static function isSelfValue(Node\Expr $value): bool
     {
-        $isOwnFactory = $value instanceof StaticCall && $value->class instanceof Name
+        $isSelfFactory = $value instanceof StaticCall && $value->class instanceof Name
             && in_array(strtolower($value->class->toString()), ['self', 'static'], true);
 
-        return self::isThis($value) || $isOwnFactory;
+        return self::isThis($value) || $isSelfFactory;
     }
 
     /**

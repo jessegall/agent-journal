@@ -47,7 +47,7 @@ final readonly class ClaudeDriver implements ContainerDriver
 
     public function markTone(): MarkTone
     {
-        return MarkTone::Own;
+        return MarkTone::Brand;
     }
 
     public function signInProtocols(): array

@@ -43,7 +43,7 @@ final class ExecutionPolicy extends Data
     /**
      * Whether the session runs in a container of its own: where its driver and the lines it runs are.
      */
-    public function isOwnContainer(): bool
+    public function isSeparateContainer(): bool
     {
         return $this->mode === ExecutionModeType::RequiredContainer;
     }

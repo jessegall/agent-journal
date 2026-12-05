@@ -61,7 +61,7 @@ final class ReadMessageTest extends TestCase
         $this->assertSame(0, MessageReadEntry::query()->count());
     }
 
-    public function test_two_members_each_get_their_own_receipt_and_one_fact(): void
+    public function test_two_members_each_get_their_receipt_and_one_fact(): void
     {
         $members = array_map($this->journal->actorCalled(...), ['Owner', 'Planner', 'Reviewer']);
         $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team')));

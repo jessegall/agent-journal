@@ -53,7 +53,7 @@ enum AccessType: string
             self::Read, self::Search, self::Create, self::Edit,
             self::Execute, self::Network, self::Publish => ProfileAudience::Anyone,
             self::Test, self::Build => ProfileAudience::Writable,
-            self::Delegate, self::Delete => ProfileAudience::Coordinator,
+            self::Delegate, self::Delete => ProfileAudience::Main,
             self::Admin => ProfileAudience::Owner,
         };
     }

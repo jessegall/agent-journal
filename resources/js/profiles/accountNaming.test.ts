@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 
 type Projection = (props: { layout?: unknown }) => unknown;
 
@@ -11,7 +11,7 @@ const submitted: Array<{
 }> = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { drivers: declaredLooks } }),
+    usePage: () => ({ props: { drivers: declaredStyles } }),
     useForm: (fields: Record<string, unknown>) => {
         let sent: () => unknown = () => fields;
         const form = reactive({

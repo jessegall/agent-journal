@@ -38,9 +38,9 @@ final readonly class PackageScripts
      * @param  list<Word>  $words  the command's words, the program first
      * @return list<ScriptBody>
      */
-    public function scriptOf(string $manager, array $words, string $workingFolder, string $projectRoot): array
+    public function scriptOf(string $tool, array $words, string $workingFolder, string $projectRoot): array
     {
-        if (! isset(self::PACKAGE_FILES[$manager])) {
+        if (! isset(self::PACKAGE_FILES[$tool])) {
             return [];
         }
 
@@ -49,8 +49,8 @@ final readonly class PackageScripts
 
         $name = match (true) {
             in_array($first, ['run', 'run-script'], true) => $texts[1] ?? '',
-            $first === 'test' && $manager !== 'composer' => 'test',
-            $manager === 'composer' => $first,
+            $first === 'test' && $tool !== 'composer' => 'test',
+            $tool === 'composer' => $first,
             default => '',
         };
 
@@ -58,7 +58,7 @@ final readonly class PackageScripts
             return [];
         }
 
-        return $this->bodyOf($manager, $name, $this->packageFolderOf($manager, $workingFolder, $projectRoot));
+        return $this->bodyOf($tool, $name, $this->packageFolderOf($tool, $workingFolder, $projectRoot));
     }
 
     /**
@@ -66,13 +66,13 @@ final readonly class PackageScripts
      * the manager itself finds it; the project root when none on the way does.
      */
     #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
-    private function packageFolderOf(string $manager, string $workingFolder, string $projectRoot): string
+    private function packageFolderOf(string $tool, string $workingFolder, string $projectRoot): string
     {
         $root = rtrim($projectRoot, '/');
         $folder = rtrim($workingFolder, '/');
 
         while ($folder !== $root && str_starts_with($folder, "{$root}/")) {
-            if (is_file($folder.'/'.self::PACKAGE_FILES[$manager])) {
+            if (is_file($folder.'/'.self::PACKAGE_FILES[$tool])) {
                 return $folder;
             }
 
@@ -86,9 +86,9 @@ final readonly class PackageScripts
      * @return list<ScriptBody>
      */
     #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
-    public function bodyOf(string $manager, string $name, string $projectRoot): array
+    public function bodyOf(string $tool, string $name, string $projectRoot): array
     {
-        $file = self::PACKAGE_FILES[$manager];
+        $file = self::PACKAGE_FILES[$tool];
         $path = rtrim($projectRoot, '/')."/{$file}";
         $lines = $this->lines($path, $name);
 

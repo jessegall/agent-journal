@@ -78,18 +78,18 @@ final class TaskSearchMeasurement extends TestCase
     {
         $log = new CollectingLogger();
         $this->app->instance(SearchDiagnostics::class, new SearchDiagnostics($log));
-        $coordinator = $this->app->make(RecordSearch::class);
+        $main = $this->app->make(RecordSearch::class);
         $user = ActorReference::forUser(self::AGENT_ID);
         $owner = new SearchOwner('measure', $user, 'all', 'search', SearchSurface::Palette);
         $reader = new SearchReader($user, SearchSurface::Palette);
 
         $started = hrtime(true);
-        $reply = $coordinator->search($owner, $reader, SearchRequest::parse(query: $words));
+        $reply = $main->search($owner, $reader, SearchRequest::parse(query: $words));
         $calls = 1;
 
-        while (self::keepsGoing($reply) && $calls < self::CALL_LIMIT) {
+        while (self::keepsRunning($reply) && $calls < self::CALL_LIMIT) {
             $next = SearchRequest::parse(continuation: $reply->continuation);
-            $reply = $coordinator->search($owner, $reader, $next);
+            $reply = $main->search($owner, $reader, $next);
             $calls++;
         }
 
@@ -117,7 +117,7 @@ final class TaskSearchMeasurement extends TestCase
         return (int) array_sum(array_map(fn (array $line) => $line['context'][$field] ?? 0, $log->lines));
     }
 
-    private static function keepsGoing(SearchOutput $reply): bool
+    private static function keepsRunning(SearchOutput $reply): bool
     {
         return $reply->hits === [] && $reply->directOpen === null && $reply->status->continues()
             && $reply->status !== SearchStatus::Complete;

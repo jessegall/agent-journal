@@ -1,7 +1,7 @@
 import type { ChatEntryData } from "@generated/types/chat";
 
 /** One emoji on a message: how many reacted with it and whether the viewer is one of them. */
-export type ReactionCount = { emoji: string; count: number; isOwn: boolean };
+export type ReactionCount = { emoji: string; count: number; isSelf: boolean };
 
 /**
  * The reactions of each message the entries hold, by the message's id, each emoji once in the order it first came.
@@ -20,10 +20,10 @@ export function reactionsByMessage(entries: ChatEntryData[], viewer: string): Ma
         const known = counts.find((reaction) => reaction.emoji === entry.message?.body);
 
         if (known === undefined) {
-            counts.push({ emoji: entry.message.body, count: 1, isOwn: entry.author === viewer });
+            counts.push({ emoji: entry.message.body, count: 1, isSelf: entry.author === viewer });
         } else {
             known.count += 1;
-            known.isOwn ||= entry.author === viewer;
+            known.isSelf ||= entry.author === viewer;
         }
 
         byMessage.set(targetId, counts);

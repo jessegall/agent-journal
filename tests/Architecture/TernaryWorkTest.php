@@ -27,7 +27,7 @@ final class TernaryWorkTest extends TestCase
         preg_match_all('#TernaryWork/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['InboxDesk:16', 'InboxDesk:25', 'InboxDesk:35'],
+            ['InboxService:16', 'InboxService:25', 'InboxService:35'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

@@ -27,7 +27,7 @@ final class SubagentsLoaderTest extends TestCase
      */
     protected const array TABLES = [];
 
-    public function test_the_children_are_listed_oldest_first_with_their_status_and_their_own_children(): void
+    public function test_the_children_are_listed_oldest_first_with_their_status_and_their_children(): void
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')
             ->subagent('Lead', 'Reader')

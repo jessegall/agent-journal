@@ -38,7 +38,7 @@ final class ProfileBase extends Data
         public readonly bool $isContainerRequired,
         public readonly array $stopConditions,
         public readonly OfflineReplyMode $offlineReply,
-        public readonly bool $isCoordinator,
+        public readonly bool $isMain,
         // What its sessions may use in a container on a server; locally every start keeps the defaults.
         public readonly ExecutionBudgets $containedBudgets,
         // Whether its driver is its container's own terminal process, which the host attaches to, again after a
@@ -258,9 +258,9 @@ final class ProfileBase extends Data
     /**
      * Whether profiles from this base hold the accesses only a coordinator holds, such as dispatching work.
      */
-    public function isCoordinator(): bool
+    public function isMain(): bool
     {
-        return $this->isCoordinator;
+        return $this->isMain;
     }
 
     /**

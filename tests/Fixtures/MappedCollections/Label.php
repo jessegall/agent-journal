@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\MappedCollections;
 
 /**
- * A shelf's label text, made from a book.
+ * A bookcase's label text, made from a book.
  */
 final class Label
 {

@@ -85,7 +85,7 @@ final class ShellGrammarTest extends TestCase
         $this->assertSame('true', $parts[1]->range->slice($tree->source));
     }
 
-    public function test_a_background_job_is_its_own_node(): void
+    public function test_a_background_job_is_its_node(): void
     {
         $tree = $this->parse('sleep 5 & echo done');
 

@@ -47,7 +47,7 @@ final class ShellLexerTest extends TestCase
         $this->assertSame(self::SINGLE_QUOTED, $line->tokens[2]->word?->literal());
     }
 
-    public function test_operators_and_redirects_are_tokens_of_their_own(): void
+    public function test_operators_and_redirects_are_tokens_alone(): void
     {
         $line = $this->lex('git log | grep fix && wc -l > out.log 2>&1; true');
 

@@ -15,7 +15,7 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 final readonly class ProblemConversation implements ProblemConversationContract
 {
     public function __construct(
-        private ChatDirectory $chats,
+        private ChatCatalogue $chats,
         private UrlGenerator $urls,
     ) {}
 

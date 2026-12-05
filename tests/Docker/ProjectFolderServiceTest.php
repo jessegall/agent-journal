@@ -40,10 +40,10 @@ final class ProjectFolderServiceTest extends DockerTestCase
     #[Test]
     public function a_prepared_folder_is_read_back_with_the_same_receipt(): void
     {
-        $manager = $this->app->make(ProjectFolderService::class);
+        $folderService = $this->app->make(ProjectFolderService::class);
 
-        $prepared = $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
-        $readBack = $manager->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
+        $prepared = $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+        $readBack = $folderService->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
 
         $this->assertTrue($prepared->replies('folder-1', 'operation-1', 1));
         $this->assertNull($prepared->diagnostic);
@@ -78,7 +78,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
         $this->app->make(ProjectFolderService::class)
             ->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-0', 'operation-0', 1);
         $container = $this->docker()->startContainer(new ContainerStart(
-            ProjectFolderService::MANAGER_IMAGE,
+            ProjectFolderService::PROJECT_HELPER_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['-r', 'passthru('.var_export("HOME=/tmp {$line} 2>&1", true).');'],
             mounts: [new Mount($this->volume, '/export', false)],
@@ -90,11 +90,11 @@ final class ProjectFolderServiceTest extends DockerTestCase
     #[Test]
     public function a_probe_file_another_run_of_the_operation_left_does_not_read_as_unwritable(): void
     {
-        $manager = $this->app->make(ProjectFolderService::class);
-        $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+        $folderService = $this->app->make(ProjectFolderService::class);
+        $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
         $this->inExport('touch /export/.journal-write-probe-operation-1');
 
-        $again = $manager->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
+        $again = $folderService->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
 
         $this->assertSame([true, null], [$again->capabilities->allowsDirectWrite, $again->writeDiagnostic]);
     }
@@ -102,10 +102,10 @@ final class ProjectFolderServiceTest extends DockerTestCase
     #[Test]
     public function a_folder_marked_for_another_folder_is_refused(): void
     {
-        $manager = $this->app->make(ProjectFolderService::class);
-        $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+        $folderService = $this->app->make(ProjectFolderService::class);
+        $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
 
-        $other = $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-2', 'operation-2', 1);
+        $other = $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-2', 'operation-2', 1);
 
         $this->assertSame('marker_of_another_folder', $other->diagnostic);
     }

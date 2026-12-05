@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
 use Domain\Chat\Data\ParticipantInput;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -22,7 +22,7 @@ final readonly class TransferChatController
     #[Dispatches(HandOverInboxCommand::class)]
     public function __invoke(
         ParticipantInput $input,
-        ChatDirectory $chats,
+        ChatCatalogue $chats,
         CurrentActor $actors,
         CommandBus $commands,
         PageActionResponses $responses,

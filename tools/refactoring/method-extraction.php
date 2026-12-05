@@ -157,8 +157,8 @@ function isBoundInside(Expr\Variable $variable, Node $node): bool
 {
     for ($parent = $variable->getAttribute('parent'); $parent !== null && $parent !== $node; $parent = $parent->getAttribute('parent')) {
         if ($parent instanceof Expr\Closure || $parent instanceof Expr\ArrowFunction) {
-            foreach ($parent->params as $param) {
-                if ($param->var instanceof Expr\Variable && $param->var->name === $variable->name) {
+            foreach ($parent->params as $parameter) {
+                if ($parameter->var instanceof Expr\Variable && $parameter->var->name === $variable->name) {
                     return true;
                 }
             }
@@ -348,11 +348,11 @@ function nativeTypeOf(string $described): array
         unionParts($described),
     )));
     $plainDescription = implode('|', $plainParts);
-    $doc = $plainDescription === $nativeText || $nativeText === 'mixed' ? null : $plainDescription;
+    $documentation = $plainDescription === $nativeText || $nativeText === 'mixed' ? null : $plainDescription;
 
     return [
         $nativeText,
-        $doc,
+        $documentation,
         $classes,
     ];
 }

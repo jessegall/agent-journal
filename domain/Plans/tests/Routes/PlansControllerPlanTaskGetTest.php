@@ -24,7 +24,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'plans.plan-task')]
 final class PlansControllerPlanTaskGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_a_task_of_the_plan_opens_beside_the_plans_with_the_way_back_and_its_own_page(): void
+    public function test_a_task_of_the_plan_opens_beside_the_plans_with_the_way_back_and_its_page(): void
     {
         $call = $this->arrangedCall();
         $this->journal->installProfiles();

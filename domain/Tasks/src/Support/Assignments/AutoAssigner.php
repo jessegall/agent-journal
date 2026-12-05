@@ -25,7 +25,7 @@ final readonly class AutoAssigner implements AutoAssignerContract
 {
     public function __construct(private AssignmentQuery $assignments) {}
 
-    public function pick(ActorReference $assignee, AssignmentCandidates $candidates, int $room): OrderedRecordIds
+    public function pick(ActorReference $assignee, AssignmentCandidates $candidates, int $capacity): OrderedRecordIds
     {
         $members = $candidates->members();
         $assignedIds = $this->assignments->assignedIds(TaskType::linkType());
@@ -33,7 +33,7 @@ final readonly class AutoAssigner implements AutoAssignerContract
         return Task::resolveCandidates(
             $members,
             $assignedIds,
-            $room,
+            $capacity,
         );
     }
 

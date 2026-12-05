@@ -27,7 +27,7 @@ final class InlineArgumentsTest extends TestCase
         preg_match_all('#InlineArguments/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['CopyDesk:16', 'CopyDesk:24', 'CopyDesk:29', 'CopyDesk:35', 'CopyDesk:69', 'CopyDesk:77'],
+            ['CopyService:16', 'CopyService:24', 'CopyService:29', 'CopyService:35', 'CopyService:69', 'CopyService:77'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

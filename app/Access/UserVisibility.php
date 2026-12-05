@@ -19,7 +19,7 @@ final readonly class UserVisibility implements ActorVisibilityProvider
      * @param  Builder<covariant Model>  $query
      * @param  class-string<Scope<Model>>  $ownerScope
      */
-    public function ownRead(Builder $query, string $ownerScope): void
+    public function ownedRead(Builder $query, string $ownerScope): void
     {
         $this->readAcrossOwners($query, $ownerScope);
     }
@@ -42,7 +42,7 @@ final readonly class UserVisibility implements ActorVisibilityProvider
      * @param  Builder<covariant Model>  $query
      * @param  Closure(Builder<covariant Model>): void  $scope
      */
-    public function ownRows(Builder $query, Closure $scope): void
+    public function ownedRows(Builder $query, Closure $scope): void
     {
         $scope($query);
     }

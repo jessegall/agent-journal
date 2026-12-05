@@ -10,7 +10,7 @@ import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { useDriverChoice, type DriverChoice } from "../../../composables/useDriverChoice";
 import DriverChoiceFields from "./DriverChoiceFields.vue";
-import { driverOf } from "../../../sessionLooks";
+import { driverOf } from "../../../sessionStyles";
 
 /**
  * The Switch driver dialog, so the user moves an agent to another driver, account or model: another model keeps the

@@ -22,7 +22,7 @@ final class JsonIntoDataTest extends TestCase
     private const string HOW_TO_FIX = 'These json_decode calls read JSON as a loose array; '
         ."hand the result straight to a Spatie value class's from():\n";
 
-    private const array TAKERS = [
+    private const array RECIPIENTS = [
         'from',
         'collect',
         'validateAndCreate',
@@ -75,7 +75,7 @@ final class JsonIntoDataTest extends TestCase
     private static function goesIntoData(string|null $class, string|null $method): bool
     {
         return $class !== null
-            && in_array($method, self::TAKERS, true)
+            && in_array($method, self::RECIPIENTS, true)
             && Reflector::factory()->isSubclassOf($class, BaseData::class);
     }
 }

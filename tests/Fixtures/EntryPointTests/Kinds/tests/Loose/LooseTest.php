@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class LooseTest extends TestCase
 {
-    public function test_nothing_it_proves_has_a_kind(): void
+    public function test_nothing_it_proves_has_a_type(): void
     {
         $this->expectNotToPerformAssertions();
     }

@@ -67,7 +67,7 @@ final class ProblemConsoleReadTest extends TestCase
         );
     }
 
-    public function test_open_is_filtered_by_severity_and_hidden_rows_are_their_own_list(): void
+    public function test_open_is_filtered_by_severity_and_hidden_rows_are_their_list(): void
     {
         $this->problem('web', ProblemSeverity::Error);
         $this->problem('queue', ProblemSeverity::Warning);

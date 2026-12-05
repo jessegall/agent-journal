@@ -168,13 +168,13 @@ foreach (array_keys($declared) as $class) {
 
     // A class leaving Support goes into the subject's own kind folder, such as Exceptions or Data.
     $home = array_slice($parts, 2);
-    $kindAt = array_key_first(array_filter($home, fn (string $part) => in_array($part, [
+    $typeAt = array_key_first(array_filter($home, fn (string $part) => in_array($part, [
         'Data',
         'Exceptions',
         'Repositories',
         'Queries',
     ], true)));
-    $home = $parts[1] === 'Support' && $kindAt !== null ? array_slice($home, $kindAt) : $home;
+    $home = $parts[1] === 'Support' && $typeAt !== null ? array_slice($home, $typeAt) : $home;
     $target = implode('\\', ['App', $subjects[0], ...$home]);
     $faults[] = $isListing ? "{$class} {$target} # used by {$subjects[0]} alone" : "{$class} is used by {$subjects[0]} alone: move it to {$target}";
 }
@@ -199,10 +199,10 @@ function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool
     $faults = [];
 
     foreach (typesIn($codeRoots) as $class => $type) {
-        $kind = dataSupportKind($type);
+        $type = dataSupportKind($type);
         $parts = explode('\\', $class);
 
-        if ($kind === null || $parts[0] !== 'App' || hasFixedHome($class)) {
+        if ($type === null || $parts[0] !== 'App' || hasFixedHome($class)) {
             continue;
         }
 
@@ -214,8 +214,8 @@ function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool
         $isInData = $parts[1] === 'Data';
         $name = end($parts);
         $target = match (true) {
-            $isShared && ! $isInData => "App\\Data\\{$kind}\\{$name}",
-            ! $isShared && $isInData && count($subjects) === 1 && ! str_contains($subjects[0], '\\') => "App\\{$subjects[0]}\\{$kind}\\{$name}",
+            $isShared && ! $isInData => "App\\Data\\{$type}\\{$name}",
+            ! $isShared && $isInData && count($subjects) === 1 && ! str_contains($subjects[0], '\\') => "App\\{$subjects[0]}\\{$type}\\{$name}",
             default => null,
         };
 
@@ -235,7 +235,7 @@ function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool
  */
 function dataSupportKind(array $type): string|null
 {
-    $kinds = [
+    $types = [
         'Spatie\\LaravelData\\Casts\\Cast' => 'Casts',
         'Spatie\\LaravelData\\Transformers\\Transformer' => 'Transformers',
         'Spatie\\LaravelData\\Normalizers\\Normalizer' => 'Normalizers',
@@ -243,8 +243,8 @@ function dataSupportKind(array $type): string|null
     ];
 
     foreach ($type['implements'] as $interface) {
-        if (array_key_exists($interface, $kinds)) {
-            return $kinds[$interface];
+        if (array_key_exists($interface, $types)) {
+            return $types[$interface];
         }
     }
 
@@ -426,7 +426,7 @@ function importsOf(Namespace_ $namespace): array
  */
 function valueFolderTarget(string $class, string $base): string|null
 {
-    $kindFolder = match ($base) {
+    $typeFolder = match ($base) {
         'Spatie\\LaravelData\\Data' => 'Data',
         'Spatie\\LaravelData\\Dto' => 'Dtos',
         'Spatie\\LaravelData\\Resource' => 'Resources',
@@ -436,11 +436,11 @@ function valueFolderTarget(string $class, string $base): string|null
     $namespace = array_slice($parts, 0, -1);
     $isPageObject = str_contains($class, '\\Http\\View\\') || str_contains($class, '\\Http\\Pages\\');
 
-    if ($kindFolder === null || $isPageObject || array_intersect($namespace, ['Data', 'Dtos', 'Resources']) !== []) {
+    if ($typeFolder === null || $isPageObject || array_intersect($namespace, ['Data', 'Dtos', 'Resources']) !== []) {
         return null;
     }
 
-    return implode('\\', [...$namespace, $kindFolder, end($parts)]);
+    return implode('\\', [...$namespace, $typeFolder, end($parts)]);
 }
 
 /**
@@ -452,16 +452,16 @@ function valueFolderTarget(string $class, string $base): string|null
 function usingSubjectTarget(string $class, array $texts, string $root): string|null
 {
     $parts = explode('\\', $class);
-    $kindAt = array_key_first(array_filter($parts, fn (string $part) => in_array($part, ['Events', 'Dtos'], true)));
+    $typeAt = array_key_first(array_filter($parts, fn (string $part) => in_array($part, ['Events', 'Dtos'], true)));
 
-    if ($parts[0] !== 'App' || $kindAt === null || in_array($parts[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $texts, $root)) {
+    if ($parts[0] !== 'App' || $typeAt === null || in_array($parts[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $texts, $root)) {
         return null;
     }
 
     $subjects = usingSubjects($class, $texts, $root);
 
     if (count($subjects) === 1) {
-        return implode('\\', ['App', $subjects[0], ...array_slice($parts, $kindAt)]);
+        return implode('\\', ['App', $subjects[0], ...array_slice($parts, $typeAt)]);
     }
 
     return null;
@@ -476,7 +476,7 @@ function usingSubjectTarget(string $class, array $texts, string $root): string|n
 function usingSubjects(string $class, array $texts, string $root): array
 {
     $parts = explode('\\', $class);
-    $own = $root.'/app/'.implode('/', array_slice($parts, 1)).'.php';
+    $subjectPath = $root.'/app/'.implode('/', array_slice($parts, 1)).'.php';
     $word = '/\\b'.preg_quote(end($parts), '/').'\\b/';
     $subjects = [];
 
@@ -484,7 +484,7 @@ function usingSubjects(string $class, array $texts, string $root): array
         $place = explode('/', substr($path, strlen("{$root}/app/")));
         $subject = count($place) > 1 ? $place[0] : '';
 
-        if ($path !== $own && ! in_array($subject, NO_SUBJECTS, true) && preg_match($word, $text) === 1) {
+        if ($path !== $subjectPath && ! in_array($subject, NO_SUBJECTS, true) && preg_match($word, $text) === 1) {
             $subjects[$subject] = true;
         }
     }
@@ -511,11 +511,11 @@ function isUsedInItsSubject(string $class, array $texts, string $root): bool
 {
     $parts = explode('\\', $class);
     $folder = "{$root}/app/{$parts[1]}/";
-    $own = $root.'/app/'.implode('/', array_slice($parts, 1)).'.php';
+    $subjectPath = $root.'/app/'.implode('/', array_slice($parts, 1)).'.php';
     $word = '/\\b'.preg_quote(end($parts), '/').'\\b/';
 
     foreach ($texts as $path => $text) {
-        if ($path !== $own && str_starts_with($path, $folder) && preg_match($word, $text) === 1) {
+        if ($path !== $subjectPath && str_starts_with($path, $folder) && preg_match($word, $text) === 1) {
             return true;
         }
     }

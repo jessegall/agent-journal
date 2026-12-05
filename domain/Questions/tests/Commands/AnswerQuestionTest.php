@@ -44,7 +44,7 @@ final class AnswerQuestionTest extends TestCase
         $this->assertNotNull($question->answered_at);
     }
 
-    public function test_the_asking_agents_running_session_is_told_of_the_answer_once_it_is_kept(): void
+    public function test_the_asking_agents_running_session_is_notified_of_the_answer_once_it_is_kept(): void
     {
         $question = $this->requested(QuestionType::Open);
 

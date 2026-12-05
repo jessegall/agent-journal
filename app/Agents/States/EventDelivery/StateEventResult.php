@@ -82,7 +82,7 @@ final readonly class StateEventResult
         return $this->frame->id;
     }
 
-    public function isFromBehavior(): bool
+    public function isFromBehaviour(): bool
     {
         return $this->slot > 0;
     }

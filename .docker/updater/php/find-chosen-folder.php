@@ -6,9 +6,9 @@ const RESULT_LIMIT = 20;
 const SEARCH_SECONDS = 60;
 const CUTOFF_SECONDS = 180;
 
-$directory = 'project-exports';
-$requestFile = "$directory/folder-search.request.json";
-$resultFile = "$directory/folder-search.result.json";
+$folder = 'project-exports';
+$requestFile = "$folder/folder-search.request.json";
+$resultFile = "$folder/folder-search.result.json";
 
 if (! is_file($requestFile)) {
     exit(0);
@@ -23,8 +23,8 @@ if ($id === '' || ($previous['id'] ?? '') === $id || time() >= $requestedAt + CU
     exit(0);
 }
 
-file_put_contents("$directory/folder-search.started.next", $id);
-rename("$directory/folder-search.started.next", "$directory/folder-search.started");
+file_put_contents("$folder/folder-search.started.next", $id);
+rename("$folder/folder-search.started.next", "$folder/folder-search.started");
 $deadline = time() + SEARCH_SECONDS;
 $home = getenv('JOURNAL_HOME') ?: dirname((string) getenv('JOURNAL_ROOT'));
 $roots = explode(':', getenv('PROJECT_SEARCH_ROOTS') ?: $home);

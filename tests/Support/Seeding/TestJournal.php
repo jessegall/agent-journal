@@ -289,7 +289,7 @@ final class TestJournal
     /**
      * The agent is the member of the main inbox from now, as the main agent seated at this journal's desk.
      */
-    public function seatMainAgent(Agent $agent): self
+    public function assignMainAgent(Agent $agent): self
     {
         InboxMember::create(Inbox::findNamed(Inbox::MAIN)->get()->id, ActorReference::of($agent), CarbonImmutable::now());
 
@@ -575,13 +575,13 @@ final class TestJournal
      */
     public function foundFolders(string $name, array $paths): FolderSearchData
     {
-        $directory = 'storage/framework/testing/'.uniqid('search-');
-        $this->app['config']->set('project-exports.folder_search_directory', $directory);
+        $folder = 'storage/framework/testing/'.uniqid('search-');
+        $this->app['config']->set('project-exports.folder_search_directory', $folder);
         $search = $this->app->make(LocalFolderSearch::class);
         $search->start($name, '');
         $requestId = $search->current()?->id;
         $result = ['id' => $requestId, 'paths' => $paths, 'failedRoots' => [], 'shouldNarrow' => false];
-        $resultPath = FilePath::in(Place::Project, $directory.'/folder-search.result.json');
+        $resultPath = FilePath::in(Place::Project, $folder.'/folder-search.result.json');
         $this->app->make(Files::class)->write($resultPath, json_encode($result, JSON_THROW_ON_ERROR));
 
         return $search->current() ?? throw new LogicException('The folder search has no request.');

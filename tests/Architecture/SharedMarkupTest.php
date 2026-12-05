@@ -19,7 +19,7 @@ final class SharedMarkupTest extends TestCase
 
     private const string SHRINK_THE_BASELINE = 'These are no longer shared: remove their lines from the baseline.';
 
-    public function test_copies_another_style_and_library_composition_are_told_apart(): void
+    public function test_copies_another_style_and_library_composition_are_notified_apart(): void
     {
         $root = dirname(__DIR__, 2);
 

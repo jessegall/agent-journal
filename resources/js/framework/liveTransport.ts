@@ -8,7 +8,7 @@ const ACTIVITY_REFRESH_INTERVAL_MS = 500;
 /**
  * A listener that names no channel listens on the viewer's own channel, whichever it is.
  */
-function isOwnChannel(channel: LiveChannel | null, own: UserConnection): boolean {
+function isUserChannel(channel: LiveChannel | null, own: UserConnection): boolean {
     return channel === null || (channel.type === "private" && channel.name === own.channelName());
 }
 
@@ -25,7 +25,7 @@ class WantedListener {
     ) {}
 
     bindTo(own: UserConnection | null): void {
-        if (own === null || this.stop !== null || !isOwnChannel(this.channel, own)) {
+        if (own === null || this.stop !== null || !isUserChannel(this.channel, own)) {
             return;
         }
 
@@ -115,7 +115,7 @@ export const liveTransport: LiveTransport = {
     subscribe(channel, event, handler) {
         const own = attachment.connection;
 
-        if (channel.type !== "private" || (own !== null && !isOwnChannel(channel, own))) {
+        if (channel.type !== "private" || (own !== null && !isUserChannel(channel, own))) {
             return refuseForeignChannel();
         }
 
@@ -148,7 +148,7 @@ export function attachLiveConnection(next: UserConnection | null): void {
  * Listens for one event on the viewer's own channel, bound again whenever the shell attaches a connection, until the
  * returned stop is called.
  */
-export function listenOnOwnChannel(event: string, handler: LiveEventHandler): () => void {
+export function listenOnUserChannel(event: string, handler: LiveEventHandler): () => void {
     const listener = new WantedListener(null, event, handler);
     wanted.add(listener);
     listener.bindTo(attachment.connection);

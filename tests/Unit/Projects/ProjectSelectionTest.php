@@ -57,7 +57,7 @@ final class ProjectSelectionTest extends TestCase
         $global->projectId();
     }
 
-    public function test_an_owner_joins_its_own_project_and_global_only(): void
+    public function test_an_owner_joins_its_project_and_global_only(): void
     {
         $owner = ProjectOwner::ofProject(self::PROJECT);
 

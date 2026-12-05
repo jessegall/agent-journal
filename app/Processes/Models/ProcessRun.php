@@ -630,13 +630,13 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     public function outcomeRecipients(RunLogicalResult $result): array
     {
-        $isTold = match ($result) {
+        $isNotified = match ($result) {
             RunLogicalResult::Succeeded => $this->request_intent->isRequested(),
             RunLogicalResult::Failed, RunLogicalResult::Unknown => true,
             RunLogicalResult::Stopped => false,
         };
 
-        if ($isTold) {
+        if ($isNotified) {
             return $this->outcomeAudience();
         }
 

@@ -8,7 +8,7 @@ use App\Skills\Contracts\SkillCondition;
 use App\Skills\Contracts\SkillConditionEvaluator;
 use App\Skills\Data\SkillContext;
 use App\Skills\Dtos\ConditionResult;
-use App\Support\Reads\ReadOnlyStretch;
+use App\Support\Reads\ReadOnlyRange;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Spatie\LaravelData\Data;
 use Throwable;
@@ -28,14 +28,14 @@ final readonly class RegisteredCondition implements SkillCondition
         private array $wireParameters,
         private Data $parameters,
         private SkillConditionEvaluator $evaluator,
-        private ReadOnlyStretch $stretch,
+        private ReadOnlyRange $range,
         private ExceptionHandler $failures,
     ) {}
 
     public function evaluate(SkillContext $context): ConditionResult
     {
         try {
-            return $this->stretch->during(
+            return $this->range->during(
                 'a skill condition',
                 fn () => $this->evaluator->evaluate($context, $this->parameters),
             );

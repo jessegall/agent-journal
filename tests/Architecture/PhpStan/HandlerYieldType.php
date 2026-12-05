@@ -17,9 +17,9 @@ use PHPStan\Type\Type;
  */
 final class HandlerYieldType implements ExpressionTypeResolverExtension
 {
-    public function getType(Expr $expr, Scope $scope): Type|null
+    public function getType(Expr $expression, Scope $scope): Type|null
     {
-        if (! $expr instanceof Yield_ || $expr->value === null) {
+        if (! $expression instanceof Yield_ || $expression->value === null) {
             return null;
         }
 
@@ -27,7 +27,7 @@ final class HandlerYieldType implements ExpressionTypeResolverExtension
             return null;
         }
 
-        $part = $scope->getType($expr->value);
+        $part = $scope->getType($expression->value);
         $childResult = HandlerReplyParts::resultOf($part);
 
         if ($childResult !== null) {

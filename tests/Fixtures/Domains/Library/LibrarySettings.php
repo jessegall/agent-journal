@@ -17,17 +17,17 @@ final class LibrarySettings implements SettingsDefinition
 
     public readonly StringSetting $greeting;
 
-    public readonly SettingGroup $desk;
+    public readonly SettingGroup $service;
 
     public function __construct()
     {
         self::$built++;
         $this->greeting = StringSetting::make('greeting', 'Greeting', 'Welcome');
-        $this->desk = SettingGroup::make('desk', 'Desk', [$this->greeting]);
+        $this->service = SettingGroup::make('service', 'Desk', [$this->greeting]);
     }
 
     public function groups(): array
     {
-        return [$this->desk];
+        return [$this->service];
     }
 }

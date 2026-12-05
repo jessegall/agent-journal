@@ -75,7 +75,7 @@ final class TurnStateTest extends TestCase
         $this->assertSame(TurnStatus::Starting, $this->journal->sessionCalled('Writer')->refresh()->turn_status);
     }
 
-    public function test_a_failed_turn_puts_its_work_back_until_the_limit_then_parks_it(): void
+    public function test_a_failed_turn_puts_its_work_back_until_the_limit_then_holds_it(): void
     {
         $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
             ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
@@ -126,7 +126,7 @@ final class TurnStateTest extends TestCase
         $this->assertSame([$turnId], AgentStop::query()->pluck('id')->all());
     }
 
-    public function test_a_subagents_closing_words_go_in_its_own_name_into_the_inbox_it_shares_with_its_parent_when_it_stops(): void
+    public function test_a_subagents_closing_words_go_in_its_name_into_the_inbox_it_shares_with_its_parent_when_it_stops(): void
     {
         $this->journal->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Scribe', 'Count to five.');
         $session = $this->journal->sessionCalled('Scribe');

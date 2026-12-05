@@ -38,14 +38,14 @@ function openProject(projectId: string): void {
 const exportedRows = computed(() => new Map(
     props.exportItems.map(folder => [folder.projectId ?? `export:${folder.id}`, folder]),
 ));
-const ownLayout = computed(() => shownFolderId.value === null
+const declaredLayout = computed(() => shownFolderId.value === null
     ? props.layout
     : { ...props.layout, selectedKey: `export:${shownFolderId.value}` });
 
 </script>
 
 <template>
-    <ListPageLayout :layout="ownLayout" :is-reader-shown="Boolean(layout.slotComponent || shownFolder)"
+    <ListPageLayout :layout="declaredLayout" :is-reader-shown="Boolean(layout.slotComponent || shownFolder)"
         :page-props="{ ...$attrs, exportItems }" data-projects @dialog="addProject?.open()">
         <template #row="{ item, selected }">
             <template v-if="exportedRows.has(item.key)">

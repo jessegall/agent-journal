@@ -18,20 +18,20 @@ return [
         'role' => EventRole::RowFact,
         'owner' => ['ChatMessage::create', 'ChatMessage::reload'],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new ChatMessageChanged('inbox', 'entry'),
     ],
     DockChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => ['DockPlacement::create', 'DockPlacement::remove'],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new DockChanged('conversation'),
     ],
     DockedSourceChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'domain/Chat/src/Listeners/BroadcastDockedSourceChange.php',
         ],
     ],
@@ -39,7 +39,7 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'ActivityMark::show',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new ActivityMarkShown('inbox', 'mark'),
     ],
 ];

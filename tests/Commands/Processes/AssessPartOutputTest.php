@@ -45,7 +45,7 @@ final class AssessPartOutputTest extends TestCase
         $this->assertSame($receiptId, $this->app->make(ResultReceipts::class)->forPart($part->id)->get()->receiptId);
     }
 
-    public function test_unrecognized_bytes_give_no_receipt_and_the_invalid_evidence_is_told(): void
+    public function test_unrecognized_bytes_give_no_receipt_and_the_invalid_evidence_is_notified(): void
     {
         Event::fake([EvidenceFoundInvalid::class]);
         $part = $this->normalRun(0, "error: disk full\n".self::PASSED_OUTPUT);

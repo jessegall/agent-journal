@@ -97,9 +97,9 @@ final class StartPolicy extends Dto
     /**
      * Whether a session under this policy runs in a container of its own.
      */
-    public function runsInOwnContainer(): bool
+    public function runsInSeparateContainer(): bool
     {
-        return $this->execution->isOwnContainer();
+        return $this->execution->isSeparateContainer();
     }
 
     /**

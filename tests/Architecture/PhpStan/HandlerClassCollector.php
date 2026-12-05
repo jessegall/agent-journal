@@ -71,11 +71,11 @@ final class HandlerClassCollector implements Collector
             return [];
         }
 
-        $own = array_filter(
+        $declared = array_filter(
             $reflected->methods(),
             fn (ReflectedMethod $method) => $method->isPublic() && $method->declaringClass()->name() === $class,
         );
 
-        return array_values(array_map(fn (ReflectedMethod $method) => "{$class}::{$method->name()}", $own));
+        return array_values(array_map(fn (ReflectedMethod $method) => "{$class}::{$method->name()}", $declared));
     }
 }

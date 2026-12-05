@@ -20,7 +20,7 @@ final readonly class DataExits
      * @param  list<string>  $folders
      * @return list<string>
      */
-    public static function misbasedIn(array $folders): array
+    public static function wrongBaseIn(array $folders): array
     {
         $faults = [];
 

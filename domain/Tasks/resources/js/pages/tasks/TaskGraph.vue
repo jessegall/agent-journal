@@ -14,7 +14,7 @@ import Toast from "@components/feedback/Toast.vue";
 import { overlayTarget } from "@shared/overlayLayer";
 import TaskGraphCanvas from "./partials/TaskGraphCanvas.vue";
 import { bottlenecksOf, chainOf, diffOf, longestChainOf, maxConcurrencyOf } from "../../taskGraph";
-import { taskStateLook } from "../../taskLooks";
+import { taskStateLook } from "../../taskStyles";
 import HintText from "@components/Text/HintText.vue";
 
 /**

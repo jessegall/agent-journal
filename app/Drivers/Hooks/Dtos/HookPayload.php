@@ -61,8 +61,8 @@ final class HookPayload extends Dto
         public readonly string|Optional $error = new Optional(),
         #[Max(1024)]
         public readonly string|Optional $transcriptPath = new Optional(),
-        #[Max(1024)]
-        public readonly string|Optional $cwd = new Optional(),
+        #[Max(1024), MapInputName('cwd')]
+        public readonly string|Optional $workingFolder = new Optional(),
         public readonly string|Optional|null $lastAssistantMessage = new Optional(),
         #[ExternalId('the driver')]
         public readonly string|Optional|null $toolUseId = new Optional(),
@@ -155,8 +155,8 @@ final class HookPayload extends Dto
      */
     public function workFolder(): string
     {
-        if (is_string($this->cwd)) {
-            return $this->cwd;
+        if (is_string($this->workingFolder)) {
+            return $this->workingFolder;
         }
 
         return '/';

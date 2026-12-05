@@ -184,23 +184,23 @@ function rewritten(string $file, array $sites, array $types): array
         $namesUsed[$site['name']] = true;
         $ternary = $site['ternary'];
         $parameters = [];
-        $docs = [];
+        $documentation = [];
 
         foreach ($site['variables'] as $variable) {
-            [$native, $doc, $classes] = nativeTypeOf($siteTypes[$variable]);
+            [$native, $documentation, $classes] = nativeTypeOf($siteTypes[$variable]);
             array_push($imports, ...$classes);
             $parameters[] = "{$native} \${$variable}";
 
-            if ($doc !== null) {
-                $docs[] = "@param  {$doc}  \${$variable}";
+            if ($documentation !== null) {
+                $documentation[] = "@param  {$documentation}  \${$variable}";
             }
         }
 
-        [$returnNative, $returnDoc, $returnClasses] = nativeTypeOf($siteTypes['']);
+        [$returnNative, $returnDocumentation, $returnClasses] = nativeTypeOf($siteTypes['']);
         array_push($imports, ...$returnClasses);
 
-        if ($returnDoc !== null) {
-            $docs[] = "@return {$returnDoc}";
+        if ($returnDocumentation !== null) {
+            $documentation[] = "@return {$returnDocumentation}";
         }
 
         $call = ($site['isStatic'] ? 'self::' : '$this->').$site['name'].'('.implode(', ', array_map(fn (string $variable) => "\${$variable}", $site['variables'])).')';
@@ -209,7 +209,7 @@ function rewritten(string $file, array $sites, array $types): array
             $ternary->getEndFilePos() + 1,
             $call,
         ];
-        $methods[] = methodText($site, $code, $parameters, $docs, $returnNative);
+        $methods[] = methodText($site, $code, $parameters, $documentation, $returnNative);
     }
 
     if ($edits === []) {
@@ -242,9 +242,9 @@ function rewritten(string $file, array $sites, array $types): array
  *
  * @param  array<string, mixed>  $site
  * @param  list<string>  $parameters
- * @param  list<string>  $docs
+ * @param  list<string>  $documentation
  */
-function methodText(array $site, string $code, array $parameters, array $docs, string $returnNative): string
+function methodText(array $site, string $code, array $parameters, array $documentation, string $returnNative): string
 {
     $ternary = $site['ternary'];
     // The plain branch returns early; where both branches work, they keep the order they were written in.
@@ -252,10 +252,10 @@ function methodText(array $site, string $code, array $parameters, array $docs, s
     $plain = $isIfPlain ? $ternary->if : $ternary->else;
     $work = $isIfPlain ? $ternary->else : $ternary->if;
     $condition = $isIfPlain ? textOf($code, $ternary->cond) : negated($code, $ternary->cond);
-    $doc = $docs === [] ? '' : "    /**\n".implode('', array_map(fn (string $line) => "     * {$line}\n", $docs))."     */\n";
+    $documentation = $documentation === [] ? '' : "    /**\n".implode('', array_map(fn (string $line) => "     * {$line}\n", $documentation))."     */\n";
     $static = $site['isStatic'] ? 'static ' : '';
 
-    return "\n{$doc}    private {$static}function {$site['name']}(".implode(', ', $parameters)."): {$returnNative}\n    {\n"
+    return "\n{$documentation}    private {$static}function {$site['name']}(".implode(', ', $parameters)."): {$returnNative}\n    {\n"
         ."        if ({$condition}) {\n            return ".oneLevel(textOf($code, $plain)).";\n        }\n\n"
         .'        return '.oneLevel(textOf($code, $work)).";\n    }\n";
 }

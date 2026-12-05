@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{ text: string; side?: "above" | "right" 
 const GAP = 6;
 
 /** The room a tooltip above its trigger takes, in pixels; with less above the trigger it opens below it. */
-const ROOM_ABOVE = 32;
+const CAPACITY_ABOVE = 32;
 
 const id = useId();
 const shown = ref(false);
@@ -73,7 +73,7 @@ function placeBy(box: DOMRect | undefined): CSSProperties {
         return { top: `${box.top + box.height / 2}px`, left: `${box.left - GAP}px`, transform: "translate(-100%, -50%)" };
     }
 
-    if (box.top < ROOM_ABOVE) {
+    if (box.top < CAPACITY_ABOVE) {
         return { top: `${box.bottom + GAP}px`, left: `${box.left + box.width / 2}px`, transform: "translateX(-50%)" };
     }
 

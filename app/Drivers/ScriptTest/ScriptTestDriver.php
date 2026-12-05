@@ -11,7 +11,7 @@ use App\Agents\Data\AgentText;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\SignedCall;
 use App\Drivers\Contracts\DriverAdapterRegistry;
-use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\GuardedFiles;
@@ -36,7 +36,7 @@ use App\States\HookReply;
 use App\Support\Inputs\Data\HookIdentity;
 use Closure;
 
-final readonly class ScriptTestDriver implements HookDecider
+final readonly class ScriptTestDriver implements HookResponder
 {
     public function __construct(
         private DriverAdapterRegistry $adapters,

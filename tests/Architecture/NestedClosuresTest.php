@@ -27,7 +27,7 @@ final class NestedClosuresTest extends TestCase
         preg_match_all('#NestedClosures/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['GrammarDesk:19', 'GrammarDesk:26', 'GrammarDesk:31'],
+            ['GrammarService:19', 'GrammarService:26', 'GrammarService:31'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

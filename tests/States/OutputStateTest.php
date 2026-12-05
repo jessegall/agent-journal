@@ -61,7 +61,7 @@ final class OutputStateTest extends TestCase
                 ->event(new OutputReadAcknowledged($this->runId, 1), fn (StateAssert $state) => $state->isFinished()));
     }
 
-    public function test_a_correction_before_the_read_is_told_as_its_own_revision(): void
+    public function test_a_correction_before_the_read_is_notified_as_its_revision(): void
     {
         $this->journal
             ->pushState('Writer', $this->outputState())

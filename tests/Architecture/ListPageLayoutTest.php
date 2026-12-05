@@ -9,7 +9,7 @@ use Tests\Architecture\Support\FrontendFiles;
 
 final class ListPageLayoutTest extends TestCase
 {
-    public function test_a_list_page_cannot_supply_its_own_list_or_header(): void
+    public function test_a_list_page_cannot_supply_its_list_or_header(): void
     {
         $this->assertSame(
             ['domain/Notes/resources/js/pages/notes/Index.vue'],

@@ -65,7 +65,7 @@ final class TaskPageTargetResolver extends Resolver
     {
         $waits = $this->waits->waitsOf($taskId);
 
-        return TaskWaitsData::ofWaits($waits, $this->labels->labelsFor($waits->skippers()));
+        return TaskWaitsData::ofWaits($waits, $this->labels->labelsFor($waits->skippedBy()));
     }
 
     /**

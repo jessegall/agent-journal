@@ -21,6 +21,7 @@ final class DataExitsTest extends TestCase
     public function test_a_crossing_dto_an_internal_data_a_model_data_and_a_dto_named_data_are_named_and_the_right_bases_pass(): void
     {
         $this->assertSame([
+            'Tests\\Fixtures\\DataExits\\Data\\BookcaseLine: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\CartLine: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\OrderRow: Data -> Resource',
             'Tests\\Fixtures\\DataExits\\Data\\OrderSubmission: Dto -> Data',
@@ -28,16 +29,15 @@ final class DataExitsTest extends TestCase
             'Tests\\Fixtures\\DataExits\\Data\\Receipt: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\ReceiptLine: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\RefundRow: Dto -> Resource',
-            'Tests\\Fixtures\\DataExits\\Data\\ShelfLine: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\ShipmentReceipt: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\SummaryData: named Data -> Tests\\Fixtures\\DataExits\\Data\\Summary',
-        ], DataExits::misbasedIn([base_path(self::FIXTURE)]));
+        ], DataExits::wrongBaseIn([base_path(self::FIXTURE)]));
     }
 
     public function test_every_value_class_of_the_project_extends_the_base_its_values_need(): void
     {
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
 
-        $this->assertNoResults(DataExits::misbasedIn($folders), self::FIX);
+        $this->assertNoResults(DataExits::wrongBaseIn($folders), self::FIX);
     }
 }

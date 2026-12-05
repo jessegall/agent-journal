@@ -75,7 +75,7 @@ final class ContractDescriptionsTest extends TestCase
     {
         return $method->declaringClass()->name() === $type->name()
             && ! $method->isPrivate()
-            && $method->docComment()->isEmpty()
+            && $method->documentationComment()->isEmpty()
             && ! $this->overridesAParent($method, $type);
     }
 

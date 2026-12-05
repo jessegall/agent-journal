@@ -28,5 +28,5 @@ interface InboxEligibility
      *
      * @return list<string>
      */
-    public function invitableUserIds(int $limit): array;
+    public function userIdsThatCanBeInvited(int $limit): array;
 }

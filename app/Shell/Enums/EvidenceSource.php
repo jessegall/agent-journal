@@ -13,7 +13,7 @@ use App\Processes\Enums\OutputStream;
  */
 enum EvidenceSource: string
 {
-    case Envelope = 'envelope';
+    case Message = 'envelope';
     case Stdout = 'stdout';
     case Stderr = 'stderr';
     case Merged = 'merged';

@@ -25,7 +25,7 @@ final class HttpRequestsTest extends TestCase
 
     private const string CLIENT_SUFFIX = 'Client';
 
-    public function test_every_http_request_sits_in_a_method_of_its_own(): void
+    public function test_every_http_request_sits_in_a_method_alone(): void
     {
         $misplaced = [];
 

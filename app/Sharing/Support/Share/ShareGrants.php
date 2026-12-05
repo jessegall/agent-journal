@@ -108,7 +108,7 @@ final readonly class ShareGrants
     public function refresh(Actor $owner, string $shareId, string $previewId, string $previewDigest): Share
     {
         $consumed = $this->consume($owner, $previewId, $previewDigest);
-        $share = Share::ownForUpdate($shareId);
+        $share = Share::ownedForUpdate($shareId);
 
         if (! $share->status->isLive() || ! $share->expires_at->isFuture()) {
             throw ShareRefreshRefused::notLive($shareId, $share->status);
@@ -131,7 +131,7 @@ final readonly class ShareGrants
      */
     private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
-        $this->policy->assertManager($owner);
+        $this->policy->assertEditor($owner);
         $configurationId = SharePreview::findOf($previewId)->share_gateway_configuration_id;
 
         ShareInstallation::create();

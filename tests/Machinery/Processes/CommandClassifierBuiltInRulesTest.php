@@ -199,7 +199,7 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     }
 
     #[DataProvider('runnersBuildsAndChecks')]
-    public function test_a_test_runner_or_a_build_is_told_apart_from_a_check(string $line, bool $isTestOrBuild): void
+    public function test_a_test_runner_or_a_build_is_notified_apart_from_a_check(string $line, bool $isTestOrBuild): void
     {
         $this->assertSame($isTestOrBuild, $this->classify($line)->parts[0]->isTestOrBuild(), $line);
     }

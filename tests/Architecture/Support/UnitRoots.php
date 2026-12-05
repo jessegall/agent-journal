@@ -84,11 +84,11 @@ final readonly class UnitRoots
     {
         $heldRequests = [];
 
-        foreach (EventProducers::expected($projectRoot) as $event => $expectation) {
-            $producers = $expectation['producers'];
+        foreach (EventOwners::expected($projectRoot) as $event => $expectation) {
+            $builders = $expectation['builders'];
 
-            if ($expectation['role'] === EventRole::Request && $producers !== []
-                && array_diff($producers, array_keys($reachedFiles)) === []) {
+            if ($expectation['role'] === EventRole::Request && $builders !== []
+                && array_diff($builders, array_keys($reachedFiles)) === []) {
                 $heldRequests[] = $event;
             }
         }

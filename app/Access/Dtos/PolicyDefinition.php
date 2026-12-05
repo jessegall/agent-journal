@@ -30,7 +30,7 @@ final class PolicyDefinition extends Dto
      *
      * @return list<AccessType>
      */
-    public function grantsForAgents(bool $isCoordinator, bool $isReadOnly): array
+    public function grantsForAgents(bool $isMain, bool $isReadOnly): array
     {
         if (Reflector::factory()->isSubclassOf($this->policy, OwnerPolicy::class)) {
             return [];
@@ -38,7 +38,7 @@ final class PolicyDefinition extends Dto
 
         $accesses = array_filter(
             $this->accesses,
-            fn (AccessType $access) => $this->isGrantedToAgent($access, $isCoordinator, $isReadOnly),
+            fn (AccessType $access) => $this->isGrantedToAgent($access, $isMain, $isReadOnly),
         );
 
         return array_values($accesses);
@@ -62,9 +62,9 @@ final class PolicyDefinition extends Dto
         return $this->policy::model();
     }
 
-    private function isGrantedToAgent(AccessType $access, bool $isCoordinator, bool $isReadOnly): bool
+    private function isGrantedToAgent(AccessType $access, bool $isMain, bool $isReadOnly): bool
     {
-        if (! $access->audience()->admitsAgent($isCoordinator, $isReadOnly)
+        if (! $access->audience()->admitsAgent($isMain, $isReadOnly)
             || ($isReadOnly
                 && Reflector::factory()->isSubclassOf($this->policy, WorkspacePolicy::class)
                 && $access->changesFiles())
@@ -73,7 +73,7 @@ final class PolicyDefinition extends Dto
         }
 
         if (Reflector::factory()->isSubclassOf($this->policy, RestrictedPolicy::class)) {
-            return $this->policy::additionalAudience($access)->admitsAgent($isCoordinator, $isReadOnly);
+            return $this->policy::additionalAudience($access)->admitsAgent($isMain, $isReadOnly);
         }
 
         return true;

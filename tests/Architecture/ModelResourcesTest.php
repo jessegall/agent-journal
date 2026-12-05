@@ -24,7 +24,7 @@ final class ModelResourcesTest extends TestCase
         );
     }
 
-    public function test_two_models_giving_one_resource_are_listed_and_a_model_with_its_own_passes(): void
+    public function test_two_models_giving_one_resource_are_listed_and_a_model_with_its_passes(): void
     {
         $this->assertSame(
             [self::FIXTURE.'/Models/Chair.php:13', self::FIXTURE.'/Models/Table.php:13'],
@@ -32,7 +32,7 @@ final class ModelResourcesTest extends TestCase
         );
     }
 
-    public function test_every_model_of_the_project_gives_its_own_resource(): void
+    public function test_every_model_of_the_project_gives_its_resource(): void
     {
         $folders = [app_path(), ...DomainFiles::domainCode()];
 

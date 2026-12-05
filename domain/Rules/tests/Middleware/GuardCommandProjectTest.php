@@ -59,12 +59,12 @@ final class GuardCommandProjectTest extends TestCase
         $this->assertSame(0, Rule::query()->withoutGlobalScopes()->where('text', 'stranger')->count());
     }
 
-    public function test_an_agent_writes_its_own_project_and_not_global(): void
+    public function test_an_agent_writes_its_project_and_not_global(): void
     {
         $this->journal->owner()->agent('Ada')->actAs('Ada');
-        $own = $this->journal->agentCalled('Ada')->project_id;
+        $agentProject = $this->journal->agentCalled('Ada')->project_id;
 
-        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($own)));
+        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($agentProject)));
         $this->assertGuardRefuses(ProjectOwner::global());
     }
 
@@ -96,16 +96,16 @@ final class GuardCommandProjectTest extends TestCase
     public function test_work_pinned_to_an_agent_writes_only_that_agents_project(): void
     {
         $this->journal->owner()->project('Shop')->agent('Ada');
-        $own = $this->journal->agentCalled('Ada')->project_id;
+        $agentProject = $this->journal->agentCalled('Ada')->project_id;
         $store = $this->app->make(CurrentProject::class);
 
-        $store->within(ProjectSelection::of($own), function () use ($own): void {
-            $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($own)));
+        $store->within(ProjectSelection::of($agentProject), function () use ($agentProject): void {
+            $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($agentProject)));
             $this->assertGuardRefuses(ProjectOwner::ofProject($this->projectId('Shop')));
         });
     }
 
-    public function test_an_unassigned_agent_writes_only_global_under_its_own_selection(): void
+    public function test_an_unassigned_agent_writes_only_global_under_its_selection(): void
     {
         $this->journal->owner()->agent('Ada', project: new NoProject())->actAs('Ada');
 

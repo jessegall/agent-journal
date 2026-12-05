@@ -39,8 +39,8 @@ final class DocumentFixtures
     public function emptyDocument(string $name, string $author): self
     {
         $this->aliases->claim($name);
-        $maker = $this->journal->userOrAgentCalled($author);
-        $this->aliases->remember($name, Document::create($maker, TestProjects::ownerOf($maker)));
+        $builder = $this->journal->userOrAgentCalled($author);
+        $this->aliases->remember($name, Document::create($builder, TestProjects::ownerOf($builder)));
 
         return $this;
     }

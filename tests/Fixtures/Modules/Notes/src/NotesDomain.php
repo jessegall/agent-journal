@@ -13,7 +13,7 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\Contracts\CommandRuleProvider;
 use App\Bus\MiddlewareDeclaration;
-use App\Domains\Concerns\HasAssignables;
+use App\Domains\Concerns\HasAssignableRecords;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
@@ -54,7 +54,7 @@ use Tests\Fixtures\Modules\Notes\Commands\QueueNotes\QueueNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RecordNoteEffect\RecordNoteEffectCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RetainNote\RetainNoteCommand;
-use Tests\Fixtures\Modules\Notes\Commands\RoomNote\RoomNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\RoomNote\CapacityNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail\SetIntegerSettingThenFailCommand;
 use Tests\Fixtures\Modules\Notes\Commands\SystemNote\SystemNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
@@ -91,7 +91,7 @@ final class NotesDomain extends Domain implements
     SkillProvider,
     StateProvider
 {
-    use HasAssignables;
+    use HasAssignableRecords;
     use HasLinkRecords;
     use HasStates;
 
@@ -147,7 +147,7 @@ final class NotesDomain extends Domain implements
         ];
     }
 
-    public function assignables(): array
+    public function assignableRecords(): array
     {
         return [Note::linkType() => NoteAssignments::class];
     }
@@ -155,7 +155,7 @@ final class NotesDomain extends Domain implements
     public function navigation(): array
     {
         return [
-            NavigationItem::link('index', 'Notes', 'notes.index', Icon::Docs, position: 50)->children([
+            NavigationItem::link('index', 'Notes', 'notes.index', Icon::Documents, position: 50)->children([
                 NavigationItem::heading('collections', 'Collections', childrenResolver: CollectionChildren::class),
             ]),
         ];
@@ -182,7 +182,7 @@ final class NotesDomain extends Domain implements
             LimitNoteCommand::class,
             CopyLimitNoteCommand::class,
             SetIntegerSettingThenFailCommand::class,
-            RoomNoteCommand::class,
+            CapacityNoteCommand::class,
             TwoRoomsNoteCommand::class,
             QueueNotesCommand::class,
             CatchNoteCommand::class,

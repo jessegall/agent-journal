@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Reflection\Attributes;
 
 use App\Support\Reflection\Reflector;
 use Attribute;
-use Tests\Fixtures\Reflection\SelfReadingParcel;
+use Tests\Fixtures\Reflection\SelfReadingPackage;
 
 /**
  * An attribute whose constructor reads itself from the class it marks.
@@ -16,6 +16,6 @@ final class SelfReadingMarker
 {
     public function __construct()
     {
-        Reflector::of(SelfReadingParcel::class)->attribute(self::class);
+        Reflector::of(SelfReadingPackage::class)->attribute(self::class);
     }
 }

@@ -28,7 +28,7 @@ final class ChatCandidatesLoaderTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    public function test_the_manager_of_a_chat_reads_who_can_join_it(): void
+    public function test_the_editor_of_a_chat_reads_who_can_join_it(): void
     {
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->actAs('Owner');
         $chat = $this->startTeam();
@@ -51,7 +51,7 @@ final class ChatCandidatesLoaderTest extends TestCase
         $this->assertLessThanOrEqual(ChatCandidatesLoader::CANDIDATE_LIMIT, count($this->read($chat->id)->candidates));
     }
 
-    public function test_an_inbox_member_who_does_not_manage_the_chat_is_refused(): void
+    public function test_an_inbox_member_who_does_not_edit_the_chat_is_refused(): void
     {
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->actAs('Owner');
         $chat = $this->startTeam();

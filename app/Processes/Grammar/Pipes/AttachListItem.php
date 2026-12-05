@@ -63,7 +63,7 @@ final readonly class AttachListItem implements Pipe
             || $cursor->is(TokenType::Newline)
             || $cursor->is(TokenType::Semicolon)
             || $cursor->is(TokenType::Comment)
-            || $cursor->is(TokenType::CloseParen)
+            || $cursor->is(TokenType::CloseParenthesis)
             || $cursor->is(TokenType::CloseBrace);
     }
 }

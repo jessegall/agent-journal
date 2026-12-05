@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Http\Navigation\Contracts\DraftProducers;
+use App\Http\Navigation\Contracts\DraftBuilders;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\CreationOptionData;
@@ -47,8 +47,8 @@ abstract class PlansPage extends ListPage
     public function __construct(
         #[Hidden, FromContainer(ProjectRowLabel::class)]
         public readonly ProjectRowLabel $projectLabels,
-        #[Hidden, FromContainer(DraftProducers::class)]
-        public readonly DraftProducers $producers,
+        #[Hidden, FromContainer(DraftBuilders::class)]
+        public readonly DraftBuilders $builders,
         #[Hidden, FromContainer(PlanCardResolver::class)]
         public readonly PlanCardResolver $cards,
     ) {}
@@ -136,7 +136,7 @@ abstract class PlansPage extends ListPage
      */
     private function canDraft(): bool
     {
-        return $this->producers->offersGuided('plan');
+        return $this->builders->offersGuided('plan');
     }
 
     private function rowOf(PlanCard $card): ListPageItemData

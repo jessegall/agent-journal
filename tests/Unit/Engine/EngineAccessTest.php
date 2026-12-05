@@ -30,7 +30,7 @@ final class EngineAccessTest extends TestCase
         $this->assertRefused(fn () => $access->assertCleanupGranted('starts.silence'));
     }
 
-    public function test_a_frame_grant_allows_its_own_target_only(): void
+    public function test_a_frame_grant_allows_its_target_only(): void
     {
         $access = $this->access();
         $access->grantFrame(new StackTarget('a', 's'), 'frame-1');

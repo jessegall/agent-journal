@@ -15,7 +15,7 @@ use App\Support\Data\RecordIdentity;
  */
 final class ErrandAssigner implements AutoAssigner
 {
-    public function pick(ActorReference $assignee, AssignmentCandidates $candidates, int $room): OrderedRecordIds
+    public function pick(ActorReference $assignee, AssignmentCandidates $candidates, int $capacity): OrderedRecordIds
     {
         return new OrderedRecordIds([]);
     }

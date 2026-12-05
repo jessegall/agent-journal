@@ -19,28 +19,28 @@ return [
     ContextStarted::class => [
         'role' => EventRole::Request,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Drivers/Hooks/Pipes/Answer/PrepareCall.php',
         ],
     ],
     StateCommandReplied::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Drivers/Hooks/Pipes/Answer/PublishHookEffects.php',
         ],
     ],
     StateTypesRequested::class => [
         'role' => EventRole::Request,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/States/StateTypes.php',
         ],
     ],
     ToolCallFinished::class => [
         'role' => EventRole::Request,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Drivers/Hooks/FinishedToolCalls.php',
         ],
     ],
@@ -48,14 +48,14 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'HookCall::recordFor',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new HookCallRecorded('call'),
     ],
     RunningToolChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => 'AgentRunningTool::change',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new RunningToolChanged('agent', 'Bash npm test', true, '2026-11-28T10:00:00.000000Z'),
     ],
 ];

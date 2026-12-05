@@ -200,7 +200,7 @@ final class ModelConventions
             }
 
             $listsFillable = array_any(
-                $declaration->ownProperties(),
+                $declaration->declaredProperties(),
                 fn (ReflectedProperty $property) => $property->name() === 'fillable',
             );
 

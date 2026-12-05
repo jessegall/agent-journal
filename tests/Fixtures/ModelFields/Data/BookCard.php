@@ -15,11 +15,11 @@ use Tests\Fixtures\ModelFields\Models\Book;
 #[TypeScript]
 final class BookCard extends Data
 {
-    public function __construct(public readonly string $title, public readonly string $shelf) {}
+    public function __construct(public readonly string $title, public readonly string $bookcase) {}
 
     public static function fromBook(Book $book): self
     {
-        return self::from(['title' => $book->title, 'shelf' => $book->shelf_label]);
+        return self::from(['title' => $book->title, 'bookcase' => $book->bookcase_label]);
     }
 
     public static function wholeBook(Book $book): self
@@ -29,14 +29,14 @@ final class BookCard extends Data
 
     public static function throughItsResource(Book $book): self
     {
-        return self::from(['title' => $book->asResource()->title, 'shelf' => $book->shelf_label]);
+        return self::from(['title' => $book->asResource()->title, 'bookcase' => $book->bookcase_label]);
     }
 
     public static function throughThreeLocals(Book $book): self
     {
         $title = $book->title;
         $short = trim($title);
-        $fields = ['title' => $short, 'shelf' => $book->shelf_label];
+        $fields = ['title' => $short, 'bookcase' => $book->bookcase_label];
 
         return self::from($fields);
     }

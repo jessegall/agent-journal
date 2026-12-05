@@ -2,7 +2,7 @@
 import MenuFooter from "./MenuFooter.vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
-import Kbd from "@components/Text/Kbd.vue";
+import KeyboardKey from "@components/Text/KeyboardKey.vue";
 import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
 import ChipButton from "@components/button/ChipButton.vue";
@@ -304,7 +304,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                     <span class="flex flex-1 flex-col leading-[1.25]"
                         >New chat<small class="text-badge text-text-3">Starts another main agent</small></span
                     >
-                    <Kbd>⌥N</Kbd>
+                    <KeyboardKey>⌥N</KeyboardKey>
                 </Button>
             </MenuFooter>
         </Popover>

@@ -26,10 +26,10 @@ final class TaskWaits extends Dto
      *
      * @return list<ActorReference>
      */
-    public function skippers(): array
+    public function skippedBy(): array
     {
-        $skippers = array_map(fn (TaskWaitLink $link) => $link->skippedBy, [...$this->waitsFor, ...$this->holdsUp]);
+        $skippedBy = array_map(fn (TaskWaitLink $link) => $link->skippedBy, [...$this->waitsFor, ...$this->holdsUp]);
 
-        return array_values(array_filter($skippers));
+        return array_values(array_filter($skippedBy));
     }
 }

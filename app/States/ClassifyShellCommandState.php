@@ -97,7 +97,7 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
         };
     }
 
-    public function behaviors(): array
+    public function behaviours(): array
     {
         return [new PreventsToolUse(fn (): int => $this->toolsLeft, $this->actNowText(...), $this->passesTool(...))];
     }

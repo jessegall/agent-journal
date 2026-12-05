@@ -15,7 +15,7 @@ final readonly class ChatDepartureService implements DepartingInboxes
 {
     public function inboxesOf(ActorReference $actor): array
     {
-        $ids = ChatDirectory::conversations()->attachedTo($actor)
+        $ids = ChatCatalogue::conversations()->attachedTo($actor)
             ->oldestFirst()->limit(InboxMember::ATTACHED_LIMIT)->pluck('id');
 
         return array_values(array_map(strval(...), $ids->all()));

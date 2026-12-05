@@ -31,9 +31,9 @@ send_hook() {
 }
 
 send_rpc() {
-    local method=$1 params=$2 id=$3 body
-    body=$(jq -cn --arg method "$method" --arg id "$id" --argjson params "$params" \
-        '{jsonrpc:"2.0",id:$id,method:$method,params:$params}')
+    local method=$1 parameters=$2 id=$3 body
+    body=$(jq -cn --arg method "$method" --arg id "$id" --argjson parameters "$parameters" \
+        '{jsonrpc:"2.0",id:$id,method:$method,params:$parameters}')
 
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:?}" | curl -q --config - \
         --silent --show-error --fail --max-time 60 --connect-timeout 10 --max-redirs 0 \
@@ -42,10 +42,10 @@ send_rpc() {
 }
 
 call_tool() {
-    local name=$1 arguments=$2 step=$3 params result
-    params=$(jq -cn --arg name "$name" --argjson args "$arguments" --arg key "$turn-$step" \
-        '{name:$name,arguments:($args+{request_key:$key})}')
-    result=$(send_rpc tools/call "$params" "$step")
+    local name=$1 arguments=$2 step=$3 parameters result
+    parameters=$(jq -cn --arg name "$name" --argjson given "$arguments" --arg key "$turn-$step" \
+        '{name:$name,arguments:($given+{request_key:$key})}')
+    result=$(send_rpc tools/call "$parameters" "$step")
     jq -ce '.result | select(.isError == false) | .structuredContent | select(.status == "ok")' \
         <<< "$result" || fail "$name did not complete"
 }
@@ -83,15 +83,15 @@ check_native_command() {
 }
 
 check_watched_process() {
-    local args started number reply reading attempt
-    args=$(jq -cn --arg command "$sample_line" \
+    local arguments started number reply reading attempt
+    arguments=$(jq -cn --arg command "$sample_line" \
         '{command:$command,name:"Scenario output check",group:"tool"}')
-    started=$(call_tool start_process "$args" start)
+    started=$(call_tool start_process "$arguments" start)
     number=$(jq -er '.output | select(type == "number" and . > 0)' <<< "$started")
-    args=$(jq -cn --argjson number "$number" '{output:$number,stream:"stdout",lines:20}')
+    arguments=$(jq -cn --argjson number "$number" '{output:$number,stream:"stdout",lines:20}')
 
     for ((attempt = 1; attempt <= 40; ++attempt)); do
-        reading=$(call_tool outputs_read "$args" "output-$attempt")
+        reading=$(call_tool outputs_read "$arguments" "output-$attempt")
         reply=$(jq -er '.tail.text' <<< "$reading")
         if [[ "$reply" == *"$sample"* ]]; then
             return
@@ -128,9 +128,9 @@ finish_turn() {
 }
 
 call_one_tool() {
-    local tool_name=$1 arguments=$2 params
-    params=$(jq -cn --arg name "$tool_name" --argjson args "$arguments"         '{name:$name,arguments:$args}')
-    send_rpc tools/call "$params" scenario-tool
+    local tool_name=$1 arguments=$2 parameters
+    parameters=$(jq -cn --arg name "$tool_name" --argjson given "$arguments"         '{name:$name,arguments:$given}')
+    send_rpc tools/call "$parameters" scenario-tool
 }
 
 main() {

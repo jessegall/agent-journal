@@ -20,7 +20,7 @@ interface AutoAssigner
     public function pick(
         ActorReference $assignee,
         AssignmentCandidates $candidates,
-        int $room,
+        int $capacity,
     ): OrderedRecordIds;
 
     /**

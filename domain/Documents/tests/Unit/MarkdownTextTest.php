@@ -103,7 +103,7 @@ final class MarkdownTextTest extends TestCase
         $this->assertStringContainsString('&lt;script&gt;', $html);
     }
 
-    public function test_a_line_drawn_in_its_own_block_shows_its_emphasis_and_code_and_runs_nothing(): void
+    public function test_a_line_drawn_in_its_block_shows_its_emphasis_and_code_and_runs_nothing(): void
     {
         $html = MarkdownText::inlineHtmlOf('A **bold** `ls` <b>raw</b> [x](javascript:alert(1))');
 

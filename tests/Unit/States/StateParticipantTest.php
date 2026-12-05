@@ -6,7 +6,7 @@ namespace Tests\Unit\States;
 
 use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\StopFailed;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\Declarations\StateMethods;
@@ -18,13 +18,13 @@ use PHPUnit\Framework\TestCase;
 
 final class StateParticipantTest extends TestCase
 {
-    public function test_a_plain_behavior_uses_the_shared_hook_defaults(): void
+    public function test_a_plain_behaviour_uses_the_shared_hook_defaults(): void
     {
-        $behavior = new class extends Behavior {};
+        $behaviour = new class extends Behaviour {};
         $hook = new HookIdentity('agent', 'session', 'hook', 'digest');
 
-        self::assertEquals(Decision::delegate(), $behavior->onAgentNarrated(new AgentNarrated($hook, 'A line')));
-        self::assertEquals(Decision::delegate(), $behavior->onStopFailed(new StopFailed($hook, 'A failure')));
+        self::assertEquals(Decision::delegate(), $behaviour->onAgentNarrated(new AgentNarrated($hook, 'A line')));
+        self::assertEquals(Decision::delegate(), $behaviour->onStopFailed(new StopFailed($hook, 'A failure')));
     }
 
     public function test_only_overridden_hooks_are_selected_for_the_root(): void
@@ -35,14 +35,14 @@ final class StateParticipantTest extends TestCase
         self::assertArrayNotHasKey('onStopFailed', $methods);
     }
 
-    public function test_a_behavior_cannot_start_a_frame(): void
+    public function test_a_behaviour_cannot_start_a_frame(): void
     {
         $started = new SessionStart(new StackTarget('agent', 'session'));
-        $behavior = new class($started) extends Behavior
+        $behaviour = new class($started) extends Behaviour
         {
             public function __construct(SessionStart $started) {}
         };
 
-        self::assertFalse(StateBuilder::takes($behavior::class, $started));
+        self::assertFalse(StateBuilder::takes($behaviour::class, $started));
     }
 }

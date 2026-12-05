@@ -70,12 +70,12 @@ final class DocblockScan extends NodeVisitorAbstract
     /**
      * @return list<NameUse>
      */
-    private function typesIn(Doc $docComment): array
+    private function typesIn(Doc $documentationComment): array
     {
-        $docblock = $this->parser->parse(new TokenIterator($this->lexer->tokenize($docComment->getText())));
+        $docblock = $this->parser->parse(new TokenIterator($this->lexer->tokenize($documentationComment->getText())));
         $typeCollector = new DocblockTypeCollector(
             $this->file->path,
-            $docComment->getStartLine(),
+            $documentationComment->getStartLine(),
             $this->resolver->getNameContext(),
         );
 

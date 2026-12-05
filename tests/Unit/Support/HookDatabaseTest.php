@@ -30,7 +30,7 @@ final class HookDatabaseTest extends TestCase
         $this->assertFalse(HookDatabase::isParallelWorker($this->app));
     }
 
-    public function test_a_worker_passes_on_its_own_database(): void
+    public function test_a_worker_passes_on_its_database(): void
     {
         $this->runAs('journal_hooks_test_test_3', '3');
 

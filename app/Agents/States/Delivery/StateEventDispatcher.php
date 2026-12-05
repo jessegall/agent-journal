@@ -219,9 +219,9 @@ final class StateEventDispatcher extends Dispatcher
             return false;
         }
 
-        $manager = $this->resolveTransactionManager();
+        $transactions = $this->resolveTransactionManager();
 
-        return $manager !== null && $manager->callbackApplicableTransactions()->isNotEmpty();
+        return $transactions !== null && $transactions->callbackApplicableTransactions()->isNotEmpty();
     }
 
     /**

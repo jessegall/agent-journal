@@ -186,7 +186,7 @@ final readonly class DomainRegistry
     }
 
     /**
-     * Every domain's searchables, by domain name, in bootstrap/domains.php order.
+     * Every domain's search sources, by domain name, in bootstrap/domains.php order.
      *
      * @return array<string, list<SearchSource>>
      */
@@ -195,7 +195,7 @@ final readonly class DomainRegistry
         $byOwner = [];
 
         foreach ($this->all() as $entry) {
-            $byOwner[$entry->name] = $entry->searchables();
+            $byOwner[$entry->name] = $entry->searchSources();
         }
 
         return $byOwner;

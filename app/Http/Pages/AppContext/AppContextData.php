@@ -43,7 +43,7 @@ use App\Problems\Dtos\ProblemView;
 use App\Problems\Problem\ProblemAccess;
 use App\Problems\Problem\ProblemHelp;
 use App\Projects\Contracts\CurrentProject;
-use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Contracts\ProjectChoices;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Settings\Contracts\SettingsRepository;
@@ -163,8 +163,8 @@ final class AppContextData extends Data
         public readonly DriverService $driverService,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accountList,
-        #[Hidden, FromContainer(ProjectDirectory::class)]
-        public readonly ProjectDirectory $projectDirectory,
+        #[Hidden, FromContainer(ProjectChoices::class)]
+        public readonly ProjectChoices $projectChoices,
         #[Hidden, FromContainer(CurrentProject::class)]
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(AppContextFreshness::class)]
@@ -293,7 +293,7 @@ final class AppContextData extends Data
             'id' => $this->user->map(fn (CurrentUser $signedIn) => $signedIn->id)->getOrElse(Optional::create()),
             'name' => $this->user->map(fn (CurrentUser $signedIn) => $signedIn->name)->getOrElse(Optional::create()),
             'canShare' => $this->user
-                ->map(fn (CurrentUser $signedIn) => $this->sharing->canManage(ActorReference::forUser($signedIn->id)))
+                ->map(fn (CurrentUser $signedIn) => $this->sharing->canEdit(ActorReference::forUser($signedIn->id)))
                 ->getOrElse(false),
         ]);
     }
@@ -351,7 +351,7 @@ final class AppContextData extends Data
             return Optional::create();
         }
 
-        return $this->projectDirectory->listed();
+        return $this->projectChoices->listed();
     }
 
     private function resolveSelectedProject(): string|Optional|null

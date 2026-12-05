@@ -44,7 +44,7 @@ function configurationFor(string $root, array $paths): string
     $configuration = (string) file_get_contents("{$root}/phpunit.xml");
 
     if ($paths !== []) {
-        $directories = implode(
+        $folders = implode(
             '',
             array_map(fn (string $path) => is_file("{$root}/{$path}")
                 ? "            <file>{$root}/{$path}</file>\n"
@@ -55,7 +55,7 @@ function configurationFor(string $root, array $paths): string
             <<<TEXT
             <testsuites>
                     <testsuite name="Affected">
-            {$directories}        </testsuite>
+            {$folders}        </testsuite>
                 </testsuites>
             TEXT,
             $configuration,

@@ -35,7 +35,7 @@ final class RemoveMemoryTest extends TestCase
             ->createMemory('Note', 'Keeper', 'Forget me.', 4);
     }
 
-    public function test_an_agent_removes_its_own_memory(): void
+    public function test_an_agent_removes_its_memory(): void
     {
         $removed = $this->journal->run(new RemoveMemoryCommand($this->memory->id));
 

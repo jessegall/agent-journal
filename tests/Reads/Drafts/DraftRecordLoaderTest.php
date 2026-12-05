@@ -6,9 +6,9 @@ namespace Tests\Reads\Drafts;
 
 use App\Http\Drafts\Data\DraftRepliesInput;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
-use App\Http\Navigation\Support\DraftProducers;
+use App\Http\Navigation\Support\DraftBuilders;
 use Illuminate\Validation\ValidationException;
-use Tests\Fixtures\ClientDeclarations\StubDraftProducer;
+use Tests\Fixtures\ClientDeclarations\StubDraftBuilder;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -26,7 +26,7 @@ final class DraftRecordLoaderTest extends TestCase
     {
         parent::setUp();
 
-        $this->app->make(DraftProducers::class)->register('note', StubDraftProducer::class);
+        $this->app->make(DraftBuilders::class)->register('note', StubDraftBuilder::class);
     }
 
     public function test_three_accented_replies_of_2000_characters_draft_a_record(): void
@@ -38,7 +38,7 @@ final class DraftRecordLoaderTest extends TestCase
         );
 
         $this->assertSame(['title' => $reply], $drafted->fields);
-        $this->assertSame(StubDraftProducer::AGENT, $drafted->agent);
+        $this->assertSame(StubDraftBuilder::AGENT, $drafted->agent);
     }
 
     public function test_a_fourth_reply_is_refused(): void

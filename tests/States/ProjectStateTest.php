@@ -43,27 +43,27 @@ final class ProjectStateTest extends TestCase
         $this->journal->owner()->agent('Writer');
     }
 
-    public function test_the_arrival_is_told_once_the_reply_to_a_prompt_held_it(): void
+    public function test_the_arrival_is_notified_once_the_reply_to_a_prompt_held_it(): void
     {
         $this->journal
             ->pushState('Writer', $this->projectState())
             ->stateOn('Writer', $this->projectState(), fn (StateHandle $project) => $project
-                ->prompt(fn (StateAssert $state) => $state->where('lastToldRevision', 3)->isLive()));
+                ->prompt(fn (StateAssert $state) => $state->where('lastNotifiedRevision', 3)->isLive()));
     }
 
-    public function test_a_removal_of_its_own_project_is_refused_and_another_passes(): void
+    public function test_a_removal_of_its_project_is_refused_and_another_passes(): void
     {
         $writer = $this->journal->agentCalled('Writer');
-        $own = new ProjectRemovalRequested(self::PROJECT);
+        $removal = new ProjectRemovalRequested(self::PROJECT);
         $other = new ProjectRemovalRequested(self::OTHER_PROJECT);
 
         $this->journal
             ->pushState('Writer', $this->projectState())
             ->stateOn('Writer', $this->projectState(), fn (StateHandle $project) => $project
-                ->event($own, fn (StateAssert $state) => $state->isLive())
+                ->event($removal, fn (StateAssert $state) => $state->isLive())
                 ->event($other, fn (StateAssert $state) => $state->isLive()));
 
-        $this->assertSame([$writer->id], $own->blockingAgentIds());
+        $this->assertSame([$writer->id], $removal->blockingAgentIds());
         $this->assertSame([], $other->blockingAgentIds());
         $this->assertSame([$this->journal->sessionOf('Writer')->id], $other->repliedSessionIds());
     }

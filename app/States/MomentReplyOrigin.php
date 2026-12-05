@@ -9,7 +9,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\ResultOrigin;
 use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Results\ChildCommands;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Concerns\NamesReplyMethod;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
@@ -46,7 +46,7 @@ final readonly class MomentReplyOrigin implements ResultOrigin
 
     public function assertEffectAllowed(Event|AgentState $effect): void
     {
-        Behavior::assertEffectAllowed($this->receiver, $effect, $this->method());
+        Behaviour::assertEffectAllowed($this->receiver, $effect, $this->method());
     }
 
     public function pushTarget(): StackTarget

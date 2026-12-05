@@ -44,8 +44,8 @@ final readonly class AssignmentBatch
 
         $finished = [];
 
-        foreach ($byType as $type => $assignables) {
-            array_push($finished, ...$this->providers->recordProvider($type)->finishedRecords($assignables));
+        foreach ($byType as $type => $assignable) {
+            array_push($finished, ...$this->providers->recordProvider($type)->finishedRecords($assignable));
         }
 
         return [
@@ -70,7 +70,7 @@ final readonly class AssignmentBatch
         $current = $this->store->lockCurrent($record);
 
         if ($current->isEmpty()) {
-            $after = $this->store->assignIfUnheld($record, $recipient);
+            $after = $this->store->assignIfUnassigned($record, $recipient);
 
             return AssignmentResult::changed($record, null, $after);
         }

@@ -8,7 +8,7 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use Tests\Fixtures\Hooks\Counting\CountedValues;
 use Tests\Fixtures\Hooks\States\FinishedSubjects;
-use Tests\Fixtures\Web\Types\ShelfStatus;
+use Tests\Fixtures\Web\Types\BookcaseStatus;
 
 /**
  * A state that keeps one value of every kind a state may keep, beside a collaborator it is given and never keeps.
@@ -23,7 +23,7 @@ final class KeptValuesState extends AgentState implements FinishingState
 
     private readonly int $number;
 
-    private readonly ShelfStatus $shelf;
+    private readonly BookcaseStatus $bookcase;
 
     /**
      * @var list<string>
@@ -34,7 +34,7 @@ final class KeptValuesState extends AgentState implements FinishingState
     {
         $this->subject = $start->subject;
         $this->number = $start->number;
-        $this->shelf = $start->shelf;
+        $this->bookcase = $start->bookcase;
         $this->names = $start->names;
         $this->counted = new CountedValues();
     }
@@ -51,9 +51,9 @@ final class KeptValuesState extends AgentState implements FinishingState
         $this->counted = new CountedValues($this->counted->count + $this->number + count($this->names));
     }
 
-    public function shelf(): ShelfStatus
+    public function bookcase(): BookcaseStatus
     {
-        return $this->shelf;
+        return $this->bookcase;
     }
 
     public function finished(): FinishedSubjects

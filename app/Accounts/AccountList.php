@@ -72,11 +72,11 @@ final readonly class AccountList
             fn (Account $account) => $account->driver === $driver && $this->hasLogin($account),
         );
 
-        $own = array_values($signedIn);
+        $signedInAccounts = array_values($signedIn);
 
-        $defaults = array_values(array_filter($own, fn (Account $account) => $account->is_start_default));
+        $defaults = array_values(array_filter($signedInAccounts, fn (Account $account) => $account->is_start_default));
 
-        return $defaults[0] ?? $own[0] ?? null;
+        return $defaults[0] ?? $signedInAccounts[0] ?? null;
     }
 
     /**
@@ -182,11 +182,12 @@ final readonly class AccountList
      */
     private function eligibleAccountsFor(ContainerDriver $driver, array $accounts): EligibleAccountsData
     {
-        $own = array_values(array_filter($accounts, fn (Account $account) => $account->driver === $driver->key()));
+        $driverKey = $driver->key();
+        $signedInAccounts = array_values(array_filter($accounts, fn (Account $account) => $account->driver === $driverKey));
 
         return EligibleAccountsData::from([
             'driver' => $driver->key(),
-            'accounts' => array_map(fn (Account $account) => $this->eligibleOf($account, $driver), $own),
+            'accounts' => array_map(fn (Account $account) => $this->eligibleOf($account, $driver), $signedInAccounts),
             'defaultModel' => $driver->models()[0],
         ]);
     }

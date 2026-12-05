@@ -36,13 +36,13 @@ final readonly class FormattedDateArguments implements FileScan
         $findings = [];
 
         foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
-            $own = $declared->namespacedName?->toString() ?? '';
+            $className = $declared->namespacedName?->toString() ?? '';
 
             /** @var list<New_|StaticCall> $builds */
             $builds = $finder->find($declared->stmts, self::isBuild(...));
 
             foreach ($builds as $build) {
-                $class = self::classOf($build, $own);
+                $class = self::classOf($build, $className);
                 $formatted = $finder->find($build->getArgs(), self::isFormatting(...));
 
                 foreach ($formatted as $call) {
@@ -73,10 +73,10 @@ final readonly class FormattedDateArguments implements FileScan
     /**
      * The class built, self and static read as the class the call is written in.
      */
-    private static function classOf(New_|StaticCall $build, string $own): string
+    private static function classOf(New_|StaticCall $build, string $className): string
     {
         $name = $build->class instanceof Name ? $build->class->toString() : '';
 
-        return in_array($name, ['self', 'static'], true) ? $own : $name;
+        return in_array($name, ['self', 'static'], true) ? $className : $name;
     }
 }

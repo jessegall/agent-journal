@@ -69,7 +69,7 @@ final class ProblemModelsTest extends TestCase
         $this->assertSame(2, Problem::query()->findOrFail($problem->id)->version);
     }
 
-    public function test_a_cleared_subject_opens_a_new_occurrence_with_its_own_since(): void
+    public function test_a_cleared_subject_opens_a_new_occurrence_with_its_since(): void
     {
         $old = Problem::create($this->observation());
         $old->close(ProblemStatus::Cleared, 'it reached the journal again', CarbonImmutable::parse('2026-11-28 15:32'));

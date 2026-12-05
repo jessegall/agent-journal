@@ -66,7 +66,7 @@ final class GatewayRevisionData extends Data
             'isDisabled' => $configuration->isDisabled(),
             'setupProblems' => $gateways->setupProblemsOf($configuration),
             'isHealthy' => $configuration->endpointHealth(),
-            'dependentShares' => $configuration->unendedShares(),
+            'dependentShares' => $configuration->openShares(),
         ]);
     }
 }

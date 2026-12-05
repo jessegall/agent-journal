@@ -32,7 +32,7 @@ final class LoginControllerLoginGetTest extends GuardedRouteEntryTestCase
         });
     }
 
-    public function test_a_local_journal_fills_the_form_with_its_own_account(): void
+    public function test_a_local_journal_fills_the_form_with_its_account(): void
     {
         $this->app['env'] = 'local';
         $this->app['config']->set('journal.web.local_sign_in.email', 'sample@example.test');

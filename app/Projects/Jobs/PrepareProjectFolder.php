@@ -27,7 +27,7 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
     public function __construct(public readonly string $folderId) {}
 
     public function handle(
-        ProjectFolderService $manager,
+        ProjectFolderService $service,
         ProjectExportCatalogue $exports,
         JournalCommands $commands,
     ): void {
@@ -35,9 +35,9 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
         $source = $exports->find($folder->export_id)->get()->daemonPath;
 
         try {
-            $receipt = self::operation($manager, ProjectFolderOperationType::Prepare, $source, $folder);
+            $receipt = self::operation($service, ProjectFolderOperationType::Prepare, $source, $folder);
         } catch (ProjectFolderReceiptMissing) {
-            $receipt = self::operation($manager, ProjectFolderOperationType::Inspect, $source, $folder);
+            $receipt = self::operation($service, ProjectFolderOperationType::Inspect, $source, $folder);
         }
 
         $commands->runAsJournal(
@@ -48,11 +48,11 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
     }
 
     private static function operation(
-        ProjectFolderService $manager,
+        ProjectFolderService $service,
         ProjectFolderOperationType $type,
         string $source,
         ProjectFolder $folder,
     ): ProjectFolderReceiptData {
-        return $manager->run($type, $source, $folder->id, $folder->operation_id, $folder->generation);
+        return $service->run($type, $source, $folder->id, $folder->operation_id, $folder->generation);
     }
 }

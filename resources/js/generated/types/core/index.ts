@@ -1,7 +1,7 @@
 import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigurePartData, ShareFiltersData, SharePreviewData, ShareControlsPartData, ShareRuntimeData, ShareAuditData } from '../sharing';
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListPartData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
-import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandDirectory } from '../accounts';
+import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
 import { RecordMenuTargetData } from '../shell';
 import { ServiceGroup } from '../settings';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
@@ -619,7 +619,7 @@ export type NamedCommand = {
 readonly key: string,
 readonly executable: string,
 readonly arguments: string[],
-readonly directory: CommandDirectory,
+readonly folder: CommandFolder,
 readonly effects: AccessType[],
 readonly timeoutSeconds: number,
 type: ScriptOperandType,

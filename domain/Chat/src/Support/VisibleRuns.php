@@ -24,13 +24,13 @@ final readonly class VisibleRuns
     public function among(array $ids): array
     {
         $runs = ProcessRun::query()->acrossActors()->withAllParts()->whereKey($ids)->limit(count($ids))->get();
-        $ownRunIds = ProcessRun::query()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
+        $ownedRunIds = ProcessRun::query()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
         $agentIds = array_values(array_unique(array_filter($runs->pluck('actor_id')->all())));
         $seenAgentIds = array_map(fn (ChatAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
         $visible = [];
 
         foreach ($runs as $run) {
-            if (in_array($run->id, $ownRunIds, true) || in_array($run->actor_id, $seenAgentIds, true)) {
+            if (in_array($run->id, $ownedRunIds, true) || in_array($run->actor_id, $seenAgentIds, true)) {
                 $visible[] = $run;
             }
         }

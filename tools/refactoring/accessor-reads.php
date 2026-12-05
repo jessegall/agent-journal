@@ -117,13 +117,13 @@ function typedReads(array $nodes): array
     $reads = [];
 
     foreach ($finder->findInstanceOf($nodes, Class_::class) as $class) {
-        $own = $class->namespacedName?->toString();
+        $className = $class->namespacedName?->toString();
 
         foreach ($finder->find($class, fn (Node $node) => $node instanceof FunctionLike) as $function) {
             $types = parameterClasses($function);
 
-            if ($own !== null) {
-                $types['this'] = $own;
+            if ($className !== null) {
+                $types['this'] = $className;
             }
 
             foreach ($finder->find($function->getStmts() ?? [], fn (Node $node) => isNamedFetch($node)) as $fetch) {

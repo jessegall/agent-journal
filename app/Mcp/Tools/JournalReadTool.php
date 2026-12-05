@@ -10,7 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Reads\ReadOnlyTransaction;
 use App\Mcp\Support\ToolArguments;
 use App\Support\Reads\Data\ReadRequest;
-use App\Support\Reads\ReadOnlyStretch;
+use App\Support\Reads\ReadOnlyRange;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\ResponseFactory;
 
@@ -52,13 +52,13 @@ abstract class JournalReadTool extends JournalTool
         Request $request,
         McpCall $call,
         ReadGrant $reads,
-        ReadOnlyStretch $stretch,
+        ReadOnlyRange $range,
         ReadOnlyTransaction $transaction,
     ): ResponseFactory {
         return $call->replyTool(
             $this->name(),
             $request->all(),
-            fn () => $this->readWithinStretch($request, $reads, $stretch, $transaction),
+            fn () => $this->readWithinRange($request, $reads, $range, $transaction),
         );
     }
 
@@ -67,12 +67,16 @@ abstract class JournalReadTool extends JournalTool
      */
     abstract protected function read(ToolArguments $arguments): ToolResult;
 
-    private function readWithinStretch(Request $request, ReadGrant $reads, ReadOnlyStretch $stretch, ReadOnlyTransaction $transaction): ToolResult
-    {
+    private function readWithinRange(
+        Request $request,
+        ReadGrant $reads,
+        ReadOnlyRange $range,
+        ReadOnlyTransaction $transaction,
+    ): ToolResult {
         $arguments = $this->arguments($request);
         $reads->assertAllowed($this->readRequest($arguments));
 
-        return $stretch->during(
+        return $range->during(
             "the read tool {$this->name()}",
             fn () => $this->readInTransaction($transaction, $arguments),
         );

@@ -20,12 +20,12 @@ use App\Support\ClientDeclarations;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use RuntimeException;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsData;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsInput;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseRowsLoader;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\NobodySees;
 use Tests\Fixtures\ClientDeclarations\Library\RefusingLoader;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
 use Tests\TestCase;
 
 /**
@@ -45,11 +45,11 @@ final class LoaderPropsTest extends TestCase
 
         $library = DomainEntry::fromClass(LibraryDomain::class);
         $this->app->instance(ClientDeclarations::class, ClientDeclarations::check([$library->declaring(
-            types: [ShelfRowsInput::class, ShelfRowsData::class],
+            types: [BookcaseRowsInput::class, BookcaseRowsData::class],
             loaders: [
-                Loader::make('shelf-rows', ShelfRowsLoader::class),
-                Loader::make('page-rows', ShelfRowsLoader::class)->onPage('library.shelf'),
-                Loader::make('hidden-rows', ShelfRowsLoader::class)->visibleWhen(NobodySees::class),
+                Loader::make('bookcase-rows', BookcaseRowsLoader::class),
+                Loader::make('page-rows', BookcaseRowsLoader::class)->onPage('library.bookcase'),
+                Loader::make('hidden-rows', BookcaseRowsLoader::class)->visibleWhen(NobodySees::class),
                 Loader::make('refusing', RefusingLoader::class),
             ],
         )]));
@@ -62,7 +62,7 @@ final class LoaderPropsTest extends TestCase
                 return $this->test->isLibraryOn();
             }
         });
-        $this->app->make(InboxMemberRoutes::class)->open('library.shelf');
+        $this->app->make(InboxMemberRoutes::class)->open('library.bookcase');
         $this->actAs(new OwnerAuthority('test'));
     }
 
@@ -78,7 +78,7 @@ final class LoaderPropsTest extends TestCase
 
     public function test_an_unreadable_input_is_a_bad_request(): void
     {
-        $request = Request::create('/', server: ['HTTP_X_JOURNAL_LOADER' => 'library.shelf-rows']);
+        $request = Request::create('/', server: ['HTTP_X_JOURNAL_LOADER' => 'library.bookcase-rows']);
 
         $this->expectExceptionObject(LoaderInputUnreadable::notEncoded());
 
@@ -88,8 +88,8 @@ final class LoaderPropsTest extends TestCase
     public function test_the_reader_replies_under_the_loaders_prop(): void
     {
         $this->assertSame(
-            ['load_library_shelf_rows' => ['token' => 't1', 'status' => 'ok', 'value' => ['titles' => ['s-1']]]],
-            $this->replied('library.shelf-rows', ['shelfId' => 's-1']),
+            ['load_library_bookcase_rows' => ['token' => 't1', 'status' => 'ok', 'value' => ['titles' => ['s-1']]]],
+            $this->replied('library.bookcase-rows', ['bookcaseId' => 's-1']),
         );
     }
 
@@ -97,27 +97,27 @@ final class LoaderPropsTest extends TestCase
     {
         $unavailable = ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']];
 
-        $this->assertSame($unavailable, $this->replied('library.unknown', ['shelfId' => 's-1']));
-        $this->assertSame($unavailable, $this->replied('library.hidden-rows', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.unknown', ['bookcaseId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.hidden-rows', ['bookcaseId' => 's-1']));
 
         $this->isLibraryOn = false;
-        $this->assertSame($unavailable, $this->replied('library.shelf-rows', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.bookcase-rows', ['bookcaseId' => 's-1']));
         $this->isLibraryOn = true;
 
         $this->app->make(CurrentActorSetter::class)->clear();
-        $this->assertSame($unavailable, $this->replied('library.shelf-rows', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.bookcase-rows', ['bookcaseId' => 's-1']));
 
         $this->actAs(new InboxMemberAuthority('test'));
-        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 's-1']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['bookcaseId' => 's-1']));
         $this->assertArrayHasKey(
-            'load_library_shelf_rows',
-            $this->replied('library.shelf-rows', ['shelfId' => 's-1']),
+            'load_library_bookcase_rows',
+            $this->replied('library.bookcase-rows', ['bookcaseId' => 's-1']),
         );
     }
 
     public function test_a_page_loader_is_only_available_on_its_declared_page(): void
     {
-        $input = ['shelfId' => 's-1'];
+        $input = ['bookcaseId' => 's-1'];
 
         $this->assertSame(
             ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']],
@@ -125,7 +125,7 @@ final class LoaderPropsTest extends TestCase
         );
         $this->assertArrayHasKey(
             'load_library_page_rows',
-            $this->replied('library.page-rows', $input, 'library.shelf'),
+            $this->replied('library.page-rows', $input, 'library.bookcase'),
         );
     }
 
@@ -135,7 +135,7 @@ final class LoaderPropsTest extends TestCase
 
         $this->assertSame(['token', 'status', 'errors'], array_keys($reply['loaderFailure']));
         $this->assertSame('invalid', $reply['loaderFailure']['status']);
-        $this->assertArrayHasKey('shelfId', $reply['loaderFailure']['errors']);
+        $this->assertArrayHasKey('bookcaseId', $reply['loaderFailure']['errors']);
     }
 
     public function test_a_field_the_reader_refuses_is_invalid_with_its_message(): void
@@ -146,7 +146,7 @@ final class LoaderPropsTest extends TestCase
                 'status' => 'invalid',
                 'errors' => ['cursor' => NotificationCursorInvalid::create()->getMessage()],
             ]],
-            $this->replied('library.refusing', ['shelfId' => 'bad-cursor']),
+            $this->replied('library.refusing', ['bookcaseId' => 'bad-cursor']),
         );
     }
 
@@ -154,13 +154,13 @@ final class LoaderPropsTest extends TestCase
     {
         $unavailable = ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']];
 
-        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 'refused']));
-        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 'no-row']));
-        $this->assertSame($unavailable, $this->replied('library.refusing', ['shelfId' => 'no-page']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['bookcaseId' => 'refused']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['bookcaseId' => 'no-row']));
+        $this->assertSame($unavailable, $this->replied('library.refusing', ['bookcaseId' => 'no-page']));
 
-        $this->expectExceptionObject(new RuntimeException('The shelf broke.'));
+        $this->expectExceptionObject(new RuntimeException('The bookcase broke.'));
 
-        $this->replied('library.refusing', ['shelfId' => 'broken']);
+        $this->replied('library.refusing', ['bookcaseId' => 'broken']);
     }
 
     /**

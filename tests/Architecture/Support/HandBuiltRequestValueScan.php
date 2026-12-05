@@ -79,9 +79,9 @@ final readonly class HandBuiltRequestValueScan implements FileScan
             return $node->class instanceof Node\Name && $node->getArgs() !== [];
         }
 
-        $isMaker = $node instanceof StaticCall && $node->name instanceof Node\Identifier;
+        $isBuilder = $node instanceof StaticCall && $node->name instanceof Node\Identifier;
 
-        return $isMaker && in_array($node->name->toString(), self::VALUE_MAKERS, true);
+        return $isBuilder && in_array($node->name->toString(), self::VALUE_MAKERS, true);
     }
 
     /**

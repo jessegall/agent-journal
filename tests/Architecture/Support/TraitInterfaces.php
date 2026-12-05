@@ -42,11 +42,11 @@ final class TraitInterfaces
             }
 
             $reflection = new ReflectionClass($trait);
-            $methods = self::ownPublicMethods($reflection);
+            $methods = self::declaredPublicMethods($reflection);
             $pairs = [];
 
             foreach ($interfaces as $interface) {
-                if (array_intersect_key($methods, self::ownPublicMethods($interface)) !== []) {
+                if (array_intersect_key($methods, self::declaredPublicMethods($interface)) !== []) {
                     $pairs[] = $interface->getName();
                 }
             }
@@ -63,7 +63,7 @@ final class TraitInterfaces
      * @param  ReflectionClass<object>  $type
      * @return array<string, true>
      */
-    private static function ownPublicMethods(ReflectionClass $type): array
+    private static function declaredPublicMethods(ReflectionClass $type): array
     {
         $methods = [];
 

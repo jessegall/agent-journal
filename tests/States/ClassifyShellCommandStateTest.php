@@ -40,13 +40,13 @@ final class ClassifyShellCommandStateTest extends TestCase
         $this->journal->owner()->agent('Builder');
     }
 
-    public function test_the_agent_is_told_then_held_after_five_tools_until_it_classifies_the_program(): void
+    public function test_the_agent_is_notified_then_held_after_five_tools_until_it_classifies_the_program(): void
     {
-        $told = AgentText::of('core.processes.classify', ['programs' => 'acme-counter', 'left' => 4]);
+        $notified = AgentText::of('core.processes.classify', ['programs' => 'acme-counter', 'left' => 4]);
         $this->ranUnknown('acme-counter --count 15');
 
         $this->journal->stateOn('Builder', $this->classifying(['acme-counter']), fn (StateHandle $classify) => $classify
-            ->steps([SessionHook::toolFinished('ls')], fn (StateAssert $state) => $state->notifies($told))
+            ->steps([SessionHook::toolFinished('ls')], fn (StateAssert $state) => $state->notifies($notified))
             ->steps($this->toolsFinished(4), fn (StateAssert $state) => $state->isLive())
             ->fileEdit('src/Counter.php', fn (StateAssert $state) => $state->replies(ReplyType::Deny))
             ->event($this->classified('acme-counter'), fn (StateAssert $state) => $state->isPopped()));

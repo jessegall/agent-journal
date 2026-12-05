@@ -41,53 +41,53 @@ final readonly class TaskExecutionReader
 
         $runners = array_map(fn (TaskRun $run) => $holders[$run->task_id] ?? $run->starter, $runs);
 
-        $focusers = $this->focuses->focusersOf(
+        $focusingAgents = $this->focuses->focusingAgentsOf(
             array_values($tasks->map(fn (Task $task) => $task->focusIdentity())->all()),
         );
 
-        $labels = $this->labels->labelsFor([...array_values($runners), ...array_values($focusers)]);
+        $labels = $this->labels->labelsFor([...array_values($runners), ...array_values($focusingAgents)]);
 
         $executions = [];
 
         foreach ($tasks as $task) {
             $runner = $runners[$task->id] ?? null;
 
-            $executions[$task->id] = $this->execution($runner, $task, $labels, $holders, $focusers);
+            $executions[$task->id] = $this->execution($runner, $task, $labels, $holders, $focusingAgents);
         }
 
         return $executions;
     }
 
     /**
-     * @param  array<string, ActorReference>  $focusers
+     * @param  array<string, ActorReference>  $focusingAgents
      */
     private static function executionOf(
         Task $task,
         ActorReference $runner,
         ActorNames $labels,
         bool $isHeld,
-        array $focusers,
+        array $focusingAgents,
     ): TaskExecution {
-        $focuser = Option::fromArraysValue($focusers, $task->focusIdentity()->reference());
+        $focusingAgent = Option::fromArraysValue($focusingAgents, $task->focusIdentity()->reference());
 
-        return $task->executionBy($runner, $labels, $isHeld, $focuser);
+        return $task->executionBy($runner, $labels, $isHeld, $focusingAgent);
     }
 
     /**
      * @param  array<string, ActorReference>  $holders
-     * @param  array<string, ActorReference>  $focusers
+     * @param  array<string, ActorReference>  $focusingAgents
      */
     private function execution(
         ActorReference|null $runner,
         Task $task,
         ActorNames $labels,
         array $holders,
-        array $focusers,
+        array $focusingAgents,
     ): TaskExecution|null {
         if ($runner === null) {
             return null;
         }
 
-        return self::executionOf($task, $runner, $labels, isset($holders[$task->id]), $focusers);
+        return self::executionOf($task, $runner, $labels, isset($holders[$task->id]), $focusingAgents);
     }
 }

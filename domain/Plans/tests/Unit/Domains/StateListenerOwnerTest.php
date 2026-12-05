@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Unit\Domains;
 use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Domains\DomainRegistry;
-use App\States\Declarations\BehaviorTypes;
+use App\States\Declarations\BehaviourTypes;
 use App\States\Declarations\StateMethods;
 use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateListenerDeclarations;
@@ -40,7 +40,7 @@ final class StateListenerOwnerTest extends TestCase
         $this->expectExceptionMessage(OwnerlessState::class.'@onPlanProgressChanged');
 
         $reflectors = new CatalogueReflectorFactory();
-        $behaviors = new BehaviorTypes($reflectors, $this->app->make(Files::class));
-        new StateListenerDeclarations($ownership, $reflectors, $behaviors)->declarations($types, new StateMethods());
+        $behaviours = new BehaviourTypes($reflectors, $this->app->make(Files::class));
+        new StateListenerDeclarations($ownership, $reflectors, $behaviours)->declarations($types, new StateMethods());
     }
 }

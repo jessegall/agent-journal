@@ -18,7 +18,7 @@ interface MemoryRepository
     /**
      * One page of the current agent's own memories.
      */
-    public function own(int $page): MemoryPage;
+    public function owned(int $page): MemoryPage;
 
     /**
      * The caller's own memory with its revision; a missing or another actor's memory is unavailable.

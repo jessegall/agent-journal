@@ -16,7 +16,7 @@ use App\Problems\Dtos\ProblemPicker;
 use App\Problems\Dtos\ProblemRecipient;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
-use App\Sessions\Contracts\AgentDirectory;
+use App\Sessions\Contracts\AgentCatalogue;
 
 /**
  * Who helps with a problem and what they are told: an agent the owner may see, or a new agent in the local
@@ -30,7 +30,7 @@ final readonly class ProblemHelp
     private const int AGENTS_READ_LIMIT = 50;
 
     public function __construct(
-        private AgentDirectory $agents,
+        private AgentCatalogue $agents,
         private ProblemAccess $access,
         private ProblemConversation $conversation,
     ) {}

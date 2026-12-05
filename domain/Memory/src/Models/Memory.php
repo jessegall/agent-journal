@@ -160,7 +160,7 @@ final class Memory extends JournalModel implements Numbered, ReadableModel
      *
      * @return list<self>
      */
-    public static function findOwnForUpdate(): array
+    public static function findOwnedForUpdate(): array
     {
         return array_values(self::query()->lockForUpdate()->get()->all());
     }

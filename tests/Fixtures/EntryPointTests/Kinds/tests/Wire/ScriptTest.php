@@ -13,7 +13,7 @@ use Tests\Support\Entries\Attributes\OverTheWire;
 #[OverTheWire]
 final class ScriptTest extends TestCase
 {
-    public function test_its_attribute_gives_its_kind(): void
+    public function test_its_attribute_gives_its_type(): void
     {
         $this->expectNotToPerformAssertions();
     }

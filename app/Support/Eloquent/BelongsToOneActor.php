@@ -109,7 +109,7 @@ trait BelongsToOneActor
      *
      * @param  Closure(): never  $missing
      */
-    public static function lockedForActorOrUnheld(string $id, Closure $missing): static
+    public static function lockedForActorOrUnassigned(string $id, Closure $missing): static
     {
         return static::query()->forActor()->whereKey($id)->lockForUpdate()->firstOr(
             fn () => static::query()

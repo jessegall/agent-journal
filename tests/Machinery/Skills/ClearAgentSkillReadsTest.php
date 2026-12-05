@@ -25,7 +25,7 @@ final class ClearAgentSkillReadsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_start_leaves_the_agent_no_reads_and_another_agent_its_own(): void
+    public function test_a_start_leaves_the_agent_no_reads_and_another_agent_alone(): void
     {
         $this->journal->owner()->agent('Writer')->agent('Reader');
         $writer = $this->journal->sessionOf('Writer');

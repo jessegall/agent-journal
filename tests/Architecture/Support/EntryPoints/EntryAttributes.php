@@ -25,7 +25,7 @@ final readonly class EntryAttributes
     /**
      * The folders whose tests are of their folder's kind: unit, machinery and architecture tests.
      */
-    private const string KIND_FOLDERS = '#^((tests|domain/[^/]+/tests)/(Unit|Machinery)/|tests/Architecture/)#';
+    private const string TYPE_FOLDERS = '#^((tests|domain/[^/]+/tests)/(Unit|Machinery)/|tests/Architecture/)#';
 
     private const string TEST_CASE_FILE = 'TestCase.php';
 
@@ -63,17 +63,17 @@ final readonly class EntryAttributes
      *
      * @return list<string>
      */
-    public function ofNoKind(): array
+    public function ofNoType(): array
     {
         $found = [];
 
         foreach ($this->testClasses() as $file => $classes) {
-            if (preg_match(self::KIND_FOLDERS, $file) === 1) {
+            if (preg_match(self::TYPE_FOLDERS, $file) === 1) {
                 continue;
             }
 
             foreach ($classes as $class) {
-                if ($this->isTestOfNoKind($file, $class)) {
+                if ($this->isTestOfNoType($file, $class)) {
                     $found[] = "{$file} is a test of no kind: move what only it proves, then delete it.";
                 }
             }
@@ -102,7 +102,7 @@ final readonly class EntryAttributes
         return $unloadable;
     }
 
-    private function isTestOfNoKind(string $file, string $class): bool
+    private function isTestOfNoType(string $file, string $class): bool
     {
         if (! Reflector::exists($class)) {
             return false;

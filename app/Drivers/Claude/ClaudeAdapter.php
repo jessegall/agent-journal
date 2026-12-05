@@ -279,7 +279,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
             );
         }
 
-        if ($tool->hasOwnTaskList() || $tool->loadsSkill()) {
+        if ($tool->hasSeparateTaskList() || $tool->loadsSkill()) {
             return new UnguardedCall(DriverReplies::allowTool([], self::ALLOWANCE));
         }
 

@@ -90,7 +90,7 @@ final class RemoveRuleTest extends TestCase
         Event::assertDispatchedTimes(PageChanged::class, 1);
     }
 
-    public function test_with_no_owner_nobody_is_told(): void
+    public function test_with_no_owner_nobody_is_notified(): void
     {
         Event::fake([PageChanged::class]);
 

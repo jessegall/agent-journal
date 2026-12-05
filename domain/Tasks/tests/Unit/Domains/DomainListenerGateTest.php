@@ -58,7 +58,7 @@ final class DomainListenerGateTest extends TestCase
         $this->assertSame(1, CountingListener::$received);
     }
 
-    public function test_domain_listeners_are_gated_by_their_own_domain_and_the_map_keeps_every_declaration(): void
+    public function test_domain_listeners_are_gated_by_their_domain_and_the_map_keeps_every_declaration(): void
     {
         $provider = new DomainEventServiceProvider($this->app);
         $discovered = $provider->discoverEvents();

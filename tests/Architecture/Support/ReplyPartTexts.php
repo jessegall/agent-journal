@@ -60,12 +60,12 @@ final readonly class ReplyPartTexts implements FileScan
      */
     private static function textOf(Node $text, array $constants): array
     {
-        $isOwnConstant = $text instanceof ClassConstFetch && $text->name instanceof Identifier
+        $isSelfConstant = $text instanceof ClassConstFetch && $text->name instanceof Identifier
             && array_key_exists($text->name->toString(), $constants);
 
         return match (true) {
             $text instanceof String_ => [['line' => $text->getStartLine(), 'key' => $text->value]],
-            $isOwnConstant => [['line' => $text->getStartLine(), 'key' => $constants[$text->name->toString()]]],
+            $isSelfConstant => [['line' => $text->getStartLine(), 'key' => $constants[$text->name->toString()]]],
             $text instanceof Concat, $text instanceof InterpolatedString => [['line' => $text->getStartLine(), 'key' => null]],
             default => [],
         };

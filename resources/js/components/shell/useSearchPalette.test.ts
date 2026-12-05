@@ -11,11 +11,11 @@ type Loaded = { status: "ok"; value: Answer } | { status: "invalid"; errors: Rec
 
 const answers: Array<(loaded: Loaded) => void> = [];
 const asked: Record<string, unknown>[] = [];
-const purgers: Array<() => void> = [];
+const cleanups: Array<() => void> = [];
 
 vi.mock("@/composables/protectedView", () => ({
-    onPurge: (purger: () => void) => {
-        purgers.push(purger);
+    onPurge: (cleanup: () => void) => {
+        cleanups.push(cleanup);
 
         return () => undefined;
     },
@@ -59,7 +59,7 @@ describe("the search palette reads", () => {
         vi.useFakeTimers();
         answers.length = 0;
         asked.length = 0;
-        purgers.length = 0;
+        cleanups.length = 0;
     });
 
     afterEach(() => vi.useRealTimers());
@@ -225,7 +225,7 @@ describe("the search palette reads", () => {
         );
         await vi.runAllTimersAsync();
 
-        purgers.forEach((purger) => purger());
+        cleanups.forEach((cleanup) => cleanup());
         expect(search.hits.value).toEqual([]);
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 

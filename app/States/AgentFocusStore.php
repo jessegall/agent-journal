@@ -24,7 +24,7 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
         AgentFocus::create($agent->id)->moveTo($focusable->focusIdentity());
     }
 
-    public function unfocus(ActorReference $agent, Focusable $focusable): void
+    public function clearFocus(ActorReference $agent, Focusable $focusable): void
     {
         AgentFocus::create($agent->id)->clear($focusable->focusIdentity());
     }
@@ -40,18 +40,18 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
         return new Some($focus->record);
     }
 
-    public function focusersOf(array $records): array
+    public function focusingAgentsOf(array $records): array
     {
         if ($records === []) {
             return [];
         }
 
-        $focusers = [];
+        $focusingAgents = [];
 
         foreach (AgentFocus::query()->onRecords($records)->limit(count($records))->get() as $focus) {
-            $focusers[$focus->record->reference()] = ActorReference::ofClass(Agent::class, $focus->agent_id);
+            $focusingAgents[$focus->record->reference()] = ActorReference::ofClass(Agent::class, $focus->agent_id);
         }
 
-        return $focusers;
+        return $focusingAgents;
     }
 }

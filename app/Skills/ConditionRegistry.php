@@ -27,8 +27,8 @@ final readonly class ConditionRegistry
         $definitions = [];
         $owners = [];
 
-        foreach ($byOwner as $owner => $ownRegistrations) {
-            foreach ($ownRegistrations as $definition) {
+        foreach ($byOwner as $owner => $declaredRegistrations) {
+            foreach ($declaredRegistrations as $definition) {
                 if (array_key_exists($definition->key, $definitions)) {
                     throw SkillConditionConflict::between($definition->key, $owners[$definition->key], $owner);
                 }

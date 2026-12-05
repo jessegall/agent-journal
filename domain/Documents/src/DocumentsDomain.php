@@ -10,7 +10,7 @@ use App\Agents\Enums\AccessType;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Concerns\HasStates;
 use App\Domains\Domain;
-use App\Http\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\MenuProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
@@ -100,7 +100,7 @@ use Domain\Documents\Policies\UploadPolicy;
 use Domain\Documents\Support\Document\DocumentReferenceRecognizer;
 use Domain\Documents\Support\Document\DocumentSearchAccess;
 use Domain\Documents\Support\Document\DocumentSearchProvider;
-use Domain\Documents\Support\DocumentDraftProducer;
+use Domain\Documents\Support\DocumentDraftBuilder;
 use Domain\Documents\Support\DocumentShareProvider;
 use Domain\Documents\Support\DocumentType;
 use Domain\Documents\Support\Links\DocumentLinkRecords;
@@ -117,7 +117,7 @@ use Domain\Documents\Support\States\EditDocumentState;
 
 final class DocumentsDomain extends Domain implements
     BaseStateProvider,
-    DraftProducerProvider,
+    DraftBuilderProvider,
     LinkRecordProvider,
     LoaderProvider,
     McpToolProvider,
@@ -142,9 +142,9 @@ final class DocumentsDomain extends Domain implements
         return 'Documents that keep every revision of their text, and reports filed once.';
     }
 
-    public function draftProducers(): array
+    public function draftBuilders(): array
     {
-        return ['document' => DocumentDraftProducer::class];
+        return ['document' => DocumentDraftBuilder::class];
     }
 
     public function requires(): array
@@ -299,13 +299,13 @@ final class DocumentsDomain extends Domain implements
         return [OpenReportsOverview::class];
     }
 
-    public function searchables(): array
+    public function searchSources(): array
     {
         return [
             SearchSource::make(
                 'document',
                 'Documents',
-                Icon::Docs,
+                Icon::Documents,
                 DocumentSearchAccess::class,
                 DocumentSearchProvider::class,
                 DocumentReferenceRecognizer::class,
@@ -355,7 +355,7 @@ final class DocumentsDomain extends Domain implements
     public function navigation(): array
     {
         return [
-            NavigationItem::link('library', 'Documents', 'documents.library', Icon::Docs, position: 30),
+            NavigationItem::link('library', 'Documents', 'documents.library', Icon::Documents, position: 30),
         ];
     }
 }

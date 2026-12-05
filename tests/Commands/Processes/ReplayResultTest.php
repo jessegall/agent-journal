@@ -51,7 +51,7 @@ final class ReplayResultTest extends TestCase
         $this->assertSame(1, PartRun::query()->where('process_run_id', $part->process_run_id)->count());
     }
 
-    public function test_an_evidence_run_and_an_unended_part_are_not_replayed(): void
+    public function test_an_evidence_run_and_an_open_part_are_not_replayed(): void
     {
         $evidence = $this->normalRun(0, self::PASSED_OUTPUT, RunMode::Evidence);
         $this->assertThrows(

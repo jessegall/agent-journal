@@ -53,9 +53,9 @@ final class DriverIdentityChecksTest extends TestCase
         $checks = [];
 
         foreach (ScanCache::findingsInFolders(new ComparedValues(), $folders) as $path => $values) {
-            $isOwnFolder = array_any($namespaces, fn (string $folder, string $namespace) => str_starts_with($path, $folder.'/'));
+            $isSameFolder = array_any($namespaces, fn (string $folder, string $namespace) => str_starts_with($path, $folder.'/'));
 
-            foreach ($isOwnFolder ? [] : $values as $compared) {
+            foreach ($isSameFolder ? [] : $values as $compared) {
                 $namesDriver = in_array($compared['value'], $names, true)
                     || array_any(array_keys($namespaces), fn (string $namespace) => str_starts_with($compared['value'], $namespace.'\\'));
 

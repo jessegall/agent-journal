@@ -42,7 +42,7 @@ final class PageChangeListenerTest extends TestCase
 
     public function test_a_page_change_listener_is_found_by_file_and_line_with_or_without_its_dot(): void
     {
-        $fixture = base_path(self::FIXTURE.'/ownListener.ts');
+        $fixture = base_path(self::FIXTURE.'/declaredListener.ts');
 
         $this->assertSame(["{$fixture}:2", "{$fixture}:3"], WordLines::in(self::LISTENER, [base_path(self::FIXTURE)]));
     }

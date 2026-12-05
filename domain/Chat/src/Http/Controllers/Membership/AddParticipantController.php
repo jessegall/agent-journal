@@ -10,7 +10,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use Domain\Chat\Data\ParticipantInput;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,11 +21,11 @@ final readonly class AddParticipantController
     #[Dispatches(JoinInboxCommand::class)]
     public function __invoke(
         ParticipantInput $input,
-        ChatDirectory $chats,
+        ChatCatalogue $chats,
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $chats->assertManages($input->inboxId);
+        $chats->assertEdits($input->inboxId);
         $commands->run(new JoinInboxCommand($input->inboxId, ActorReference::fromText($input->participant)));
 
         return $responses->back();

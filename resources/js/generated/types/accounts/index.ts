@@ -69,7 +69,7 @@ readonly resetsAt: string | null,
 readonly observedAt: string,
 };
 export type AuthorizationType = 'allows_everything' | 'policies';
-export type CommandDirectory = 'workspace';
+export type CommandFolder = 'workspace';
 export type DriverMethodsData = {
 readonly driver: string,
 readonly methods: SignInMethodData[],

@@ -2,14 +2,14 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 import { chatAgent } from "../../../testing/chatAgent";
 
 const visited: string[] = [];
 
 // The page every chat is drawn on carries the drivers' looks, which each row's mark reads.
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-1" } } }),
+    usePage: () => ({ url: "/", props: { drivers: declaredStyles, viewer: { id: "user-1" } } }),
     // Choosing a chat visits its page; its inbox is the last part of the address.
     router: { on: () => () => undefined, visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? "") },
 }));

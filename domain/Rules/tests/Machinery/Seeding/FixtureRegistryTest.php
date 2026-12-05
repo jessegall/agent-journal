@@ -55,23 +55,23 @@ final class FixtureRegistryTest extends TestCase
     {
         $registry = $this->registry();
         $rules = DomainEntry::fromClass(RulesDomain::class);
-        $maker = fn (TestJournal $journal) => new NoteFixtures($journal);
+        $builder = fn (TestJournal $journal) => new NoteFixtures($journal);
 
         $this->assertThrows(
-            fn () => $registry->register($rules, NoteFixtures::class, $maker),
+            fn () => $registry->register($rules, NoteFixtures::class, $builder),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::Foreign,
         );
 
-        $registry->register($this->notes(), NoteFixtures::class, $maker);
+        $registry->register($this->notes(), NoteFixtures::class, $builder);
 
         $this->assertThrows(
-            fn () => $registry->register($this->notes(), NoteFixtures::class, $maker),
+            fn () => $registry->register($this->notes(), NoteFixtures::class, $builder),
             FixtureRefused::class,
             'twice',
         );
     }
 
-    public function test_a_maker_of_the_wrong_type_keeps_nothing(): void
+    public function test_a_builder_of_the_wrong_type_keeps_nothing(): void
     {
         $registry = $this->registry();
         $registry->register($this->notes(), NoteFixtures::class, fn () => new \stdClass());

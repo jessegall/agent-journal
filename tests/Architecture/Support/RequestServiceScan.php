@@ -58,11 +58,11 @@ final readonly class RequestServiceScan implements FileScan
 
         $services = [];
 
-        foreach ($method->params as $param) {
-            $type = $param->type;
+        foreach ($method->params as $parameter) {
+            $type = $parameter->type;
 
             if ($type instanceof Name && self::isService($type->getLast())) {
-                $services[] = ['line' => $param->getStartLine(), 'method' => $name, 'service' => $type->getLast()];
+                $services[] = ['line' => $parameter->getStartLine(), 'method' => $name, 'service' => $type->getLast()];
             }
         }
 

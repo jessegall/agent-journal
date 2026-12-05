@@ -77,12 +77,12 @@ final readonly class AgentUserService
         $name = Str::lower(Str::random(12));
         $folder = FilePath::in(Place::Accounts, self::PROBE_FOLDER."/{$name}");
         $this->files->makeFolder($folder, Permissions::Open);
-        $this->folders->buildManagerImage();
+        $this->folders->buildProjectHelperImage();
 
         $source = "{$this->accounts}/{$folder->relative}";
 
         $container = $this->docker->startContainer(new ContainerStart(
-            ProjectFolderService::MANAGER_IMAGE,
+            ProjectFolderService::PROJECT_HELPER_IMAGE,
             "journal-agent-user-{$name}",
             ['-r', 'touch("/probe/owner");'],
             mounts: [new Mount($source, '/probe', false)],

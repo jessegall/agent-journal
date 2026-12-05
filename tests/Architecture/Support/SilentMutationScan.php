@@ -26,7 +26,7 @@ final readonly class SilentMutationScan implements FileScan
     /**
      * The model's own helpers that write its row, besides Eloquent's writes.
      */
-    private const array OWN_WRITES = ['saveAndAssert', 'deleteAndAssert', 'insertIfAbsent', 'saveOrFail'];
+    private const array SELF_WRITES = ['saveAndAssert', 'deleteAndAssert', 'insertIfAbsent', 'saveOrFail'];
 
     private const string RAISE = 'raise';
 
@@ -85,7 +85,7 @@ final readonly class SilentMutationScan implements FileScan
             return false;
         }
 
-        $calls = new NodeFinder()->find($methods[$name]->stmts ?? [], fn (Node $node) => $this->isOwnCall($node));
+        $calls = new NodeFinder()->find($methods[$name]->stmts ?? [], fn (Node $node) => $this->isSelfCall($node));
 
         foreach ($calls as $call) {
             if ($check($call)) {
@@ -103,7 +103,7 @@ final readonly class SilentMutationScan implements FileScan
         return false;
     }
 
-    private function isOwnCall(Node $node): bool
+    private function isSelfCall(Node $node): bool
     {
         if ($node instanceof MethodCall) {
             return $node->var instanceof Variable && $node->var->name === 'this';
@@ -117,7 +117,7 @@ final readonly class SilentMutationScan implements FileScan
     {
         $name = $this->calledName($call);
 
-        return ModelWriteScan::isWrite($name) || in_array($name, self::OWN_WRITES, true);
+        return ModelWriteScan::isWrite($name) || in_array($name, self::SELF_WRITES, true);
     }
 
     private function raises(Node $call): bool

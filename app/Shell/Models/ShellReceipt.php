@@ -23,8 +23,8 @@ use App\States\Engine\Enums\RefusalCode;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\PlainValue;
-use App\Support\ReceiptedWrite;
 use App\Support\ReceiptRetention;
+use App\Support\RecordedWrite;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -204,11 +204,11 @@ final class ShellReceipt extends JournalModel implements ReadableModel
     // ----------[ Accessors ]----------
 
     /**
-     * @return Attribute<ReceiptedWrite, never>
+     * @return Attribute<RecordedWrite, never>
      */
     protected function toOperation(): Attribute
     {
-        return Accessor::get(fn () => $this->receiptedWrite());
+        return Accessor::get(fn () => $this->recordedWrite());
     }
 
     // ----------[ Asserts ]----------
@@ -238,13 +238,13 @@ final class ShellReceipt extends JournalModel implements ReadableModel
 
     // ----------[ Internals ]----------
 
-    private function receiptedWrite(): ReceiptedWrite
+    private function recordedWrite(): RecordedWrite
     {
         $name = CommandName::of($this->command);
         $refusal = $this->refusal();
         $createdAt = CarbonImmutable::instance($this->created_at ?? CarbonImmutable::now());
 
-        return new ReceiptedWrite(
+        return new RecordedWrite(
             $this->request_key,
             $name,
             $this->status,

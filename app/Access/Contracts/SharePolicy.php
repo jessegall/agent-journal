@@ -17,12 +17,12 @@ interface SharePolicy
     /**
      * Whether the actor may create and change shares.
      */
-    public function canManage(Actor $actor): bool;
+    public function canEdit(Actor $actor): bool;
 
     /**
      * @throws SharingNotAllowed
      */
-    public function assertManager(Actor $actor): void;
+    public function assertEditor(Actor $actor): void;
 
     /**
      * Whether the record may be shown outside the journal.

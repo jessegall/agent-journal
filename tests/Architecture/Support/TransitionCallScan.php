@@ -24,9 +24,9 @@ final readonly class TransitionCallScan implements FileScan
      * The origins of a receiver whose class the code shows.
      */
     private const array SHOWN_CLASSES = [
-        ReceiverOrigin::Own,
+        ReceiverOrigin::Itself,
         ReceiverOrigin::NewRow,
-        ReceiverOrigin::OwnClass,
+        ReceiverOrigin::SameClass,
         ReceiverOrigin::OtherClass,
         ReceiverOrigin::OtherQuery,
     ];
@@ -94,7 +94,7 @@ final readonly class TransitionCallScan implements FileScan
         if ($call instanceof Expr\StaticCall) {
             $class = $call->class instanceof Node\Name ? $call->class->toString() : null;
 
-            return $class !== null && $receivers->isOwnClass($class) ? $receivers->type : $class;
+            return $class !== null && $receivers->isSameClass($class) ? $receivers->type : $class;
         }
 
         if (! $call instanceof Expr\MethodCall && ! $call instanceof Expr\NullsafeMethodCall) {

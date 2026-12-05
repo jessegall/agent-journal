@@ -921,7 +921,7 @@ final class AgentSession extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function showedNoLifeSince(Builder $query, CarbonImmutable $cutoff): void
+    protected function showedNoHeartbeatSince(Builder $query, CarbonImmutable $cutoff): void
     {
         $query->where(fn (Builder $silent) => $silent->heartbeatMissingSince($cutoff));
     }

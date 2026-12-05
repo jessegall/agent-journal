@@ -44,10 +44,10 @@ final readonly class OutputPolicy
      */
     private function hiddenAround(ShellTree $tree, PartClassification $part): array
     {
-        $own = $part->nodeIn($tree);
-        $correction = $tree->withoutRedirects($own);
+        $partNode = $part->nodeIn($tree);
+        $correction = $tree->withoutRedirects($partNode);
         $hidden = [];
-        $node = $own;
+        $node = $partNode;
 
         while (true) {
             foreach ($node->redirects as $redirect) {

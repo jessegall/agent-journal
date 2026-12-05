@@ -171,7 +171,7 @@ final class ApproveShareRequestTest extends SharingTestCase
 
         $this->assertEquals(
             [new ShareProposalStatus($granted->number, ShareStatus::Pending)],
-            $this->app->make(ShareProposalReader::class)->ownProposals(),
+            $this->app->make(ShareProposalReader::class)->ownedProposals(),
         );
     }
 

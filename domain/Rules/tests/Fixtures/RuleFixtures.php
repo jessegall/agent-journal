@@ -30,8 +30,8 @@ final class RuleFixtures
     public function proposedRule(string $name, string $text, string $proposer, string $reason = self::REASON): self
     {
         $this->aliases->claim($name);
-        $maker = $this->journal->userOrAgentCalled($proposer);
-        $proposed = Rule::create($text, $reason, null, ActorReference::of($maker), TestProjects::ownerOf($maker));
+        $builder = $this->journal->userOrAgentCalled($proposer);
+        $proposed = Rule::create($text, $reason, null, ActorReference::of($builder), TestProjects::ownerOf($builder));
         $this->aliases->remember($name, $proposed);
 
         return $this;

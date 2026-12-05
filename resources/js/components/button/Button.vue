@@ -32,7 +32,7 @@ const props = withDefaults(
     },
 );
 
-const kind = computed(() => {
+const appearance = computed(() => {
     if (props.variant !== "quiet-to-primary") {
         return props.variant;
     }
@@ -54,13 +54,13 @@ const look = computed(() => {
         icon: "size-6 justify-center border-transparent p-0 text-text-3 hover:bg-[color-mix(in_srgb,var(--border-3)_70%,transparent)] hover:text-text",
         word: "h-5 border-transparent px-1 text-badge text-text-3 hover:text-text",
         bare: "",
-    }[kind.value];
+    }[appearance.value];
 });
 
-const hasOwnSize = computed(() => props.variant === "icon" || props.variant === "word");
+const hasDeclaredSize = computed(() => props.variant === "icon" || props.variant === "word");
 
 const height = computed(() =>
-    hasOwnSize.value
+    hasDeclaredSize.value
         ? ""
         : {
               sm: "h-6 px-[9px] text-small",

@@ -12,8 +12,8 @@ use App\Search\Dtos\SearchReader;
 use App\Search\Enums\ScopeOutput;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchableMissing;
-use App\Search\SearchablesRegistry;
-use App\Search\SearchSourceDirectory;
+use App\Search\SearchSourceCatalogue;
+use App\Search\SearchSourceRegistry;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;
@@ -114,12 +114,12 @@ final class SearchEligibilityTest extends TestCase
      * @param  list<string>  $switchedOff
      * @param  list<string>  $agentReads
      */
-    private static function eligibility(array $switchedOff, array $agentReads): SearchSourceDirectory
+    private static function eligibility(array $switchedOff, array $agentReads): SearchSourceCatalogue
     {
         $domains = DomainRegistry::from([TasksDomain::class, LogsDomain::class]);
 
-        return new SearchSourceDirectory(
-            SearchablesRegistry::publishing($domains->searchableDeclarations()),
+        return new SearchSourceCatalogue(
+            SearchSourceRegistry::publishing($domains->searchableDeclarations()),
             new SwitchedOffDomains($switchedOff),
             new NamedReadGrant($agentReads),
             new Container(),

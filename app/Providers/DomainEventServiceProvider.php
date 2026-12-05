@@ -13,7 +13,7 @@ use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
 use App\Scripts\ScriptEventExports;
 use App\Scripts\States\ProfileScriptState;
-use App\States\Declarations\BehaviorTypes;
+use App\States\Declarations\BehaviourTypes;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
@@ -159,8 +159,8 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $reflectors = $this->app->make(ReflectorFactory::class);
 
         $files = $this->app->make(Files::class);
-        $behaviors = new BehaviorTypes($reflectors, $files);
-        $declarations = new StateListenerDeclarations($ownership, $reflectors, $behaviors);
+        $behaviours = new BehaviourTypes($reflectors, $files);
+        $declarations = new StateListenerDeclarations($ownership, $reflectors, $behaviours);
         $snapshot = $this->app->make(StateTypes::class)->registrationSnapshot();
 
         $native = $declarations->declarations($snapshot, $this->app->make(StateMethods::class));

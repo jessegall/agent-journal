@@ -53,7 +53,7 @@ final class EditDocumentStateTest extends TestCase
             ->stopAfterRefusal(fn (StateAssert $state) => $state->replies(ReplyType::Delegate)));
     }
 
-    public function test_an_older_drafts_close_leaves_it_open_and_its_own_close_ends_it(): void
+    public function test_an_older_drafts_close_leaves_it_open_and_its_close_ends_it(): void
     {
         $this->journal->stateOn('Writer', $this->editing(), fn (StateHandle $editing) => $editing
             ->event(new DocumentDraftSaved('document', 4, self::OLDER_DRAFT), fn (StateAssert $state) => $state->isLive())

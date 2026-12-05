@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
-use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ReplyType;
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Optional;
 /**
  * An accepted native arrival whose existing driver reply does not need a decision.
  */
-final readonly class NativeHookObservation implements HookDecider, HookInput
+final readonly class NativeHookObservation implements HookInput, HookResponder
 {
     public const string TRIGGER = 'NativeHookObserved';
 

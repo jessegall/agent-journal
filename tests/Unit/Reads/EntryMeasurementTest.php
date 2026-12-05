@@ -17,7 +17,7 @@ use Tests\TestCase;
  */
 final class EntryMeasurementTest extends TestCase
 {
-    public function test_an_artisan_command_logs_its_own_counts(): void
+    public function test_an_artisan_command_logs_its_counts(): void
     {
         Log::spy();
 

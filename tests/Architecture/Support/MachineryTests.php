@@ -22,7 +22,7 @@ final readonly class MachineryTests
     /**
      * The entry kinds a machinery test may not name, by the class or interface each extends.
      */
-    private const array ENTRY_KINDS = [
+    private const array ENTRY_TYPES = [
         Command::class => 'command',
         CommandHandler::class => 'command handler',
         AgentState::class => 'state',
@@ -99,15 +99,15 @@ final readonly class MachineryTests
             return ["{$file} names {$subject}, a controller: its proofs belong in that route's test."];
         }
 
-        $kinds = array_filter(
-            self::ENTRY_KINDS,
-            fn (string $kind, string $base) => $subject === $base || Reflector::of($subject)->isSubclassOf($base),
+        $types = array_filter(
+            self::ENTRY_TYPES,
+            fn (string $type, string $base) => $subject === $base || Reflector::of($subject)->isSubclassOf($base),
             ARRAY_FILTER_USE_BOTH,
         );
 
         return array_values(array_map(
-            fn (string $kind) => "{$file} names {$subject}, a {$kind}: its proofs belong in that entry's test.",
-            $kinds,
+            fn (string $type) => "{$file} names {$subject}, a {$type}: its proofs belong in that entry's test.",
+            $types,
         ));
     }
 }

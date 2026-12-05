@@ -16,7 +16,7 @@ final class TrustedChildEdge extends Dto
      * @param  class-string<Command<mixed>>  $child
      */
     public function __construct(
-        public readonly string $producer,
+        public readonly string $handler,
         public readonly string $child,
         public readonly TrustedChild $trusted,
     ) {}
@@ -26,11 +26,11 @@ final class TrustedChildEdge extends Dto
      */
     public function key(): string
     {
-        return self::keyOf($this->producer, $this->child);
+        return self::keyOf($this->handler, $this->child);
     }
 
-    public static function keyOf(string $producer, string $child): string
+    public static function keyOf(string $builder, string $child): string
     {
-        return "{$producer}>{$child}";
+        return "{$builder}>{$child}";
     }
 }

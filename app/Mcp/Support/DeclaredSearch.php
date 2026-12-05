@@ -10,7 +10,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Search\Contracts\RecordSearch;
-use App\Search\Contracts\SearchSourceDirectory as SearchSourceDirectoryContract;
+use App\Search\Contracts\SearchSourceCatalogue as SearchSourceCatalogueContract;
 use App\Search\Data\EmittedHit;
 use App\Search\Dtos\DeclaredSearchable;
 use App\Search\Dtos\ScopeResolution;
@@ -32,8 +32,8 @@ final readonly class DeclaredSearch
     private const string DISCOVERY_SELECTOR = 'discover';
 
     public function __construct(
-        private RecordSearch $coordinator,
-        private SearchSourceDirectoryContract $eligibility,
+        private RecordSearch $main,
+        private SearchSourceCatalogueContract $eligibility,
         private ContinuationCodecContract $continuations,
         private AgentContext $agent,
         private SearchOwnerService $owners,
@@ -66,7 +66,7 @@ final readonly class DeclaredSearch
             return $this->discover($request->discoveryPrefix(), $request->limit, null);
         }
 
-        return $this->reply($this->coordinator->search($this->owner(), $this->reader(), $request));
+        return $this->reply($this->main->search($this->owner(), $this->reader(), $request));
     }
 
     /**

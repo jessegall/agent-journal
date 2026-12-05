@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverOnlyMethods;
 
-interface NoteDirectory
+interface NoteCatalogue
 {
     public function titleOf(string $id): string;
 
     public function bodyOf(string $id): string;
 }
 
-final class Notes implements NoteDirectory
+final class Notes implements NoteCatalogue
 {
     public function titleOf(string $id): string
     {
@@ -44,7 +44,7 @@ final class NoteStats
 
 final class NoteTitleResolver extends Resolver
 {
-    public function __construct(private NoteDirectory $notes, private NoteMailer $mailer, private NoteStats $stats) {}
+    public function __construct(private NoteCatalogue $notes, private NoteMailer $mailer, private NoteStats $stats) {}
 
     public function resolve(): string
     {
@@ -54,7 +54,7 @@ final class NoteTitleResolver extends Resolver
 
 final class NoteBodyResolver extends Resolver
 {
-    public function __construct(private NoteDirectory $notes, private NoteStats $stats) {}
+    public function __construct(private NoteCatalogue $notes, private NoteStats $stats) {}
 
     public function resolve(): string
     {

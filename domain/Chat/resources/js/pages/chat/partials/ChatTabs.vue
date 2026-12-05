@@ -13,7 +13,7 @@ import { useAppContext } from "@shared/appContext";
 import { chatFoldedChats, load } from "@shared/loaders";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
-import { agentStateOf, driverOf } from "../../../sessionLooks";
+import { agentStateOf, driverOf } from "../../../sessionStyles";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ConversationMenu from "./ConversationMenu.vue";
 import { useFocusMode } from "@shared/focusMode";

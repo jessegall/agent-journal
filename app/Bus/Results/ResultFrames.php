@@ -35,7 +35,7 @@ final readonly class ResultFrames
     {
         $declaring = $this->reflectors->make($handler)->declaringClassOf('handle');
 
-        return $this->forOrigin(ProducerResultOrigin::forHandler("{$declaring}::handle", $this->children));
+        return $this->forOrigin(HandlerResultOrigin::forHandler("{$declaring}::handle", $this->children));
     }
 
     /**
@@ -57,7 +57,7 @@ final readonly class ResultFrames
     public function forRequiredListener(object $listener, string $method, EventUnit $unit): ResultFrame
     {
         $declaring = $this->reflectors->make($listener)->declaringClassOf($method);
-        $origin = ProducerResultOrigin::forListener("{$declaring}::{$method}", $this->children);
+        $origin = HandlerResultOrigin::forListener("{$declaring}::{$method}", $this->children);
 
         $work = $this->units->workOf($unit)->getOrThrow(EventUnitRefused::resultOutsideUnit($origin->method()));
 
@@ -81,7 +81,7 @@ final readonly class ResultFrames
             return $returned;
         }
 
-        $frame = $this->forOrigin(ProducerResultOrigin::forListener('held work', $this->children));
+        $frame = $this->forOrigin(HandlerResultOrigin::forListener('held work', $this->children));
 
         return HandlerResult::drive(
             $frame,

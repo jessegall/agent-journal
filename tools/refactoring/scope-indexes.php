@@ -299,7 +299,7 @@ function isScope(Node\Stmt\ClassMethod $method): bool
 /**
  * The model at the root of a query chain, as Model::query(), self::query() or static::query() names it.
  */
-function rootModelOf(MethodCall $call, string $ownClass): string|null
+function rootModelOf(MethodCall $call, string $sameClass): string|null
 {
     $root = $call;
 
@@ -314,7 +314,7 @@ function rootModelOf(MethodCall $call, string $ownClass): string|null
     $class = $root->class->toString();
 
     if (in_array($class, ['self', 'static'], true)) {
-        return $ownClass;
+        return $sameClass;
     }
 
     return ltrim($class, '\\');
@@ -525,10 +525,10 @@ function scopeIndexReport(array $codeFolders, array $migrationFolders): array
 
     foreach ($trees as $file => $tree) {
         foreach (new NodeFinder()->findInstanceOf($tree, Class_::class) as $class) {
-            $ownClass = $class->namespacedName?->toString() ?? '';
+            $sameClass = $class->namespacedName?->toString() ?? '';
 
             foreach (new NodeFinder()->findInstanceOf([$class], MethodCall::class) as $call) {
-                $modelClass = rootModelOf($call, $ownClass);
+                $modelClass = rootModelOf($call, $sameClass);
                 $parent = $call->getAttribute('parent');
                 $isOutermost = ! ($parent instanceof MethodCall && $parent->var === $call);
 

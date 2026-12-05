@@ -29,7 +29,7 @@ final class ClassificationTest extends TestCase
 
     private const string VERIFICATION_LABEL = 'Tests and checks';
 
-    public function test_a_redirect_writes_while_the_program_reads_each_on_its_own_node(): void
+    public function test_a_redirect_writes_while_the_program_reads_each_on_its_node(): void
     {
         $tree = $this->parse('cat a > b');
         $cat = $tree->executableParts()[0];

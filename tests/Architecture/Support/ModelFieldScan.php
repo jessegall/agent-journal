@@ -43,7 +43,7 @@ final readonly class ModelFieldScan implements FileScan
         $findings = [];
 
         foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $declared) {
-            $own = $declared->namespacedName?->toString() ?? '';
+            $className = $declared->namespacedName?->toString() ?? '';
 
             foreach ($finder->findInstanceOf($declared->stmts, FunctionLike::class) as $function) {
                 $models = self::modelParametersOf($function);
@@ -56,7 +56,7 @@ final readonly class ModelFieldScan implements FileScan
 
                 foreach ($finder->find($body, self::isBuild(...)) as $build) {
                     /** @var New_|StaticCall $build */
-                    $value = self::classOf($build, $own);
+                    $value = self::classOf($build, $className);
 
                     foreach (self::modelReadsIn($build, $models) as [$model, $field, $line]) {
                         $findings[] = "{$value}|{$model}|{$field}|{$path}:{$line}";
@@ -205,10 +205,10 @@ final readonly class ModelFieldScan implements FileScan
     /**
      * The class built, self and static read as the class the call is written in.
      */
-    private static function classOf(New_|StaticCall $build, string $own): string
+    private static function classOf(New_|StaticCall $build, string $className): string
     {
         $name = $build->class instanceof Name ? $build->class->toString() : '';
 
-        return in_array($name, ['self', 'static'], true) ? $own : $name;
+        return in_array($name, ['self', 'static'], true) ? $className : $name;
     }
 }

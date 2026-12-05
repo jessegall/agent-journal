@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
-import Kbd from "@components/Text/Kbd.vue";
+import KeyboardKey from "@components/Text/KeyboardKey.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { problemsShortcut, shortcutGroups } from "./shortcuts";
 
 /**
  * The keyboard help, a modal dialog over the page as the design draws it: a plain title over one list of every shortcut
- * the app has, its keys in Kbd right-aligned on the left and what they do on the right. It scrolls inside the dialog,
+ * the app has, its keys in KeyboardKey right-aligned on the left and what they do on the right. It scrolls inside the dialog,
  * traps the focus, and Escape closes it and gives the focus back to what opened it.
  */
 const props = defineProps<{ canOpenProblems?: boolean }>();
@@ -32,7 +32,7 @@ const shortcuts = computed(() => {
                 <template v-for="shortcut in shortcuts" :key="`${shortcut.keys.join('+')} ${shortcut.does}`">
                     <dt class="flex flex-wrap justify-end gap-1">
                         <template v-for="key in shortcut.keys" :key="key">
-                            <Kbd>{{ key }}</Kbd>
+                            <KeyboardKey>{{ key }}</KeyboardKey>
                         </template>
                     </dt>
                     <dd class="m-0 text-text-2">{{ shortcut.does }}</dd>

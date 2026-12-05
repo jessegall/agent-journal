@@ -12,7 +12,7 @@ use Tests\Fixtures\ModelFields\Resources\BookResource;
  *
  * @property string $title
  * @property int $page_count
- * @property string $shelf_label
+ * @property string $bookcase_label
  */
 final class Book extends JournalModel
 {

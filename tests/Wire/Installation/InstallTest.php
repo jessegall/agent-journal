@@ -87,7 +87,7 @@ final class InstallTest extends TestCase
         $this->assertStringContainsString(self::UPDATER_START, $this->calls());
     }
 
-    public function test_a_server_names_its_own_settings_in_the_environment(): void
+    public function test_a_server_names_its_settings_in_the_environment(): void
     {
         $install = $this->install(['APP_URL' => 'https://journal.example.test', 'AGENT_DAEMON_RUNTIME' => 'sysbox-runc']);
 

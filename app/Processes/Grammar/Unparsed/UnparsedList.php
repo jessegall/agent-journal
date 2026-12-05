@@ -35,7 +35,7 @@ final readonly class UnparsedList
 
         return $cursor->isAtEnd()
             || ($this->closing !== null && $cursor->is($this->closing))
-            || $cursor->is(TokenType::CloseParen)
+            || $cursor->is(TokenType::CloseParenthesis)
             || $cursor->is(TokenType::CloseBrace);
     }
 }

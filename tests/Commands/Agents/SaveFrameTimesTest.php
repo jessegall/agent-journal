@@ -74,7 +74,7 @@ final class SaveFrameTimesTest extends TestCase
         );
     }
 
-    public function test_a_frame_grant_settles_its_own_stack_only_and_no_grant_settles_nothing(): void
+    public function test_a_frame_grant_settles_its_stack_only_and_no_grant_settles_nothing(): void
     {
         $settlements = $this->settlements(CarbonImmutable::parse('2026-11-18 12:00:00'));
 

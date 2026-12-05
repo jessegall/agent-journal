@@ -6,7 +6,7 @@ namespace App\States;
 
 use App\Bus\ListenerOwnership;
 use App\States\Contracts\Events\Event;
-use App\States\Declarations\BehaviorTypes;
+use App\States\Declarations\BehaviourTypes;
 use App\States\Declarations\StateEventDeclaration;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;
@@ -23,7 +23,7 @@ final readonly class StateListenerDeclarations
     public function __construct(
         private ListenerOwnership $ownership,
         private ReflectorFactory $reflectors,
-        private BehaviorTypes $behaviors,
+        private BehaviourTypes $behaviours,
     ) {}
 
     public function declarations(StateTypeRegistry $types, StateMethods $methods): StateEvents
@@ -33,7 +33,7 @@ final readonly class StateListenerDeclarations
         foreach ($types->types() as $type) {
             $receivers = [
                 $type->stateClass,
-                ...$this->behaviors->of($type->stateClass),
+                ...$this->behaviours->of($type->stateClass),
             ];
 
             foreach ($receivers as $receiver) {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\States\AgentState;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
@@ -24,7 +24,7 @@ final readonly class StateReturnScan implements FileScan
 {
     private const string LISTENERS = '\\Listeners\\';
 
-    public const string BEHAVIOR_PUSH = 'pushes a state from a behavior';
+    public const string BEHAVIOUR_PUSH = 'pushes a state from a behavior';
 
     public function key(): string
     {
@@ -38,12 +38,12 @@ final readonly class StateReturnScan implements FileScan
         foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             $parent = $class->extends?->toString();
             $isState = $parent !== null && is_a($parent, StateEffectScan::PARTICIPANT, true);
-            $isBehavior = $parent !== null && is_a($parent, Behavior::class, true);
+            $isBehaviour = $parent !== null && is_a($parent, Behaviour::class, true);
             $isListener = str_contains((string) $class->namespacedName?->toString(), self::LISTENERS);
 
             foreach ($class->getMethods() as $method) {
                 if (self::isJudged($method, $isState, $isListener)) {
-                    array_push($results, ...self::faultsOf($method, $isBehavior));
+                    array_push($results, ...self::faultsOf($method, $isBehaviour));
                 }
             }
         }
@@ -65,7 +65,7 @@ final readonly class StateReturnScan implements FileScan
     /**
      * @return list<string>
      */
-    private static function faultsOf(Stmt\ClassMethod $method, bool $isBehavior): array
+    private static function faultsOf(Stmt\ClassMethod $method, bool $isBehaviour): array
     {
         $name = $method->name->toString();
         $faults = [];
@@ -78,7 +78,7 @@ final readonly class StateReturnScan implements FileScan
             $faults[] = "{$method->getStartLine()} {$name} declares an iterable, not a Generator";
         }
 
-        foreach (self::ownNodes($method->stmts ?? []) as $node) {
+        foreach (self::selfNodes($method->stmts ?? []) as $node) {
             if ($node instanceof Expr\YieldFrom) {
                 $faults[] = "{$node->getStartLine()} {$name} yields from elsewhere: yield each answer here";
             }
@@ -92,7 +92,7 @@ final readonly class StateReturnScan implements FileScan
             $faults[] = "{$method->getStartLine()} {$name} always yields its one answer: return it";
         }
 
-        foreach (self::ownNodes($method->stmts ?? []) as $node) {
+        foreach (self::selfNodes($method->stmts ?? []) as $node) {
             $given = match (true) {
                 $node instanceof Stmt\Return_ => $node->expr,
                 $node instanceof Expr\Yield_ => $node->value,
@@ -103,9 +103,9 @@ final readonly class StateReturnScan implements FileScan
                 $faults[] = "{$node->getStartLine()} {$name} gives an array";
             }
 
-            if ($isBehavior && $given instanceof Expr\New_ && $given->class instanceof Node\Name
+            if ($isBehaviour && $given instanceof Expr\New_ && $given->class instanceof Node\Name
                 && is_subclass_of($given->class->toString(), AgentState::class)) {
-                $faults[] = "{$node->getStartLine()} {$name} ".self::BEHAVIOR_PUSH;
+                $faults[] = "{$node->getStartLine()} {$name} ".self::BEHAVIOUR_PUSH;
             }
 
             if ($given instanceof Scalar || self::isBoolean($given)) {
@@ -155,14 +155,14 @@ final readonly class StateReturnScan implements FileScan
      */
     private static function yieldsOnceAlways(Stmt\ClassMethod $method): bool
     {
-        $own = self::ownNodes($method->stmts ?? []);
-        $yields = array_filter($own, fn (Node $node) => $node instanceof Expr\Yield_ || $node instanceof Expr\YieldFrom);
+        $methodNodes = self::selfNodes($method->stmts ?? []);
+        $yields = array_filter($methodNodes, fn (Node $node) => $node instanceof Expr\Yield_ || $node instanceof Expr\YieldFrom);
         $topLevel = array_filter(
             $method->stmts ?? [],
             fn (Stmt $statement) => $statement instanceof Stmt\Expression && $statement->expr instanceof Expr\Yield_,
         );
 
-        $returns = array_filter($own, fn (Node $node) => $node instanceof Stmt\Return_);
+        $returns = array_filter($methodNodes, fn (Node $node) => $node instanceof Stmt\Return_);
 
         return count($yields) === 1 && count($topLevel) === 1 && $returns === [];
     }
@@ -179,26 +179,26 @@ final readonly class StateReturnScan implements FileScan
      * @param  array<Node>  $nodes
      * @return list<Node>
      */
-    private static function ownNodes(array $nodes): array
+    private static function selfNodes(array $nodes): array
     {
-        $own = [];
+        $methodNodes = [];
 
         foreach ($nodes as $node) {
             if ($node instanceof Expr\Closure || $node instanceof Expr\ArrowFunction || $node instanceof Stmt\Function_) {
                 continue;
             }
 
-            $own[] = $node;
+            $methodNodes[] = $node;
 
             foreach ($node->getSubNodeNames() as $subName) {
                 $sub = $node->{$subName};
-                array_push($own, ...self::ownNodes(array_values(array_filter(
+                array_push($methodNodes, ...self::selfNodes(array_values(array_filter(
                     is_array($sub) ? $sub : [$sub],
                     fn (mixed $child) => $child instanceof Node,
                 ))));
             }
         }
 
-        return $own;
+        return $methodNodes;
     }
 }

@@ -37,12 +37,12 @@ final class GatewayStartsTest extends SharingTestCase
     public function test_a_confirmed_address_keeps_the_program_and_closing_it_ends_it(): void
     {
         $child = $this->start();
-        $looks = 0;
+        $styles = 0;
 
         $endpoint = $this->app->make(
             GatewayStarter::class,
-        )->open('fake', $this->operation(), $child, function () use (&$looks): GatewayAddressCheck {
-            if (++$looks < 2) {
+        )->open('fake', $this->operation(), $child, function () use (&$styles): GatewayAddressCheck {
+            if (++$styles < 2) {
                 return GatewayAddressCheck::Waiting;
             }
 

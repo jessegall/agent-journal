@@ -7,7 +7,7 @@ namespace Tests\Fixtures\ClientDeclarations\Library;
 use App\Http\Pages\Resolver;
 
 /**
- * The fixture Lend choice a shelf menu item makes from its subject.
+ * The fixture Lend choice a bookcase menu item makes from its subject.
  *
  * @extends Resolver<null>
  */

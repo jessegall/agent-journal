@@ -59,7 +59,7 @@ enum CodexTool: string
     /**
      * Whether the tool only types into a terminal the agent already runs in its own container.
      */
-    public function writesToOwnTerminal(): bool
+    public function writesToSeparateTerminal(): bool
     {
         return $this === self::WriteStdin;
     }

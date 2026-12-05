@@ -12,7 +12,7 @@ use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\ChatMessageType;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
 /**
@@ -22,7 +22,7 @@ use Generator;
 #[AtomicChildren('The docked restart and its chat mark are shown together.')]
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
-    public function __construct(private ChatDirectory $chats, private CurrentActor $actors) {}
+    public function __construct(private ChatCatalogue $chats, private CurrentActor $actors) {}
 
     /**
      * @return Generator<int, DockSourceCommand|CreateChatMessageCommand, mixed, null>

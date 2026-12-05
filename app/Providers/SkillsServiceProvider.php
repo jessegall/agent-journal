@@ -26,7 +26,7 @@ use App\Skills\SkillTables;
 use App\Skills\StoredSkillSource;
 use App\Skills\Support\Reads\Contracts\MarkdownPartReader;
 use App\Skills\Support\SkillReadCodec;
-use App\Support\Reads\ReadOnlyStretch;
+use App\Support\Reads\ReadOnlyRange;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
@@ -42,7 +42,7 @@ final class SkillsServiceProvider extends ServiceProvider
     {
         $this->app->bind(FileAccessPolicyContract::class, FileAccessPolicy::class);
         $this->app->bind(MarkdownPartReader::class, FileMarkdownPartReader::class);
-        $this->app->scoped(ReadOnlyStretch::class);
+        $this->app->scoped(ReadOnlyRange::class);
         $this->app->scoped(SkillContextReader::class);
         $this->app->scoped(SessionSkillStatusReader::class);
 

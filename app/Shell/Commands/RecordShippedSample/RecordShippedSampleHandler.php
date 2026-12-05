@@ -55,7 +55,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $whole = EvidenceRange::whole($part->id, EvidenceSource::of(OutputStream::Stdout), $bytes);
 
         $ranges = [
-            EvidenceRange::envelope($part->id),
+            EvidenceRange::message($part->id),
             $whole,
         ];
 

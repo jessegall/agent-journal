@@ -223,18 +223,18 @@ trait SendsRequests
     /**
      * A JSON-RPC request of the method to the MCP route, signed by the start, under id 1.
      *
-     * @param  array<string, mixed>  $params
+     * @param  array<string, mixed>  $parameters
      * @param  array<string, string>  $headers
      * @return TestResponse<Response>
      */
     public function mcpRequest(
         TestStart|string $start,
         string $method,
-        array $params = [],
+        array $parameters = [],
         array $headers = [],
     ): TestResponse {
         $frame = json_encode(
-            ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => (object) $params],
+            ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => (object) $parameters],
             JSON_THROW_ON_ERROR,
         );
 

@@ -34,7 +34,7 @@ final class GithubRepositoriesLoaderTest extends TestCase
     {
         $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
         $this->journal->actAs('Owner');
-        $this->githubListsPages(['repos.json', 'repos.json']);
+        $this->githubListsPages(['repositories.json', 'repositories.json']);
 
         $page = $this->read(1, '');
 
@@ -46,7 +46,7 @@ final class GithubRepositoriesLoaderTest extends TestCase
     {
         $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
         $this->journal->actAs('Owner');
-        $this->githubListsPages(['repos.json', 'repos.json']);
+        $this->githubListsPages(['repositories.json', 'repositories.json']);
 
         $page = $this->read(1, 'HANDBOOK');
 

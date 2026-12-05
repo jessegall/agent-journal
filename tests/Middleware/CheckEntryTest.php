@@ -60,7 +60,7 @@ final class CheckEntryTest extends TestCase
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('never'));
     }
 
-    public function test_the_engine_runs_a_ticks_own_command(): void
+    public function test_the_engine_runs_a_ticks_command(): void
     {
         $this->installCommandModules();
         $this->actAsEngine();

@@ -17,7 +17,7 @@ final class ComposeAgentDaemonSubnetsTest extends TestCase
 
     private const string NO_SUBNETS = 'agent-docker names no address range of its own';
 
-    public function test_the_agent_daemon_names_its_own_address_range(): void
+    public function test_the_agent_daemon_names_its_address_range(): void
     {
         $this->assertSame([], $this->faultsIn(base_path('compose.yaml')));
     }

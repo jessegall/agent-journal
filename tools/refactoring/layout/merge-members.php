@@ -210,10 +210,10 @@ function promotedNames(ClassMethod $method, string $kept): array
 {
     $promoted = array_filter(
         $method->params,
-        fn (Node\Param $param) => $param->flags !== 0 && ! injectsClass($param, $kept),
+        fn (Node\Param $parameter) => $parameter->flags !== 0 && ! injectsClass($parameter, $kept),
     );
 
-    return array_values(array_map(fn (Node\Param $param) => "property \${$param->var->name}", $promoted));
+    return array_values(array_map(fn (Node\Param $parameter) => "property \${$parameter->var->name}", $promoted));
 }
 
 /**
@@ -229,15 +229,15 @@ function sharedDependencies(ClassMethod|null $old, ClassMethod|null $kept): arra
 
     $keptTypes = [];
 
-    foreach ($kept->params as $param) {
-        $keptTypes[(string) $param->var->name] = $param->type instanceof Name ? resolved($param->type) : null;
+    foreach ($kept->params as $parameter) {
+        $keptTypes[(string) $parameter->var->name] = $parameter->type instanceof Name ? resolved($parameter->type) : null;
     }
 
     $shared = [];
 
-    foreach ($old->params as $param) {
-        $name = (string) $param->var->name;
-        $type = $param->type instanceof Name ? resolved($param->type) : null;
+    foreach ($old->params as $parameter) {
+        $name = (string) $parameter->var->name;
+        $type = $parameter->type instanceof Name ? resolved($parameter->type) : null;
 
         if ($type !== null && ($keptTypes[$name] ?? null) === $type) {
             $shared[] = "property \${$name}";
@@ -265,14 +265,14 @@ function constructorOf(Class_ $class): ClassMethod|null
  */
 function injectedNames(ClassMethod|null $constructor, string $class): array
 {
-    $injecting = array_filter($constructor->params ?? [], fn (Node\Param $param) => injectsClass($param, $class));
+    $injecting = array_filter($constructor->params ?? [], fn (Node\Param $parameter) => injectsClass($parameter, $class));
 
-    return array_values(array_map(fn (Node\Param $param) => (string) $param->var->name, $injecting));
+    return array_values(array_map(fn (Node\Param $parameter) => (string) $parameter->var->name, $injecting));
 }
 
-function injectsClass(Node\Param $param, string $class): bool
+function injectsClass(Node\Param $parameter, string $class): bool
 {
-    return $param->type instanceof Name && resolved($param->type) === $class;
+    return $parameter->type instanceof Name && resolved($parameter->type) === $class;
 }
 
 /**
@@ -372,14 +372,14 @@ function mergedConstructor(
     $shared = sharedDependencies($oldConstructor, $keptConstructor);
     $parameters = [
         ...array_map(
-            fn (Node\Param $param) => nodeText($keptSource, $param),
-            array_filter($keptConstructor->params ?? [], fn (Node\Param $param) => ! injectsClass($param, $old)),
+            fn (Node\Param $parameter) => nodeText($keptSource, $parameter),
+            array_filter($keptConstructor->params ?? [], fn (Node\Param $parameter) => ! injectsClass($parameter, $old)),
         ),
         ...array_map(
-            fn (Node\Param $param) => nodeText($oldSource, $param),
+            fn (Node\Param $parameter) => nodeText($oldSource, $parameter),
             array_filter(
                 $oldConstructor->params ?? [],
-                fn (Node\Param $param) => ! injectsClass($param, $kept) && ! in_array("property \${$param->var->name}", $shared, true),
+                fn (Node\Param $parameter) => ! injectsClass($parameter, $kept) && ! in_array("property \${$parameter->var->name}", $shared, true),
             ),
         ),
     ];
@@ -389,10 +389,10 @@ function mergedConstructor(
     }
 
     $comments = $keptConstructor ?? $oldConstructor;
-    $doc = $comments->getComments() === [] ? '' : '    '.implode("\n", array_map(fn ($comment) => $comment->getText(), $comments->getComments()))."\n";
+    $documentation = $comments->getComments() === [] ? '' : '    '.implode("\n", array_map(fn ($comment) => $comment->getText(), $comments->getComments()))."\n";
     $list = implode('', array_map(fn (string $parameter) => "        {$parameter},\n", $parameters));
 
-    return "{$doc}    public function __construct(\n{$list}    ) {}";
+    return "{$documentation}    public function __construct(\n{$list}    ) {}";
 }
 
 function nodeText(string $source, Node $node): string

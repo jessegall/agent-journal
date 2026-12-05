@@ -11,5 +11,5 @@ use Spatie\LaravelData\Dto;
  */
 final class ShipmentReceipt extends Dto
 {
-    public function __construct(public readonly string $parcel) {}
+    public function __construct(public readonly string $package) {}
 }

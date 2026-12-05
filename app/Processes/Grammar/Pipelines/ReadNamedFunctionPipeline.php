@@ -27,8 +27,8 @@ final readonly class ReadNamedFunctionPipeline implements CommandReader, Pipelin
     public static function reads(TokenCursor $cursor): bool
     {
         return $cursor->is(TokenType::Word)
-            && $cursor->isNext(1, TokenType::OpenParen)
-            && $cursor->isNext(2, TokenType::CloseParen);
+            && $cursor->isNext(1, TokenType::OpenParenthesis)
+            && $cursor->isNext(2, TokenType::CloseParenthesis);
     }
 
     public function pipes(): array

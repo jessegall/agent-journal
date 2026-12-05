@@ -27,8 +27,8 @@ final readonly class RetryShareHandler extends SharingCommandHandler
     public function handle(RetryShareCommand $command): ShareSummary
     {
         $owner = $command->dispatchedBy();
-        $this->policy->assertManager($owner);
-        $share = Share::ownForUpdate($command->shareId);
+        $this->policy->assertEditor($owner);
+        $share = Share::ownedForUpdate($command->shareId);
         $share->retryOpening();
 
         $configurationId = $share->gatewayConfigurationId();

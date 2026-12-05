@@ -32,7 +32,7 @@ final class ImageInstructionsTest extends TestCase
         $this->assertNoResults($this->linesMatching(self::INSTRUCTION_COPY));
     }
 
-    public function test_no_image_build_but_a_drivers_own_copies_a_configuration_file(): void
+    public function test_no_image_build_but_a_drivers_copies_a_configuration_file(): void
     {
         $outsideDriverFolders = array_values(array_filter(
             $this->linesMatching(self::CONFIGURATION_COPY),
@@ -42,7 +42,7 @@ final class ImageInstructionsTest extends TestCase
         $this->assertNoResults($outsideDriverFolders);
     }
 
-    public function test_a_driver_folder_can_copy_its_own_configuration_but_none_from_outside_it(): void
+    public function test_a_driver_folder_can_copy_its_configuration_but_none_from_outside_it(): void
     {
         $codex = '.docker/drivers/codex/Dockerfile:9:';
 

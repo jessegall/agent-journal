@@ -131,7 +131,7 @@ final class FixtureRefused extends LogicException
     {
         return new self(
             FixtureRefusalType::WrongResult,
-            "The maker of {$class} made a {$got}: it must make a {$class}.",
+            "The builder of {$class} made a {$got}: it must make a {$class}.",
         );
     }
 

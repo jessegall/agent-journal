@@ -5,7 +5,7 @@ import Dot from "@components/feedback/Dot.vue";
 import { load, chatSubagents } from "@shared/loaders";
 import type { SubagentData, SubagentsData } from "@generated/types/chat";
 import { ref } from "vue";
-import { agentStates } from "../../sessionLooks";
+import { agentStates } from "../../sessionStyles";
 
 /**
  * One child in the Subagents tree: its status dot and word, its name, and a fold that reads its own children the

@@ -109,7 +109,7 @@ final class FinishTaskTest extends TestCase
         $this->assertSame(TaskStatus::Started, $this->task->refresh()->status);
     }
 
-    public function test_a_failed_lifecycle_leaves_the_next_one_an_empty_unit_and_only_its_own_facts(): void
+    public function test_a_failed_lifecycle_leaves_the_next_one_an_empty_unit_and_only_its_facts(): void
     {
         $facts = [];
 

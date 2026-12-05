@@ -9,10 +9,10 @@ use App\Support\Reflection\Reflector;
 use ArrayObject;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Attributes\CaseMarker;
-use Tests\Fixtures\Reflection\GhostParcel;
+use Tests\Fixtures\Reflection\GhostPackage;
 use Tests\Fixtures\Reflection\MarkedSize;
-use Tests\Fixtures\Reflection\Parcel;
-use Tests\Fixtures\Reflection\ParcelSize;
+use Tests\Fixtures\Reflection\Package;
+use Tests\Fixtures\Reflection\PackageSize;
 use WeakReference;
 
 /**
@@ -23,9 +23,9 @@ final class ReflectorOperationsTest extends TestCase
 {
     public function test_two_lazy_ghosts_are_independent_and_neither_is_kept(): void
     {
-        $reflector = Reflector::of(GhostParcel::class);
-        $first = $reflector->newLazyGhost(fn (GhostParcel $ghost) => $ghost->__construct('first'));
-        $second = $reflector->newLazyGhost(fn (GhostParcel $ghost) => $ghost->__construct('second'));
+        $reflector = Reflector::of(GhostPackage::class);
+        $first = $reflector->newLazyGhost(fn (GhostPackage $ghost) => $ghost->__construct('first'));
+        $second = $reflector->newLazyGhost(fn (GhostPackage $ghost) => $ghost->__construct('second'));
         $reference = WeakReference::create($first);
 
         $this->assertNotSame($first, $second);
@@ -39,7 +39,7 @@ final class ReflectorOperationsTest extends TestCase
 
     public function test_building_through_the_constructor_runs_on_every_call(): void
     {
-        $reflector = Reflector::of(GhostParcel::class);
+        $reflector = Reflector::of(GhostPackage::class);
 
         $this->assertNotSame($reflector->newInstance('one'), $reflector->newInstance('one'));
         $this->assertSame('two', $reflector->newInstance('two')->label);
@@ -51,7 +51,7 @@ final class ReflectorOperationsTest extends TestCase
 
         $this->assertTrue($reflector->fileName()->isEmpty());
         $this->assertSame($reflector->fileName(), $reflector->fileName());
-        $this->assertStringEndsWith('Parcel.php', Reflector::of(Parcel::class)->fileName()->get());
+        $this->assertStringEndsWith('Package.php', Reflector::of(Package::class)->fileName()->get());
     }
 
     public function test_enum_cases_and_their_attributes_are_read_once(): void
@@ -66,7 +66,7 @@ final class ReflectorOperationsTest extends TestCase
         $this->assertSame($cases[0]->attribute(CaseMarker::class), $cases[0]->attribute(CaseMarker::class));
         $this->assertFalse($cases[1]->hasAttribute(CaseMarker::class));
         $this->assertSame('string', $reflector->backingType()->get());
-        $this->assertTrue(Reflector::of(ParcelSize::class)->backingType()->isEmpty());
-        $this->assertSame([], Reflector::of(Parcel::class)->cases());
+        $this->assertTrue(Reflector::of(PackageSize::class)->backingType()->isEmpty());
+        $this->assertSame([], Reflector::of(Package::class)->cases());
     }
 }

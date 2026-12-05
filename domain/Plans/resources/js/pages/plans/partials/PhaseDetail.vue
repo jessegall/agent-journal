@@ -11,7 +11,7 @@ import { provideHostProp } from "@shared/hostProp";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import { plan as planRoute } from "@generated/routes/plans";
 import type { PlanPhasePageTargetData } from "@generated/types/plans";
-import { currentPhaseRule, progressText } from "../../../planLooks";
+import { currentPhaseRule, progressText } from "../../../planStyles";
 import PhaseTasks from "./PhaseTasks.vue";
 
 /**

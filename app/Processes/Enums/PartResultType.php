@@ -9,7 +9,7 @@ namespace App\Processes\Enums;
  */
 enum PartResultType: string
 {
-    case Receipted = 'receipted';
+    case Recorded = 'receipted';
     case EvidenceOnly = 'evidence_only';
     case Unavailable = 'unavailable';
     case NoReader = 'no_reader';

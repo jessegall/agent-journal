@@ -2118,9 +2118,9 @@
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\CommandDirectory",
+        "class": "App\\Profiles\\Enums\\CommandFolder",
         "owner": "accounts",
-        "symbol": "CommandDirectory",
+        "symbol": "CommandFolder",
         "module": "generated/types/accounts/index.ts"
     },
     {
@@ -3930,9 +3930,9 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Enums\\ActivityMarkKind",
+        "class": "Domain\\Chat\\Enums\\ActivityMarkType",
         "owner": "chat",
-        "symbol": "ActivityMarkKind",
+        "symbol": "ActivityMarkType",
         "module": "generated/types/chat/index.ts"
     },
     {

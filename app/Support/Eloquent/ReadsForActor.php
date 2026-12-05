@@ -33,7 +33,7 @@ trait ReadsForActor
     #[Scope]
     protected function forActor(Builder $query): void
     {
-        Container::getInstance()->make(ActorVisibility::class)->ownRead($query, static::ownerScope());
+        Container::getInstance()->make(ActorVisibility::class)->ownedRead($query, static::ownerScope());
     }
 
     /**

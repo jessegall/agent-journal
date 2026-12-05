@@ -14,7 +14,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Support\Lifecycle\AgentLocks;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -22,7 +22,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class RemoveChatHandler extends ChatCommandHandler
 {
     public function __construct(
-        private ChatDirectory $chats,
+        private ChatCatalogue $chats,
         private AgentLocks $locks,
         private Dispatcher $jobs,
     ) {}

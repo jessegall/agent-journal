@@ -29,7 +29,7 @@ final class TurnDispatcherTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_due_turn_starts_in_a_child_of_its_own(): void
+    public function test_a_due_turn_starts_in_a_child_alone(): void
     {
         $request = $this->requested();
         Process::fake();

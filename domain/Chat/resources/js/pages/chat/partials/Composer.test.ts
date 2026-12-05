@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReplyTarget } from "../../../composables/useConversationIntents";
 
-const purgers: Array<() => void> = [];
+const cleanups: Array<() => void> = [];
 
 const begun: string[] = [];
 
@@ -27,8 +27,8 @@ vi.mock("../../../composables/useConversationIntents", async () => {
     };
 });
 vi.mock("@shared/protectedView", () => ({
-    onPurge: (purger: () => void) => {
-        purgers.push(purger);
+    onPurge: (cleanup: () => void) => {
+        cleanups.push(cleanup);
 
         return () => undefined;
     },
@@ -102,7 +102,7 @@ describe("Composer", () => {
         await flushPromises();
         expect((composer.find("textarea").element as HTMLTextAreaElement).value).toBe("Half a thought");
 
-        purgers.forEach((purger) => purger());
+        cleanups.forEach((cleanup) => cleanup());
         await flushPromises();
 
         expect((composer.find("textarea").element as HTMLTextAreaElement).value).toBe("");

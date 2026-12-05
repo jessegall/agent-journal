@@ -15,7 +15,7 @@ const props = defineProps<{
 }>();
 
 function add(reaction: ReactionCount): void {
-    if (!reaction.isOwn) {
+    if (!reaction.isSelf) {
         sendReaction(props.inboxId, props.messageId, reaction.emoji, props.conversationProp);
     }
 }
@@ -28,8 +28,8 @@ function add(reaction: ReactionCount): void {
                 <ChipButton
                     size="sm"
                     :count="reaction.count"
-                    :pressed="reaction.isOwn"
-                    :own="reaction.isOwn"
+                    :pressed="reaction.isSelf"
+                    :own="reaction.isSelf"
                     :aria-label="`${reaction.emoji} ${reaction.count}`"
                     @click="add(reaction)"
                 >

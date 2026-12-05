@@ -6,7 +6,7 @@ namespace App\Scripts\Data;
 
 use App\Agents\Enums\AccessType;
 use App\Profiles\Dtos\ProfileDefinition;
-use App\Profiles\Enums\CommandDirectory;
+use App\Profiles\Enums\CommandFolder;
 use App\Profiles\Enums\ScriptOperandType;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Contracts\InstructionRefusals;
@@ -23,7 +23,7 @@ final class NamedCommand extends ScriptOperand
         public readonly string $key,
         public readonly string $executable,
         public readonly array $arguments,
-        public readonly CommandDirectory $directory,
+        public readonly CommandFolder $folder,
         public readonly array $effects,
         public readonly int $timeoutSeconds,
     ) {
@@ -39,14 +39,14 @@ final class NamedCommand extends ScriptOperand
 
         $executable = $definition['executable'] ?? null;
         $arguments = $definition['arguments'] ?? null;
-        $directory = $definition['directory'] ?? null;
+        $folder = $definition['directory'] ?? null;
         $effects = $definition['effects'] ?? null;
         $timeout = $definition['timeout_seconds'] ?? null;
 
         if (! is_string($executable) || ! str_starts_with($executable, '/') || str_contains($executable, "\0")
             || ! is_array($arguments) || ! array_is_list($arguments) || count($arguments) > 128
             || self::hasNonArgument($arguments)
-            || $directory !== CommandDirectory::Workspace->value
+            || $folder !== CommandFolder::Workspace->value
             || ! is_array($effects) || ! array_is_list($effects) || $effects === []
             || ! is_int($timeout) || $timeout < 1 || $timeout > 3600) {
             throw ProfileDraftRefused::invalidCommand($key);
@@ -58,7 +58,7 @@ final class NamedCommand extends ScriptOperand
             $key,
             $executable,
             $arguments,
-            CommandDirectory::Workspace,
+            CommandFolder::Workspace,
             $commandEffects,
             $timeout,
         );

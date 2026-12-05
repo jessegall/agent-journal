@@ -275,7 +275,7 @@ final class FolderReportScriptTest extends TestCase
         return $folder;
     }
 
-    public function test_a_linked_folder_starts_codex_in_its_own_home_and_relays_a_recorded_hook(): void
+    public function test_a_linked_folder_starts_codex_in_its_home_and_relays_a_recorded_hook(): void
     {
         $this->markAnotherMachine();
         $this->terminalAfter(
@@ -348,10 +348,10 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringNotContainsString('codex-local-fixture', $requests);
     }
 
-    private function assertProjectCommands(string $directory): void
+    private function assertProjectCommands(string $folder): void
     {
         foreach (['push', 'clone', 'worktree'] as $tool) {
-            $command = File::get("{$directory}/journal-{$tool}.md");
+            $command = File::get("{$folder}/journal-{$tool}.md");
             $this->assertStringContainsString('description: ', $command);
             $toolCommand = "project-tools.sh\" {$tool}";
             $this->assertStringContainsString($toolCommand, $command);

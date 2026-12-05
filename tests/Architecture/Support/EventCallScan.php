@@ -61,7 +61,7 @@ final readonly class EventCallScan implements FileScan
      */
     private const array SHOWN_CLASSES = [
         ReceiverOrigin::NewRow,
-        ReceiverOrigin::OwnClass,
+        ReceiverOrigin::SameClass,
         ReceiverOrigin::OtherClass,
         ReceiverOrigin::OtherQuery,
     ];

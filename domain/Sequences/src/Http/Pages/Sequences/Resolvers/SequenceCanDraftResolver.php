@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Navigation\Contracts\DraftProducers;
+use App\Http\Navigation\Contracts\DraftBuilders;
 use App\Http\Pages\Resolver;
 
 /**
@@ -14,10 +14,10 @@ use App\Http\Pages\Resolver;
  */
 final class SequenceCanDraftResolver extends Resolver
 {
-    public function __construct(private readonly DraftProducers $producers) {}
+    public function __construct(private readonly DraftBuilders $builders) {}
 
     public function resolve(): bool
     {
-        return $this->producers->offersGuided('sequence');
+        return $this->builders->offersGuided('sequence');
     }
 }

@@ -90,12 +90,12 @@ final class TestJournalInboxesTest extends TestCase
         $this->journal->owner()->installInboxes()->idleAgent('Main');
         $agent = $this->journal->agentCalled('Main');
 
-        $this->journal->seatMainAgent($agent);
+        $this->journal->assignMainAgent($agent);
 
         $this->assertNotNull(InboxMember::findActive(Inbox::findNamed(Inbox::MAIN)->get()->id, ActorReference::of($agent)));
     }
 
-    public function test_an_actors_own_inbox_is_made_once_and_found_again(): void
+    public function test_an_actors_inbox_is_made_once_and_found_again(): void
     {
         $owner = $this->journal->owner()->actorCalled('Owner');
 

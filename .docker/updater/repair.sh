@@ -45,9 +45,9 @@ forget_repaired() {
 }
 
 repair_faults() {
-    local service kind reason
-    printf '%s\n' "$1" | while IFS="$(printf '\t')" read -r service kind reason; do
-        [ -z "$service" ] || repair "$service" "$kind" "$reason" "$2"
+    local service type reason
+    printf '%s\n' "$1" | while IFS="$(printf '\t')" read -r service type reason; do
+        [ -z "$service" ] || repair "$service" "$type" "$reason" "$2"
     done
 }
 

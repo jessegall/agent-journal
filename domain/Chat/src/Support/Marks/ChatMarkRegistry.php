@@ -56,10 +56,10 @@ final class ChatMarkRegistry
      */
     public function factoryFor(string $event): string|null
     {
-        $own = $this->factories->find($event);
+        $exactFactory = $this->factories->find($event);
 
-        if ($own->isDefined()) {
-            return $own->get();
+        if ($exactFactory->isDefined()) {
+            return $exactFactory->get();
         }
 
         $nearest = $this->nearestKeysOf($event);

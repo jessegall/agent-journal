@@ -7,14 +7,14 @@ namespace App\Access\Repositories;
 use App\Access\Contracts\OperationRepository as OperationResolverContract;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Shell\Models\ShellReceipt;
-use App\Support\ReceiptedWrite;
+use App\Support\RecordedWrite;
 
 /**
  * The caller's receipts, read through the receipt model's caller scope; a key used for two commands reads the latest.
  */
 final readonly class OperationRepository implements OperationResolverContract
 {
-    public function operation(string $requestKey): ReceiptedWrite
+    public function operation(string $requestKey): RecordedWrite
     {
         $receipt = ShellReceipt::query()->withContractMajor(ShellReceipt::CONTRACT_MAJOR)
             ->withRequestKey($requestKey)

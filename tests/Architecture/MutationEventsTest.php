@@ -25,7 +25,7 @@ final class MutationEventsTest extends TestCase
     private const string LIST_TO_SHRINK = 'These models raise an event from every mutation now; take them off '
         .self::SILENT_MODELS.":\n";
 
-    public function test_every_model_mutation_raises_its_own_event(): void
+    public function test_every_model_mutation_raises_its_event(): void
     {
         $silentModels = $this->silentModels();
         $silent = array_values(array_filter(

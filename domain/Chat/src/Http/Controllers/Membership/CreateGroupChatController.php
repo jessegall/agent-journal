@@ -11,7 +11,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\CreateGroupInput;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -24,7 +24,7 @@ final readonly class CreateGroupChatController
     #[Dispatches(StartChatCommand::class)]
     public function __invoke(
         CreateGroupInput $input,
-        ChatDirectory $chats,
+        ChatCatalogue $chats,
         CurrentActor $actors,
         CommandBus $commands,
         Redirector $redirect,

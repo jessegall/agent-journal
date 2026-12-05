@@ -42,11 +42,11 @@ final class LibraryDomain extends Domain implements NavigationProvider, SidebarG
     public function navigation(): array
     {
         return [
-            NavigationItem::link('books', 'Books', 'library.books', Icon::Docs, group: 'library.work', position: 100)
+            NavigationItem::link('books', 'Books', 'library.books', Icon::Documents, group: 'library.work', position: 100)
                 ->count(BookCount::class)
                 ->children([
                     NavigationItem::link('first-book', 'First book', 'library.book', values: ['book' => '1']),
-                    NavigationItem::heading('shelves', 'Shelves', childrenResolver: ShelfItems::class),
+                    NavigationItem::heading('shelves', 'Shelves', childrenResolver: BookcaseItems::class),
                 ]),
         ];
     }

@@ -24,8 +24,8 @@ use App\Agents\ActivityRetention;
 use App\Agents\AgentActivity;
 use App\Agents\AgentActors;
 use App\Agents\AgentAssignees;
+use App\Agents\AgentCatalogue;
 use App\Agents\AgentContext;
-use App\Agents\AgentDirectory;
 use App\Agents\AgentDrivers;
 use App\Agents\AgentSessionCounter;
 use App\Agents\AgentStopService;
@@ -51,7 +51,7 @@ use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\AgentClientSettings;
 use App\Sessions\Contracts\AgentCallContext;
-use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
+use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
 use App\Sessions\Contracts\AgentRepository as AgentRepositoryContract;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
@@ -85,7 +85,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(AgentDirectoryContract::class, AgentDirectory::class);
+        $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
         $this->app->bind(ActivityLogContract::class, ActivityLog::class);
         $this->app->bind(AgentDriversContract::class, AgentDrivers::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);

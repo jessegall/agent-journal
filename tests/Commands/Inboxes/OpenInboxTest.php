@@ -36,7 +36,7 @@ final class OpenInboxTest extends TestCase
         $this->journal->owner()->agent('Planner')->agent('Builder');
     }
 
-    public function test_one_actor_opens_an_inbox_of_its_own(): void
+    public function test_one_actor_opens_an_inbox_alone(): void
     {
         $inboxId = $this->open(['Owner'], 'Notes');
 

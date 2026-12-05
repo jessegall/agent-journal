@@ -18,14 +18,14 @@ return [
         'role' => EventRole::RowFact,
         'owner' => ['Problem::create', 'Problem::saveChange'],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new ProblemChanged('01JPROBLEM0000000000000000', ProblemTransitionType::New, 'A problem'),
     ],
     ProblemPreferencesChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => ['ProblemIgnore::create', 'ProblemIgnore::accept', 'ProblemIgnore::show'],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000000')),
     ],
 ];

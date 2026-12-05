@@ -42,7 +42,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
     {
         $journal = $this->journal->owner();
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
-        $listed = (string) file_get_contents(dirname(__DIR__).'/Fixtures/Github/repos.json');
+        $listed = (string) file_get_contents(dirname(__DIR__).'/Fixtures/Github/repositories.json');
         Http::fake(['api.github.com/user/repos*' => Http::response($listed, 200, ['Content-Type' => 'application/json'])]);
 
         $journal->get('integrations.integration', ['integration' => 'github', 'q' => 'octo-owner/'])->assertInertia(

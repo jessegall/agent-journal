@@ -18,7 +18,7 @@ use App\Agents\Inputs\TerminalWorkRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
 use App\Bus\Contracts\Command;
-use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Contracts\HookResponder;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Contracts\ReplyPart;
 use App\States\Decisions\Decision;
@@ -28,7 +28,7 @@ use Generator;
 /**
  * The shared defaults for state and behavior receivers.
  */
-abstract class StateParticipant implements HookDecider, HookHandler
+abstract class StateParticipant implements HookHandler, HookResponder
 {
     /**
      * Whether the state listens to the event, asked before its listener for it is called; a state that follows one subject

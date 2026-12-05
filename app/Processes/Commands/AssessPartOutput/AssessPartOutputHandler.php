@@ -17,7 +17,7 @@ final readonly class AssessPartOutputHandler implements CommandHandler
 
     public function handle(AssessPartOutputCommand $command): string
     {
-        $part = PartRun::ownForUpdate($command->partRunId);
+        $part = PartRun::ownedForUpdate($command->partRunId);
         $pairs = $this->assessments->pairOf($part);
 
         if ($pairs === []) {

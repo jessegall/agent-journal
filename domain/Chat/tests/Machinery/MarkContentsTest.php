@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery;
 
 use App\Skills\Contracts\SkillRepository;
-use Domain\Chat\Enums\ActivityMarkKind;
+use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Support\Cards\RichText;
 use Domain\Chat\Support\Marks\MarkContents;
 use Domain\Chat\Tests\TestCase;
@@ -24,7 +24,7 @@ final class MarkContentsTest extends TestCase
     public function test_a_skill_mark_shows_the_skill_and_its_dialog_inspects_the_skill_page(): void
     {
         $skill = $this->app->make(SkillRepository::class)->all()[0];
-        $shown = ActivityMarkKind::SkillRead->snapshotOf($skill->key->key);
+        $shown = ActivityMarkType::SkillRead->snapshotOf($skill->key->key);
         $contents = $this->app->make(MarkContents::class);
 
         $parts = $contents->partsOf($shown);
@@ -39,10 +39,10 @@ final class MarkContentsTest extends TestCase
     {
         $contents = $this->app->make(MarkContents::class);
 
-        $gone = $contents->partsOf(ActivityMarkKind::SkillRead->snapshotOf('no-such-skill'));
-        $memory = $contents->partsOf(ActivityMarkKind::MemorySaved->snapshotOf('12'));
+        $gone = $contents->partsOf(ActivityMarkType::SkillRead->snapshotOf('no-such-skill'));
+        $memory = $contents->partsOf(ActivityMarkType::MemorySaved->snapshotOf('12'));
 
         $this->assertSame([[], []], [$gone, $memory]);
-        $this->assertNull($contents->destinationOf(ActivityMarkKind::MemorySaved->snapshotOf('12')));
+        $this->assertNull($contents->destinationOf(ActivityMarkType::MemorySaved->snapshotOf('12')));
     }
 }

@@ -183,7 +183,7 @@ final readonly class PublicContracts
         }
 
         return array_all(
-            $class->ownProperties(),
+            $class->declaredProperties(),
             fn (ReflectedProperty $property) => $property->isPublic()
                 && ($property->isReadOnly() || $property->isVirtual()),
         );
@@ -267,7 +267,7 @@ final readonly class PublicContracts
     ): array {
         if ($member instanceof ClassMethod && ($member->isPublic() || $isInterface)) {
             $memberPath = "{$shortName}::{$member->name}()";
-            $types = [$member->returnType, ...array_map(fn (Param $param) => $param->type, $member->params)];
+            $types = [$member->returnType, ...array_map(fn (Param $parameter) => $parameter->type, $member->params)];
             $promotedProperties = $member->name->toString() === '__construct' ? self::promotedNames(
                 $member,
                 $docblockUses,
@@ -308,14 +308,14 @@ final readonly class PublicContracts
     ): array {
         $paths = [];
 
-        foreach ($constructor->params as $param) {
-            if (! $param->isPublic() || ! $param->var instanceof Node\Expr\Variable || ! is_string($param->var->name)) {
+        foreach ($constructor->params as $parameter) {
+            if (! $parameter->isPublic() || ! $parameter->var instanceof Node\Expr\Variable || ! is_string($parameter->var->name)) {
                 continue;
             }
 
             array_push(
                 $paths,
-                ...self::docblockNames($docblockUses, $param, $path, $shortName.'::$'.$param->var->name),
+                ...self::docblockNames($docblockUses, $parameter, $path, $shortName.'::$'.$parameter->var->name),
             );
         }
 
@@ -344,15 +344,15 @@ final readonly class PublicContracts
      */
     private static function docblockNames(array $docblockUses, Node $node, string $path, string $memberPath): array
     {
-        $docComment = $node->getDocComment();
+        $documentationComment = $node->getDocComment();
 
-        if ($docComment === null) {
+        if ($documentationComment === null) {
             return [];
         }
 
         $namesInDocblock = array_filter(
             $docblockUses,
-            fn (NameUse $use) => $use->line >= $docComment->getStartLine() && $use->line <= $docComment->getEndLine(),
+            fn (NameUse $use) => $use->line >= $documentationComment->getStartLine() && $use->line <= $documentationComment->getEndLine(),
         );
 
         return array_values(

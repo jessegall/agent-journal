@@ -25,8 +25,8 @@ final readonly class SnapshotText
             return $clean;
         }
 
-        $room = $bytes - strlen(self::ELLIPSIS);
+        $capacity = $bytes - strlen(self::ELLIPSIS);
 
-        return mb_strcut($clean, 0, $room, 'UTF-8').self::ELLIPSIS;
+        return mb_strcut($clean, 0, $capacity, 'UTF-8').self::ELLIPSIS;
     }
 }

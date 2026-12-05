@@ -22,7 +22,7 @@ final readonly class DocumentSummaries implements SummaryProvider
 {
     public function icon(): Icon
     {
-        return Icon::Docs;
+        return Icon::Documents;
     }
 
     public function requireReadable(string $id): RecordSummary

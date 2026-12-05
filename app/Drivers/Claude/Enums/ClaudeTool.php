@@ -32,7 +32,7 @@ enum ClaudeTool: string
     case ToolSearch = 'ToolSearch';
     case ListMcpResources = 'ListMcpResourcesTool';
     case ReadMcpResource = 'ReadMcpResourceTool';
-    case ReadMcpResourceDirectory = 'ReadMcpResourceDirTool';
+    case ReadMcpResourceFolder = 'ReadMcpResourceDirTool';
     case Skill = 'Skill';
 
     public const string SURFACE = 'claude';
@@ -50,14 +50,14 @@ enum ClaudeTool: string
             self::Edit, self::MultiEdit, self::Write, self::NotebookEdit => true,
             self::Bash, self::Read, self::Glob, self::Grep, self::LS, self::WebFetch, self::WebSearch,
             self::TodoWrite, self::ToolSearch, self::ListMcpResources, self::ReadMcpResource,
-            self::ReadMcpResourceDirectory, self::Skill => false,
+            self::ReadMcpResourceFolder, self::Skill => false,
         };
     }
 
     /**
      * Whether the tool only keeps the driver's own task list, which reaches no file, network or journal resource.
      */
-    public function hasOwnTaskList(): bool
+    public function hasSeparateTaskList(): bool
     {
         return $this === self::TodoWrite;
     }
@@ -79,7 +79,7 @@ enum ClaudeTool: string
             self::Read, self::Glob, self::Grep, self::LS => true,
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::WebFetch, self::WebSearch,
             self::TodoWrite, self::ToolSearch, self::ListMcpResources, self::ReadMcpResource,
-            self::ReadMcpResourceDirectory, self::Skill => false,
+            self::ReadMcpResourceFolder, self::Skill => false,
         };
     }
 
@@ -97,7 +97,7 @@ enum ClaudeTool: string
     public function discoversJournalTools(): bool
     {
         return match ($this) {
-            self::ToolSearch, self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory => true,
+            self::ToolSearch, self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceFolder => true,
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::Read,
             self::Glob, self::Grep, self::LS, self::WebFetch, self::WebSearch, self::TodoWrite, self::Skill => false,
         };
@@ -109,7 +109,7 @@ enum ClaudeTool: string
     public function canReadResources(): bool
     {
         return match ($this) {
-            self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory => true,
+            self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceFolder => true,
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::Read,
             self::Glob, self::Grep, self::LS, self::WebFetch, self::WebSearch, self::TodoWrite,
             self::ToolSearch, self::Skill => false,
@@ -150,7 +150,7 @@ enum ClaudeTool: string
                 'web search',
             ],
             self::Bash, self::Edit, self::MultiEdit, self::Write, self::NotebookEdit, self::TodoWrite, self::ToolSearch,
-            self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceDirectory,
+            self::ListMcpResources, self::ReadMcpResource, self::ReadMcpResourceFolder,
             self::Skill => $this->refuseOperation(),
         };
 

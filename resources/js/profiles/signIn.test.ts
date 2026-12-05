@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 
 vi.mock("@generated/routes/accounts", () => ({
     challenge: ({ attempt }: { attempt: string }) => ({
@@ -25,8 +25,8 @@ function attempt(fields: Record<string, unknown>) {
 
 describe("codeDirection", () => {
     it("travels the way the family declares, and a driver no family declares has none", () => {
-        expect(codeDirection({ type: "declared", look: declaredLooks[0] })).toBe("paste-back");
-        expect(codeDirection({ type: "declared", look: declaredLooks[1] })).toBe("outgoing");
+        expect(codeDirection({ type: "declared", look: declaredStyles[0] })).toBe("paste-back");
+        expect(codeDirection({ type: "declared", look: declaredStyles[1] })).toBe("outgoing");
         expect(codeDirection({ type: "unknown", label: "removed-driver" })).toBeUndefined();
     });
 });

@@ -12,6 +12,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum MarkTone: string
 {
-    case Own = 'own';
+    case Brand = 'own';
     case CurrentColor = 'current-color';
 }

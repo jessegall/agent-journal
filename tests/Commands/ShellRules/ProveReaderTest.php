@@ -118,8 +118,8 @@ final class ProveReaderTest extends TestCase
             $this->start,
             new ProposeShellRuleCommand($this->requestId, 'request-2', AcmeDeclarations::proposedVerify()),
         );
-        $passed = $this->ownReadRun(0, self::PASSED_OUTPUT);
-        $results = $this->ownReadRun(1, self::RESULTS_OUTPUT);
+        $passed = $this->ownedReadRun(0, self::PASSED_OUTPUT);
+        $results = $this->ownedReadRun(1, self::RESULTS_OUTPUT);
 
         $this->journal->runAsStart(
             $this->start,
@@ -152,11 +152,11 @@ final class ProveReaderTest extends TestCase
     /**
      * One of the agent's own ordinary runs of the command, ended and read by the agent, as it proves a reader with.
      */
-    private function ownReadRun(int $status, string $output): string
+    private function ownedReadRun(int $status, string $output): string
     {
         $part = $this->normalRun($status, $output);
         $runId = $part->process_run_id;
-        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, [EvidenceRange::envelope($part->id)], 0));
+        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, [EvidenceRange::message($part->id)], 0));
         $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
 
         return $runId;

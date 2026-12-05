@@ -23,8 +23,8 @@ final readonly class SkipKeywordFunctionHeader implements Pipe
     public function handle(UnparsedCommand $toParse): UnparsedFunction
     {
         $cursor = $toParse->cursor();
-        $hasParentheses = $cursor->isNext(2, TokenType::OpenParen);
-        $closesAtOnce = $cursor->isNext(3, TokenType::CloseParen);
+        $hasParentheses = $cursor->isNext(2, TokenType::OpenParenthesis);
+        $closesAtOnce = $cursor->isNext(3, TokenType::CloseParenthesis);
 
         if ($hasParentheses && ! $closesAtOnce) {
             throw $cursor->stoppedWith(AgentText::of('core.shell.function_arguments'));

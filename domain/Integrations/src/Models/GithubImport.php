@@ -93,7 +93,7 @@ final class GithubImport extends JournalModel implements ReadableModel
      */
     public function finish(): void
     {
-        $this->assertGoing();
+        $this->assertRunning();
         $this->credential_digest = null;
         $this->status = GithubImportStatus::Cloned;
         $this->saveAndAssert();
@@ -107,7 +107,7 @@ final class GithubImport extends JournalModel implements ReadableModel
      */
     public function fail(string $failure, array $details): void
     {
-        $this->assertGoing();
+        $this->assertRunning();
         $this->credential_digest = null;
         $this->failure = $failure;
         $this->failure_output = GithubCloneOutputData::from(['lines' => $details]);
@@ -162,7 +162,7 @@ final class GithubImport extends JournalModel implements ReadableModel
     /**
      * @throws GithubImportRefused when the clone has ended
      */
-    public function assertGoing(): void
+    public function assertRunning(): void
     {
         if ($this->status->hasEnded()) {
             throw GithubImportRefused::ended($this->id);

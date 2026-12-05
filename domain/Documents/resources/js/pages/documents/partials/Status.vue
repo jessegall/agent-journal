@@ -4,7 +4,7 @@ import Dot from "@components/feedback/Dot.vue";
 import Icon from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import { statusLooks } from "@components/display/status";
+import { statusStyles } from "@components/display/status";
 import type { StatusState } from "@components/display/status";
 
 /**
@@ -20,7 +20,7 @@ const props = defineProps<{
     live?: boolean;
 }>();
 
-const look = computed(() => statusLooks[props.state]);
+const look = computed(() => statusStyles[props.state]);
 const emphasised = computed(() => props.strong || look.value.strong);
 const wordLook = computed(() => {
     if (emphasised.value) {

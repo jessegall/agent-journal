@@ -15,7 +15,7 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'Reminder::finish',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new ReminderFinished('reminder'),
     ],
 ];

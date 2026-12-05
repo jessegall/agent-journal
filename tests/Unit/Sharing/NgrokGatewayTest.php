@@ -66,7 +66,7 @@ final class NgrokGatewayTest extends SharingTestCase
         $this->app->instance(HttpClient::class, $this->http);
     }
 
-    public function test_it_accepts_its_own_endpoint_and_ignores_an_unrelated_one(): void
+    public function test_it_accepts_its_endpoint_and_ignores_an_unrelated_one(): void
     {
         $this->controlApiReplies([
             ['public_url' => 'https://random-words.ngrok-free.app', 'config' => ['addr' => 'http://127.0.0.1:9999']],

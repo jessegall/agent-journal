@@ -23,7 +23,7 @@ return [
             'SetupRun::complete',
         ],
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new SetupChanged('run', 1),
     ],
 ];

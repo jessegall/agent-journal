@@ -22,7 +22,7 @@ return [
     PageDataChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Accounts/Listeners/NotifySignInReceipts.php',
             'app/Agents/AgentToolCallLogService.php',
             'app/Http/InstallationChanges.php',
@@ -32,26 +32,26 @@ return [
     LivePropInvalidated::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => ['app/Http/Listeners/BroadcastPageChange.php'],
+        'builders' => ['app/Http/Listeners/BroadcastPageChange.php'],
     ],
     AgentActivityChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Http/Listeners/BroadcastPageChange.php',
         ],
     ],
     RunOutputChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Http/Listeners/BroadcastPageChange.php',
         ],
     ],
     PageChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Http/Listeners/BroadcastPageChange.php',
             'app/Problems/Listeners/NotifyProblemHandoffRead.php',
             'app/Problems/Listeners/NotifyProblemOwner.php',
@@ -60,28 +60,28 @@ return [
     InboxAccessEnded::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Inboxes/Listeners/NotifyInboxAccessEnded.php',
         ],
     ],
     NotificationsInvalidated::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Messages/Listeners/BroadcastNotificationChanges.php',
         ],
     ],
     ProtectedViewInvalidated::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Http/ProtectedViews.php',
         ],
     ],
     RunningCommandChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
-        'producers' => [
+        'builders' => [
             'app/Sessions/Listeners/BroadcastRunningCommand.php',
         ],
     ],

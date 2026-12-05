@@ -28,9 +28,9 @@ final class FrontendDomainBoundaryTest extends TestCase
         $files = array_map(fn (string $fault) => implode(': ', array_slice(explode(': ', $fault), 0, 2)), $boundary->faults());
 
         $this->assertSame([
-            'domain/Notes/resources/js/pages/NoteList.vue: ../../../../Shelves/resources/js/Shelf.vue',
+            'domain/Notes/resources/js/pages/NoteList.vue: ../../../../Shelves/resources/js/Bookcase.vue',
             'domain/Notes/resources/js/pages/NoteList.vue: @/generated/types/core',
-            'domain/Notes/resources/js/pages/NoteList.vue: @domain/shelves/pages/Shelf.vue',
+            'domain/Notes/resources/js/pages/NoteList.vue: @domain/shelves/pages/Bookcase.vue',
             'resources/js/pages/Home.vue: @domain/notes/pages/NoteList.vue',
             'resources/js/pages/Home.vue: @generated/types/notes',
         ], $files);

@@ -36,7 +36,7 @@ final class LinkRecordsTest extends TestCase
         'number_groups',
     ];
 
-    public function test_a_report_the_action_just_made_is_linked_to_what_it_is_about(): void
+    public function test_a_report_the_action_just_made_is_linked_to_its_subject(): void
     {
         $this->journal->owner();
         $localId = TestProjects::local()->id;

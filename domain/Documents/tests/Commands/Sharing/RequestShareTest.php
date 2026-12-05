@@ -173,7 +173,7 @@ final class RequestShareTest extends SharingTestCase
 
         $this->journal->actAsAgentIds($other->agent->id, $other->session->id);
 
-        $this->assertSame([], $this->app->make(ShareProposalReader::class)->ownProposals());
+        $this->assertSame([], $this->app->make(ShareProposalReader::class)->ownedProposals());
     }
 
     public function test_the_hundred_and_first_proposal_is_refused_and_an_expired_one_frees_a_slot(): void

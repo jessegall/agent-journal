@@ -54,7 +54,7 @@ final class CurrentProjectTest extends TestCase
         $this->actors = new ActorStore();
     }
 
-    public function test_an_agent_reads_its_own_project_and_its_choice_is_never_read(): void
+    public function test_an_agent_reads_its_project_and_its_choice_is_never_read(): void
     {
         $store = $this->store();
         $this->actors->set(ActorReference::forAgent(self::AGENT_OF_A), new TrustedEntryAuthority('agent'));

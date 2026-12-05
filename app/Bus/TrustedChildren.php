@@ -31,11 +31,11 @@ final readonly class TrustedChildren
 
         foreach ($edges as $edge) {
             if (array_key_exists($edge->key(), $keyed)) {
-                throw TrustedChildInvalid::repeated($edge->producer, $edge->child);
+                throw TrustedChildInvalid::repeated($edge->handler, $edge->child);
             }
 
             if (! $commands->has($edge->child)) {
-                throw TrustedChildInvalid::unknownChild($edge->producer, $edge->child);
+                throw TrustedChildInvalid::unknownChild($edge->handler, $edge->child);
             }
 
             $registered = $commands->entryOf($edge->child);
@@ -53,8 +53,8 @@ final readonly class TrustedChildren
     /**
      * The trusted entry the producer's child of this class runs from; none for a child with no audited edge.
      */
-    public function of(string $producer, string $child): TrustedChild|null
+    public function of(string $builder, string $child): TrustedChild|null
     {
-        return ($this->edges[TrustedChildEdge::keyOf($producer, $child)] ?? null)?->trusted;
+        return ($this->edges[TrustedChildEdge::keyOf($builder, $child)] ?? null)?->trusted;
     }
 }

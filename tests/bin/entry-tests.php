@@ -76,7 +76,7 @@ foreach ($orphans as $entry) {
         $files->delete($path);
         echo "deleted {$entry->file}: {$entry->name} no longer exists\n";
     } else {
-        $kind = $isGenerated ? 'as generated' : 'filled in, so delete or rename it by hand';
-        echo "orphaned {$entry->file}: {$entry->name} no longer exists ({$kind})\n";
+        $type = $isGenerated ? 'as generated' : 'filled in, so delete or rename it by hand';
+        echo "orphaned {$entry->file}: {$entry->name} no longer exists ({$type})\n";
     }
 }

@@ -33,7 +33,7 @@ use Tests\TestCase;
  */
 final class ShellRuleRegistryTest extends TestCase
 {
-    public function test_the_list_and_delete_forms_of_git_branch_each_match_their_own_rule(): void
+    public function test_the_list_and_delete_forms_of_git_branch_each_match_their_rule(): void
     {
         $registry = ShellRuleRegistry::from([$this->branchDelete(), $this->branchList()]);
 

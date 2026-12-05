@@ -39,7 +39,7 @@ final class ChangeSequenceTest extends TestCase
         );
     }
 
-    public function test_a_change_goes_one_version_on_and_a_started_run_keeps_its_own_steps(): void
+    public function test_a_change_goes_one_version_on_and_a_started_run_keeps_its_steps(): void
     {
         $run = $this->journal->fixtures(SequenceFixtures::class)->createRun('Release', ['tests']);
         $run->sequence()->associate($this->sequence)->save();

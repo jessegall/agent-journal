@@ -265,7 +265,7 @@ final readonly class RawReflectionScan implements FileScan
                     continue;
                 }
 
-                $types = [$method->returnType, ...array_map(fn (Param $param) => $param->type, $method->params)];
+                $types = [$method->returnType, ...array_map(fn (Param $parameter) => $parameter->type, $method->params)];
                 array_push($found, ...self::signatureFindings($method, $types));
             }
 

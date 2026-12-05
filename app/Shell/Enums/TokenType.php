@@ -18,8 +18,8 @@ enum TokenType: string
     case Pipe = 'pipe';
     case PipeBoth = 'pipe_both';
     case Bang = 'bang';
-    case OpenParen = 'open_paren';
-    case CloseParen = 'close_paren';
+    case OpenParenthesis = 'open_paren';
+    case CloseParenthesis = 'close_paren';
     case OpenBrace = 'open_brace';
     case CloseBrace = 'close_brace';
     case Redirect = 'redirect';
@@ -31,7 +31,7 @@ enum TokenType: string
      */
     public function isGroupOpener(): bool
     {
-        return $this === self::OpenParen || $this === self::OpenBrace;
+        return $this === self::OpenParenthesis || $this === self::OpenBrace;
     }
 
     /**
@@ -39,7 +39,7 @@ enum TokenType: string
      */
     public function isGroupCloser(): bool
     {
-        return $this === self::CloseParen || $this === self::CloseBrace;
+        return $this === self::CloseParenthesis || $this === self::CloseBrace;
     }
 
     /**

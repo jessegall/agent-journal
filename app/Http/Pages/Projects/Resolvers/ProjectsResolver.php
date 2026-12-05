@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Contracts\ProjectChoices;
 use App\Projects\Data\ProjectData;
 
 /**
@@ -20,13 +20,13 @@ final class ProjectsResolver extends Resolver
      */
     private array|null $listed = null;
 
-    public function __construct(private readonly ProjectDirectory $directory) {}
+    public function __construct(private readonly ProjectChoices $choices) {}
 
     /**
      * @return list<ProjectData>
      */
     public function resolve(): array
     {
-        return $this->listed ??= $this->directory->listed();
+        return $this->listed ??= $this->choices->listed();
     }
 }

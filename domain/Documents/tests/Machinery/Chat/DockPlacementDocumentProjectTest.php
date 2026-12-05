@@ -64,7 +64,7 @@ final class DockPlacementDocumentProjectTest extends TestCase
         $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($agentId)->id;
     }
 
-    public function test_a_placement_carries_its_documents_project_and_a_dock_under_one_project_shows_only_its_own(): void
+    public function test_a_placement_carries_its_documents_project_and_a_dock_under_one_project_shows_only_alone(): void
     {
         $this->journal->project('B');
         $local = $this->runKeyed($this->dockOf($this->documentIn(TestProjects::local()->id, 'Local')));

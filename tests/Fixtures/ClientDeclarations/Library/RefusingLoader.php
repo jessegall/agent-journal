@@ -10,19 +10,19 @@ use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * A fixture loader that fails the way its input's shelf id names: a refusal, a missing row, a missing
+ * A fixture loader that fails the way its input's bookcase id names: a refusal, a missing row, a missing
  * page, a refused field, or a fault.
  */
 final readonly class RefusingLoader
 {
-    public function __invoke(ShelfRowsInput $input): ShelfRowsData
+    public function __invoke(BookcaseRowsInput $input): BookcaseRowsData
     {
-        throw match ($input->shelfId) {
-            'refused' => ShelfRefused::because('refused'),
+        throw match ($input->bookcaseId) {
+            'refused' => BookcaseRefused::because('refused'),
             'no-row' => new ModelNotFoundException(),
             'no-page' => new NotFoundHttpException(),
             'bad-cursor' => NotificationCursorInvalid::create(),
-            default => new RuntimeException('The shelf broke.'),
+            default => new RuntimeException('The bookcase broke.'),
         };
     }
 }

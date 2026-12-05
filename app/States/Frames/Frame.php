@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\States\Frames;
 
 use App\States\AgentState;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Contracts\Work\ConditionalState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Engine\Enums\NoSubject;
-use App\States\Exceptions\InvalidBehaviorList;
+use App\States\Exceptions\InvalidBehaviourList;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
 use App\States\StateParticipant;
@@ -152,27 +152,27 @@ final readonly class Frame
      */
     public function participants(): array
     {
-        $behaviors = $this->state->behaviors();
-        $this->assertBehaviorList($behaviors);
+        $behaviours = $this->state->behaviours();
+        $this->assertBehaviourList($behaviours);
 
         return [
             $this->state,
-            ...$behaviors,
+            ...$behaviours,
         ];
     }
 
     /**
-     * @param  array<array-key, mixed>  $behaviors
+     * @param  array<array-key, mixed>  $behaviours
      */
-    private function assertBehaviorList(array $behaviors): void
+    private function assertBehaviourList(array $behaviours): void
     {
-        if (! array_is_list($behaviors)) {
-            throw InvalidBehaviorList::for($this->state::class);
+        if (! array_is_list($behaviours)) {
+            throw InvalidBehaviourList::for($this->state::class);
         }
 
-        foreach ($behaviors as $behavior) {
-            if (! $behavior instanceof Behavior) {
-                throw InvalidBehaviorList::for($this->state::class);
+        foreach ($behaviours as $behaviour) {
+            if (! $behaviour instanceof Behaviour) {
+                throw InvalidBehaviourList::for($this->state::class);
             }
         }
     }

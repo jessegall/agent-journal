@@ -63,7 +63,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
         );
     }
 
-    public function test_queued_work_replies_its_own_value_and_runs_its_child_at_the_attempts_end(): void
+    public function test_queued_work_replies_its_value_and_runs_its_child_at_the_attempts_end(): void
     {
         $this->assertSame('noted', $this->cardBus()->run(new QueueCardCommand('red', 'noted')));
     }

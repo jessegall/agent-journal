@@ -68,7 +68,7 @@ final readonly class RecordSearch implements RecordSearchContract
     public const int IDLE_CALL_LIMIT = 16;
 
     public function __construct(
-        private SearchSourceDirectory $eligibility,
+        private SearchSourceCatalogue $eligibility,
         private SearchStates $states,
         private RecordRepository $records,
         private SearchDiagnostics $diagnostics,

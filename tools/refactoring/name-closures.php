@@ -224,7 +224,7 @@ function capturedBy(Node $node): array
     }
 
     $parameters = $node instanceof ArrowFunction ? $node->params : [];
-    $own = array_map(fn (Node\Param $param) => $param->var instanceof Expr\Variable ? (string) $param->var->name : '', $parameters);
+    $parameterNames = array_map(fn (Node\Param $parameter) => $parameter->var instanceof Expr\Variable ? (string) $parameter->var->name : '', $parameters);
     $assigned = [];
 
     foreach (new NodeFinder()->findInstanceOf([$node], Expr\Assign::class) as $assign) {
@@ -233,7 +233,7 @@ function capturedBy(Node $node): array
         }
     }
 
-    return array_values(array_diff(variablesIn($node), $own, $assigned));
+    return array_values(array_diff(variablesIn($node), $parameterNames, $assigned));
 }
 
 function isByReference(Node $node): bool
@@ -266,7 +266,7 @@ function closuresRewritten(string $file, array $sites, array $types): array
         ], fn (string $variable) => ! isset($siteTypes[$variable])));
         $node = $site['node'];
         $isClosure = $node instanceof Closure || $node instanceof ArrowFunction;
-        $untyped = array_filter($site['parameters'], fn (Node\Param $param) => $param->type === null);
+        $untyped = array_filter($site['parameters'], fn (Node\Param $parameter) => $parameter->type === null);
 
         if ($missing !== [] || $untyped !== []) {
             $skipped[] = $site['place']."\ttyped: ".($untyped !== [] ? 'a parameter of the closure has no type' : 'PHPStan gave no type');
@@ -274,33 +274,33 @@ function closuresRewritten(string $file, array $sites, array $types): array
             continue;
         }
 
-        $parameters = array_map(fn (Node\Param $param) => textOf($code, $param), $site['parameters']);
-        $docs = $isClosure ? parameterDocsOf($site['parameters'], $siteTypes[''], enclosingBuilderDoc($node)) : [];
+        $parameters = array_map(fn (Node\Param $parameter) => textOf($code, $parameter), $site['parameters']);
+        $documentation = $isClosure ? parameterDocsOf($site['parameters'], $siteTypes[''], enclosingBuilderDoc($node)) : [];
 
         foreach ($site['variables'] as $variable) {
-            [$native, $doc, $classes] = nativeTypeOf($siteTypes[$variable]);
+            [$native, $documentation, $classes] = nativeTypeOf($siteTypes[$variable]);
             array_push($imports, ...$classes);
             $parameters[] = "{$native} \${$variable}";
 
-            if ($doc !== null) {
-                $docs[] = "@param  {$doc}  \${$variable}";
+            if ($documentation !== null) {
+                $documentation[] = "@param  {$documentation}  \${$variable}";
             }
         }
 
         $returnDescription = $isClosure ? closureReturnOf($siteTypes['']) : $siteTypes[''];
-        [$returnNative, $returnDoc, $returnClasses] = $node instanceof Closure || $node instanceof ArrowFunction
+        [$returnNative, $returnDocumentation, $returnClasses] = $node instanceof Closure || $node instanceof ArrowFunction
             ? declaredOr($code, $node, $returnDescription)
             : nativeTypeOf($returnDescription);
         array_push($imports, ...$returnClasses);
 
-        $builderDoc = enclosingBuilderDoc($node);
+        $builderDocumentation = enclosingBuilderDoc($node);
 
-        if ($returnDoc === null && $returnNative === 'Builder' && $builderDoc !== null) {
-            $returnDoc = $builderDoc;
+        if ($returnDocumentation === null && $returnNative === 'Builder' && $builderDocumentation !== null) {
+            $returnDocumentation = $builderDocumentation;
         }
 
-        if ($returnDoc !== null) {
-            $docs[] = "@return {$returnDoc}";
+        if ($returnDocumentation !== null) {
+            $documentation[] = "@return {$returnDocumentation}";
         }
 
         $call = callText($site, $isClosure);
@@ -309,7 +309,7 @@ function closuresRewritten(string $file, array $sites, array $types): array
             $node->getEndFilePos() + 1,
             $call,
         ];
-        $methods[] = closureMethodText($site, $code, $parameters, $docs, $returnNative);
+        $methods[] = closureMethodText($site, $code, $parameters, $documentation, $returnNative);
     }
 
     if ($edits === []) {
@@ -342,16 +342,16 @@ function closuresRewritten(string $file, array $sites, array $types): array
  * Builder<Task> for a parameter declared Builder.
  *
  * @param  list<Node\Param>  $parameters
- * @param  string|null  $builderDoc  the query builder type the enclosing method documents, such as Builder<self>
+ * @param  string|null  $builderDocumentation  the query builder type the enclosing method documents, such as Builder<self>
  * @return list<string>
  */
-function parameterDocsOf(array $parameters, string $described, string|null $builderDoc): array
+function parameterDocsOf(array $parameters, string $described, string|null $builderDocumentation): array
 {
     $open = strpos($described, '(');
     $returnAt = strlen($described) - strlen(closureReturnOf($described));
     $list = $open === false ? '' : substr($described, $open + 1, max(0, (int) strrpos(substr($described, 0, $returnAt), ')') - $open - 1));
     $types = $list === '' ? [] : array_map(fn (string $part) => trim((string) preg_replace('/\s+\$\w+$/', '', $part)), splitTopLevel($list));
-    $docs = [];
+    $documentation = [];
 
     foreach ($parameters as $index => $parameter) {
         $type = $types[$index] ?? '';
@@ -359,13 +359,13 @@ function parameterDocsOf(array $parameters, string $described, string|null $buil
         $declared = $parameter->type instanceof Node\Name ? $parameter->type->getLast() : '';
 
         if (str_contains($type, '<') || str_contains($type, '{')) {
-            $docs[] = '@param  '.docOf($type).'  $'.$parameter->var->name;
-        } elseif ($declared === 'Builder' && $builderDoc !== null) {
-            $docs[] = "@param  {$builderDoc}  \$".$parameter->var->name;
+            $documentation[] = '@param  '.docOf($type).'  $'.$parameter->var->name;
+        } elseif ($declared === 'Builder' && $builderDocumentation !== null) {
+            $documentation[] = "@param  {$builderDocumentation}  \$".$parameter->var->name;
         }
     }
 
-    return $docs;
+    return $documentation;
 }
 
 /**
@@ -374,9 +374,9 @@ function parameterDocsOf(array $parameters, string $described, string|null $buil
  */
 function enclosingBuilderDoc(Node $node): string|null
 {
-    $doc = enclosingMethodOf($node)?->getDocComment()?->getText() ?? '';
+    $documentation = enclosingMethodOf($node)?->getDocComment()?->getText() ?? '';
 
-    if (preg_match('/@param\s+(Builder<[^>]+>)\s+\$/', $doc, $match) === 1) {
+    if (preg_match('/@param\s+(Builder<[^>]+>)\s+\$/', $documentation, $match) === 1) {
         return $match[1];
     }
 
@@ -466,8 +466,11 @@ function closureReturnOf(string $described): string
 function callText(array $site, bool $isClosure): string
 {
     $receiver = $site['isStatic'] ? 'self::' : '$this->';
-    $own = array_map(fn (Node\Param $param) => '$'.$param->var->name, $site['parameters']);
-    $arguments = implode(', ', [...$own, ...array_map(fn (string $variable) => "\${$variable}", $site['variables'])]);
+    $parameterNames = array_map(fn (Node\Param $parameter) => '$'.$parameter->var->name, $site['parameters']);
+    $arguments = implode(', ', [
+        ...$parameterNames,
+        ...array_map(fn (string $variable) => "\${$variable}", $site['variables']),
+    ]);
 
     if (! $isClosure) {
         return "{$receiver}{$site['name']}({$arguments})";
@@ -478,7 +481,7 @@ function callText(array $site, bool $isClosure): string
     }
 
     $static = $site['isStatic'] ? 'static ' : '';
-    $parameters = implode(', ', array_map(fn (Node\Param $param) => textOf($site['code'], $param), $site['parameters']));
+    $parameters = implode(', ', array_map(fn (Node\Param $parameter) => textOf($site['code'], $parameter), $site['parameters']));
 
     return "{$static}fn ({$parameters}) => {$receiver}{$site['name']}({$arguments})";
 }
@@ -488,12 +491,12 @@ function callText(array $site, bool $isClosure): string
  *
  * @param  array<string, mixed>  $site
  * @param  list<string>  $parameters
- * @param  list<string>  $docs
+ * @param  list<string>  $documentation
  */
-function closureMethodText(array $site, string $code, array $parameters, array $docs, string $returnNative): string
+function closureMethodText(array $site, string $code, array $parameters, array $documentation, string $returnNative): string
 {
     $node = $site['node'];
-    $doc = $docs === [] ? '' : "    /**\n".implode('', array_map(fn (string $line) => "     * {$line}\n", $docs))."     */\n";
+    $documentation = $documentation === [] ? '' : "    /**\n".implode('', array_map(fn (string $line) => "     * {$line}\n", $documentation))."     */\n";
     $static = $site['isStatic'] ? 'static ' : '';
     $isVoid = in_array($returnNative, ['void', 'never'], true);
 
@@ -503,7 +506,7 @@ function closureMethodText(array $site, string $code, array $parameters, array $
         default => '        return '.oneLevel(textOf($code, $node instanceof ArrowFunction ? $node->expr : $node)).";\n",
     };
 
-    return "\n{$doc}    private {$static}function {$site['name']}(".implode(', ', $parameters)."): {$returnNative}\n    {\n{$body}    }\n";
+    return "\n{$documentation}    private {$static}function {$site['name']}(".implode(', ', $parameters)."): {$returnNative}\n    {\n{$body}    }\n";
 }
 
 /**

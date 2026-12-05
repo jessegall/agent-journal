@@ -99,7 +99,7 @@ final class ReadsServiceProvider extends ServiceProvider
 
         $events->listen(
             JobProcessed::class,
-            static fn (JobProcessed $processed) => self::endEntry("job {$processed->job->resolveName()}"),
+            static fn (JobProcessed $read) => self::endEntry("job {$read->job->resolveName()}"),
         );
 
         $events->listen(

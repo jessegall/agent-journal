@@ -94,7 +94,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         if ($this->currentProject->selection()->isForUnassignedAgent()) {
             $sessionId = $this->stack->target()->sessionId;
 
-            if (! $this->runsInOwnContainer($sessionId)) {
+            if (! $this->runsInSeparateContainer($sessionId)) {
                 return $this->refused(
                     AdmissionRefusalCode::RunnerUnavailable,
                     $tree,
@@ -163,7 +163,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $freeDisk = AgentText::of('core.shell.free_disk');
 
-        if (! $this->capacity->hasRoom()) {
+        if (! $this->capacity->hasCapacity()) {
             return $this->refusal(
                 AdmissionRefusalCode::RunnerUnavailable,
                 $tree,
@@ -172,7 +172,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             );
         }
 
-        if ($classification->waitDecision()->isTimed() && ! $this->capacity->hasKnownRoom()) {
+        if ($classification->waitDecision()->isTimed() && ! $this->capacity->hasKnownCapacity()) {
             return $this->refusal(
                 AdmissionRefusalCode::RunnerUnavailable,
                 $tree,
@@ -485,10 +485,10 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         );
     }
 
-    private function runsInOwnContainer(string $sessionId): bool
+    private function runsInSeparateContainer(string $sessionId): bool
     {
         return $this->sessionPolicies->isFrozenFor($sessionId)
-            && $this->sessionPolicies->policyFor($sessionId)->runsInOwnContainer();
+            && $this->sessionPolicies->policyFor($sessionId)->runsInSeparateContainer();
     }
 
     private function refusal(

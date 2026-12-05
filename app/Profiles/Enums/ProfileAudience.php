@@ -12,18 +12,18 @@ enum ProfileAudience: string
 {
     case Anyone = 'anyone';
     case Owner = 'owner';
-    case Coordinator = 'coordinator';
+    case Main = 'coordinator';
     case Writable = 'writable';
 
     /**
      * Whether a built-in agent profile of this kind may be granted the access.
      */
-    public function admitsAgent(bool $isCoordinator, bool $isReadOnly): bool
+    public function admitsAgent(bool $isMain, bool $isReadOnly): bool
     {
         return match ($this) {
             self::Anyone => true,
             self::Owner => false,
-            self::Coordinator => $isCoordinator,
+            self::Main => $isMain,
             self::Writable => ! $isReadOnly,
         };
     }

@@ -68,7 +68,7 @@ final class ReadSkillStateTest extends TestCase
         $this->journal->pushState('Writer', $this->reading);
     }
 
-    public function test_a_late_copy_of_a_fulfilled_request_requests_nothing_and_a_new_request_needs_its_own_read(): void
+    public function test_a_late_copy_of_a_fulfilled_request_requests_nothing_and_a_new_request_needs_its_read(): void
     {
         $first = $this->requested('alpha');
         $late = $this->readOf($this->session->id, 'alpha', 0);

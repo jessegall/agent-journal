@@ -15,7 +15,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Shell\Enums\ParseOutcome;
 use App\States\AgentStack;
 use App\States\AgentState;
-use App\States\Behaviors\Behavior;
+use App\States\Behaviors\Behaviour;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
@@ -46,10 +46,10 @@ final class FrameHookReceiversTest extends TestCase
     #[DataProvider('decisions')]
     public function test_a_frame_runs_siblings_in_order_before_a_winner_stops_the_walk(
         Decision $stateDecision,
-        Decision $behaviorDecision,
+        Decision $behaviourDecision,
         ReplyType $expected,
     ): void {
-        $state = $this->state($stateDecision, $behaviorDecision);
+        $state = $this->state($stateDecision, $behaviourDecision);
 
         $reply = $this->reply($this->shellHook(), $state);
 
@@ -111,15 +111,15 @@ final class FrameHookReceiversTest extends TestCase
         return new ShellCommandRequested($hook, $shell, '/');
     }
 
-    private function state(Decision $state, Decision $behavior): AgentState
+    private function state(Decision $state, Decision $behaviour): AgentState
     {
-        return new class($state, $behavior) extends AgentState
+        return new class($state, $behaviour) extends AgentState
         {
-            public function __construct(private Decision $state, private Decision $behavior) {}
+            public function __construct(private Decision $state, private Decision $behaviour) {}
 
-            public function behaviors(): array
+            public function behaviours(): array
             {
-                return [new class($this->behavior) extends Behavior
+                return [new class($this->behaviour) extends Behaviour
                 {
                     public function __construct(private Decision $decision) {}
 

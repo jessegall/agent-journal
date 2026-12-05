@@ -21,7 +21,7 @@ interface AgentFocusStore
     /**
      * Takes the record out of the agent's focus; an agent focused on something else is left as it is.
      */
-    public function unfocus(ActorReference $agent, Focusable $focusable): void;
+    public function clearFocus(ActorReference $agent, Focusable $focusable): void;
 
     /**
      * The record the agent focuses on; none when it focuses on nothing.
@@ -36,5 +36,5 @@ interface AgentFocusStore
      * @param  list<RecordIdentity>  $records
      * @return array<string, ActorReference>
      */
-    public function focusersOf(array $records): array;
+    public function focusingAgentsOf(array $records): array;
 }

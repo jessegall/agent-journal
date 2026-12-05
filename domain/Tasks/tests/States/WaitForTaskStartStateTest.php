@@ -68,7 +68,7 @@ final class WaitForTaskStartStateTest extends TestCase
         );
     }
 
-    public function test_only_a_newer_review_of_its_own_wait_moves_it(): void
+    public function test_only_a_newer_review_of_its_wait_moves_it(): void
     {
         $wait = $this->tasks->startWaitOf('Ship');
         $ada = ActorReference::fromStored($wait->actor_type, $wait->actor_id);

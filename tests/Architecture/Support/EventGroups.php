@@ -43,9 +43,9 @@ final readonly class EventGroups
 
             $base = $bases[0];
 
-            $own = Reflector::of($event)->namespaceName();
+            $eventNamespace = Reflector::of($event)->namespaceName();
 
-            if (Reflector::of($base)->namespaceName() !== $own) {
+            if (Reflector::of($base)->namespaceName() !== $eventNamespace) {
                 $faults[] = "{$event} implements {$base}, the base of another domain or subject";
             }
         }
@@ -194,13 +194,13 @@ final readonly class EventGroups
      */
     private function sharedGroups(array $events): array
     {
-        $own = array_filter($this->groups, fn (string $group) => count(array_unique(array_map(
+        $eventNamespace = array_filter($this->groups, fn (string $group) => count(array_unique(array_map(
             fn (string $event) => $this->baseOf($event),
             array_filter($this->events, fn (string $event) => in_array($group, Reflector::of($event)->typeNames(), true)),
         ))) === 1);
 
         return array_values(array_filter(
-            $own,
+            $eventNamespace,
             fn (string $group) => array_all($events, fn (string $event) => in_array($group, Reflector::of($event)->typeNames(), true)),
         ));
     }

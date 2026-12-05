@@ -80,7 +80,7 @@ final class TestJournalCommandsTest extends TestCase
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
-    public function test_a_trusted_command_runs_through_its_own_entry_as_the_system(): void
+    public function test_a_trusted_command_runs_through_its_entry_as_the_system(): void
     {
         $this->journal->owner();
 
@@ -90,7 +90,7 @@ final class TestJournalCommandsTest extends TestCase
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
-    public function test_a_command_run_as_the_system_runs_on_a_request_of_its_own_and_the_owner_acts_again_after_it(): void
+    public function test_a_command_run_as_the_system_runs_on_a_request_of_its_and_the_owner_acts_again_after_it(): void
     {
         $this->journal->owner();
 

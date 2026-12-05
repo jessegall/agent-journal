@@ -53,17 +53,17 @@ unlink($pathList);
 $rows = [];
 
 foreach ($files as $old) {
-    $kind = kindOf($root, $old);
-    $new = $overrides['paths'][$old] ?? compositionTraitPlace(destinationOf($old, $scope, $rules), $root, $old, $kind, $rules);
+    $type = kindOf($root, $old);
+    $new = $overrides['paths'][$old] ?? compositionTraitPlace(destinationOf($old, $scope, $rules), $root, $old, $type, $rules);
     $rows[] = [
         'revision' => $revision,
         'blob' => $blobs[$old],
         'old_path' => $old,
-        'old_class' => classOf($root, $old, $kind),
+        'old_class' => classOf($root, $old, $type),
         'final_path' => $new,
-        'final_class' => classOfPath($new, $kind, $root, $old),
+        'final_class' => classOfPath($new, $type, $root, $old),
         'status' => isGenerated($root, $old) ? 'generate' : ($new === $old ? 'stay' : 'move'),
-        'kind' => $kind,
+        'kind' => $type,
         'generator' => [
             'input' => null,
             'output' => null,
@@ -292,9 +292,9 @@ function specialist(string $inArea, array $rules): string
  *
  * @param  array<string, mixed>  $rules
  */
-function compositionTraitPlace(string $new, string $root, string $old, string $kind, array $rules): string
+function compositionTraitPlace(string $new, string $root, string $old, string $type, array $rules): string
 {
-    if ($kind !== 'class' || preg_match('/^trait \w+/m', (string) file_get_contents("{$root}/{$old}")) !== 1) {
+    if ($type !== 'class' || preg_match('/^trait \w+/m', (string) file_get_contents("{$root}/{$old}")) !== 1) {
         return $new;
     }
 
@@ -359,11 +359,11 @@ function withOutsideConsumers(string $root, array $rows, array $rules, string $s
         'app',
     ];
     $listing = run($root, 'git ls-files -- '.implode(' ', array_map('escapeshellarg', $outsideRoots)));
-    $own = $scope === 'core' ? '#^domain/\w+/src/#' : '#^domain/'.preg_quote($scope, '#').'/src/#';
+    $scopePattern = $scope === 'core' ? '#^domain/\w+/src/#' : '#^domain/'.preg_quote($scope, '#').'/src/#';
     $texts = [];
 
     foreach (array_filter(explode("\n", $listing)) as $file) {
-        if (preg_match($own, $file) === 1 || ! is_file("{$root}/{$file}") || filesize("{$root}/{$file}") > 2_000_000) {
+        if (preg_match($scopePattern, $file) === 1 || ! is_file("{$root}/{$file}") || filesize("{$root}/{$file}") > 2_000_000) {
             continue;
         }
 
@@ -426,9 +426,9 @@ function kindOf(string $root, string $path): string
     return 'route script';
 }
 
-function classOf(string $root, string $path, string $kind): string|null
+function classOf(string $root, string $path, string $type): string|null
 {
-    if (! in_array($kind, ['class', 'seeder'], true)) {
+    if (! in_array($type, ['class', 'seeder'], true)) {
         return null;
     }
 
@@ -441,9 +441,9 @@ function classOf(string $root, string $path, string $kind): string|null
     return $namespace[1].'\\'.basename($path, '.php');
 }
 
-function classOfPath(string $path, string $kind, string $root, string $old): string|null
+function classOfPath(string $path, string $type, string $root, string $old): string|null
 {
-    if (! in_array($kind, ['class', 'seeder'], true)) {
+    if (! in_array($type, ['class', 'seeder'], true)) {
         return null;
     }
 
@@ -461,7 +461,7 @@ function classOfPath(string $path, string $kind, string $root, string $old): str
         return 'Database\\Seeders\\'.str_replace('/', '\\', substr($stem, strlen('database/seeders/')));
     }
 
-    return classOf($root, $old, $kind);
+    return classOf($root, $old, $type);
 }
 
 function isGenerated(string $root, string $path): bool

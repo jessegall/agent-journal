@@ -66,12 +66,12 @@ final class RecordEvidenceReadsTest extends TestCase
         $this->request = ShellRequest::query()->findOrFail($requestId);
     }
 
-    public function test_the_evidence_counts_as_read_only_after_the_envelope_and_every_written_stream(): void
+    public function test_the_evidence_counts_as_read_only_after_the_message_and_every_written_stream(): void
     {
         $run = $this->sampleRun();
         $this->assertFalse($this->request->hasReadEvidence($run));
 
-        $this->read($run, EvidenceRange::envelope($this->partOf($run)));
+        $this->read($run, EvidenceRange::message($this->partOf($run)));
         $this->read($run, EvidenceRange::bytes($this->partOf($run), EvidenceSource::Stdout, 0, 5));
         $this->assertFalse($this->request->hasReadEvidence($run));
 
@@ -79,7 +79,7 @@ final class RecordEvidenceReadsTest extends TestCase
         $this->assertTrue($this->request->hasReadEvidence($run));
     }
 
-    public function test_stream_reads_without_the_envelope_do_not_count(): void
+    public function test_stream_reads_without_the_message_do_not_count(): void
     {
         $run = $this->sampleRun();
 

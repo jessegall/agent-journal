@@ -136,7 +136,7 @@ final class TunlerGatewayTest extends SharingTestCase
         }
     }
 
-    public function test_the_probe_accepts_its_own_challenge_and_refuses_a_redirect(): void
+    public function test_the_probe_accepts_its_challenge_and_refuses_a_redirect(): void
     {
         $endpoint = new GatewayEndpoint('run-1', 1, self::ORIGIN, 'run-1:1');
         $this->http->fake(fn (Request $request) => $this->http->response((string) basename($request->url())));

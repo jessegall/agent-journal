@@ -16,7 +16,7 @@ return [
         'role' => EventRole::RowFact,
         'owner' => 'Comment::create',
         'migrated' => true,
-        'producers' => [],
+        'builders' => [],
         'sample' => fn () => new CommentPosted('comment', new RecordIdentity('documents.document', '01jd8x0g9m3qz6v4k2pr0p0se1')),
     ],
 ];

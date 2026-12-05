@@ -27,7 +27,7 @@ final readonly class OwnerSharePolicy implements SharePolicy
         private ShareRecordRegistry $records,
     ) {}
 
-    public function canManage(Actor $actor): bool
+    public function canEdit(Actor $actor): bool
     {
         return $this->admission->admits($actor);
     }
@@ -35,9 +35,9 @@ final readonly class OwnerSharePolicy implements SharePolicy
     /**
      * @throws SharingNotAllowed
      */
-    public function assertManager(Actor $actor): void
+    public function assertEditor(Actor $actor): void
     {
-        if (! $this->canManage($actor)) {
+        if (! $this->canEdit($actor)) {
             throw SharingNotAllowed::forActor($actor);
         }
     }

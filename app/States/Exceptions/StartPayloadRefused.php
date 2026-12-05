@@ -18,7 +18,7 @@ final class StartPayloadRefused extends InvalidArgumentException
         return new self("{$stateClass} does not start from {$payloadClass}.");
     }
 
-    public static function noTaker(object $payload): self
+    public static function noRecipient(object $payload): self
     {
         $payloadClass = $payload::class;
 
@@ -31,8 +31,8 @@ final class StartPayloadRefused extends InvalidArgumentException
     public static function sharedBy(object $payload, array $stateClasses): self
     {
         $payloadClass = $payload::class;
-        $takers = implode(', ', $stateClasses);
+        $recipients = implode(', ', $stateClasses);
 
-        return new self("{$payloadClass} starts more than one state ({$takers}): name the state class to make.");
+        return new self("{$payloadClass} starts more than one state ({$recipients}): name the state class to make.");
     }
 }

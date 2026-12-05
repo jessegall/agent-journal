@@ -30,7 +30,7 @@ final class DomainEntryOutsideModuleStatesTest extends TestCase
 
     private const string NOTE_REASON = 'Finish the note first.';
 
-    public function test_a_module_outside_the_domains_registers_and_pushes_its_own_state(): void
+    public function test_a_module_outside_the_domains_registers_and_pushes_its_state(): void
     {
         $this->journal->pushState($this->target, new WriteNoteState());
 

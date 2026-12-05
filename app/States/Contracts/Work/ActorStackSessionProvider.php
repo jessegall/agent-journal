@@ -15,7 +15,7 @@ interface ActorStackSessionProvider
     /**
      * @return list<string> session ids
      */
-    public function admittableSessions(): array;
+    public function sessionsAllowedToStart(): array;
 
     /**
      * The sessions an actor runs now, so work addressed to it reaches its stacks; none for an actor with no stack.

@@ -91,7 +91,7 @@ final readonly class ChatWindowReader
                 'label' => $names->nameOf($member) ?? $member->text(),
                 'driver' => $drivers[$member->text()] ?? null,
             ]), $members),
-            'canManageParticipants' => $capabilities->canAdd || $capabilities->canRemove,
+            'canEditParticipants' => $capabilities->canAdd || $capabilities->canRemove,
             'capabilities' => $capabilities,
             'unreadCount' => Message::query()->inInbox($inboxResource->id)->unreadBy($reader)->count(),
             'hasOlder' => $page->hasOlder,
@@ -357,14 +357,14 @@ final readonly class ChatWindowReader
      */
     private function capabilitiesOf(ActorReference $viewer, int $memberCount): ChatCapabilitiesData
     {
-        $manages = $this->eligibility->holds($viewer, InboxPermission::ManageMembers);
+        $edits = $this->eligibility->holds($viewer, InboxPermission::EditMembers);
 
         return ChatCapabilitiesData::from([
-            'canAdd' => $manages,
-            'canRemove' => $manages && $memberCount > 1,
+            'canAdd' => $edits,
+            'canRemove' => $edits && $memberCount > 1,
             'canTransfer' => true,
             'canLeave' => true,
-            'canClose' => $manages,
+            'canClose' => $edits,
         ]);
     }
 

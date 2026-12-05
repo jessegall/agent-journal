@@ -36,17 +36,17 @@ final readonly class StateBuilder implements StateBuilderContract
 
         $stateClasses = array_unique(array_map(fn (RegisteredStateType $type) => $type->stateClass, $takingTypes));
 
-        $takers = array_values($stateClasses);
+        $recipients = array_values($stateClasses);
 
-        if ($takers === []) {
-            throw StartPayloadRefused::noTaker($payload);
+        if ($recipients === []) {
+            throw StartPayloadRefused::noRecipient($payload);
         }
 
-        if (count($takers) > 1) {
-            throw StartPayloadRefused::sharedBy($payload, $takers);
+        if (count($recipients) > 1) {
+            throw StartPayloadRefused::sharedBy($payload, $recipients);
         }
 
-        return $this->build($takers[0], $payload);
+        return $this->build($recipients[0], $payload);
     }
 
     /**

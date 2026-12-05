@@ -39,7 +39,7 @@ final readonly class TieredSearch implements TieredSearchContract
 
     private const string AFTER = 'after';
 
-    private const string HIGH_WATER = 'high_water';
+    private const string HIGH_LIMIT = 'high_water';
 
     private const string REFERENCE = 'reference';
 
@@ -124,21 +124,21 @@ final readonly class TieredSearch implements TieredSearchContract
      */
     private function start(SearchQuery $query, TieredSearchSource $source): SearchBatch
     {
-        $highWater = $source->rows()->max($source->idColumn);
+        $highLimit = $source->rows()->max($source->idColumn);
 
-        if (! is_string($highWater)) {
+        if (! is_string($highLimit)) {
             return SearchBatch::nothing();
         }
 
         $reference = $source->referenceHit($query);
 
         if ($reference !== null) {
-            $first = self::titlePosition(ScoreTier::ExactTitle, '', $highWater, $reference->reference->id);
+            $first = self::titlePosition(ScoreTier::ExactTitle, '', $highLimit, $reference->reference->id);
 
-            return SearchBatch::more($highWater, [$reference], $first);
+            return SearchBatch::more($highLimit, [$reference], $first);
         }
 
-        return $this->scanTitles($query, self::titlePosition(ScoreTier::ExactTitle, '', $highWater, ''), $source);
+        return $this->scanTitles($query, self::titlePosition(ScoreTier::ExactTitle, '', $highLimit, ''), $source);
     }
 
     /**
@@ -152,7 +152,7 @@ final readonly class TieredSearch implements TieredSearchContract
     private function scanTitles(SearchQuery $query, SourcePosition $position, TieredSearchSource $source): SearchBatch
     {
         $tier = ScoreTier::from($position->integer(self::TIER));
-        $highWater = $position->text(self::HIGH_WATER);
+        $highLimit = $position->text(self::HIGH_LIMIT);
         $referenceId = $position->text(self::REFERENCE);
         $after = $position->text(self::AFTER);
         $blockSize = max(1, min(self::BLOCK_ROW_LIMIT, $query->budget->remainingCandidates()));
@@ -162,7 +162,7 @@ final readonly class TieredSearch implements TieredSearchContract
         $block = $this->read($query, fn () => $source->rows()
             ->whereLike($source->titleColumn, $pattern, caseSensitive: false)
             ->where($source->idColumn, '>', $after)
-            ->where($source->idColumn, '<=', $highWater)
+            ->where($source->idColumn, '<=', $highLimit)
             ->orderBy($source->idColumn)
             ->limit($blockSize)
             ->get($source->columns));
@@ -185,13 +185,13 @@ final readonly class TieredSearch implements TieredSearchContract
         $examinedWholeBlock = $block->isEmpty() || $lastExamined === (string) $block->last()->getKey();
         $isFinished = $examinedWholeBlock && $block->count() < $blockSize;
 
-        $next = $this->next($isFinished, $tier, $highWater, $referenceId, $source, $lastExamined);
+        $next = $this->next($isFinished, $tier, $highLimit, $referenceId, $source, $lastExamined);
 
         if ($next === null) {
-            return SearchBatch::exhausted($highWater, $hits);
+            return SearchBatch::exhausted($highLimit, $hits);
         }
 
-        return self::batch($highWater, $hits, $next);
+        return self::batch($highLimit, $hits, $next);
     }
 
     /**
@@ -210,7 +210,7 @@ final readonly class TieredSearch implements TieredSearchContract
         TieredSearchSource $source,
         SearchableBody $body,
     ): SearchBatch {
-        $highWater = $position->text(self::HIGH_WATER);
+        $highLimit = $position->text(self::HIGH_LIMIT);
         $referenceId = $position->text(self::REFERENCE);
         $after = $position->text(self::AFTER);
         $record = $position->text(self::RECORD);
@@ -220,14 +220,17 @@ final readonly class TieredSearch implements TieredSearchContract
         $query->budget->chargeBytes($rowLimit * self::SEGMENT_CHARACTER_LIMIT * self::BYTES_PER_CHARACTER);
         $pattern = ScoreTier::BodyContains->likePattern(TextSearch::literal($query->words->text));
 
-        $rows = $this->read($query, fn () => $this->bodyMatches($source, $body, $pattern, $highWater, $record, $after, $rowLimit, $start));
+        $rows = $this->read(
+            $query,
+            fn () => $this->bodyMatches($source, $body, $pattern, $highLimit, $record, $after, $rowLimit, $start),
+        );
 
         $hits = [];
         $overlap = max(0, mb_strlen($query->words->text) - 1);
 
         foreach ($rows as $row) {
             if (count($hits) === $query->pageAllowance) {
-                return self::batch($highWater, $hits, self::bodyPosition($after, $highWater, $referenceId));
+                return self::batch($highLimit, $hits, self::bodyPosition($after, $highLimit, $referenceId));
             }
 
             $id = (string) $row->getKey();
@@ -243,19 +246,19 @@ final readonly class TieredSearch implements TieredSearchContract
             $read = $start - 1 + self::SEGMENT_CHARACTER_LIMIT;
 
             if ($read < (int) $row->getAttribute(self::LENGTH)) {
-                $next = self::bodyPosition($after, $highWater, $referenceId, $id, $read + 1 - $overlap);
+                $next = self::bodyPosition($after, $highLimit, $referenceId, $id, $read + 1 - $overlap);
 
-                return self::batch($highWater, $hits, $next);
+                return self::batch($highLimit, $hits, $next);
             }
 
             $after = $id;
         }
 
         if ($record === '' && $rows->count() < $rowLimit) {
-            return SearchBatch::exhausted($highWater, $hits);
+            return SearchBatch::exhausted($highLimit, $hits);
         }
 
-        return self::batch($highWater, $hits, self::bodyPosition($after, $highWater, $referenceId));
+        return self::batch($highLimit, $hits, self::bodyPosition($after, $highLimit, $referenceId));
     }
 
     /**
@@ -417,13 +420,13 @@ final readonly class TieredSearch implements TieredSearchContract
     /**
      * @param  list<SearchResult>  $hits
      */
-    private static function batch(string $highWater, array $hits, SourcePosition $next): SearchBatch
+    private static function batch(string $highLimit, array $hits, SourcePosition $next): SearchBatch
     {
         if ($hits === []) {
-            return SearchBatch::scanning($highWater, $next);
+            return SearchBatch::scanning($highLimit, $next);
         }
 
-        return SearchBatch::more($highWater, $hits, $next);
+        return SearchBatch::more($highLimit, $hits, $next);
     }
 
     /**
@@ -436,33 +439,33 @@ final readonly class TieredSearch implements TieredSearchContract
      */
     private static function afterTier(
         ScoreTier $tier,
-        string $highWater,
+        string $highLimit,
         string $referenceId,
         TieredSearchSource $source,
     ): SourcePosition|null {
         $next = $tier->nextTitleTier();
 
         if ($next !== null) {
-            return self::titlePosition($next, '', $highWater, $referenceId);
+            return self::titlePosition($next, '', $highLimit, $referenceId);
         }
 
         if ($source->body === null) {
             return null;
         }
 
-        return self::bodyPosition('', $highWater, $referenceId);
+        return self::bodyPosition('', $highLimit, $referenceId);
     }
 
     private static function titlePosition(
         ScoreTier $tier,
         string $after,
-        string $highWater,
+        string $highLimit,
         string $referenceId,
     ): SourcePosition {
         return SourcePosition::of([
             self::TIER => $tier->value,
             self::AFTER => $after,
-            self::HIGH_WATER => $highWater,
+            self::HIGH_LIMIT => $highLimit,
             self::REFERENCE => $referenceId,
         ]);
     }
@@ -473,7 +476,7 @@ final readonly class TieredSearch implements TieredSearchContract
      */
     private static function bodyPosition(
         string $after,
-        string $highWater,
+        string $highLimit,
         string $referenceId,
         string $record = '',
         int $offset = 1,
@@ -481,7 +484,7 @@ final readonly class TieredSearch implements TieredSearchContract
         return SourcePosition::of([
             self::TIER => ScoreTier::BodyContains->value,
             self::AFTER => $after,
-            self::HIGH_WATER => $highWater,
+            self::HIGH_LIMIT => $highLimit,
             self::REFERENCE => $referenceId,
             self::RECORD => $record,
             self::OFFSET => $offset,
@@ -514,16 +517,16 @@ final readonly class TieredSearch implements TieredSearchContract
     private function next(
         bool $isFinished,
         ScoreTier $tier,
-        string $highWater,
+        string $highLimit,
         string $referenceId,
         TieredSearchSource $source,
         string $lastExamined,
     ): SourcePosition|null {
         if ($isFinished) {
-            return self::afterTier($tier, $highWater, $referenceId, $source);
+            return self::afterTier($tier, $highLimit, $referenceId, $source);
         }
 
-        return self::titlePosition($tier, $lastExamined, $highWater, $referenceId);
+        return self::titlePosition($tier, $lastExamined, $highLimit, $referenceId);
     }
 
     /**
@@ -539,7 +542,7 @@ final readonly class TieredSearch implements TieredSearchContract
         TieredSearchSource $source,
         SearchableBody $body,
         string $pattern,
-        string $highWater,
+        string $highLimit,
         string $record,
         string $after,
         int $rowLimit,
@@ -547,7 +550,7 @@ final readonly class TieredSearch implements TieredSearchContract
     ): EloquentCollection {
         return $source->rows()
             ->whereLike($body->column, $pattern, caseSensitive: false)
-            ->where($source->idColumn, '<=', $highWater)
+            ->where($source->idColumn, '<=', $highLimit)
             ->when(
                 $record === '',
                 fn (Builder $rows) => $rows->where($source->idColumn, '>', $after),

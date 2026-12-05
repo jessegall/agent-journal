@@ -130,7 +130,7 @@ final class ProposeRuleTest extends TestCase
         $this->assertSame($text, Rule::query()->findOrFail($ruleId)->text);
     }
 
-    public function test_an_agents_proposal_is_a_rule_of_its_own_project(): void
+    public function test_an_agents_proposal_is_a_rule_of_its_project(): void
     {
         $shop = $this->journal->project('Shop')->agent('Shopper', project: 'Shop')->projectCalled('Shop');
         $this->journal->actAs('Shopper');

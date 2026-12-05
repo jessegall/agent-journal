@@ -93,7 +93,7 @@ final class ReplyMessageState extends AgentState implements ConversationFrame, D
         return $this->replyText();
     }
 
-    public function behaviors(): array
+    public function behaviours(): array
     {
         return [
             new PreventsToolUse($this->toolsRemaining(...), $this->actNowText(...), PreventsToolUse::isReadOnly(...)),
@@ -179,14 +179,14 @@ final class ReplyMessageState extends AgentState implements ConversationFrame, D
     /**
      * Marks the message answered when the event is about it and comes from this state's own agent.
      */
-    private function replyWhen(bool $isAboutAwaitedMessage, ActorReference $actor): void
+    private function replyWhen(bool $isForAwaitedMessage, ActorReference $actor): void
     {
-        if ($isAboutAwaitedMessage && $this->isOwnAgent($actor)) {
+        if ($isForAwaitedMessage && $this->isSameAgent($actor)) {
             $this->isReplied = true;
         }
     }
 
-    private function isOwnAgent(ActorReference $actor): bool
+    private function isSameAgent(ActorReference $actor): bool
     {
         return $actor->isAgentOf($this->agentId);
     }

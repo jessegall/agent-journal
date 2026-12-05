@@ -103,7 +103,7 @@ onMounted(() => {
                     }}</span>
                     <MetaLine size="inherit">
                         <span class="tabular-nums">Run {{ proof.runNumber }}</span>
-                        <span>{{ proof.producerType }} {{ proof.producerId }}</span>
+                        <span>{{ proof.authorType }} {{ proof.authorId }}</span>
                         <time :datetime="proof.registeredAt">{{ dateTime(proof.registeredAt) }}</time>
                     </MetaLine>
                     <span class="text-text-3">{{

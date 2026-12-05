@@ -20,14 +20,14 @@ const props = withDefaults(
     { variant: "pill", subline: undefined, busy: false, dropTarget: false },
 );
 
-const looks = {
+const styles = {
     pill: "h-6.5 gap-[7px] rounded-full border border-border-2 bg-raised pr-2.5 pl-2 text-small text-text-2 hover:border-border-3 hover:text-text",
     field: "h-6 gap-1.5 rounded-button border border-line px-1.5 text-small font-medium text-text-2 hover:text-text",
     who: "gap-2 rounded-field py-0.75 pr-1.5 pl-0.75 text-text hover:bg-hover",
 };
 
 const triggerClass = computed(() => [
-    looks[props.variant],
+    styles[props.variant],
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
     props.dropTarget && "bg-hover outline-2 outline-offset-1 outline-focus",
 ]);

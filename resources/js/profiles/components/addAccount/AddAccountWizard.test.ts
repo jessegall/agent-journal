@@ -12,7 +12,7 @@ type SentForm = {
 };
 
 const forms: SentForm[] = [];
-const pageProps = reactive({ drivers: undefined as typeof declaredLooks | undefined, signInReceiptsVersion: 0 });
+const pageProps = reactive({ drivers: undefined as typeof declaredStyles | undefined, signInReceiptsVersion: 0 });
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: pageProps }),
@@ -88,9 +88,9 @@ vi.mock("@shared/usePageChanges", () => ({
     }),
 }));
 
-import { declaredLooks } from "@shared/testing/driverLooks";
+import { declaredStyles } from "@shared/testing/driverStyles";
 
-pageProps.drivers = declaredLooks;
+pageProps.drivers = declaredStyles;
 import type {
     AccountSummaryData,
     DriverMethodsData,

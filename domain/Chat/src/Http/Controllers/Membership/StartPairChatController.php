@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\StartPairInput;
 use Domain\Chat\Support\ChatAgents;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -27,7 +27,7 @@ final readonly class StartPairChatController
         ChatAgents $agents,
         CurrentActor $actors,
         CommandBus $commands,
-        ChatDirectory $chats,
+        ChatCatalogue $chats,
         Redirector $redirect,
     ): RedirectResponse {
         $agent = $agents->visibleAgent($input->agentId);

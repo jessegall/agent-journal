@@ -46,7 +46,7 @@ final class ExecutionBudgets extends Data
         #[Min(1)]
         public readonly int $openFiles,
         #[Min(1)]
-        public readonly int $tmpBytes,
+        public readonly int $temporaryBytes,
         #[Min(1)]
         public readonly int $homeBytes,
         #[Between(1, self::MOST_WORKSPACE_BYTES)]

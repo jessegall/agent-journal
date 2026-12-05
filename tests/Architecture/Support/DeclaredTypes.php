@@ -50,10 +50,10 @@ final readonly class DeclaredTypes
             return [];
         }
 
-        $own = $this->values === null ? null : ($this->values)($expression);
+        $given = $this->values === null ? null : ($this->values)($expression);
 
-        if ($own !== null) {
-            return $own;
+        if ($given !== null) {
+            return $given;
         }
 
         return match (true) {
@@ -120,9 +120,9 @@ final readonly class DeclaredTypes
             return [];
         }
 
-        foreach ($function->getParams() as $param) {
-            if ($param->var instanceof Expr\Variable && $param->var->name === $variable->name) {
-                return $param->type === null ? ['mixed'] : self::namesIn($param->type);
+        foreach ($function->getParams() as $parameter) {
+            if ($parameter->var instanceof Expr\Variable && $parameter->var->name === $variable->name) {
+                return $parameter->type === null ? ['mixed'] : self::namesIn($parameter->type);
             }
         }
 
@@ -200,8 +200,8 @@ final readonly class DeclaredTypes
         }
 
         $class = self::enclosing($call, Stmt\ClassLike::class);
-        $isOwn = $call->var instanceof Expr\Variable && $call->var->name === 'this';
-        $declared = $isOwn && $class instanceof Stmt\ClassLike ? $class->getMethod($call->name->toString()) : null;
+        $isSelf = $call->var instanceof Expr\Variable && $call->var->name === 'this';
+        $declared = $isSelf && $class instanceof Stmt\ClassLike ? $class->getMethod($call->name->toString()) : null;
 
         if ($declared !== null) {
             // A tag is read only where it names a native reflector plainly: a short name could be one of the project's.
