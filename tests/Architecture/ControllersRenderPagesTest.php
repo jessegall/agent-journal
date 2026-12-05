@@ -29,14 +29,14 @@ final class ControllersRenderPagesTest extends TestCase
         $this->assertNoResults(array_keys($renders), self::HOW_TO_FIX);
     }
 
-    public function test_a_render_call_a_built_page_object_and_a_page_object_return_are_found_and_render_page_is_not(): void
+    public function test_a_render_call_a_built_page_object_and_a_page_object_return_of_any_page_are_found_and_render_page_is_not(): void
     {
         $folder = base_path('tests/Fixtures/PageActions/Controllers');
 
         $renders = array_filter(ScanCache::findingsInFolders(new PageRendersByHand(), [$folder]));
 
         $this->assertSame([
-            "{$folder}/PageObjectController.php" => [11, 13, 18],
+            "{$folder}/PageObjectController.php" => [12, 14, 19, 25],
             "{$folder}/RenderingController.php" => [17, 22],
         ], $renders);
     }

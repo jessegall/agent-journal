@@ -30,7 +30,7 @@ final class LivePagePropsTest extends TestCase
         sort($locations);
 
         $this->assertSame([
-            'tests/Fixtures/LivePageProps/HandBuiltPage.php:20',
+            'tests/Fixtures/LivePageProps/HandBuiltPage.php:23',
             'tests/Fixtures/LivePageProps/ListedPage.php:21',
             'tests/Fixtures/LivePageProps/NoteWindowPage.php:14',
             'tests/Fixtures/LivePageProps/UnnamedEventsPage.php:14',

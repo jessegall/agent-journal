@@ -54,6 +54,11 @@ final readonly class DataExitScan implements FileScan
      */
     public const string CALL_MARK = '@call:';
 
+    /**
+     * The JournalController method a controller renders its page object with.
+     */
+    private const string RENDER_PAGE = 'renderPage';
+
     private const array OUTPUT_METHODS = ['toArray', 'toJson', 'jsonSerialize', 'toResponse', 'transform', 'all'];
 
     /**
@@ -65,7 +70,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-25';
+        return 'data-exits-26';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -284,7 +289,7 @@ final readonly class DataExitScan implements FileScan
             }
         }
 
-        array_push($types, ...self::serializedIn($class));
+        array_push($types, ...self::serializedIn($class), ...self::renderedPagesIn($class));
 
         $requests = HttpRequestCalls::in($class);
 
@@ -405,8 +410,44 @@ final readonly class DataExitScan implements FileScan
     }
 
     /**
+     * The page classes a controller renders with $this->renderPage(XPage::class, ...): the page is sent as the answer,
+     * never kept.
+     *
+     * @return list<string>
+     */
+    private static function renderedPagesIn(ClassLike $class): array
+    {
+        $calls = new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class);
+        $renders = array_filter($calls, self::isPageRender(...));
+        $pages = array_map(self::namedClassOf(...), $renders);
+
+        return array_values(array_filter($pages));
+    }
+
+    private static function isPageRender(MethodCall $call): bool
+    {
+        $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::RENDER_PAGE;
+
+        return $isNamed && self::isRootedAtThis($call->var) && ! $call->isFirstClassCallable();
+    }
+
+    /**
+     * The class the call's first argument names with ::class, if it names one.
+     */
+    private static function namedClassOf(MethodCall $call): string|null
+    {
+        $value = $call->getArgs()[0]->value ?? null;
+
+        if (! $value instanceof ClassConstFetch || ! $value->class instanceof Name) {
+            return null;
+        }
+
+        return $value->class->toString();
+    }
+
+    /**
      * The value classes named with ::class as an argument of the class's own method, such as a receipt class a service
-     * builds and keeps.
+     * builds and keeps; a page handed to renderPage is sent instead.
      *
      * @return list<string>
      */
@@ -415,7 +456,7 @@ final readonly class DataExitScan implements FileScan
         $types = [];
 
         foreach (new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class) as $call) {
-            if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable()) {
+            if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)) {
                 continue;
             }
 

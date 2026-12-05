@@ -33,7 +33,7 @@ final readonly class PageRendersByHand implements FileScan
 
     public function key(): string
     {
-        return 'page-renders-by-hand-1';
+        return 'page-renders-by-hand-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -82,7 +82,7 @@ final readonly class PageRendersByHand implements FileScan
 
     private function namesPageObject(Name $name): bool
     {
-        return is_subclass_of($name->toString(), PageObject::class);
+        return is_a($name->toString(), PageObject::class, true);
     }
 
     private function isRender(Node $name): bool

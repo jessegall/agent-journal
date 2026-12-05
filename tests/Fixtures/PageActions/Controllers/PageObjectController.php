@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\PageActions\Controllers;
 
 use App\Http\Pages\Home\HomePage;
+use App\Http\Pages\PageObject;
 
 final readonly class PageObjectController
 {
@@ -16,5 +17,13 @@ final readonly class PageObjectController
     public function built(): mixed
     {
         return new HomePage();
+    }
+
+    /**
+     * @param  class-string<PageObject>  $page
+     */
+    public function chosen(string $page): PageObject
+    {
+        return $page::from();
     }
 }

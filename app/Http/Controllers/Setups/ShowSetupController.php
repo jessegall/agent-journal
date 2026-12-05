@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Setups;
 
-use App\Http\Pages\PageObject;
+use App\Http\Controllers\JournalController;
 use App\Http\Resolvers\Setups\SetupStepPageResolver;
+use Inertia\Response;
 
 /**
  * Shows the step the owner's setup run is at, drawn by that step's own page.
  */
-final readonly class ShowSetupController
+final readonly class ShowSetupController extends JournalController
 {
-    public function __invoke(SetupStepPageResolver $stepPage): PageObject
+    public function __invoke(SetupStepPageResolver $stepPage): Response
     {
-        $page = $stepPage->resolve();
-
-        return $page::from();
+        return $this->renderPage($stepPage->resolve());
     }
 }
