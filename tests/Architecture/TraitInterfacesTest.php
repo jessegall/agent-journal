@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use ReflectionClass;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\ImportedNames;
 use Tests\Architecture\Support\TraitInterfaces;
@@ -39,14 +39,14 @@ final class TraitInterfacesTest extends TestCase
         $findings = [];
 
         foreach (TraitInterfaces::requiredBy($classes) as $trait => $interfaces) {
-            $type = new ReflectionClass($trait);
-            $file = (string) $type->getFileName();
+            $type = Reflector::of($trait);
+            $file = $type->fileName()->getOrElse('');
 
             if (! array_any($folders, fn (string $folder): bool => str_starts_with($file, $folder.'/'))) {
                 continue;
             }
 
-            $comment = (string) $type->getDocComment();
+            $comment = $type->documentationComment()->getOrElse('');
             $missing = array_values(array_filter($interfaces, fn (string $interface) => ! self::declaresRequirement(
                 $type,
                 $comment,
@@ -82,14 +82,15 @@ final class TraitInterfacesTest extends TestCase
         return $imported;
     }
 
-    /** @param ReflectionClass<object> $trait */
-    private static function declaresRequirement(ReflectionClass $trait, string $comment, string $interface): bool
+    /** @param Reflector<object> $trait */
+    private static function declaresRequirement(Reflector $trait, string $comment, string $interface): bool
     {
         preg_match_all('/@phpstan-require-implements\s+([^\s<]+)/', $comment, $matches);
-        $imported = self::importedNamesOf((string) $trait->getFileName());
+        $file = $trait->fileName()->get();
+        $imported = self::importedNamesOf($file);
 
         foreach ($matches[1] as $required) {
-            $resolved = $imported[$required] ?? $trait->getNamespaceName().'\\'.$required;
+            $resolved = $imported[$required] ?? $trait->namespaceName().'\\'.$required;
 
             if (ltrim($required, '\\') === $interface || $resolved === $interface) {
                 return true;

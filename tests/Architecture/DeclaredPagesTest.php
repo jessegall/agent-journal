@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Navigation\DeclaredPages;
+use App\Support\Reflection\Reflector;
 use Illuminate\Routing\Router;
-use ReflectionClass;
 use Tests\Architecture\Support\PageDeclarationScan;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
@@ -94,8 +94,8 @@ final class DeclaredPagesTest extends TestCase
 
             $isPage = array_key_exists(DeclaredPages::PAGE_MARK, $route->defaults);
 
-            if ($isPage && $controller !== null && class_exists($controller)) {
-                $file = (string) new ReflectionClass($controller)->getFileName();
+            if ($isPage && $controller !== null && Reflector::classExists($controller)) {
+                $file = Reflector::of($controller)->fileName()->get();
                 $renders[] = substr($file, strlen(base_path()) + 1).' render';
             }
         }

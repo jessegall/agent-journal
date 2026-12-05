@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
@@ -84,7 +85,7 @@ final readonly class StateEffectScan implements FileScan
 
         return $node instanceof Stmt\Class_
             && $node->extends instanceof Name
-            && is_a($node->extends->toString(), self::PARTICIPANT, true);
+            && Reflector::matchesType($node->extends->toString(), self::PARTICIPANT);
     }
 
     private static function isEffect(Node $node): bool

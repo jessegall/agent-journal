@@ -13,13 +13,13 @@ use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use ReflectionClass;
 use Tests\Support\ScanCache\DependentFileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -205,12 +205,13 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
      */
     private static function declaredResultOf(string $command): array|null
     {
-        if (! class_exists($command)) {
+        if (! Reflector::classExists($command)) {
             return null;
         }
 
-        for ($class = new ReflectionClass($command); $class !== false; $class = $class->getParentClass()) {
-            if (preg_match('/@(?:extends|implements)\s+\\\\?(?:\w+\\\\)*Command<(.+?)>\s*$/m', (string) $class->getDocComment(), $tag) === 1) {
+        foreach (Reflector::of($command)->lineage() as $class) {
+            $comment = $class->documentationComment()->getOrElse('');
+            if (preg_match('/@(?:extends|implements)\s+\\\\?(?:\w+\\\\)*Command<(.+?)>\s*$/m', $comment, $tag) === 1) {
                 return array_map(fn (string $type) => self::resolvedName(trim($type), $class), explode('|', $tag[1]));
             }
         }
@@ -221,9 +222,9 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
     /**
      * A type named in a tag, resolved against the class's own imports, or as written for a scalar.
      *
-     * @param  ReflectionClass<object>  $class
+     * @param  Reflector<object>  $class
      */
-    private static function resolvedName(string $type, ReflectionClass $class): string
+    private static function resolvedName(string $type, Reflector $class): string
     {
         $type = ltrim($type, '?\\');
 
@@ -231,11 +232,11 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
             return strtolower($type);
         }
 
-        $source = (string) file_get_contents((string) $class->getFileName());
+        $source = (string) file_get_contents($class->fileName()->get());
 
         return preg_match('/^use\s+([\w\\\\]+\\\\'.preg_quote($type, '/').');/m', $source, $import) === 1
             ? $import[1]
-            : $class->getNamespaceName().'\\'.$type;
+            : $class->namespaceName().'\\'.$type;
     }
 
     /**
@@ -285,8 +286,6 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
 
     private static function isA(string $type, string $parent): bool
     {
-        return (class_exists($type) || interface_exists($type))
-            && (class_exists($parent) || interface_exists($parent))
-            && is_a($type, $parent, true);
+        return Reflector::matchesType($type, $parent);
     }
 }

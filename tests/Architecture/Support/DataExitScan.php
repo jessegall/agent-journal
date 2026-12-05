@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Http\Controllers\JournalController;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use Inertia\Response;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
@@ -20,9 +23,6 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\NodeFinder;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionNamedType;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -438,17 +438,21 @@ final readonly class DataExitScan implements FileScan
      */
     private static function renderMethodName(): string
     {
-        $methods = new ReflectionClass(JournalController::class)->getMethods(ReflectionMethod::IS_PROTECTED);
+        $methods = Reflector::of(JournalController::class)->methods();
         $renders = array_filter($methods, self::returnsInertiaResponse(...));
 
-        return array_values($renders)[0]->getName();
+        return array_values($renders)[0]->name();
     }
 
-    private static function returnsInertiaResponse(ReflectionMethod $method): bool
+    private static function returnsInertiaResponse(ReflectedMethod $method): bool
     {
-        $returnType = $method->getReturnType();
+        if (! $method->isProtected()) {
+            return false;
+        }
 
-        return $returnType instanceof ReflectionNamedType && $returnType->getName() === Response::class;
+        return $method->returnType()->map(
+            fn (DeclaredType $type) => $type->isNamedAs(Response::class),
+        )->getOrElse(false);
     }
 
     /**

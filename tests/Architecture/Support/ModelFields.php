@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Eloquent\JournalModel;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionNamedType;
 use Spatie\LaravelData\Contracts\BaseData;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Tests\Support\ScanCache\DomainFiles;
@@ -45,15 +44,15 @@ final class ModelFields
     {
         [$value, $model, $field] = explode('|', $finding, 4);
 
-        $rawJson = is_a($value, JsonResponse::class, true);
+        $rawJson = Reflector::matchesType($value, JsonResponse::class);
 
         if ($field === self::KEY || (! $rawJson && ($bases[$value]['needed'] ?? 'Dto') === 'Dto')) {
             return false;
         }
 
-        $isValue = $rawJson || is_subclass_of($value, BaseData::class);
+        $isValue = $rawJson || Reflector::extendsType($value, BaseData::class);
 
-        if (! $isValue || ! is_subclass_of($model, JournalModel::class)) {
+        if (! $isValue || ! Reflector::extendsType($model, JournalModel::class)) {
             return false;
         }
 
@@ -67,11 +66,11 @@ final class ModelFields
             return true;
         }
 
-        if (! class_exists($resource)) {
+        if (! Reflector::classExists($resource)) {
             return false;
         }
 
-        $properties = new ReflectionClass($resource);
+        $properties = Reflector::of($resource);
 
         return $properties->hasProperty($field) || $properties->hasProperty(Str::camel($field));
     }
@@ -83,9 +82,11 @@ final class ModelFields
      */
     private static function resourceOf(string $model): string|null
     {
-        $type = new ReflectionMethod($model, 'asResource')->getReturnType();
+        $type = Reflector::of($model)->method('asResource')->returnType();
 
-        return $type instanceof ReflectionNamedType ? $type->getName() : null;
+        return $type->filter(fn (DeclaredType $type) => $type->isNamed())->map(
+            fn (DeclaredType $type) => $type->name(),
+        )->getOrElse(null);
     }
 
     private static function locationOf(string $finding): string

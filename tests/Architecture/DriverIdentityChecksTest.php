@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
-use ReflectionClass;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ComparedValues;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\ScanCache\DomainFiles;
@@ -93,8 +93,8 @@ final class DriverIdentityChecksTest extends TestCase
         }
 
         foreach ($classes as $class) {
-            $reflection = new ReflectionClass($class);
-            $namespaces[$reflection->getNamespaceName()] = dirname((string) $reflection->getFileName());
+            $reflection = Reflector::of($class);
+            $namespaces[$reflection->namespaceName()] = dirname($reflection->fileName()->get());
         }
 
         return [array_values(array_unique($names)), $namespaces];

@@ -24,7 +24,7 @@ final class RegisteredTypesCheckedTest extends TestCase
 
     public function test_a_loop_that_skips_class_names_of_the_wrong_type_is_listed_and_one_that_skips_on_a_value_or_an_object_is_not(): void
     {
-        $this->assertSame(['tests/Fixtures/RegisteredTypesChecked/TabReader.php:18'], $this->skipsIn([base_path('tests/Fixtures/RegisteredTypesChecked')]));
+        $this->assertSame(['tests/Fixtures/RegisteredTypesChecked/TabReader.php:20'], $this->skipsIn([base_path('tests/Fixtures/RegisteredTypesChecked')]));
     }
 
     /**

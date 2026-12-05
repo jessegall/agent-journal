@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\Reflector;
 use Closure;
 use PhpParser\Node;
 use PhpParser\Node\ComplexType;
@@ -15,10 +17,6 @@ use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
 use PhpParser\NodeFinder;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionType;
-use ReflectionUnionType;
 
 /**
  * The types an expression's value is declared to be, read from a parsed tree without type inference. 'string' marks
@@ -97,13 +95,18 @@ final readonly class DeclaredTypes
      */
     public static function enclosing(Node $node, string $type): Node|null
     {
+        $enclosingType = Reflector::of($type);
         $parent = $node->getAttribute('parent');
 
-        while ($parent instanceof Node && ! $parent instanceof $type) {
+        while ($parent instanceof Node) {
+            if ($enclosingType->isInstance($parent)) {
+                return $parent;
+            }
+
             $parent = $parent->getAttribute('parent');
         }
 
-        return $parent instanceof $type ? $parent : null;
+        return null;
     }
 
     /**
@@ -229,24 +232,17 @@ final readonly class DeclaredTypes
      */
     private static function declaredReturnOf(string $class, string $method): array
     {
-        if (! (class_exists($class) || interface_exists($class)) || ! method_exists($class, $method)) {
+        if (! Reflector::exists($class)) {
             return [];
         }
 
-        $type = new ReflectionMethod($class, $method)->getReturnType();
+        $type = Reflector::of($class);
+        if (! $type->hasMethod($method)) {
+            return [];
+        }
 
-        return $type instanceof ReflectionType ? self::reflectedNames($type) : [];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function reflectedNames(ReflectionType $type): array
-    {
-        return match (true) {
-            $type instanceof ReflectionNamedType => [$type->getName()],
-            $type instanceof ReflectionUnionType => array_merge([], ...array_map(self::reflectedNames(...), $type->getTypes())),
-            default => [],
-        };
+        return $type->method($method)->returnType()->map(
+            fn (DeclaredType $declared) => $declared->names(),
+        )->getOrElse([]);
     }
 }

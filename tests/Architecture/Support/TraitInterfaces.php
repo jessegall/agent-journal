@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use ReflectionClass;
-use ReflectionMethod;
+use App\Support\Reflection\Reflector;
 
 final class TraitInterfaces
 {
@@ -20,16 +19,17 @@ final class TraitInterfaces
         $interfacesByTrait = [];
 
         foreach ($classes as $class) {
-            if (! class_exists($class)) {
+            if (! Reflector::classExists($class)) {
                 continue;
             }
 
-            $type = new ReflectionClass($class);
-            $interfaces = $type->getInterfaces();
+            $type = Reflector::of($class);
+            $interfaces = array_map(fn (Reflector $interface) => $interface->name(), $type->interfaces());
 
-            foreach (class_uses_recursive($type->getName()) as $trait) {
+            foreach ($type->allTraits() as $used) {
+                $trait = $used->name();
                 $interfacesByTrait[$trait] = isset($interfacesByTrait[$trait])
-                    ? array_intersect_key($interfacesByTrait[$trait], $interfaces)
+                    ? array_intersect($interfacesByTrait[$trait], $interfaces)
                     : $interfaces;
             }
         }
@@ -37,17 +37,15 @@ final class TraitInterfaces
         $required = [];
 
         foreach ($interfacesByTrait as $trait => $interfaces) {
-            if (! trait_exists($trait)) {
-                continue;
-            }
-
-            $reflection = new ReflectionClass($trait);
-            $methods = self::declaredPublicMethods($reflection);
+            $type = Reflector::of($trait);
+            $methods = self::declaredPublicMethods($type);
             $pairs = [];
 
-            foreach ($interfaces as $interface) {
+            foreach ($interfaces as $name) {
+                $interface = Reflector::of($name);
+
                 if (array_intersect_key($methods, self::declaredPublicMethods($interface)) !== []) {
-                    $pairs[] = $interface->getName();
+                    $pairs[] = $name;
                 }
             }
 
@@ -60,26 +58,26 @@ final class TraitInterfaces
     }
 
     /**
-     * @param  ReflectionClass<object>  $type
+     * @param  Reflector<object>  $type
      * @return array<string, true>
      */
-    private static function declaredPublicMethods(ReflectionClass $type): array
+    private static function declaredPublicMethods(Reflector $type): array
     {
         $methods = [];
 
-        foreach ($type->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-            if ($method->isAbstract() && $type->isTrait()) {
+        foreach ($type->methods() as $method) {
+            if (! $method->isPublic() || ($method->isAbstract() && $type->isTrait())) {
                 continue;
             }
 
-            if ($method->getDeclaringClass()->getName() !== $type->getName()
-                || $method->getFileName() !== $type->getFileName()
-                || $method->getStartLine() < $type->getStartLine()
-                || $method->getEndLine() > $type->getEndLine()) {
+            if ($method->declaringClass()->name() !== $type->name()
+                || $method->fileName()->getOrElse('') !== $type->fileName()->getOrElse('')
+                || $method->startLine() < $type->startLine()
+                || $method->endLine() > $type->endLine()) {
                 continue;
             }
 
-            $methods[strtolower($method->getName())] = true;
+            $methods[strtolower($method->name())] = true;
         }
 
         return $methods;

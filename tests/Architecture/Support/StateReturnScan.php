@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
@@ -38,8 +39,8 @@ final readonly class StateReturnScan implements FileScan
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             $parent = $class->extends?->toString();
-            $isState = $parent !== null && is_a($parent, StateEffectScan::PARTICIPANT, true);
-            $isBehaviour = $parent !== null && is_a($parent, Behaviour::class, true);
+            $isState = $parent !== null && Reflector::matchesType($parent, StateEffectScan::PARTICIPANT);
+            $isBehaviour = $parent !== null && Reflector::matchesType($parent, Behaviour::class);
             $isListener = str_contains((string) $class->namespacedName?->toString(), self::LISTENERS);
 
             foreach ($class->getMethods() as $method) {
@@ -105,7 +106,7 @@ final readonly class StateReturnScan implements FileScan
             }
 
             if ($isBehaviour && $given instanceof Expr\New_ && $given->class instanceof Node\Name
-                && is_subclass_of($given->class->toString(), AgentState::class)) {
+                && Reflector::extendsType($given->class->toString(), AgentState::class)) {
                 $faults[] = "{$node->getStartLine()} {$name} ".self::BEHAVIOUR_PUSH;
             }
 

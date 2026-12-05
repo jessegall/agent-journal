@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Data\Attributes\Rules\ExternalId;
-use ReflectionClass;
-use ReflectionNamedType;
-use ReflectionProperty;
-use ReflectionUnionType;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedProperty;
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\Validation\Uuid;
 use Spatie\LaravelData\Contracts\BaseData;
@@ -46,27 +45,27 @@ final class IdPropertyRules
      */
     private static function missingOf(string $class): array
     {
-        if (! is_subclass_of($class, BaseData::class)) {
+        if (! Reflector::extendsType($class, BaseData::class)) {
             return [];
         }
 
-        $properties = new ReflectionClass($class)->getProperties(ReflectionProperty::IS_PUBLIC);
-        $declared = array_filter($properties, fn (ReflectionProperty $property) => $property->getDeclaringClass()->getName() === $class);
+        $properties = Reflector::of($class)->declaredProperties();
+        $declared = array_filter($properties, fn (ReflectedProperty $property) => $property->isPublic());
         $withoutRules = array_filter($declared, self::lacksItsRule(...));
 
-        return array_values(array_map(fn (ReflectionProperty $property) => "{$class}::{$property->getName()}", $withoutRules));
+        return array_values(array_map(fn (ReflectedProperty $property) => "{$class}::{$property->name()}", $withoutRules));
     }
 
-    private static function lacksItsRule(ReflectionProperty $property): bool
+    private static function lacksItsRule(ReflectedProperty $property): bool
     {
-        if (preg_match(self::ID_NAME, $property->getName()) !== 1 || ! self::holdsText($property)) {
+        if (preg_match(self::ID_NAME, $property->name()) !== 1 || ! self::holdsText($property)) {
             return false;
         }
 
         $rules = [Ulid::class, Uuid::class, ExternalId::class];
 
         foreach ($rules as $rule) {
-            if ($property->getAttributes($rule) !== []) {
+            if ($property->hasAttribute($rule)) {
                 return false;
             }
         }
@@ -74,17 +73,10 @@ final class IdPropertyRules
         return true;
     }
 
-    private static function holdsText(ReflectionProperty $property): bool
+    private static function holdsText(ReflectedProperty $property): bool
     {
-        $type = $property->getType();
-        $types = $type instanceof ReflectionUnionType ? $type->getTypes() : [$type];
-
-        foreach ($types as $piece) {
-            if ($piece instanceof ReflectionNamedType && $piece->getName() === 'string') {
-                return true;
-            }
-        }
-
-        return false;
+        return $property->type()->map(
+            fn (DeclaredType $type) => in_array('string', $type->names(), true),
+        )->getOrElse(false);
     }
 }

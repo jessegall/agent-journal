@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\DeclaredClasses;
 use Tests\Architecture\Support\FrontendFiles;
@@ -104,7 +105,7 @@ final class PageLayoutBaseTest extends TestCase
             return $this->unrenderedFault($path, $component);
         }
 
-        return is_subclass_of($page, $base) ? null : $this->unextendedFault($path, $page, $base);
+        return Reflector::extendsType($page, $base) ? null : $this->unextendedFault($path, $page, $base);
     }
 
     /**

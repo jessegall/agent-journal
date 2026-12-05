@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
 use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -44,13 +45,13 @@ final class RecordIdentityScan implements FileScan
 
             $parent = $class->extends?->toString();
 
-            if ($parent !== null && is_a($parent, Model::class, true) && ! is_a($name, Identifiable::class, true)) {
+            if ($parent !== null && Reflector::matchesType($parent, Model::class) && ! Reflector::matchesType($name, Identifiable::class)) {
                 $findings[] = "{$class->getStartLine()} {$name} must implement Identifiable";
             }
 
             $split = $this->splitIdentities($class, $name);
 
-            if ($split !== [] && (is_a($name, Command::class, true) || is_a($name, Event::class, true))) {
+            if ($split !== [] && (Reflector::matchesType($name, Command::class) || Reflector::matchesType($name, Event::class))) {
                 array_push($findings, ...$split);
             }
         }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RegisteredTypesChecked;
 
+use App\Support\Reflection\Reflector;
+
 final class TabReader
 {
     /**
@@ -15,7 +17,7 @@ final class TabReader
         $tabs = [];
 
         foreach ($registered as $tab) {
-            if (! is_subclass_of($tab, Tab::class)) {
+            if (! Reflector::extendsType($tab, Tab::class)) {
                 continue;
             }
 

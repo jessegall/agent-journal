@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Drivers\Contracts\DriverAdapterRegistry;
+use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
-use ReflectionClass;
 use Tests\Architecture\Support\EntryPoints\RouteEntries;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Entries\Attributes\TestsHook;
@@ -16,6 +16,7 @@ use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Entries\Contracts\NamesEntry;
 use Tests\Support\ScanCache\ScanCache;
 
 final readonly class TestNames
@@ -47,7 +48,7 @@ final readonly class TestNames
 
         foreach ($classesByFile as $file => $classes) {
             foreach ($classes as $class) {
-                if (! class_exists($class) || ! $this->isMisnamed(new ReflectionClass($class), $file)) {
+                if (! Reflector::classExists($class) || ! $this->isMisnamed(Reflector::of($class), $file)) {
                     continue;
                 }
 
@@ -61,26 +62,23 @@ final readonly class TestNames
         return $misnamed;
     }
 
-    /** @param ReflectionClass<object> $type */
-    private function isMisnamed(ReflectionClass $type, string $file): bool
+    /** @param Reflector<object> $type */
+    private function isMisnamed(Reflector $type, string $file): bool
     {
-        $name = $type->getShortName();
-        $machinery = [];
+        $name = $type->shortName();
 
-        foreach ($type->getAttributes() as $attribute) {
-            $entry = $attribute->newInstance();
-
-            if ($entry instanceof TestsMachinery) {
-                $machinery[] = class_basename($entry->subject);
-
-                continue;
-            }
-
+        foreach ($type->attributesImplementing(NamesEntry::class) as $entry) {
             $expected = $this->expectedEntryName($entry);
 
             if ($expected !== null && ($name !== $expected || basename($file, '.php') !== $name)) {
                 return true;
             }
+        }
+
+        $machinery = [];
+
+        foreach ($type->attributes(TestsMachinery::class) as $entry) {
+            $machinery[] = class_basename($entry->subject);
         }
 
         if ($machinery === []) {

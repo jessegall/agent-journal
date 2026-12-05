@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Controllers\JournalController;
-use ReflectionClass;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\PageRendersByHand;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -23,7 +23,7 @@ final class ControllersRenderPagesTest extends TestCase
     {
         $folders = [base_path('app/Http/Controllers'), ...glob(base_path('domain/*/src/Http/Controllers'), GLOB_ONLYDIR) ?: []];
         $renders = array_filter(ScanCache::findingsInFolders(new PageRendersByHand(), $folders));
-        $base = new ReflectionClass(JournalController::class)->getFileName();
+        $base = Reflector::of(JournalController::class)->fileName()->get();
         unset($renders[$base]);
 
         $this->assertNoResults(array_keys($renders), self::HOW_TO_FIX);

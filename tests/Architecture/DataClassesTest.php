@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Support\DataClassScan;
 use Tests\Support\ScanCache\DomainFiles;
@@ -43,7 +44,7 @@ final class DataClassesTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new DataClassScan(), $folders) as $findings) {
             foreach ($findings as $finding) {
-                if ($finding['folder'] === 'Values' || ! is_a($finding['class'], BaseData::class, true)) {
+                if ($finding['folder'] === 'Values' || ! Reflector::matchesType($finding['class'], BaseData::class)) {
                     $faults[] = $finding['class'];
                 }
             }
