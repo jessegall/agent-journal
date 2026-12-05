@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use ReflectionClass;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Architecture\Support\PageComponentFiles;
@@ -83,14 +83,14 @@ final class PageOwnersTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
             foreach ($classes as $class) {
-                if (! str_ends_with($class, 'Controller') || ! class_exists($class)) {
+                if (! str_ends_with($class, 'Controller') || ! Reflector::classExists($class)) {
                     continue;
                 }
 
                 // A controller names each page it renders in a constant, PAGE or one ending in _PAGE.
-                foreach (new ReflectionClass($class)->getReflectionConstants() as $constant) {
-                    if ($constant->getName() === 'PAGE' || str_ends_with($constant->getName(), '_PAGE')) {
-                        $files[] = $finder->entry((string) $constant->getValue());
+                foreach (Reflector::of($class)->constants() as $name => $constant) {
+                    if ($name === 'PAGE' || str_ends_with($name, '_PAGE')) {
+                        $files[] = $finder->entry((string) $constant);
                     }
                 }
             }

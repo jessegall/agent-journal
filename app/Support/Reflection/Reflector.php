@@ -140,7 +140,13 @@ final class Reflector implements ReflectorContract
      */
     public static function exists(string $name): bool
     {
-        return class_exists($name) || interface_exists($name) || trait_exists($name) || enum_exists($name);
+        return self::classExists($name) || interface_exists($name) || trait_exists($name);
+    }
+
+    /** @phpstan-assert-if-true class-string $name */
+    public static function classExists(string $name): bool
+    {
+        return class_exists($name);
     }
 
     /**
@@ -261,6 +267,11 @@ final class Reflector implements ReflectorContract
         return (int) $this->type->getStartLine();
     }
 
+    public function endLine(): int
+    {
+        return (int) $this->type->getEndLine();
+    }
+
     public function namespaceName(): string
     {
         return $this->type->getNamespaceName();
@@ -311,7 +322,7 @@ final class Reflector implements ReflectorContract
      */
     public function is(string $type): bool
     {
-        return is_a($this->name(), $type, true);
+        return self::matchesType($this->name(), $type);
     }
 
     /**
@@ -365,6 +376,14 @@ final class Reflector implements ReflectorContract
     public static function extendsType(string $name, string $type): bool
     {
         return is_subclass_of($name, $type);
+    }
+
+    /**
+     * Whether a name names the type or one of its subtypes.
+     */
+    public static function matchesType(string $name, string $type): bool
+    {
+        return is_a($name, $type, true);
     }
 
     /**
@@ -621,6 +640,16 @@ final class Reflector implements ReflectorContract
         }
 
         return Some::create($this->type->getConstant($name));
+    }
+
+    /**
+     * The values of the type's own and inherited constants, by name.
+     *
+     * @return array<string, mixed>
+     */
+    public function constants(): array
+    {
+        return $this->type->getConstants();
     }
 
     /**

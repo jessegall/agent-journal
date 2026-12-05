@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
@@ -44,8 +45,8 @@ final class StateBehaviourScan implements FileScan
                 continue;
             }
 
-            $isBehaviour = is_a($parent, Behaviour::class, true);
-            $isState = is_a($parent, AgentState::class, true);
+            $isBehaviour = Reflector::matchesType($parent, Behaviour::class);
+            $isState = Reflector::matchesType($parent, AgentState::class);
 
             if ($isState || $isBehaviour) {
                 array_push($findings, ...$this->participantFindings($class, $finder, $isBehaviour));
@@ -112,7 +113,7 @@ final class StateBehaviourScan implements FileScan
     private function namesBehaviour(Node $type): bool
     {
         return match (true) {
-            $type instanceof Name => is_a($type->toString(), Behaviour::class, true),
+            $type instanceof Name => Reflector::matchesType($type->toString(), Behaviour::class),
             $type instanceof Node\NullableType => $this->namesBehaviour($type->type),
             $type instanceof Node\UnionType => array_any($type->types, $this->namesBehaviour(...)),
             default => false,
@@ -188,6 +189,6 @@ final class StateBehaviourScan implements FileScan
     {
         return $expression instanceof Expr\New_
             && $expression->class instanceof Name
-            && is_subclass_of($expression->class->toString(), Behaviour::class);
+            && Reflector::extendsType($expression->class->toString(), Behaviour::class);
     }
 }

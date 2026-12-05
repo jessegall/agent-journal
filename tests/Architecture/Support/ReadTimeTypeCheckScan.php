@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Continue_;
 use PhpParser\Node\Stmt\Foreach_;
@@ -16,9 +18,7 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A loop over registered class names that starts by skipping the ones of the wrong type: if (! is_subclass_of($entry,
- * ...)) or is_a($entry, ...) on the loop's own value, then continue. The type is checked where the entry is registered,
- * so the read trusts it.
+ * Finds loops that skip registered class names based on a type check.
  *
  * @implements FileScan<array{line: int}>
  */
@@ -28,7 +28,7 @@ final readonly class ReadTimeTypeCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'read-time-type-check-2';
+        return 'read-time-type-check-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -58,13 +58,25 @@ final readonly class ReadTimeTypeCheckScan implements FileScan
 
     private static function checksTypeOf(Node $condition, Variable $entry): bool
     {
-        if (! $condition instanceof FuncCall || ! $condition->name instanceof Node\Name) {
+        if (! $condition instanceof FuncCall && ! $condition instanceof StaticCall) {
             return false;
         }
 
         $checked = $condition->args[0]->value ?? null;
-        $isTypeCheck = in_array($condition->name->toString(), self::TYPE_CHECKS, true);
 
-        return $isTypeCheck && $checked instanceof Variable && $checked->name === $entry->name;
+        return $checked instanceof Variable && $checked->name === $entry->name && self::isTypeCheck($condition);
+    }
+
+    private static function isTypeCheck(FuncCall|StaticCall $condition): bool
+    {
+        if ($condition instanceof FuncCall) {
+            return $condition->name instanceof Node\Name
+                && in_array($condition->name->toString(), self::TYPE_CHECKS, true);
+        }
+
+        return $condition->class instanceof Node\Name
+            && $condition->class->toString() === Reflector::class
+            && $condition->name instanceof Node\Identifier
+            && in_array($condition->name->toString(), ['extendsType', 'matchesType'], true);
     }
 }

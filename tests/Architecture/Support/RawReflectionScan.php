@@ -87,14 +87,14 @@ final readonly class RawReflectionScan implements FileScan
     ];
 
     private const array TYPE_FUNCTIONS = [
-        'class_exists' => 'Reflector::exists($name) and Reflector::of($name)->isClass()',
+        'class_exists' => 'Reflector::classExists($name)',
         'class_implements' => 'Reflector::of($target)->interfaces()',
         'class_uses' => 'Reflector::of($target)->traits() or ->uses(X::class)',
         'enum_exists' => 'Reflector::exists($name) and Reflector::of($name)->isEnum()',
         'get_parent_class' => 'Reflector::of($target)->parent()',
         'interface_exists' => 'Reflector::exists($name) and Reflector::of($name)->isInterface()',
-        'is_a' => 'Reflector::of($target)->is(X::class), or ->isInstance($value)',
-        'is_subclass_of' => 'Reflector::of($target)->isSubclassOf(X::class) or ->implements(X::class)',
+        'is_a' => 'Reflector::matchesType($name, X::class) or Reflector::of(X::class)->isInstance($value)',
+        'is_subclass_of' => 'Reflector::extendsType($name, X::class) or Reflector::of($target)->isSubclassOf(X::class)',
         'method_exists' => 'Reflector::of($target)->hasMethod($name)',
         'property_exists' => 'Reflector::of($target)->hasProperty($name)',
         'trait_exists' => 'Reflector::exists($name) and Reflector::of($name)->isTrait()',
@@ -118,7 +118,7 @@ final readonly class RawReflectionScan implements FileScan
 
     public function key(): string
     {
-        return 'raw-reflection-1-'.md5(implode(',', $this->wrapperFiles));
+        return 'raw-reflection-2-'.md5(implode(',', $this->wrapperFiles));
     }
 
     public function resultsIn(ParsedFile $file): array

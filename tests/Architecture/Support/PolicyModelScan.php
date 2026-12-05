@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Access\Contracts\Policy;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -46,7 +47,7 @@ final readonly class PolicyModelScan implements FileScan
 
     private static function isPolicy(Name $interface): bool
     {
-        return is_a($interface->toString(), Policy::class, true);
+        return Reflector::matchesType($interface->toString(), Policy::class);
     }
 
     private function modelOf(Class_ $class): string|null

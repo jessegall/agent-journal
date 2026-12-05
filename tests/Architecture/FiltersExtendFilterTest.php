@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Pages\ListPage\Contracts\Filter;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\DeclaredClasses;
 use Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter;
@@ -46,6 +47,6 @@ final class FiltersExtendFilterTest extends TestCase
     {
         $isNamedFilter = str_ends_with($class, 'Filter') && $class !== Filter::class;
 
-        return $isNamedFilter && ! is_subclass_of($class, Filter::class);
+        return $isNamedFilter && ! Reflector::extendsType($class, Filter::class);
     }
 }

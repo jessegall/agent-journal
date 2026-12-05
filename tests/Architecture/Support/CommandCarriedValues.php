@@ -6,10 +6,9 @@ namespace Tests\Architecture\Support;
 
 use App\Bus\Command;
 use App\Bus\Support\Validation\ValidationOnRead;
-use ReflectionClass;
-use ReflectionNamedType;
-use ReflectionProperty;
-use ReflectionUnionType;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedProperty;
+use App\Support\Reflection\Reflector;
 
 /**
  * The value classes commands carry, directly or inside one another, that no reader validates: the bus refuses a
@@ -37,7 +36,7 @@ final class CommandCarriedValues
 
     private static function isCommand(string $class): bool
     {
-        return class_exists($class) && is_subclass_of($class, Command::class);
+        return Reflector::extendsType($class, Command::class);
     }
 
     /**
@@ -46,11 +45,11 @@ final class CommandCarriedValues
      */
     private static function collect(string $class, array $seen, array &$carried): void
     {
-        if (! class_exists($class)) {
+        if (! Reflector::classExists($class)) {
             return;
         }
 
-        foreach (new ReflectionClass($class)->getProperties() as $property) {
+        foreach (Reflector::of($class)->properties() as $property) {
             foreach (self::heldClassesOf($property) as $held) {
                 if (in_array($held, $seen, true) || self::isValidatedOnRead($held)) {
                     continue;
@@ -67,31 +66,25 @@ final class CommandCarriedValues
      *
      * @return list<string>
      */
-    private static function heldClassesOf(ReflectionProperty $property): array
+    private static function heldClassesOf(ReflectedProperty $property): array
     {
-        $type = $property->getType();
-        $types = $type instanceof ReflectionUnionType ? $type->getTypes() : [$type];
-        $names = [];
-
-        foreach ($types as $piece) {
-            if ($piece instanceof ReflectionNamedType && ! $piece->isBuiltin()) {
-                $names[] = $piece->getName();
-            }
-        }
-
-        $namespace = $property->getDeclaringClass()->getNamespaceName();
-        preg_match_all(self::ITEM_TYPE, (string) $property->getDocComment(), $items);
+        $names = $property->type()->map(fn (DeclaredType $type) => $type->classNames())->getOrElse([]);
+        $namespace = $property->declaringClass()->namespaceName();
+        $comment = $property->documentationComment()->getOrElse('');
+        preg_match_all(self::ITEM_TYPE, $comment, $items);
         $itemNames = array_filter([...$items[1], ...$items[2]]);
 
         foreach ($itemNames as $item) {
-            $names[] = class_exists($item) ? $item : "{$namespace}\\{$item}";
+            $names[] = Reflector::classExists($item) ? $item : "{$namespace}\\{$item}";
         }
 
-        return array_values(array_filter($names, class_exists(...)));
+        $classes = array_filter($names, Reflector::classExists(...));
+
+        return array_values($classes);
     }
 
     private static function isValidatedOnRead(string $class): bool
     {
-        return class_exists($class) && new ReflectionClass($class)->getAttributes(ValidationOnRead::class) !== [];
+        return Reflector::classExists($class) && Reflector::of($class)->hasAttribute(ValidationOnRead::class);
     }
 }

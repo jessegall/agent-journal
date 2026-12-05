@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Http\Pages\PageObject;
+use App\Support\Reflection\Reflector;
 use Inertia\Inertia;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
@@ -83,7 +84,7 @@ final readonly class PageRendersByHand implements FileScan
 
     private function namesPageObject(Name $name): bool
     {
-        return is_a($name->toString(), PageObject::class, true);
+        return Reflector::matchesType($name->toString(), PageObject::class);
     }
 
     private function isRender(Node $name): bool

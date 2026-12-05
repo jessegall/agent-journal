@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
@@ -33,7 +34,7 @@ final class FormattedDates
     {
         $class = explode('|', $finding, 2)[0];
 
-        return class_exists($class) && is_subclass_of($class, BaseData::class);
+        return Reflector::classExists($class) && Reflector::extendsType($class, BaseData::class);
     }
 
     private static function locationOf(string $finding): string

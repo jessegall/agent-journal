@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Pages\PageObject;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use Tests\Architecture\Support\DeclaredClasses;
 use Tests\Fixtures\PageLayoutNames\DemoBasePage;
 use Tests\Fixtures\PageLayoutNames\MisplacedPageLayout;
@@ -61,11 +61,11 @@ final class PageLayoutNamesTest extends TestCase
      */
     private function isAbstractPage(string $class): bool
     {
-        if (! class_exists($class)) {
+        if (! Reflector::classExists($class)) {
             return false;
         }
 
-        $reflection = new ReflectionClass($class);
+        $reflection = Reflector::of($class);
 
         return $reflection->isAbstract() && $reflection->isSubclassOf(PageObject::class);
     }

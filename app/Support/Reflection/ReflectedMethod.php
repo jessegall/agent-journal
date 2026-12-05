@@ -59,6 +59,11 @@ final class ReflectedMethod
         return $this->method->isPrivate();
     }
 
+    public function isProtected(): bool
+    {
+        return $this->method->isProtected();
+    }
+
     public function isStatic(): bool
     {
         return $this->method->isStatic();
@@ -149,6 +154,11 @@ final class ReflectedMethod
     public function startLine(): int
     {
         return (int) $this->method->getStartLine();
+    }
+
+    public function endLine(): int
+    {
+        return (int) $this->method->getEndLine();
     }
 
     /**

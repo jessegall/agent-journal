@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use ReflectionClass;
-use ReflectionParameter;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Support\ScanCache\DomainFiles;
@@ -38,28 +39,30 @@ final class MappedCollections
     {
         [$class, $slot] = explode('|', $finding, 3);
 
-        if (! class_exists($class) || ! is_subclass_of($class, BaseData::class)) {
+        if (! Reflector::extendsType($class, BaseData::class)) {
             return false;
         }
 
-        $parameters = new ReflectionClass($class)->getConstructor()?->getParameters() ?? [];
+        $parameters = Reflector::of($class)->constructor()->map(
+            fn (ReflectedMethod $method) => $method->parameters(),
+        )->getOrElse([]);
         $parameter = self::parameterOf($parameters, $slot);
 
-        return $parameter instanceof ReflectionParameter && $parameter->getAttributes(DataCollectionOf::class) !== [];
+        return $parameter !== null && $parameter->hasAttribute(DataCollectionOf::class);
     }
 
     /**
      * The constructor parameter a slot fills: by its name, or #n for the nth.
      *
-     * @param  list<ReflectionParameter>  $parameters  the class's constructor parameters
+     * @param  list<ReflectedParameter>  $parameters  the class's constructor parameters
      */
-    private static function parameterOf(array $parameters, string $slot): ReflectionParameter|null
+    private static function parameterOf(array $parameters, string $slot): ReflectedParameter|null
     {
         if (str_starts_with($slot, '#')) {
             return $parameters[(int) substr($slot, 1)] ?? null;
         }
 
-        $named = array_filter($parameters, fn (ReflectionParameter $parameter) => $parameter->getName() === $slot);
+        $named = array_filter($parameters, fn (ReflectedParameter $parameter) => $parameter->name() === $slot);
 
         return array_values($named)[0] ?? null;
     }

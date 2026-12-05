@@ -93,6 +93,20 @@ final readonly class DeclaredType
     }
 
     /**
+     * @return list<string>
+     */
+    public function names(): array
+    {
+        if ($this->shape === TypeShape::Union) {
+            $names = array_map(fn (self $member) => $member->names(), $this->members);
+
+            return array_merge(...$names);
+        }
+
+        return $this->isNamed() ? [$this->name] : [];
+    }
+
+    /**
      * Whether it is void: what it types gives back nothing.
      */
     public function isVoid(): bool

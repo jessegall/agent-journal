@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Support\Reflection\Reflector;
 use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
 use PHPUnit\Framework\TestCase as PhpUnitTestCase;
-use ReflectionClass;
-use ReflectionMethod;
 use Tests\Architecture\Support\TestClassMethods;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
@@ -120,13 +119,15 @@ final class TestHelperNamesTest extends TestCase
     private function reservedNames(): array
     {
         $names = [];
-        $inherited = ReflectionMethod::IS_PUBLIC | ReflectionMethod::IS_PROTECTED;
-
         foreach (self::FRAMEWORK_TEST_CASES as $case) {
-            $reflection = new ReflectionClass($case);
+            $reflection = Reflector::of($case);
 
-            foreach ($reflection->getMethods($inherited) as $method) {
-                $names[strtolower($method->name)] = true;
+            foreach ($reflection->methods() as $method) {
+                if ($method->isPrivate()) {
+                    continue;
+                }
+
+                $names[strtolower($method->name())] = true;
             }
         }
 

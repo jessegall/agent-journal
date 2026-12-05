@@ -14,7 +14,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * that asks about a type by its name, is found with the wrapper call to use; inside those files a public signature
  * naming a native reflector is found, so native handles never leave the wrapper.
  */
-#[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
+#[TimeLimit(seconds: 20, reason: 'It scans PHP source and tests in the app and its domains.')]
 final class RawReflectionTest extends TestCase
 {
     public function test_native_reflection_is_found_by_its_resolved_name_and_its_receivers_declared_type(): void
@@ -45,14 +45,28 @@ final class RawReflectionTest extends TestCase
     public function test_no_code_outside_the_wrapper_uses_native_reflection(): void
     {
         $found = [];
+        $paths = self::projectPaths();
+        $files = ScanCache::findingsByFile(new RawReflectionScan(), $paths);
 
-        foreach (ScanCache::findingsInFolders(new RawReflectionScan(), [app_path(), ...DomainFiles::domainCode()]) as $path => $findings) {
+        foreach ($files as $path => $findings) {
             foreach ($findings as $finding) {
                 $found[] = substr($path, strlen(base_path()) + 1).":{$finding['line']} {$finding['message']}";
             }
         }
 
         $this->assertNoResults($found, implode("\n", $found));
+    }
+
+    /** @return list<string> */
+    private static function projectPaths(): array
+    {
+        $roots = [app_path(), base_path('tests'), ...DomainFiles::domainCode()];
+        $domainTests = glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: [];
+        $paths = DomainFiles::in([...$roots, ...$domainTests]);
+        $fixtures = dirname(__DIR__).'/Fixtures/RawReflection/';
+        $projectPaths = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));
+
+        return array_values($projectPaths);
     }
 
     /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Pages\Resolver;
-use ReflectionClass;
-use ReflectionMethod;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ResolverClassScan;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
@@ -59,16 +59,18 @@ final class ResolverClassesTest extends TestCase
             return true;
         }
 
-        if (! is_a($class, Resolver::class, true)) {
+        if (! Reflector::matchesType($class, Resolver::class)) {
             return false;
         }
 
+        $type = Reflector::of($class);
         $declared = array_filter(
-            new ReflectionClass($class)->getMethods(ReflectionMethod::IS_PUBLIC),
-            fn (ReflectionMethod $method) => ! in_array($method->getName(), ['__construct', '__invoke'], true),
+            $type->methods(),
+            fn (ReflectedMethod $method) => $method->isPublic()
+                && ! in_array($method->name(), ['__construct', '__invoke'], true),
         );
-        $names = array_values(array_map(fn (ReflectionMethod $method) => $method->getName(), $declared));
+        $names = array_values(array_map(fn (ReflectedMethod $method) => $method->name(), $declared));
 
-        return $names === ['resolve'] && new ReflectionMethod($class, 'resolve')->getNumberOfParameters() === 0;
+        return $names === ['resolve'] && $type->method('resolve')->parameters() === [];
     }
 }

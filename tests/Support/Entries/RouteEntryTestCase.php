@@ -10,7 +10,6 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
-use ReflectionClass;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRecords;
@@ -202,12 +201,12 @@ abstract class RouteEntryTestCase extends TestCase
     {
         $controller = $this->route()->getControllerClass();
 
-        if ($this->entry()->method !== 'GET' || $controller === null || ! class_exists($controller)) {
+        if ($this->entry()->method !== 'GET' || $controller === null || ! Reflector::classExists($controller)) {
             return;
         }
 
         $pages = array_values(array_filter(
-            new ReflectionClass($controller)->getConstants(),
+            Reflector::of($controller)->constants(),
             fn (mixed $value, string $name) => is_string($value) && ($name === 'PAGE' || str_ends_with($name, '_PAGE')),
             ARRAY_FILTER_USE_BOTH,
         ));

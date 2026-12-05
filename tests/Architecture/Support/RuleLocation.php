@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Spatie\LaravelData\Support\Validation\ValidationRule as DataValidationRule;
 use Tests\Support\ScanCache\DomainFiles;
@@ -49,13 +50,13 @@ final class RuleLocation
      */
     private static function folderOf(string $class): string|null
     {
-        if (! class_exists($class)) {
+        if (! Reflector::classExists($class)) {
             return null;
         }
 
         return match (true) {
-            is_subclass_of($class, ValidationRule::class) => self::RULE_FOLDER,
-            is_subclass_of($class, DataValidationRule::class) => self::ATTRIBUTE_FOLDER,
+            Reflector::extendsType($class, ValidationRule::class) => self::RULE_FOLDER,
+            Reflector::extendsType($class, DataValidationRule::class) => self::ATTRIBUTE_FOLDER,
             default => null,
         };
     }
