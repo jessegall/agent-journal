@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 const ChooseSetupRepositoryController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ChooseSetupRepositoryController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 ChooseSetupRepositoryController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ChooseSetupRepositoryController.url = (args: { run: string | number } | [run: st
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 ChooseSetupRepositoryController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ChooseSetupRepositoryController.post = (args: { run: string | number } | [run: s
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 const ChooseSetupRepositoryControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ChooseSetupRepositoryControllerForm = (args: { run: string | number } | [r
 
 /**
 * @see \App\Http\Controllers\Setups\ChooseSetupRepositoryController::__invoke
-* @see app/Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
+* @see Http/Controllers/Setups/ChooseSetupRepositoryController.php:20
 * @route '/setups/{run}/repository'
 */
 ChooseSetupRepositoryControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

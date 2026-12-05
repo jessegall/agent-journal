@@ -1,0 +1,46 @@
+#!/bin/sh
+# A systemd user unit stand-in.
+set -eu
+. "$(dirname "$0")/service-manager.sh"
+
+main() {
+    record_arguments systemctl "$@"
+    if systemd_call "$@"; then
+        record_status systemctl 0
+    else
+        record_status systemctl "$?"
+    fi
+}
+
+systemd_call() {
+    local unit fragment state
+    [ "$1" = --user ] || return 1
+    [ ! -f "$STAND_IN/systemd-unavailable" ] || return 1
+    case "$2" in
+        show)
+            unit=$3
+            if [ -f "$STAND_IN/systemd-disabled" ]; then
+                printf 'LoadState=loaded\nUnitFileState=disabled\n'
+            elif [ -f "$STAND_IN/systemd-unit" ]; then
+                fragment="$HOME/.config/systemd/user/$unit"
+                state=active
+                [ ! -f "$STAND_IN/systemd-inactive" ] || state=failed
+                printf 'LoadState=loaded\nUnitFileState=enabled\nActiveState=%s\nFragmentPath=%s\nDropInPaths=\n' "$state" "$fragment"
+            else
+                printf 'LoadState=not-found\nActiveState=inactive\n'
+            fi
+            ;;
+        daemon-reload) ;;
+        enable)
+            [ "$3" = --now ] && [ -f "$HOME/.config/systemd/user/$4" ] || return 1
+            printf '%s\n' "$4" > "$STAND_IN/systemd-unit"
+            rm -f "$STAND_IN/systemd-inactive"
+            ;;
+        is-active)
+            [ "$3" = --quiet ] && [ -f "$STAND_IN/systemd-unit" ] && [ ! -f "$STAND_IN/systemd-inactive" ]
+            ;;
+        *) return 1 ;;
+    esac
+}
+
+main "$@"

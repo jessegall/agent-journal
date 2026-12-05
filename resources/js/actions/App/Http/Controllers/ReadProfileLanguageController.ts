@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 const ReadProfileLanguageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReadProfileLanguageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 ReadProfileLanguageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ReadProfileLanguageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 ReadProfileLanguageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ReadProfileLanguageController.post = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 const ReadProfileLanguageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ReadProfileLanguageControllerForm = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 ReadProfileLanguageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

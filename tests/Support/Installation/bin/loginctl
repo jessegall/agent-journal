@@ -1,0 +1,20 @@
+#!/bin/sh
+# The owner's linger setting as the system manager would report it.
+set -eu
+. "$(dirname "$0")/service-manager.sh"
+
+main() {
+    record_arguments loginctl "$@"
+    if [ "$1" = show-user ] && [ "$2" = "$(id -u)" ] && [ "$3" = --property=Linger ] && [ "$4" = --value ]; then
+        if [ -f "$STAND_IN/linger-disabled" ]; then
+            printf '%s\n' no
+        else
+            printf '%s\n' yes
+        fi
+        record_status loginctl 0
+    else
+        record_status loginctl 1
+    fi
+}
+
+main "$@"

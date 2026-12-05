@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 export const bundle = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ bundle.definition = {
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 bundle.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ bundle.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 bundle.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ bundle.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 bundle.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ bundle.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 const bundleForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const bundleForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 bundleForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ bundleForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleVersionController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleVersionController.php:15
+* @see Http/Controllers/Terminal/TerminalBundleVersionController.php:15
 * @route '/terminal/bundle'
 */
 bundleForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ bundle.form = bundleForm
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 export const bundleContent = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ bundleContent.definition = {
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 bundleContent.url = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ bundleContent.url = (args: { digest: string | number } | [digest: string | numbe
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 bundleContent.get = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ bundleContent.get = (args: { digest: string | number } | [digest: string | numbe
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 bundleContent.head = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ bundleContent.head = (args: { digest: string | number } | [digest: string | numb
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 const bundleContentForm = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const bundleContentForm = (args: { digest: string | number } | [digest: string |
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 bundleContentForm.get = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ bundleContentForm.get = (args: { digest: string | number } | [digest: string | n
 
 /**
 * @see \App\Http\Controllers\Terminal\TerminalBundleController::__invoke
-* @see app/Http/Controllers/Terminal/TerminalBundleController.php:16
+* @see Http/Controllers/Terminal/TerminalBundleController.php:16
 * @route '/terminal/bundle/{digest}'
 */
 bundleContentForm.head = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ bundleContent.form = bundleContentForm
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 export const sessions = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ sessions.definition = {
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 sessions.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ sessions.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 sessionsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

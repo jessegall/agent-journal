@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 const RenameAccountController = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -16,7 +16,7 @@ RenameAccountController.definition = {
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 RenameAccountController.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RenameAccountController.url = (args: { account: string | number } | [account: st
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 RenameAccountController.patch = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -53,7 +53,7 @@ RenameAccountController.patch = (args: { account: string | number } | [account: 
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 const RenameAccountControllerForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const RenameAccountControllerForm = (args: { account: string | number } | [accou
 
 /**
 * @see \App\Http\Controllers\RenameAccountController::__invoke
-* @see app/Http/Controllers/RenameAccountController.php:22
+* @see Http/Controllers/RenameAccountController.php:22
 * @route '/accounts/{account}'
 */
 RenameAccountControllerForm.patch = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

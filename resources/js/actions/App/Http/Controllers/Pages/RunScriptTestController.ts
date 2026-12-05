@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see Http/Controllers/Pages/RunScriptTestController.php:18
 * @route '/scripts/{profile}/draft/test'
 */
 const RunScriptTestController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RunScriptTestController.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see Http/Controllers/Pages/RunScriptTestController.php:18
 * @route '/scripts/{profile}/draft/test'
 */
 RunScriptTestController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RunScriptTestController.url = (args: { profile: string | number } | [profile: st
 
 /**
 * @see \App\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see Http/Controllers/Pages/RunScriptTestController.php:18
 * @route '/scripts/{profile}/draft/test'
 */
 RunScriptTestController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RunScriptTestController.post = (args: { profile: string | number } | [profile: s
 
 /**
 * @see \App\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see Http/Controllers/Pages/RunScriptTestController.php:18
 * @route '/scripts/{profile}/draft/test'
 */
 const RunScriptTestControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RunScriptTestControllerForm = (args: { profile: string | number } | [profi
 
 /**
 * @see \App\Http\Controllers\Pages\RunScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/RunScriptTestController.php:18
+* @see Http/Controllers/Pages/RunScriptTestController.php:18
 * @route '/scripts/{profile}/draft/test'
 */
 RunScriptTestControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

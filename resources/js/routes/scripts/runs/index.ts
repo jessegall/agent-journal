@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 showForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

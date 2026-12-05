@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 const SetStartDefaultsController = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SetStartDefaultsController.definition = {
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 SetStartDefaultsController.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SetStartDefaultsController.url = (args: { account: string | number } | [account:
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 SetStartDefaultsController.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SetStartDefaultsController.post = (args: { account: string | number } | [account
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 const SetStartDefaultsControllerForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SetStartDefaultsControllerForm = (args: { account: string | number } | [ac
 
 /**
 * @see \App\Http\Controllers\SetStartDefaultsController::__invoke
-* @see app/Http/Controllers/SetStartDefaultsController.php:22
+* @see Http/Controllers/SetStartDefaultsController.php:22
 * @route '/accounts/{account}/start-defaults'
 */
 SetStartDefaultsControllerForm.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

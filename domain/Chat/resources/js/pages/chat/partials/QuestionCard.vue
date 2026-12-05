@@ -6,7 +6,7 @@ import Card from "@components/layout/Card.vue";
 import Icon from "@components/icon/Icon.vue";
 import Textarea from "@components/form/Textarea.vue";
 import type { QuestionEntryData } from "@generated/types/chat";
-import { answer as answerRoute } from "@generated/routes/chat";
+import { replyToQuestion as answerRoute } from "@generated/routes/chat";
 
 /**
  * A question asked in the chat, as one card: its text, and for its target while it is open the choices in order or a

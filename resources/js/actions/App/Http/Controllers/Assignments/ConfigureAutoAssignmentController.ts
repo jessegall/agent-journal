@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Assignments\ConfigureAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
+* @see Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
 * @route '/assignments/auto/configure'
 */
 const ConfigureAutoAssignmentController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ConfigureAutoAssignmentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\ConfigureAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
+* @see Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
 * @route '/assignments/auto/configure'
 */
 ConfigureAutoAssignmentController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ConfigureAutoAssignmentController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\ConfigureAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
+* @see Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
 * @route '/assignments/auto/configure'
 */
 ConfigureAutoAssignmentController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ConfigureAutoAssignmentController.post = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \App\Http\Controllers\Assignments\ConfigureAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
+* @see Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
 * @route '/assignments/auto/configure'
 */
 const ConfigureAutoAssignmentControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ConfigureAutoAssignmentControllerForm = (options?: RouteQueryOptions): Rou
 
 /**
 * @see \App\Http\Controllers\Assignments\ConfigureAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
+* @see Http/Controllers/Assignments/ConfigureAutoAssignmentController.php:21
 * @route '/assignments/auto/configure'
 */
 ConfigureAutoAssignmentControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

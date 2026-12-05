@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see app/Http/Controllers/Hooks/NarrationController.php:22
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 const NarrationController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ NarrationController.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see app/Http/Controllers/Hooks/NarrationController.php:22
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 NarrationController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ NarrationController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see app/Http/Controllers/Hooks/NarrationController.php:22
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 NarrationController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ NarrationController.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see app/Http/Controllers/Hooks/NarrationController.php:22
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 const NarrationControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const NarrationControllerForm = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see app/Http/Controllers/Hooks/NarrationController.php:22
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 NarrationControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

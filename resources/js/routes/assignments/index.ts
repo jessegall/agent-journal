@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import auto from './auto'
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +36,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -46,7 +46,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -56,7 +56,7 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -66,7 +66,7 @@ showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\Assignments\AssignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/AssignRecordController.php:21
+* @see Http/Controllers/Assignments/AssignRecordController.php:21
 * @route '/assignments/assign'
 */
 export const assign = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -98,7 +98,7 @@ assign.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\AssignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/AssignRecordController.php:21
+* @see Http/Controllers/Assignments/AssignRecordController.php:21
 * @route '/assignments/assign'
 */
 assign.url = (options?: RouteQueryOptions) => {
@@ -107,7 +107,7 @@ assign.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\AssignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/AssignRecordController.php:21
+* @see Http/Controllers/Assignments/AssignRecordController.php:21
 * @route '/assignments/assign'
 */
 assign.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -117,7 +117,7 @@ assign.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Assignments\AssignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/AssignRecordController.php:21
+* @see Http/Controllers/Assignments/AssignRecordController.php:21
 * @route '/assignments/assign'
 */
 const assignForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -127,7 +127,7 @@ const assignForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Assignments\AssignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/AssignRecordController.php:21
+* @see Http/Controllers/Assignments/AssignRecordController.php:21
 * @route '/assignments/assign'
 */
 assignForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -139,7 +139,7 @@ assign.form = assignForm
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 export const reassign = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -154,7 +154,7 @@ reassign.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 reassign.url = (options?: RouteQueryOptions) => {
@@ -163,7 +163,7 @@ reassign.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 reassign.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -173,7 +173,7 @@ reassign.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 const reassignForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -183,7 +183,7 @@ const reassignForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\Assignments\ReassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/ReassignRecordController.php:22
+* @see Http/Controllers/Assignments/ReassignRecordController.php:22
 * @route '/assignments/reassign'
 */
 reassignForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -195,7 +195,7 @@ reassign.form = reassignForm
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 export const unassign = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -210,7 +210,7 @@ unassign.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 unassign.url = (options?: RouteQueryOptions) => {
@@ -219,7 +219,7 @@ unassign.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 unassign.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -229,7 +229,7 @@ unassign.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 const unassignForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -239,7 +239,7 @@ const unassignForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\Assignments\UnassignRecordController::__invoke
-* @see app/Http/Controllers/Assignments/UnassignRecordController.php:22
+* @see Http/Controllers/Assignments/UnassignRecordController.php:22
 * @route '/assignments/unassign'
 */
 unassignForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

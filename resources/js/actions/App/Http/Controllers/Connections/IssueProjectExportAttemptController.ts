@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 const IssueProjectExportAttemptController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ IssueProjectExportAttemptController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 IssueProjectExportAttemptController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ IssueProjectExportAttemptController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 IssueProjectExportAttemptController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ IssueProjectExportAttemptController.post = (options?: RouteQueryOptions): RouteD
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 const IssueProjectExportAttemptControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const IssueProjectExportAttemptControllerForm = (options?: RouteQueryOptions): R
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 IssueProjectExportAttemptControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

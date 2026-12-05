@@ -1,9 +1,44 @@
 #!/bin/sh
-# A mock for launchctl in tests: it records each call in $STAND_IN/launchctl-calls.log and starts nothing.
+# A launchd user agent stand-in.
 set -eu
+. "$(dirname "$0")/service-manager.sh"
 
 main() {
     printf '%s\n' "$*" >> "$STAND_IN/launchctl-calls.log"
+    record_arguments launchctl "$@"
+    if launchd_call "$@"; then
+        record_status launchctl 0
+    else
+        record_status launchctl "$?"
+    fi
+}
+
+launchd_call() {
+    local domain plist executable reservation
+    [ -f "$STAND_IN/supervisor-manager" ] || return 0
+    domain=gui/$(id -u)
+    [ ! -f "$STAND_IN/launchd-unavailable" ] || return 1
+    case "$1" in
+        print)
+            [ "$2" != "$domain" ] || return 0
+            [ -f "$STAND_IN/launchd-plist" ] || return 1
+            plist=$(cat "$STAND_IN/launchd-plist")
+            [ "$2" = "$domain/$(basename "$plist" .plist)" ] || return 1
+            executable=$(cat "$STAND_IN/supervisor-executable")
+            reservation=$(cat "$STAND_IN/supervisor-reservation")
+            [ ! -f "$STAND_IN/launchd-mismatch" ] || executable=/unrelated/run.sh
+            printf 'path = %s\nprogram = %s\narguments = {\n\t%s\n\t%s\n}\n' "$plist" "$executable" "$executable" "$reservation"
+            ;;
+        print-disabled)
+            [ "$2" = "$domain" ] || return 1
+            [ ! -f "$STAND_IN/launchd-disabled" ] || printf '"%s" => disabled\n' "$(cat "$STAND_IN/launchd-disabled")"
+            ;;
+        bootstrap)
+            [ "$2" = "$domain" ] && [ -f "$3" ] && [ ! -f "$STAND_IN/launchd-plist" ] || return 1
+            printf '%s\n' "$3" > "$STAND_IN/launchd-plist"
+            ;;
+        *) return 1 ;;
+    esac
 }
 
 main "$@"

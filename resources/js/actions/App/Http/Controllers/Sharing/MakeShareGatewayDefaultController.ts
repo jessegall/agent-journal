@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\MakeShareGatewayDefaultController::__invoke
-* @see app/Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
+* @see Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
 * @route '/sharing/gateways/{configuration}/default'
 */
 const MakeShareGatewayDefaultController = (args: { configuration: string | number } | [configuration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ MakeShareGatewayDefaultController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\MakeShareGatewayDefaultController::__invoke
-* @see app/Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
+* @see Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
 * @route '/sharing/gateways/{configuration}/default'
 */
 MakeShareGatewayDefaultController.url = (args: { configuration: string | number } | [configuration: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ MakeShareGatewayDefaultController.url = (args: { configuration: string | number 
 
 /**
 * @see \App\Http\Controllers\Sharing\MakeShareGatewayDefaultController::__invoke
-* @see app/Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
+* @see Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
 * @route '/sharing/gateways/{configuration}/default'
 */
 MakeShareGatewayDefaultController.post = (args: { configuration: string | number } | [configuration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ MakeShareGatewayDefaultController.post = (args: { configuration: string | number
 
 /**
 * @see \App\Http\Controllers\Sharing\MakeShareGatewayDefaultController::__invoke
-* @see app/Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
+* @see Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
 * @route '/sharing/gateways/{configuration}/default'
 */
 const MakeShareGatewayDefaultControllerForm = (args: { configuration: string | number } | [configuration: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const MakeShareGatewayDefaultControllerForm = (args: { configuration: string | n
 
 /**
 * @see \App\Http\Controllers\Sharing\MakeShareGatewayDefaultController::__invoke
-* @see app/Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
+* @see Http/Controllers/Sharing/MakeShareGatewayDefaultController.php:20
 * @route '/sharing/gateways/{configuration}/default'
 */
 MakeShareGatewayDefaultControllerForm.post = (args: { configuration: string | number } | [configuration: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

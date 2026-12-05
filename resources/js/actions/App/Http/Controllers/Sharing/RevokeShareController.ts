@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\RevokeShareController::__invoke
-* @see app/Http/Controllers/Sharing/RevokeShareController.php:20
+* @see Http/Controllers/Sharing/RevokeShareController.php:20
 * @route '/sharing/shares/{share}'
 */
 const RevokeShareController = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ RevokeShareController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\RevokeShareController::__invoke
-* @see app/Http/Controllers/Sharing/RevokeShareController.php:20
+* @see Http/Controllers/Sharing/RevokeShareController.php:20
 * @route '/sharing/shares/{share}'
 */
 RevokeShareController.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RevokeShareController.url = (args: { share: string | number } | [share: string |
 
 /**
 * @see \App\Http\Controllers\Sharing\RevokeShareController::__invoke
-* @see app/Http/Controllers/Sharing/RevokeShareController.php:20
+* @see Http/Controllers/Sharing/RevokeShareController.php:20
 * @route '/sharing/shares/{share}'
 */
 RevokeShareController.delete = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -53,7 +53,7 @@ RevokeShareController.delete = (args: { share: string | number } | [share: strin
 
 /**
 * @see \App\Http\Controllers\Sharing\RevokeShareController::__invoke
-* @see app/Http/Controllers/Sharing/RevokeShareController.php:20
+* @see Http/Controllers/Sharing/RevokeShareController.php:20
 * @route '/sharing/shares/{share}'
 */
 const RevokeShareControllerForm = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const RevokeShareControllerForm = (args: { share: string | number } | [share: st
 
 /**
 * @see \App\Http\Controllers\Sharing\RevokeShareController::__invoke
-* @see app/Http/Controllers/Sharing/RevokeShareController.php:20
+* @see Http/Controllers/Sharing/RevokeShareController.php:20
 * @route '/sharing/shares/{share}'
 */
 RevokeShareControllerForm.delete = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

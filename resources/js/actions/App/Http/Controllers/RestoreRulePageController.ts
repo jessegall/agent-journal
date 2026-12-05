@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 const RestoreRulePageController = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RestoreRulePageController.definition = {
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 RestoreRulePageController.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RestoreRulePageController.url = (args: { rule: string | number } | [rule: string
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 RestoreRulePageController.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RestoreRulePageController.post = (args: { rule: string | number } | [rule: strin
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 const RestoreRulePageControllerForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RestoreRulePageControllerForm = (args: { rule: string | number } | [rule: 
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 RestoreRulePageControllerForm.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

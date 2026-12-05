@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 const SignInAgainController = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SignInAgainController.definition = {
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 SignInAgainController.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SignInAgainController.url = (args: { account: string | number } | [account: stri
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 SignInAgainController.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SignInAgainController.post = (args: { account: string | number } | [account: str
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 const SignInAgainControllerForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SignInAgainControllerForm = (args: { account: string | number } | [account
 
 /**
 * @see \App\Http\Controllers\SignInAgainController::__invoke
-* @see app/Http/Controllers/SignInAgainController.php:22
+* @see Http/Controllers/SignInAgainController.php:22
 * @route '/accounts/{account}/sign-in-again'
 */
 SignInAgainControllerForm.post = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
