@@ -23,6 +23,7 @@ use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
+use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
 use App\Profiles\Models\Profile;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
@@ -506,6 +507,18 @@ final class TestJournal
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}\n", array_keys($folders), $folders);
         $this->app->make(Files::class)->write(FilePath::in(Place::Project, $list), implode('', $lines));
         $this->app['config']->set('project-exports.asked', $list);
+
+        return $this;
+    }
+
+    /**
+     * The journal runs on a server at this address rather than on the owner's machine.
+     */
+    public function hostedAt(string $address): self
+    {
+        $this->app['config']->set('app.url', $address);
+        $this->app->forgetInstance(AppContext::class);
+        $this->app->forgetScopedInstances();
 
         return $this;
     }

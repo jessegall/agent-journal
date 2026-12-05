@@ -1,4 +1,27 @@
-import { ListPageLayoutData } from '../core';
+import { ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData } from '../core';
+export type LocalCommandPage = {
+title: string,
+line: string,
+instructions: string[],
+issueLabel: string,
+waitingLine: string,
+connectingLine: string,
+expiredLine: string,
+backChoice: string,
+backLabel: string,
+awaitedAttempt?: ProjectExportAttemptData,
+readonly cursor: SetupCursorData,
+};
+export type ProjectsConnectedPage = {
+title: string,
+line: string,
+anotherChoice: string,
+anotherLabel: string,
+continueChoice: string,
+continueLabel: string,
+projectChoices: ProjectChoiceData[],
+readonly cursor: SetupCursorData,
+};
 export type ReadyPage = {
 title: string,
 line: string,
@@ -8,6 +31,7 @@ readonly cursor: SetupCursorData,
 export type SetupCursorData = {
 readonly runId: string,
 readonly revision: number,
+readonly stepKey: string,
 readonly setupTitle: string,
 readonly position: number,
 readonly stepCount: number,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { router, useHttp } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
+import { useIssuedCommand } from "@shared/issuedCommand";
 import type { Page } from "@inertiajs/core";
 import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
@@ -53,15 +54,12 @@ const { installation } = useAppContext();
 const isLocalInstallation = computed(() => !installation.value.isHosted);
 const emit = defineEmits<{ linked: [folderId: string] }>();
 
-type IssuedCommand = { attemptId: string; codeLine: string; expiresAt: string };
-
 const isOpen = ref(false);
 const chosen = ref<LinkWay | null>(null);
 const sawAttempt = ref(false);
 /** The repository picked on the GitHub screen, which Add project clones into a new project. */
 const repository = ref<RepositoryData | null>(null);
-/** The issued command, kept in this tab's memory only: no page prop, history entry or store ever holds its code. */
-const issued = ref<IssuedCommand | null>(null);
+const { issued, issuing, issue } = useIssuedCommand({ folderName: null as string | null });
 const notice = ref<string | null>(null);
 const searchName = ref("");
 const previousSearch = ref<string | null>(null);
@@ -90,7 +88,6 @@ const title = computed(() => {
 
     return chosen.value === null ? "Add project" : projectWays[chosen.value].title;
 });
-const issuing = useHttp({ folderName: null as string | null });
 /** The folders the agent daemon holds that are no project yet, ready to connect. */
 const listed = computed(() => props.exports.filter((folder) => folder.isBound && folder.status === null));
 const isReported = computed(() => props.attempt?.status === "reported");
@@ -184,17 +181,16 @@ function chooserNotice(error: unknown): string | null {
 async function issueCommand(folderName: string | null): Promise<void> {
     issuing.folderName = folderName;
 
-    try {
-        await issuing.post(folderAttempts().url, { onSuccess: takeCommand });
-    } catch {
+    const isIssued = await issue(folderAttempts().url, followCommand);
+
+    if (!isIssued) {
         notice.value = "The journal could not make a command: try again.";
         chosen.value = null;
     }
 }
 
-function takeCommand(command: unknown): void {
+function followCommand(): void {
     sawAttempt.value = false;
-    issued.value = command as IssuedCommand;
     router.reload({
         only: ["exportAttempt"],
         preserveErrors: true,

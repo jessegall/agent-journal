@@ -15,11 +15,13 @@ final readonly class SetupStep
     /**
      * @param  class-string<PageObject>  $page
      * @param  array<string, string>  $choices  each choice the page offers, by name, and the key of the step it leads to
+     * @param  array<string, string>  $outcomes  each outcome of what the step waits on, by name, and the step it leads to
      */
     public function __construct(
         public string $key,
         public string $page,
         public array $choices,
+        public array $outcomes,
         public bool $isLast,
     ) {}
 
@@ -31,7 +33,19 @@ final readonly class SetupStep
      */
     public static function page(string $key, string $page, array $choices): self
     {
-        return new self($key, $page, $choices, false);
+        return new self($key, $page, $choices, [], false);
+    }
+
+    /**
+     * A step that waits on a request it starts, and moves on by the request's outcome, or back through its choices.
+     *
+     * @param  class-string<PageObject>  $page
+     * @param  array<string, string>  $choices
+     * @param  array<string, string>  $outcomes
+     */
+    public static function waiting(string $key, string $page, array $choices, array $outcomes): self
+    {
+        return new self($key, $page, $choices, $outcomes, false);
     }
 
     /**
@@ -41,7 +55,17 @@ final readonly class SetupStep
      */
     public static function last(string $key, string $page): self
     {
-        return new self($key, $page, [], true);
+        return new self($key, $page, [], [], true);
+    }
+
+    /**
+     * The key of the step the outcome of what the step waits on leads to.
+     *
+     * @throws SetupRefused when the step has no such outcome
+     */
+    public function destinationAfter(string $outcome): string
+    {
+        return $this->outcomes[$outcome] ?? throw SetupRefused::unknownOutcome($outcome);
     }
 
     /**

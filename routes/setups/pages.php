@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Setups\ChooseSetupActionController;
 use App\Http\Controllers\Setups\CompleteSetupController;
+use App\Http\Controllers\Setups\ConfirmSetupFolderController;
 use App\Http\Controllers\Setups\DismissSetupController;
+use App\Http\Controllers\Setups\IssueSetupCommandLineController;
 use App\Http\Controllers\Setups\OpenSetupController;
 use App\Http\Controllers\Setups\RestartSetupController;
 use App\Http\Controllers\Setups\SetupsController;
@@ -16,6 +18,8 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.check:'.SettingsOwner
     Route::get('settings/setups', SetupsController::class)->name('settings.setups');
     Route::get('setups/{run}', ShowSetupController::class)->name('setups.show');
     Route::post('setups/{run}/choices/{choice}', ChooseSetupActionController::class)->name('setups.choose');
+    Route::post('setups/{run}/command-line', IssueSetupCommandLineController::class)->name('setups.command-line');
+    Route::post('setups/{run}/folder', ConfirmSetupFolderController::class)->name('setups.folder');
     Route::post('setups/{run}/open', OpenSetupController::class)->name('setups.open');
     Route::post('setups/{run}/dismiss', DismissSetupController::class)->name('setups.dismiss');
     Route::post('setups/{run}/restart', RestartSetupController::class)->name('setups.restart');

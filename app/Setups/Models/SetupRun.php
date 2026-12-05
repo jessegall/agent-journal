@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property CarbonImmutable|null $restarted_at
  * @property CarbonImmutable|null $dismissed_at
  * @property CarbonImmutable|null $completed_at
+ * @property string|null $wait_id
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  *
@@ -115,6 +116,23 @@ final class SetupRun extends JournalModel implements ReadableModel
     {
         $this->assertOpen();
         $this->step_key = $stepKey;
+        $this->wait_id = null;
+        $this->last_active_at = CarbonImmutable::now();
+        $this->revision++;
+        $this->saveAndAssert();
+        $this->raise(new SetupChanged($this->id, $this->revision));
+    }
+
+    /**
+     * The open run's step now waits on the request given, such as the folder report a one-time command asked for; a
+     * new request replaces the one it waited on before.
+     *
+     * @throws SetupRefused when the run is not open
+     */
+    public function waitOn(string $requestId): void
+    {
+        $this->assertOpen();
+        $this->wait_id = $requestId;
         $this->last_active_at = CarbonImmutable::now();
         $this->revision++;
         $this->saveAndAssert();
@@ -143,6 +161,7 @@ final class SetupRun extends JournalModel implements ReadableModel
     {
         $this->status = SetupStatus::Open;
         $this->step_key = $firstStep;
+        $this->wait_id = null;
         $this->generation++;
         $this->restarted_at = CarbonImmutable::now();
         $this->dismissed_at = null;
@@ -179,6 +198,20 @@ final class SetupRun extends JournalModel implements ReadableModel
         return SetupRunResource::from($this);
     }
 
+    // ----------[ Answers ]----------
+
+    /**
+     * The request the run's step waits on.
+     *
+     * @throws SetupRefused when the step waits on nothing yet
+     */
+    public function awaitedRequestId(): string
+    {
+        $this->assertWaiting();
+
+        return $this->wait_id;
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -188,6 +221,18 @@ final class SetupRun extends JournalModel implements ReadableModel
     {
         if ($this->revision !== $revision) {
             throw SetupRefused::changedMeanwhile();
+        }
+    }
+
+    /**
+     * @phpstan-assert !null $this->wait_id
+     *
+     * @throws SetupRefused when the run's step waits on nothing yet
+     */
+    public function assertWaiting(): void
+    {
+        if ($this->wait_id === null) {
+            throw SetupRefused::nothingAwaited();
         }
     }
 

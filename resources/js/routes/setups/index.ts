@@ -172,6 +172,154 @@ chooseForm.post = (args: { run: string | number, choice: string | number } | [ru
 choose.form = chooseForm
 
 /**
+* @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @route '/setups/{run}/command-line'
+*/
+export const commandLine = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: commandLine.url(args, options),
+    method: 'post',
+})
+
+commandLine.definition = {
+    methods: ["post"],
+    url: '/setups/{run}/command-line',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @route '/setups/{run}/command-line'
+*/
+commandLine.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { run: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            run: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        run: args.run,
+    }
+
+    return commandLine.definition.url
+            .replace('{run}', parsedArgs.run.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @route '/setups/{run}/command-line'
+*/
+commandLine.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: commandLine.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @route '/setups/{run}/command-line'
+*/
+const commandLineForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: commandLine.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
+* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @route '/setups/{run}/command-line'
+*/
+commandLineForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: commandLine.url(args, options),
+    method: 'post',
+})
+
+commandLine.form = commandLineForm
+
+/**
+* @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @route '/setups/{run}/folder'
+*/
+export const folder = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: folder.url(args, options),
+    method: 'post',
+})
+
+folder.definition = {
+    methods: ["post"],
+    url: '/setups/{run}/folder',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @route '/setups/{run}/folder'
+*/
+folder.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { run: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            run: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        run: args.run,
+    }
+
+    return folder.definition.url
+            .replace('{run}', parsedArgs.run.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @route '/setups/{run}/folder'
+*/
+folder.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: folder.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @route '/setups/{run}/folder'
+*/
+const folderForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: folder.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\ConfirmSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ConfirmSetupFolderController.php:20
+* @route '/setups/{run}/folder'
+*/
+folderForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: folder.url(args, options),
+    method: 'post',
+})
+
+folder.form = folderForm
+
+/**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
 * @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
@@ -470,6 +618,8 @@ finish.form = finishForm
 const setups = {
     show: Object.assign(show, show),
     choose: Object.assign(choose, choose),
+    commandLine: Object.assign(commandLine, commandLine),
+    folder: Object.assign(folder, folder),
     open: Object.assign(open, open),
     dismiss: Object.assign(dismiss, dismiss),
     restart: Object.assign(restart, restart),

@@ -21,9 +21,9 @@ import HintText from "@components/Text/HintText.vue";
  * page on its own; on a project whose folder is verified the owner sets each agent's access there.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: ProjectPageTargetData; exports: ProjectExportListItemData[] }>();
+const props = defineProps<{ target: ProjectPageTargetData; exportItems: ProjectExportListItemData[] }>();
 // The connected folder of the project, read from the page's folders.
-const folder = computed(() => props.exports.find((row) => row.projectId === props.target.project.id) ?? null);
+const folder = computed(() => props.exportItems.find((row) => row.projectId === props.target.project.id) ?? null);
 // A refused change, such as agents still working in the project, comes back as the page's errors.
 const page = usePage<{ errors: Record<string, string> }>();
 const project = computed(() => props.target.project);
@@ -36,7 +36,7 @@ function removeTree(tree: string): void {
 }
 
 function removeProject(): void {
-    sendPageAction(remove(project.value.id), {}, { only: ["projects", "layout", "target", "exports", "machineFolders"] });
+    sendPageAction(remove(project.value.id), {}, { only: ["projects", "layout", "target", "exportItems", "machineFolders"] });
 }
 </script>
 

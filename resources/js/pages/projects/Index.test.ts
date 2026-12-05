@@ -115,8 +115,8 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
     });
 }
 
-function mountReader(target: ProjectPageTargetData, exports: ProjectExportListItemData[] = []) {
-    return mount(ProjectReader, { props: { target, exports } });
+function mountReader(target: ProjectPageTargetData, exportItems: ProjectExportListItemData[] = []) {
+    return mount(ProjectReader, { props: { target, exportItems } });
 }
 
 describe("the Projects page", () => {

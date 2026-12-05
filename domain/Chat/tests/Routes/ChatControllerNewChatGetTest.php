@@ -36,6 +36,17 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_project_linked_on_another_machine_names_that_folder(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $folder = $this->journal->linkedFolder('/Users/lee/tunler', 'lees-mac');
+        $item = ProjectListItem::of($folder->project_id, 'tunler', 'lees-mac: /Users/lee/tunler');
+
+        $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('projectChoices.0.item', $item->toArray())->etc(),
+        );
+    }
+
     public function test_the_page_shows_the_chat_bar_and_no_conversation(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');

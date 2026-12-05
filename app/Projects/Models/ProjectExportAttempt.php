@@ -297,6 +297,14 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     }
 
     /**
+     * The acting owner's request with this id, when it belongs to that owner.
+     */
+    public static function findOfActor(string $attemptId): self|null
+    {
+        return self::query()->whereKey($attemptId)->first();
+    }
+
+    /**
      * The acting owner's request, locked for a change.
      */
     public static function findLockedOfActor(string $attemptId): self|null

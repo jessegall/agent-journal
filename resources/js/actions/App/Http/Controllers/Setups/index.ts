@@ -1,6 +1,8 @@
 import SetupsController from './SetupsController'
 import ShowSetupController from './ShowSetupController'
 import ChooseSetupActionController from './ChooseSetupActionController'
+import IssueSetupCommandLineController from './IssueSetupCommandLineController'
+import ConfirmSetupFolderController from './ConfirmSetupFolderController'
 import OpenSetupController from './OpenSetupController'
 import DismissSetupController from './DismissSetupController'
 import RestartSetupController from './RestartSetupController'
@@ -10,6 +12,8 @@ const Setups = {
     SetupsController: Object.assign(SetupsController, SetupsController),
     ShowSetupController: Object.assign(ShowSetupController, ShowSetupController),
     ChooseSetupActionController: Object.assign(ChooseSetupActionController, ChooseSetupActionController),
+    IssueSetupCommandLineController: Object.assign(IssueSetupCommandLineController, IssueSetupCommandLineController),
+    ConfirmSetupFolderController: Object.assign(ConfirmSetupFolderController, ConfirmSetupFolderController),
     OpenSetupController: Object.assign(OpenSetupController, OpenSetupController),
     DismissSetupController: Object.assign(DismissSetupController, DismissSetupController),
     RestartSetupController: Object.assign(RestartSetupController, RestartSetupController),

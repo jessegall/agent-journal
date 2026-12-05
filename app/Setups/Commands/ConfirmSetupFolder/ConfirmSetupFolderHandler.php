@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Setups\Commands\ConfirmSetupFolder;
+
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
+use App\Setups\Models\SetupRun;
+use App\Setups\SetupCatalogue;
+use Generator;
+
+#[AtomicChildren('The folder becomes a project in the transaction that moves the run on.')]
+final readonly class ConfirmSetupFolderHandler implements CommandHandler
+{
+    public function __construct(private SetupCatalogue $setups) {}
+
+    /**
+     * @return Generator<int, ConfirmProjectExportAttemptCommand, string, void>
+     */
+    public function handle(ConfirmSetupFolderCommand $command): Generator
+    {
+        $run = SetupRun::findOfOwnerLocked($command->runId);
+        $run->assertRevision($command->revision);
+        $step = $this->setups->find($run->setup_key)->step($run->step_key);
+        $destination = $step->destinationAfter(ConfirmSetupFolderCommand::CONNECTED);
+
+        yield new ConfirmProjectExportAttemptCommand($run->awaitedRequestId());
+
+        $run->enter($destination);
+    }
+}

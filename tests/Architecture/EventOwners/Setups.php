@@ -17,6 +17,7 @@ return [
             'SetupRun::create',
             'SetupRun::open',
             'SetupRun::enter',
+            'SetupRun::waitOn',
             'SetupRun::dismiss',
             'SetupRun::restart',
             'SetupRun::complete',

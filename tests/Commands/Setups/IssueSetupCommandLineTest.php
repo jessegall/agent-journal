@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Setups;
+
+use App\Projects\Enums\ProjectExportAttemptStatus;
+use App\Projects\Models\ProjectExportAttempt;
+use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
+use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
+use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Exceptions\SetupRefused;
+use App\Setups\Models\SetupRun;
+use App\Setups\WelcomeSetup;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The hosted welcome's local project step hands out a one-time command and waits on the folder it reports; a newer
+ * command replaces the one before, and a page showing an older revision is refused.
+ */
+#[TestsCommand(IssueSetupCommandLineCommand::class)]
+final class IssueSetupCommandLineTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_run_waits_on_the_folder_request_the_command_makes(): void
+    {
+        $run = $this->runAtLocalCommand();
+
+        $attemptId = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 2, 'digest-1'));
+
+        $run->refresh();
+        $attempt = ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId);
+        $this->assertSame([$attemptId, 3], [$run->wait_id, $run->revision]);
+        $this->assertSame(ProjectExportAttemptStatus::Waiting, $attempt->status);
+    }
+
+    public function test_a_new_command_replaces_the_request_the_run_waited_on(): void
+    {
+        $run = $this->runAtLocalCommand();
+        $first = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 2, 'digest-1'));
+
+        $second = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-2'));
+
+        $this->assertSame($second, $run->refresh()->wait_id);
+        $this->assertNotSame($first, $second);
+    }
+
+    public function test_a_page_showing_an_older_revision_is_refused(): void
+    {
+        $run = $this->runAtLocalCommand();
+
+        $this->expectExceptionObject(SetupRefused::changedMeanwhile());
+
+        $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 1, 'digest-1'));
+    }
+
+    /**
+     * The owner's hosted welcome run, moved on to the step that connects a local project.
+     */
+    private function runAtLocalCommand(): SetupRun
+    {
+        $this->journal->owner()->hostedAt('https://journal.example.com')->asOwner(new OfferSetupsCommand());
+        $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
+        $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'continue'));
+
+        return $run->refresh();
+    }
+}

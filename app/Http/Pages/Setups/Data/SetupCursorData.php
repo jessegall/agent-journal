@@ -19,6 +19,7 @@ final class SetupCursorData extends Data
         #[Ulid]
         public readonly string $runId,
         public readonly int $revision,
+        public readonly string $stepKey,
         public readonly string $setupTitle,
         public readonly int $position,
         public readonly int $stepCount,

@@ -7,6 +7,7 @@ namespace App\Http\Pages\Projects\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Projects\Data\ProjectChoiceData;
 use App\Projects\Data\ProjectData;
+use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
 
@@ -34,23 +35,49 @@ final class ProjectChoicesResolver extends Resolver
         $ids = array_map(fn (ProjectData $project) => $project->id, $projects);
         $folders = ProjectFolder::findReadyOfProjects($ids);
         $paths = $this->folderPaths();
+        $machinePaths = $this->machineFolderPaths();
 
         return array_map(
-            fn (ProjectData $project) => $this->choiceOf($project, $folders, $paths),
+            fn (ProjectData $project) => $this->choiceOf($project, $folders, $paths, $machinePaths),
             $projects,
         );
     }
 
     /**
+     * A project linked to a folder of another machine names that folder; one the journal reaches names its own.
+     *
      * @param  array<string, ProjectFolder>  $folders
      * @param  array<string, string>  $paths
+     * @param  array<string, string>  $machinePaths
      */
-    private function choiceOf(ProjectData $project, array $folders, array $paths): ProjectChoiceData
-    {
+    private function choiceOf(
+        ProjectData $project,
+        array $folders,
+        array $paths,
+        array $machinePaths,
+    ): ProjectChoiceData {
         $folder = $folders[$project->id] ?? null;
         $folderPath = $folder === null ? null : ($paths[$folder->export_id] ?? null);
+        $shownPath = $folderPath ?? $machinePaths[$project->id] ?? null;
 
-        return ProjectChoiceData::forProject($project, $folder, $folderPath);
+        return ProjectChoiceData::forProject($project, $folder, $shownPath);
+    }
+
+    /**
+     * Where each project linked from another machine lives there, by project: the machine's name and its path.
+     *
+     * @return array<string, string>
+     */
+    private function machineFolderPaths(): array
+    {
+        $paths = [];
+
+        foreach (HostMachineFolder::findLinked() as $folder) {
+            $linked = $folder->asResource();
+            $paths[$linked->projectId] = "{$linked->hostMachineName}: {$linked->path}";
+        }
+
+        return $paths;
     }
 
     /**

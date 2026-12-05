@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Setups;
+
+use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
+use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Models\SetupRun;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+#[TestsRoute('POST', 'setups.folder')]
+final class ConfirmSetupFolderControllerFolderPostTest extends GuardedRouteEntryTestCase
+{
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->user('Member')->asOwner(new OfferSetupsCommand());
+        $run = SetupRun::query()->acrossActors()->firstOrFail();
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['run' => $run->id])
+            ->payload(['revision' => 3])
+            ->expects(ConfirmSetupFolderCommand::class, ['runId' => $run->id, 'revision' => 3])
+            ->hiddenFrom('Member');
+    }
+}

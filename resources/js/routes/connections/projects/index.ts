@@ -4,7 +4,7 @@ import folderSearch4592c9 from './folder-search'
 import agents from './agents'
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:25
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 export const folderAttempts = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -19,7 +19,7 @@ folderAttempts.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:25
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 folderAttempts.url = (options?: RouteQueryOptions) => {
@@ -28,7 +28,7 @@ folderAttempts.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:25
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 folderAttempts.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -38,7 +38,7 @@ folderAttempts.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:25
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 const folderAttemptsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -48,7 +48,7 @@ const folderAttemptsForm = (options?: RouteQueryOptions): RouteFormDefinition<'p
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:25
+* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 folderAttemptsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

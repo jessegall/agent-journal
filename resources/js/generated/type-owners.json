@@ -1014,6 +1014,18 @@
         "module": "generated/types/setups/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Setups\\LocalCommandPage",
+        "owner": "setups",
+        "symbol": "LocalCommandPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\ProjectsConnectedPage",
+        "owner": "setups",
+        "symbol": "ProjectsConnectedPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Setups\\ReadyPage",
         "owner": "setups",
         "symbol": "ReadyPage",

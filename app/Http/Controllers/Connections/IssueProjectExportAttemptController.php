@@ -7,12 +7,9 @@ namespace App\Http\Controllers\Connections;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Handover\OneTimeCode;
-use App\Http\Handover\ScriptLine;
+use App\Http\Projects\IssuedCommandLine;
 use App\Http\Requests\Connections\IssueProjectExportAttemptRequest;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Projects\Models\ProjectExportAttempt;
-use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -26,18 +23,12 @@ final readonly class IssueProjectExportAttemptController
         IssueProjectExportAttemptRequest $request,
         CommandBus $commands,
         OneTimeCode $codes,
-        UrlGenerator $urls,
+        IssuedCommandLine $commandLine,
     ): JsonResponse {
         $code = $codes->make();
         $digest = $codes->digestOf($code);
         $attemptId = $commands->run(new IssueProjectExportAttemptCommand($digest, $request->folderName()));
-        $scriptAddress = $urls->route('connections.projects.folder-script', ['code' => $code]);
-        $expiresAt = CarbonImmutable::now()->addMinutes(ProjectExportAttempt::MINUTE_LIMIT)->toIso8601String();
-        $codeLine = ScriptLine::for($scriptAddress);
 
-        return new JsonResponse(
-            ['attemptId' => $attemptId, 'codeLine' => $codeLine, 'expiresAt' => $expiresAt],
-            headers: ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'],
-        );
+        return $commandLine->responseFor($code, $attemptId);
     }
 }

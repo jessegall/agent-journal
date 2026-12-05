@@ -26,6 +26,16 @@ final class SetupRefused extends RuntimeException
         return new self('This setup can only be finished from its last step.');
     }
 
+    public static function nothingAwaited(): self
+    {
+        return new self('This step of the setup waits on nothing: start its request first.');
+    }
+
+    public static function unknownOutcome(string $outcome): self
+    {
+        return new self("This step has no outcome named {$outcome}.");
+    }
+
     public static function unknownChoice(string $choice): self
     {
         return new self("This step offers no choice named {$choice}.");

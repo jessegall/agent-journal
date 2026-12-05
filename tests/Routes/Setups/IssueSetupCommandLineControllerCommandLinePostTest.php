@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Setups;
+
+use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
+use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Models\SetupRun;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+#[TestsRoute('POST', 'setups.command-line')]
+final class IssueSetupCommandLineControllerCommandLinePostTest extends GuardedRouteEntryTestCase
+{
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->user('Member')->asOwner(new OfferSetupsCommand());
+        $run = SetupRun::query()->acrossActors()->firstOrFail();
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['run' => $run->id])
+            ->payload(['revision' => 2])
+            ->expects(IssueSetupCommandLineCommand::class, ['runId' => $run->id, 'revision' => 2])
+            ->reply(IssueSetupCommandLineCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1ca')
+            ->hiddenFrom('Member');
+    }
+}

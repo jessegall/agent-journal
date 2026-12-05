@@ -32,6 +32,7 @@ final class SetupCursorResolver extends Resolver
         return new SetupCursorData(
             runId: $run->id,
             revision: $run->revision,
+            stepKey: $run->step_key,
             setupTitle: $setup->title,
             position: $position,
             stepCount: $stepCount,
