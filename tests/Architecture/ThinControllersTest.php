@@ -14,21 +14,10 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class ThinControllersTest extends TestCase
 {
-    private const string BASELINE = 'tests/Architecture/Support/thin-controllers-baseline.txt';
-
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
-    public function test_no_controller_action_outside_the_baseline_decides_or_runs_two_commands(): void
+    public function test_no_controller_action_decides_or_runs_two_commands(): void
     {
-        $new = array_diff($this->projectFaults(), $this->baseline());
-
-        $this->assertNoResults(array_values($new), 'Move the decision into a command or a resolver: ');
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $stale = array_diff($this->baseline(), $this->projectFaults());
-
-        $this->assertNoResults(array_values($stale), 'Remove the line from the baseline: ');
+        $this->assertNoResults($this->projectFaults(), 'Move the decision into a command or a resolver: ');
     }
 
     public function test_a_deciding_action_and_one_running_two_commands_are_listed(): void
@@ -53,16 +42,6 @@ final class ThinControllersTest extends TestCase
         $actions = array_map(fn (string $fault) => explode("\t", $fault)[1], $this->faultsIn($folders));
 
         return array_values(array_unique($actions));
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function baseline(): array
-    {
-        $lines = file(base_path(self::BASELINE), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
-
-        return array_values(array_filter($lines, fn (string $line) => ! str_starts_with($line, '#')));
     }
 
     /**

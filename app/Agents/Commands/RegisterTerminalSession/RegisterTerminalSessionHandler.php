@@ -48,8 +48,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     public function handle(RegisterTerminalSessionCommand $command): Generator
     {
-        $folder = HostMachineFolder::findLinkedWithId($command->hostMachineFolderId)
-            ?? throw ProjectFolderRefused::folderUnlinked();
+        $linked = HostMachineFolder::findLinkedWithId($command->hostMachineFolderId);
+        $folder = $linked->getOrThrow(ProjectFolderRefused::folderUnlinked());
 
         $driver = $this->drivers->terminalOfHostCommand($command->hostCommand);
         $this->assertOffered($driver, $command);

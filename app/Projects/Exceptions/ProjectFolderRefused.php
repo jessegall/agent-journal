@@ -50,11 +50,6 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self('This request to add a folder has ended: copy a new link command from the Projects page and run it in the folder.', RefusalCode::Conflict);
     }
 
-    public static function codeUnknown(): self
-    {
-        return new self('This link command no longer works: copy a new one from the Projects page.', RefusalCode::RecordUnavailable);
-    }
-
     public static function exportRequested(string $export): self
     {
         return new self("A folder named {$export} is asked for already: choose another name.", RefusalCode::Conflict);

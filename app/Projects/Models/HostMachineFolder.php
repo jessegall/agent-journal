@@ -15,6 +15,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 
 /**
  * A folder on another machine that its owner linked to the journal by running the folder line there: the project it
@@ -104,10 +105,14 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
 
     /**
      * The linked folder with the id; none for a removed one.
+     *
+     * @return Option<self>
      */
-    public static function findLinkedWithId(string $id): self|null
+    public static function findLinkedWithId(string $id): Option
     {
-        return self::query()->acrossActors()->linked()->whereKey($id)->first();
+        $folder = self::query()->acrossActors()->linked()->whereKey($id)->first();
+
+        return Option::fromValue($folder);
     }
 
     /**

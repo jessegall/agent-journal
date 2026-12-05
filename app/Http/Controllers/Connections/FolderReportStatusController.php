@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Http\Handover\OneTimeCode;
+use App\Http\Responses\PlainTextResponse;
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Models\ProjectExportAttempt;
 use Illuminate\Http\Request;
@@ -20,9 +21,6 @@ final readonly class FolderReportStatusController
         $status = ProjectExportAttempt::resolveFolderReportStatus($this->codes->digestOf($bearer));
         $httpStatus = $status === FolderReportStatus::Unavailable ? Response::HTTP_NOT_FOUND : Response::HTTP_OK;
 
-        return new Response($status->value."\n", $httpStatus, [
-            'Cache-Control' => 'no-store',
-            'Content-Type' => 'text/plain; charset=utf-8',
-        ]);
+        return new PlainTextResponse($status->value."\n", $httpStatus);
     }
 }

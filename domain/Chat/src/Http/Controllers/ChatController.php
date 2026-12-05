@@ -8,9 +8,8 @@ use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
-use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Http\Support\ChatHome;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * The chat pages, addressed by inbox: the chat home opens the newest chat, or with none the start of a new one; a chat
@@ -22,15 +21,9 @@ final readonly class ChatController
 
     public const string NEW_CHAT_PAGE = NewChatPage::COMPONENT;
 
-    public function home(ChatCatalogue $chats, Redirector $redirect): ChatPage|RedirectResponse
+    public function home(ChatHome $home): ChatPage|RedirectResponse
     {
-        $newest = $chats->joined()->reorder()->newestFirst()->first();
-
-        if ($newest !== null) {
-            return $redirect->route('chat.conversation', ['conversation' => $newest->id]);
-        }
-
-        return ChatPage::from();
+        return $home->response();
     }
 
     public function newChat(): NewChatPage

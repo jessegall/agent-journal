@@ -16,6 +16,7 @@ use Domain\Integrations\Events\GithubHandoverChanged;
 use Domain\Integrations\Resources\GithubHandoverResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 
 /**
  * An owner's request to connect GitHub with the GitHub CLI's login on a machine: it waits for the script of its one
@@ -94,6 +95,18 @@ final class GithubHandover extends JournalModel implements ReadableModel
     public static function findWaitingByDigest(string $codeDigest): self|null
     {
         return self::query()->acrossActors()->waitingOn($codeDigest)->lockForUpdate()->first();
+    }
+
+    /**
+     * The live handover waiting on the code of this digest; none when no handover waits on it.
+     *
+     * @return Option<self>
+     */
+    public static function findWaitingOn(string $codeDigest): Option
+    {
+        $handover = self::query()->acrossActors()->waitingOn($codeDigest)->first();
+
+        return Option::fromValue($handover);
     }
 
     /**

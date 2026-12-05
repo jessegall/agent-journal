@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
+use App\Http\Responses\PlainTextResponse;
+use Illuminate\Http\Response;
 use RuntimeException;
 
 /**
@@ -15,5 +17,13 @@ final class GithubHandoverRefused extends RuntimeException implements CommandRef
     public static function codeUnknown(): self
     {
         return new self('This line is no longer valid: return to the journal and get a new line.');
+    }
+
+    /**
+     * The handover's script on the owner's machine prints the refusal as it reads.
+     */
+    public function render(): Response
+    {
+        return new PlainTextResponse($this->getMessage(), Response::HTTP_UNAUTHORIZED);
     }
 }

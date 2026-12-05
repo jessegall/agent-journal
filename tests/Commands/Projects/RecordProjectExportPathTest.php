@@ -8,7 +8,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
 use App\Projects\Enums\ProjectExportAttemptStatus;
-use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Models\ProjectExportAttempt;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -55,7 +55,7 @@ final class RecordProjectExportPathTest extends TestCase
         $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null));
         $this->recordPath('digest-1');
 
-        $this->expectExceptionObject(ProjectFolderRefused::codeUnknown());
+        $this->expectExceptionObject(FolderReportRefused::codeUnknown());
 
         $this->recordPath('digest-1');
     }
@@ -66,7 +66,7 @@ final class RecordProjectExportPathTest extends TestCase
         $later = CarbonImmutable::now()->addMinutes(ProjectExportAttempt::MINUTE_LIMIT + 1);
         $this->journal->travelTo($later);
 
-        $this->expectExceptionObject(ProjectFolderRefused::codeUnknown());
+        $this->expectExceptionObject(FolderReportRefused::codeUnknown());
 
         $this->recordPath('digest-1');
     }

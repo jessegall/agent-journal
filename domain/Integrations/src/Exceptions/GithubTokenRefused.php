@@ -4,22 +4,56 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Exceptions;
 
-use App\Bus\Contracts\CommandRefusal;
+use App\Http\Responses\PlainTextResponse;
+use App\Notifications\Contracts\Refusals\FieldRefusal;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use RuntimeException;
 use Throwable;
 
 /**
- * GitHub did not accept the token, or did not answer, so no account is connected with it.
+ * GitHub did not accept the token, or did not answer, so no account is connected with it. A form shows it beside the
+ * field it names; a script on the owner's machine prints it as it reads.
  */
-final class GithubTokenRefused extends RuntimeException implements CommandRefusal
+final class GithubTokenRefused extends RuntimeException implements FieldRefusal
 {
-    public static function badCredentials(): self
+    private function __construct(string $message, private readonly string $formField, Throwable|null $cause = null)
     {
-        return new self('GitHub did not accept this token. Check that it is whole and has not expired.');
+        parent::__construct($message, 0, $cause);
     }
 
-    public static function unanswered(Throwable|null $cause = null): self
+    public static function badCredentials(string $formField): self
     {
-        return new self('GitHub did not answer, so the token could not be checked. Try again in a moment.', 0, $cause);
+        return new self('GitHub did not accept this token. Check that it is whole and has not expired.', $formField);
+    }
+
+    public static function unanswered(string $formField, Throwable|null $cause = null): self
+    {
+        $message = 'GitHub did not answer, so the token could not be checked. Try again in a moment.';
+
+        return new self($message, $formField, $cause);
+    }
+
+    public function field(): string
+    {
+        return $this->formField;
+    }
+
+    public function fieldError(): string
+    {
+        return $this->getMessage();
+    }
+
+    /**
+     * A script's request, which has no session, reads the refusal as plain text; a page's is answered by the web's
+     * refusal rendering.
+     */
+    public function render(Request $request): Response|null
+    {
+        if ($request->hasSession()) {
+            return null;
+        }
+
+        return new PlainTextResponse($this->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 }

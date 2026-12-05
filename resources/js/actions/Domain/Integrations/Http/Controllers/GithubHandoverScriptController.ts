@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 const GithubHandoverScriptController = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ GithubHandoverScriptController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 GithubHandoverScriptController.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ GithubHandoverScriptController.url = (args: { code: string | number } | [code: s
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 GithubHandoverScriptController.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ GithubHandoverScriptController.get = (args: { code: string | number } | [code: s
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 GithubHandoverScriptController.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ GithubHandoverScriptController.head = (args: { code: string | number } | [code: 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 const GithubHandoverScriptControllerForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const GithubHandoverScriptControllerForm = (args: { code: string | number } | [c
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 GithubHandoverScriptControllerForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ GithubHandoverScriptControllerForm.get = (args: { code: string | number } | [cod
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 GithubHandoverScriptControllerForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -9,7 +9,6 @@ use Domain\Chat\Http\Controllers\AgentChatsController;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
 use Domain\Chat\Http\Controllers\ChangeAgentProjectsController;
 use Domain\Chat\Http\Controllers\ChatController;
-use Domain\Chat\Http\Controllers\DockController;
 use Domain\Chat\Http\Controllers\Membership\AddParticipantController;
 use Domain\Chat\Http\Controllers\Membership\CloseChatController;
 use Domain\Chat\Http\Controllers\Membership\CreateGroupChatController;
@@ -75,9 +74,6 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
 
     Route::post('chat/questions/answer', AnswerQuestionController::class)
         ->name('chat.answer');
-
-    Route::post('chat/dock', DockController::class)
-        ->name('chat.dock');
 
     Route::post('chat/dock/remove', UndockController::class)
         ->name('chat.undock');

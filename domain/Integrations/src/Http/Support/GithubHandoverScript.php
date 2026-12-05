@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
+use App\Http\Exceptions\ConnectionAddressMissing;
+use App\Http\Handover\OneTimeCode;
+use Domain\Integrations\Models\GithubHandover;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;
 use SensitiveParameter;
@@ -14,10 +17,17 @@ use SensitiveParameter;
  */
 final readonly class GithubHandoverScript
 {
-    public function __construct(private Factory $views, private UrlGenerator $urls) {}
+    public function __construct(private Factory $views, private UrlGenerator $urls, private OneTimeCode $codes) {}
 
+    /**
+     * @throws ConnectionAddressMissing when no live handover waits on the code
+     */
     public function text(#[SensitiveParameter] string $code): string
     {
+        if (! GithubHandover::isWaitingFor($this->codes->digestOf($code))) {
+            throw ConnectionAddressMissing::oneTimeCode();
+        }
+
         $values = [
             'code' => $code,
             'handoverAddress' => $this->urls->route('integrations.github-handover'),

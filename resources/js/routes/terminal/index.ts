@@ -181,7 +181,7 @@ bundleContent.form = bundleContentForm
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 export const sessions = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ sessions.definition = {
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 sessions.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ sessions.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:20
 * @route '/terminal/sessions'
 */
 sessionsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

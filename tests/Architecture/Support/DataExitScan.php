@@ -13,8 +13,10 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Interface_;
+use PhpParser\Node\Stmt\Trait_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
@@ -63,7 +65,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-23';
+        return 'data-exits-25';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -85,6 +87,24 @@ final readonly class DataExitScan implements FileScan
                 'returns' => self::returnTypesOf($class),
                 'sends' => self::sentTypesOf($class, $file->path),
                 'stores' => self::storedTypesOf($class, $file->path),
+            ];
+        }
+
+        // A trait's methods run in the classes that use it, so what they send leaves the server too.
+        foreach ($finder->findInstanceOf($file->statements, Trait_::class) as $trait) {
+            if ($trait->namespacedName === null) {
+                continue;
+            }
+
+            $results[] = [
+                'type' => $trait->namespacedName->toString(),
+                'base' => null,
+                'isTyped' => false,
+                'holds' => [],
+                'parent' => null,
+                'returns' => self::returnTypesOf($trait),
+                'sends' => self::sentTypesOf($trait, $file->path),
+                'stores' => [],
             ];
         }
 
@@ -173,7 +193,7 @@ final readonly class DataExitScan implements FileScan
      *
      * @return array<string, string>
      */
-    private static function importsAbove(Class_ $class): array
+    private static function importsAbove(ClassLike $class): array
     {
         $node = $class->getAttribute('parent');
         $statements = $node instanceof Node\Stmt\Namespace_ ? $node->stmts : [];
@@ -248,12 +268,13 @@ final readonly class DataExitScan implements FileScan
      *
      * @return list<string>
      */
-    private static function sentTypesOf(Class_ $class, string $path): array
+    private static function sentTypesOf(ClassLike $class, string $path): array
     {
         $finder = new NodeFinder();
         $types = [];
 
-        if (preg_match(self::EXIT_FOLDER, $path) === 1) {
+        // What a class in an exit folder answers leaves the server; a trait's methods answer the class that uses it.
+        if ($class instanceof Class_ && preg_match(self::EXIT_FOLDER, $path) === 1) {
             foreach ($class->getMethods() as $method) {
                 if (! $method->isPublic()) {
                     continue;
@@ -307,7 +328,7 @@ final readonly class DataExitScan implements FileScan
      *
      * @return list<string>
      */
-    private static function serializedIn(Class_ $class): array
+    private static function serializedIn(ClassLike $class): array
     {
         $finder = new NodeFinder();
         $properties = self::propertyTypesOf($class);
@@ -349,7 +370,7 @@ final readonly class DataExitScan implements FileScan
      *
      * @return array<string, list<string>>
      */
-    private static function returnTypesOf(Class_ $class): array
+    private static function returnTypesOf(ClassLike $class): array
     {
         $returns = [];
 
@@ -367,7 +388,7 @@ final readonly class DataExitScan implements FileScan
      *
      * @return list<string>
      */
-    private static function documentedReturnsOf(ClassMethod $method, Class_ $class): array
+    private static function documentedReturnsOf(ClassMethod $method, ClassLike $class): array
     {
         $comment = (string) $method->getDocComment()?->getText();
 
@@ -389,7 +410,7 @@ final readonly class DataExitScan implements FileScan
      *
      * @return list<string>
      */
-    private static function namedForBuildingIn(Class_ $class): array
+    private static function namedForBuildingIn(ClassLike $class): array
     {
         $types = [];
 
@@ -416,7 +437,7 @@ final readonly class DataExitScan implements FileScan
      *
      * @return array<string, list<string>>
      */
-    private static function propertyTypesOf(Class_ $class): array
+    private static function propertyTypesOf(ClassLike $class): array
     {
         $types = [];
 

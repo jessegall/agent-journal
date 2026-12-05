@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\States\Exceptions;
 
+use App\Drivers\Hooks\Concerns\RendersHookFailure;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -13,8 +15,15 @@ use Throwable;
  */
 final class IncomingWorkFailed extends RuntimeException
 {
+    use RendersHookFailure;
+
     public static function forWork(string $class, Throwable $cause): self
     {
         return new self("The incoming work {$class} failed: {$cause->getMessage()}", 0, $cause);
+    }
+
+    protected function hookStatus(): int
+    {
+        return Response::HTTP_SERVICE_UNAVAILABLE;
     }
 }

@@ -17,10 +17,6 @@ final readonly class TerminalBundleController
     {
         $archive = $bundle->archiveOf($digest);
 
-        if ($archive === null) {
-            return new Response('', 404);
-        }
-
         return new Response($archive, 200, ['Content-Type' => 'application/x-tar', 'Cache-Control' => 'no-store']);
     }
 }

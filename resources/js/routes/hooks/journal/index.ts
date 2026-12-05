@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:28
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 export const agentNarrated = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ agentNarrated.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:28
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 agentNarrated.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ agentNarrated.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:28
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 agentNarrated.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ agentNarrated.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:28
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 const agentNarratedForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const agentNarratedForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:28
+* @see Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 agentNarratedForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

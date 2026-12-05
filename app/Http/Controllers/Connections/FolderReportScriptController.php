@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
-use App\Http\Handover\OneTimeCode;
 use App\Http\Projects\FolderReportScript;
-use App\Projects\Models\ProjectExportAttempt;
+use App\Http\Responses\PlainTextResponse;
 use Illuminate\Http\Response;
 use SensitiveParameter;
 
@@ -16,23 +15,8 @@ use SensitiveParameter;
  */
 final readonly class FolderReportScriptController
 {
-    public function __invoke(
-        #[SensitiveParameter]
-        string $code,
-        OneTimeCode $codes,
-        FolderReportScript $script,
-    ): Response {
-        if (! ProjectExportAttempt::isWaitingFor($codes->digestOf($code))) {
-            return new Response('', 404, ['Cache-Control' => 'no-store']);
-        }
-
-        $text = $script->text($code);
-
-        $headers = [
-            'Content-Type' => 'text/plain; charset=utf-8',
-            'Cache-Control' => 'no-store',
-        ];
-
-        return new Response($text, headers: $headers);
+    public function __invoke(#[SensitiveParameter] string $code, FolderReportScript $script): Response
+    {
+        return new PlainTextResponse($script->text($code));
     }
 }

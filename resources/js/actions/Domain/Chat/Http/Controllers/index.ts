@@ -6,7 +6,6 @@ import ReadShownController from './ReadShownController'
 import ReactController from './ReactController'
 import SetAgentDispatchController from './SetAgentDispatchController'
 import AnswerQuestionController from './AnswerQuestionController'
-import DockController from './DockController'
 import UndockController from './UndockController'
 import Membership from './Membership'
 import StartScriptEditorChatController from './StartScriptEditorChatController'
@@ -23,7 +22,6 @@ const Controllers = {
     ReactController: Object.assign(ReactController, ReactController),
     SetAgentDispatchController: Object.assign(SetAgentDispatchController, SetAgentDispatchController),
     AnswerQuestionController: Object.assign(AnswerQuestionController, AnswerQuestionController),
-    DockController: Object.assign(DockController, DockController),
     UndockController: Object.assign(UndockController, UndockController),
     Membership: Object.assign(Membership, Membership),
     StartScriptEditorChatController: Object.assign(StartScriptEditorChatController, StartScriptEditorChatController),

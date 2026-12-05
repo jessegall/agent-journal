@@ -9,7 +9,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 
@@ -29,7 +29,7 @@ final readonly class HttpRequestCalls
     /**
      * @return list<MethodCall>
      */
-    public static function in(Class_ $class): array
+    public static function in(ClassLike $class): array
     {
         $clientProperties = self::clientPropertiesOf($class);
         $requestMakers = self::requestMakersOf($class);
@@ -91,7 +91,7 @@ final readonly class HttpRequestCalls
      *
      * @return list<string>
      */
-    private static function clientPropertiesOf(Class_ $class): array
+    private static function clientPropertiesOf(ClassLike $class): array
     {
         $names = [];
 
@@ -117,7 +117,7 @@ final readonly class HttpRequestCalls
      *
      * @return list<string>
      */
-    private static function requestMakersOf(Class_ $class): array
+    private static function requestMakersOf(ClassLike $class): array
     {
         $makers = array_filter($class->getMethods(), fn (ClassMethod $method) => self::isClientType($method->returnType));
 

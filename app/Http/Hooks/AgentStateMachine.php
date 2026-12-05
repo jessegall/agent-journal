@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents;
+namespace App\Http\Hooks;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;

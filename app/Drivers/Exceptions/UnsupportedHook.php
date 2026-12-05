@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Drivers\Exceptions;
 
+use App\Drivers\Hooks\Concerns\RendersHookFailure;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use LogicException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * A hook the driver's adapter does not map; it is refused by name, never allowed by default.
  */
 final class UnsupportedHook extends LogicException
 {
+    use RendersHookFailure;
+
     /**
      * @use ThrowsLater<UnsupportedHook>
      */
@@ -52,5 +56,10 @@ final class UnsupportedHook extends LogicException
     public static function forValue(string $driver, string $field, string $hookField): self
     {
         return new self("The {$driver} adapter cannot read the {$field} value {$hookField}.");
+    }
+
+    protected function hookStatus(): int
+    {
+        return Response::HTTP_UNPROCESSABLE_ENTITY;
     }
 }

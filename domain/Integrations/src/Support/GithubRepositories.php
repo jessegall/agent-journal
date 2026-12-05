@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Dtos\GithubRepository;
 use Domain\Integrations\Enums\GitBodyEncoding;
+use Domain\Integrations\Enums\GithubTokenUse;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
@@ -74,7 +75,7 @@ final readonly class GithubRepositories
         $repository = $this->github->repository($this->tokenOf($owner), $fullName);
 
         if ($repository->id !== $repositoryId) {
-            throw GithubTokenRefused::badCredentials();
+            throw GithubTokenUse::Kept->refused();
         }
 
         return $repository;

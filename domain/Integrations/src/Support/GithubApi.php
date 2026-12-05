@@ -8,6 +8,7 @@ use Domain\Integrations\Dtos\GithubIdentity;
 use Domain\Integrations\Dtos\GithubRepository;
 use Domain\Integrations\Dtos\GithubRepositoryPage;
 use Domain\Integrations\Enums\GitBodyEncoding;
+use Domain\Integrations\Enums\GithubTokenUse;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Illuminate\Http\Client\ConnectionException;
@@ -46,7 +47,7 @@ final readonly class GithubApi
      */
     public function identityOf(#[SensitiveParameter] string $token): GithubIdentity
     {
-        $response = $this->get($token, self::USER_ADDRESS);
+        $response = $this->get($token, GithubTokenUse::Given, self::USER_ADDRESS);
 
         return new GithubIdentity((string) $response->json('id'), (string) $response->json('login'));
     }
@@ -66,7 +67,7 @@ final readonly class GithubApi
             'affiliation' => 'owner,collaborator,organization_member',
         ];
 
-        $response = $this->get($token, self::REPOSITORIES_ADDRESS, $query);
+        $response = $this->get($token, GithubTokenUse::Kept, self::REPOSITORIES_ADDRESS, $query);
         $listed = $response->json();
         $repositories = array_values(array_map($this->repositoryOf(...), is_array($listed) ? $listed : []));
         $hasNextPage = str_contains($response->header('Link'), 'rel="next"');
@@ -81,7 +82,8 @@ final readonly class GithubApi
      */
     public function repository(#[SensitiveParameter] string $token, string $fullName): GithubRepository
     {
-        $response = $this->get($token, self::REPOSITORY_ADDRESS.$fullName);
+        $address = self::REPOSITORY_ADDRESS.$fullName;
+        $response = $this->get($token, GithubTokenUse::Kept, $address);
         $listed = $response->json();
 
         return $this->repositoryOf(is_array($listed) ? $listed : []);
@@ -163,8 +165,13 @@ final readonly class GithubApi
      *
      * @throws GithubTokenRefused
      */
-    private function get(#[SensitiveParameter] string $token, string $address, array $query = []): Response
-    {
+    private function get(
+        #[SensitiveParameter]
+        string $token,
+        GithubTokenUse $use,
+        string $address,
+        array $query = [],
+    ): Response {
         try {
             $response = $this->http->withToken($token)
                 ->accept('application/vnd.github+json')
@@ -172,15 +179,15 @@ final readonly class GithubApi
                 ->timeout(self::TIMEOUT_SECONDS)
                 ->get($address, $query);
         } catch (ConnectionException $unreached) {
-            throw GithubTokenRefused::unanswered($unreached);
+            throw $use->unchecked($unreached);
         }
 
         if ($response->status() === 401) {
-            throw GithubTokenRefused::badCredentials();
+            throw $use->refused();
         }
 
         if (! $response->successful()) {
-            throw GithubTokenRefused::unanswered();
+            throw $use->unchecked();
         }
 
         return $response;

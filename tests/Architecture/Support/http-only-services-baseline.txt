@@ -1,3 +1,0 @@
-# Classes only HTTP code uses that move out of it once the hook controllers run a command (task 4971), one class per line.
-# The list may only shrink: HttpOnlyServicesTest fails on a line that no longer offends.
-App\Agents\AgentStateMachine

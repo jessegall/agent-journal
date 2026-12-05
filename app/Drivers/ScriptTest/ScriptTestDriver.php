@@ -149,7 +149,7 @@ final readonly class ScriptTestDriver implements HookResponder
                 $stack = new AgentStack([], $this->frames, $target);
                 $decision = Decision::allow();
 
-                if ($input instanceof StopRequested && isset($compiled->handlers['STOP'])) {
+                if ($input instanceof StopRequested && $compiled->handles('STOP')) {
                     $trigger = 'STOP';
                     $execution = new RecordedScriptExecution($step, $access);
                     $result = $this->stops->prepare($compiled, $execution, $trace);

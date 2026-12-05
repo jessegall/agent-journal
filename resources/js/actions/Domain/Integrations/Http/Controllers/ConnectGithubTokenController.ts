@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 const ConnectGithubTokenController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ConnectGithubTokenController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 ConnectGithubTokenController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ConnectGithubTokenController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 ConnectGithubTokenController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ConnectGithubTokenController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 const ConnectGithubTokenControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ConnectGithubTokenControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 ConnectGithubTokenControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

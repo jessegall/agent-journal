@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
+use App\Sharing\Exceptions\SharedAddressMissing;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Cache\Repository;
@@ -32,11 +33,17 @@ final readonly class ProbeChallenges
     }
 
     /**
-     * Whether the challenge was issued and not answered yet; answering it uses it up.
+     * Uses up a challenge that was issued and not confirmed yet, and gives it back.
+     *
+     * @throws SharedAddressMissing
      */
-    public function reply(string $challenge): bool
+    public function confirm(string $challenge): string
     {
-        return $this->cache->pull($this->key($challenge)) === true;
+        if ($this->cache->pull($this->key($challenge)) !== true) {
+            throw SharedAddressMissing::challenge();
+        }
+
+        return $challenge;
     }
 
     private function key(string $challenge): string

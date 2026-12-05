@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::advertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 export const advertisement = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ advertisement.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::advertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 advertisement.url = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ advertisement.url = (args: { import: string | number } | [importParam: string | 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::advertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 advertisement.get = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ advertisement.get = (args: { import: string | number } | [importParam: string | 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::advertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 advertisement.head = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ advertisement.head = (args: { import: string | number } | [importParam: string |
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::advertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 const advertisementForm = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const advertisementForm = (args: { import: string | number } | [importParam: str
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::advertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 advertisementForm.get = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ advertisementForm.get = (args: { import: string | number } | [importParam: strin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::advertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 advertisementForm.head = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -100,7 +100,7 @@ advertisement.form = advertisementForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::pack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 export const pack = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -115,7 +115,7 @@ pack.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::pack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 pack.url = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -142,7 +142,7 @@ pack.url = (args: { import: string | number } | [importParam: string | number ] 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::pack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 pack.post = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -152,7 +152,7 @@ pack.post = (args: { import: string | number } | [importParam: string | number ]
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::pack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 const packForm = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -162,7 +162,7 @@ const packForm = (args: { import: string | number } | [importParam: string | num
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::pack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 packForm.post = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

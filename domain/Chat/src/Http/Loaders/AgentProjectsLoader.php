@@ -31,7 +31,7 @@ final readonly class AgentProjectsLoader
         $folder = null;
 
         if ($folderId !== null) {
-            $folder = HostMachineFolder::findLinkedWithId($folderId);
+            $folder = HostMachineFolder::findLinkedWithId($folderId)->getOrElse(null);
         }
 
         return AgentProjectsData::from([

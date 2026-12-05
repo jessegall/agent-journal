@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Access\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
+use App\Drivers\Hooks\Concerns\RendersHookFailure;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -16,6 +18,8 @@ use Throwable;
  */
 final class StackLockTimedOut extends RuntimeException implements CodedRefusal, CommandRefusal
 {
+    use RendersHookFailure;
+
     public static function after(int $milliseconds, Throwable $cause): self
     {
         return new self(
@@ -42,5 +46,10 @@ final class StackLockTimedOut extends RuntimeException implements CodedRefusal, 
     public function refusalCode(): RefusalCode
     {
         return RefusalCode::Busy;
+    }
+
+    protected function hookStatus(): int
+    {
+        return Response::HTTP_SERVICE_UNAVAILABLE;
     }
 }

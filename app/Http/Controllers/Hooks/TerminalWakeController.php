@@ -11,12 +11,6 @@ final readonly class TerminalWakeController
 {
     public function __invoke(TerminalWake $wake): Response
     {
-        $work = $wake->wait();
-
-        if ($work === null) {
-            return new Response('', Response::HTTP_NO_CONTENT);
-        }
-
-        return new Response($work, Response::HTTP_OK, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+        return $wake->response();
     }
 }

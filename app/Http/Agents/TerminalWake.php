@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Agents;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\AgentStateMachine;
 use App\Agents\Inputs\TerminalWorkRequested;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRow;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Enums\RewriteSupport;
+use App\Http\Hooks\AgentStateMachine;
+use App\Http\Responses\PlainTextResponse;
 use App\States\HookReply;
 use App\States\StackAccess;
 use App\States\StackRestorer;
 use App\Support\StackOperationDeadline;
+use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
 
 final readonly class TerminalWake
@@ -29,7 +31,21 @@ final readonly class TerminalWake
         private int $waitSeconds = 240,
     ) {}
 
-    public function wait(): string|null
+    /**
+     * The work that waited for the terminal, or no content when none came before the wait ran out.
+     */
+    public function response(): Response
+    {
+        $work = $this->wait();
+
+        if ($work === null) {
+            return new Response('', Response::HTTP_NO_CONTENT);
+        }
+
+        return new PlainTextResponse($work);
+    }
+
+    private function wait(): string|null
     {
         $target = $this->access->target();
         $session = AgentSession::findById($target->sessionId);

@@ -29,6 +29,7 @@ final class DataExitsTest extends TestCase
             'Tests\\Fixtures\\DataExits\\Data\\Receipt: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\ReceiptLine: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\RefundRow: Dto -> Resource',
+            'Tests\\Fixtures\\DataExits\\Data\\ReturnNote: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\ShipmentReceipt: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\SummaryData: named Data -> Tests\\Fixtures\\DataExits\\Data\\Summary',
         ], DataExits::wrongBaseIn([base_path(self::FIXTURE)]));

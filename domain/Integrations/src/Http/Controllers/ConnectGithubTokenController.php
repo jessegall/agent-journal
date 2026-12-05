@@ -11,14 +11,9 @@ use App\Http\Responses\PageActionResponses;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
-use Domain\Integrations\Enums\IntegrationProvider;
-use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Http\Requests\GithubTokenRequest;
-use Domain\Integrations\Support\GithubApi;
-use Domain\Integrations\Support\IntegrationCredentialStore;
+use Domain\Integrations\Http\Support\GithubCredentialService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\ValidationException;
-use Throwable;
 
 /**
  * Connects GitHub with a pasted token: GitHub confirms whose it is and the journal seals it before any command runs, so
@@ -27,37 +22,26 @@ use Throwable;
 final readonly class ConnectGithubTokenController
 {
     public function __construct(
-        private GithubApi $github,
-        private IntegrationCredentialStore $credentials,
+        private GithubCredentialService $githubCredentials,
+        private CommandBus $commands,
         private CurrentActor $actors,
     ) {}
 
     #[Dispatches(ConnectGithubAccountCommand::class)]
-    public function __invoke(
-        GithubTokenRequest $request,
-        CommandBus $commands,
-        PageActionResponses $responses,
-    ): RedirectResponse {
-        $token = $request->token();
+    public function __invoke(GithubTokenRequest $request, PageActionResponses $responses): RedirectResponse
+    {
+        $credential = $this->githubCredentials->connect(
+            $request->token(),
+            $this->actors->actor(),
+            CredentialSource::PastedToken,
+            $this->connectAccount(...),
+        );
 
-        try {
-            $identity = $this->github->identityOf($token);
-        } catch (GithubTokenRefused $refused) {
-            throw ValidationException::withMessages(['token' => $refused->getMessage()]);
-        }
+        return $responses->backWithNotice("Connected to GitHub as {$credential->login}");
+    }
 
-        $reference = $this->credentials->seal($this->actors->actor(), IntegrationProvider::Github, $token);
-        $source = CredentialSource::PastedToken;
-        $credential = new VerifiedCredential($identity->remoteId, $identity->login, $source, $reference);
-
-        try {
-            $commands->run(new ConnectGithubAccountCommand($credential));
-        } catch (Throwable $unconnected) {
-            $this->credentials->erase($reference);
-
-            throw $unconnected;
-        }
-
-        return $responses->backWithNotice("Connected to GitHub as {$identity->login}");
+    private function connectAccount(VerifiedCredential $credential): void
+    {
+        $this->commands->run(new ConnectGithubAccountCommand($credential));
     }
 }

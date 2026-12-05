@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Http\Responses\Sharing\SharingAssets;
+use App\Sharing\Exceptions\SharedAddressMissing;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -43,30 +44,40 @@ final class SharingAssetsTest extends SharingTestCase
         $this->build('assets/reader-1.css');
         $assets = $this->app->make(SharingAssets::class);
 
-        $this->assertTrue($assets->lists('assets/reader-1.css'));
+        $this->assertSame('text/css', $assets->fileResponse('assets/reader-1.css')->headers->get('Content-Type'));
         $this->assertSame('assets/reader-1.css', $assets->stylesheet());
         $this->assertSame(1, $this->app->make(Files::class)->readCount($this->manifest()));
 
         $this->build('assets/reader-two.css');
 
-        $this->assertTrue($assets->lists('assets/reader-two.css'));
-        $this->assertFalse($assets->lists('assets/reader-1.css'));
+        $this->assertSame('text/css', $assets->fileResponse('assets/reader-two.css')->headers->get('Content-Type'));
+        $this->assertThrows(fn () => $assets->fileResponse('assets/reader-1.css'), SharedAddressMissing::class);
     }
 
     public function test_before_the_reader_was_built_no_file_is_listed(): void
     {
         $assets = $this->app->make(SharingAssets::class);
 
-        $this->assertFalse($assets->lists('assets/reader-1.css'));
+        $this->assertThrows(fn () => $assets->fileResponse('assets/reader-1.css'), SharedAddressMissing::class);
         $this->assertNull($assets->stylesheet());
     }
 
     private function build(string $stylesheet): void
     {
+        $folder = "{$this->project}/public/".SharingAssets::FOLDER;
+        $this->makeFolder(dirname("{$folder}/{$stylesheet}"));
+        file_put_contents("{$folder}/{$stylesheet}", 'body {}');
         file_put_contents(
             "{$this->project}/public/".SharingAssets::FOLDER.'/manifest.json',
             json_encode(['resources/css/sharing.css' => ['file' => $stylesheet]], JSON_THROW_ON_ERROR),
         );
+    }
+
+    private function makeFolder(string $folder): void
+    {
+        if (! is_dir($folder)) {
+            mkdir($folder, 0o755, true);
+        }
     }
 
     private function manifest(): FilePath

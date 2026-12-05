@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Responses\Sharing;
 
+use App\Sharing\Exceptions\SharedAddressMissing;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileJsonInvalid;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * The files of the public reader's own build, as its manifest lists them: the only files the share listener serves.
@@ -21,11 +23,21 @@ final readonly class SharingAssets
     public function __construct(private Files $files) {}
 
     /**
-     * Whether the file is one the sharing manifest lists.
+     * The file the sharing manifest lists, served with its type.
+     *
+     * @throws SharedAddressMissing
      */
-    public function lists(string $file): bool
+    public function fileResponse(string $file): BinaryFileResponse
     {
-        return in_array($file, $this->files(), true);
+        if (! in_array($file, $this->files(), true)) {
+            throw SharedAddressMissing::asset($file);
+        }
+
+        $type = str_ends_with($file, '.css') ? 'text/css' : 'application/octet-stream';
+
+        $listed = FilePath::in(RootFolder::Project, 'public/'.self::FOLDER.'/'.$file);
+
+        return new BinaryFileResponse($this->files->realPath($listed), 200, ['Content-Type' => $type]);
     }
 
     /**
@@ -40,11 +52,6 @@ final readonly class SharingAssets
         }
 
         return null;
-    }
-
-    public function path(string $file): string
-    {
-        return public_path(self::FOLDER.'/'.$file);
     }
 
     /**

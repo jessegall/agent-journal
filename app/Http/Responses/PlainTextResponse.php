@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Responses;
+
+use Illuminate\Http\Response;
+
+/**
+ * An answer a script on the owner's machine reads as plain text, never kept by a cache.
+ */
+final class PlainTextResponse extends Response
+{
+    public function __construct(string $text, int $status = self::HTTP_OK)
+    {
+        parent::__construct($text, $status, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+    }
+}

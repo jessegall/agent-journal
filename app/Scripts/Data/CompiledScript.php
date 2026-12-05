@@ -33,4 +33,12 @@ final class CompiledScript extends Data
     {
         return new self('', [], [], '');
     }
+
+    /**
+     * Whether the script has a handler for the trigger.
+     */
+    public function handles(string $trigger): bool
+    {
+        return isset($this->handlers[$trigger]);
+    }
 }

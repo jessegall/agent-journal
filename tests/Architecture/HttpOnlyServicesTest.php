@@ -14,23 +14,12 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class HttpOnlyServicesTest extends TestCase
 {
-    private const string NOT_SERVICES = '/\\\\(Data|Dtos|Resources|Models|Enums|Exceptions|Commands|Events|Listeners|Providers|Contracts|Attributes|Mcp|Console|States|Jobs|Facades)\\\\|(Data|Dto|Resource|Exception|Command|Handler|Event|Listener|Provider|Tool|Policy|Domain)$/';
-
-    private const string BASELINE = 'tests/Architecture/Support/http-only-services-baseline.txt';
+    private const string NOT_SERVICES = '/\\\\(Data|Dtos|Resources|Models|Enums|Exceptions|Commands|Events|Listeners|Providers|Contracts|Attributes|Mcp|Console|States|Jobs|Facades|Pipelines)\\\\|(Data|Dto|Resource|Exception|Command|Handler|Event|Listener|Provider|Tool|Policy|Domain|Pipeline)$/';
 
     #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_service_outside_http_is_used_only_by_http_code(): void
     {
-        $new = array_filter($this->projectFaults(), fn (string $fault) => ! in_array($this->classOf($fault), $this->baseline(), true));
-
-        $this->assertNoResults(array_values($new), 'Make it a resolver in the HTTP code: ');
-    }
-
-    public function test_the_baseline_only_shrinks(): void
-    {
-        $offenders = array_map($this->classOf(...), $this->projectFaults());
-
-        $this->assertNoResults(array_values(array_diff($this->baseline(), $offenders)), 'Remove the line from the baseline: ');
+        $this->assertNoResults($this->projectFaults(), 'Make it a resolver in the HTTP code: ');
     }
 
     public function test_a_response_outside_http_and_a_service_only_http_uses_are_listed(): void
@@ -52,21 +41,6 @@ final class HttpOnlyServicesTest extends TestCase
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
 
         return $this->faultsIn($folders);
-    }
-
-    private function classOf(string $fault): string
-    {
-        return explode(':', explode("\t", $fault)[1])[0];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function baseline(): array
-    {
-        $lines = file(base_path(self::BASELINE), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
-
-        return array_values(array_filter($lines, fn (string $line) => ! str_starts_with($line, '#')));
     }
 
     /**

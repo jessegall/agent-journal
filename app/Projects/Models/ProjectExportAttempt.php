@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Events\ProjectExportAttemptChanged;
+use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectExportAttemptResource;
 use App\Records\Contracts\ReadableModel;
@@ -178,7 +179,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     private function assertCanReport(): void
     {
         if ($this->code_digest === null || ! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Waiting) {
-            throw ProjectFolderRefused::codeUnknown();
+            throw FolderReportRefused::codeUnknown();
         }
     }
 

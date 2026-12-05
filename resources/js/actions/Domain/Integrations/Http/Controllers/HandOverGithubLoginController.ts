@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 const HandOverGithubLoginController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ HandOverGithubLoginController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 HandOverGithubLoginController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ HandOverGithubLoginController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 HandOverGithubLoginController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ HandOverGithubLoginController.post = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 const HandOverGithubLoginControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const HandOverGithubLoginControllerForm = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 HandOverGithubLoginControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -181,7 +181,7 @@ integration.form = integrationForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 export const githubToken = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ githubToken.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 githubToken.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ githubToken.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 githubToken.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ githubToken.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 const githubTokenForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ const githubTokenForm = (options?: RouteQueryOptions): RouteFormDefinition<'post
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:36
+* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php:31
 * @route '/integrations/github/token'
 */
 githubTokenForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -479,7 +479,7 @@ githubDisconnect.form = githubDisconnectForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 export const githubHandoverScript = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -494,7 +494,7 @@ githubHandoverScript.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 githubHandoverScript.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -521,7 +521,7 @@ githubHandoverScript.url = (args: { code: string | number } | [code: string | nu
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 githubHandoverScript.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -531,7 +531,7 @@ githubHandoverScript.get = (args: { code: string | number } | [code: string | nu
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 githubHandoverScript.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -541,7 +541,7 @@ githubHandoverScript.head = (args: { code: string | number } | [code: string | n
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 const githubHandoverScriptForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -551,7 +551,7 @@ const githubHandoverScriptForm = (args: { code: string | number } | [code: strin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 githubHandoverScriptForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -561,7 +561,7 @@ githubHandoverScriptForm.get = (args: { code: string | number } | [code: string 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubHandoverScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:18
+* @see domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php:17
 * @route '/integrations/github/{code}.sh'
 */
 githubHandoverScriptForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -578,7 +578,7 @@ githubHandoverScript.form = githubHandoverScriptForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 export const githubHandover = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -593,7 +593,7 @@ githubHandover.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 githubHandover.url = (options?: RouteQueryOptions) => {
@@ -602,7 +602,7 @@ githubHandover.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 githubHandover.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -612,7 +612,7 @@ githubHandover.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 const githubHandoverForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -622,7 +622,7 @@ const githubHandoverForm = (options?: RouteQueryOptions): RouteFormDefinition<'p
 
 /**
 * @see \Domain\Integrations\Http\Controllers\HandOverGithubLoginController::__invoke
-* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:33
+* @see domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php:28
 * @route '/integrations/github/handover'
 */
 githubHandoverForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -634,7 +634,7 @@ githubHandover.form = githubHandoverForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubCloneAdvertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 export const githubCloneAdvertisement = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -649,7 +649,7 @@ githubCloneAdvertisement.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubCloneAdvertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 githubCloneAdvertisement.url = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -676,7 +676,7 @@ githubCloneAdvertisement.url = (args: { import: string | number } | [importParam
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubCloneAdvertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 githubCloneAdvertisement.get = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -686,7 +686,7 @@ githubCloneAdvertisement.get = (args: { import: string | number } | [importParam
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubCloneAdvertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 githubCloneAdvertisement.head = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -696,7 +696,7 @@ githubCloneAdvertisement.head = (args: { import: string | number } | [importPara
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubCloneAdvertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 const githubCloneAdvertisementForm = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -706,7 +706,7 @@ const githubCloneAdvertisementForm = (args: { import: string | number } | [impor
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubCloneAdvertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 githubCloneAdvertisementForm.get = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -716,7 +716,7 @@ githubCloneAdvertisementForm.get = (args: { import: string | number } | [importP
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubCloneAdvertisement
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:34
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:19
 * @route '/integrations/github/clones/{import}/repository.git/info/refs'
 */
 githubCloneAdvertisementForm.head = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -733,7 +733,7 @@ githubCloneAdvertisement.form = githubCloneAdvertisementForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubClonePack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 export const githubClonePack = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -748,7 +748,7 @@ githubClonePack.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubClonePack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 githubClonePack.url = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -775,7 +775,7 @@ githubClonePack.url = (args: { import: string | number } | [importParam: string 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubClonePack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 githubClonePack.post = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -785,7 +785,7 @@ githubClonePack.post = (args: { import: string | number } | [importParam: string
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubClonePack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 const githubClonePackForm = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -795,7 +795,7 @@ const githubClonePackForm = (args: { import: string | number } | [importParam: s
 
 /**
 * @see \Domain\Integrations\Http\Controllers\GithubCloneRelayController::githubClonePack
-* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:43
+* @see domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php:24
 * @route '/integrations/github/clones/{import}/repository.git/git-upload-pack'
 */
 githubClonePackForm.post = (args: { import: string | number } | [importParam: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Projects;
 
+use App\Http\Exceptions\ConnectionAddressMissing;
+use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
@@ -30,10 +32,18 @@ final readonly class FolderReportScript
         private MachineMark $mark,
         private UrlGenerator $urls,
         private Files $files,
+        private OneTimeCode $codes,
     ) {}
 
+    /**
+     * @throws ConnectionAddressMissing when no folder report waits on the code
+     */
     public function text(#[SensitiveParameter] string $code): string
     {
+        if (! ProjectExportAttempt::isWaitingFor($this->codes->digestOf($code))) {
+            throw ConnectionAddressMissing::oneTimeCode();
+        }
+
         $values = [
             'code' => escapeshellarg($code),
             'origin' => escapeshellarg($this->origin()),

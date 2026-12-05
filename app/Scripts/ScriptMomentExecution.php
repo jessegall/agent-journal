@@ -72,12 +72,12 @@ final readonly class ScriptMomentExecution
         $class = ScriptCatalogue::nameOf($event::class);
         $trigger = 'EVENT '.$class;
 
-        if (isset($script->handlers[$trigger])) {
+        if ($script->handles($trigger)) {
             return $trigger;
         }
 
         foreach ($this->catalogue->eventGroups() as $name => $group) {
-            if (isset($script->handlers['EVENT '.$name]) && $event instanceof $group) {
+            if ($script->handles('EVENT '.$name) && $event instanceof $group) {
                 return 'EVENT '.$name;
             }
         }
@@ -102,7 +102,9 @@ final readonly class ScriptMomentExecution
         HookInput $input,
         NativeHookObservation|null $observation,
     ): HookInput {
-        if (isset($script->handlers[substr($input->methodName(), 2)])) {
+        $trigger = substr($input->methodName(), 2);
+
+        if ($script->handles($trigger)) {
             return $input;
         }
 
