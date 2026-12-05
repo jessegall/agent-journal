@@ -124,6 +124,23 @@ describe("Menu", () => {
         expect(document.activeElement).toBe(button.element);
     });
 
+    it("closes when a chosen item sends the focus elsewhere and leaves it there, as Reply does with the composer", async () => {
+        const composer = document.createElement("textarea");
+        document.body.append(composer);
+        const view = mount(Menu, {
+            attachTo: document.body,
+            props: { label: "Actions for message 3" },
+            slots: { default: () => [h(MenuItem, { onClick: () => composer.focus() }, () => "Reply")] },
+        });
+        const button = view.get('button[aria-haspopup="menu"]');
+        await button.trigger("click");
+
+        await view.get('[role="menuitem"]').trigger("click");
+
+        expect(button.attributes("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(composer);
+    });
+
     it("marks a ticked item menuitemcheckbox with aria-checked", async () => {
         const view = menu();
 

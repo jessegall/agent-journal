@@ -94,7 +94,22 @@ function closeAfterChoice(event: MouseEvent): void {
         return;
     }
 
+    if (hasChoiceMovedFocus()) {
+        close();
+
+        return;
+    }
+
     closeToButton();
+}
+
+/**
+ * Whether the chosen item sent focus somewhere of its own, such as Reply to the composer, which keeps it there.
+ */
+function hasChoiceMovedFocus(): boolean {
+    const focused = document.activeElement;
+
+    return focused !== null && focused !== document.body && panel.value?.contains(focused) !== true;
 }
 
 function closeWhenFocusLeaves(event: FocusEvent): void {
