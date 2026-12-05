@@ -320,6 +320,80 @@ folderForm.post = (args: { run: string | number } | [run: string | number ] | st
 folder.form = folderForm
 
 /**
+* @see \App\Http\Controllers\Setups\ChooseSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupFolderController.php:22
+* @route '/setups/{run}/machine-folder'
+*/
+export const machineFolder = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: machineFolder.url(args, options),
+    method: 'post',
+})
+
+machineFolder.definition = {
+    methods: ["post"],
+    url: '/setups/{run}/machine-folder',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupFolderController.php:22
+* @route '/setups/{run}/machine-folder'
+*/
+machineFolder.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { run: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            run: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        run: args.run,
+    }
+
+    return machineFolder.definition.url
+            .replace('{run}', parsedArgs.run.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupFolderController.php:22
+* @route '/setups/{run}/machine-folder'
+*/
+machineFolder.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: machineFolder.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupFolderController.php:22
+* @route '/setups/{run}/machine-folder'
+*/
+const machineFolderForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: machineFolder.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Setups\ChooseSetupFolderController::__invoke
+* @see Http/Controllers/Setups/ChooseSetupFolderController.php:22
+* @route '/setups/{run}/machine-folder'
+*/
+machineFolderForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: machineFolder.url(args, options),
+    method: 'post',
+})
+
+machineFolder.form = machineFolderForm
+
+/**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
 * @see Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
@@ -620,6 +694,7 @@ const setups = {
     choose: Object.assign(choose, choose),
     commandLine: Object.assign(commandLine, commandLine),
     folder: Object.assign(folder, folder),
+    machineFolder: Object.assign(machineFolder, machineFolder),
     open: Object.assign(open, open),
     dismiss: Object.assign(dismiss, dismiss),
     restart: Object.assign(restart, restart),

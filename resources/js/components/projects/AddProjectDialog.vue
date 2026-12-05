@@ -11,7 +11,7 @@ import DialogHeader from "@components/dialog/DialogHeader.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
 import Icon from "@components/icon/Icon.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
-import FolderSearchResults from "./FolderSearchResults.vue";
+import LocalFolderPicker from "./LocalFolderPicker.vue";
 import RepositoryImport from "./RepositoryImport.vue";
 import NameBlock from "@components/Text/NameBlock.vue";
 import OutcomeMark from "@components/feedback/OutcomeMark.vue";
@@ -20,7 +20,7 @@ import Stack from "@components/layout/Stack.vue";
 import { sendPageAction } from "@shared/pageActions";
 import { useAppContext } from "@shared/appContext";
 import type { ProjectExportAttemptData, ProjectExportListItemData } from "@shared/CoreTypes";
-import { connect, folderAttempts, folderSearch } from "@generated/routes/connections/projects";
+import { connect, folderAttempts } from "@generated/routes/connections/projects";
 import {
     cancel as cancelAttempt,
     confirm as confirmAttempt,
@@ -61,8 +61,6 @@ const sawAttempt = ref(false);
 const repository = ref<RepositoryData | null>(null);
 const { issued, issuing, issue } = useIssuedCommand({ folderName: null as string | null });
 const notice = ref<string | null>(null);
-const searchName = ref("");
-const previousSearch = ref<string | null>(null);
 const isImportShown = ref(false);
 const replacedImport = ref<string | null>(null);
 const clone = computed(() => {
@@ -120,61 +118,16 @@ function continueWith(chosenWay: LinkWay | null): void {
     if (chosenWay === "cli") void issueCommand(null);
 }
 
-/** The browser's folder chooser, where the journal runs on this machine; it gives the folder's name alone. */
-async function chooseFolder(): Promise<void> {
-    if (!("showDirectoryPicker" in window)) {
-        notice.value =
-            "This browser cannot open a folder picker. Use Connect using CLI, or open the journal in a browser that can.";
-
-        return;
-    }
-
-    try {
-        const chooser = window as unknown as {
-            showDirectoryPicker: (options: { mode: "read" }) => Promise<{ name: string }>;
-        };
-        const folder = await chooser.showDirectoryPicker({ mode: "read" });
-        searchName.value = folder.name;
-        findFolder("");
-    } catch (error) {
-        notice.value = chooserNotice(error);
-    }
-}
-
-function findFolder(within: string): void {
-    notice.value = null;
-    previousSearch.value = props.search?.id ?? null;
-    sendPageAction(
-        folderSearch(),
-        { name: searchName.value, within },
-        {
-            only: ["folderSearch"],
-            onError: (errors) => {
-                searchName.value = "";
-                showRefusal(errors);
-            },
-        },
-    );
-}
-
-function linkFoundFolder(path: string): void {
-    if (!props.search) return;
-
+function linkFoundFolder(searchId: string, path: string): void {
     sendPageAction(
         confirmSearch(),
-        { id: props.search.id, path },
+        { id: searchId, path },
         {
             only: ["exportItems", "projects", "layout", "target", ...props.refreshProps],
             onSuccess: finishLink,
             onError: showRefusal,
         },
     );
-}
-
-function chooserNotice(error: unknown): string | null {
-    const isCancelled = error instanceof DOMException && error.name === "AbortError";
-
-    return isCancelled ? null : "This browser could not open its folder chooser: use Connect using CLI instead.";
 }
 
 /** Asks for a command over its own no-store request, never a page visit; a new command replaces any earlier one. */
@@ -265,7 +218,6 @@ function chooseRepositoryAgain(): void {
 }
 
 function chooseAgain(): void {
-    searchName.value = "";
     isImportShown.value = false;
     if (props.attempt !== null) {
         sendPageAction(cancelAttempt(props.attempt.id), {}, { only: ["exportAttempt"] });
@@ -363,29 +315,12 @@ function connectFolder(folder: ProjectExportListItemData): void {
                 <GithubWay v-model="repository" :account="githubAccount" @cli="continueWith('cli')" />
             </template>
             <template v-else-if="chosen === 'folder'">
-                <template v-if="search && searchName && search.name === searchName && search.id !== previousSearch">
-                    <FolderSearchResults
-                        :search="search"
-                        @confirm="linkFoundFolder"
-                        @narrow="findFolder"
-                        @cli="continueWith('cli')"
-                    />
-                </template>
-                <template v-else-if="searchName">
-                    <InlineLoading>Looking for {{ searchName }} on this machine…</InlineLoading>
-                </template>
-                <template v-else>
-                    <CenteredState data-folder-chooser>
-                        <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
-                        <h3 class="font-semibold">Choose the folder agents should work in</h3>
-                        <OutcomeText
-                            >The journal looks for the folder in the installation’s search folders.</OutcomeText
-                        >
-                        <Button variant="primary" data-open-folder-chooser @click="chooseFolder"
-                            >Open folder chooser</Button
-                        >
-                    </CenteredState>
-                </template>
+                <LocalFolderPicker
+                    :search="search ?? null"
+                    @confirm="linkFoundFolder"
+                    @notice="(text) => (notice = text)"
+                    @cli="continueWith('cli')"
+                />
             </template>
             <template v-else>
                 <LinkProjectWays

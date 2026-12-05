@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Http\Projects\LocalFolderSearch;
-use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
+use App\Projects\Commands\ChooseProjectFolder\ChooseProjectFolderCommand;
 use App\Projects\Project\ConnectFoundFolder;
-use App\Support\Files\Contracts\Files;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -40,25 +37,12 @@ final class ConfirmLocalFolderControllerProjectsFolderSearchConfirmPostTest exte
     {
         $journal->owner()->user('Member');
         Queue::fake();
-        $directory = 'storage/framework/testing/'.uniqid('search-');
-        $this->app['config']->set('project-exports.folder_search_directory', $directory);
-        $search = $this->app->make(LocalFolderSearch::class);
-        $search->start('shop', '');
-        $current = $search->current();
         $path = '/srv/shop';
-        $this->app->make(Files::class)->write(
-            FilePath::in(Place::Project, $directory.'/folder-search.result.json'),
-            json_encode([
-                'id' => $current?->id,
-                'paths' => [$path],
-                'failedRoots' => [],
-                'shouldNarrow' => false,
-            ], JSON_THROW_ON_ERROR),
-        );
+        $search = $journal->foundFolders('shop', [$path]);
 
         return RouteCall::as(Caller::User)
-            ->payload(['id' => $current?->id, 'path' => $path])
-            ->expects(RequestProjectExportCommand::class, ['exportId' => 'shop', 'hostPath' => $path])
+            ->payload(['id' => $search->id, 'path' => $path])
+            ->expects(ChooseProjectFolderCommand::class, ['path' => $path])
             ->hiddenFrom('Member');
     }
 }

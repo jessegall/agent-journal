@@ -31,7 +31,7 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(WelcomePage::COMPONENT)
                 ->where('cursor.runId', $run->id)
                 ->where('cursor.position', 1)
-                ->where('cursor.stepCount', 2)
+                ->where('cursor.stepCount', 5)
                 ->etc(),
         );
     }

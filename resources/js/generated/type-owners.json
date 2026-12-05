@@ -1020,6 +1020,12 @@
         "module": "generated/types/setups/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Setups\\MachineFolderPage",
+        "owner": "setups",
+        "symbol": "MachineFolderPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Setups\\ProjectsConnectedPage",
         "owner": "setups",
         "symbol": "ProjectsConnectedPage",

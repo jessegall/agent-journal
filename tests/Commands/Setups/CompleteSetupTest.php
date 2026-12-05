@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Setups;
 
-use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\CompleteSetup\CompleteSetupCommand;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Enums\SetupStatus;
@@ -25,10 +24,9 @@ final class CompleteSetupTest extends TestCase
 
     public function test_the_setup_is_finished_from_its_last_step(): void
     {
-        $run = $this->offeredRun();
-        $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'continue'));
+        $run = $this->journal->welcomeRunAt('ready');
 
-        $this->journal->asOwner(new CompleteSetupCommand($run->id, 2));
+        $this->journal->asOwner(new CompleteSetupCommand($run->id, 4));
 
         $run->refresh();
         $this->assertSame(SetupStatus::Completed, $run->status);

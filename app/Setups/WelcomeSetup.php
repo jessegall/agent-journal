@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Setups;
 
 use App\Http\Pages\Setups\LocalCommandPage;
+use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
 use App\Http\Pages\Setups\ReadyPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Installation\Contracts\AppContext;
+use App\Setups\Commands\ChooseSetupFolder\ChooseSetupFolderCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Dtos\Support\Setup;
 use App\Setups\Dtos\Support\SetupStep;
@@ -31,8 +33,15 @@ final readonly class WelcomeSetup
         }
 
         return new Setup(self::KEY, self::TITLE, [
-            SetupStep::page('welcome', WelcomePage::class, ['continue' => 'ready']),
-            SetupStep::last('ready', ReadyPage::class),
+            SetupStep::page('welcome', WelcomePage::class, ['continue' => 'machine-folder']),
+            SetupStep::waiting(
+                'machine-folder',
+                MachineFolderPage::class,
+                ['back' => 'welcome', 'cli' => 'local-command'],
+                [ChooseSetupFolderCommand::CHOSEN => 'projects-connected'],
+            ),
+            $this->localCommandStep('machine-folder'),
+            ...$this->connectedSteps('machine-folder'),
         ]);
     }
 
@@ -43,17 +52,37 @@ final readonly class WelcomeSetup
     {
         return new Setup(self::KEY, self::TITLE, [
             SetupStep::page('welcome', WelcomePage::class, ['continue' => 'local-command']),
-            SetupStep::waiting(
-                'local-command',
-                LocalCommandPage::class,
-                ['back' => 'welcome'],
-                [ConfirmSetupFolderCommand::CONNECTED => 'projects-connected'],
-            ),
+            $this->localCommandStep('welcome'),
+            ...$this->connectedSteps('local-command'),
+        ]);
+    }
+
+    /**
+     * The step that connects a folder of any machine through a one-time command run in it.
+     */
+    private function localCommandStep(string $backStep): SetupStep
+    {
+        return SetupStep::waiting(
+            'local-command',
+            LocalCommandPage::class,
+            ['back' => $backStep],
+            [ConfirmSetupFolderCommand::CONNECTED => 'projects-connected'],
+        );
+    }
+
+    /**
+     * The connected projects, with the way back to the step that connects another, and the setup's end.
+     *
+     * @return list<SetupStep>
+     */
+    private function connectedSteps(string $returnStep): array
+    {
+        return [
             SetupStep::page('projects-connected', ProjectsConnectedPage::class, [
-                'another' => 'local-command',
+                'another' => $returnStep,
                 'continue' => 'ready',
             ]),
             SetupStep::last('ready', ReadyPage::class),
-        ]);
+        ];
     }
 }

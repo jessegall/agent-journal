@@ -61,4 +61,12 @@ final class ProjectsConnectedPage extends PageObject
     {
         return $this->title;
     }
+
+    protected function liveProps(): array
+    {
+        return [
+            'cursor',
+            'projectChoices',
+        ];
+    }
 }

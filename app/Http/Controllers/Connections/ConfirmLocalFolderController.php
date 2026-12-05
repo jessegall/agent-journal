@@ -9,31 +9,20 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Resolvers\Connections\ConfirmedFolderPathResolver;
 use App\Http\Responses\PageActionResponses;
 use App\Installation\Contracts\AppContext;
-use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
-use App\Projects\Project\ConnectFoundFolder;
-use App\Projects\Project\ProjectExportCatalogue;
-use Illuminate\Contracts\Bus\Dispatcher;
+use App\Projects\Commands\ChooseProjectFolder\ChooseProjectFolderCommand;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class ConfirmLocalFolderController
 {
-    public function __construct(
-        private AppContext $installation,
-        private ProjectExportCatalogue $exports,
-        private Dispatcher $jobs,
-        private PageActionResponses $responses,
-    ) {}
+    public function __construct(private AppContext $installation, private PageActionResponses $responses) {}
 
-    #[Dispatches(RequestProjectExportCommand::class)]
+    #[Dispatches(ChooseProjectFolderCommand::class)]
     public function __invoke(ConfirmedFolderPathResolver $folderPath, CommandBus $commands): RedirectResponse
     {
         abort_if($this->installation->isHosted(), 403);
 
-        $path = $folderPath->resolve();
-        $id = $this->exports->freeIdFor($path);
-        $commands->run(new RequestProjectExportCommand($id, $path));
-        $this->jobs->dispatch(new ConnectFoundFolder($id, basename($path)));
+        $exportId = $commands->run(new ChooseProjectFolderCommand($folderPath->resolve()));
 
-        return $this->responses->backWith('linkedFolderId', $id);
+        return $this->responses->backWith('linkedFolderId', $exportId);
     }
 }

@@ -12,6 +12,14 @@ backLabel: string,
 awaitedAttempt?: ProjectExportAttemptData,
 readonly cursor: SetupCursorData,
 };
+export type MachineFolderPage = {
+title: string,
+line: string,
+backChoice: string,
+commandChoice: string,
+backLabel: string,
+readonly cursor: SetupCursorData,
+};
 export type ProjectsConnectedPage = {
 title: string,
 line: string,

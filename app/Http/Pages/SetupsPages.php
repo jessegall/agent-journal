@@ -11,6 +11,7 @@ use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Pages\Setups\LocalCommandPage;
+use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
 use App\Http\Pages\Setups\ReadyPage;
 use App\Http\Pages\Setups\SetupsPage;
@@ -68,6 +69,7 @@ final class SetupsPages implements MenuProvider, TypeProvider
             WelcomePage::class,
             ReadyPage::class,
             LocalCommandPage::class,
+            MachineFolderPage::class,
             ProjectsConnectedPage::class,
         ];
     }
