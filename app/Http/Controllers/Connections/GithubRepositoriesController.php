@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Connections;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Projects\Contracts\RepositoryAccounts;
+use App\Projects\Data\RepositoryPageInput;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * The repositories Add project offers to pick from: a page of those the connected GitHub account reads, searched by
+ * name. It is read from every place Add project opens, so it is a read of its own, not a page's prop.
+ */
+final readonly class GithubRepositoriesController
+{
+    public function __construct(private RepositoryAccounts $accounts, private CurrentActor $actors) {}
+
+    public function __invoke(RepositoryPageInput $input): JsonResponse
+    {
+        return new JsonResponse($this->accounts->githubRepositories($this->actors->actor(), $input));
+    }
+}

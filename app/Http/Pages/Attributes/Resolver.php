@@ -44,6 +44,7 @@ final readonly class Resolver implements InjectsPropertyValue
      * TypeScript types leave them out, as they leave out Spatie's lazies, so a page's type shows only the value.
      */
     public const array VALUE_TYPES = [
+        ScrollProp::class,
         OptionalProp::class,
         DeferProp::class,
         OnceProp::class,
@@ -51,7 +52,6 @@ final readonly class Resolver implements InjectsPropertyValue
         MergeProp::class,
         AlwaysProp::class,
         LiveProp::class,
-        ScrollProp::class,
     ];
 
     /**
@@ -82,6 +82,10 @@ final readonly class Resolver implements InjectsPropertyValue
             return $this->read();
         }
 
+        if ($valueType === ScrollProp::class && $this->declares($dataProperty, DeferProp::class)) {
+            return $this->scrolled()->defer();
+        }
+
         return $this->inertiaValueOf($valueType);
     }
 
@@ -110,6 +114,16 @@ final readonly class Resolver implements InjectsPropertyValue
         $declared = array_keys($dataProperty->type->getAcceptedTypes());
 
         return array_find(self::VALUE_TYPES, fn (string $type): bool => in_array($type, $declared, true));
+    }
+
+    /**
+     * Whether the property's type names this type among its others.
+     *
+     * @param  class-string  $type
+     */
+    private function declares(DataProperty $dataProperty, string $type): bool
+    {
+        return array_key_exists($type, $dataProperty->type->getAcceptedTypes());
     }
 
     private function read(): mixed

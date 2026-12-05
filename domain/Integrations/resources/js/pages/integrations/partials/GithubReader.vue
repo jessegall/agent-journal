@@ -14,9 +14,9 @@ defineProps<Pick<IntegrationsPage, "github" | "repositories">>();
 
 const disconnectForm = useForm({});
 
-/** Reads the repositories again: another page of GitHub's list, or the first page narrowed to the words. */
-function readRepositories(page: number, words: string): void {
-    router.reload({ only: ["repositories"], data: { page, q: words || undefined } });
+/** Starts the repositories over from GitHub's first page, narrowed to the words. */
+function searchRepositories(words: string): void {
+    router.reload({ only: ["repositories"], data: { page: undefined, q: words || undefined }, reset: ["repositories"] });
 }
 
 function disconnect(): void {
@@ -43,7 +43,7 @@ function disconnect(): void {
                 <Deferred data="repositories">
                     <template #fallback><RepositoryList /></template>
                     <template v-if="repositories">
-                        <RepositoryList :page="repositories" @read="readRepositories" />
+                        <RepositoryList :page="repositories" @search="searchRepositories" />
                     </template>
                 </Deferred>
             </div>

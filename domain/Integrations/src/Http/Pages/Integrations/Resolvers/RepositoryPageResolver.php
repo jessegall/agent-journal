@@ -5,17 +5,23 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Integrations\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Http\Contracts\ScrollPages;
 use App\Http\Pages\Resolver;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Domain\Integrations\Support\GithubRepositories;
-use Spatie\LaravelData\Optional;
+use Inertia\ScrollMetadata;
 
 /**
- * @extends Resolver<RepositoryPageData|Optional>
+ * One page of the repositories the connected GitHub account reads, narrowed to the words searched for; each further
+ * page is the next one GitHub gives. With no connected GitHub the list is empty.
+ *
+ * @extends Resolver<RepositoryPageData>
+ *
+ * @implements ScrollPages<RepositoryPageData>
  */
-final class RepositoryPageResolver extends Resolver
+final class RepositoryPageResolver extends Resolver implements ScrollPages
 {
     public function __construct(
         private readonly IntegrationsRequest $request,
@@ -24,14 +30,28 @@ final class RepositoryPageResolver extends Resolver
         private readonly GithubRepositories $repositories,
     ) {}
 
-    public function resolve(): RepositoryPageData|Optional
+    public function resolve(): RepositoryPageData
     {
+        $page = $this->request->pageNumber();
+        $words = $this->request->searchWords();
+
         if ($this->request->provider() !== IntegrationProvider::Github || $this->account->resolve() === null) {
-            return Optional::create();
+            return RepositoryPageData::none($page, $words);
         }
 
-        $actor = $this->actors->actor();
+        return $this->repositories->page($this->actors->actor(), $page, $words);
+    }
 
-        return $this->repositories->page($actor, $this->request->pageNumber(), $this->request->searchWords());
+    public function itemsField(): string
+    {
+        return 'repositories';
+    }
+
+    public function pagesAround(mixed $page): ScrollMetadata
+    {
+        $next = $page->hasNextPage ? $page->page + 1 : null;
+        $previous = $page->page > 1 ? $page->page - 1 : null;
+
+        return new ScrollMetadata(IntegrationsRequest::PAGE, $previous, $next, $page->page);
     }
 }

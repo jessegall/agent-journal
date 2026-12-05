@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { useHttp } from "@inertiajs/vue3";
 import ListEndLoader from "@components/list/ListEndLoader.vue";
 import ListBox from "@components/list/ListBox.vue";
 import ListItem from "@components/list/ListItem.vue";
@@ -11,25 +12,28 @@ import Icon from "@components/icon/Icon.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
 import { timeAgo } from "@shared/format";
 import Stack from "@components/layout/Stack.vue";
-import { connectionsGithubRepositories, load, LoaderCancelled, type LoaderAnswer } from "@shared/loaders";
+import { githubRepositories } from "@/routes/connections/projects";
 import type { RepositoryData, RepositoryPageData } from "@generated/types/connections";
 
 /**
  * The repositories of the connected GitHub account to pick one from: searched by name across all of them, private
- * ones marked, the next page read at the list's own bottom.
+ * ones marked, the next page read at the list's own bottom. Add project opens from several pages, so it reads them
+ * from their own route rather than a page's props; a new search cancels the read still running.
  */
 defineProps<{ connectHref?: string }>();
 const chosen = defineModel<RepositoryData | null>({ required: true });
 
+// An empty search is no words at all, so the route reads the unsearched list.
+const reading = useHttp<{ page: number; words: string }, RepositoryPageData>({ page: 1, words: "" }).transform(
+    (data) => (data.words === "" ? { page: data.page } : data),
+);
 const repositories = ref<RepositoryData[]>([]);
 const words = ref("");
 const page = ref<RepositoryPageData | null>(null);
-const isReading = ref(false);
 const isUnreadable = ref(false);
-let currentRead = 0;
-let requestedPage = 1;
 
 onMounted(() => read(1, ""));
+onBeforeUnmount(() => reading.cancel());
 
 function search(searched: string): void {
     repositories.value = [];
@@ -39,37 +43,29 @@ function search(searched: string): void {
 }
 
 function readMore(): void {
-    if (!isReading.value && page.value !== null) read(page.value.page + 1, words.value);
+    if (!reading.processing && page.value !== null) read(page.value.page + 1, words.value);
+}
+
+function readAgain(): void {
+    read(reading.page, words.value);
 }
 
 function read(pageNumber: number, searched: string): void {
-    const request = ++currentRead;
-    requestedPage = pageNumber;
+    reading.cancel();
     words.value = searched;
-    isReading.value = true;
+    reading.page = pageNumber;
+    reading.words = searched;
     isUnreadable.value = false;
-    load(connectionsGithubRepositories, { page: pageNumber, words: searched }).then(
-        (reply) => { if (request === currentRead) take(reply); },
-        (error: Error) => { if (request === currentRead) refuse(error); },
-    );
+    void reading.get(githubRepositories().url, { onSuccess: take, onError: refuse, onHttpException: refuse, onNetworkError: refuse });
 }
 
-function take(reply: LoaderAnswer<RepositoryPageData>): void {
-    isReading.value = false;
-
-    if (reply.status !== "ok") {
-        isUnreadable.value = true;
-
-        return;
-    }
-
-    page.value = reply.value;
-    repositories.value = [...repositories.value, ...reply.value.repositories];
+function take(response: RepositoryPageData): void {
+    page.value = response;
+    repositories.value = response.page === 1 ? response.repositories : [...repositories.value, ...response.repositories];
 }
 
-function refuse(error: Error): void {
-    isReading.value = false;
-    if (!(error instanceof LoaderCancelled)) isUnreadable.value = true;
+function refuse(): void {
+    isUnreadable.value = true;
 }
 </script>
 
@@ -101,20 +97,20 @@ function refuse(error: Error): void {
             </ListBox>
             <template v-if="isUnreadable">
                 <EmptyState title="GitHub did not answer" icon="alert" data-repositories-unreadable>
-                    <Button size="small" @click="read(requestedPage, words)">Try again</Button>
+                    <Button size="small" @click="readAgain">Try again</Button>
                     <template v-if="connectHref">
                         <Button size="small" :href="connectHref">Connect again</Button>
                     </template>
                 </EmptyState>
             </template>
             <template v-else-if="page?.hasNextPage && repositories.length > 0">
-                <ListEndLoader :key="page.page" :is-loading="isReading" automatic @load="readMore">
+                <ListEndLoader :key="page.page" :is-loading="reading.processing" automatic @load="readMore">
                     <template #loading>
                         <ListSkeleton :count="2" variant="two" lead label="Loading more repositories" class="w-full" />
                     </template>
                 </ListEndLoader>
             </template>
-            <template v-else-if="isReading">
+            <template v-else-if="reading.processing">
                 <ListSkeleton :count="3" variant="two" lead label="Reading your repositories" />
             </template>
             <template v-else-if="repositories.length === 0">

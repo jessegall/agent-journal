@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Http\Loaders\Projects\GithubRepositoriesLoader;
-use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Projects\ConnectionsOwnerCheck;
@@ -22,7 +19,7 @@ use App\Records\Contracts\TypeProvider;
 /**
  * The pages Core's Connections declares, for the owner alone, under /connections: the Connected projects window.
  */
-final class ConnectionsPages implements LoaderProvider, NavigationProvider, TypeProvider
+final class ConnectionsPages implements NavigationProvider, TypeProvider
 {
     /**
      * The Projects page, in the sidebar.
@@ -31,17 +28,6 @@ final class ConnectionsPages implements LoaderProvider, NavigationProvider, Type
     {
         return [
             NavigationItem::link('projects', 'Projects', 'connections.projects', Icon::Project, position: 55)
-                ->visibleWhen(ConnectionsOwnerCheck::class),
-        ];
-    }
-
-    /**
-     * The repositories Add project offers to pick from, for the owner alone.
-     */
-    public function loaders(): array
-    {
-        return [
-            Loader::make('github-repositories', GithubRepositoriesLoader::class)
                 ->visibleWhen(ConnectionsOwnerCheck::class),
         ];
     }

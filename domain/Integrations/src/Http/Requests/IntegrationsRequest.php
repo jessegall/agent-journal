@@ -9,6 +9,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class IntegrationsRequest extends FormRequest
 {
+    /**
+     * The query value that names the page of repositories read.
+     */
+    public const string PAGE = 'page';
+
     public function provider(): IntegrationProvider|null
     {
         $chosen = $this->route('integration');
@@ -22,7 +27,7 @@ final class IntegrationsRequest extends FormRequest
 
     public function pageNumber(): int
     {
-        return max(1, $this->integer('page', 1));
+        return max(1, $this->integer(self::PAGE, 1));
     }
 
     public function searchWords(): string

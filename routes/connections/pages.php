@@ -7,6 +7,7 @@ use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
 use App\Http\Controllers\Connections\FolderReportScriptController;
 use App\Http\Controllers\Connections\FolderReportStatusController;
+use App\Http\Controllers\Connections\GithubRepositoriesController;
 use App\Http\Controllers\Connections\GiveProjectToAgentController;
 use App\Http\Controllers\Connections\IssueProjectExportAttemptController;
 use App\Http\Controllers\Connections\ProjectsController;
@@ -29,6 +30,9 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('connections.projects')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('connections/projects/github-repositories', GithubRepositoriesController::class)
+        ->name('connections.projects.github-repositories')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::get('connections/projects/{project}', [ProjectsController::class, 'project'])
         ->name('connections.project')
         ->whereUlid('project')

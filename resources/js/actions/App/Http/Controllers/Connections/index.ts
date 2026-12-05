@@ -1,4 +1,5 @@
 import ProjectsController from './ProjectsController'
+import GithubRepositoriesController from './GithubRepositoriesController'
 import IssueProjectExportAttemptController from './IssueProjectExportAttemptController'
 import ConfirmProjectExportAttemptController from './ConfirmProjectExportAttemptController'
 import CancelProjectExportAttemptController from './CancelProjectExportAttemptController'
@@ -14,6 +15,7 @@ import FolderReportStatusController from './FolderReportStatusController'
 
 const Connections = {
     ProjectsController: Object.assign(ProjectsController, ProjectsController),
+    GithubRepositoriesController: Object.assign(GithubRepositoriesController, GithubRepositoriesController),
     IssueProjectExportAttemptController: Object.assign(IssueProjectExportAttemptController, IssueProjectExportAttemptController),
     ConfirmProjectExportAttemptController: Object.assign(ConfirmProjectExportAttemptController, ConfirmProjectExportAttemptController),
     CancelProjectExportAttemptController: Object.assign(CancelProjectExportAttemptController, CancelProjectExportAttemptController),

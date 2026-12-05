@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Connections;
+
+use Illuminate\Support\Facades\Http;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * Add project reads the repositories the owner's connected account reads, from every page it opens on; with no
+ * connected account the list is empty and no provider is asked.
+ */
+#[TestsRoute('GET', 'connections.projects.github-repositories')]
+final class GithubRepositoriesControllerProjectsGithubRepositoriesGetTest extends GuardedRouteEntryTestCase
+{
+    private const string ROUTE = 'connections.projects.github-repositories';
+
+    public function test_without_a_connected_account_there_is_no_repository_and_no_provider_is_asked(): void
+    {
+        Http::fake();
+
+        $this->journal->owner()->get(self::ROUTE, ['page' => 1])
+            ->assertOk()
+            ->assertJsonPath('repositories', [])
+            ->assertJsonPath('page', 1)
+            ->assertJsonPath('hasNextPage', false);
+
+        Http::assertNothingSent();
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->user('Member');
+
+        return RouteCall::as(Caller::User)->hiddenFrom('Member');
+    }
+}

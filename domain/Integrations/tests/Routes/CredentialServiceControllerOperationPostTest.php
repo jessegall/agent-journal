@@ -20,7 +20,7 @@ use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'credentials.operation')]
-final class CredentialServiceControllerCredentialsOperationPostTest extends RouteEntryTestCase
+final class CredentialServiceControllerOperationPostTest extends RouteEntryTestCase
 {
     use UsesTemporaryRootFolders;
 

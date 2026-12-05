@@ -2,6 +2,87 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import folderAttemptsB60113 from './folder-attempts'
 import agents from './agents'
 /**
+* @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @route '/connections/projects/github-repositories'
+*/
+export const githubRepositories = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: githubRepositories.url(options),
+    method: 'get',
+})
+
+githubRepositories.definition = {
+    methods: ["get","head"],
+    url: '/connections/projects/github-repositories',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @route '/connections/projects/github-repositories'
+*/
+githubRepositories.url = (options?: RouteQueryOptions) => {
+    return githubRepositories.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @route '/connections/projects/github-repositories'
+*/
+githubRepositories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: githubRepositories.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @route '/connections/projects/github-repositories'
+*/
+githubRepositories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: githubRepositories.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @route '/connections/projects/github-repositories'
+*/
+const githubRepositoriesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: githubRepositories.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @route '/connections/projects/github-repositories'
+*/
+githubRepositoriesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: githubRepositories.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @route '/connections/projects/github-repositories'
+*/
+githubRepositoriesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: githubRepositories.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+githubRepositories.form = githubRepositoriesForm
+
+/**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
 * @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
@@ -508,6 +589,7 @@ folderReportStatusForm.head = (options?: RouteQueryOptions): RouteFormDefinition
 folderReportStatus.form = folderReportStatusForm
 
 const projects = {
+    githubRepositories: Object.assign(githubRepositories, githubRepositories),
     folderAttempts: Object.assign(folderAttempts, folderAttemptsB60113),
     connect: Object.assign(connect, connect),
     agents: Object.assign(agents, agents),

@@ -4,18 +4,31 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const reads = vi.hoisted(() => [] as { page: number; words: string }[]);
 
-vi.mock("@shared/loaders", () => ({
-    connectionsGithubRepositories: { key: "connections.github-repositories" },
-    LoaderCancelled: class extends Error {},
-    load: (_loader: unknown, input: { page: number; words: string }) => {
-        reads.push(input);
-        const repositories = input.words === ""
-            ? [{ id: "9000", fullName: "octo-owner/shop", isPrivate: true, description: "Checkout for the shop", updatedAt: null }, { id: "9001", fullName: "octo-owner/notes", isPrivate: false, description: null, updatedAt: null }]
-            : [{ id: "9001", fullName: "octo-owner/notes", isPrivate: false, description: null, updatedAt: null }];
+// The picker reads through Inertia's useHttp; this one answers from the words and page it is given.
+vi.mock("@inertiajs/vue3", async () => {
+    const { reactive } = await import("vue");
 
-        return Promise.resolve({ status: "ok", value: { repositories, words: input.words, page: input.page, hasNextPage: input.words === "" } });
-    },
-}));
+    return {
+        useHttp: (data: { page: number; words: string }) => {
+            const reading = reactive({
+                ...data,
+                processing: false,
+                cancel: () => undefined,
+                get: (_url: string, options: { onSuccess: (answer: unknown) => void }) => {
+                    reads.push({ page: reading.page, words: reading.words });
+                    const repositories = reading.words === ""
+                        ? [{ id: "9000", fullName: "octo-owner/shop", isPrivate: true, description: "Checkout for the shop", updatedAt: null }, { id: "9001", fullName: "octo-owner/notes", isPrivate: false, description: null, updatedAt: null }]
+                        : [{ id: "9001", fullName: "octo-owner/notes", isPrivate: false, description: null, updatedAt: null }];
+                    options.onSuccess({ repositories, words: reading.words, page: reading.page, hasNextPage: reading.words === "" });
+
+                    return Promise.resolve();
+                },
+            });
+
+            return reading;
+        },
+    };
+});
 
 const { default: RepositoryPicker } = await import("./RepositoryPicker.vue");
 

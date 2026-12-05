@@ -19,11 +19,11 @@ use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubResolver;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\RepositoryPageResolver;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Illuminate\Support\Collection;
+use Inertia\DeferProp;
 use Inertia\LiveProp;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
-use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -37,11 +37,14 @@ final class IntegrationsPage extends ListPageLayout
 {
     public const string COMPONENT = 'integrations/Index';
 
+    /**
+     * @param  DeferProp|ScrollProp<RepositoryPageData>|RepositoryPageData  $repositories
+     */
     public function __construct(
         #[Resolver(GithubResolver::class, live: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|GithubConnectionData|null $github,
         #[Resolver(RepositoryPageResolver::class)]
-        public readonly InertiaDeferred|RepositoryPageData|Optional $repositories,
+        public readonly DeferProp|ScrollProp|RepositoryPageData $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
         public readonly IntegrationsRequest $request,
         #[Hidden, FromContainer(GithubAccountResolver::class)]
