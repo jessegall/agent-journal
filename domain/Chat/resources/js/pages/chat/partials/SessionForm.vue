@@ -48,7 +48,7 @@ const keepsSession = computed(
 );
 const nowLabel = computed(() =>
     [props.agent.sessionDriverLabel ?? currentFamily ?? "No driver yet", props.agent.sessionModel]
-        .filter((part) => part !== null && part !== "")
+        .filter((detail) => detail !== null && detail !== "")
         .join(" · "),
 );
 const differs = computed(() => {

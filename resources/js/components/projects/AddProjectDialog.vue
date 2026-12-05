@@ -172,8 +172,8 @@ function followCommand(): void {
 function confirmFolder(): void {
     if (props.attempt !== null) {
         const path = props.attempt.reportedPath ?? "";
-        const place = props.attempt.hostMachineName ? `${props.attempt.hostMachineName} · ${path}` : path;
-        linking.value = { name: props.attempt.folderName ?? folderNameOf(path), line: place };
+        const location = props.attempt.hostMachineName ? `${props.attempt.hostMachineName} · ${path}` : path;
+        linking.value = { name: props.attempt.folderName ?? folderNameOf(path), line: location };
         notice.value = null;
         sendPageAction(
             confirmAttempt(props.attempt.id),
@@ -275,7 +275,7 @@ function connectFolder(folder: ProjectExportListItemData): void {
 
 /** The last part of a folder's path, its name. */
 function folderNameOf(path: string): string {
-    return path.split("/").filter((part) => part !== "").at(-1) ?? path;
+    return path.split("/").filter((segment) => segment !== "").at(-1) ?? path;
 }
 
 function showConnected(folderId: string, folder: { name: string; line: string }): void {

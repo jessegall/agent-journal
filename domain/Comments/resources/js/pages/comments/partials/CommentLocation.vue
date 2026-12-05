@@ -21,7 +21,7 @@ defineEmits<{ close: [] }>();
 type Loaded =
     | { state: "loading" }
     | { state: "unavailable"; message: string }
-    | { state: "found"; place: RecordCommentLocation | TextCommentLocation };
+    | { state: "found"; location: RecordCommentLocation | TextCommentLocation };
 
 const loaded = ref<Loaded>({ state: "loading" });
 const hostProp = useHostProp();
@@ -29,9 +29,9 @@ const hostProp = useHostProp();
 // The page answers the location it was asked for beside the record.
 watch(
     () => props.found,
-    (place) => {
-        if (place !== undefined) {
-            loaded.value = { state: "found", place };
+    (location) => {
+        if (location !== undefined) {
+            loaded.value = { state: "found", location };
         }
     },
 );
@@ -59,7 +59,7 @@ onMounted(() => {
                 </p>
             </template>
             <template #found="{ item: found }">
-                <SwitchItem :item="found.place" by="type">
+                <SwitchItem :item="found.location" by="type">
                     <template #record="{ item: record }">
                         <component
                             :is="record.target.route ? Link : 'span'"

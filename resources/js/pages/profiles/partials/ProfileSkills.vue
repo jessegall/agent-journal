@@ -40,8 +40,8 @@ const offNote = computed(() => {
 /**
  * A skill Add a skill offers, marked when it is turned off.
  */
-function addLabelOf(row: SkillItem): string {
-    return row.isOn ? row.key : `${row.key} (off)`;
+function addLabelOf(item: SkillItem): string {
+    return item.isOn ? item.key : `${item.key} (off)`;
 }
 
 const summary = computed(() => {

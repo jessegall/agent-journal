@@ -8,8 +8,8 @@ const ACTIVITY_REFRESH_INTERVAL_MS = 500;
 /**
  * A listener that names no channel listens on the viewer's own channel, whichever it is.
  */
-function isUserChannel(channel: LiveChannel | null, own: UserConnection): boolean {
-    return channel === null || (channel.type === "private" && channel.name === own.channelName());
+function isUserChannel(channel: LiveChannel | null, viewer: UserConnection): boolean {
+    return channel === null || (channel.type === "private" && channel.name === viewer.channelName());
 }
 
 /**
@@ -24,16 +24,16 @@ class WantedListener {
         private readonly handler: LiveEventHandler,
     ) {}
 
-    bindTo(own: UserConnection | null): void {
-        if (own === null || this.stop !== null || !isUserChannel(this.channel, own)) {
+    bindTo(viewer: UserConnection | null): void {
+        if (viewer === null || this.stop !== null || !isUserChannel(this.channel, viewer)) {
             return;
         }
 
         // A leading dot, as broadcastAs names need; only the listener is removed later, the channel is never left.
         this.stop =
             this.event === AGENT_ACTIVITY_EVENT
-                ? listenForAgentActivity(own, this.handler)
-                : own.listen(`.${this.event}`, this.handler);
+                ? listenForAgentActivity(viewer, this.handler)
+                : viewer.listen(`.${this.event}`, this.handler);
     }
 
     unbind(): void {
@@ -45,11 +45,11 @@ class WantedListener {
 const wanted = new Set<WantedListener>();
 const statusListeners = new Set<(connected: boolean) => void>();
 
-function listenForAgentActivity(own: UserConnection, handler: LiveEventHandler): () => void {
+function listenForAgentActivity(viewer: UserConnection, handler: LiveEventHandler): () => void {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let latest: unknown;
 
-    const stop = own.listen(`.${AGENT_ACTIVITY_EVENT}`, (payload) => {
+    const stop = viewer.listen(`.${AGENT_ACTIVITY_EVENT}`, (payload) => {
         latest = payload;
         timer ??= setTimeout(() => {
             timer = undefined;
@@ -113,15 +113,15 @@ function refuseForeignChannel(): () => void {
  */
 export const liveTransport: LiveTransport = {
     subscribe(channel, event, handler) {
-        const own = attachment.connection;
+        const viewer = attachment.connection;
 
-        if (channel.type !== "private" || (own !== null && !isUserChannel(channel, own))) {
+        if (channel.type !== "private" || (viewer !== null && !isUserChannel(channel, viewer))) {
             return refuseForeignChannel();
         }
 
         const listener = new WantedListener(channel, event, handler);
         wanted.add(listener);
-        listener.bindTo(own);
+        listener.bindTo(viewer);
 
         return () => {
             listener.unbind();

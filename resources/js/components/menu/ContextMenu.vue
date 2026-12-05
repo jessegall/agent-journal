@@ -84,9 +84,9 @@ function send(route: MenuRouteData): void {
 
 /** The record's own text to copy: its marked copy part, else the whole surface. */
 function copiedTextOf(target: ContextSurface): string {
-    const part = target.element.querySelector<HTMLElement>("[data-context-copy]") ?? target.element;
+    const source = target.element.querySelector<HTMLElement>("[data-context-copy]") ?? target.element;
 
-    return part.innerText.trim();
+    return source.innerText.trim();
 }
 
 onMounted(() => {

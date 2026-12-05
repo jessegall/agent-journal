@@ -19,8 +19,8 @@ const request = ref<GuidedRequest | null>(null);
 export function useGuidedCreation() {
     return {
         request,
-        ask: (asked: GuidedRequest) => {
-            request.value = asked;
+        ask: (requested: GuidedRequest) => {
+            request.value = requested;
         },
         end: () => {
             request.value = null;

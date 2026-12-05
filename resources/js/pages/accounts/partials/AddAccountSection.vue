@@ -16,7 +16,7 @@ const props = defineProps<{ addForm: AccountListData; renewed?: string }>();
 const request = ref<WizardRequest | null>(firstRequest());
 
 function firstRequest(): WizardRequest {
-    const renewed = props.addForm.records.find((row) => row.id === props.renewed);
+    const renewed = props.addForm.records.find((item) => item.id === props.renewed);
 
     return renewed === undefined ? { kind: "new" } : { kind: "again", driver: renewed.driver, accountId: renewed.id };
 }

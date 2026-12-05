@@ -5,9 +5,9 @@ import { useCloseOutside } from "./useCloseOutside";
  * A dropdown's open state, closed by a pointer outside the element the template names `refName`, which holds both
  * the button and the panel, so the button still toggles it, or by Escape.
  */
-export function useDropdown(refName: string) {
+export function useDropdown(referenceName: string) {
     const isOpen = ref(false);
-    const root = useTemplateRef<HTMLElement>(refName);
+    const root = useTemplateRef<HTMLElement>(referenceName);
 
     function close(): void {
         isOpen.value = false;

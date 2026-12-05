@@ -30,12 +30,12 @@ export function useAgentPages(firstPage: () => AgentOptionData[], firstNext: () 
 
         isLoading.value = true;
         load(chatAgentPage, cursor).then(
-            (answer) => {
+            (reply) => {
                 isLoading.value = false;
 
-                if (answer.status === "ok") {
-                    later.value = [...later.value, ...answer.value.agents];
-                    laterNext.value = answer.value.next;
+                if (reply.status === "ok") {
+                    later.value = [...later.value, ...reply.value.agents];
+                    laterNext.value = reply.value.next;
                     hasReadLater.value = true;
                 }
             },

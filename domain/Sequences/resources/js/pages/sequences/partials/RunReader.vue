@@ -8,15 +8,15 @@ import type { SequenceRunItem } from "@generated/types/sequences";
  */
 defineProps<{ run: SequenceRunItem }>();
 
-function stateWord(row: SequenceRunItem): string {
-    return row.status.charAt(0).toUpperCase() + row.status.slice(1);
+function stateWord(item: SequenceRunItem): string {
+    return item.status.charAt(0).toUpperCase() + item.status.slice(1);
 }
 
-function markOf(row: SequenceRunItem, position: number): string {
-    if (row.status !== "running") return row.status === "finished" ? "Done" : "Not done";
-    if (position === row.currentStep) return "Current";
+function markOf(item: SequenceRunItem, position: number): string {
+    if (item.status !== "running") return item.status === "finished" ? "Done" : "Not done";
+    if (position === item.currentStep) return "Current";
 
-    return position < row.currentStep ? "Done" : "Waiting";
+    return position < item.currentStep ? "Done" : "Waiting";
 }
 </script>
 

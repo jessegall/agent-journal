@@ -107,9 +107,9 @@ export function notificationStore(client: NotificationClient, now: () => number 
         }
 
         const current = new Map(page.items.map((item) => [item.id, item]));
-        const known = new Set(listed.value.map((row) => row.id));
+        const known = new Set(listed.value.map((item) => item.id));
         hasNewItems.value = hasNewItems.value || page.items.some((item) => !known.has(item.id));
-        listed.value = listed.value.map((row) => current.get(row.id) ?? row);
+        listed.value = listed.value.map((item) => current.get(item.id) ?? item);
     }
 
     function take(page: NotificationPage, startedIn: number): void {
@@ -173,18 +173,18 @@ export function notificationStore(client: NotificationClient, now: () => number 
      * An older row the first page does not hold takes its read state from the server's next read; until then a mark
      * the server took shows it read.
      */
-    function showReadOlderRow(receiptId: string): void {
+    function showReadOlderItem(receiptId: string): void {
         if (snapshot.value === null || snapshot.value.items.some((item) => item.id === receiptId)) {
             return;
         }
 
-        listed.value = listed.value.map((row) =>
-            row.id === receiptId && row.readAt === null ? { ...row, readAt: new Date(now()).toISOString() } : row,
+        listed.value = listed.value.map((item) =>
+            isUnreadReceipt(item, receiptId) ? { ...item, readAt: new Date(now()).toISOString() } : item,
         );
     }
 
     function isStillUnread(receiptId: string): boolean {
-        return snapshot.value?.items.some((item) => item.id === receiptId && item.readAt === null) ?? false;
+        return snapshot.value?.items.some((item) => isUnreadReceipt(item, receiptId)) ?? false;
     }
 
     async function mark(id: string, send: () => Promise<NotificationPage>, isUnread: () => boolean): Promise<void> {
@@ -358,7 +358,7 @@ export function notificationStore(client: NotificationClient, now: () => number 
                 () => client.markRead(receiptId),
                 () => isStillUnread(receiptId),
             );
-            showReadOlderRow(receiptId);
+            showReadOlderItem(receiptId);
         },
         markAll: async () => {
             const through = snapshot.value?.through;
@@ -390,4 +390,11 @@ export function notificationStore(client: NotificationClient, now: () => number 
         },
         purge,
     };
+}
+
+/**
+ * Whether the item is the receipt named and the viewer has not read it yet.
+ */
+function isUnreadReceipt(item: NotificationItem, receiptId: string): boolean {
+    return item.id === receiptId && item.readAt === null;
 }

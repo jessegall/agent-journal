@@ -37,8 +37,8 @@ watch(
     (agentId) => {
         conversation.value = null;
         activity.value = null;
-        load(chatSubagentChat, { agentId }).then((answer) => {
-            if (answer.status === "ok") conversation.value = answer.value;
+        load(chatSubagentChat, { agentId }).then((reply) => {
+            if (reply.status === "ok") conversation.value = reply.value;
         });
     },
     { immediate: true },
@@ -49,8 +49,8 @@ watch(tab, (chosen) => {
 });
 
 function readActivity(): void {
-    load(webAgentToolCalls, { agentId: props.child.id }).then((answer) => {
-        if (answer.status === "ok") activity.value = answer.value;
+    load(webAgentToolCalls, { agentId: props.child.id }).then((reply) => {
+        if (reply.status === "ok") activity.value = reply.value;
     });
 }
 

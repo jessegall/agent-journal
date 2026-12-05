@@ -57,7 +57,7 @@ function choose(setting: "model" | "effort", value: string): void {
 
 // The model and effort in quiet text; an agent with no session names none.
 const settings = computed(() =>
-    [shown.value.sessionModel, shown.value.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
+    [shown.value.sessionModel, shown.value.sessionEffort].filter((detail) => detail !== null && detail !== "").join(" · "),
 );
 </script>
 

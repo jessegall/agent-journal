@@ -160,7 +160,7 @@ async function signInToChannel(channelName: string, socketId: string): Promise<{
  * The session's current XSRF token, read from its cookie at the moment of the call.
  */
 export function xsrfToken(): string {
-    const cookie = document.cookie.split("; ").find((part) => part.startsWith("XSRF-TOKEN="));
+    const cookie = document.cookie.split("; ").find((entry) => entry.startsWith("XSRF-TOKEN="));
 
     return cookie === undefined ? "" : decodeURIComponent(cookie.slice("XSRF-TOKEN=".length));
 }

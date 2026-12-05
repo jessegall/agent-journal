@@ -47,9 +47,9 @@ export function moveTo(steps: SequenceStepData[], id: string, target: number): S
     }
 
     const others = steps.filter((step) => step.id !== id);
-    const place = Math.max(0, Math.min(target, others.length));
+    const position = Math.max(0, Math.min(target, others.length));
 
-    return [...others.slice(0, place), moved, ...others.slice(place)];
+    return [...others.slice(0, position), moved, ...others.slice(position)];
 }
 
 /**

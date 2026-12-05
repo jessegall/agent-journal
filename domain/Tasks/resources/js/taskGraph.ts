@@ -73,10 +73,10 @@ export function layoutOf(
     const positions: Record<string, Position> = {};
 
     columns.forEach((column, columnIndex) => {
-        column.forEach((id, rowIndex) => {
+        column.forEach((id, itemIndex) => {
             positions[id] = {
                 x: columnIndex * (NODE_WIDTH + COLUMN_GAP),
-                y: rowIndex * (NODE_HEIGHT + ITEM_GAP),
+                y: itemIndex * (NODE_HEIGHT + ITEM_GAP),
             };
         });
     });

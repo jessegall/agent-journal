@@ -8,7 +8,7 @@ import { useProject } from "@/composables/useProject";
 export function useProjectChoice(allowsGlobal: () => boolean) {
     const { projects, selected } = useProject();
     const project = ref<string | null>(null);
-    const isAsked = computed(() => selected.value === null && projects.value.length > 0);
+    const isRequested = computed(() => selected.value === null && projects.value.length > 0);
     const options = computed(() => {
         const choices = projects.value.map((each) => ({ value: each.id, label: each.label }));
 
@@ -20,5 +20,5 @@ export function useProjectChoice(allowsGlobal: () => boolean) {
         return selected.value === null && project.value !== null ? { ...values, project: project.value } : values;
     }
 
-    return { project, isAsked, options, withProject };
+    return { project, isAsked: isRequested, options, withProject };
 }

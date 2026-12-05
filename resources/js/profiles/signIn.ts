@@ -165,9 +165,9 @@ export type ReceiptTarget = { driver: string } | { account: string };
  * again.
  */
 export async function readReceipt(key: string, target: ReceiptTarget): Promise<SignInReceiptData | null> {
-    const answer = await load(accountsSignInReceipt, { key, ...target }).catch(() => null);
+    const reply = await load(accountsSignInReceipt, { key, ...target }).catch(() => null);
 
-    return answer?.status === "ok" ? answer.value : null;
+    return reply?.status === "ok" ? reply.value : null;
 }
 
 /**

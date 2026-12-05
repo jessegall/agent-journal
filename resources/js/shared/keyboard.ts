@@ -17,18 +17,18 @@ export type LineKeyReplies = {
 /**
  * Answers a key pressed on a line of a text view: an arrow steps, c comments, any other key is left alone.
  */
-export function replyLineKey(event: KeyboardEvent, answers: LineKeyReplies): void {
+export function replyLineKey(event: KeyboardEvent, replies: LineKeyReplies): void {
     const direction = ({ ArrowUp: -1, ArrowDown: 1 } as const)[event.key as "ArrowUp" | "ArrowDown"];
 
     if (direction !== undefined) {
         event.preventDefault();
-        answers.step(direction, event.shiftKey);
+        replies.step(direction, event.shiftKey);
 
         return;
     }
 
     if (isPlainKey(event, "c")) {
         event.preventDefault();
-        answers.comment();
+        replies.comment();
     }
 }

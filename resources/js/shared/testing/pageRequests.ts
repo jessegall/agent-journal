@@ -37,7 +37,7 @@ type VisitOptions = { headers?: Record<string, string> };
 /**
  * Stands in for the browser's fetch: keeps each request as sent and answers with the next answer given.
  */
-export function browser(...answers: unknown[]): SentRequest[] {
+export function browser(...replies: unknown[]): SentRequest[] {
     const sent: SentRequest[] = [];
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
         sent.push({
@@ -46,7 +46,7 @@ export function browser(...answers: unknown[]): SentRequest[] {
             body: init.body === undefined ? null : JSON.parse(String(init.body)),
         });
 
-        return new Response(JSON.stringify(answers.shift() ?? {}), {
+        return new Response(JSON.stringify(replies.shift() ?? {}), {
             status: 200,
             headers: { "Content-Type": "application/json" },
         });

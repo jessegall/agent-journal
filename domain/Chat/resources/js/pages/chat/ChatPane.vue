@@ -161,7 +161,7 @@ watch(timeline.accessEnded, (ended) => {
  */
 const owner = computed(() => (key.value === undefined ? undefined : useConversationIntents(key.value)));
 const shownItems = computed(() => owner.value?.rows(timeline.entries.value) ?? []);
-const pending = computed(() => shownItems.value.flatMap((row) => (row.kind === "intent" ? [row.intent] : [])));
+const pending = computed(() => shownItems.value.flatMap((item) => (item.kind === "intent" ? [item.intent] : [])));
 const refused = computed(() =>
     (owner.value?.recoveryEntries() ?? []).map((entry) => ({
         entry,
@@ -228,8 +228,8 @@ watch(
 /**
  * Moves the element back to where it stood, then lets it glide to its new place; with reduced motion it simply jumps.
  */
-function slideFrom(element: HTMLElement, formerTop: number): void {
-    const distance = formerTop - element.getBoundingClientRect().top;
+function slideFrom(element: HTMLElement, previousTop: number): void {
+    const distance = previousTop - element.getBoundingClientRect().top;
 
     if (distance === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return;
@@ -321,10 +321,10 @@ watch(
     () => (announceArrivals = freshAnnouncer()),
 );
 watch(timeline.entries, (entries) => {
-    const said = announceArrivals(entries);
+    const announcement = announceArrivals(entries);
 
-    if (said !== null) {
-        arrival.value = said;
+    if (announcement !== null) {
+        arrival.value = announcement;
     }
 });
 const unreadShown = timeline.unreadShown;

@@ -9,8 +9,8 @@ import Icon from "@components/icon/Icon.vue";
  */
 function openMenu(event: MouseEvent): void {
     const button = event.currentTarget as HTMLElement;
-    const place = button.getBoundingClientRect();
-    const opening = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: place.left, clientY: place.bottom });
+    const bounds = button.getBoundingClientRect();
+    const opening = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: bounds.left, clientY: bounds.bottom });
 
     button.dispatchEvent(opening);
 }

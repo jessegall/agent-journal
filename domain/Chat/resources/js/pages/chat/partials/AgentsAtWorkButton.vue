@@ -22,8 +22,8 @@ function isWorking(child: SubagentData): boolean {
 }
 
 function read(): void {
-    load(chatSubagents, { agentId: props.agentId }).then((answer) => {
-        if (answer.status === "ok") branch.value = answer.value;
+    load(chatSubagents, { agentId: props.agentId }).then((reply) => {
+        if (reply.status === "ok") branch.value = reply.value;
     });
 }
 

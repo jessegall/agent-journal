@@ -23,9 +23,9 @@ const selectedChild = ref<SubagentData | null>(null);
 
 function read(): void {
     load(chatSubagents, { agentId: props.recordKey }).then(
-        (answer) => {
-            if (answer.status === "ok") {
-                branch.value = answer.value;
+        (reply) => {
+            if (reply.status === "ok") {
+                branch.value = reply.value;
                 isUnreadable.value = false;
             } else {
                 isUnreadable.value = true;

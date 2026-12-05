@@ -19,8 +19,8 @@ const COLUMNS = "grid-cols-[minmax(0,1fr)_112px]";
 const WIDE_COLUMNS = "lg:grid-cols-[minmax(0,1fr)_112px_88px_96px_72px]";
 
 /** How long ago the service last started, or a dash when it was never seen starting. */
-function since(row: ServiceListItemData): string {
-    return row.startedAt === null ? "—" : timeAgo(row.startedAt);
+function since(item: ServiceListItemData): string {
+    return item.startedAt === null ? "—" : timeAgo(item.startedAt);
 }
 </script>
 

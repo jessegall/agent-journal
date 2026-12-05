@@ -22,15 +22,15 @@ export class DraftRequestFailed extends Error {
  * The answer of a draft loader; any other end, invalid, unavailable or no answer at all, is a failed request.
  */
 async function read<I, O>(loader: Loader<I, O>, input: I): Promise<O> {
-    const answer = await load(loader, input).catch((failure: Error) => {
+    const reply = await load(loader, input).catch((failure: Error) => {
         throw DraftRequestFailed.unanswered(failure);
     });
 
-    if (answer.status !== "ok") {
-        throw DraftRequestFailed.answered(answer.status);
+    if (reply.status !== "ok") {
+        throw DraftRequestFailed.answered(reply.status);
     }
 
-    return answer.value;
+    return reply.value;
 }
 
 /**

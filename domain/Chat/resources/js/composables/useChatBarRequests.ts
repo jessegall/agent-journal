@@ -16,9 +16,9 @@ export function requestChatChoice(agentId: string, sessionId: string | null): vo
 }
 
 export function onChatChoiceRequest(choose: (agentId: string, sessionId: string | null) => void): void {
-    watch(chatChoiceRequests, (ask) => {
-        if (ask !== null) {
-            choose(ask.agentId, ask.sessionId);
+    watch(chatChoiceRequests, (request) => {
+        if (request !== null) {
+            choose(request.agentId, request.sessionId);
         }
     });
 }

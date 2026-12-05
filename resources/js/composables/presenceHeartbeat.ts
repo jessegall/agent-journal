@@ -1,12 +1,12 @@
 /**
  * The timer behind the viewer's heartbeat: one heartbeat at start and one every interval, never two in flight; a refused
- * sign-in (401 or 419) stops it until it is started again, any other failure waits for the next tick, and `beatNow`
+ * sign-in (401 or 419) stops it until it is started again, any other failure waits for the next tick, and `pingNow`
  * sends at once.
  */
 export interface PresenceHeartbeat {
     start(): void;
     stop(): void;
-    beatNow(): void;
+    pingNow(): void;
 }
 
 /**
@@ -25,7 +25,7 @@ export function presenceHeartbeat(send: HeartbeatSender, intervalMilliseconds: n
         timer = undefined;
     }
 
-    function beatNow(): void {
+    function pingNow(): void {
         if (timer === undefined || pending) {
             return;
         }
@@ -48,9 +48,9 @@ export function presenceHeartbeat(send: HeartbeatSender, intervalMilliseconds: n
             return;
         }
 
-        timer = setInterval(beatNow, intervalMilliseconds);
-        beatNow();
+        timer = setInterval(pingNow, intervalMilliseconds);
+        pingNow();
     }
 
-    return { start, stop, beatNow };
+    return { start, stop, pingNow };
 }

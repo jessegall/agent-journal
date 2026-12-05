@@ -78,22 +78,22 @@ function startDrag(event: PointerEvent, id: string): void {
     event.preventDefault();
     dragging.value = id;
 
-    function place(at: PointerEvent): void {
-        const rows = [...(root.value?.querySelectorAll<HTMLElement>("[data-step]") ?? [])].filter(
-            (row) => row.dataset.step !== id,
+    function dragStepTo(at: PointerEvent): void {
+        const items = [...(root.value?.querySelectorAll<HTMLElement>("[data-step]") ?? [])].filter(
+            (item) => item.dataset.step !== id,
         );
-        const index = rows.findIndex((row) => at.clientY < row.getBoundingClientRect().top + row.offsetHeight / 2);
+        const index = items.findIndex((item) => at.clientY < item.getBoundingClientRect().top + item.offsetHeight / 2);
 
-        steps.value = moveTo(steps.value, id, index === -1 ? rows.length : index);
+        steps.value = moveTo(steps.value, id, index === -1 ? items.length : index);
     }
 
     function stop(): void {
-        window.removeEventListener("pointermove", place);
+        window.removeEventListener("pointermove", dragStepTo);
         window.removeEventListener("pointerup", stop);
         dragging.value = null;
     }
 
-    window.addEventListener("pointermove", place);
+    window.addEventListener("pointermove", dragStepTo);
     window.addEventListener("pointerup", stop);
 }
 

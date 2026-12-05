@@ -23,7 +23,7 @@ watch(() => props.search.paths, (paths) => {
         return;
     }
 
-    const differs = first.findIndex((part, index) => parents.some(parent => parent[index] !== part));
+    const differs = first.findIndex((segment, index) => parents.some(parent => parent[index] !== segment));
     within.value = first.slice(0, differs === -1 ? first.length : differs).join("/");
 }, { immediate: true });
 

@@ -22,7 +22,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     const start = useForm({ method: "" });
     const again = useForm({});
     const cancelling = useForm({});
-    const answer = useForm({ code: "" });
+    const reply = useForm({ code: "" });
     const challenge = ref<SignInChallenge>({ address: null, code: null });
     const page = usePage();
 
@@ -30,7 +30,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      * Whether the last answer's reply never came: the attempt is read again, and only an attempt still waiting for
      * an answer asks for another paste; one that took it shows Checking or its result.
      */
-    const isAnswerLost = ref(false);
+    const isReplyLost = ref(false);
 
     /**
      * How the last challenge read went: still reading, read, failed to reach the journal (Retry), or refused because
@@ -87,10 +87,10 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      */
     let generation = 0;
 
-    async function loadChallenge(attemptId: string, asked = generation): Promise<void> {
+    async function loadChallenge(attemptId: string, requested = generation): Promise<void> {
         const read = await readChallenge(attemptId);
 
-        if (asked !== generation || followed.value?.id !== attemptId) {
+        if (requested !== generation || followed.value?.id !== attemptId) {
             return;
         }
 
@@ -126,10 +126,10 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
     function forget(): void {
         generation++;
         challenge.value = { address: null, code: null };
-        isAnswerLost.value = false;
+        isReplyLost.value = false;
         challengeRead.value = "reading";
-        answer.reset();
-        answer.clearErrors();
+        reply.reset();
+        reply.clearErrors();
     }
 
     watch(
@@ -179,18 +179,18 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      */
     function startOptions(key: string, target: ReceiptTarget) {
         const sending = formSendingHooks();
-        let isAnswered = false;
+        let isReplied = false;
 
         return {
             ...keepWizard,
             headers: { "Idempotency-Key": key },
             ...sending,
-            onSuccess: () => (isAnswered = true),
-            onError: () => (isAnswered = true),
+            onSuccess: () => (isReplied = true),
+            onError: () => (isReplied = true),
             onFinish: () => {
                 sending.onFinish();
 
-                if (!isAnswered && lastStart?.key === key) {
+                if (!isReplied && lastStart?.key === key) {
                     isReconnecting.value = true;
                     void reconnect(key, target);
                 }
@@ -227,28 +227,28 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      */
     function send(attemptId: string): void {
         const sending = formSendingHooks();
-        let isAnswered = false;
-        isAnswerLost.value = false;
+        let isReplied = false;
+        isReplyLost.value = false;
 
         // A sent code or secret is never kept: it clears on success, on a refusal and on a lost reply alike.
-        answer.submit(submitCode({ attempt: attemptId }), {
+        reply.submit(submitCode({ attempt: attemptId }), {
             ...keepWizard,
             headers: { "Idempotency-Key": crypto.randomUUID() },
             ...sending,
             onSuccess: () => {
-                isAnswered = true;
-                answer.reset();
+                isReplied = true;
+                reply.reset();
             },
             onError: () => {
-                isAnswered = true;
-                answer.reset("code");
+                isReplied = true;
+                reply.reset("code");
             },
             onFinish: () => {
                 sending.onFinish();
 
-                if (!isAnswered) {
-                    answer.reset("code");
-                    isAnswerLost.value = true;
+                if (!isReplied) {
+                    reply.reset("code");
+                    isReplyLost.value = true;
                     router.reload(keepWizard);
                 }
             },
@@ -281,11 +281,11 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
         start,
         again,
         cancelling,
-        answer,
+        answer: reply,
         challenge,
         isReconnecting,
         reconnected,
-        isAnswerLost,
+        isAnswerLost: isReplyLost,
         challengeRead,
         retryChallenge,
         begin,

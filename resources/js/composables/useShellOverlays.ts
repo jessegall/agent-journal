@@ -33,7 +33,7 @@ export function useShellShortcuts(): void {
             return;
         }
 
-        const asksForHelp = event.key === "?" && !event.ctrlKey && !event.metaKey;
+        const requestsForHelp = event.key === "?" && !event.ctrlKey && !event.metaKey;
         const isTypingInField = event.target instanceof Element && event.target.closest(FIELD) !== null;
         const togglesProblems = event.altKey && event.shiftKey && event.code === "KeyI";
 
@@ -44,7 +44,7 @@ export function useShellShortcuts(): void {
             return;
         }
 
-        if (asksForHelp && !isTypingInField) {
+        if (requestsForHelp && !isTypingInField) {
             event.preventDefault();
             isHelpOpen.value = true;
         }

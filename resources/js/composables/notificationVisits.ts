@@ -12,7 +12,7 @@ import type { NotificationClient } from "./notificationStore";
  * answer is lost.
  */
 async function replied<T>(call: Promise<LoaderAnswer<T>>): Promise<T> {
-    const answer = await call.catch((failure: unknown) => {
+    const reply = await call.catch((failure: unknown) => {
         if (!(failure instanceof LoaderFailed)) {
             throw failure;
         }
@@ -20,11 +20,11 @@ async function replied<T>(call: Promise<LoaderAnswer<T>>): Promise<T> {
         throw new NotificationRequestFailed(failure.status === null || failure.status >= 500 ? "lost" : "refused");
     });
 
-    if (answer.status !== "ok") {
+    if (reply.status !== "ok") {
         throw new NotificationRequestFailed("refused");
     }
 
-    return answer.value;
+    return reply.value;
 }
 
 /**

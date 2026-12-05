@@ -30,7 +30,7 @@ export function useStartDriverChoice(
     draft: () => Partial<NewChatChoice> | null,
     profileDefaults: (driver: string) => { model: string | null; effort: string | null } | undefined = () => undefined,
 ) {
-    const { drivers: looks, startAccounts } = useAppContext();
+    const { drivers: choices, startAccounts } = useAppContext();
     const family = ref<string | null>(null);
     const accountId = ref<string | null>(null);
     const model = ref<string | null>(null);
@@ -38,7 +38,7 @@ export function useStartDriverChoice(
 
     // Each driver family in the catalogue's order, with its look and the accounts the app context names for it.
     const allDrivers = computed<StartDriver[]>(() =>
-        looks.value.map((look) => {
+        choices.value.map((look) => {
             const read = startAccounts.value.find((each) => each.driver === look.family);
             const signedIn = (read?.accounts ?? []).filter((account) => account.unavailableReason === null);
 

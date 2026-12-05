@@ -25,19 +25,19 @@ export function usePresenceHeartbeat(): void {
         }
     }
 
-    function beatWhenVisible(): void {
+    function pingWhenVisible(): void {
         if (document.visibilityState === "visible") {
-            sender.beatNow();
+            sender.pingNow();
         }
     }
 
     onMounted(() => {
         follow(viewer.value.id);
         watch(() => viewer.value.id, follow);
-        document.addEventListener("visibilitychange", beatWhenVisible);
+        document.addEventListener("visibilitychange", pingWhenVisible);
     });
     onBeforeUnmount(() => {
-        document.removeEventListener("visibilitychange", beatWhenVisible);
+        document.removeEventListener("visibilitychange", pingWhenVisible);
         sender.stop();
     });
 }

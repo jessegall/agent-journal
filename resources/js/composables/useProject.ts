@@ -95,7 +95,7 @@ function choose(projectId: string | null): void {
  * The list a page belongs to, the first part of its path: /tasks for /tasks/2, /documents for /documents/docs/2.
  */
 function sectionOf(path: string): string {
-    return `/${path.split("/").filter((part) => part !== "")[0] ?? ""}`;
+    return `/${path.split("/").filter((segment) => segment !== "")[0] ?? ""}`;
 }
 
 /**

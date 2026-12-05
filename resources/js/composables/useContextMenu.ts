@@ -48,7 +48,7 @@ export function useContextMenu() {
     let generation = 0;
 
     async function read(opened: ContextSurface): Promise<void> {
-        const asked = ++generation;
+        const requested = ++generation;
         surface.value = opened;
         status.value = "loading";
         menu.value = null;
@@ -56,12 +56,12 @@ export function useContextMenu() {
         try {
             const reply = await load(shellContextMenu, opened.target);
 
-            if (asked !== generation) return;
+            if (requested !== generation) return;
 
             status.value = reply.status === "ok" ? "ready" : "unavailable";
             menu.value = reply.status === "ok" ? reply.value.menu : null;
         } catch (error) {
-            if (asked === generation && !(error instanceof LoaderCancelled)) status.value = "failed";
+            if (requested === generation && !(error instanceof LoaderCancelled)) status.value = "failed";
         }
     }
 

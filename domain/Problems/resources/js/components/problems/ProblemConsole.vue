@@ -88,8 +88,8 @@ function move(event: KeyboardEvent): void {
     shown[(next + shown.length) % shown.length].focus();
 }
 
-function pick(row: ProblemListItemData): void {
-    problems.pick(row);
+function pick(item: ProblemListItemData): void {
+    problems.pick(item);
 }
 
 /**
@@ -97,15 +97,15 @@ function pick(row: ProblemListItemData): void {
  * to the heading when that row has gone.
  */
 async function closePicker(): Promise<void> {
-    const asked = picking.value?.id;
+    const requested = picking.value?.id;
     problems.closePicker();
     await nextTick();
-    const row = items.value?.querySelector<HTMLElement>(`[data-problem-id="${asked}"] [data-ask-help]`);
-    (row ?? heading.value)?.focus();
+    const item = items.value?.querySelector<HTMLElement>(`[data-problem-id="${requested}"] [data-ask-help]`);
+    (item ?? heading.value)?.focus();
 }
 
 function request(choice: ProblemHelpChoice, note: string): void {
-    problems.ask(choice, note);
+    problems.requestHelp(choice, note);
 }
 </script>
 

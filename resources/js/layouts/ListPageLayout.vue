@@ -46,10 +46,10 @@ const listSearch = computed(() => props.layout.search);
 const itemGroups = computed(() => {
     const groups = new Map<string | undefined, ListPageItemData[]>();
 
-    for (const row of props.layout.items) {
-        const rows = groups.get(row.groupLabel) ?? [];
-        rows.push(row);
-        groups.set(row.groupLabel, rows);
+    for (const item of props.layout.items) {
+        const items = groups.get(item.groupLabel) ?? [];
+        items.push(item);
+        groups.set(item.groupLabel, items);
     }
 
     return [...groups];

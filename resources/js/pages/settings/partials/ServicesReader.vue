@@ -40,7 +40,7 @@ const items = computed(() => selectedGroup.value === "engine" ? props.engineItem
 const isReported = computed(() => report.value?.isAvailable === true);
 const logItem = computed(() => {
     const selected = opened.value;
-    return selected === undefined ? undefined : items.value.find((row) => row.name === selected.name) ?? selected;
+    return selected === undefined ? undefined : items.value.find((item) => item.name === selected.name) ?? selected;
 });
 
 /** The group shown and the service whose log is open each have their own address. */
@@ -61,18 +61,18 @@ function close(): void {
     showAddress(serviceGroup.url(selectedGroup.value));
 }
 
-async function open(row: ServiceListItemData): Promise<void> {
+async function open(item: ServiceListItemData): Promise<void> {
     const reading = ++request;
-    opened.value = row;
-    showAddress(serviceRoute.url({ group: selectedGroup.value, service: row.name }));
+    opened.value = item;
+    showAddress(serviceRoute.url({ group: selectedGroup.value, service: item.name }));
     log.value = null;
     failed.value = false;
 
-    const answer = await load(settingsServiceLog, { group: selectedGroup.value, name: row.name }).catch(() => undefined);
+    const reply = await load(settingsServiceLog, { group: selectedGroup.value, name: item.name }).catch(() => undefined);
     if (reading !== request) return;
 
-    if (answer?.status === "ok") {
-        log.value = answer.value;
+    if (reply?.status === "ok") {
+        log.value = reply.value;
         return;
     }
     failed.value = true;
@@ -82,9 +82,9 @@ watch(() => props.requestedService, (name) => {
     if (!name) return;
 
     selectedGroup.value = props.requestedGroup;
-    const row = items.value.find((candidate) => candidate.name === name);
+    const item = items.value.find((candidate) => candidate.name === name);
     // A service not listed yet, such as the updater between runs, still opens its log by name.
-    void open(row ?? { name, state: "unknown", isRunning: false, detail: null, role: null, health: "", startedAt: null, restarts: 0 });
+    void open(item ?? { name, state: "unknown", isRunning: false, detail: null, role: null, health: "", startedAt: null, restarts: 0 });
 }, { immediate: true });
 </script>
 

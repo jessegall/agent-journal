@@ -7,13 +7,13 @@ export function useChatScroll(
     log: Readonly<Ref<HTMLElement | null>>,
     content: Readonly<Ref<HTMLElement | null>>,
     spacer: Readonly<Ref<HTMLElement | null>>,
-    rowKeys: WatchSource<string[]>,
+    itemKeys: WatchSource<string[]>,
     pendingKey: WatchSource<string | undefined>,
-    ownKey: WatchSource<string | undefined>,
+    viewerKey: WatchSource<string | undefined>,
 ): void {
     let mode: "anchored" | "following" | "free" = "following";
     let anchor: string | undefined;
-    let ownBeforeSend: string | undefined;
+    let viewerBeforeSend: string | undefined;
     let placedAt = 0;
     let observer: ResizeObserver | undefined;
 
@@ -36,28 +36,28 @@ export function useChatScroll(
             mode = "free";
         } else if (mode === "free") {
             mode = anchor === undefined ? "following" : "anchored";
-            place();
+            position();
         }
     }
 
-    function place(): void {
+    function position(): void {
         const element = log.value;
-        const rows = content.value;
-        const room = spacer.value;
+        const items = content.value;
+        const filler = spacer.value;
 
-        if (element === null || rows === null || room === null || mode === "free") {
+        if (element === null || items === null || filler === null || mode === "free") {
             return;
         }
 
         if (mode === "anchored" && anchor !== undefined) {
-            const row = rows.querySelector<HTMLElement>(`[data-scroll-key="${CSS.escape(anchor)}"]`);
+            const item = items.querySelector<HTMLElement>(`[data-scroll-key="${CSS.escape(anchor)}"]`);
 
-            if (row !== null) {
-                const top = Math.max(0, row.offsetTop - ANCHOR_INSET);
-                const needed = top + element.clientHeight - rows.offsetHeight;
+            if (item !== null) {
+                const top = Math.max(0, item.offsetTop - ANCHOR_INSET);
+                const needed = top + element.clientHeight - items.offsetHeight;
 
                 if (needed > 0) {
-                    room.style.height = `${needed}px`;
+                    filler.style.height = `${needed}px`;
                     to(element, top);
 
                     return;
@@ -67,11 +67,11 @@ export function useChatScroll(
 
         anchor = undefined;
         mode = "following";
-        room.style.height = "0px";
+        filler.style.height = "0px";
         to(element, Math.max(0, element.scrollHeight - element.clientHeight));
     }
 
-    watch([rowKeys, pendingKey, ownKey], ([keys, sent, own], [previous, lastSent]) => {
+    watch([itemKeys, pendingKey, viewerKey], ([keys, sent, viewer], [previous, lastSent]) => {
         const element = log.value;
 
         if (element === null) {
@@ -85,9 +85,9 @@ export function useChatScroll(
         if (justSent) {
             mode = "anchored";
             anchor = sent;
-            ownBeforeSend = own;
+            viewerBeforeSend = viewer;
         } else if (sent === undefined && anchor === lastSent) {
-            anchor = own === ownBeforeSend ? undefined : own;
+            anchor = viewer === viewerBeforeSend ? undefined : viewer;
         }
 
         void nextTick(() => {
@@ -101,18 +101,18 @@ export function useChatScroll(
                 to(element, element.scrollTop + element.scrollHeight - heightBefore);
             }
 
-            place();
+            position();
         });
     });
 
     onMounted(() => {
-        place();
+        position();
         log.value?.addEventListener("scroll", scrolled, { passive: true });
 
         const canWatchSizes = typeof ResizeObserver !== "undefined" && content.value !== null && log.value !== null;
 
         if (canWatchSizes) {
-            observer = new ResizeObserver(place);
+            observer = new ResizeObserver(position);
             observer.observe(content.value);
             observer.observe(log.value);
         }

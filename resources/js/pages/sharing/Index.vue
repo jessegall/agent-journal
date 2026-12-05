@@ -33,8 +33,8 @@ const isFiltered = () =>
     props.filters.gateway !== null ||
     props.filters.expiresBefore !== null;
 
-function detailOf(row: ShareListItemData): string {
-    return [row.rootType, row.gatewayKey, `expires ${row.expiresAt.slice(0, 10)}`].filter(Boolean).join(" · ");
+function detailOf(item: ShareListItemData): string {
+    return [item.rootType, item.gatewayKey, `expires ${item.expiresAt.slice(0, 10)}`].filter(Boolean).join(" · ");
 }
 
 function showMore(): void {

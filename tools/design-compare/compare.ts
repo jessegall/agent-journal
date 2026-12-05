@@ -118,25 +118,25 @@ async function capture(side: Side, labels: Record<string, string>): Promise<{ el
         await take(page, step);
     }
 
-    const part = side.part ?? 'body';
+    const selector = side.part ?? 'body';
     await page
-        .locator(part)
+        .locator(selector)
         .first()
         .waitFor({ timeout: 15000 })
         .catch(async (failure: Error) => {
             await page.screenshot({ path: resolve(folder, 'not-found.png') });
-            throw new Error(`${part} is not on ${page.url()}; the page as it stood is in ${folder}/not-found.png`, {
+            throw new Error(`${selector} is not on ${page.url()}; the page as it stood is in ${folder}/not-found.png`, {
                 cause: failure,
             });
         });
     const elements = await page.evaluate(measure, {
-        part,
+        selector,
         labels,
         hide: side.hide ?? [],
         textStyles: TEXT_STYLES,
         boxStyles: BOX_STYLES,
     });
-    const picture = PNG.sync.read(await page.locator(part).first().screenshot({ animations: 'disabled' }));
+    const picture = PNG.sync.read(await page.locator(selector).first().screenshot({ animations: 'disabled' }));
     await page.close();
 
     return { elements, picture };
@@ -178,23 +178,23 @@ async function take(page: Page, step: Step): Promise<void> {
  * corners and fill.
  */
 function measure({
-    part,
+    selector,
     labels,
     hide,
     textStyles,
     boxStyles,
 }: {
-    part: string;
+    selector: string;
     labels: Record<string, string>;
     hide: string[];
     textStyles: string[];
     boxStyles: string[];
 }): CapturedElement[] {
-    for (const selector of hide) {
-        document.querySelectorAll<HTMLElement>(selector).forEach((element) => (element.style.visibility = 'hidden'));
+    for (const hiddenSelector of hide) {
+        document.querySelectorAll<HTMLElement>(hiddenSelector).forEach((element) => (element.style.visibility = 'hidden'));
     }
 
-    const root = document.querySelector(part)!;
+    const root = document.querySelector(selector)!;
     const swap = (text: string): string => {
         const words = text.trim();
 
@@ -242,15 +242,15 @@ function measure({
         }
 
         const role = element.getAttribute('role') ?? element.tagName.toLowerCase();
-        const ownWords = [...element.childNodes].filter(
+        const directWords = [...element.childNodes].filter(
             (child) => child.nodeType === Node.TEXT_NODE && (child.textContent ?? '').trim() !== '',
         );
 
-        if (ownWords.length > 0) {
+        if (directWords.length > 0) {
             const range = document.createRange();
-            range.setStartBefore(ownWords[0]);
-            range.setEndAfter(ownWords[ownWords.length - 1]);
-            const text = ownWords.map((child) => child.textContent ?? '').join(' ');
+            range.setStartBefore(directWords[0]);
+            range.setEndAfter(directWords[directWords.length - 1]);
+            const text = directWords.map((child) => child.textContent ?? '').join(' ');
             record(text, role, range.getBoundingClientRect(), styleOf(element, textStyles));
         }
 

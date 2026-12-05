@@ -56,7 +56,7 @@ const requestedService = computed(() => props.service || undefined);
 const reports = reactive<Partial<Record<ServiceGroup, ServicesPageData>>>({});
 const engineItems = ref<ServiceListItemData[]>([]);
 const lastObserved = ref<string | null>(null);
-const diagnosticItem = computed(() => props.layout.items.find(row => row.key === SERVICES_SECTION));
+const diagnosticItem = computed(() => props.layout.items.find(item => item.key === SERVICES_SECTION));
 const serviceSummary = computed(() => {
     const counts: string[] = [];
     if (reports.engine?.isAvailable) counts.push(`${engineItems.value.length} ${props.serviceLabels.engine}`);
@@ -67,7 +67,7 @@ const serviceSummary = computed(() => {
 const serviceStatus = computed(() => {
     if (isUpdating.value) return { label: props.serviceLabels.updating, tone: "busy" } as const;
     if (!reports.engine?.isAvailable) return { label: props.serviceLabels.missing, tone: "waiting" } as const;
-    const down = engineItems.value.filter((row) => serviceState(row, true, false).tone === "danger").length;
+    const down = engineItems.value.filter((item) => serviceState(item, true, false).tone === "danger").length;
     const downLabel = `${down} ${props.serviceLabels.down}`;
 
     return down > 0
@@ -82,9 +82,9 @@ async function readServices(): Promise<void> {
 
     reading = true;
     for (const group of ["engine", "agents"] as const) {
-        const answer = await load(settingsServices, { group }).catch(() => undefined);
+        const reply = await load(settingsServices, { group }).catch(() => undefined);
         if (!active) return;
-        const report = answer?.status === "ok" ? answer.value : { group, isAvailable: false, observedAt: null, items: [] };
+        const report = reply?.status === "ok" ? reply.value : { group, isAvailable: false, observedAt: null, items: [] };
         reports[group] = report;
         if (group === "engine" && report.isAvailable) {
             engineItems.value = report.items;
@@ -112,8 +112,8 @@ function send(url: string, group: SettingsGroupView, values: Record<string, stri
     );
 }
 
-function saveSetting(group: SettingsGroupView, row: SettingItemView, value: string): void {
-    if (value !== row.text) send(props.saveForm.url, group, { [row.key]: value });
+function saveSetting(group: SettingsGroupView, item: SettingItemView, value: string): void {
+    if (value !== item.text) send(props.saveForm.url, group, { [item.key]: value });
 }
 
 function switchGroup(group: SettingsGroupView, isOn: boolean): void {

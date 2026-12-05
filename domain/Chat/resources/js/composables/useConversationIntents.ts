@@ -96,7 +96,7 @@ function createOwner(draftKey: string) {
     });
 
     function begin(
-        kind: "send" | "reply",
+        type: "send" | "reply",
         text: string,
         replyToId: string | null,
         body: Record<string, FormDataConvertible>,
@@ -107,7 +107,7 @@ function createOwner(draftKey: string) {
         drafts.clearSent(draftKey, text);
         const intent: ConversationIntent = {
             key,
-            kind,
+            kind: type,
             body,
             text,
             replyToId,
@@ -276,7 +276,7 @@ function createOwner(draftKey: string) {
     /**
      * The rows to show: the entries the server returned, with each of the user's own sends still settling after them.
      */
-    function rows(entries: ChatEntryData[]): ConversationItem[] {
+    function items(entries: ChatEntryData[]): ConversationItem[] {
         return [
             ...entries.map((entry): ConversationItem => ({ kind: "entry", entry })),
             ...intents
@@ -326,7 +326,7 @@ function createOwner(draftKey: string) {
         checkAgain,
         retry,
         finishTransport,
-        rows,
+        rows: items,
         settle,
         isSending,
         announcement,

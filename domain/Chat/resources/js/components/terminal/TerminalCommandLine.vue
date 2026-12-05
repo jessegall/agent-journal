@@ -42,7 +42,7 @@ function toggle(): void {
     if (!isOpen.value || printed.value !== "reading") return;
 
     load(chatTerminalOutput, { runId: props.command.runId }).then(
-        (answer) => (printed.value = answer.status === "ok" ? answer.value : "unreadable"),
+        (reply) => (printed.value = reply.status === "ok" ? reply.value : "unreadable"),
         (error: Error) => {
             if (!(error instanceof LoaderCancelled)) printed.value = "unreadable";
         },

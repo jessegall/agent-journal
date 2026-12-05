@@ -28,19 +28,19 @@ const root = ref<HTMLElement | null>(null);
 const step = computed(() => replies.value.length);
 const question = computed(() => questions.value[step.value]);
 
-watch(request, async (asked) => {
+watch(request, async (requested) => {
     replies.value = [];
     typed.value = "";
     draft.value = null;
 
-    if (asked === null) {
+    if (requested === null) {
         return;
     }
 
     stage.value = "loading";
 
     try {
-        questions.value = (await readQuestions(asked.noun)).questions;
+        questions.value = (await readQuestions(requested.noun)).questions;
         stage.value = "asking";
     } catch {
         stage.value = "failed";
@@ -79,9 +79,9 @@ async function focusReply(): Promise<void> {
 }
 
 async function makeDraft(): Promise<void> {
-    const asked = request.value;
+    const requested = request.value;
 
-    if (asked === null) {
+    if (requested === null) {
         return;
     }
 
@@ -90,7 +90,7 @@ async function makeDraft(): Promise<void> {
     document.querySelector<HTMLElement>('[role="dialog"]')?.focus();
 
     try {
-        draft.value = await draftFrom(asked.noun, replies.value);
+        draft.value = await draftFrom(requested.noun, replies.value);
         stage.value = "ready";
         await nextTick();
         document.querySelector<HTMLElement>("[data-open-draft]")?.focus();
@@ -106,10 +106,10 @@ function retry(): void {
         return;
     }
 
-    const asked = request.value;
+    const requested = request.value;
 
-    if (asked !== null) {
-        request.value = { ...asked };
+    if (requested !== null) {
+        request.value = { ...requested };
     }
 }
 

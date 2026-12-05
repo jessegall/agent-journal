@@ -5,12 +5,12 @@ import type { ChatEntryData } from "@generated/types/chat";
  * view first shows are only remembered, and an entry shown again, as a reload brings it, stays quiet.
  */
 export function arrivalAnnouncement(viewer: () => string) {
-    const heard = new Set<string>();
+    const announced = new Set<string>();
     let isStarted = false;
 
     return (entries: ChatEntryData[]): string | null => {
-        const fresh = entries.filter((entry) => !heard.has(entry.id));
-        fresh.forEach((entry) => heard.add(entry.id));
+        const fresh = entries.filter((entry) => !announced.has(entry.id));
+        fresh.forEach((entry) => announced.add(entry.id));
 
         if (!isStarted) {
             isStarted = true;

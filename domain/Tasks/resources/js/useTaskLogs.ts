@@ -51,7 +51,7 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
         immediate: true,
     });
 
-    function ask(values: Record<string, string>): void {
+    function request(values: Record<string, string>): void {
         logs.status = "loading";
         reload(
             values,
@@ -78,7 +78,7 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
 
     function open(): void {
         if (logs.status === "idle") {
-            ask({});
+            request({});
         }
     }
 
@@ -88,7 +88,7 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
         }
 
         logs.askedBefore = logs.olderBefore;
-        ask({ logs_before: logs.olderBefore });
+        request({ logs_before: logs.olderBefore });
     }
 
     function revealWaiting(): void {
@@ -97,12 +97,12 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
     }
 
     function retry(): void {
-        ask(logs.askedBefore === "" ? {} : { logs_before: logs.askedBefore });
+        request(logs.askedBefore === "" ? {} : { logs_before: logs.askedBefore });
     }
 
     onReconnected(() => {
         if (logs.status !== "idle") {
-            ask({});
+            request({});
         }
     });
 

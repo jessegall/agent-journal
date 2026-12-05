@@ -21,8 +21,8 @@ function toggle(): void {
     isOpen.value = !isOpen.value;
 
     if (isOpen.value && branch.value === null) {
-        load(chatSubagents, { agentId: props.child.id }).then((answer) => {
-            if (answer.status === "ok") branch.value = answer.value;
+        load(chatSubagents, { agentId: props.child.id }).then((reply) => {
+            if (reply.status === "ok") branch.value = reply.value;
         });
     }
 }

@@ -151,17 +151,17 @@ function reactionsOf(message: MessageEntryData): ReactionCount[] {
  * The agent whose turn a row belongs to: an agent's own entry names it, an event belongs to whichever agent is
  * acting, and a user's entry is no part of a turn.
  */
-function turnOf(row: LogItem): string | null {
-    if (row.entry.type === "event") {
+function turnOf(item: LogItem): string | null {
+    if (item.entry.type === "event") {
         return ACTING_AGENT;
     }
 
-    return row.entry.author?.startsWith("agent:") === true && !isSelf(row.entry) ? row.entry.author : null;
+    return item.entry.author?.startsWith("agent:") === true && !isSelf(item.entry) ? item.entry.author : null;
 }
 
 /** The rows as the design spaces them: each agent turn close together, with the day that starts above it. */
 const turns = computed(() =>
-    groupTurns(items.value, turnOf, (row) => row.day !== null).map((turn) => ({
+    groupTurns(items.value, turnOf, (item) => item.day !== null).map((turn) => ({
         key: turn[0].entry.id,
         day: turn[0].day,
         rows: turn,
@@ -169,9 +169,9 @@ const turns = computed(() =>
 );
 
 /** Whether a row joins the one above in one bubble run: the same group, by another than the viewer. */
-function continuesRun(turnRows: LogItem[], index: number): boolean {
-    const entry = turnRows[index].entry;
-    const previous = index === 0 ? null : turnRows[index - 1].entry;
+function continuesRun(turnItems: LogItem[], index: number): boolean {
+    const entry = turnItems[index].entry;
+    const previous = index === 0 ? null : turnItems[index - 1].entry;
 
     return (
         previous !== null && previous.type === "message" && !isSelf(entry) && previous.groupNumber === entry.groupNumber
@@ -186,7 +186,7 @@ useChatScroll(
     log,
     content,
     spacer,
-    () => items.value.map((row) => row.entry.id),
+    () => items.value.map((item) => item.entry.id),
     () => props.pending.at(-1)?.key,
     () => props.entries.filter((entry) => entry.type === "message" && isSelf(entry)).at(-1)?.id,
 );

@@ -27,7 +27,7 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
     const phases = reactive(new Map<string, PhasePages>());
     const announcement = reactive({ text: "" });
 
-    function ask(phase: string, after: string, revision: number): void {
+    function request(phase: string, after: string, revision: number): void {
         const pages = phases.get(phase);
 
         if (pages === undefined) {
@@ -87,9 +87,9 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
             return;
         }
 
-        const isAsked = pages.status === "loading" && pages.askedAfter === page.after;
+        const isRequested = pages.status === "loading" && pages.askedAfter === page.after;
 
-        if (!page.isRevisionChanged && !isAsked) {
+        if (!page.isRevisionChanged && !isRequested) {
             refreshShown(pages, page);
 
             return;
@@ -136,7 +136,7 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
             return;
         }
 
-        ask(phase, "0", revision);
+        request(phase, "0", revision);
     }
 
     function loadMore(phase: string): void {
@@ -146,7 +146,7 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
             return;
         }
 
-        ask(phase, pages.nextAfter, pages.revision);
+        request(phase, pages.nextAfter, pages.revision);
     }
 
     function retry(phase: string): void {
@@ -156,14 +156,14 @@ export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, nam
             return;
         }
 
-        ask(phase, pages.askedAfter, pages.revision);
+        request(phase, pages.askedAfter, pages.revision);
     }
 
     onReconnected(() => {
         for (const [phase, pages] of phases) {
             pages.records = [];
             pages.pageStarts = [];
-            ask(phase, "0", pages.revision);
+            request(phase, "0", pages.revision);
         }
     });
 

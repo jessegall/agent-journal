@@ -32,9 +32,9 @@ const label = computed(() => {
         return props.pulse;
     }
 
-    const kinds = [counted(props.summary.errors, "error"), counted(props.summary.warnings, "warning")];
+    const types = [counted(props.summary.errors, "error"), counted(props.summary.warnings, "warning")];
 
-    return `${count.value} · ${kinds.filter(Boolean).join(", ")}`;
+    return `${count.value} · ${types.filter(Boolean).join(", ")}`;
 });
 
 const compact = computed(() => {

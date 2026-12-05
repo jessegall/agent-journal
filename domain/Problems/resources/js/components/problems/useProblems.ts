@@ -61,7 +61,7 @@ export function useProblems() {
     const view = ref<ProblemView>({});
     const historyView = ref<ProblemHistory>();
     const pickerView = ref<ProblemPicker>({});
-    const answers = shallowRef<Replies>({});
+    const replies = shallowRef<Replies>({});
     const notice = ref("");
     const pulse = ref("");
     const ping = ref(false);
@@ -77,7 +77,7 @@ export function useProblems() {
     let pingTimer: ReturnType<typeof setTimeout> | undefined;
 
     function visible<Name extends keyof Replies>(name: Name): Replies[Name] | undefined {
-        return summary.value && isRevealed(name) ? answers.value[name] : undefined;
+        return summary.value && isRevealed(name) ? replies.value[name] : undefined;
     }
 
     const console = computed(() => visible("problemConsole"));
@@ -202,8 +202,8 @@ export function useProblems() {
                     return;
                 }
 
-                answers.value = {
-                    ...answers.value,
+                replies.value = {
+                    ...replies.value,
                     ...Object.fromEntries(only.map((name) => [name, reply[name]])),
                 };
 
@@ -230,8 +230,8 @@ export function useProblems() {
     /**
      * Forgets the answer a view showed and reads it again, for the choice just made.
      */
-    function readAgain(answer: "problemConsole" | "problemHistory" | "problemHelp"): void {
-        answers.value = { ...answers.value, [answer]: undefined };
+    function readAgain(reply: "problemConsole" | "problemHistory" | "problemHelp"): void {
+        replies.value = { ...replies.value, [reply]: undefined };
         refresh();
     }
 
@@ -255,8 +255,8 @@ export function useProblems() {
         error.value = "";
     }
 
-    function pick(row: ProblemListItemData): void {
-        picking.value = row;
+    function pick(item: ProblemListItemData): void {
+        picking.value = item;
         error.value = "";
         readPicker({});
     }
@@ -296,7 +296,7 @@ export function useProblems() {
     }
 
 
-    function ask(choice: ProblemHelpChoice, note: string): void {
+    function requestHelp(choice: ProblemHelpChoice, note: string): void {
         if (!picking.value) {
             return;
         }
@@ -320,7 +320,7 @@ export function useProblems() {
             generation = next;
             cancel?.();
             latestReadKey = "";
-            answers.value = {};
+            replies.value = {};
             pulse.value = "";
             notice.value = "";
             ping.value = false;
@@ -366,6 +366,6 @@ export function useProblems() {
         closePicker,
         readPicker,
         act,
-        ask,
+        requestHelp,
     };
 }

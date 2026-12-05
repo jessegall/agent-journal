@@ -18,8 +18,8 @@ watch(
     () => props.agentId,
     (agentId) => {
         tasks.value = null;
-        load(tasksAgentTasks, { agentId }).then((answer) => {
-            if (answer.status === "ok") tasks.value = answer.value;
+        load(tasksAgentTasks, { agentId }).then((reply) => {
+            if (reply.status === "ok") tasks.value = reply.value;
         });
     },
     { immediate: true },

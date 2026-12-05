@@ -41,8 +41,8 @@ function moveBetweenOptions(event: KeyboardEvent): void {
         return;
     }
 
-    const row = event.currentTarget as HTMLElement;
-    const sibling = event.key === "ArrowDown" ? row.nextElementSibling : row.previousElementSibling;
+    const item = event.currentTarget as HTMLElement;
+    const sibling = event.key === "ArrowDown" ? item.nextElementSibling : item.previousElementSibling;
 
     if (sibling instanceof HTMLElement && sibling.getAttribute("role") === "option") {
         event.preventDefault();

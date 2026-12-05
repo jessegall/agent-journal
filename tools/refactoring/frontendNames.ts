@@ -58,7 +58,24 @@ function namesInScript(module: string, script: string, lineOffset: number): Decl
         }
     }
 
+    ts.forEachChild(file, (child) => addInnerNames(child, false, add));
+
     return names;
+}
+
+/**
+ * The names declared inside a function: its own functions, values and parameters, judged as any local name is.
+ */
+function addInnerNames(node: ts.Node, isInside: boolean, add: (type: string, node: ts.Node, name: string, exported: boolean) => void): void {
+    if (isInside && ts.isFunctionDeclaration(node) && node.name) {
+        add('function', node, node.name.text, false);
+    } else if (isInside && ts.isVariableDeclaration(node)) {
+        boundNames(node.name).forEach((name) => add('variable', node, name, false));
+    } else if (ts.isParameter(node)) {
+        boundNames(node.name).forEach((name) => add('parameter', node, name, false));
+    }
+
+    ts.forEachChild(node, (child) => addInnerNames(child, isInside || ts.isFunctionLike(node), add));
 }
 
 function isExported(statement: ts.Statement): boolean {

@@ -10,6 +10,6 @@ export function statusTone(status: number): string {
 }
 
 /** Who asked, as the log names it. */
-export function actorLabel(row: RequestLogListItemData): string {
-    return row.actorType === null ? "No actor" : `${row.actorType} ${row.actorId?.slice(-6) ?? ""}`.trim();
+export function actorLabel(item: RequestLogListItemData): string {
+    return item.actorType === null ? "No actor" : `${item.actorType} ${item.actorId?.slice(-6) ?? ""}`.trim();
 }

@@ -8,7 +8,7 @@ export function newRequestId(): string {
     let time = Date.now();
     let head = "";
 
-    for (let place = 0; place < 10; place++) {
+    for (let digit = 0; digit < 10; digit++) {
         head = alphabet[time % 32] + head;
         time = Math.floor(time / 32);
     }

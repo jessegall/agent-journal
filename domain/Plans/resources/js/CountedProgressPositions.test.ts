@@ -18,7 +18,7 @@ vi.mock("@generated/routes/plans", () => ({
     plan: { url: ({ plan }: { plan: string }) => `/plans/${plan}` },
 }));
 
-const { default: PlanReader } = await import("./pages/plans/partials/PlanReader.vue");
+const { default: PlanTasksTab } = await import("./pages/plans/partials/PlanTasksTab.vue");
 
 const counts = { finishedTasks: 1, cancelledTasks: 1, totalTasks: 2 };
 const card = {
@@ -45,9 +45,9 @@ describe("counted progress", () => {
 
     it("shows the words and a half bar on the plan", () => {
         const places = [
-            mount(PlanReader, {
+            mount(PlanTasksTab, {
                 props: {
-                    reader: {
+                    outline: {
                         reader: readerPage(card.title),
                     card,
                         isInsideResults: true,
@@ -68,9 +68,9 @@ describe("counted progress", () => {
     });
 
     it("names a started plan with nothing unfinished as ready to finish", () => {
-        const reader = mount(PlanReader, {
+        const reader = mount(PlanTasksTab, {
             props: {
-                reader: {
+                outline: {
                     reader: readerPage(card.title),
                     card,
                     isInsideResults: true,

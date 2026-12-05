@@ -40,7 +40,7 @@ export function protectVisitResponses(): void {
         // A loader call's answer is told apart from every other call's by its own token, so a later call, which asks
         // for the same loaderFailure prop, never makes it stale.
         const isLoaderCall = LOADER_HEADER in visit.headers;
-        const rejectStale = () => {
+        const refuseStale = () => {
             if (
                 scope !== undefined &&
                 !scope.props.includes(EVERY_PROP) &&
@@ -50,9 +50,9 @@ export function protectVisitResponses(): void {
                 throw new HttpCancelledError();
             }
         };
-        rejectStale();
+        refuseStale();
         visit.onBeforeUpdate = (page) => {
-            rejectStale();
+            refuseStale();
             beforeUpdate(page);
         };
 
@@ -134,15 +134,15 @@ router.on("finish", (event: CustomEvent<{ visit: ActiveVisit }>) => {
         return;
     }
 
-    const answered = currentScope(scope.props);
+    const replied = currentScope(scope.props);
 
-    if (scope.userId !== answered.userId) {
+    if (scope.userId !== replied.userId) {
         return;
     }
 
     // A whole page's answer replaces what earlier reads of single props revealed, which belonged to the page before.
-    const next = answered.props.includes(EVERY_PROP) ? new Map<string, VisitScope>() : new Map(revealed.value);
-    answered.props.forEach((prop) => next.set(prop, answered));
+    const next = replied.props.includes(EVERY_PROP) ? new Map<string, VisitScope>() : new Map(revealed.value);
+    replied.props.forEach((prop) => next.set(prop, replied));
     revealed.value = next;
 });
 

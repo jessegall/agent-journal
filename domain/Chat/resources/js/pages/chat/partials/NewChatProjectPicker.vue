@@ -40,8 +40,8 @@ const chosenProject = computed<string | null>({
 watch([() => props.projects, () => page.props.exportItems, linkedFolderId], ([projects, exports, folderId]) => {
     if (folderId === null) return;
 
-    const exportRow = exports?.find((row) => row.id === folderId);
-    const projectId = exportRow?.projectId ?? folderId;
+    const exportItem = exports?.find((item) => item.id === folderId);
+    const projectId = exportItem?.projectId ?? folderId;
 
     if (projects.some((project) => project.id === projectId)) {
         chosenProject.value = projectId;

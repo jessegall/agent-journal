@@ -20,7 +20,7 @@ const props = defineProps<{
     conversationProp: string;
 }>();
 
-const answer = ref("");
+const reply = ref("");
 const isSending = ref(false);
 
 function send(text: string): void {
@@ -70,14 +70,14 @@ function send(text: string): void {
             </div>
         </template>
         <template v-else-if="question.canAnswer">
-            <form class="flex flex-col gap-1.5" @submit.prevent="send(answer)">
-                <Textarea v-model="answer" :rows="2" aria-label="Your answer" />
+            <form class="flex flex-col gap-1.5" @submit.prevent="send(reply)">
+                <Textarea v-model="reply" :rows="2" aria-label="Your answer" />
                 <Button
                     size="small"
                     variant="bordered"
                     type="submit"
                     class="self-end"
-                    :disabled="isSending || answer.trim() === ''"
+                    :disabled="isSending || reply.trim() === ''"
                 >
                     Answer
                 </Button>

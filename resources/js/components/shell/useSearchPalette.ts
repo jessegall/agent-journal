@@ -31,7 +31,7 @@ const ADVANCING = ["pending"];
 export function useSearchPalette() {
     const words = ref("");
     const within = ref<PaletteSourceData | null>(null);
-    const answer = ref<PaletteSearchData | null>(null);
+    const reply = ref<PaletteSearchData | null>(null);
     const hits = ref<PaletteHitData[]>([]);
     const added = ref(0);
     const sources = ref<PaletteSourceData[]>([]);
@@ -60,12 +60,12 @@ export function useSearchPalette() {
 
     async function readSources(prefix: string): Promise<void> {
         currentSources += 1;
-        const asked = currentSources;
+        const requested = currentSources;
 
         try {
             const loaded = await load(shellSearchSources, { prefix, after: null });
 
-            if (asked === currentSources && loaded.status === "ok") {
+            if (requested === currentSources && loaded.status === "ok") {
                 sources.value = loaded.value.sources;
             }
         } catch (error) {
@@ -93,28 +93,28 @@ export function useSearchPalette() {
      * Reads one page of the search; a continuation the server no longer reads starts again from the first page.
      */
     async function read(input: SearchInput, appending: boolean, idle = 0): Promise<void> {
-        const asked = next();
+        const requested = next();
         loading.value = true;
         failed.value = false;
 
         try {
             const loaded = await load(shellSearch, input);
 
-            if (asked !== current) {
+            if (requested !== current) {
                 return;
             }
 
             if (loaded.status !== "ok") {
-                restart(input, asked);
+                restart(input, requested);
 
                 return;
             }
 
             const found = loaded.value;
-            answer.value = found;
+            reply.value = found;
             hits.value = appending ? [...hits.value, ...found.hits] : found.hits;
             added.value = found.hits.length;
-            advance(found, asked, found.hits.length === 0 ? idle + 1 : 0);
+            advance(found, requested, found.hits.length === 0 ? idle + 1 : 0);
         } catch (error) {
             if (error instanceof LoaderCancelled) {
                 return;
@@ -124,11 +124,11 @@ export function useSearchPalette() {
                 throw error;
             }
 
-            if (asked === current) {
+            if (requested === current) {
                 failed.value = true;
             }
         } finally {
-            if (asked === current) {
+            if (requested === current) {
                 loading.value = false;
             }
         }
@@ -137,16 +137,16 @@ export function useSearchPalette() {
     /**
      * Reads the first page again after the server refused a continuation; a refused first page shows the empty result.
      */
-    function restart(input: SearchInput, asked: number): void {
+    function restart(input: SearchInput, requested: number): void {
         if (input.continuation === null) {
-            answer.value = null;
+            reply.value = null;
             hits.value = [];
             added.value = 0;
 
             return;
         }
 
-        if (asked === current) {
+        if (requested === current) {
             void read(firstPage(), false);
         }
     }
@@ -155,12 +155,12 @@ export function useSearchPalette() {
      * Follows a pending answer's continuation by itself, one read after another, while this read is still the current
      * one; it stops once the answers stall without a new hit.
      */
-    function advance(found: PaletteSearchData, asked: number, idle: number): void {
+    function advance(found: PaletteSearchData, requested: number, idle: number): void {
         if (!ADVANCING.includes(found.status) || found.continuation === null || idle >= STALLED_REPLIES) {
             return;
         }
 
-        if (asked === current) {
+        if (requested === current) {
             void read(nextPage(found.continuation), true, idle);
         }
     }
@@ -197,7 +197,7 @@ export function useSearchPalette() {
         currentSources += 1;
         words.value = "";
         within.value = null;
-        answer.value = null;
+        reply.value = null;
         hits.value = [];
         added.value = 0;
         failed.value = false;
@@ -208,7 +208,7 @@ export function useSearchPalette() {
      */
     function reload(): void {
         sources.value = [];
-        answer.value = null;
+        reply.value = null;
         hits.value = [];
         added.value = 0;
 
@@ -222,7 +222,7 @@ export function useSearchPalette() {
     return {
         words,
         within,
-        answer,
+        answer: reply,
         hits,
         added,
         sources,

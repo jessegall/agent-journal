@@ -104,30 +104,30 @@ export function pairElements(
 
 /**
  * The elements of both sides paired by their place instead of their words, for a part that shows other content on
- * each side, such as a list row: the first text with the first text and the first box with the first box, in the
+ * each side, such as a list item: the first text with the first text and the first box with the first box, in the
  * order each side shows them.
  */
 function pairInOrder(
     design: CapturedElement[],
     app: CapturedElement[],
 ): { pairs: [CapturedElement, CapturedElement][]; onlyInDesign: CapturedElement[]; onlyInApp: CapturedElement[] } {
-    const kindOf = (element: CapturedElement): string => element.role === 'box' ? 'box' : element.role === 'part' ? 'part' : 'text';
+    const typeOf = (element: CapturedElement): string => element.role === 'box' ? 'box' : element.role === 'part' ? 'part' : 'text';
     const pairs: [CapturedElement, CapturedElement][] = [];
     const onlyInDesign: CapturedElement[] = [];
     const onlyInApp: CapturedElement[] = [];
 
-    for (const kind of ['part', 'text', 'box']) {
-        const designOfKind = design.filter((element) => kindOf(element) === kind);
-        const appOfKind = app.filter((element) => kindOf(element) === kind);
+    for (const type of ['part', 'text', 'box']) {
+        const designOfType = design.filter((element) => typeOf(element) === type);
+        const appOfType = app.filter((element) => typeOf(element) === type);
 
-        designOfKind.forEach((element, index) => {
-            if (index < appOfKind.length) {
-                pairs.push([element, appOfKind[index]]);
+        designOfType.forEach((element, index) => {
+            if (index < appOfType.length) {
+                pairs.push([element, appOfType[index]]);
             } else {
                 onlyInDesign.push(element);
             }
         });
-        onlyInApp.push(...appOfKind.slice(designOfKind.length));
+        onlyInApp.push(...appOfType.slice(designOfType.length));
     }
 
     return { pairs, onlyInDesign, onlyInApp };
@@ -179,20 +179,20 @@ export function differencesOf(design: CapturedElement, app: CapturedElement): Di
  */
 export function differingAreas(differs: (x: number, y: number) => boolean, width: number, height: number, cell = 16, threshold = 4): Box[] {
     const columns = Math.ceil(width / cell);
-    const rows = Math.ceil(height / cell);
-    const marked = new Uint8Array(columns * rows);
+    const lines = Math.ceil(height / cell);
+    const marked = new Uint8Array(columns * lines);
 
-    for (let row = 0; row < rows; row++) {
+    for (let line = 0; line < lines; line++) {
         for (let column = 0; column < columns; column++) {
             let count = 0;
 
-            for (let y = row * cell; y < Math.min(height, (row + 1) * cell); y++) {
+            for (let y = line * cell; y < Math.min(height, (line + 1) * cell); y++) {
                 for (let x = column * cell; x < Math.min(width, (column + 1) * cell); x++) {
                     count += differs(x, y) ? 1 : 0;
                 }
             }
 
-            marked[row * columns + column] = count > threshold ? 1 : 0;
+            marked[line * columns + column] = count > threshold ? 1 : 0;
         }
     }
 
@@ -205,17 +205,17 @@ export function differingAreas(differs: (x: number, y: number) => boolean, width
 
         const reached = [start];
         marked[start] = 2;
-        let [left, top, right, bottom] = [columns, rows, 0, 0];
+        let [left, top, right, bottom] = [columns, lines, 0, 0];
 
         while (reached.length > 0) {
             const index = reached.pop()!;
-            const [column, row] = [index % columns, Math.floor(index / columns)];
-            [left, top, right, bottom] = [Math.min(left, column), Math.min(top, row), Math.max(right, column), Math.max(bottom, row)];
+            const [column, line] = [index % columns, Math.floor(index / columns)];
+            [left, top, right, bottom] = [Math.min(left, column), Math.min(top, line), Math.max(right, column), Math.max(bottom, line)];
 
-            for (const [nextColumn, nextRow] of [[column - 1, row], [column + 1, row], [column, row - 1], [column, row + 1]]) {
-                const next = nextRow * columns + nextColumn;
+            for (const [nextColumn, nextLine] of [[column - 1, line], [column + 1, line], [column, line - 1], [column, line + 1]]) {
+                const next = nextLine * columns + nextColumn;
 
-                if (nextColumn >= 0 && nextColumn < columns && nextRow >= 0 && nextRow < rows && marked[next] === 1) {
+                if (nextColumn >= 0 && nextColumn < columns && nextLine >= 0 && nextLine < lines && marked[next] === 1) {
                     marked[next] = 2;
                     reached.push(next);
                 }

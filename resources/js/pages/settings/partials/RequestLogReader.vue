@@ -49,7 +49,7 @@ const newCount = computed(() => {
     if (waiting.value === null || page.value === null) return 0;
     const newest = page.value.items[0]?.id ?? "";
 
-    return waiting.value.items.filter((row: RequestLogListItemData) => row.id > newest).length;
+    return waiting.value.items.filter((item: RequestLogListItemData) => item.id > newest).length;
 });
 
 function input(beforeId: string | null): RequestLogPageInput {
@@ -63,10 +63,10 @@ function input(beforeId: string | null): RequestLogPageInput {
     };
 }
 
-function read(beforeId: string | null, reached: (answer: RequestLogPageData) => void): void {
+function read(beforeId: string | null, reached: (reply: RequestLogPageData) => void): void {
     load(settingsRequestLog, input(beforeId)).then(
-        (answer) => {
-            if (answer.status === "ok") reached(answer.value);
+        (reply) => {
+            if (reply.status === "ok") reached(reply.value);
             else isUnreadable.value = true;
         },
         (error: Error) => {
@@ -80,20 +80,20 @@ function readAnew(): void {
     waiting.value = null;
     older.value = [];
     isUnreadable.value = false;
-    read(null, (answer) => (page.value = answer));
+    read(null, (reply) => (page.value = reply));
 }
 
 // A newer first page waits behind the button while a row is open or the list is scrolled down.
-function takeNewer(answer: RequestLogPageData): void {
+function takeNewer(reply: RequestLogPageData): void {
     const isReading = opened.value !== null || (body.value !== null && body.value.scrollTop > 0);
 
-    if (isReading && answer.items[0]?.id !== page.value?.items[0]?.id) {
-        waiting.value = answer;
+    if (isReading && reply.items[0]?.id !== page.value?.items[0]?.id) {
+        waiting.value = reply;
 
         return;
     }
 
-    page.value = answer;
+    page.value = reply;
 }
 
 function readAgain(): void {
@@ -112,12 +112,12 @@ function showNew(): void {
 function readOlder(): void {
     const beforeId = older.value.at(-1)?.id ?? page.value?.nextBeforeId ?? null;
 
-    if (beforeId !== null) read(beforeId, (answer) => (older.value = [...older.value, ...answer.items]));
+    if (beforeId !== null) read(beforeId, (reply) => (older.value = [...older.value, ...reply.items]));
 }
 
-function open(row: RequestLogListItemData): void {
-    load(settingsRequestLogEntry, { id: row.id }).then((answer) => {
-        if (answer.status === "ok") opened.value = answer.value;
+function open(item: RequestLogListItemData): void {
+    load(settingsRequestLogEntry, { id: item.id }).then((reply) => {
+        if (reply.status === "ok") opened.value = reply.value;
     });
 }
 

@@ -68,23 +68,23 @@ export function loadAfter<I, O>(
 ): Promise<LoaderReply<O>> {
     const token = nextToken();
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve, refuse) => {
         let isSettled = false;
         const settle = (props: Page["props"]) => {
-            const answer = replyFor<O>(loader, token, props);
+            const reply = replyFor<O>(loader, token, props);
             router.replaceProp(loader.prop, undefined);
             router.replaceProp(FAILURE, undefined);
             isSettled = true;
 
-            if (answer === undefined) {
-                reject(new LoaderFailed(null));
+            if (reply === undefined) {
+                refuse(new LoaderFailed(null));
             } else {
-                resolve(answer);
+                resolve(reply);
             }
         };
         const fail = (error: Error) => {
             isSettled = true;
-            reject(error);
+            refuse(error);
         };
 
         send({
@@ -124,11 +124,11 @@ export function loadAfter<I, O>(
  * did not; another call's answer, by its token, is none of this call's.
  */
 function replyFor<O>(loader: Loader<unknown, O>, token: string, props: Page["props"]): LoaderReply<O> | undefined {
-    const answered = props[loader.prop] as Reply | undefined;
+    const replied = props[loader.prop] as Reply | undefined;
     const failed = props[FAILURE] as Reply | undefined;
 
-    if (answered?.token === token) {
-        return { status: "ok", value: answered.value as O };
+    if (replied?.token === token) {
+        return { status: "ok", value: replied.value as O };
     }
 
     if (failed?.token !== token) {

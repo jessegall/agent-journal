@@ -22,21 +22,21 @@ export class ChatItemsUnavailable extends Error {
 }
 
 export function chatTimelineFor(editorPosition: () => string | undefined): ChatTimelineClient {
-    async function rows(inboxId: string, beforeId: string | null): Promise<ChatItemsPageData> {
-        const answer = await load(chatRows, { inboxId, beforeId, editorPosition: editorPosition() ?? null });
+    async function items(inboxId: string, beforeId: string | null): Promise<ChatItemsPageData> {
+        const reply = await load(chatRows, { inboxId, beforeId, editorPosition: editorPosition() ?? null });
 
-        if (answer.status === "ok") {
-            return answer.value;
+        if (reply.status === "ok") {
+            return reply.value;
         }
 
         if (beforeId !== null) {
-            return rows(inboxId, null);
+            return items(inboxId, null);
         }
 
         throw ChatItemsUnavailable.unreadable();
     }
 
-    return { rows };
+    return { rows: items };
 }
 
 export const chatTimelineClient = chatTimelineFor(() => undefined);

@@ -62,7 +62,7 @@ describe("the presence heartbeat", () => {
 
         heartbeat.start();
         await vi.advanceTimersByTimeAsync(90_000);
-        heartbeat.beatNow();
+        heartbeat.pingNow();
         expect(sender.send).toHaveBeenCalledTimes(1);
 
         await sender.answer(204);
@@ -80,7 +80,7 @@ describe("the presence heartbeat", () => {
             heartbeat.start();
             await sender.answer(status);
             await vi.advanceTimersByTimeAsync(120_000);
-            heartbeat.beatNow();
+            heartbeat.pingNow();
 
             expect(sender.send).toHaveBeenCalledTimes(1);
         }
@@ -107,12 +107,12 @@ describe("the presence heartbeat", () => {
 
         heartbeat.start();
         await sender.answer(204);
-        heartbeat.beatNow();
+        heartbeat.pingNow();
         expect(sender.send).toHaveBeenCalledTimes(2);
         await sender.answer(204);
 
         heartbeat.stop();
-        heartbeat.beatNow();
+        heartbeat.pingNow();
         await vi.advanceTimersByTimeAsync(60_000);
         expect(sender.send).toHaveBeenCalledTimes(2);
     });

@@ -70,10 +70,10 @@ async function readFolded(): Promise<void> {
 
     try {
         for (let start = 0; start < ids.length; start += FOLDED_BATCH_SIZE) {
-            const answer = await load(chatFoldedChats, { agentIds: ids.slice(start, start + FOLDED_BATCH_SIZE) });
+            const reply = await load(chatFoldedChats, { agentIds: ids.slice(start, start + FOLDED_BATCH_SIZE) });
 
-            if (answer.status === "ok") {
-                otherFolded.value = [...otherFolded.value, ...answer.value.agents];
+            if (reply.status === "ok") {
+                otherFolded.value = [...otherFolded.value, ...reply.value.agents];
             } else {
                 foldedReadFailed.value = true;
             }
@@ -118,9 +118,9 @@ function reopen(agent: AgentOptionData): void {
 onChatChoiceRequest(chooseById);
 
 async function close(agent: AgentOptionData): Promise<void> {
-    const place = tabs.value.indexOf(agent);
+    const position = tabs.value.indexOf(agent);
     openChats.close(agent.id, agent.name);
-    const neighbour = tabs.value[Math.min(place, tabs.value.length - 1)];
+    const neighbour = tabs.value[Math.min(position, tabs.value.length - 1)];
 
     if (agent.id === props.selectedAgentId) {
         if (neighbour === undefined) {

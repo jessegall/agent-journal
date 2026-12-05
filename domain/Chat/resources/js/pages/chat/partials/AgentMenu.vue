@@ -44,7 +44,7 @@ const projectRefusal = ref<string>();
 let projectRequest = 0;
 const driverLine = computed(() =>
     [props.agent.sessionDriverLabel, props.agent.sessionModel]
-        .filter((part) => part !== null && part !== "")
+        .filter((detail) => detail !== null && detail !== "")
         .join(" · "),
 );
 const canEnd = computed(() => props.agent.status.actions.some((action) => action.type === "stop"));
@@ -107,13 +107,13 @@ function openProjects(reason?: string): void {
     const request = ++projectRequest;
 
     load(chatAgentProjects, { agentId: props.agent.id }).then(
-        (answer) => {
+        (reply) => {
             if (request !== projectRequest) {
                 return;
             }
 
-            if (answer.status === "ok") {
-                projects.value = answer.value;
+            if (reply.status === "ok") {
+                projects.value = reply.value;
             } else {
                 projectRefusal.value = "Project choices are unavailable.";
             }

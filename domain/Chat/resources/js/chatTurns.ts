@@ -13,9 +13,9 @@ export const ACTING_AGENT = "agent";
  * @param startsAnew  whether a row always opens a new group, such as the first row of a day
  */
 export function groupTurns<Row>(
-    rows: Row[],
-    turnOf: (row: Row) => string | null,
-    startsAnew: (row: Row) => boolean,
+    items: Row[],
+    turnOf: (item: Row) => string | null,
+    startsAnew: (item: Row) => boolean,
 ): Row[][] {
     const groups: Row[][] = [];
     let turn: Row[] = [];
@@ -30,12 +30,12 @@ export function groupTurns<Row>(
         agent = null;
     };
 
-    rows.forEach((row) => {
-        const key = turnOf(row);
+    items.forEach((item) => {
+        const key = turnOf(item);
 
         if (key === null) {
             close();
-            groups.push([row]);
+            groups.push([item]);
 
             return;
         }
@@ -43,11 +43,11 @@ export function groupTurns<Row>(
         const named = key === ACTING_AGENT ? null : key;
         const isAnotherAgent = named !== null && agent !== null && named !== agent;
 
-        if (startsAnew(row) || isAnotherAgent) {
+        if (startsAnew(item) || isAnotherAgent) {
             close();
         }
 
-        turn.push(row);
+        turn.push(item);
         agent = named ?? agent;
     });
     close();

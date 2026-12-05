@@ -139,14 +139,14 @@ class ProblemLine extends WidgetType {
     }
 
     toDOM(): HTMLElement {
-        const row = document.createElement("div");
-        row.className = "cm-problem-detail";
+        const item = document.createElement("div");
+        item.className = "cm-problem-detail";
         const code = document.createElement("code");
         code.textContent = this.problem.code;
         const message = document.createElement("span");
         message.textContent = this.problem.message;
-        row.append(code, message);
-        return row;
+        item.append(code, message);
+        return item;
     }
 }
 

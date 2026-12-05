@@ -36,7 +36,7 @@ function toggle(): void {
     if (!isOpen.value || detail.value !== "reading") return;
 
     load(webAgentToolCall, { agentId: props.agentId, callId: props.call.id }).then(
-        (answer) => (detail.value = answer.status === "ok" ? answer.value : "unreadable"),
+        (reply) => (detail.value = reply.status === "ok" ? reply.value : "unreadable"),
         (error: Error) => {
             if (!(error instanceof LoaderCancelled)) detail.value = "unreadable";
         },

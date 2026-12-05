@@ -61,16 +61,16 @@ export function useTerminalOutput(sent: () => TerminalOutput) {
         hasFailed.value = false;
 
         try {
-            const answer = await load(chatEarlierOutput, from);
+            const reply = await load(chatEarlierOutput, from);
 
-            if (answer.status !== "ok") {
+            if (reply.status !== "ok") {
                 hasFailed.value = true;
                 return;
             }
 
             hasReadEarlier.value = true;
-            answer.value.blocks.slice().reverse().forEach(prepend);
-            earlier.value = answer.value.earlier;
+            reply.value.blocks.slice().reverse().forEach(prepend);
+            earlier.value = reply.value.earlier;
         } catch (error) {
             if (!(error instanceof LoaderCancelled)) hasFailed.value = true;
         } finally {
@@ -91,11 +91,11 @@ export function useTerminalOutput(sent: () => TerminalOutput) {
         isReadingLater = true;
 
         try {
-            const answer = await load(chatLaterOutput, from);
+            const reply = await load(chatLaterOutput, from);
 
-            if (answer.status === "ok") {
-                answer.value.blocks.forEach(append);
-                later.value = answer.value.later;
+            if (reply.status === "ok") {
+                reply.value.blocks.forEach(append);
+                later.value = reply.value.later;
             }
         } catch (error) {
             if (!(error instanceof LoaderCancelled)) throw error;
@@ -124,7 +124,7 @@ export function useTerminalOutput(sent: () => TerminalOutput) {
         const kept = blocks.value.findLast((each) => each.stream === block.stream);
 
         if (kept === undefined) {
-            if (block.lines.length > 0) blocks.value.splice(placeOf(block), 0, heldCopyOf(block));
+            if (block.lines.length > 0) blocks.value.splice(positionOf(block), 0, heldCopyOf(block));
             return;
         }
 
@@ -137,7 +137,7 @@ export function useTerminalOutput(sent: () => TerminalOutput) {
     /**
      * Where a stream's first block goes: before the block of the first stream the terminal shows after it.
      */
-    function placeOf(block: OutputBlockData): number {
+    function positionOf(block: OutputBlockData): number {
         const order = later.value?.starts.map((start) => start.stream) ?? [];
         const rank = order.indexOf(block.stream);
         const after = blocks.value.findIndex((each) => order.indexOf(each.stream) > rank);

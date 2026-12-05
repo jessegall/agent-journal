@@ -29,8 +29,8 @@ function read(recordKey: string): void {
     shown.value = null;
     failed.value = false;
     load(documentsDocumentPanel, { recordKey }).then(
-        (answer) => {
-            if (answer.status === "ok") shown.value = answer.value;
+        (reply) => {
+            if (reply.status === "ok") shown.value = reply.value;
             else failed.value = true;
         },
         () => (failed.value = true),

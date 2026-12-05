@@ -23,7 +23,7 @@ import HintText from "@components/Text/HintText.vue";
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: ProjectPageTargetData; exportItems: ProjectExportListItemData[] }>();
 // The connected folder of the project, read from the page's folders.
-const folder = computed(() => props.exportItems.find((row) => row.projectId === props.target.project.id) ?? null);
+const folder = computed(() => props.exportItems.find((item) => item.projectId === props.target.project.id) ?? null);
 // A refused change, such as agents still working in the project, comes back as the page's errors.
 const page = usePage<{ errors: Record<string, string> }>();
 const project = computed(() => props.target.project);
