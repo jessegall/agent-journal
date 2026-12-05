@@ -4224,6 +4224,12 @@
         "module": "generated/types/documents/index.ts"
     },
     {
+        "class": "Domain\\Documents\\Enums\\UploadLimit",
+        "owner": "documents",
+        "symbol": "UploadLimit",
+        "module": "generated/types/documents/index.ts"
+    },
+    {
         "class": "Domain\\Documents\\Enums\\UploadType",
         "owner": "documents",
         "symbol": "UploadType",
@@ -4438,6 +4444,12 @@
         "owner": "integrations",
         "symbol": "IntegrationAccountResource",
         "module": "generated/types/integrations/index.ts"
+    },
+    {
+        "class": "Domain\\Memory\\Enums\\MemoryWeightLimit",
+        "owner": "memory",
+        "symbol": "MemoryWeightLimit",
+        "module": "generated/types/memory/index.ts"
     },
     {
         "class": "Domain\\Memory\\Resources\\MemoryResource",

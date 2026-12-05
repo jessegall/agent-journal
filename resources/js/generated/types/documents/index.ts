@@ -395,4 +395,5 @@ readonly consumedAt: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type UploadLimit = 2097152 | 49152;
 export type UploadType = 'document_body' | 'edit_replacement' | 'report_body';

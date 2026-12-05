@@ -10,3 +10,4 @@ readonly revision: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type MemoryWeightLimit = 0 | 1 | 10;
