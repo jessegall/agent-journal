@@ -63,7 +63,7 @@ final readonly class AgentChatsList implements AgentRecordList
     private function itemOf(Inbox $chat): ListPageItemData
     {
         $resource = $chat->asResource();
-        $href = route('chat.conversation', ['conversation' => $resource->id], false);
+        $href = route('chat.show', ['chat' => $resource->id], false);
 
         return new ListPageItemData(key: $resource->id, label: $resource->label, href: $href, icon: Icon::Speech);
     }

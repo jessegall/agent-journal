@@ -15,7 +15,7 @@ import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { router, usePage } from "@inertiajs/vue3";
-import { agentActivity, agentTerminal, conversation } from "@generated/routes/chat";
+import { agentActivity, agentTerminal, show as chatPage } from "@generated/routes/chat";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
 import { driverOf } from "../../../sessionStyles";
 
@@ -146,7 +146,7 @@ function visitPanel(isShown: boolean, address: typeof agentTerminal): void {
     const inboxId = page.props.chat?.selectedInboxId;
     if (inboxId === undefined) return;
 
-    router.visit(isShown ? conversation(inboxId) : address({ conversation: inboxId, agent: props.agent.id }), { preserveScroll: true });
+    router.visit(isShown ? chatPage(inboxId) : address({ chat: inboxId, agent: props.agent.id }), { preserveScroll: true });
 }
 
 function toggleLog(): void {

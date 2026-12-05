@@ -23,6 +23,6 @@ final readonly class ChatHome
             return $this->redirect->route('chat.new-chat');
         }
 
-        return $this->redirect->route('chat.conversation', ['conversation' => $newest->id]);
+        return $this->redirect->route('chat.show', ['chat' => $newest->id]);
     }
 }

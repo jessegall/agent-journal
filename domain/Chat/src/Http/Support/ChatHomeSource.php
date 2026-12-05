@@ -50,14 +50,14 @@ final readonly class ChatHomeSource implements HomeUnreadSource
         }
 
         $noun = $count === 1 ? 'message' : 'messages';
-        $address = route('chat.home', [], false);
+        $address = route('chat.index', [], false);
 
         return new HomeUnreadData("{$count} unread {$noun}", $address);
     }
 
     private function needOf(QuestionSummary $question): HomeNeedData
     {
-        $address = route('chat.conversation', ['conversation' => $question->inboxId], false);
+        $address = route('chat.show', ['chat' => $question->inboxId], false);
 
         return new HomeNeedData($question->firstLine, 'An agent waits on your answer', 'Answer', $address, Tone::Note);
     }

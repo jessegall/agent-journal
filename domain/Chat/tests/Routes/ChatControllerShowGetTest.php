@@ -18,8 +18,8 @@ use Tests\Support\Seeding\TestJournal;
 /**
  * The owner opens a chat on its own page, by its inbox.
  */
-#[TestsRoute('GET', 'chat.conversation')]
-final class ChatControllerChatGetTest extends GuardedRouteEntryTestCase
+#[TestsRoute('GET', 'chat.show')]
+final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
 {
     public function test_the_page_reads_the_chat_its_address_names(): void
     {
@@ -29,7 +29,7 @@ final class ChatControllerChatGetTest extends GuardedRouteEntryTestCase
             ->pairChatOf('Owner', 'Agent 2');
 
         $this->actingAs($this->journal->ownerUser())
-            ->get(route('chat.conversation', ['conversation' => $inbox->id]))
+            ->get(route('chat.show', ['chat' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
                 ->where('chat.selectedInboxId', $inbox->id)
                 ->where('chat.selectedAgentId', $this->journal->agentCalled('Agent 2')->id)
@@ -46,7 +46,7 @@ final class ChatControllerChatGetTest extends GuardedRouteEntryTestCase
             ->pairChatOf('Owner', 'Agent 2');
 
         $this->actingAs($this->journal->ownerUser())
-            ->get(route('chat.conversation', ['conversation' => $inbox->id]))
+            ->get(route('chat.show', ['chat' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
                 ->where('chat.addAccountAddress', route('accounts.new', [], false))
                 ->etc());
@@ -59,7 +59,7 @@ final class ChatControllerChatGetTest extends GuardedRouteEntryTestCase
             ->pairChatOf('Owner', 'Agent 2');
 
         $this->actingAs($this->journal->ownerUser())
-            ->get(route('chat.conversation', ['conversation' => $inbox->id]))
+            ->get(route('chat.show', ['chat' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatPage::COMPONENT)
                 ->missing('chat.addAccountAddress')
                 ->etc());
@@ -75,6 +75,6 @@ final class ChatControllerChatGetTest extends GuardedRouteEntryTestCase
         $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
 
-        return RouteCall::as(Caller::User)->parameters(['conversation' => $inbox->id]);
+        return RouteCall::as(Caller::User)->parameters(['chat' => $inbox->id]);
     }
 }

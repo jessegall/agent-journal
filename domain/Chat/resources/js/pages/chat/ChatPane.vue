@@ -514,7 +514,7 @@ watch(isShown, readOnOpen);
                 </template>
             </template>
             <template v-else>
-                <p class="m-auto text-empty text-text-3" role="status">Loading the conversation…</p>
+                <p class="m-auto text-empty text-text-3" role="status">Loading the chat…</p>
             </template>
         </template>
         <template v-else>

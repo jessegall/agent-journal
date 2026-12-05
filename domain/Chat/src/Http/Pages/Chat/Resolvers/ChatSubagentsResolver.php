@@ -8,7 +8,7 @@ use App\Agents\Models\Agent;
 use App\Http\Pages\Resolver;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Data\SubagentsData;
-use Domain\Chat\Http\Requests\ConversationRequest;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentSubagents;
 use Domain\Chat\Support\ChatCatalogue;
 
@@ -21,7 +21,7 @@ use Domain\Chat\Support\ChatCatalogue;
 final class ChatSubagentsResolver extends Resolver
 {
     public function __construct(
-        private readonly ConversationRequest $request,
+        private readonly ChatRequest $request,
         private readonly ChatCatalogue $chats,
         private readonly AgentSubagents $subagents,
     ) {}

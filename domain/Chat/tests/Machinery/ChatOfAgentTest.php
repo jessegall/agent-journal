@@ -32,8 +32,8 @@ final class ChatOfAgentTest extends TestCase
 
         $opening = $this->app->make(ChatOfAgent::class)->openingOf($agent->id);
 
-        $chatAddress = route('chat.conversation', ['conversation' => $inbox->id], false);
-        $childValues = ['conversation' => $inbox->id, 'agent' => $agent->id];
+        $chatAddress = route('chat.show', ['chat' => $inbox->id], false);
+        $childValues = ['chat' => $inbox->id, 'agent' => $agent->id];
         $terminalAddress = route('chat.agent-terminal', $childValues, false);
         $activityAddress = route('chat.agent-activity', $childValues, false);
         $optionAddresses = array_map($this->addressOf(...), $opening->options ?? []);

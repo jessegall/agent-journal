@@ -73,7 +73,7 @@ final class ChatDomain extends Domain implements
      */
     public function navigation(): array
     {
-        return [NavigationItem::link('chats', 'Chats', 'chat.home', Icon::Speech, position: 5)];
+        return [NavigationItem::link('chats', 'Chats', 'chat.index', Icon::Speech, position: 5)];
     }
 
     public function menus(): array

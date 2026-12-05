@@ -30,24 +30,24 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group(function (): void {
     Route::get('chats', [ChatController::class, 'index'])
-        ->name('chat.home')
+        ->name('chat.index')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
     Route::get('chats/new', [ChatController::class, 'new'])
         ->name('chat.new-chat')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('chats/{conversation}', [ChatController::class, 'chat'])
-        ->name('chat.conversation')
+    Route::get('chats/{chat}', [ChatController::class, 'chat'])
+        ->name('chat.show')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
     // A chat with one of its agents' pages open beside it: each a child page of the chat at its own address.
-    Route::get('chats/{conversation}/agents/{agent}/terminal', [ChatController::class, 'terminal'])
+    Route::get('chats/{chat}/agents/{agent}/terminal', [ChatController::class, 'terminal'])
         ->whereUlid('agent')
         ->name('chat.agent-terminal')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('chats/{conversation}/agents/{agent}/activity', [ChatController::class, 'activity'])
+    Route::get('chats/{chat}/agents/{agent}/activity', [ChatController::class, 'activity'])
         ->whereUlid('agent')
         ->name('chat.agent-activity')
         ->defaults(DeclaredPages::PAGE_MARK, true);

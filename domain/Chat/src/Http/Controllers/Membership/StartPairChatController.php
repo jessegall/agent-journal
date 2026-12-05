@@ -39,6 +39,6 @@ final readonly class StartPairChatController
 
         $inboxId = $chats->existingOf($members)->id ?? $commands->run(new StartChatCommand($members));
 
-        return $redirect->route('chat.conversation', ['conversation' => $inboxId], 303);
+        return $redirect->route('chat.show', ['chat' => $inboxId], 303);
     }
 }

@@ -15,7 +15,7 @@ use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Data\ChatWindowDataFields;
 use Domain\Chat\Dtos\Support\ChatAgent;
-use Domain\Chat\Http\Requests\ConversationRequest;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Repositories\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgents;
@@ -33,7 +33,7 @@ use Spatie\LaravelData\Optional;
 final class ChatWindowResolver extends Resolver
 {
     public function __construct(
-        private readonly ConversationRequest $request,
+        private readonly ChatRequest $request,
         private readonly ChatAgents $agents,
         private readonly ChatWindowReader $pages,
         private readonly ChatCatalogue $chats,

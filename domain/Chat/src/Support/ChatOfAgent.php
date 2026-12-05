@@ -38,7 +38,7 @@ final readonly class ChatOfAgent implements AgentConversationOpening
             return null;
         }
 
-        $address = route('chat.conversation', ['conversation' => $chat->id], false);
+        $address = route('chat.show', ['chat' => $chat->id], false);
         $terminal = $this->childPageAddress(ChatTerminalPage::ROUTE, $chat->id, $agentId);
         $activity = $this->childPageAddress(ChatActivityPage::ROUTE, $chat->id, $agentId);
 
@@ -53,7 +53,7 @@ final readonly class ChatOfAgent implements AgentConversationOpening
     private function childPageAddress(string $route, string $chatId, string $agentId): string
     {
         $values = [
-            'conversation' => $chatId,
+            'chat' => $chatId,
             'agent' => $agentId,
         ];
 

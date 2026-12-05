@@ -39,6 +39,6 @@ final readonly class ChatHelpConversation implements HelpConversation
     {
         $inbox = $this->chats->attached($inboxId);
 
-        return $this->urls->route('chat.conversation', ['conversation' => $inbox->id], absolute: false);
+        return $this->urls->route('chat.show', ['chat' => $inbox->id], absolute: false);
     }
 }

@@ -18,6 +18,6 @@ final readonly class RemoveChatController
     {
         $commands->run(new RemoveChatCommand($input->inboxId));
 
-        return $redirect->route('chat.home', status: 303);
+        return $redirect->route('chat.index', status: 303);
     }
 }

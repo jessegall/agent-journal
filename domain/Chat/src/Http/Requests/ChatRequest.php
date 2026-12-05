@@ -12,7 +12,7 @@ use PhpOption\Some;
 /**
  * A chat page's request: the chat its address names by its inbox, and where the dock's next page starts.
  */
-final class ConversationRequest extends FormRequest
+final class ChatRequest extends FormRequest
 {
     /**
      * The request header that names where the dock's next page starts, sent by the chat's own reload.
@@ -28,13 +28,13 @@ final class ConversationRequest extends FormRequest
     }
 
     /**
-     * The chat the page's address names by its inbox; the chat home names none.
+     * The chat the page's address names by its inbox; the chats index names none.
      *
      * @return Option<string>
      */
     public function chosenInbox(): Option
     {
-        return $this->routed('conversation');
+        return $this->routed('chat');
     }
 
     /**

@@ -34,7 +34,7 @@ final class ChatHomeSourceTest extends TestCase
 
         $needs = $this->app->make(ChatHomeSource::class)->needs();
 
-        $chatAddress = route('chat.conversation', ['conversation' => $inbox->id], false);
+        $chatAddress = route('chat.show', ['chat' => $inbox->id], false);
         $this->assertSame([[$chatAddress, Tone::Note]], array_map($this->addressAndTone(...), $needs));
     }
 

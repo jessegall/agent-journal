@@ -17,7 +17,7 @@ use Domain\Questions\Dtos\QuestionSummary;
  */
 final readonly class QuestionNotificationTargetQuery implements NotificationTargetQuery
 {
-    private const string CHAT_PAGE = 'chat.conversation';
+    private const string CHAT_PAGE = 'chat.show';
 
     public function __construct(
         private DeclaredPages $pages,

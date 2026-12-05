@@ -27,7 +27,7 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
         $agent = $this->journal->agentCalled('Agent 2');
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
-        $values = ['conversation' => $inbox->id, 'agent' => $agent->id];
+        $values = ['chat' => $inbox->id, 'agent' => $agent->id];
 
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.agent-terminal', $values))
@@ -51,7 +51,7 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
     {
         $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
-        $values = ['conversation' => $inbox->id, 'agent' => $journal->agentCalled('Agent 2')->id];
+        $values = ['chat' => $inbox->id, 'agent' => $journal->agentCalled('Agent 2')->id];
 
         return RouteCall::as(Caller::User)->parameters($values);
     }

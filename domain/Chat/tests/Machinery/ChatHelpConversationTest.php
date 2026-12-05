@@ -45,7 +45,7 @@ final class ChatHelpConversationTest extends TestCase
             fn () => $this->app->make(HelpConversation::class)->authorizedUrl($inboxId),
         );
 
-        $this->assertSame(route('chat.conversation', ['conversation' => $inboxId], false), $url);
+        $this->assertSame(route('chat.show', ['chat' => $inboxId], false), $url);
     }
 
     public function test_a_chat_the_owner_is_not_attached_to_gives_no_route(): void

@@ -18,7 +18,7 @@ use Tests\Support\Seeding\TestJournal;
  * The chats index opens the owner's newest chat by its inbox; with no chat at all it opens New chat, and makes no chat
  * of its own.
  */
-#[TestsRoute('GET', 'chat.home')]
+#[TestsRoute('GET', 'chat.index')]
 final class ChatControllerIndexGetTest extends GuardedRouteEntryTestCase
 {
     public function test_the_index_opens_the_newest_chat_by_its_inbox(): void
@@ -30,8 +30,8 @@ final class ChatControllerIndexGetTest extends GuardedRouteEntryTestCase
             ->pairChatBetween('Owner', 'Agent 3');
 
         $this->actingAs($this->journal->ownerUser())
-            ->get(route('chat.home'))
-            ->assertRedirect(route('chat.conversation', ['conversation' => $chats->pairChatOf('Owner', 'Agent 3')->id]));
+            ->get(route('chat.index'))
+            ->assertRedirect(route('chat.show', ['chat' => $chats->pairChatOf('Owner', 'Agent 3')->id]));
     }
 
     public function test_with_no_chat_the_index_opens_new_chat_and_makes_none(): void
@@ -40,7 +40,7 @@ final class ChatControllerIndexGetTest extends GuardedRouteEntryTestCase
 
         $inboxes = Inbox::query()->count();
         $this->actingAs($this->journal->ownerUser())
-            ->get(route('chat.home'))
+            ->get(route('chat.index'))
             ->assertRedirect(route('chat.new-chat'));
 
         $this->assertSame($inboxes, Inbox::query()->count());

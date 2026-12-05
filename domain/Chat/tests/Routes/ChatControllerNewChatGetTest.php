@@ -23,7 +23,7 @@ use Tests\Support\Seeding\TestJournal;
  * no conversation; reading it opens no chat.
  */
 #[TestsRoute('GET', 'chat.new-chat')]
-final class ChatControllerNewGetTest extends GuardedRouteEntryTestCase
+final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
 {
     public function test_each_project_choice_carries_the_list_item_it_is_drawn_with(): void
     {
@@ -55,7 +55,7 @@ final class ChatControllerNewGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(NewChatPage::COMPONENT)
                 ->has('chat.agents', 1)
-                ->missing('chat.conversation')
+                ->missing('chat.show')
                 ->where('chat.chats', [])
                 ->where('defaultProfileKey', ProfileBase::agent()->key)
                 ->where('profiles.0.key', ProfileBase::agent()->key)

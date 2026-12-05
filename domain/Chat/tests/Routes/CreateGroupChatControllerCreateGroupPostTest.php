@@ -26,7 +26,7 @@ final class CreateGroupChatControllerCreateGroupPostTest extends GuardedRouteEnt
         $this->journal->owner()->recordCommands()->recorderReply(StartChatCommand::class, $inboxId);
 
         $this->journal->post('chat.create-group', payload: ['title' => 'Design', 'userIds' => []])
-            ->assertRedirect(route('chat.conversation', ['conversation' => $inboxId]));
+            ->assertRedirect(route('chat.show', ['chat' => $inboxId]));
     }
 
     protected static function bootedDomains(): array

@@ -22,6 +22,6 @@ final readonly class StartAgentChatController
     {
         $inboxId = $commands->run(new StartAgentChatCommand($request->toData()));
 
-        return $redirect->route('chat.conversation', ['conversation' => $inboxId], 303);
+        return $redirect->route('chat.show', ['chat' => $inboxId], 303);
     }
 }

@@ -27,7 +27,7 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
         $agent = $this->journal->agentCalled('Agent 2');
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
-        $values = ['conversation' => $inbox->id, 'agent' => $agent->id];
+        $values = ['chat' => $inbox->id, 'agent' => $agent->id];
 
         $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.agent-activity', $values))
@@ -48,7 +48,7 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
         $agent = $this->journal->agentCalled('Agent 2');
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
-        $values = ['conversation' => $inbox->id, 'agent' => $agent->id];
+        $values = ['chat' => $inbox->id, 'agent' => $agent->id];
         $callId = $this->actingAs($this->journal->ownerUser())
             ->get(route('chat.agent-activity', $values))
             ->inertiaProps('activity.items.0.id');
@@ -70,7 +70,7 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
     {
         $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
-        $values = ['conversation' => $inbox->id, 'agent' => $journal->agentCalled('Agent 2')->id];
+        $values = ['chat' => $inbox->id, 'agent' => $journal->agentCalled('Agent 2')->id];
 
         return RouteCall::as(Caller::User)->parameters($values);
     }

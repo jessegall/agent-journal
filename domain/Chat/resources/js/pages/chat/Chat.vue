@@ -5,7 +5,7 @@ import { useFocusMode } from "@shared/focusMode";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import { router } from "@inertiajs/vue3";
 import type { ChatPageTargetData, ChatPanelData, ChatWindowData } from "@generated/types/chat";
-import { conversation } from "@generated/routes/chat";
+import { show as chatPage } from "@generated/routes/chat";
 import { pageComponent } from "@layouts/pageComponents";
 import PanelContent from "@components/reader/PanelContent.vue";
 import Splitter from "./partials/Splitter.vue";
@@ -56,7 +56,7 @@ onBeforeUnmount(useFocusMode().leave);
 
 // Closing a child page's panel goes back to the chat's own address.
 function closePanel(): void {
-    if (props.chat.selectedInboxId !== undefined) router.visit(conversation(props.chat.selectedInboxId).url, { preserveScroll: true });
+    if (props.chat.selectedInboxId !== undefined) router.visit(chatPage(props.chat.selectedInboxId).url, { preserveScroll: true });
 }
 </script>
 
