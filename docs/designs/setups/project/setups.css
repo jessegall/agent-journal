@@ -6,9 +6,6 @@
 /* The journal's folder picker over the step, and the one search bar: a faint glass inside the field. */
 .jl.page { position:relative; }
 .sf-layer { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:var(--scrim); }
-.sf-path { margin:0; display:flex; align-items:center; gap:8px; min-width:0; font-size:var(--text-small); color:var(--text-2); }
-.sf-path span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.sf-folders { max-height:258px; overflow-y:auto; }
 .sf-search-wrap { padding:8px; border-bottom:1px solid var(--line); }
 .sf-search { position:relative; display:flex; align-items:center; }
 .sf-search-icon { position:absolute; left:10px; pointer-events:none; color:var(--text-4); opacity:.55; }
@@ -18,4 +15,34 @@
 .sf-note-with-action > svg { flex-shrink:0; }
 .sf-note-with-action > .jr-grow { flex:1; min-width:0; }
 .sf-note-action { margin:-4px -4px -4px auto; flex-shrink:0; }
-.sf-no-match { margin:0; border-bottom:0 !important; color:var(--text-3); font-size:var(--text-small); }
+/* The journal's folder picker: a tree of folders, the search above it and the chosen folder in the footer. */
+.sf-picker { height: 560px; }
+.sf-picker-body { display:flex; min-height:0; flex:1; flex-direction:column; gap:10px; padding:12px 12px 0; }
+.sf-tree { min-height:0; flex:1; overflow-y:auto; margin:0 -12px; padding:2px 6px 10px; }
+.sf-tree-root { margin:0; padding:4px 8px 6px; font-size:var(--text-badge); color:var(--text-3); letter-spacing:.01em; }
+.sf-tree-row { position:relative; display:flex; align-items:center; gap:6px; min-height:28px; padding:0 8px; border-radius:var(--radius-control); font-size:var(--text-field); color:var(--text); cursor:default; }
+.sf-tree-row.folder:hover { background:var(--hover); }
+.sf-tree-row.selected, .sf-tree-row.selected:hover { background:var(--sel); }
+.sf-tree-row.selected .sf-tree-name { font-weight:550; }
+.sf-tree-row.result { min-height:40px; }
+.sf-tree-row.note { color:var(--text-3); font-size:var(--text-small); }
+.sf-tree-guide { align-self:stretch; width:16px; flex-shrink:0; margin-right:-6px; position:relative; }
+.sf-tree-guide::before { content:""; position:absolute; top:0; bottom:0; left:7.5px; width:1px; background:var(--line); }
+.sf-tree-expander { display:inline-flex; width:16px; height:16px; flex-shrink:0; align-items:center; justify-content:center; border-radius:4px; color:var(--text-3); }
+.sf-tree-expander svg { transform:rotate(-90deg); transition:transform 120ms; }
+.sf-tree-expander.open svg { transform:rotate(0deg); }
+.sf-tree-expander:hover { color:var(--text); background:color-mix(in srgb, var(--text) 8%, transparent); }
+.sf-tree-gap { width:16px; flex-shrink:0; }
+.sf-tree-icon { flex-shrink:0; color:var(--text-3); }
+.sf-tree-row.selected .sf-tree-icon { color:var(--text); }
+.sf-tree-text { display:flex; min-width:0; flex:1; flex-direction:column; }
+.sf-tree-name, .sf-tree-path { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sf-tree-path { font-size:var(--text-badge); color:var(--text-3); }
+.sf-tree-check { flex-shrink:0; color:var(--text-2); }
+.sf-tree-none { display:flex; flex-direction:column; align-items:center; gap:8px; padding:48px 16px; text-align:center; font-size:var(--text-small); color:var(--text-3); }
+.sf-picker-footer { justify-content:flex-start; gap:8px; }
+.sf-picked { display:flex; min-width:0; flex:1; align-items:center; gap:10px; }
+.sf-picked.none { font-size:var(--text-small); color:var(--text-3); }
+.sf-picked-text { display:flex; min-width:0; flex-direction:column; }
+.sf-picked-name { font-size:var(--text-field); font-weight:550; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sf-picked-path { font-size:var(--text-badge); color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
