@@ -7,35 +7,36 @@ node_modules, and this project's rule for pages.
 ## Pages change and read only through Inertia
 
 - A page changes data with `<Form>`, `useForm` or a router visit to the page's own action route, through
-  `sendPageAction(route, data, { only })` from `@kit/pageActions` or `keyedPost` from `@kit/keyedPost`. The controller
+  `sendPageAction(route, data, { only })` from `@shared/pageActions` or `keyedPost` from `@shared/keyedPost`. The controller
   answers with a redirect back through `App\Http\Responses\PageActionResponses` (`back()`, `backWithNotice()`,
   `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
-- A page reads extra data through a loader its owner declares with `Loader::make(key, Reader::class)` in its
-  `loaders()` (a `LoaderProvider`; `->visibleWhen(Check::class)` guards it; the shell's own loaders are in
-  `App\Http\Pages\ShellLoaders`). The frontend calls
-  `load(descriptor, input)` or, riding on a write, `loadAfter(descriptor, input, send)` from `@kit/loaders`, with the
-  typed descriptors generated into `resources/js/generated/loaders.ts`. The call is a same-page partial reload whose
-  `X-Journal-Loader` header names the loader; `App\Http\Responses\LoaderProps` answers it under `load_<key>` or
-  `loaderFailure` (ok, invalid or unavailable).
-- A page is a controller that renders its page object: one `#[TypeScript]` Spatie Data class per page with `Lazy|T`
-  props set in its constructor (`Lazy::closure` sent with the page, `Lazy::inertia` only when asked,
-  `Lazy::inertiaDeferred` after the first paint), its dependencies as `#[Hidden, FromContainer]` constructor
-  parameters and each prop from a private `resolveX()`; the controller only renders it. The server sends what is
+- Declare on-demand data belonging to one page as an `OptionalProp|T` property on that page object, with
+  `#[Resolver(Reader::class)]`. The component reads it with `router.reload({ only: ["propName"], preserveErrors: true })`.
+  Use the generated loader descriptor through `@shared/loaders` for reads that must be callable from any page.
+- Have the controller render a `#[TypeScript]` page object. Declare the prop's generated type and use its
+  `#[Resolver(Reader::class)]` to resolve it. Use `ClosureLazy|T` for values included with the page,
+  `OptionalProp|T` for values requested explicitly, and `DeferProp|T` for values fetched after the initial render.
+  The server sends what is
   shown, texts and layout configuration included (see "Pages are configured by the backend"); the Vue page draws it,
   its props typed from the page object. The server names a component only where a layout asks for one, such as a list
   page's own row (`ListPageLayout::rowComponent()`), and never a window, slot or layout.
 - What every page receives beside its page object is the typed app context, `App\Http\Pages\AppContext\AppContextData`, a page
   object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
-  `@kit/appContext`.
+  `@shared/appContext`.
 - Every link to a journal page is Inertia's `<Link>`, given a Wayfinder route object (`:href="task(7)"`); the shared
   `Button`, `MenuItem` and `TextLink` render one when given an `href`. A plain `<a>` is only for another site or a
   place on the same page.
 - Use `router.visit` when code navigates to a journal page and `router.reload({ only })` when it refreshes props.
   Keep location and history writes in the framework. Page code may read the current address.
-- Pages stay current through Inertia live props: `App\Http\LivePageProps` marks a page's props live on the
-  viewer's `journal.user` channel, `resources/js/framework/liveTransport.ts` carries them over the tab's one
-  connection, and `composables/usePageChanges.ts` takes over each live reload as an async read that never cancels a
-  form or a navigation.
+- Declare live data as a `LiveProp|T` page property with
+  `#[Resolver(Reader::class, live: LiveEvents::PAGE_CHANGES)]`. Choose the event group that changes the value.
+- Configure Echo once with `configureEcho` when using Laravel's Vue Echo package and pass the built-in
+  `echo()` transport to `createInertiaApp({ live: echo() })`. When the bootstrap already owns an Echo instance,
+  give that instance to Inertia's Echo adapter. Inertia manages subscriptions and refreshes the affected props.
+- Read the value and loading state with `useProp`. Use `router.on("live", ...)` to hold an update when the UI
+  needs to. Apply it later with `router.reload({ only })`. Update already-loaded props locally with
+  `router.replaceProp`, `router.appendToProp`, or `router.prependToProp`. Add small request options, such as a
+  `uniqueId` for correlation, to the reload while Inertia continues to perform the visit.
 - JSON is only for machine clients: the agent CLI's calls, the relay and the terminal's control stream. A sign-in
   challenge stays its own no-store request, so no page prop or history entry holds its secret.
 - A post from a page with open state passes `only` and `preserveState`.
@@ -71,5 +72,6 @@ node_modules, and this project's rule for pages.
 
 ## Sources
 
-`node_modules/@inertiajs/vue3/dist/index.js`, `node_modules/@inertiajs/core/types/types.d.ts` and
-`node_modules/@inertiajs/vue3/types/usePoll.d.ts`; the v3 docs indexed at https://inertiajs.com/docs/llms.txt.
+`node_modules/@inertiajs/vue3/dist/index.js`, `node_modules/@inertiajs/core/types/types.d.ts`, and the Inertia v3
+[live props](https://inertiajs.com/docs/v3/data-props/live-props) and
+[partial reloads](https://inertiajs.com/docs/v3/data-props/partial-reloads) guides.

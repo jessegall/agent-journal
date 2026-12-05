@@ -7,8 +7,10 @@
 
 # Inertia v3
 
-- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
-- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`setLayoutProps`), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- Use the Inertia v3 APIs and the project conventions in "Inertia v3 in this project". Declare on-demand
+  page data as an optional prop and fetch it with a partial reload naming that prop.
+- Use optimistic updates with automatic rollback, layout props (`setLayoutProps`), instant visits, SSR,
+  and custom exception handling where the feature calls for them.
 - Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
 - When using deferred props, add an empty state with a pulsing or animated skeleton.
 - Axios has been removed. Use the built-in XHR client with interceptors.
