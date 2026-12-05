@@ -14,6 +14,9 @@ final class HandBuiltPage extends PageObject
         return 'notes/HandBuilt';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function extraProps(LivePageProps $live): array
     {
         return [
