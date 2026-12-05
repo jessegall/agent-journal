@@ -70,7 +70,7 @@ final readonly class TaskSearchProvider implements SearchProvider
      */
     private function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        return $constraints->narrow(Task::query());
+        return $constraints->applyTo(Task::query());
     }
 
     private static function hitOf(Task $task, ScoreTier $tier): SearchResult

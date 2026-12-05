@@ -17,7 +17,7 @@ use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Dtos\TaskList;
-use Domain\Tasks\Enums\TaskHolderFilter;
+use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Repositories\Support\TaskExecutionReader;
 use Domain\Tasks\Support\TaskType;
@@ -145,14 +145,14 @@ final readonly class TaskRepository implements TaskResolverContract
      * @param  Builder<Task>  $tasks
      * @return Builder<Task>
      */
-    private function heldAs(Builder $tasks, TaskHolderFilter $holder, AssigneeIdentity $caller): Builder
+    private function heldAs(Builder $tasks, TaskHolderChoice $holder, AssigneeIdentity $caller): Builder
     {
         return match ($holder) {
-            TaskHolderFilter::Any => $tasks,
-            TaskHolderFilter::Unassigned => $tasks->outsideSelectedIds(
+            TaskHolderChoice::Any => $tasks,
+            TaskHolderChoice::Unassigned => $tasks->outsideSelectedIds(
                 $this->assignments->assignedIds(TaskType::linkType()),
             ),
-            TaskHolderFilter::Caller => $tasks->amongSelectedIds(
+            TaskHolderChoice::Caller => $tasks->amongSelectedIds(
                 $this->assignments->heldIds(TaskType::linkType(), $caller),
             ),
         };

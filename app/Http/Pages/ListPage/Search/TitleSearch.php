@@ -15,6 +15,6 @@ final readonly class TitleSearch implements SearchProvider
 {
     public function searchFor(Builder $query, string $words): void
     {
-        TextSearch::narrow($query, 'title', $words);
+        TextSearch::filter($query, 'title', $words);
     }
 }

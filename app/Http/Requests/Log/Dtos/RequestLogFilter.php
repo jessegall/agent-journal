@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Dtos;
 
+use App\Http\Models\RequestLogEntry;
+use App\Http\Pages\ListPage\Contracts\Filter;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
+use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Dto;
 
 /**
  * What a read of the request log keeps: a status class (2 for 2xx and so on), a method, a text in the path or route
  * name, an actor type, and only the requests slower than the slow mark; each left out keeps every request.
+ *
+ * @implements Filter<Builder<RequestLogEntry>>
  */
-final class RequestLogFilter extends Dto
+final class RequestLogFilter extends Dto implements Filter
 {
     /**
      * A request slower than this many milliseconds is slow.
@@ -25,6 +30,14 @@ final class RequestLogFilter extends Dto
         public readonly string|null $actorType,
         public readonly bool $isSlowOnly,
     ) {}
+
+    /**
+     * @param  Builder<RequestLogEntry>  $query
+     */
+    public function filter(object $query): void
+    {
+        $query->matching($this);
+    }
 
     public static function of(RequestLogPageInput $input): self
     {

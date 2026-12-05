@@ -259,7 +259,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         }
 
         if ($filter !== null) {
-            $this->narrowBy($query, $filter);
+            $filter->filter($query);
         }
 
         return $query;
@@ -277,21 +277,6 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
 
         if ($query instanceof Builder && $search instanceof SearchProvider) {
             $search->searchFor($query, $words);
-        }
-    }
-
-    /**
-     * @param  Builder<covariant Model>|ItemQuery<TItem>  $query
-     * @param  ListFilter|ItemFilter<TItem>  $filter
-     */
-    private function narrowBy(Builder|ItemQuery $query, ListFilter|ItemFilter $filter): void
-    {
-        if ($query instanceof ItemQuery && $filter instanceof ItemFilter) {
-            $query->where($filter->passes(...));
-        }
-
-        if ($query instanceof Builder && $filter instanceof ListFilter) {
-            $filter->narrow($query);
         }
     }
 

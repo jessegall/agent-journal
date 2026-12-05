@@ -24,6 +24,6 @@ final readonly class LinkAccess
      */
     public function among(Builder $visibleModels): Builder
     {
-        return LinkedRecords::narrow($visibleModels, $this->model->getMorphClass(), (string) $this->model->getKey());
+        return LinkedRecords::linkedTo($visibleModels, $this->model->getMorphClass(), (string) $this->model->getKey());
     }
 }

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\Support\NumberedPage;
 use Domain\Tasks\Dtos\TaskFilters;
-use Domain\Tasks\Enums\TaskHolderFilter;
+use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStateGroup;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Regex;
@@ -26,7 +26,7 @@ final class TaskFiltersData extends Data
         public readonly string|null $search = null,
         public readonly int $page = 1,
         public readonly TaskStateGroup|Optional $state = new Optional(),
-        public readonly TaskHolderFilter $holder = TaskHolderFilter::Any,
+        public readonly TaskHolderChoice $holder = TaskHolderChoice::Any,
         #[Regex('/^[1-9][0-9]{0,18}$/')]
         public readonly string|Optional $task = new Optional(),
     ) {}

@@ -329,7 +329,7 @@ describe("the Projects page", () => {
             data: { name: "shop", within: "" },
         }));
         await view.setProps({ folderSearch: {
-            id: "search-1", name: "shop", status: "finished", paths: ["/Users/lee/shop"], failedRoots: [], shouldNarrow: false,
+            id: "search-1", name: "shop", status: "finished", paths: ["/Users/lee/shop"], failedRoots: [], isTooBroad: false,
         } });
         const confirm = view.findAll("button").find(button => button.text() === "Confirm folder");
         await confirm?.trigger("click");

@@ -42,7 +42,7 @@ trait AssignableListing
     #[Scope]
     protected function matching(Builder $query, string|null $search): void
     {
-        TextSearch::narrow($query, 'title', $search);
+        TextSearch::filter($query, 'title', $search);
     }
 
     /**

@@ -41,7 +41,7 @@ final class TasksDomainDeclarationTest extends TestCase
             'TaskGraphNode',
             'TaskGraphSuggestion',
             'TaskHistoryPage',
-            'TaskHolderFilter',
+            'TaskHolderChoice',
             'TaskList',
             'TaskLogLine',
             'TaskLogPage',

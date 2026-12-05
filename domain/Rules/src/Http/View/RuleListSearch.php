@@ -15,6 +15,6 @@ final readonly class RuleListSearch implements SearchProvider
 {
     public function searchFor(Builder $query, string $words): void
     {
-        TextSearch::narrow($query, 'text', $words);
+        TextSearch::filter($query, 'text', $words);
     }
 }

@@ -206,3 +206,4 @@ name:places	vague: say folders, positions or locations (doc 240, owner 52531)
 name:placement	vague: say the position or location (doc 240, owner 52531)
 name:part	vague: name what it holds, such as section, controls or links (doc 240, owner 52531)
 name:parts	vague: name what they hold (doc 240, owner 52531)
+name:narrow	vague verb (owner 53894): a filter filters; say filter, limit or restrict (filter(), restrictTo()), never narrow

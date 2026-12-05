@@ -63,7 +63,7 @@ export type TaskFiltersData = {
 readonly q: string | null,
 readonly page: number,
 readonly state?: TaskStateGroup,
-readonly holder: TaskHolderFilter,
+readonly holder: TaskHolderChoice,
 readonly task?: string,
 };
 export type TaskGraph = {
@@ -112,7 +112,7 @@ readonly text: string | null,
 readonly sequence: number,
 readonly createdAt: string,
 };
-export type TaskHolderFilter = 'any' | 'unassigned' | 'mine';
+export type TaskHolderChoice = 'any' | 'unassigned' | 'mine';
 export type TaskListFilter = 'open' | 'done' | '';
 export type TaskListView = {
 readonly rows: TaskRow[],

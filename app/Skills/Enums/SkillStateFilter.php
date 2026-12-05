@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Enums;
 
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
+use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\View\Skills\SkillRow;
 
 /**
@@ -27,7 +28,15 @@ enum SkillStateFilter: string implements ItemFilter
         };
     }
 
-    public function passes(mixed $item): bool
+    /**
+     * @param  ItemQuery<SkillRow>  $query
+     */
+    public function filter(object $query): void
+    {
+        $query->where($this->passes(...));
+    }
+
+    private function passes(SkillRow $item): bool
     {
         return match ($this) {
             self::All => true,

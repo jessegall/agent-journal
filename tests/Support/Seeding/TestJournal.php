@@ -581,7 +581,7 @@ final class TestJournal
         $search = $this->app->make(LocalFolderSearch::class);
         $search->start($name, '');
         $requestId = $search->current()?->id;
-        $result = ['id' => $requestId, 'paths' => $paths, 'failedRoots' => [], 'shouldNarrow' => false];
+        $result = ['id' => $requestId, 'paths' => $paths, 'failedRoots' => [], 'isTooBroad' => false];
         $resultPath = FilePath::in(RootFolder::Project, $folder.'/folder-search.result.json');
         $this->app->make(Files::class)->write($resultPath, json_encode($result, JSON_THROW_ON_ERROR));
 

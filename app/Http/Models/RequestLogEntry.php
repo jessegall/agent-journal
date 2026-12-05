@@ -112,7 +112,7 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
      */
     public static function findPage(RequestLogFilter $filter, string|null $beforeId, int $limit): array
     {
-        $entries = self::query()->matching($filter)->olderThan($beforeId)->newestFirst()->limit($limit)->get();
+        $entries = self::query()->tap($filter->filter(...))->olderThan($beforeId)->newestFirst()->limit($limit)->get();
 
         return array_values($entries->all());
     }
@@ -124,7 +124,7 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
 
     public static function countMatching(RequestLogFilter $filter): int
     {
-        return self::query()->matching($filter)->count();
+        return self::query()->tap($filter->filter(...))->count();
     }
 
     public static function countAll(): int

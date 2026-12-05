@@ -68,7 +68,7 @@ use Domain\Tasks\Dtos\TaskTransition;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Dtos\TaskWaitPair;
 use Domain\Tasks\Dtos\TaskWaits;
-use Domain\Tasks\Enums\TaskHolderFilter;
+use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Events\TaskBlocked;
@@ -195,7 +195,7 @@ final class TasksDomain extends Domain implements
                 TaskAssignmentCompletion::class,
                 TaskCard::class,
                 TaskFilters::class,
-                TaskHolderFilter::class,
+                TaskHolderChoice::class,
                 TaskList::class,
                 TaskStatus::class,
                 TaskExecution::class,

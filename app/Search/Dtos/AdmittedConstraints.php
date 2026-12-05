@@ -44,7 +44,7 @@ final class AdmittedConstraints extends Dto
      * @param  TQuery  $query
      * @return TQuery
      */
-    public function narrow(Builder $query): Builder
+    public function applyTo(Builder $query): Builder
     {
         if ($this->recordIds->isRestricted()) {
             $query->whereKey($this->recordIds->names());

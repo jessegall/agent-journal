@@ -173,7 +173,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
      */
     private function lines(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        $tasks = $constraints->narrow(Task::query());
+        $tasks = $constraints->applyTo(Task::query());
 
         return TaskLogEntry::query()->ofTasksIn($tasks);
     }

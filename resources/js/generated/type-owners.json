@@ -5016,9 +5016,9 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Enums\\TaskHolderFilter",
+        "class": "Domain\\Tasks\\Enums\\TaskHolderChoice",
         "owner": "tasks",
-        "symbol": "TaskHolderFilter",
+        "symbol": "TaskHolderChoice",
         "module": "generated/types/tasks/index.ts"
     },
     {

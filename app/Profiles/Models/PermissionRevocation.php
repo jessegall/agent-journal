@@ -102,7 +102,7 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
     /**
      * The permissions narrowed by every revocation of their source.
      */
-    public static function resolveNarrow(ShellPermissions $permissions): ShellPermissions
+    public static function resolveAfterRevocations(ShellPermissions $permissions): ShellPermissions
     {
         $revocations = [];
 

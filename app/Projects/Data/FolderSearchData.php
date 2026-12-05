@@ -22,6 +22,6 @@ final class FolderSearchData extends Data
         public readonly string $status,
         public readonly array $paths,
         public readonly array $failedRoots,
-        public readonly bool $shouldNarrow,
+        public readonly bool $isTooBroad,
     ) {}
 }

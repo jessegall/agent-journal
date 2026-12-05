@@ -76,7 +76,7 @@ final readonly class LocalFolderSearch
             },
             'paths' => $hasResult ? $result->paths : [],
             'failedRoots' => $hasResult ? $result->failedRoots : [],
-            'shouldNarrow' => $hasResult && $result->shouldNarrow,
+            'isTooBroad' => $hasResult && $result->isTooBroad,
         ]);
     }
 

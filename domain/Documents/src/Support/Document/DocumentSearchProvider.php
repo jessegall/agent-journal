@@ -64,7 +64,7 @@ final readonly class DocumentSearchProvider implements SearchProvider
      */
     private static function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        return $constraints->narrow(Document::query()->withPublishedRevision());
+        return $constraints->applyTo(Document::query()->withPublishedRevision());
     }
 
     private static function hitOf(Document $document, ScoreTier $tier): SearchResult

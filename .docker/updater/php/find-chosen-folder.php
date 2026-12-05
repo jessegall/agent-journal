@@ -30,7 +30,7 @@ $home = getenv('JOURNAL_HOME') ?: dirname((string) getenv('JOURNAL_ROOT'));
 $roots = explode(':', getenv('PROJECT_SEARCH_ROOTS') ?: $home);
 $paths = [];
 $failedRoots = [];
-$shouldNarrow = false;
+$isTooBroad = false;
 
 foreach (array_unique($roots) as $root) {
     $root = rtrim($root, '/');
@@ -42,7 +42,7 @@ foreach (array_unique($roots) as $root) {
 
     $remaining = $deadline - time();
     if ($remaining <= 0 || count($paths) > RESULT_LIMIT) {
-        $shouldNarrow = true;
+        $isTooBroad = true;
 
         break;
     }
@@ -79,7 +79,7 @@ foreach (array_unique($roots) as $root) {
     }
 
     if (time() >= $deadline) {
-        $shouldNarrow = true;
+        $isTooBroad = true;
     }
 
     foreach ($result['hits'] ?? [] as $hit) {
@@ -92,12 +92,12 @@ foreach (array_unique($roots) as $root) {
     $paths = array_values(array_unique($paths));
 }
 
-$shouldNarrow = $shouldNarrow || count($paths) > RESULT_LIMIT;
+$isTooBroad = $isTooBroad || count($paths) > RESULT_LIMIT;
 sort($paths, SORT_STRING);
 file_put_contents("$resultFile.next", json_encode([
     'id' => $id,
     'paths' => array_slice($paths, 0, RESULT_LIMIT),
     'failedRoots' => $failedRoots,
-    'shouldNarrow' => $shouldNarrow,
+    'isTooBroad' => $isTooBroad,
 ], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
 rename("$resultFile.next", $resultFile);

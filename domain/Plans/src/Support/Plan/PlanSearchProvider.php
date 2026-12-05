@@ -54,7 +54,7 @@ final readonly class PlanSearchProvider implements SearchProvider
      */
     private static function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        return $constraints->narrow(Plan::query());
+        return $constraints->applyTo(Plan::query());
     }
 
     private static function hitOf(Plan $plan, ScoreTier $tier): SearchResult

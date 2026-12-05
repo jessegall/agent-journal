@@ -63,7 +63,7 @@ final readonly class ReportSearchProvider implements SearchProvider
      */
     private static function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        return $constraints->narrow(Report::query());
+        return $constraints->applyTo(Report::query());
     }
 
     private static function hitOf(Report $report, ScoreTier $tier): SearchResult

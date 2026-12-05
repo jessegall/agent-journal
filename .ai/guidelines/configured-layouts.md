@@ -58,9 +58,9 @@ base searches, filters and pages the query in the database, and makes rows of on
   the skills it ships, are an `ItemQuery`.
 - `rowsOf(Collection $items)`: one page of items as `ListPageItemData` (key, label, line, address, icon, state mark),
   read together so a page reads what they show in one go. A row component's data extends `ListPageItemData`.
-- `searchProvider()`: the class that narrows the query to the words searched for (`SearchProvider` for a database
+- `searchProvider()`: the class that filters the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
-- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`); its case of value `''`, or else its
+- `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its
   first case, shows when none is chosen. A page whose filters are not a fixed set overrides `filters()`.
 - `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
 - `rowComponent()`: null for the default row, or the path of the page's own row component from its owner's

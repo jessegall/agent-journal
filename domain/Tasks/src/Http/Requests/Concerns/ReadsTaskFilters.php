@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Requests\Concerns;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Domain\Tasks\Data\TaskFiltersData;
-use Domain\Tasks\Enums\TaskHolderFilter;
+use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStateGroup;
 use Illuminate\Validation\Rule;
 
@@ -40,7 +40,7 @@ trait ReadsTaskFilters
             ],
             'holder' => [
                 'nullable',
-                Rule::enum(TaskHolderFilter::class),
+                Rule::enum(TaskHolderChoice::class),
             ],
             'task' => [
                 'nullable',
@@ -59,7 +59,7 @@ trait ReadsTaskFilters
             'q' => $this->string('q')->toString(),
             'page' => $this->integer('page', 1),
             'state' => $this->enum('state', TaskStateGroup::class),
-            'holder' => $this->enum('holder', TaskHolderFilter::class),
+            'holder' => $this->enum('holder', TaskHolderChoice::class),
             'task' => $this->optionalString('task'),
         ], fn (mixed $filterValue) => $filterValue !== null);
 

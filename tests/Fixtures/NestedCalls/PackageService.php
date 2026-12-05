@@ -39,6 +39,6 @@ final class PackageService
 
     public function filterBySubquery(): void
     {
-        $this->narrow(Package::query()->where('open', true));
+        $this->restrict(Package::query()->where('open', true));
     }
 }

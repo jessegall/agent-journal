@@ -36,7 +36,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         $authority = $this->actors->authority();
 
         if (! $authority instanceof StartProfileAuthority) {
-            return PermissionRevocation::resolveNarrow(
+            return PermissionRevocation::resolveAfterRevocations(
                 ShellPermissions::granted($authority->description(), ProcessGrants::everything()),
             );
         }
@@ -77,6 +77,8 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
     {
         $source = "profile:{$profile->key}@{$profile->revision}";
 
-        return PermissionRevocation::resolveNarrow(ShellPermissions::granted($source, $profile->processGrants()));
+        $granted = ShellPermissions::granted($source, $profile->processGrants());
+
+        return PermissionRevocation::resolveAfterRevocations($granted);
     }
 }

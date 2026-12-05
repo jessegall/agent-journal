@@ -6,6 +6,7 @@ namespace Domain\Documents\Enums;
 
 use App\Http\Pages\ListPage\Contracts\ListFilter;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Which records a list shows by attention: those still asking for it, those settled, or all.
@@ -37,7 +38,10 @@ enum AttentionFilter: string implements ListFilter
         };
     }
 
-    public function narrow(Builder $query): void
+    /**
+     * @param  Builder<covariant Model>  $query
+     */
+    public function filter(object $query): void
     {
         $state = $this->state();
 

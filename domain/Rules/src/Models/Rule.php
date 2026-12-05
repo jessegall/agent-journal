@@ -281,7 +281,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
     #[Scope]
     protected function matching(Builder $query, string $search): void
     {
-        TextSearch::narrow($query, 'text', $search);
+        TextSearch::filter($query, 'text', $search);
     }
 
     /**

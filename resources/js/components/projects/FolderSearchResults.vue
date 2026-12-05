@@ -64,7 +64,7 @@ function confirm(): void {
                     Couldn’t read {{ search.failedRoots.join(", ") }}. Check Docker’s file sharing.
                 </p>
             </template>
-            <template v-if="search.shouldNarrow || search.paths.length === 0">
+            <template v-if="search.isTooBroad || search.paths.length === 0">
                 <form class="flex items-end gap-2" @submit.prevent="emit('narrow', within)">
                     <Input v-model="within" aria-label="Search folder" placeholder="Search folder" />
                     <Button type="submit" variant="bordered">Narrow to a folder</Button>

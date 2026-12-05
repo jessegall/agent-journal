@@ -28,7 +28,7 @@ final class RevokeShellPermissionsTest extends TestCase
         $main = ShellPermissions::granted('role:main', ProcessGrants::everything());
         $this->journal->owner()->run(new RevokeShellPermissionsCommand($main->source, [ShellClass::Delete]));
 
-        $narrowed = PermissionRevocation::resolveNarrow($main);
+        $narrowed = PermissionRevocation::resolveAfterRevocations($main);
 
         $this->assertTrue($main->admits(ShellClassSet::of(ShellClass::Delete), ['rm', 'a']));
         $this->assertFalse($narrowed->admits(ShellClassSet::of(ShellClass::Delete), ['rm', 'a']));

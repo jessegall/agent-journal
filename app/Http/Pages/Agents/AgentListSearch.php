@@ -15,6 +15,6 @@ final readonly class AgentListSearch implements SearchProvider
 {
     public function searchFor(Builder $query, string $words): void
     {
-        TextSearch::narrow($query, 'name', $words);
+        TextSearch::filter($query, 'name', $words);
     }
 }

@@ -18,6 +18,6 @@ final class FolderSearchResult extends Dto
         public readonly string $id,
         public readonly array $paths,
         public readonly array $failedRoots,
-        public readonly bool $shouldNarrow,
+        public readonly bool $isTooBroad,
     ) {}
 }

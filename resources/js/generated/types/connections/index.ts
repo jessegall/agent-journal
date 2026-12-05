@@ -8,7 +8,7 @@ readonly name: string,
 readonly status: string,
 readonly paths: string[],
 readonly failedRoots: string[],
-readonly shouldNarrow: boolean,
+readonly isTooBroad: boolean,
 };
 export type RepositoryData = {
 readonly id: string,

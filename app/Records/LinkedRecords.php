@@ -18,7 +18,7 @@ final readonly class LinkedRecords
      * @param  TBuilder  $records
      * @return TBuilder
      */
-    public static function narrow(Builder $records, string $type, string $id): Builder
+    public static function linkedTo(Builder $records, string $type, string $id): Builder
     {
         $other = $records->getModel();
         $key = $other->getQualifiedKeyName();

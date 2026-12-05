@@ -6,6 +6,7 @@ namespace Domain\Tasks\Enums;
 
 use App\Http\Pages\ListPage\Contracts\ListFilter;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The Tasks page's filters: the open tasks, the done ones, or all of them, which it shows when none is chosen.
@@ -25,7 +26,10 @@ enum TaskListFilter: string implements ListFilter
         };
     }
 
-    public function narrow(Builder $query): void
+    /**
+     * @param  Builder<covariant Model>  $query
+     */
+    public function filter(object $query): void
     {
         $group = match ($this) {
             self::Open => TaskStateGroup::Open,

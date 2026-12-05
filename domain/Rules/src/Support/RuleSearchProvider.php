@@ -55,7 +55,7 @@ final readonly class RuleSearchProvider implements SearchProvider
      */
     private static function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
     {
-        return $constraints->narrow(Rule::query());
+        return $constraints->applyTo(Rule::query());
     }
 
     private static function hitOf(Rule $rule, ScoreTier $tier): SearchResult

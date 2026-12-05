@@ -35,6 +35,6 @@ final readonly class RecordIdentityLinkService implements IdentityLinkService
 
     public function among(Builder $records, RecordIdentity $other): Builder
     {
-        return LinkedRecords::narrow($records, $other->type, $other->id);
+        return LinkedRecords::linkedTo($records, $other->type, $other->id);
     }
 }

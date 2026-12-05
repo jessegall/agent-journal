@@ -22,7 +22,7 @@ const isDismissable = computed(() => !props.cursor.isLast);
 const slots = useSlots();
 // Back alone never takes a row of its own: it sits below the column, so a step without a way on keeps its height.
 const hasActionRow = computed(() => props.layout.primary !== undefined || slots.actions !== undefined);
-const actionRowClasses = computed(() => {
+const buttonBarClasses = computed(() => {
     if (!hasActionRow.value) return "absolute top-full left-0 mt-5";
 
     return props.layout.isCentred ? "w-full justify-center" : "w-full";
@@ -91,7 +91,7 @@ function press(action: SetupActionData): void {
                 </template>
                 <slot />
                 <template v-if="hasActionRow || layout.back !== undefined">
-                    <div class="flex items-center gap-2" :class="actionRowClasses" data-setup-actions>
+                    <div class="flex items-center gap-2" :class="buttonBarClasses" data-setup-actions>
                         <template v-if="layout.back !== undefined">
                             <Button variant="ghost" data-setup-back @click="press(layout.back)">
                                 <template #icon><Icon name="chevron-back" :size="14" /></template>

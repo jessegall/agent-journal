@@ -10,10 +10,17 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 /**
- * The classes PHP files declare, read from their namespace and class lines.
+ * The classes and enums PHP files declare, read from their namespace and declaration lines.
  */
 final class DeclaredClasses
 {
+    /**
+     * Each folder's classes once read, so a test that asks again in the same process reads no file twice.
+     *
+     * @var array<string, array<class-string, string>>
+     */
+    private static array $folders = [];
+
     /**
      * Every class the folders' PHP files declare, by its full name, with the source it is declared in.
      *
@@ -25,16 +32,28 @@ final class DeclaredClasses
         $classes = [];
 
         foreach ($folders as $folder) {
-            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+            self::$folders[$folder] ??= self::declaredIn($folder);
+            $classes = [...$classes, ...self::$folders[$folder]];
+        }
 
-            foreach ($files as $file) {
-                $isPhp = $file instanceof SplFileInfo && $file->getExtension() === 'php';
-                $source = $isPhp ? (string) file_get_contents($file->getPathname()) : '';
-                $class = self::of($source);
+        return $classes;
+    }
 
-                if ($class !== null) {
-                    $classes[$class] = $source;
-                }
+    /**
+     * @return array<class-string, string>
+     */
+    private static function declaredIn(string $folder): array
+    {
+        $classes = [];
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+
+        foreach ($files as $file) {
+            $isPhp = $file instanceof SplFileInfo && $file->getExtension() === 'php';
+            $source = $isPhp ? (string) file_get_contents($file->getPathname()) : '';
+            $class = self::of($source);
+
+            if ($class !== null) {
+                $classes[$class] = $source;
             }
         }
 
@@ -49,7 +68,7 @@ final class DeclaredClasses
     public static function of(string $source): string|null
     {
         $hasNamespace = preg_match('~^namespace ([\w\\\\]+);~m', $source, $namespace) === 1;
-        $hasClass = preg_match('~^(?:final |abstract |readonly )*class (\w+)~m', $source, $class) === 1;
+        $hasClass = preg_match('~^(?:final |abstract |readonly )*(?:class|enum) (\w+)~m', $source, $class) === 1;
 
         if (! $hasNamespace || ! $hasClass) {
             return null;

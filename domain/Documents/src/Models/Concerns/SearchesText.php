@@ -55,8 +55,8 @@ trait SearchesText
     private static function inAnyTextColumn(Builder $columns, string $words): void
     {
         $columns
-            ->where(fn (Builder $title) => TextSearch::narrow($title, 'title', $words))
-            ->orWhere(fn (Builder $abstract) => TextSearch::narrow($abstract, 'abstract', $words))
-            ->orWhere(fn (Builder $body) => TextSearch::narrow($body, 'body', $words));
+            ->where(fn (Builder $title) => TextSearch::filter($title, 'title', $words))
+            ->orWhere(fn (Builder $abstract) => TextSearch::filter($abstract, 'abstract', $words))
+            ->orWhere(fn (Builder $body) => TextSearch::filter($body, 'body', $words));
     }
 }
