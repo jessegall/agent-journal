@@ -9,8 +9,8 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-development
         build:
             target: development
-        # Started again on every PHP change (restart-on-change.sh polls, as file events from the host's editor do not
-        # reach the container reliably), which also clears the opcode cache of its long-lived workers.
+        # On a change to PHP the app runs, Octane reloads its workers in place (restart-on-change.sh polls, as file
+        # events from the host's editor do not reach the container reliably); a test or frontend edit does nothing.
         command:
             [
                 "sh",
@@ -23,6 +23,7 @@ services:
                 "--caddyfile=.docker/app/Caddyfile",
             ]
         environment:
+            RELOAD_COMMAND: php artisan octane:reload
             # Server-side rendering in development goes to the Vite container, not to localhost inside this one.
             INERTIA_SSR_HOT_URL: http://vite:${VITE_PORT:-54701}
         volumes:
