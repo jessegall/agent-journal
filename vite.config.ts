@@ -11,11 +11,11 @@ import { quietReloads } from './vite.quiet-reloads';
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
-        // Development reloads wait until nothing changed for ten seconds, so a burst of edits reloads once.
+        // Hot updates wait until nothing changed for ten seconds, so a burst of edits updates once.
         quietReloads(10_000),
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
-            // Page reloads after PHP changes come from quietReloads, once files have been still for a while.
+            // A PHP change never reloads the page: Octane reloads its workers and the next request gets the new code.
             refresh: false,
             fonts: [
                 bunny('Geist', {
