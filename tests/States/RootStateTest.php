@@ -59,8 +59,10 @@ final class RootStateTest extends TestCase
     {
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
             ->sessionStarted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())
+            ->prompt(fn (StateAssert $state) => $state->omitsNotice(self::GUIDE))
             ->contextCompacted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())
-            ->contextCompacted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive()));
+            ->contextCompacted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())
+            ->prompt(fn (StateAssert $state) => $state->omitsNotice(self::GUIDE)));
     }
 
     public function test_a_plain_shell_line_with_a_test_or_a_build_in_it_is_refused_whole(): void
