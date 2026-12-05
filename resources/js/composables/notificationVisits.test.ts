@@ -3,11 +3,33 @@ import { describe, expect, it, vi } from "vitest";
 type Sent = { loader: { key: string }; input: unknown };
 
 const loads: Sent[] = [];
-const posts: Array<{ url: string; data: unknown; options: unknown }> = [];
+type VisitAnswer = { onSuccess?: (page: unknown) => void; onError?: () => void; onNetworkError?: () => void };
+
+const posts: Array<{ url: string; data: unknown; options: VisitAnswer }> = [];
+const reloads: VisitAnswer[] = [];
 const answers: unknown[] = [];
+// How the next visit ends: the props of its page, a refusal, or a lost answer.
+const visitEndings: Array<{ notifications: unknown } | "refused" | "lost"> = [];
+
+function endVisit(options: VisitAnswer): void {
+    const ending = visitEndings.shift();
+
+    if (ending === "refused") options.onError?.();
+    else if (ending === "lost") options.onNetworkError?.();
+    else options.onSuccess?.({ props: ending });
+}
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { post: (url: string, data: unknown, options: unknown) => posts.push({ url, data, options }) },
+    router: {
+        post: (url: string, data: unknown, options: VisitAnswer) => {
+            posts.push({ url, data, options });
+            endVisit(options);
+        },
+        reload: (options: VisitAnswer) => {
+            reloads.push(options);
+            endVisit(options);
+        },
+    },
 }));
 vi.mock("@/routes/communication/notifications", () => ({
     read: { url: () => "/communication/notifications/read" },
@@ -36,18 +58,11 @@ vi.mock("@shared/loaders", () => {
 
             return answer();
         },
-        loadAfter: (loader: { key: string }, input: unknown, send: (options: unknown) => void) => {
-            loads.push({ loader, input });
-            send({ only: [loader.key] });
-
-            return answer();
-        },
     };
 });
 
 const { notificationVisits } = await import("./notificationVisits");
 const { NotificationRequestFailed } = await import("./notificationStore");
-const { LoaderFailed } = await import("@shared/loaders");
 
 describe("notificationVisits", () => {
     it("reads a page by its cursor and the changes since a cursor through the shell loaders", async () => {
@@ -65,13 +80,15 @@ describe("notificationVisits", () => {
         });
     });
 
-    it("marks by a post whose redirect answers the newest head, and settles a refusal and a lost answer", async () => {
-        loads.length = 0;
-        answers.push(
-            { status: "ok", value: { unread: 0 } },
-            { status: "invalid", errors: { receiptId: "unknown" } },
-            new LoaderFailed(503),
-        );
+    it("reads the newest page with a reload that asks for the notifications alone", async () => {
+        visitEndings.push({ notifications: { unread: 2 } });
+
+        await expect(notificationVisits.page(null)).resolves.toEqual({ unread: 2 });
+        expect(reloads[0]).toMatchObject({ only: ["notifications"] });
+    });
+
+    it("marks by a post whose redirect brings the newest page, and settles a refusal and a lost answer", async () => {
+        visitEndings.push({ notifications: { unread: 0 } }, "refused", "lost");
 
         await expect(notificationVisits.markAll("41")).resolves.toEqual({ unread: 0 });
         await expect(notificationVisits.markRead("receipt-1")).rejects.toEqual(
@@ -80,7 +97,10 @@ describe("notificationVisits", () => {
         await expect(notificationVisits.markTargetRead("ask", "ask-1")).rejects.toEqual(
             new NotificationRequestFailed("lost"),
         );
-        expect(posts[0]).toMatchObject({ url: "/communication/notifications/read-all", data: { through: 41 } });
-        expect(loads[0].input).toEqual({ cursor: null });
+        expect(posts[0]).toMatchObject({
+            url: "/communication/notifications/read-all",
+            data: { through: 41 },
+            options: { only: ["notifications"] },
+        });
     });
 });

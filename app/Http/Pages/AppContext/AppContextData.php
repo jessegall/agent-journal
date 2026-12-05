@@ -32,6 +32,8 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Projects\ProjectChoices;
 use App\Http\Pages\Resolvers\UserResolver;
 use App\Installation\Contracts\AppContext;
+use App\Notifications\Data\NotificationPage;
+use App\Notifications\Repositories\Support\NotificationFeed;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
@@ -67,6 +69,12 @@ final class AppContextData extends Data
      * The updater's last update, for the update bar on every page; left out on a journal no updater installs.
      */
     public Lazy|InstallationUpdateNoticeData|Optional $update;
+
+    /**
+     * The newest of the viewer's notifications and how many are unread, sent with every page and partial reload, so
+     * the bell never reads them itself.
+     */
+    public Lazy|NotificationPage|Optional $notifications;
 
     /**
      * @var Lazy|list<DriverLookData>
@@ -143,6 +151,8 @@ final class AppContextData extends Data
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(AppContextFreshness::class)]
         public readonly AppContextFreshness $freshness,
+        #[Hidden, FromContainer(NotificationFeed::class)]
+        public readonly NotificationFeed $notificationFeed,
     ) {
         $this->type = $this->resolveViewerType();
         $this->isStale = $this->freshness->isStale($this->request);
@@ -211,6 +221,28 @@ final class AppContextData extends Data
             'isHosted' => $this->context->isHosted(),
             'isDevelopment' => $this->context->isDevelopment(),
         ]);
+    }
+
+    /**
+     * The newest notifications of a viewer who acts as an actor; a guest has none.
+     */
+    private function notificationsOfViewer(): ContextLazy|Optional
+    {
+        if (! $this->actors->hasActor()) {
+            return Optional::create();
+        }
+
+        return ContextLazy::always($this->resolveNotifications(...));
+    }
+
+    /**
+     * The viewer's newest notifications, read as the actor the request acts as.
+     */
+    private function resolveNotifications(): NotificationPage
+    {
+        $actor = $this->actors->actor();
+
+        return $this->notificationFeed->page($actor, null);
     }
 
     private function resolveViewer(): ViewerData
@@ -370,6 +402,8 @@ final class AppContextData extends Data
         $this->update = $this->user
             ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
             ->getOrElse(Optional::create());
+
+        $this->notifications = $this->notificationsOfViewer();
 
         $this->drivers = ContextLazy::once(
             fn () => $this->resolveDrivers(),

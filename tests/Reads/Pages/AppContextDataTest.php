@@ -25,6 +25,7 @@ final class AppContextDataTest extends TestCase
             fn (AssertableInertia $page) => $page->where('viewer.type', 'guest')
                 ->has('installation.version')
                 ->missing('navigation')
+                ->missing('notifications')
                 ->etc(),
         );
     }
@@ -33,11 +34,22 @@ final class AppContextDataTest extends TestCase
     {
         $owner = $this->journal->owner()->installProfiles()->ownerUser();
 
-        $this->actingAs($owner)->get(route('settings.services'))->assertInertia(
+        $this->actingAs($owner)->get(route('settings.settings'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('viewer.type', 'owner')
                 ->where('viewer.id', $owner->id)
                 ->has('navigation')
                 ->etc(),
+        );
+    }
+
+    public function test_every_visit_of_a_signed_in_viewer_brings_its_newest_notifications(): void
+    {
+        $owner = $this->journal->owner()->installProfiles()->ownerUser();
+
+        $this->actingAs($owner)->get(route('settings.settings'))->assertInertia(
+            fn (AssertableInertia $page) => $page->has('notifications.items')
+                ->has('notifications.unread')
+                ->reloadOnly('groups', fn (AssertableInertia $reload) => $reload->has('notifications.items')),
         );
     }
 }

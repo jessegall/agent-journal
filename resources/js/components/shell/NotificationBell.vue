@@ -51,7 +51,6 @@ watch(isOpen, (opened) => {
     }
 
     isCompact.value = window.matchMedia(PHONE_WIDTH).matches;
-    void notifications.refresh();
 });
 
 async function close(): Promise<void> {

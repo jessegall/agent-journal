@@ -1,4 +1,5 @@
 import { DraftQuestionData, Icon, PageActionData, DriverLookData, ProjectData } from '../core';
+import { NotificationPage } from '../shell';
 import { EligibleAccountsData } from '../accounts';
 export type AgentToolCallDetailData = {
 readonly arguments: string,
@@ -28,6 +29,7 @@ installation?: InstallationData,
 viewer?: ViewerData,
 shell?: ShellData,
 update?: InstallationUpdateNoticeData,
+notifications?: NotificationPage,
 drivers?: DriverLookData[],
 startAccounts?: EligibleAccountsData[],
 refusalCode?: string,

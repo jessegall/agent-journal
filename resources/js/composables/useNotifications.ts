@@ -1,4 +1,7 @@
 import type { NotificationItem } from "@/generated/types/core";
+import type { NotificationPage } from "@/types/generated";
+import type { Page } from "@inertiajs/core";
+import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";
 import { LEASE_MILLISECONDS, notificationStore } from "./notificationStore";
 import type { NotificationStore } from "./notificationStore";
@@ -15,6 +18,18 @@ const LEASE_CHECK_MILLISECONDS = 1_000;
  */
 const store = notificationStore(notificationVisits);
 onPurge(store.purge);
+router.on("success", (event) => receiveFrom(event.detail.page));
+
+/**
+ * Every successful visit brings the viewer's newest notifications; the store keeps the newest it has seen.
+ */
+function receiveFrom(page: Page): void {
+    const notifications = page.props.notifications as NotificationPage | undefined;
+
+    if (notifications !== undefined) {
+        store.receive(notifications);
+    }
+}
 
 /**
  * How the tab follows its notifications: who presents new arrivals, how many components show the snapshot, and the
@@ -67,7 +82,7 @@ class NotificationFollowing {
 
         document.addEventListener("visibilitychange", this.followVisibility);
         this.followVisibility();
-        void this.snapshot.refresh();
+        this.takeShownPage();
     }
 
     /**
@@ -82,6 +97,21 @@ class NotificationFollowing {
 
         document.removeEventListener("visibilitychange", this.followVisibility);
         this.stopTimers();
+    }
+
+    /**
+     * The page on screen already came with the notifications; only a page without them reads them.
+     */
+    private takeShownPage(): void {
+        const notifications = usePage().props.notifications as NotificationPage | undefined;
+
+        if (notifications === undefined) {
+            void this.snapshot.refresh();
+
+            return;
+        }
+
+        this.snapshot.receive(notifications);
     }
 
     private stopTimers(): void {

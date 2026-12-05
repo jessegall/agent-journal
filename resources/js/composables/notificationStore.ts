@@ -58,6 +58,8 @@ export type NotificationStore = {
     pending: Ref<ReadonlySet<string>>;
     canChange: ComputedRef<boolean>;
     refresh(): Promise<void>;
+    // Takes the newest page a visit brought with it, as every page and partial reload does.
+    receive(page: NotificationPage): void;
     markRead(receiptId: string): Promise<void>;
     markTargetRead(targetKey: string, targetId: string): Promise<void>;
     // Marks every unread receipt up to the shown list's watermark read; later arrivals stay unread.
@@ -352,6 +354,7 @@ export function notificationStore(client: NotificationClient, now: () => number 
         pending,
         canChange,
         refresh,
+        receive: (page) => take(page, generation),
         markRead: async (receiptId) => {
             await mark(
                 receiptId,
