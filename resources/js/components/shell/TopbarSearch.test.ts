@@ -4,27 +4,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const asked: Record<string, unknown>[] = [];
 
-vi.mock("@inertiajs/vue3", () => ({ router: { visit: vi.fn() } }));
+// The palette reads through Inertia's useHttp; this one records each search and never answers.
+vi.mock("@inertiajs/vue3", () => ({
+    router: { visit: vi.fn() },
+    useHttp: (initial: Record<string, unknown>) => {
+        const reading: Record<string, unknown> = {
+            ...initial,
+            transform: () => reading,
+            cancel: () => undefined,
+            get: (url: string, options: { headers?: Record<string, string> }) => {
+                if (!url.includes("sources")) {
+                    const words = decodeURIComponent(options.headers?.["X-Journal-Search-Words"] ?? "");
+                    asked.push({ query: words, within: reading.within, limit: reading.limit, continuation: reading.continuation });
+                }
+
+                return new Promise(() => undefined);
+            },
+        };
+
+        return reading;
+    },
+}));
 
 vi.mock("@/composables/protectedView", () => ({
     onPurge: () => () => undefined,
-}));
-
-vi.mock("@shared/loaders", () => ({
-    LoaderCancelled: class extends Error {},
-    LoaderFailed: class extends Error {},
-    shellSearch: { key: "shell.search", replyKey: "load_shell_search" },
-    shellSearchSources: {
-        key: "shell.search-sources",
-        replyKey: "load_shell_search_sources",
-    },
-    load: (loader: { key: string }, input: Record<string, unknown>) => {
-        if (loader.key === "shell.search") {
-            asked.push(input);
-        }
-
-        return new Promise(() => undefined);
-    },
 }));
 
 import { shell } from "./shellTesting";

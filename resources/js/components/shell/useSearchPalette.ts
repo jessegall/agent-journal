@@ -1,7 +1,14 @@
 import { onBeforeUnmount, ref } from "vue";
+import { useHttp } from "@inertiajs/vue3";
 import { onPurge } from "@/composables/protectedView";
-import { LoaderCancelled, LoaderFailed, load, shellSearch, shellSearchSources } from "@shared/loaders";
-import type { PaletteHitData, PaletteSearchData, PaletteSourceData, SearchInput } from "@/types/generated";
+import { hits as searchHits, sources as searchSources } from "@/routes/search";
+import type { PaletteHitData, PaletteSearchData, PaletteSourceData, PaletteSourcesData, SearchInput } from "@/types/generated";
+
+/**
+ * The header the searched words travel in, so they stay out of the address and the request log; the server reads it
+ * as PaletteSearchRequest::WORDS_HEADER.
+ */
+const WORDS_HEADER = "X-Journal-Search-Words";
 
 /**
  * The milliseconds the palette waits after the last keystroke before it searches.
@@ -24,9 +31,9 @@ export const STALLED_REPLIES = 3;
 const ADVANCING = ["pending"];
 
 /**
- * The palette's reads of the common search: the scope picker's sources for a prefix, and a search for words within a
- * scope, through the shell's loaders so the words travel in a header. An answer that arrives after a newer read or
- * after the palette closed is dropped.
+ * The palette's reads of the common search, from their own routes through Inertia's useHttp: the scope picker's sources
+ * for a prefix, and a search for words within a scope, the words in a header. A newer read cancels the one still on
+ * its way, and an answer that arrives after the palette closed is dropped.
  */
 export function useSearchPalette() {
     const words = ref("");
@@ -40,6 +47,11 @@ export function useSearchPalette() {
     let current = 0;
     let currentSources = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    // A value left out is not sent, so the route reads it as absent.
+    const searching = useHttp<{ within: string | null; limit: number | null; continuation: string | null }, PaletteSearchData>(
+        { within: null, limit: null, continuation: null },
+    ).transform(withoutEmptyValues);
+    const offering = useHttp<{ prefix: string }, PaletteSourcesData>({ prefix: "" }).transform(withoutEmptyValues);
 
     function next(): number {
         current += 1;
@@ -49,6 +61,7 @@ export function useSearchPalette() {
 
     function cancel(): void {
         next();
+        searching.cancel();
 
         if (timer !== null) {
             clearTimeout(timer);
@@ -58,21 +71,16 @@ export function useSearchPalette() {
         loading.value = false;
     }
 
-    async function readSources(prefix: string): Promise<void> {
+    function readSources(prefix: string): void {
         currentSources += 1;
         const requested = currentSources;
-
-        try {
-            const loaded = await load(shellSearchSources, { prefix, after: null });
-
-            if (requested === currentSources && loaded.status === "ok") {
-                sources.value = loaded.value.sources;
-            }
-        } catch (error) {
-            if (!(error instanceof LoaderFailed)) {
-                throw error;
-            }
-        }
+        offering.cancel();
+        offering.prefix = prefix;
+        void offering.get(searchSources().url, {
+            onSuccess: (found) => {
+                if (requested === currentSources) sources.value = found.sources;
+            },
+        });
     }
 
     function firstPage(): SearchInput {
@@ -96,42 +104,37 @@ export function useSearchPalette() {
         const requested = next();
         loading.value = true;
         failed.value = false;
+        searching.cancel();
+        searching.within = input.within;
+        searching.limit = input.limit;
+        searching.continuation = input.continuation;
 
-        try {
-            const loaded = await load(shellSearch, input);
+        await searching.get(searchHits().url, {
+            headers: { [WORDS_HEADER]: encodeURIComponent(input.query) },
+            onSuccess: (found) => {
+                if (requested === current) take(found, appending, requested, idle);
+            },
+            onHttpException: () => {
+                if (requested === current) restart(input, requested);
 
-            if (requested !== current) {
-                return;
-            }
+                return false;
+            },
+            onNetworkError: () => {
+                if (requested === current) failed.value = true;
 
-            if (loaded.status !== "ok") {
-                restart(input, requested);
+                return false;
+            },
+            onFinish: () => {
+                if (requested === current) loading.value = false;
+            },
+        });
+    }
 
-                return;
-            }
-
-            const found = loaded.value;
-            reply.value = found;
-            hits.value = appending ? [...hits.value, ...found.hits] : found.hits;
-            added.value = found.hits.length;
-            advance(found, requested, found.hits.length === 0 ? idle + 1 : 0);
-        } catch (error) {
-            if (error instanceof LoaderCancelled) {
-                return;
-            }
-
-            if (!(error instanceof LoaderFailed)) {
-                throw error;
-            }
-
-            if (requested === current) {
-                failed.value = true;
-            }
-        } finally {
-            if (requested === current) {
-                loading.value = false;
-            }
-        }
+    function take(found: PaletteSearchData, appending: boolean, requested: number, idle: number): void {
+        reply.value = found;
+        hits.value = appending ? [...hits.value, ...found.hits] : found.hits;
+        added.value = found.hits.length;
+        advance(found, requested, found.hits.length === 0 ? idle + 1 : 0);
     }
 
     /**
@@ -235,4 +238,8 @@ export function useSearchPalette() {
         cancel,
         reset,
     };
+}
+
+function withoutEmptyValues<T extends object>(data: T): Partial<T> {
+    return Object.fromEntries(Object.entries(data).filter(([, value]) => value !== null && value !== "")) as Partial<T>;
 }

@@ -6,8 +6,6 @@ namespace App\Http\Pages;
 
 use App\Http\Loaders\Shell\NotificationChangesLoader;
 use App\Http\Loaders\Shell\NotificationsLoader;
-use App\Http\Loaders\Shell\SearchLoader;
-use App\Http\Loaders\Shell\SearchSourcesLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Loader;
@@ -32,8 +30,6 @@ final class ShellLoaders implements LoaderProvider, TypeProvider
     public function loaders(): array
     {
         return [
-            Loader::make('search', SearchLoader::class),
-            Loader::make('search-sources', SearchSourcesLoader::class),
             Loader::make('notifications', NotificationsLoader::class),
             Loader::make('notification-changes', NotificationChangesLoader::class),
             Loader::make('context-menu', RecordMenuLoader::class),

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Loaders\Shell;
+namespace App\Http\Palette;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Palette\Data\PaletteSourcesData;
@@ -14,7 +14,7 @@ use App\Search\Enums\SearchSurface;
 /**
  * A page of the sources the palette's scope picker offers the viewer, which works before two characters are typed.
  */
-final readonly class SearchSourcesLoader
+final readonly class PaletteSources
 {
     public function __construct(private SearchSourceCatalogueContract $eligibility, private CurrentActor $actors) {}
 

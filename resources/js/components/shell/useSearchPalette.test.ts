@@ -21,27 +21,44 @@ vi.mock("@/composables/protectedView", () => ({
     },
 }));
 
-vi.mock("@shared/loaders", () => ({
-    LoaderCancelled: class extends Error {},
-    LoaderFailed: class extends Error {},
-    shellSearch: { key: "shell.search", replyKey: "load_shell_search" },
-    shellSearchSources: {
-        key: "shell.search-sources",
-        replyKey: "load_shell_search_sources",
-    },
-    load: (loader: { key: string }, input: Record<string, unknown>) =>
-        new Promise((resolve) => {
-            if (loader.key === "shell.search-sources") {
-                resolve({
-                    status: "ok",
-                    value: { prefix: "", sources: [], nextAfter: null },
-                });
+type ReadOptions = {
+    headers?: Record<string, string>;
+    onSuccess?: (value: unknown) => void;
+    onHttpException?: () => void;
+    onFinish?: () => void;
+};
 
-                return;
-            }
-            asked.push(input);
-            answers.push(resolve as (loaded: Loaded) => void);
-        }),
+// The palette reads through Inertia's useHttp; this one records each search and lets the test answer it.
+vi.mock("@inertiajs/vue3", () => ({
+    useHttp: (initial: Record<string, unknown>) => {
+        const reading: Record<string, unknown> = {
+            ...initial,
+            transform: () => reading,
+            cancel: () => undefined,
+            get: (url: string, options: ReadOptions) =>
+                new Promise<void>((resolve) => {
+                    if (url.includes("sources")) {
+                        options.onSuccess?.({ prefix: "", sources: [], nextAfter: null });
+                        resolve();
+
+                        return;
+                    }
+                    const words = decodeURIComponent(options.headers?.["X-Journal-Search-Words"] ?? "");
+                    asked.push({ query: words, within: reading.within, limit: reading.limit, continuation: reading.continuation });
+                    answers.push((loaded: Loaded) => {
+                        if (loaded.status === "ok") {
+                            options.onSuccess?.(loaded.value);
+                        } else {
+                            options.onHttpException?.();
+                        }
+                        options.onFinish?.();
+                        resolve();
+                    });
+                }),
+        };
+
+        return reading;
+    },
 }));
 
 const { SEARCH_DEBOUNCE_MS, useSearchPalette } = await import("./useSearchPalette");

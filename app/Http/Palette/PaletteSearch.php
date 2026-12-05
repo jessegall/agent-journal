@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Loaders\Shell;
+namespace App\Http\Palette;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Palette\Data\PaletteHitData;
@@ -29,7 +29,7 @@ use Illuminate\Contracts\Session\Session;
  * each hit's page; words too short to search give the hints of the eligible sources. The agent tool answers the same
  * words with the same hits in the same order for the same access.
  */
-final readonly class SearchLoader
+final readonly class PaletteSearch
 {
     private const string TOO_SHORT = 'too_short';
 

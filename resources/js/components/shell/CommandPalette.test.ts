@@ -3,7 +3,6 @@ import { router } from "@inertiajs/vue3";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { reactive } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loaderTokenOf } from "@/framework/loaderTesting";
 
 const page = reactive({
     url: "/",
@@ -45,10 +44,27 @@ const page = reactive({
     },
 });
 
+const searchAnswer = vi.hoisted(() => ({ value: null as unknown }));
+
+// The palette reads its search through Inertia's useHttp; a test sets the answer it gives.
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
     router: { visit: vi.fn(), reload: vi.fn(), on: vi.fn(() => () => undefined), replaceProp: vi.fn() },
     Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
+    useHttp: (initial: Record<string, unknown>) => {
+        const reading: Record<string, unknown> = {
+            ...initial,
+            transform: () => reading,
+            cancel: () => undefined,
+            get: (url: string, options: { onSuccess?: (value: unknown) => void }) => {
+                if (!url.includes("sources") && searchAnswer.value !== null) options.onSuccess?.(searchAnswer.value);
+
+                return Promise.resolve();
+            },
+        };
+
+        return reading;
+    },
 }));
 
 const { default: CommandPalette } = await import("./CommandPalette.vue");
@@ -74,6 +90,7 @@ function open(props: { canOpenProblems?: boolean } = {}) {
 
 describe("the command palette", () => {
     afterEach(() => {
+        searchAnswer.value = null;
         vi.useRealTimers();
         vi.mocked(router.reload).mockReset();
         closeAll();
@@ -81,37 +98,24 @@ describe("the command palette", () => {
 
     it("lists the records the search finds for the words under the commands and pages, each opening its page", async () => {
         vi.useFakeTimers();
-        vi.mocked(router.reload).mockImplementation((options) => {
-            if (options?.headers?.["X-Journal-Loader"] !== "shell.search") {
-                return;
-            }
-            options?.onSuccess?.({
-                props: {
-                    load_shell_search: {
-                        token: loaderTokenOf(options),
-                        status: "ok",
-                        value: {
-                            hits: [
-                                {
-                                    sourceKey: "tasks",
-                                    sourceLabel: "Task",
-                                    title: "Persist plans and phases",
-                                    snippet: "",
-                                    score: 1,
-                                    recordType: "task",
-                                    recordId: "task-1",
-                                    locationLabel: null,
-                                    href: "/tasks/1",
-                                },
-                            ],
-                            status: "complete",
-                            continuation: null,
-                            directOpen: null,
-                        },
-                    },
+        searchAnswer.value = {
+            hits: [
+                {
+                    sourceKey: "tasks",
+                    sourceLabel: "Task",
+                    title: "Persist plans and phases",
+                    snippet: "",
+                    score: 1,
+                    recordType: "task",
+                    recordId: "task-1",
+                    locationLabel: null,
+                    href: "/tasks/1",
                 },
-            } as never);
-        });
+            ],
+            status: "complete",
+            continuation: null,
+            directOpen: null,
+        };
         const view = open();
         await view.vm.$nextTick();
         const input = document.body.querySelector("input") as HTMLInputElement;
