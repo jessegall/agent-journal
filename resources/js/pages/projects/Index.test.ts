@@ -13,6 +13,7 @@ const pageState = vi.hoisted(() => ({
     },
 }));
 const visits = vi.hoisted(() => ({ visit: vi.fn(), post: vi.fn() }));
+const issues = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 vi.mock("@shared/loaders", () => ({
     connectionsGithubRepositories: { key: "connections.github-repositories" },
@@ -37,7 +38,7 @@ vi.mock("@inertiajs/vue3", () => ({
         on: () => () => undefined,
     },
     usePage: () => pageState,
-    useHttp: (data: object) => ({ ...data, post: () => Promise.resolve() }),
+    useHttp: (data: object) => ({ ...data, post: issues }),
     useForm: (data: object) => ({ ...data, errors: {}, processing: false, post: () => undefined, reset: () => undefined }),
 }));
 
@@ -312,31 +313,17 @@ describe("the Projects page", () => {
         expect(visits.visit).toHaveBeenLastCalledWith(latestImport.stopAddress, expect.objectContaining({ method: "post" }));
     });
 
-    it("uses the chosen name to search and confirms the live result without a command", async () => {
-        vi.stubGlobal("showDirectoryPicker", async () => ({ name: "shop" }));
+    it("asks for a one-time command on the folder way of a journal on this machine", async () => {
         pageState.props.installation.isHosted = false;
         const view = mountProjects({
             props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount },
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
-        await view.get("[data-way='folder']").trigger("click");
-        await view.get("[data-open-folder-chooser]").trigger("click");
-        await flushPromises();
 
-        expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/folder-search", expect.objectContaining({
-            method: "post",
-            data: { name: "shop", within: "" },
-        }));
-        await view.setProps({ folderSearch: {
-            id: "search-1", name: "shop", status: "finished", paths: ["/Users/lee/shop"], failedRoots: [], isTooBroad: false,
-        } });
-        const confirm = view.findAll("button").find(button => button.text() === "Confirm folder");
-        await confirm?.trigger("click");
-        expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/folder-search/confirm", expect.objectContaining({
-            method: "post",
-            data: { id: "search-1", path: "/Users/lee/shop" },
-        }));
+        expect(view.findAll("[data-way]").map((way) => way.attributes("data-way"))).toEqual(["repository", "folder"]);
+        await view.get("[data-way='folder']").trigger("click");
+        expect(issues).toHaveBeenLastCalledWith("/connections/projects/folder-attempts", expect.anything());
     });
 
     it("offers no folder chooser on a server, opens a way on its own screen, and goes back", async () => {

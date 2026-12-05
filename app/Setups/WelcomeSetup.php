@@ -7,13 +7,11 @@ namespace App\Setups;
 use App\Http\Pages\Setups\AccountsPage;
 use App\Http\Pages\Setups\ConnectPage;
 use App\Http\Pages\Setups\LocalCommandPage;
-use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
 use App\Http\Pages\Setups\ReadyPage;
 use App\Http\Pages\Setups\RepositoryPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Installation\Contracts\AppContext;
-use App\Setups\Commands\ChooseSetupFolder\ChooseSetupFolderCommand;
 use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Dtos\Support\Setup;
@@ -32,43 +30,33 @@ final readonly class WelcomeSetup
 
     public function declare(): Setup
     {
+        $connectChoices = ['repository' => 'repository', $this->localChoice() => 'local-command'];
+
+        return new Setup(self::KEY, self::TITLE, [
+            SetupStep::page('welcome', WelcomePage::class, ['continue' => 'connect']),
+            SetupStep::page('connect', ConnectPage::class, $connectChoices)->atStage(1),
+            $this->localCommandStep(),
+            $this->repositoryStep(),
+            ...$this->connectedSteps(),
+        ]);
+    }
+
+    /**
+     * The connect step's choice of a project on the owner's machine: a local project on a hosted journal, a folder
+     * of this machine on a journal that runs on it.
+     */
+    private function localChoice(): string
+    {
         if ($this->context->isHosted()) {
-            return $this->hosted();
+            return 'local';
         }
 
-        return new Setup(self::KEY, self::TITLE, [
-            SetupStep::page('welcome', WelcomePage::class, ['continue' => 'connect']),
-            SetupStep::page('connect', ConnectPage::class, ['repository' => 'repository', 'folder' => 'machine-folder'])
-                ->atStage(1),
-            SetupStep::waiting(
-                'machine-folder',
-                MachineFolderPage::class,
-                ['back' => 'connect', 'cli' => 'local-command'],
-                [ChooseSetupFolderCommand::CHOSEN => 'projects-connected'],
-            )->atStage(2),
-            $this->localCommandStep(),
-            $this->repositoryStep(),
-            ...$this->connectedSteps(),
-        ]);
+        return 'folder';
     }
 
     /**
-     * On a hosted journal the owner connects a project of their own machine through a one-time command.
-     */
-    private function hosted(): Setup
-    {
-        return new Setup(self::KEY, self::TITLE, [
-            SetupStep::page('welcome', WelcomePage::class, ['continue' => 'connect']),
-            SetupStep::page('connect', ConnectPage::class, ['repository' => 'repository', 'local' => 'local-command'])
-                ->atStage(1),
-            $this->localCommandStep(),
-            $this->repositoryStep(),
-            ...$this->connectedSteps(),
-        ]);
-    }
-
-    /**
-     * The step that connects a folder of any machine through a one-time command run in it.
+     * The step that connects a folder of any machine through a one-time command run in it; on a journal of the
+     * owner's machine it is the Choose a folder step while the system bridge is off.
      */
     private function localCommandStep(): SetupStep
     {

@@ -19,7 +19,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Domains\DomainRegistry;
 use App\Drivers\DriverService;
 use App\Http\Handover\OneTimeCode;
-use App\Http\Projects\LocalFolderSearch;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
@@ -32,7 +31,6 @@ use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCom
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
-use App\Projects\Data\FolderSearchData;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
@@ -40,8 +38,9 @@ use App\Projects\Models\ProjectFolder;
 use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokenService;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
-use App\Setups\Commands\ChooseSetupFolder\ChooseSetupFolderCommand;
+use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Commands\DismissSetup\DismissSetupCommand;
+use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
 use App\Setups\WelcomeSetup;
@@ -57,7 +56,6 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Str;
-use LogicException;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Projects\LocalAgentProjects;
 use Tests\Support\Agents\TestAgent;
@@ -518,18 +516,21 @@ final class TestJournal
 
     /**
      * The owner's welcome setup on a journal of their own machine, walked from its start to the named step the way the
-     * owner would: on through the welcome, a folder of the machine chosen, past the accounts, on to the end.
+     * owner would: on through the welcome, a folder of the machine connected by its command, past the accounts, on
+     * to the end.
      */
     public function welcomeRunAt(string $stepKey): SetupRun
     {
-        $this->owner()->requestFolders([])->asOwner(new OfferSetupsCommand());
+        $this->owner()->asOwner(new OfferSetupsCommand());
         $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
         $walk = [
             new ChooseSetupActionCommand($run->id, 1, 'continue'),
             new ChooseSetupActionCommand($run->id, 2, 'folder'),
-            new ChooseSetupFolderCommand($run->id, 3, '/srv/shop'),
-            new ChooseSetupActionCommand($run->id, 4, 'continue'),
+            new IssueSetupCommandLineCommand($run->id, 3, 'welcome-walk'),
+            new RecordProjectExportPathCommand('welcome-walk', '/srv/shop', 'owners-machine', null),
+            new ConfirmSetupFolderCommand($run->id, 4),
             new ChooseSetupActionCommand($run->id, 5, 'continue'),
+            new ChooseSetupActionCommand($run->id, 6, 'continue'),
         ];
 
         foreach ($walk as $step) {
@@ -537,10 +538,25 @@ final class TestJournal
                 break;
             }
 
-            $this->asOwner($step);
+            $this->walkWelcomeStep($step);
         }
 
         return $run->refresh();
+    }
+
+    /**
+     * One step of the welcome walk, sent the way it comes in: the folder's report from its command, the rest from the
+     * owner.
+     */
+    private function walkWelcomeStep(Command $step): void
+    {
+        if ($step instanceof RecordProjectExportPathCommand) {
+            $this->runAsJournal(CommandEntry::FolderReport, 'folder report', $step);
+
+            return;
+        }
+
+        $this->asOwner($step);
     }
 
     /**
@@ -567,25 +583,6 @@ final class TestJournal
         $this->asOwner(new ChooseSetupActionCommand($run->id, $run->revision, 'repository'));
 
         return $run->refresh();
-    }
-
-    /**
-     * The owner searched this machine for a folder of that name, and the search finished with these paths.
-     *
-     * @param  list<string>  $paths
-     */
-    public function foundFolders(string $name, array $paths): FolderSearchData
-    {
-        $folder = 'storage/framework/testing/'.uniqid('search-');
-        $this->app['config']->set('project-exports.folder_search_directory', $folder);
-        $search = $this->app->make(LocalFolderSearch::class);
-        $search->start($name, '');
-        $requestId = $search->current()?->id;
-        $result = ['id' => $requestId, 'paths' => $paths, 'failedRoots' => [], 'isTooBroad' => false];
-        $resultPath = FilePath::in(RootFolder::Project, $folder.'/folder-search.result.json');
-        $this->app->make(Files::class)->write($resultPath, json_encode($result, JSON_THROW_ON_ERROR));
-
-        return $search->current() ?? throw new LogicException('The folder search has no request.');
     }
 
     /**

@@ -4,13 +4,13 @@ import ActionCard from "@components/list/ActionCard.vue";
 import { projectWays, type LinkWay } from "./projectWays";
 
 /**
- * The ways to link a project, one card each: choosing one opens it at once. Choose a folder is offered only where
- * the journal runs on this machine, as a server cannot reach its folders.
+ * The ways to link a project, one card each, as the setups design draws them: choosing one opens it at once. A
+ * journal on this machine offers Choose a folder, a server a local project of the owner's machine.
  */
 const props = defineProps<{ isLocalInstallation: boolean }>();
 const emit = defineEmits<{ open: [way: LinkWay] }>();
 
-const ways = computed<LinkWay[]>(() => (props.isLocalInstallation ? ["repository", "folder", "cli"] : ["repository", "cli"]));
+const ways = computed<LinkWay[]>(() => (props.isLocalInstallation ? ["repository", "folder"] : ["repository", "cli"]));
 </script>
 
 <template>

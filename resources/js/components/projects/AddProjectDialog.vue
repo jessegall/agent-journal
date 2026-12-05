@@ -15,7 +15,6 @@ import IconButton from "@components/button/IconButton.vue";
 import NumberedSteps from "@components/list/NumberedSteps.vue";
 import ResourceItem from "@components/list/ResourceItem.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
-import LocalFolderPicker from "./LocalFolderPicker.vue";
 import RepositoryImport from "./RepositoryImport.vue";
 import NameBlock from "@components/Text/NameBlock.vue";
 import OutcomeMark from "@components/feedback/OutcomeMark.vue";
@@ -29,26 +28,24 @@ import {
     cancel as cancelAttempt,
     confirm as confirmAttempt,
 } from "@generated/routes/connections/projects/folder-attempts";
-import { confirm as confirmSearch } from "@generated/routes/connections/projects/folder-search";
 import FolderReportLine from "./FolderReportLine.vue";
 import GithubWay from "./GithubWay.vue";
 import LinkProjectWays from "./LinkProjectWays.vue";
 import type { RepositoryAccountData } from "@shared/CoreTypes";
-import type { FolderSearchData, RepositoryData } from "@generated/types/connections";
+import type { RepositoryData } from "@generated/types/connections";
 import { localProjectSteps, projectWays, type LinkWay } from "./projectWays";
 import HintText from "@components/Text/HintText.vue";
 
 /**
- * Add project, as the setups design draws it: one card per way in, each way its own screen with a way back in the
- * header, and the project it connected shown at the end to open. A local project is added by one command run in its
- * folder, which reports the folder's real path for the owner to confirm.
+ * Add project, as the setups design draws it: one card per way in, each on its own screen, and the project it
+ * connected shown at the end. A local project, or a folder of this machine while the system bridge is off, is added
+ * by one command run in its folder, which reports the folder's real path for the owner to confirm.
  */
 const props = withDefaults(
     defineProps<{
         exports: ProjectExportListItemData[];
         attempt: ProjectExportAttemptData | null;
         githubAccount: RepositoryAccountData;
-        search?: FolderSearchData | null;
         refreshProps?: string[];
         openLabel?: string;
     }>(),
@@ -132,20 +129,7 @@ function continueWith(chosenWay: LinkWay | null): void {
     chosen.value = chosenWay;
     notice.value = null;
 
-    if (chosenWay === "cli") void issueCommand(null);
-}
-
-function linkFoundFolder(searchId: string, path: string): void {
-    linking.value = { name: folderNameOf(path), line: path };
-    sendPageAction(
-        confirmSearch(),
-        { id: searchId, path },
-        {
-            only: ["exportItems", "projects", "layout", "target", ...props.refreshProps],
-            onSuccess: finishLink,
-            onError: showRefusal,
-        },
-    );
+    if (chosenWay === "cli" || chosenWay === "folder") void issueCommand(null);
 }
 
 /** Asks for a command over its own no-store request, never a page visit; a new command replaces any earlier one. */
@@ -376,14 +360,6 @@ function connectAnother(): void {
                 <GithubWay v-model="repository" :account="githubAccount" @cli="continueWith('cli')">
                     <template #heading><p class="text-small text-text-2">Choose how to connect.</p></template>
                 </GithubWay>
-            </template>
-            <template v-else-if="chosen === 'folder'">
-                <LocalFolderPicker
-                    :search="search ?? null"
-                    @confirm="linkFoundFolder"
-                    @notice="(text) => (notice = text)"
-                    @cli="continueWith('cli')"
-                />
             </template>
             <template v-else>
                 <LinkProjectWays :is-local-installation="isLocalInstallation" @open="continueWith" />

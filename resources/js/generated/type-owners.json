@@ -1062,12 +1062,6 @@
         "module": "generated/types/setups/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Setups\\MachineFolderPage",
-        "owner": "setups",
-        "symbol": "MachineFolderPage",
-        "module": "generated/types/setups/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Setups\\ProjectsConnectedPage",
         "owner": "setups",
         "symbol": "ProjectsConnectedPage",
@@ -2163,12 +2157,6 @@
         "class": "App\\Projects\\Data\\CloneProgressData",
         "owner": "connections",
         "symbol": "CloneProgressData",
-        "module": "generated/types/connections/index.ts"
-    },
-    {
-        "class": "App\\Projects\\Data\\FolderSearchData",
-        "owner": "connections",
-        "symbol": "FolderSearchData",
         "module": "generated/types/connections/index.ts"
     },
     {

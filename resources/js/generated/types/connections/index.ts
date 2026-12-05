@@ -2,14 +2,6 @@ export type CloneProgressData = {
 readonly percent: number,
 readonly received: string,
 };
-export type FolderSearchData = {
-readonly id: string,
-readonly name: string,
-readonly status: string,
-readonly paths: string[],
-readonly failedRoots: string[],
-readonly isTooBroad: boolean,
-};
 export type RepositoryData = {
 readonly id: string,
 readonly fullName: string,

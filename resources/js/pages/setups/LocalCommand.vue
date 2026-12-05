@@ -9,10 +9,12 @@ import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { commandLine, folder } from "@/routes/setups";
 import type { LocalCommandPage } from "@generated/types/setups";
 import { useIssuedCommand } from "@shared/issuedCommand";
+import StepNote from "./partials/StepNote.vue";
 
 /**
  * The step that connects a folder of the owner's machine: the page shows a one-time command at once, waits for the
  * folder it reports, and confirms that folder itself once it is reported. An expired command is replaced on request.
+ * On a journal of the owner's machine it is the Choose a folder step, with the server's note on the system bridge.
  */
 const props = defineProps<LocalCommandPage>();
 
@@ -51,7 +53,9 @@ function confirmFolder(isNowReported: boolean): void {
 
 <template>
     <SetupStepPageLayout :cursor="cursor" :layout="layout">
-        <NumberedSteps :steps="instructions" data-setup-instructions />
+        <template v-if="instructions.length > 0">
+            <NumberedSteps :steps="instructions" data-setup-instructions />
+        </template>
         <template v-if="isReported">
             <InlineLoading data-setup-connecting>{{ connectingLine }}</InlineLoading>
         </template>
@@ -72,6 +76,9 @@ function confirmFolder(isNowReported: boolean): void {
                     issueLabel
                 }}</Button>
             </div>
+        </template>
+        <template v-for="note in notes" :key="note">
+            <StepNote data-setup-note>{{ note }}</StepNote>
         </template>
     </SetupStepPageLayout>
 </template>

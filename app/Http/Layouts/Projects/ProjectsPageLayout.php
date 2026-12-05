@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Projects;
 
-use App\Http\Contracts\LivePageProps;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
@@ -14,7 +13,6 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\ListPage\ItemQuery;
-use App\Http\Pages\Projects\ProjectDialogProps;
 use App\Http\Pages\Projects\ProjectListItem;
 use App\Http\Pages\Projects\ProjectShowPage;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
@@ -31,8 +29,6 @@ use App\Projects\Data\RepositoryImportData;
 use App\Projects\Resources\HostMachineFolderResource;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -66,8 +62,6 @@ abstract class ProjectsPageLayout extends ListPageLayout
         public readonly RepositoryAccountData $githubAccount,
         #[DataCollectionOf(HostMachineFolderResource::class), Resolver(MachineFoldersResolver::class)]
         public readonly array $machineFolders,
-        #[Hidden, FromContainer(ProjectDialogProps::class)]
-        public readonly ProjectDialogProps $dialog,
     ) {}
 
     /**
@@ -138,16 +132,6 @@ abstract class ProjectsPageLayout extends ListPageLayout
             'machineFolders',
             'githubAccount',
         ];
-    }
-
-    /**
-     * The folder search the add-project dialog keeps current, on a local installation only.
-     *
-     * @return array<string, mixed>
-     */
-    protected function extraProps(LivePageProps $live): array
-    {
-        return $this->dialog->folderSearch();
     }
 
     /**

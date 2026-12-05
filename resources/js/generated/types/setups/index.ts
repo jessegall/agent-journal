@@ -20,12 +20,8 @@ commandLabel: string,
 issueLabel: string,
 connectingLine: string,
 expiredLine: string,
+notes: string[],
 awaitedAttempt?: ProjectExportAttemptData,
-cursor: SetupCursorData,
-layout: SetupStepLayoutData,
-};
-export type MachineFolderPage = {
-commandChoice: string,
 cursor: SetupCursorData,
 layout: SetupStepLayoutData,
 };

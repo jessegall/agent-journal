@@ -3,14 +3,12 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Connections\CancelProjectExportAttemptController;
-use App\Http\Controllers\Connections\ConfirmLocalFolderController;
 use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
 use App\Http\Controllers\Connections\FolderReportScriptController;
 use App\Http\Controllers\Connections\FolderReportStatusController;
 use App\Http\Controllers\Connections\GiveProjectToAgentController;
 use App\Http\Controllers\Connections\IssueProjectExportAttemptController;
-use App\Http\Controllers\Connections\LocalFolderSearchController;
 use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\Controllers\Connections\ReattachProjectFolderController;
 use App\Http\Controllers\Connections\RecordProjectExportPathController;
@@ -44,12 +42,6 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::post('connections/projects/folder-attempts/{attempt}/cancel', CancelProjectExportAttemptController::class)
         ->name('connections.projects.folder-attempts.cancel')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
-    Route::post('connections/projects/folder-search', LocalFolderSearchController::class)
-        ->name('connections.projects.folder-search')
-        ->middleware(['journal.check:'.ConnectionsOwnerCheck::class, 'throttle:10,1']);
-    Route::post('connections/projects/folder-search/confirm', ConfirmLocalFolderController::class)
-        ->name('connections.projects.folder-search.confirm')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::post('connections/projects/connect', ConnectProjectFolderController::class)
         ->name('connections.projects.connect')

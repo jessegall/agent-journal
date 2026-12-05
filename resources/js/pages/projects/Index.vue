@@ -5,7 +5,6 @@ import LinkedFolderItem from "./partials/LinkedFolderItem.vue";
 import { router } from "@inertiajs/vue3";
 import { project } from "@/routes/connections";
 import { computed, ref, useTemplateRef } from "vue";
-import type { FolderSearchData } from "@generated/types/connections";
 import type { ProjectsPageLayout } from "@shared/CoreTypes";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import FolderReader from "./partials/FolderReader.vue";
@@ -20,7 +19,6 @@ const props = defineProps<{
     exportItems: NonNullable<ProjectsPageLayout["exportItems"]>;
     exportRefusal?: ProjectsPageLayout["exportRefusal"];
     exportAttempt?: ProjectsPageLayout["exportAttempt"];
-    folderSearch?: FolderSearchData | null;
     githubAccount: ProjectsPageLayout["githubAccount"];
     machineFolders: NonNullable<ProjectsPageLayout["machineFolders"]>;
 }>();
@@ -70,5 +68,5 @@ const declaredLayout = computed(() => shownFolderId.value === null
         </template>
     </ListPageLayout>
     <AddProjectDialog ref="addProject" :exports="exportItems" :attempt="exportAttempt ?? null"
-        :github-account="githubAccount" :search="folderSearch" @linked="openLinked" />
+        :github-account="githubAccount" @linked="openLinked" />
 </template>

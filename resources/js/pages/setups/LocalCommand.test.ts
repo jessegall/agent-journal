@@ -37,6 +37,7 @@ const page = {
     issueLabel: "Show a new command",
     connectingLine: "Connecting",
     expiredLine: "Expired",
+    notes: [],
 };
 const later = new Date(Date.now() + 600_000).toISOString();
 
@@ -45,6 +46,15 @@ describe("the local project step", () => {
         mount(LocalCommand, { props: page });
 
         expect(httpPost).toHaveBeenCalledWith(expect.stringContaining(cursor.runId), expect.anything());
+    });
+
+    it("shows the server's note and no instructions on a journal of the owner's machine", () => {
+        const note = "Turn on the system bridge.";
+
+        const view = mount(LocalCommand, { props: { ...page, instructions: [], notes: [note] } });
+
+        expect(view.get("[data-setup-note]").text()).toBe(note);
+        expect(view.find("[data-setup-instructions]").exists()).toBe(false);
     });
 
     it("confirms the folder once the machine reported it", () => {

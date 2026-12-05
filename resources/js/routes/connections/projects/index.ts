@@ -1,6 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 import folderAttemptsB60113 from './folder-attempts'
-import folderSearch4592c9 from './folder-search'
 import agents from './agents'
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
@@ -57,62 +56,6 @@ folderAttemptsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'po
 })
 
 folderAttempts.form = folderAttemptsForm
-
-/**
-* @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
-* @route '/connections/projects/folder-search'
-*/
-export const folderSearch = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: folderSearch.url(options),
-    method: 'post',
-})
-
-folderSearch.definition = {
-    methods: ["post"],
-    url: '/connections/projects/folder-search',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
-* @route '/connections/projects/folder-search'
-*/
-folderSearch.url = (options?: RouteQueryOptions) => {
-    return folderSearch.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
-* @route '/connections/projects/folder-search'
-*/
-folderSearch.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: folderSearch.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
-* @route '/connections/projects/folder-search'
-*/
-const folderSearchForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: folderSearch.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
-* @route '/connections/projects/folder-search'
-*/
-folderSearchForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: folderSearch.url(options),
-    method: 'post',
-})
-
-folderSearch.form = folderSearchForm
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
@@ -566,7 +509,6 @@ folderReportStatus.form = folderReportStatusForm
 
 const projects = {
     folderAttempts: Object.assign(folderAttempts, folderAttemptsB60113),
-    folderSearch: Object.assign(folderSearch, folderSearch4592c9),
     connect: Object.assign(connect, connect),
     agents: Object.assign(agents, agents),
     remove: Object.assign(remove, remove),

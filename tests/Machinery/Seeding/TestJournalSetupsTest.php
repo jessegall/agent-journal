@@ -20,7 +20,7 @@ final class TestJournalSetupsTest extends TestCase
     {
         $run = $this->journal->welcomeRunAt('ready');
 
-        $this->assertSame(['ready', 6], [$run->step_key, $run->revision]);
+        $this->assertSame(['ready', 7], [$run->step_key, $run->revision]);
     }
 
     public function test_the_welcome_run_reaches_its_repository_step_from_the_folder_step(): void
@@ -36,12 +36,5 @@ final class TestJournalSetupsTest extends TestCase
 
         $statuses = SetupRun::query()->acrossActors()->pluck('status')->unique()->values()->all();
         $this->assertSame([SetupStatus::Dismissed], $statuses);
-    }
-
-    public function test_a_finished_folder_search_offers_its_paths(): void
-    {
-        $search = $this->journal->foundFolders('shop', ['/srv/shop']);
-
-        $this->assertSame(['shop', 'finished', ['/srv/shop']], [$search->name, $search->status, $search->paths]);
     }
 }

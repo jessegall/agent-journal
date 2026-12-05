@@ -7,7 +7,7 @@ import HintText from "@components/Text/HintText.vue";
 import type { NewChatPage } from "@generated/types/chat";
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@shared/appContext";
-import type { FolderSearchData, ProjectsPageLayout } from "@shared/CoreTypes";
+import type { ProjectsPageLayout } from "@shared/CoreTypes";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import type { useProjectChoices } from "../../../composables/useProjectChoices";
 
@@ -17,11 +17,7 @@ const props = defineProps<{
     disabled: boolean;
 }>();
 
-const page = usePage<
-    Partial<Pick<ProjectsPageLayout, "exportItems" | "exportAttempt" | "githubAccount">> & {
-        folderSearch?: FolderSearchData | null;
-    }
->();
+const page = usePage<Partial<Pick<ProjectsPageLayout, "exportItems" | "exportAttempt" | "githubAccount">>>();
 const { viewer } = useAppContext();
 const canCreate = computed(() => viewer.value.type === "owner");
 const dialog = useTemplateRef("projectDialog");
@@ -66,7 +62,7 @@ function openDialog(): void {
 
     isLoading.value = true;
     router.reload({
-        only: ["exportItems", "exportAttempt", "githubAccount", "folderSearch"],
+        only: ["exportItems", "exportAttempt", "githubAccount"],
         preserveErrors: true,
         onSuccess: async () => {
             await nextTick();
@@ -121,7 +117,6 @@ function openDialog(): void {
             :exports="page.props.exportItems"
             :attempt="page.props.exportAttempt ?? null"
             :github-account="page.props.githubAccount"
-            :search="page.props.folderSearch"
             :refresh-props="['projectChoices']"
             open-label="Use this project"
             @linked="linkedFolderId = $event"

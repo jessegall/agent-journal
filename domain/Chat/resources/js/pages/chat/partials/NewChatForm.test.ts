@@ -219,7 +219,7 @@ describe("the New chat form", () => {
 
         expect(view.find("[data-new-chat-project]").exists()).toBe(false);
         await view.get("[data-create-project]").trigger("click");
-        expect(reloads[0].only).toEqual(["exportItems", "exportAttempt", "githubAccount", "folderSearch"]);
+        expect(reloads[0].only).toEqual(["exportItems", "exportAttempt", "githubAccount"]);
 
         projectDialogProps.value = {
             exportItems: [],

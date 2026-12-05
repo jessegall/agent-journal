@@ -7,11 +7,9 @@ namespace App\Http;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Http\Loaders\Settings\ServicesLoader;
-use App\Http\Projects\LocalFolderSearch;
 use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Projects\Data\FolderSearchData;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -22,7 +20,6 @@ final readonly class InstallationChanges
 {
     public function __construct(
         private InstallationUpdates $updates,
-        private LocalFolderSearch $folderSearch,
         private ServicesLoader $services,
         private Repository $cache,
         private Dispatcher $events,
@@ -32,10 +29,6 @@ final readonly class InstallationChanges
     {
         $update = $this->updates->last()->map(fn ($data) => $data->toArray())->getOrElse([]);
         $this->publishWhenChanged(PageData::InstallationUpdate, $update);
-
-        $search = $this->folderSearch->current();
-        $searchState = $search instanceof FolderSearchData ? $search->toArray() : [];
-        $this->publishWhenChanged(PageData::FolderSearch, $searchState);
 
         $serviceStates = [];
 

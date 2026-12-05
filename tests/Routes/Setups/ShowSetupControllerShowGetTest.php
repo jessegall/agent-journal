@@ -6,6 +6,7 @@ namespace Tests\Routes\Setups;
 
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Setups\AccountsPage;
+use App\Http\Pages\Setups\LocalCommandPage;
 use App\Http\Pages\Setups\RepositoryPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
@@ -70,6 +71,20 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(RepositoryPage::COMPONENT)
                 ->has('githubAccount.isConnected')
                 ->missing('githubAccount.connectHref')
+                ->etc(),
+        );
+    }
+
+    public function test_the_folder_way_of_a_journal_on_the_owners_machine_shows_the_command_with_the_bridge_note(): void
+    {
+        $run = $this->journal->welcomeRunAt('local-command');
+
+        $address = route('setups.show', ['run' => $run->id]);
+
+        $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->component(LocalCommandPage::COMPONENT)
+                ->has('notes', 1)
+                ->where('instructions', [])
                 ->etc(),
         );
     }

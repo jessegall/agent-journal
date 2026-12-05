@@ -7,7 +7,6 @@ namespace App\Http\Enums;
 enum PageData: string
 {
     case InstallationUpdate = 'update';
-    case FolderSearch = 'folderSearch';
     case Services = 'servicesVersion';
     case RequestLog = 'requestLogVersion';
     case ToolCalls = 'toolCallsVersion';

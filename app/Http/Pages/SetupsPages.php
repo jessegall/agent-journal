@@ -14,7 +14,6 @@ use App\Http\Pages\Setups\ConnectPage;
 use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\LocalCommandPage;
-use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
 use App\Http\Pages\Setups\ReadyPage;
 use App\Http\Pages\Setups\RepositoryPage;
@@ -75,7 +74,6 @@ final class SetupsPages implements MenuProvider, TypeProvider
             SetupOptionData::class,
             ReadyPage::class,
             LocalCommandPage::class,
-            MachineFolderPage::class,
             AccountsPage::class,
             RepositoryPage::class,
             ProjectsConnectedPage::class,

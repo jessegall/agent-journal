@@ -13,7 +13,6 @@ use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Projects\ConnectionsOwnerCheck;
 use App\Projects\Data\CloneProgressData;
-use App\Projects\Data\FolderSearchData;
 use App\Projects\Data\RepositoryData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
@@ -57,7 +56,6 @@ final class ConnectionsPages implements LoaderProvider, NavigationProvider, Type
             RepositoryPageData::class,
             RepositoryData::class,
             CloneProgressData::class,
-            FolderSearchData::class,
             RepositoryImportData::class,
         ];
     }

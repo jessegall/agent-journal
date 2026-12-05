@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Setups\ChooseSetupActionController;
-use App\Http\Controllers\Setups\ChooseSetupFolderController;
 use App\Http\Controllers\Setups\ChooseSetupRepositoryController;
 use App\Http\Controllers\Setups\CompleteSetupController;
 use App\Http\Controllers\Setups\ConfirmSetupFolderController;
@@ -22,7 +21,6 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.check:'.SettingsOwner
     Route::post('setups/{run}/choices/{choice}', ChooseSetupActionController::class)->name('setups.choose');
     Route::post('setups/{run}/command-line', IssueSetupCommandLineController::class)->name('setups.command-line');
     Route::post('setups/{run}/folder', ConfirmSetupFolderController::class)->name('setups.folder');
-    Route::post('setups/{run}/machine-folder', ChooseSetupFolderController::class)->name('setups.machine-folder');
     Route::post('setups/{run}/repository', ChooseSetupRepositoryController::class)->name('setups.repository');
     Route::post('setups/{run}/open', OpenSetupController::class)->name('setups.open');
     Route::post('setups/{run}/dismiss', DismissSetupController::class)->name('setups.dismiss');

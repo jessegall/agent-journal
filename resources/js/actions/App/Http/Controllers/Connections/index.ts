@@ -2,8 +2,6 @@ import ProjectsController from './ProjectsController'
 import IssueProjectExportAttemptController from './IssueProjectExportAttemptController'
 import ConfirmProjectExportAttemptController from './ConfirmProjectExportAttemptController'
 import CancelProjectExportAttemptController from './CancelProjectExportAttemptController'
-import LocalFolderSearchController from './LocalFolderSearchController'
-import ConfirmLocalFolderController from './ConfirmLocalFolderController'
 import ConnectProjectFolderController from './ConnectProjectFolderController'
 import GiveProjectToAgentController from './GiveProjectToAgentController'
 import TakeProjectFromAgentController from './TakeProjectFromAgentController'
@@ -19,8 +17,6 @@ const Connections = {
     IssueProjectExportAttemptController: Object.assign(IssueProjectExportAttemptController, IssueProjectExportAttemptController),
     ConfirmProjectExportAttemptController: Object.assign(ConfirmProjectExportAttemptController, ConfirmProjectExportAttemptController),
     CancelProjectExportAttemptController: Object.assign(CancelProjectExportAttemptController, CancelProjectExportAttemptController),
-    LocalFolderSearchController: Object.assign(LocalFolderSearchController, LocalFolderSearchController),
-    ConfirmLocalFolderController: Object.assign(ConfirmLocalFolderController, ConfirmLocalFolderController),
     ConnectProjectFolderController: Object.assign(ConnectProjectFolderController, ConnectProjectFolderController),
     GiveProjectToAgentController: Object.assign(GiveProjectToAgentController, GiveProjectToAgentController),
     TakeProjectFromAgentController: Object.assign(TakeProjectFromAgentController, TakeProjectFromAgentController),

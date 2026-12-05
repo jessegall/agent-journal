@@ -16,9 +16,6 @@ main() {
         return
     fi
 
-    if [ -f .docker/updater/php/find-chosen-folder.php ]; then
-        php .docker/updater/php/find-chosen-folder.php || true
-    fi
     bind_requested_exports
     write_machine_mark
     write_service_logs

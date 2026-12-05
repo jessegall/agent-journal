@@ -735,7 +735,7 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageData = 'update' | 'folderSearch' | 'servicesVersion' | 'requestLogVersion' | 'toolCallsVersion' | 'signInReceiptsVersion' | 'tests';
+export type PageData = 'update' | 'servicesVersion' | 'requestLogVersion' | 'toolCallsVersion' | 'signInReceiptsVersion' | 'tests';
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,
