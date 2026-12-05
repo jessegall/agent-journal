@@ -85,7 +85,7 @@ final class HookReplyOriginTest extends TestCase
 
     public function test_a_second_decision_is_refused(): void
     {
-        $this->assertThrows(fn () => $this->reply((function (): Generator {
+        $this->assertReplyRefused(fn () => $this->reply((function (): Generator {
             yield Decision::delegate();
 
             yield Decision::deny('no');
@@ -105,15 +105,15 @@ final class HookReplyOriginTest extends TestCase
 
     public function test_an_array_is_refused_returned_or_yielded(): void
     {
-        $this->assertThrows(fn () => $this->reply([Decision::deny('no')]), HookReplyRefused::class);
-        $this->assertThrows(fn () => $this->reply((function (): Generator {
+        $this->assertReplyRefused(fn () => $this->reply([Decision::deny('no')]), HookReplyRefused::class);
+        $this->assertReplyRefused(fn () => $this->reply((function (): Generator {
             yield [Decision::deny('no')];
         })()), HandlerResultRefused::class);
     }
 
     public function test_a_traversable_that_is_no_generator_is_refused(): void
     {
-        $this->assertThrows(
+        $this->assertReplyRefused(
             fn () => $this->reply(new ArrayIterator([new InboxOpened('inbox'), Decision::deny('no')])),
             HookReplyRefused::class,
         );
@@ -130,7 +130,7 @@ final class HookReplyOriginTest extends TestCase
     /**
      * @param  class-string<Throwable>  $expected
      */
-    private function assertThrows(callable $work, string $expected): void
+    private function assertReplyRefused(callable $work, string $expected): void
     {
         try {
             $work();
