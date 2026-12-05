@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Problems\Dtos\InstallationProblemSnapshot;
-use App\Problems\Exceptions\InvalidInstallationSnapshot;
+use App\Installation\Dtos\InstallationProblemSnapshot;
+use App\Installation\Exceptions\InvalidInstallationSnapshot;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Exceptions\FileMissing;

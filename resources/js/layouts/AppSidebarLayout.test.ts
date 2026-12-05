@@ -18,7 +18,6 @@ vi.mock("@inertiajs/vue3", () => ({
         setup: (head) => () => h("title", { "data-head": "" }, head.title),
     }),
 }));
-vi.mock("@/composables/protectedView", () => ({ isRevealed: () => true }));
 vi.mock("@/composables/useLiveConnection", () => ({
     liveStage: "subscribed",
     retryLiveConnection: vi.fn(),
@@ -56,32 +55,18 @@ vi.mock("@components/shell/AppTopbar.vue", () => ({
 vi.mock("@components/shell/ToastRegion.vue", () => ({
     default: stub("ToastRegion"),
 }));
-vi.mock("@components/problems/ProblemConsole.vue", () => ({
-    default: stub("ProblemConsole"),
-}));
+vi.mock("@layouts/shellSections", () => ({ shellSections: [stub("ShellSection")] }));
 
 const { default: AppSidebarLayout } = await import("@layouts/AppSidebarLayout.vue");
 
 describe("the shell layout", () => {
-    it("gives the owner the problems console in the content column and no alert lines", () => {
-        Object.assign(props, {
-            viewer: { type: "owner", id: "owner" },
-            problemSummary: { ownerId: "owner" },
-        });
+    it("mounts every domain's shell section in the content column and no alert lines", () => {
+        Object.assign(props, { viewer: { type: "owner", id: "owner" } });
 
         const view = mount(AppSidebarLayout);
 
-        expect(view.find('[data-stub="ProblemConsole"]').exists()).toBe(true);
+        expect(view.find('[data-stub="ShellSection"]').exists()).toBe(true);
         expect(view.find('[role="alert"]').exists()).toBe(false);
-    });
-
-    it("gives an inbox member no problems console", () => {
-        Object.assign(props, {
-            viewer: { type: "inbox-member", id: "sam" },
-            problemSummary: undefined,
-        });
-
-        expect(mount(AppSidebarLayout).find('[data-stub="ProblemConsole"]').exists()).toBe(false);
     });
 
     it("gives the browser tab the registered page title, and follows it to the next page", async () => {

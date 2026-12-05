@@ -1374,6 +1374,18 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Installation\\Enums\\InstallationFaultCode",
+        "owner": "core",
+        "symbol": "InstallationFaultCode",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Installation\\Enums\\InstallationServiceType",
+        "owner": "core",
+        "symbol": "InstallationServiceType",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Mcp\\Enums\\DiscoveryProfile",
         "owner": "core",
         "symbol": "DiscoveryProfile",
@@ -1521,132 +1533,6 @@
         "class": "App\\Notifications\\Resources\\NotificationScopeResource",
         "owner": "core",
         "symbol": "NotificationScopeResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Data\\ProblemConsoleData",
-        "owner": "core",
-        "symbol": "ProblemConsoleData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Data\\ProblemHelpData",
-        "owner": "core",
-        "symbol": "ProblemHelpData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Data\\ProblemListItemData",
-        "owner": "core",
-        "symbol": "ProblemListItemData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Data\\ProblemRecipientData",
-        "owner": "core",
-        "symbol": "ProblemRecipientData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Data\\ProblemSummaryData",
-        "owner": "core",
-        "symbol": "ProblemSummaryData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Data\\ProblemTransitionData",
-        "owner": "core",
-        "symbol": "ProblemTransitionData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Data\\ProblemTransitionsData",
-        "owner": "core",
-        "symbol": "ProblemTransitionsData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\InstallationFaultCode",
-        "owner": "core",
-        "symbol": "InstallationFaultCode",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\InstallationServiceType",
-        "owner": "core",
-        "symbol": "InstallationServiceType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemAction",
-        "owner": "core",
-        "symbol": "ProblemAction",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemBulkAction",
-        "owner": "core",
-        "symbol": "ProblemBulkAction",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemReason",
-        "owner": "core",
-        "symbol": "ProblemReason",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemRowActionType",
-        "owner": "core",
-        "symbol": "ProblemRowActionType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemSection",
-        "owner": "core",
-        "symbol": "ProblemSection",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemSeverity",
-        "owner": "core",
-        "symbol": "ProblemSeverity",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemStatus",
-        "owner": "core",
-        "symbol": "ProblemStatus",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemTransitionType",
-        "owner": "core",
-        "symbol": "ProblemTransitionType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Enums\\ProblemType",
-        "owner": "core",
-        "symbol": "ProblemType",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Resources\\ProblemChangeResource",
-        "owner": "core",
-        "symbol": "ProblemChangeResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Resources\\ProblemIgnoreResource",
-        "owner": "core",
-        "symbol": "ProblemIgnoreResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Problems\\Resources\\ProblemResource",
-        "owner": "core",
-        "symbol": "ProblemResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -4714,6 +4600,120 @@
         "owner": "plans",
         "symbol": "PlanReviewEditionResource",
         "module": "generated/types/plans/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemConsoleData",
+        "owner": "problems",
+        "symbol": "ProblemConsoleData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemHelpData",
+        "owner": "problems",
+        "symbol": "ProblemHelpData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemListItemData",
+        "owner": "problems",
+        "symbol": "ProblemListItemData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemRecipientData",
+        "owner": "problems",
+        "symbol": "ProblemRecipientData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemSummaryData",
+        "owner": "problems",
+        "symbol": "ProblemSummaryData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemTransitionData",
+        "owner": "problems",
+        "symbol": "ProblemTransitionData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Data\\ProblemTransitionsData",
+        "owner": "problems",
+        "symbol": "ProblemTransitionsData",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemAction",
+        "owner": "problems",
+        "symbol": "ProblemAction",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemBulkAction",
+        "owner": "problems",
+        "symbol": "ProblemBulkAction",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemReason",
+        "owner": "problems",
+        "symbol": "ProblemReason",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemRowActionType",
+        "owner": "problems",
+        "symbol": "ProblemRowActionType",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemSection",
+        "owner": "problems",
+        "symbol": "ProblemSection",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemSeverity",
+        "owner": "problems",
+        "symbol": "ProblemSeverity",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemStatus",
+        "owner": "problems",
+        "symbol": "ProblemStatus",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemTransitionType",
+        "owner": "problems",
+        "symbol": "ProblemTransitionType",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Enums\\ProblemType",
+        "owner": "problems",
+        "symbol": "ProblemType",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Resources\\ProblemChangeResource",
+        "owner": "problems",
+        "symbol": "ProblemChangeResource",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Resources\\ProblemIgnoreResource",
+        "owner": "problems",
+        "symbol": "ProblemIgnoreResource",
+        "module": "generated/types/problems/index.ts"
+    },
+    {
+        "class": "Domain\\Problems\\Resources\\ProblemResource",
+        "owner": "problems",
+        "symbol": "ProblemResource",
+        "module": "generated/types/problems/index.ts"
     },
     {
         "class": "Domain\\Questions\\Enums\\QuestionType",

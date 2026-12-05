@@ -161,8 +161,9 @@ foreach (array_keys($declared) as $class) {
         $users[$class] ?? [],
     )), NO_SUBJECTS));
 
+    // A domain that uses it makes it shared with that subject, so it stays where both reach it.
     if (! $isFree || count($subjects) !== 1 || $subjects[0] === $pieces[1] || hasFixedHome($class)
-        || isUsedInItsSubject($class, $texts, $root)) {
+        || isUsedInItsSubject($class, $texts, $root) || usingDomains($class, $root) !== []) {
         continue;
     }
 

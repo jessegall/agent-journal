@@ -46,6 +46,7 @@ use Domain\Chat\Support\Menus\MessageReactChoiceResolver;
 use Domain\Chat\Support\Menus\MessageReplyChoiceResolver;
 use Domain\Chat\Support\Skills\ChatSkill;
 use Domain\Memory\MemoryDomain;
+use Domain\Problems\ProblemsDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Sequences\SequencesDomain;
 
@@ -106,6 +107,7 @@ final class ChatDomain extends Domain implements
             SequencesDomain::class,
             QuestionsDomain::class,
             MemoryDomain::class,
+            ProblemsDomain::class,
         ];
     }
 

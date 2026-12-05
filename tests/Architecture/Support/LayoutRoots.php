@@ -71,7 +71,6 @@ final readonly class LayoutRoots
         'Installation',
         'Messages',
         'Notifications',
-        'Problems',
         'Processes',
         'Profiles',
         'Projects',

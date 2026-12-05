@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use App\Actors\ActorReference;
-use App\Problems\Enums\ProblemTransitionType;
-use App\Problems\Events\ProblemChanged;
-use App\Problems\Events\ProblemPreferencesChanged;
+use Domain\Problems\Enums\ProblemTransitionType;
+use Domain\Problems\Events\ProblemChanged;
+use Domain\Problems\Events\ProblemHandoffRead;
+use Domain\Problems\Events\ProblemPreferencesChanged;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -27,5 +28,12 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000000')),
+    ],
+    ProblemHandoffRead::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'builders' => [
+            'domain/Problems/src/Listeners/NotifyProblemHandoffRead.php',
+        ],
     ],
 ];

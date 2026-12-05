@@ -19,7 +19,6 @@ use App\Providers\EngineServiceProvider;
 use App\Providers\FilesServiceProvider;
 use App\Providers\HooksServiceProvider;
 use App\Providers\NumbersServiceProvider;
-use App\Providers\ProblemsServiceProvider;
 use App\Providers\ProcessesServiceProvider;
 use App\Providers\ProfilesServiceProvider;
 use App\Providers\ReadsServiceProvider;
@@ -62,7 +61,6 @@ return [
     SettingsServiceProvider::class,
     SharingServiceProvider::class,
     ProcessesServiceProvider::class,
-    ProblemsServiceProvider::class,
     AccessServiceProvider::class,
     WebServiceProvider::class,
     TypeScriptServiceProvider::class,

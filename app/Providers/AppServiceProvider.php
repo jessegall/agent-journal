@@ -10,6 +10,7 @@ use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\Agents\AgentSessionsPage;
 use App\Http\Pages\Agents\AgentShowPage;
 use App\Http\Pages\Agents\AgentSubagentsPage;
+use App\Http\Pages\AppContext\ShellPropsRegistry;
 use App\Http\Pages\ChildPages\ChildPageRegistry;
 use App\Http\Pages\Home\HomeSourceRegistry;
 use App\Http\Pages\Home\HomeSources;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TraitRequirements::class);
         $this->app->singleton(ChildPageRegistry::class);
         $this->app->singleton(HomeSourceRegistry::class);
+        $this->app->singleton(ShellPropsRegistry::class);
         $this->app->singleton(SetupProviderRegistry::class);
         $this->app->scoped(HomeSources::class);
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);

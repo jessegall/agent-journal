@@ -7,6 +7,7 @@ import Rules from './Rules'
 import Sequences from './Sequences'
 import Reminders from './Reminders'
 import Integrations from './Integrations'
+import Problems from './Problems'
 
 const Domain = {
     Comments: Object.assign(Comments, Comments),
@@ -18,6 +19,7 @@ const Domain = {
     Sequences: Object.assign(Sequences, Sequences),
     Reminders: Object.assign(Reminders, Reminders),
     Integrations: Object.assign(Integrations, Integrations),
+    Problems: Object.assign(Problems, Problems),
 }
 
 export default Domain

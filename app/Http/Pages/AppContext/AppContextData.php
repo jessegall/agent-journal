@@ -30,18 +30,7 @@ use App\Http\Navigation\Data\NavigationData;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Resolvers\UserResolver;
-use App\Http\Problems\ProblemConsoleRead;
 use App\Installation\Contracts\AppContext;
-use App\Problems\Data\ProblemConsoleData;
-use App\Problems\Data\ProblemHelpData;
-use App\Problems\Data\ProblemSummaryData;
-use App\Problems\Data\ProblemTransitionsData;
-use App\Problems\Dtos\ProblemCursor;
-use App\Problems\Dtos\ProblemHistoryView;
-use App\Problems\Dtos\ProblemPicker;
-use App\Problems\Dtos\ProblemView;
-use App\Problems\Problem\ProblemAccess;
-use App\Problems\Problem\ProblemHelp;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectChoices;
 use App\Projects\Data\ProjectData;
@@ -60,8 +49,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What every page receives beside its own page object, by who views it: a guest sees the installation's name and
- * version, the owner its problems, the driver looks, the navigation with its counts and the projects to choose, and an
- * inbox member the driver looks and the navigation. Shared by the Inertia middleware for every page.
+ * version, the owner the driver looks, the navigation with its counts and the projects to choose, and an inbox member
+ * the driver looks and the navigation. Shared by the Inertia middleware for every page.
  */
 #[TypeScript]
 final class AppContextData extends Data
@@ -108,19 +97,6 @@ final class AppContextData extends Data
 
     // The chosen project's id; null while All projects are shown.
     public string|Optional|null $selectedProject;
-
-    /**
-     * For the owner, the problems pill's counts, read again on every page change.
-     */
-    public Lazy|ProblemSummaryData|Optional $problemSummary;
-
-    public Lazy|ProblemConsoleData|Optional $problemConsole;
-
-    public Lazy|ProblemHelpData|Optional $problemHelp;
-
-    public Lazy|ProblemConsoleData|Optional $problemHistory;
-
-    public Lazy|ProblemTransitionsData|Optional $problemTransitions;
 
     private ViewerType $type;
 
@@ -169,12 +145,6 @@ final class AppContextData extends Data
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(AppContextFreshness::class)]
         public readonly AppContextFreshness $freshness,
-        #[Hidden, FromContainer(ProblemAccess::class)]
-        public readonly ProblemAccess $problemAccess,
-        #[Hidden, FromContainer(ProblemConsoleRead::class)]
-        public readonly ProblemConsoleRead $problems,
-        #[Hidden, FromContainer(ProblemHelp::class)]
-        public readonly ProblemHelp $problemHelpRead,
     ) {
         $this->type = $this->resolveViewerType();
         $this->isStale = $this->freshness->isStale($this->request);
@@ -216,16 +186,6 @@ final class AppContextData extends Data
         $this->navigationCounts = $this->resolveNavigationCounts();
         $this->projects = $this->resolveProjects();
         $this->selectedProject = $this->resolveSelectedProject();
-
-        $this->problemSummary = $this->ownerProblems($this->liveProblemSummary(...));
-
-        $this->problemConsole = $this->ownerProblems($this->problemConsole(...));
-
-        $this->problemHelp = $this->ownerProblems($this->problemHelp(...));
-
-        $this->problemHistory = $this->ownerProblems($this->problemHistory(...));
-
-        $this->problemTransitions = $this->ownerProblems($this->problemTransitions(...));
     }
 
     // ----------[ Resolvers ]----------
@@ -388,28 +348,6 @@ final class AppContextData extends Data
         return $this->user->filter(fn () => $this->type === ViewerType::Owner);
     }
 
-    /**
-     * One of the owner's problems props, the summary live with every page and the rest only when a partial reload
-     * asks; anyone else, an inbox member included, gets none, before any query is built.
-     *
-     * @param  callable(ActorReference): Lazy  $prop
-     */
-    private function ownerProblems(callable $prop): Lazy|Optional
-    {
-        if (! $this->problemAccess->isOwner()) {
-            return Optional::create();
-        }
-
-        return $prop($this->actors->actor());
-    }
-
-    private function liveProblemSummary(ActorReference $owner): ContextLazy
-    {
-        $listeners = LiveListeners::pageChanges($owner->actorId());
-
-        return ContextLazy::live(fn () => $this->problems->summary($owner), $listeners);
-    }
-
     private function liveInstallationUpdate(CurrentUser $signedIn): ContextLazy
     {
         $listeners = LiveListeners::forData($signedIn->id, PageData::InstallationUpdate);
@@ -446,33 +384,5 @@ final class AppContextData extends Data
         $listeners = LiveListeners::pageChanges($signedIn->id);
 
         return ContextLazy::live(fn () => $this->accountList->forStarts(), $listeners);
-    }
-
-    private function problemConsole(ActorReference $owner): ContextLazy
-    {
-        return ContextLazy::optional(
-            fn () => $this->problems->console($owner, ProblemView::fromRequest($this->request, $owner)),
-        );
-    }
-
-    private function problemHelp(ActorReference $owner): ContextLazy
-    {
-        return ContextLazy::optional(
-            fn () => $this->problemHelpRead->page($owner, ProblemPicker::fromRequest($this->request, $owner)),
-        );
-    }
-
-    private function problemHistory(ActorReference $owner): ContextLazy
-    {
-        return ContextLazy::optional(
-            fn () => $this->problems->history($owner, ProblemHistoryView::fromRequest($this->request, $owner)),
-        );
-    }
-
-    private function problemTransitions(): ContextLazy
-    {
-        return ContextLazy::optional(
-            fn () => $this->problems->transitions(ProblemCursor::fromRequest($this->request)),
-        );
     }
 }

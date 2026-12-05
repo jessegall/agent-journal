@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Unit;
 
 use Domain\Chat\ChatDomain;
 use Domain\Memory\MemoryDomain;
+use Domain\Problems\ProblemsDomain;
 use Domain\Questions\QuestionsDomain;
 use Domain\Sequences\SequencesDomain;
 use PHPUnit\Framework\TestCase;
@@ -20,7 +21,9 @@ final class ChatDomainDeclarationTest extends TestCase
 
     public function test_it_describes_itself_requires_only_what_was_approved_and_exports_its_listed_types(): void
     {
-        $this->assertDeclares(new ChatDomain(), [SequencesDomain::class, QuestionsDomain::class, MemoryDomain::class], [
+        $required = [SequencesDomain::class, QuestionsDomain::class, MemoryDomain::class, ProblemsDomain::class];
+
+        $this->assertDeclares(new ChatDomain(), $required, [
             'ChatMessageChanged',
             'DockChanged',
             'StartChatCommand',

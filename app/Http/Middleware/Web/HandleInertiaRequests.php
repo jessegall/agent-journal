@@ -6,6 +6,7 @@ namespace App\Http\Middleware\Web;
 
 use App\Http\AppContextFreshness;
 use App\Http\Pages\AppContext\AppContextData;
+use App\Http\Pages\AppContext\ShellPropSources;
 use App\Http\Pages\Resolvers\UserResolver;
 use App\Http\Responses\LoaderProps;
 use Closure;
@@ -30,6 +31,7 @@ class HandleInertiaRequests extends Middleware
 
     public function __construct(
         private readonly LoaderProps $loaders,
+        private readonly ShellPropSources $shellProps,
         private readonly UserResolver $users,
         private readonly ResponseFactory $inertia,
         private readonly AppContextFreshness $freshness,
@@ -75,6 +77,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             ...AppContextData::from(['request' => $request])->toArray(),
+            ...$this->shellProps->props(),
             ...$this->loaders->of($request),
         ];
     }

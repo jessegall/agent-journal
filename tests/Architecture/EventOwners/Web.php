@@ -53,8 +53,6 @@ return [
         'migrated' => false,
         'builders' => [
             'app/Http/Listeners/BroadcastPageChange.php',
-            'app/Problems/Listeners/NotifyProblemHandoffRead.php',
-            'app/Problems/Listeners/NotifyProblemOwner.php',
         ],
     ],
     InboxAccessEnded::class => [

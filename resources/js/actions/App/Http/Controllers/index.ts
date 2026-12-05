@@ -9,7 +9,6 @@ import Communication from './Communication'
 import Text from './Text'
 import Hooks from './Hooks'
 import Web from './Web'
-import Problems from './Problems'
 import Home from './Home'
 import Connections from './Connections'
 import Terminal from './Terminal'
@@ -54,7 +53,6 @@ const Controllers = {
     Text: Object.assign(Text, Text),
     Hooks: Object.assign(Hooks, Hooks),
     Web: Object.assign(Web, Web),
-    Problems: Object.assign(Problems, Problems),
     Home: Object.assign(Home, Home),
     Connections: Object.assign(Connections, Connections),
     Terminal: Object.assign(Terminal, Terminal),

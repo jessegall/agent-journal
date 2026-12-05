@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Installation\Enums;
+
+/**
+ * Whether an installation service keeps running or is a step that runs once.
+ */
+enum InstallationServiceType: string
+{
+    case Service = 'service';
+    case Step = 'step';
+}

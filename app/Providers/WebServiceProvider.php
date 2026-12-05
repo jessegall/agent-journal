@@ -22,7 +22,6 @@ use App\Http\InstallationChanges;
 use App\Http\InstallationFaults;
 use App\Http\InstalledVersion;
 use App\Http\LivePageProps;
-use App\Http\Middleware\Web\CheckProblemOwner;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
 use App\Http\Navigation\Contracts\DeclaredPages as DeclaredPagesContract;
 use App\Http\Navigation\Contracts\DraftBuilders as DraftProducersContract;
@@ -129,7 +128,6 @@ final class WebServiceProvider extends ServiceProvider
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));
 
         $this->loadCoreRoutes('web/web.php');
-        $this->loadCoreRoutes('web/problems.php');
 
         foreach ([
             'web',
@@ -145,7 +143,6 @@ final class WebServiceProvider extends ServiceProvider
         }
 
         $this->commands([GenerateClientManifest::class]);
-        $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
 
         // The channel sign-in runs behind the same session, sign-in and user checks as every page.
         $broadcast->routes(['middleware' => ['web', 'auth', 'journal.user']]);

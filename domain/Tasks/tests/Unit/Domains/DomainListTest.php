@@ -40,6 +40,7 @@ final class DomainListTest extends TestCase
                 'Reminders',
                 'Integrations',
                 'Reporting',
+                'Problems',
             ],
             array_map(fn (DomainEntry $entry) => $entry->name, $registry->all()),
         );

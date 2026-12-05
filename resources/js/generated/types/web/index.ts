@@ -1,4 +1,4 @@
-import { DraftQuestionData, Icon, PageActionData, DriverLookData, ProjectData, ProblemSummaryData, ProblemConsoleData, ProblemHelpData, ProblemTransitionsData } from '../core';
+import { DraftQuestionData, Icon, PageActionData, DriverLookData, ProjectData } from '../core';
 import { EligibleAccountsData } from '../accounts';
 export type AgentToolCallDetailData = {
 readonly arguments: string,
@@ -36,11 +36,6 @@ navigation?: NavigationData,
 navigationCounts?: NavigationCountsData,
 projects?: ProjectData[],
 selectedProject?: string | null,
-problemSummary?: ProblemSummaryData,
-problemConsole?: ProblemConsoleData,
-problemHelp?: ProblemHelpData,
-problemHistory?: ProblemConsoleData,
-problemTransitions?: ProblemTransitionsData,
 };
 export type DraftQuestionsData = {
 readonly questions: DraftQuestionData[],
