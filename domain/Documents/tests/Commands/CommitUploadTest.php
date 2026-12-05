@@ -5,19 +5,20 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommandTransaction;
 use App\Projects\Dtos\ProjectOwner;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\UploadChunkConflict;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
-use Domain\Documents\Support\UploadStore;
+use Domain\Documents\Repositories\DocumentRepository;
+use Domain\Documents\Repositories\ReportRepository;
 use Domain\Documents\Tests\TestCase;
-use Illuminate\Database\DatabaseManager;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
@@ -94,16 +95,22 @@ final class CommitUploadTest extends TestCase
         );
     }
 
+    /**
+     * The text an upload hands over when a command files it as its declared type: a document's body or a report's.
+     */
     private function consume(string $id, UploadType $type): string
     {
-        $this->mock(CommandTransaction::class)->shouldReceive('assertRunning')->once();
+        $bus = $this->app->make(CommandBus::class);
+        $projectId = TestProjects::local()->id;
 
-        try {
-            return $this->app->make(DatabaseManager::class)->connection()->transaction(
-                fn () => $this->app->make(UploadStore::class)->consume($id, $type),
-            );
-        } finally {
-            $this->app->forgetInstance(CommandTransaction::class);
+        if ($type === UploadType::ReportBody) {
+            $created = $bus->run(new CreateReportCommand('Findings', 'What was found', null, $projectId, [], $id));
+
+            return $this->app->make(ReportRepository::class)->show($created->number)->body;
         }
+
+        $created = $bus->run(new CreateDocumentCommand('Design', 'What we build', null, $projectId, [], $id));
+
+        return $this->app->make(DocumentRepository::class)->show($created->number)->body;
     }
 }

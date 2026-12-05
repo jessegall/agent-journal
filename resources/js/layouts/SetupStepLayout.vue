@@ -2,6 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import ActionCard from "@components/list/ActionCard.vue";
 import { chooseSetupStep } from "@components/setups/setupChoice";
@@ -86,6 +87,7 @@ function press(action: SetupActionData): void {
                     <div class="flex w-full items-center gap-2" :class="layout.isCentred ? 'justify-center' : ''" data-setup-actions>
                         <template v-if="layout.back !== undefined">
                             <Button variant="ghost" data-setup-back @click="press(layout.back)">
+                                <template #icon><Icon name="chevron-back" :size="14" /></template>
                                 {{ layout.back.label }}
                             </Button>
                         </template>
