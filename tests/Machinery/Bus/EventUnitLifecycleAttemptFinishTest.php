@@ -9,13 +9,13 @@ use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\RequestKey;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
 use Tests\Fixtures\Modules\Cards\Events\CardPlaced;
 use Tests\Fixtures\Modules\Notes\Commands\CatchNote\CatchNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\QueueNotes\QueueNotesCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
+use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestIds;
@@ -109,9 +109,7 @@ final class EventUnitLifecycleAttemptFinishTest extends TestCase
      */
     private function texts(): array
     {
-        return array_values(array_map(strval(...), $this->app->make(ConnectionInterface::class)
-            ->table('module_command_rows')
-            ->whereNot('text', 'like', 'audit %')
+        return array_values(array_map(strval(...), NoteCommandRecord::query()->withoutAudit()
             ->orderBy('id')
             ->pluck('text')
             ->all()));

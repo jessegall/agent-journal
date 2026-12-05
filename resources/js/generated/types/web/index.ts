@@ -70,6 +70,7 @@ readonly installedCommit: string,
 export type InstallationUpdateNoticeData = {
 readonly isAvailable: boolean,
 readonly current?: InstallationUpdateData,
+readonly isInvalid: boolean,
 };
 export type InstallationUpdateStep = 'building' | 'installing' | 'restarting' | 'done' | 'failed-building' | 'failed-installing' | 'failed-restarting';
 export type LoaderReplyData = {
@@ -138,6 +139,8 @@ readonly hidePageNames: string,
 readonly schemeLabel: string,
 readonly schemes: Record<string, string>,
 readonly fullScreenLabel: string,
+readonly focusModeLabel: string,
+readonly leaveFocusModeLabel: string,
 readonly reconnecting: string,
 readonly retry: string,
 readonly signOut: PageActionData,

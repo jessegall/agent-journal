@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Hooks;
 
+use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Drivers\Hooks\GuardedCall;
 use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\Inputs\Data\HookIdentity;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
+use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
@@ -40,6 +45,18 @@ final class CodexAdapterPostToolUseTest extends TestCase
         $response = $this->journal->agentCall('Lead', 'POST', $target, $payload);
 
         $response->assertOk()->assertJsonPath('exitCode', 0);
+    }
+
+    public function test_recorded_stdout_without_an_exit_code_has_an_unknown_outcome(): void
+    {
+        $payload = ProgramFixture::load('Codex')->payload('tool finished');
+        $hook = new HookIdentity(TestIds::of(1), TestIds::of(2), 'hook', 'digest');
+
+        $call = $this->journal->service(CodexAdapter::class)->callFor($payload, $hook);
+
+        $this->assertInstanceOf(GuardedCall::class, $call);
+        $this->assertInstanceOf(ToolFinished::class, $call->input);
+        $this->assertSame(ToolOutcome::Unknown, $call->input->finishedTool->outcome);
     }
 
     public function test_a_shell_line_that_printed_a_handed_skill_whole_records_it_as_read(): void

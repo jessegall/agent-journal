@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Hooks;
 
+use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Claude\ClaudeAdapter;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Drivers\Hooks\GuardedCall;
+use App\Support\Inputs\Data\HookIdentity;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\ProgramFixture;
+use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
@@ -32,6 +38,20 @@ final class ClaudeAdapterPostToolUseTest extends TestCase
     public function test_a_loaded_skill_with_its_response_object_is_replied_to(): void
     {
         $this->playRecording('skill loaded');
+    }
+
+    public function test_a_skill_call_without_its_recorded_response_has_an_unknown_outcome(): void
+    {
+        $recorded = ProgramFixture::load('ClaudeCode')->sentPayload('skill loaded');
+        unset($recorded['tool_response']);
+        $payload = HookPayload::from($recorded);
+        $hook = new HookIdentity(TestIds::of(1), TestIds::of(2), 'hook', 'digest');
+
+        $call = $this->journal->service(ClaudeAdapter::class)->callFor($payload, $hook);
+
+        $this->assertInstanceOf(GuardedCall::class, $call);
+        $this->assertInstanceOf(ToolFinished::class, $call->input);
+        $this->assertSame(ToolOutcome::Unknown, $call->input->finishedTool->outcome);
     }
 
     private function playRecording(string $recording): void

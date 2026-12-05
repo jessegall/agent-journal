@@ -38,4 +38,18 @@ describe("FocusModeBar", () => {
 
         expect(bar.get("[data-focus-mode-bar]").attributes("data-focus-hidden")).toBeUndefined();
     });
+
+    it("leaves focus mode on Escape while the top bar is hidden", async () => {
+        const bar = mount(FocusModeBar, { slots: { default: "Top bar" } });
+        const mode = useFocusMode();
+        mode.offer();
+        mode.toggle();
+        await nextTick();
+
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        await nextTick();
+
+        expect(bar.get("[data-focus-mode-bar]").attributes("data-focus-hidden")).toBeUndefined();
+        expect(mode.isAvailable.value).toBe(true);
+    });
 });

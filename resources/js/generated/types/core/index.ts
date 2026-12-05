@@ -485,7 +485,7 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly createdAt: string | null,
 };
-export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
+export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'profiles' | 'skill' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
 export type InboxMemberResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -2038,7 +2038,7 @@ readonly lineCount: number,
 };
 export type Tone = 'neutral' | 'good' | 'warn' | 'danger' | 'note' | 'muted';
 export type ToolAllowance = 'allow_decision' | 'no_decision';
-export type ToolOutcome = 'succeeded' | 'failed' | 'cancelled';
+export type ToolOutcome = 'succeeded' | 'failed' | 'cancelled' | 'unknown';
 export type TransactionIsolation = 'read committed' | 'repeatable read';
 export type TransportProfileType = 'mcp' | 'cli';
 export type TurnAdmission = 'admitted' | 'busy' | 'closed';

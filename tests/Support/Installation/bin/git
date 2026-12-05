@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fails migration discovery when requested and delegates the rest to Git.
+set -eu
+
+main() {
+    if [ -f "$STAND_IN/migration-diff-fails" ]; then
+        case " $* " in
+            *" diff --name-only --diff-filter=MDR "*) exit 128 ;;
+        esac
+    fi
+
+    PATH=${PATH#*:} exec git "$@"
+}
+
+main "$@"

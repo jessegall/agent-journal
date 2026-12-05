@@ -297,10 +297,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
     private function finishedCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
         $tool = ClaudeTool::tryFrom($hookInput->toolNameText());
-        $isSkillLoaded = $tool?->loadsSkill() === true && $hookInput->toolOutcome() === ToolOutcome::Succeeded;
+        $outcome = $this->finishedOutcome($hookInput);
+        $isSkillLoaded = $tool?->loadsSkill() === true && $outcome === ToolOutcome::Succeeded;
 
         if (! $isSkillLoaded) {
-            return $this->finishedToolCall($hookInput, $hook);
+            return $this->finishedToolCall($hookInput, $hook, $outcome);
         }
 
         $loaded = new SkillLoaded($hook, $hookInput->argument('skill'), ReadEvidence::ClaudeSkillTool);
@@ -313,6 +314,32 @@ final readonly class ClaudeAdapter implements DriverAdapter
                 $texts,
             ),
         );
+    }
+
+    private function finishedOutcome(HookPayload $hookInput): ToolOutcome
+    {
+        $response = $hookInput->toolResponse;
+
+        if (! is_array($response)) {
+            return ToolOutcome::Unknown;
+        }
+
+        foreach (['success', 'is_error', 'interrupted'] as $field) {
+            if (array_key_exists($field, $response) && ! is_bool($response[$field])) {
+                return ToolOutcome::Unknown;
+            }
+        }
+
+        $success = $response['success'] ?? null;
+        $error = $response['is_error'] ?? null;
+        $interrupted = $response['interrupted'] ?? null;
+
+        return match (true) {
+            $interrupted === true => ToolOutcome::Cancelled,
+            $success === false || $error === true => ToolOutcome::Failed,
+            $success === true || $error === false => ToolOutcome::Succeeded,
+            default => ToolOutcome::Unknown,
+        };
     }
 
     /**

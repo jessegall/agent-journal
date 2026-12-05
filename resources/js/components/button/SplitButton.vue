@@ -2,17 +2,14 @@
 import Button from "@components/button/Button.vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
-import Tooltip from "@components/display/Tooltip.vue";
 
 /**
  * An action whose other ways sit behind a chevron: a main button with its icon and label, and a chevron read by its
- * menu label that opens a Menu of the other ways. The hint is the main half's tooltip, and disabled disables both
- * halves.
+ * menu label that opens a Menu of the other ways.
  */
 defineProps<{
     label: string;
     icon?: IconName;
-    hint: string;
     menuLabel: string;
     // The light call-to-action look an empty state's one action takes, instead of the bordered one.
     isCallToAction?: boolean;
@@ -28,24 +25,19 @@ const CALL_TO_ACTION_TRIGGER = `${SHARED_TRIGGER} border-brand border-l-[color-m
 
 <template>
     <div class="inline-flex">
-        <Tooltip :text="hint">
-            <template #default="{ describedBy }">
-                <Button
-                    :variant="isCallToAction ? 'primary' : 'bordered'"
-                    size="small"
-                    :disabled="disabled"
-                    :aria-describedby="describedBy"
-                    class="rounded-r-none focus-visible:z-10"
-                    :class="isCallToAction ? '' : 'bg-background text-text'"
-                    @click="emit('create')"
-                >
-                    <template v-if="icon !== undefined">
-                        <Icon :name="icon" :size="14" />
-                    </template>
-                    {{ label }}
-                </Button>
+        <Button
+            :variant="isCallToAction ? 'primary' : 'bordered'"
+            size="small"
+            :disabled="disabled"
+            class="rounded-r-none focus-visible:z-10"
+            :class="isCallToAction ? '' : 'bg-background text-text'"
+            @click="emit('create')"
+        >
+            <template v-if="icon !== undefined">
+                <Icon :name="icon" :size="14" />
             </template>
-        </Tooltip>
+            {{ label }}
+        </Button>
         <Menu
             :label="menuLabel"
             :disabled="disabled"

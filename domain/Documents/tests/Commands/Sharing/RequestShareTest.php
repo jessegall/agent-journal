@@ -28,7 +28,6 @@ use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
@@ -233,6 +232,6 @@ final class RequestShareTest extends SharingTestCase
             ];
         }
 
-        $this->app->make(ConnectionInterface::class)->table('shares')->insert($records);
+        Share::query()->insert($records);
     }
 }

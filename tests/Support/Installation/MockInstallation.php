@@ -56,14 +56,14 @@ final readonly class MockInstallation
      *
      * @param  array<string, string>  $files
      */
-    public function push(array $files): string
+    public function push(array $files, string $subject = 'push'): string
     {
         foreach ($files as $path => $content) {
             File::ensureDirectoryExists(dirname("{$this->repository()}/{$path}"));
             File::put("{$this->repository()}/{$path}", $content);
         }
 
-        return $this->commit();
+        return $this->commit($subject);
     }
 
     /**
@@ -294,10 +294,15 @@ final readonly class MockInstallation
         return File::exists($path) ? trim(File::get($path)) : '';
     }
 
-    private function commit(): string
+    public function failMigrationDiff(): void
+    {
+        File::put("{$this->folder}/mock/migration-diff-fails", '');
+    }
+
+    private function commit(string $subject = 'push'): string
     {
         $this->git('add', '--all');
-        $this->git('commit', '--quiet', '--message', 'push');
+        $this->git('commit', '--quiet', '--message', $subject);
 
         return trim($this->git('rev-parse', 'HEAD'));
     }

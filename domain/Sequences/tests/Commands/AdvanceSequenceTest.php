@@ -29,6 +29,8 @@ final class AdvanceSequenceTest extends TestCase
 
     private const string RUN = 'Close a task';
 
+    private const string LAST_STEP = 'Run the phase tests.';
+
     private SequenceFixtures $runs;
 
     protected function setUp(): void
@@ -39,7 +41,7 @@ final class AdvanceSequenceTest extends TestCase
 
         $this->runs = $this->journal->fixtures(SequenceFixtures::class)->run(self::RUN, [
             'Read the brief.',
-            'Run the phase tests.',
+            self::LAST_STEP,
         ]);
     }
 
@@ -49,8 +51,10 @@ final class AdvanceSequenceTest extends TestCase
 
         $this->journal->run(new AdvanceSequenceCommand($this->runs->runCalled(self::RUN)->id));
         $this->runs->assertStep(self::RUN, 2, 'Writer');
+        $this->assertSame(self::LAST_STEP, $this->runs->runCalled(self::RUN)->currentStep());
 
         $this->journal->run(new AdvanceSequenceCommand($this->runs->runCalled(self::RUN)->id));
         $this->runs->assertFinished(self::RUN);
+        $this->assertSame(self::LAST_STEP, $this->runs->runCalled(self::RUN)->currentStep());
     }
 }

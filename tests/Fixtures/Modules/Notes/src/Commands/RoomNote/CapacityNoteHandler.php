@@ -5,16 +5,12 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Commands\RoomNote;
 
 use App\Bus\Contracts\CommandHandler;
-use Illuminate\Database\ConnectionInterface;
+use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 
 final class CapacityNoteHandler implements CommandHandler
 {
-    public function __construct(private readonly ConnectionInterface $database) {}
-
     public function handle(CapacityNoteCommand $command): int
     {
-        return (int) $this->database->table('module_command_rows')->insertGetId([
-            'text' => 'room '.($command->title ?? 'untitled'),
-        ]);
+        return NoteCommandRecord::record('room '.($command->title ?? 'untitled'));
     }
 }

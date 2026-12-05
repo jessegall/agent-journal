@@ -69,12 +69,12 @@ abstract class AgentsPageLayout extends ListPageLayout
 
     protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Profiles, 'No agents yet', 'The agents you start show here.');
+        return new PageNoticeData(Icon::Agents, 'No agents yet', 'The agents you start show here.');
     }
 
     protected function startNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Profiles, 'Agents', 'Choose an agent to read what it works on.');
+        return new PageNoticeData(Icon::Agents, 'Agents', 'Choose an agent to read what it works on.');
     }
 
     protected function itemsOf(Collection $items): array

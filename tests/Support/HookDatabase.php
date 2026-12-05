@@ -7,6 +7,7 @@ namespace Tests\Support;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Testing\ParallelTesting;
+use Tests\Support\Database\PostgresDatabase;
 use Tests\Support\Exceptions\HookDatabaseRefused;
 
 /**
@@ -79,7 +80,7 @@ final class HookDatabase
             self::BASE_CHECK_CONNECTION,
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
         );
-        $exists = $server->table('pg_database')->where('datname', $selected)->exists();
+        $exists = PostgresDatabase::namedOn(self::BASE_CHECK_CONNECTION, $selected);
 
         if (! $exists && self::isWorktreeBase($selected)) {
             $server->statement("CREATE DATABASE \"{$selected}\"");
@@ -158,7 +159,7 @@ final class HookDatabase
             [...$database->connection()->getConfig(), 'database' => 'postgres'],
         );
 
-        if (! $server->table('pg_database')->where('datname', $name)->exists()) {
+        if (! PostgresDatabase::namedOn(self::BASE_CHECK_CONNECTION, $name)) {
             $server->statement("CREATE DATABASE \"{$name}\"");
         }
 

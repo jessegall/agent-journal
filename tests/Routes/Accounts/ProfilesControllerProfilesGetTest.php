@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Layouts\Profiles\ProfilesPageLayout;
+use App\Http\Navigation\Enums\Icon;
 use App\Profiles\Data\ProfileBase;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -27,6 +28,7 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesPageLayout::COMPONENT)
                 ->where('layout.items', fn (Collection $records) => $records->pluck('key')->contains('agent'))
+                ->where('layout.items.0.icon', Icon::Profiles->value)
                 ->missing('target')
                 ->missing('layout.slotComponent'),
         );

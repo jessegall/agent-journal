@@ -38,6 +38,8 @@ final class ShellData extends Data
         public readonly string $schemeLabel,
         public readonly array $schemes,
         public readonly string $fullScreenLabel,
+        public readonly string $focusModeLabel,
+        public readonly string $leaveFocusModeLabel,
         public readonly string $reconnecting,
         public readonly string $retry,
         public readonly PageActionData $signOut,

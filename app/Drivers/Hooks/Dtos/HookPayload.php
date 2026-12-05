@@ -11,7 +11,6 @@ use App\Data\Attributes\Rules\ExternalId;
 use App\Data\Attributes\Rules\TextOrArray;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Drivers\Inputs\Dtos\CompactionDetails;
 use App\Sessions\Enums\SessionEndReason;
@@ -33,7 +32,7 @@ final class HookPayload extends Dto
 {
     /**
      * @param  array<string, mixed>|Optional  $toolInput
-     * @param  array<string, mixed>|Optional  $toolResponse
+     * @param  array<string, mixed>|string|Optional|null  $toolResponse
      */
     public function __construct(
         public readonly string $hookEventName,
@@ -254,52 +253,6 @@ final class HookPayload extends Dto
     public function argument(string ...$names): string
     {
         return $this->toolArguments()->firstText(...$names);
-    }
-
-    /**
-     * Whether the tool failed: Claude Code answers with an object that may say is_error, Codex with the tool's text,
-     * which starts with its exit code when the tool reports one.
-     */
-    public function toolOutcome(): ToolOutcome
-    {
-        if (is_string($this->toolResponse)) {
-            $exitCode = preg_match('/^Exit code: (\d+)/', $this->toolResponse, $match) === 1 ? (int) $match[1] : 0;
-
-            if ($exitCode === 0) {
-                return ToolOutcome::Succeeded;
-            }
-
-            return ToolOutcome::Failed;
-        }
-
-        $response = is_array($this->toolResponse) ? $this->toolResponse : [];
-
-        $isError = ($response['is_error'] ?? false) === true || ($response['success'] ?? true) === false;
-
-        if ($isError) {
-            return ToolOutcome::Failed;
-        }
-
-        return ToolOutcome::Succeeded;
-    }
-
-    /**
-     * The text a finished tool printed: Codex sends it as the response itself, Claude Code as the response's stdout.
-     */
-    public function printedText(): string
-    {
-        if (is_string($this->toolResponse)) {
-            return $this->toolResponse;
-        }
-
-        $response = is_array($this->toolResponse) ? $this->toolResponse : [];
-        $stdout = $response['stdout'] ?? '';
-
-        if (is_string($stdout)) {
-            return $stdout;
-        }
-
-        return '';
     }
 
     private function required(string|Optional $hookField, string $field): string

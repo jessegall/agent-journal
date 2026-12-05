@@ -29,7 +29,7 @@ final readonly class AgentListItem
         $line = $this->lineOf($agent);
         $href = route(AgentGeneralPage::ROUTE, ['agent' => $agent->id], false);
 
-        return new ListPageItemData($resource->id, $resource->name, $line, $href, Icon::Profiles);
+        return new ListPageItemData($resource->id, $resource->name, $line, $href, Icon::Agents);
     }
 
     /**

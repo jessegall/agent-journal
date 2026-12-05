@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ModelWrites\Models;
+namespace Tests\Fixtures\Boundary\RawRows;
 
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 use Tests\Fixtures\ModelWrites\Models\Concerns\PrunesEveryRecord;
+use Tests\Fixtures\ModelWrites\Models\ForeignWriterChanged;
+use Tests\Fixtures\ModelWrites\Models\SelfRecordWriter;
 
 /**
  * A model that writes outside its own row in every form the check reports.

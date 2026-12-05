@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Binders;
 
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Support\Data\RecordIdentity;
@@ -14,11 +15,9 @@ use App\Support\ShareRecords;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
-use App\Projects\Dtos\ProjectOwner;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Reads every batch of binder pages with one query, at the versions BinderPublications names; the record with the
+ * Reads every batch of binder pages at the versions BinderPublications names; the record with the
  * ineligible id is never disclosable.
  */
 final class BinderShareProvider implements ShareRecordProvider
@@ -46,7 +45,6 @@ final class BinderShareProvider implements ShareRecordProvider
 
     public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords
     {
-        DB::select('select 1');
         $eligible = array_values(
             array_filter($read->targets, fn (RecordIdentity $target) => $this->canDisclose($target)),
         );

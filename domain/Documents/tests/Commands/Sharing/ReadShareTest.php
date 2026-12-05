@@ -20,6 +20,7 @@ use App\Sharing\Support\SharedPage;
 use App\Support\Data\RecordIdentity;
 use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
+use Domain\Comments\Models\Comment;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
@@ -167,12 +168,12 @@ final class ReadShareTest extends SharingTestCase
         $revoker->beginTransaction();
 
         try {
-            $revoker->table('shares')->where('id', $shareId)->lockForUpdate()->sole();
+            Share::on('revoker')->whereKey($shareId)->lockForUpdate()->sole();
             $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));
 
             $this->assertThrows(fn () => $this->read($token), StackLockTimedOut::class);
 
-            $revoker->table('shares')->where('id', $shareId)->update(
+            Share::on('revoker')->whereKey($shareId)->update(
                 [
                     'status' => ShareStatus::Revoked->value,
                     'token_ciphertext' => null,
@@ -260,6 +261,6 @@ final class ReadShareTest extends SharingTestCase
             ];
         }
 
-        DB::table('comments')->insert($records);
+        Comment::query()->insert($records);
     }
 }

@@ -22,7 +22,7 @@ final class AgentsPages implements NavigationProvider, TypeProvider
     public function navigation(): array
     {
         return [
-            NavigationItem::link('agents', 'Agents', AgentsPageLayout::ROUTE, Icon::Profiles, position: 45)
+            NavigationItem::link('agents', 'Agents', AgentsPageLayout::ROUTE, Icon::Agents, position: 45)
                 ->visibleWhen(AccountOwnerCheck::class),
         ];
     }

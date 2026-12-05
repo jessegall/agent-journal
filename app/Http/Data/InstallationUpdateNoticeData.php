@@ -17,5 +17,6 @@ final class InstallationUpdateNoticeData extends Data
     public function __construct(
         public readonly bool $isAvailable,
         public readonly InstallationUpdateData|Optional $current,
+        public readonly bool $isInvalid = false,
     ) {}
 }

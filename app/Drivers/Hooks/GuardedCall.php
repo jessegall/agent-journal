@@ -11,6 +11,7 @@ use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\States\HookReply;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
@@ -59,11 +60,11 @@ final readonly class GuardedCall implements DriverCall
     /**
      * A finished tool call the journal guards, answered as an observation.
      */
-    public static function forFinishedTool(HookIdentity $hook, HookPayload $hookInput): self
+    public static function forFinishedTool(HookIdentity $hook, HookPayload $hookInput, ToolOutcome $outcome): self
     {
         $finishedTool = new ToolResult(
             $hookInput->toolNameText(),
-            $hookInput->toolOutcome(),
+            $outcome,
             $hookInput->toolArguments(),
         );
 

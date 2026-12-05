@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\Boundary\Tables\Plans;
+namespace Tests\Fixtures\Boundary\RawRows;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
-final class Queries
+final class OwnershipQueries
 {
     private const string TABLE = 'plans';
 

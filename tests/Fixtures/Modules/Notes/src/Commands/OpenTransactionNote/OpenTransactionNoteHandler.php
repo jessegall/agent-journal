@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\Commands\OpenTransactionNote;
 
 use App\Bus\Contracts\CommandHandler;
 use Illuminate\Database\ConnectionInterface;
+use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 
 final class OpenTransactionNoteHandler implements CommandHandler
 {
@@ -15,7 +16,7 @@ final class OpenTransactionNoteHandler implements CommandHandler
     {
         // Opens its own transaction, which the bus refuses: the sample of story 75.
         return (int) $this->database->transaction(
-            fn () => $this->database->table('module_command_rows')->insertGetId(['text' => $command->text]),
+            fn () => NoteCommandRecord::record($command->text),
         );
     }
 }

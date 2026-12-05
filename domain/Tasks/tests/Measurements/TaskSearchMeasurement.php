@@ -16,7 +16,6 @@ use App\Search\RecordSearch;
 use App\Search\SearchDiagnostics;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
-use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Search\CollectingLogger;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestIds;
@@ -51,7 +50,8 @@ final class TaskSearchMeasurement extends TestCase
             $this->app->make(SearchCorpusSeeder::class)->run();
         }
 
-        DB::statement('ANALYZE tasks');
+        $tasks = new Task();
+        $tasks->getConnection()->statement('ANALYZE '.$tasks->getTable());
         $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(1));
         $measurements = [];
 
@@ -128,10 +128,10 @@ final class TaskSearchMeasurement extends TestCase
      */
     private function planOf(string $words): array
     {
-        $records = DB::select(
-            'EXPLAIN (ANALYZE, BUFFERS) SELECT id, number, title FROM tasks WHERE title ILIKE ? ORDER BY id LIMIT 32',
-            ['%'.addcslashes($words, '%_\\').'%'],
-        );
+        $pattern = '%'.addcslashes($words, '%_\\').'%';
+        $query = Task::query()->acrossProjects()->select(['id', 'number', 'title'])
+            ->whereLike('title', $pattern)->orderBy('id')->limit(32);
+        $records = $query->getConnection()->select('EXPLAIN (ANALYZE, BUFFERS) '.$query->toSql(), $query->getBindings());
 
         return array_map(fn (object $record): string => (string) current((array) $record), $records);
     }

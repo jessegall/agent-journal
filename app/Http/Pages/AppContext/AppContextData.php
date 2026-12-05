@@ -206,6 +206,8 @@ final class AppContextData extends Data
             'schemeLabel' => 'Color scheme',
             'schemes' => ['system' => 'System', 'light' => 'Light', 'dark' => 'Dark'],
             'fullScreenLabel' => 'Full screen',
+            'focusModeLabel' => 'Focus mode',
+            'leaveFocusModeLabel' => 'Leave focus mode',
             'reconnecting' => 'Reconnecting…',
             'retry' => 'Retry',
             'signOut' => PageActionData::visit('Sign out', route('logout', absolute: false)),
@@ -356,12 +358,7 @@ final class AppContextData extends Data
 
     private function readInstallationUpdate(): InstallationUpdateNoticeData
     {
-        $last = $this->updates->last();
-
-        return InstallationUpdateNoticeData::from([
-            'isAvailable' => $last->isDefined(),
-            'current' => $last->getOrElse(Optional::create()),
-        ]);
+        return $this->updates->notice();
     }
 
     private function liveNavigation(CurrentUser $signedIn): ContextLazy

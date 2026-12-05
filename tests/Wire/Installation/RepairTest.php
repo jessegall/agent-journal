@@ -52,6 +52,8 @@ final class RepairTest extends TestCase
 
         $this->assertSame(0, $repair->getExitCode(), $repair->getOutput().$repair->getErrorOutput());
         $this->assertFalse($this->installation->docker->wasRequested('up -d'));
+        $this->assertCount(1, $this->installation->docker->callsHolding('config --format json'));
+        $this->assertCount(1, $this->installation->docker->callsHolding('ps --all --format json'));
         $snapshot = json_decode($this->installation->faultsSnapshot(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(1, $snapshot['version']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $snapshot['observedAt']);

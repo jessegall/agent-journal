@@ -20,7 +20,6 @@ const shapes = {
     back: '<path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/>',
     caret: '<path d="M5 6.5l3 3 3-3"/>',
     warn: '<path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1"/>',
-    account: '<circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.5-2.6 2.5-4 5-4s4.5 1.4 5 4"/>',
     users: '<circle cx="6" cy="5.5" r="2.2"/><path d="M2.2 13c.4-2.2 1.9-3.5 3.8-3.5s3.4 1.3 3.8 3.5"/><circle cx="11.2" cy="6" r="1.8"/><path d="M11 9.6c1.6 0 2.8 1.1 3.1 3"/>',
     userplus:
         '<circle cx="6.5" cy="5.5" r="2.4"/><path d="M2 13.2c.4-2.4 2.1-3.7 4.5-3.7s4.1 1.3 4.5 3.7M12.5 4.5v4M10.5 6.5h4"/>',
@@ -47,11 +46,13 @@ const shapes = {
     "chevron-back": '<path d="M10 3.5 5.5 8l4.5 4.5"/>',
     speech: '<path d="M2.5 3h11v7.5H8L5 13v-2.5H2.5z"/>',
     agents: '<circle cx="6" cy="5.5" r="2"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0"/><path d="M10.5 3.8a2 2 0 0 1 0 3.4"/><path d="M11.5 9.8a3.5 3.5 0 0 1 2 3.2"/>',
+    profiles:
+        '<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.4"/><circle cx="5.6" cy="6.8" r="1.3"/><path d="M3.6 10.6c.4-.8 1.1-1.2 2-1.2s1.6.4 2 1.2M9.3 6.7h2.7M9.3 9.6h2.7"/>',
     layout: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M9 3v10M9 8h4.5"/>',
     "pop-out":
         '<path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/>',
     window: '<rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/>',
-    accounts: '<circle cx="6.5" cy="6" r="2.25"/><path d="M2.5 13a4 4 0 0 1 8 0"/><path d="M11 5.5h2.5M11 8h2.5"/>',
+    accounts: '<circle cx="5.3" cy="5.3" r="3"/><path d="m7.4 7.4 5.8 5.8m-2.7-2.7 1.7-1.7m0 3.4 1.7-1.7"/>',
     connections:
         '<rect x="2.5" y="3" width="11" height="7.5" rx="1.2"/><path d="M1.5 13h13M8 5v3M6.5 6.5 8 8l1.5-1.5"/>',
     trash: '<path d="M3 4.5h10M6.4 4.5V3h3.2v1.5M4.4 4.5l.7 8.5h5.8l.7-8.5"/>',

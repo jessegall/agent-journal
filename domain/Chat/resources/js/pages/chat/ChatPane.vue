@@ -423,7 +423,7 @@ watch(isShown, readOnOpen);
             <section class="relative flex-1" aria-label="No accounts yet">
                 <EmptyState
                     fill
-                    icon="account"
+                    icon="accounts"
                     title="No accounts yet"
                     text="Agents run on an account. Add one so they can start work."
                 >

@@ -31,6 +31,10 @@ final class CoreNamesNoDomainTest extends TestCase
         $this->assertSame(
             [
                 'app/Support/BookcaseRepository.php:8',
+                'app/Support/ConversationItem.php:7',
+                'app/Support/ConversationItem.php:8',
+                'app/Support/ConversationItem.php:10',
+                'app/Support/ConversationItem.php:12',
                 'config/library.php:6',
                 'resources/js/pages/Bookcase.ts:2',
                 'tests/Support/BookcaseJournal.php:6',

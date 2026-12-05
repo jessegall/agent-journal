@@ -16,7 +16,6 @@ function splitButton(props: Record<string, unknown> = {}) {
         props: {
             label: "New task",
             icon: "plus",
-            hint: "Create a task with a form",
             menuLabel: "More ways to make a task",
             ...props,
         },
@@ -36,6 +35,8 @@ describe("SplitButton", () => {
         await main.trigger("click");
 
         expect(main.text()).toContain("New task");
+        expect(main.attributes("aria-describedby")).toBeUndefined();
+        expect(main.attributes("title")).toBeUndefined();
         expect(view.emitted("create")).toHaveLength(1);
     });
 

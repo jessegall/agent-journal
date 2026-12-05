@@ -6,15 +6,13 @@ namespace Tests\Fixtures\Modules\Notes\Commands\RefuseNote;
 
 use App\Bus\Contracts\CommandHandler;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
-use Illuminate\Database\ConnectionInterface;
+use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 
 final class RefuseNoteHandler implements CommandHandler
 {
-    public function __construct(private readonly ConnectionInterface $database) {}
-
     public function handle(RefuseNoteCommand $command): int
     {
-        $this->database->table('module_command_rows')->insert(['text' => $command->text]);
+        NoteCommandRecord::record($command->text);
 
         throw NoteRefused::because('Notes are closed for now.');
     }

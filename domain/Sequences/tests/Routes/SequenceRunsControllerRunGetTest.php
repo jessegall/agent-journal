@@ -23,13 +23,16 @@ final class SequenceRunsControllerRunGetTest extends GuardedRouteEntryTestCase
 {
     public function test_the_run_requested_for_is_read_beside_its_actors_runs(): void
     {
-        $journal = $this->journal->owner()->installProfiles();
-        $run = $journal->fixtures(SequenceFixtures::class)->createRun('Release', ['Build', 'Ship']);
+        $journal = $this->journal->owner()->installProfiles()->agent('Ada');
+        $runs = $journal->fixtures(SequenceFixtures::class)->run('Release', ['Build', 'Ship'])->startRun('Release', 'Ada');
+        $run = $runs->runCalled('Release');
+        $standing = "{$run->name} · step {$run->current_step} of 2 · Build";
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.run', ['run' => $run->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(SequenceRunsPage::COMPONENT)
                 ->where('run.number', $run->number)
                 ->where('run.steps', ['Build', 'Ship'])
+                ->where('layout.items.0.line', $standing)
                 ->etc());
     }
 

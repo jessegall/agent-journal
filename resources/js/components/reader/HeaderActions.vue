@@ -37,7 +37,6 @@ function runPrimary(action: PageActionData): void {
         <SplitButton
             :label="actions.primary.label"
             :icon="actions.primary.icon ?? undefined"
-            :hint="actions.primary.options[0]!.label"
             :menu-label="actions.primary.optionsLabel ?? actions.primary.label"
             :is-call-to-action="isCallToAction"
             data-page-primary-options

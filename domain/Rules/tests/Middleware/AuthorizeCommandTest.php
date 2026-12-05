@@ -18,10 +18,10 @@ use App\Shell\Models\ShellReceipt;
 use App\States\Engine\Enums\CommandAdmissionStage;
 use App\States\Engine\Enums\RefusalCode;
 use Domain\Rules\RulesDomain;
-use Illuminate\Database\ConnectionInterface;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\UppercasesText;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
@@ -103,8 +103,7 @@ final class AuthorizeCommandTest extends TestCase
             CommandAdmissionRefused::class,
         );
 
-        $database = $this->app->make(ConnectionInterface::class);
-        $this->assertSame(0, $database->table('module_command_rows')->count());
+        $this->assertSame(0, NoteCommandRecord::query()->count());
     }
 
     /**

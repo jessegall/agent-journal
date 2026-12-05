@@ -162,6 +162,23 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->docker->wasRequested('logs --no-color --tail 1000'));
     }
 
+    public function test_fresh_service_logs_are_reused_until_the_snapshot_expires(): void
+    {
+        $this->installation->push(['README.md' => 'first']);
+        $this->installation->update();
+        $this->installation->update();
+        $this->installation->docker->forgetCalls();
+
+        $this->installation->update();
+
+        $this->assertFalse($this->installation->docker->wasRequested('logs --no-color --tail 1000'));
+
+        $this->installation->writeFile('storage/installation/service-logs/.refreshed', "0\napp\n");
+        $this->installation->update();
+
+        $this->assertTrue($this->installation->docker->wasRequested('logs --no-color --tail 1000'));
+    }
+
     public function test_an_install_whose_front_door_port_another_program_holds_moves_to_the_next_free_one(): void
     {
         $this->installation->useSetting('APP_URL', 'http://localhost:54700');
@@ -290,6 +307,34 @@ final class UpdateTest extends TestCase
             ['commit' => $pushed, 'step' => 'failed-installing', 'installedCommit' => $installed],
             array_intersect_key($this->installation->updateState(), array_flip(['commit', 'step', 'installedCommit'])),
         );
+    }
+
+    public function test_an_unreadable_migration_diff_fails_the_installation(): void
+    {
+        $this->installation->update();
+        $installed = $this->installation->installedCommit();
+        $pushed = $this->installation->push(['README.md' => 'changed']);
+        $this->installation->docker->forgetCalls();
+        $this->installation->failMigrationDiff();
+
+        $update = $this->installation->update();
+
+        $this->assertNotSame(0, $update->getExitCode());
+        $this->assertSame($installed, $this->installation->installedCommit());
+        $this->assertSame($pushed, $this->installation->failedCommit());
+        $this->assertSame('failed-installing', $this->installation->updateState()['step']);
+        $this->assertFalse($this->installation->docker->wasRequested(self::MIGRATE));
+    }
+
+    public function test_status_preserves_a_commit_subject_with_controls_and_template_syntax(): void
+    {
+        $subject = "Keep \"quotes\", backslash \\, \t and {{step}}";
+        $this->installation->push(['README.md' => 'changed'], $subject);
+
+        $update = $this->installation->update();
+
+        $this->assertSame(0, $update->getExitCode());
+        $this->assertSame($subject, $this->installation->updateState()['subject']);
     }
 
     public function test_a_file_a_failed_install_left_goes_once_a_later_commit_no_longer_holds_it(): void

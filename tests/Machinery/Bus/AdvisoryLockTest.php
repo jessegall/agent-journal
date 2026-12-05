@@ -7,6 +7,7 @@ namespace Tests\Machinery\Bus;
 use App\Bus\AdvisoryLock;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CommitsHookRecords;
+use Tests\Support\Database\PostgresLock;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -47,12 +48,7 @@ final class AdvisoryLockTest extends TestCase
 
     private function heldState(): string
     {
-        $isHeld = DB::table('pg_locks')
-            ->where('locktype', 'advisory')
-            ->where('classid', AdvisoryLock::SPACE)
-            ->whereRaw('objid = hashtext(?)::oid', [self::NAME])
-            ->whereRaw('pid = pg_backend_pid()')
-            ->exists();
+        $isHeld = PostgresLock::holdsAdvisoryLock(AdvisoryLock::SPACE, self::NAME);
 
         return $isHeld ? 'held' : 'free';
     }

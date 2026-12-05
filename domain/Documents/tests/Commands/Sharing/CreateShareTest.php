@@ -46,7 +46,6 @@ use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Commands\Sharing\SharingTestCase;
@@ -410,7 +409,7 @@ final class CreateShareTest extends SharingTestCase
 
         $this->assertStringNotContainsString(
             FakeShareGateway::PUBLIC_ORIGIN,
-            (string) json_encode($this->app->make(ConnectionInterface::class)->table('shell_receipts')->get()->all()),
+            (string) json_encode(ShellReceipt::query()->withoutGlobalScope('caller')->get()->map->getAttributes()->all()),
         );
     }
 
@@ -435,8 +434,8 @@ final class CreateShareTest extends SharingTestCase
         $secondCreator->beginTransaction();
 
         try {
-            $secondCreator->table('share_installations')->lockForUpdate()->sole();
-            $secondCreator->table('shares')->insert($this->lastSlotRecord($first));
+            ShareInstallation::on('second_creator')->lockForUpdate()->sole();
+            Share::on('second_creator')->insert($this->lastSlotRecord($first));
 
             $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));
 

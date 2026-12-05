@@ -2,11 +2,13 @@
 import { Form } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Button from "@components/button/Button.vue";
+import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import type { Appearance } from "@/composables/useAppearance";
 import { useAppearance } from "@/composables/useAppearance";
+import { useFocusMode } from "@/composables/useFocusMode";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
@@ -31,6 +33,7 @@ const projectName = computed(() => selected.value === null ? null : projectLabel
 const { appearance, update } = useAppearance();
 const { toggle: toggleSidebar, isMini } = useSidebar();
 const { isPaletteOpen, isHelpOpen } = useShellOverlays();
+const { isOn: isFocusOn, isAvailable: canFocus, toggle: toggleFocus } = useFocusMode();
 
 const schemes: Appearance[] = ["system", "light", "dark"];
 
@@ -89,6 +92,15 @@ function toggleFullScreen(): void {
             <Button variant="icon" :aria-label="shell.fullScreenLabel" @click="toggleFullScreen"
                 ><Icon name="wide" :size="13"
             /></Button>
+            <IconButton
+                v-if="canFocus"
+                dense
+                :icon="isFocusOn ? 'slide-down' : 'slide-up'"
+                :label="isFocusOn ? shell.leaveFocusModeLabel : shell.focusModeLabel"
+                :pressed="isFocusOn"
+                data-focus-mode-toggle
+                @click="toggleFocus"
+            />
             <template v-if="userName">
                 <span class="text-small text-text-3 max-[760px]:hidden">{{ userName }}</span>
                 <Form :action="shell.signOut.href ?? undefined" method="post">
