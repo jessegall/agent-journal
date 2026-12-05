@@ -47,11 +47,30 @@ check_source() {
             refuse "$path" 'is a folder of the machine itself' ;;
     esac
     [ "$path" != "${HOME:-}" ] || refuse "$path" 'is a whole home folder: export one project inside it'
+    check_protected "$path"
     if [ -e "$path" ]; then
         check_seen_source "$path"
     else
         check_hidden_source "$path" || refuse "$path" 'is missing: restore it, the daemon gets no empty folder in its place'
     fi
+}
+
+# The installation and the host's own logins and keys are never handed to agents, nor a folder that holds them.
+check_protected() {
+    local protected
+    list_protected_folders | while IFS= read -r protected; do
+        case "$1/" in "$protected"/*) refuse "$1" "lies inside $protected, which no agent may see" ;; esac
+        case "$protected/" in "$1"/*) refuse "$1" "holds $protected, which no agent may see" ;; esac
+    done
+}
+
+list_protected_folders() {
+    local home=${JOURNAL_HOME:-} folder
+    [ -z "${JOURNAL_ROOT:-}" ] || echo "$JOURNAL_ROOT"
+    [ -n "$home" ] || return 0
+    for folder in .config/gh .ssh .docker .gnupg .aws .kube Library/Keychains Library/LaunchAgents; do
+        echo "$home/$folder"
+    done
 }
 
 check_seen_source() {

@@ -26,6 +26,8 @@ final class InstallTest extends TestCase
 
     private const string OWNER = 'owner@journal.local';
 
+    private const string PASSWORD = 'dummy-owner-secret-42';
+
     private string $scratch;
 
     private MockDocker $docker;
@@ -56,12 +58,40 @@ final class InstallTest extends TestCase
         $this->assertSame('contained', $this->setting('AGENTS_ARRANGEMENT'));
         $this->assertSame('compose.yaml', $this->setting('COMPOSE_FILE'));
         $this->assertStringStartsWith('base64:', $this->setting('APP_KEY'));
-        $this->assertSame(32, strlen($this->setting('JOURNAL_OWNER_PASSWORD')));
         $this->assertSame($this->setting('REVERB_APP_KEY'), $this->setting('VITE_REVERB_APP_KEY'));
         $this->assertNotSame('', $this->setting('REVERB_APP_ID'));
         $this->assertStringContainsString(self::UPDATER_START, $this->calls());
         $this->assertStringContainsString(self::OWNER, $install->getOutput());
-        $this->assertStringContainsString($this->setting('JOURNAL_OWNER_PASSWORD'), $install->getOutput());
+    }
+
+    public function test_the_owner_password_reaches_the_app_only_through_the_provisioning_input(): void
+    {
+        $install = $this->install();
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertSame(self::PASSWORD."\n", File::get("{$this->scratch}/mock/owner-provision-input"));
+        $this->assertSame('', $this->setting('JOURNAL_OWNER_PASSWORD'));
+        $this->assertStringNotContainsString(self::PASSWORD, File::get("{$this->folder()}/.env"));
+        $this->assertStringNotContainsString(self::PASSWORD, $this->calls());
+        $this->assertStringNotContainsString(self::PASSWORD, $install->getOutput().$install->getErrorOutput());
+        $this->assertFileDoesNotExist("{$this->folder()}/.env.previous");
+    }
+
+    public function test_without_a_terminal_or_a_password_descriptor_nothing_is_installed(): void
+    {
+        $install = $this->install(['JOURNAL_OWNER_PASSWORD_FD' => '']);
+
+        $this->assertFalse($install->isSuccessful());
+        $this->assertDirectoryDoesNotExist($this->folder());
+        $this->assertStringNotContainsString(self::UPDATER_START, $this->calls());
+    }
+
+    public function test_a_short_owner_password_is_refused_before_anything_is_installed(): void
+    {
+        $install = $this->install(password: 'short');
+
+        $this->assertFalse($install->isSuccessful());
+        $this->assertDirectoryDoesNotExist($this->folder());
     }
 
     public function test_an_existing_folder_is_left_alone_when_the_user_says_no(): void
@@ -140,10 +170,14 @@ final class InstallTest extends TestCase
     /**
      * @param  array<string, string>  $environment
      */
-    private function install(array $environment = []): Process
+    private function install(array $environment = [], string $password = self::PASSWORD): Process
     {
-        $install = new Process(['sh', base_path('install.sh')], $this->scratch, [
+        $passwordFile = "{$this->scratch}/owner-password";
+        File::put($passwordFile, $password."\n");
+        $script = ['sh', '-c', 'exec sh "$0" 3<"$1"', base_path('install.sh'), $passwordFile];
+        $install = new Process($script, $this->scratch, [
             'JOURNAL_FOLDER' => $this->folder(),
+            'JOURNAL_OWNER_PASSWORD_FD' => '3',
             ...$this->docker->environment(),
             ...$environment,
         ]);

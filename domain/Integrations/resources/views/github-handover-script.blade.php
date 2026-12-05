@@ -37,11 +37,14 @@ confirm_handover() {
     [ "$reply" = y ] || [ "$reply" = Y ]
 }
 
-# Ensures the token travels only through the pipe into curl, which reads the field from its input.
+# The token travels only through the pipe into curl and the one-time code only through descriptor 3, so neither shows
+# in a command line; curl reads no config file (-q), goes through no proxy and prints no body of a refusal.
 hand_over() {
-    gh auth token | tr -d '\n' | curl --silent --show-error --fail-with-body --max-time 20 --request POST \
-        --header "Accept: application/json" --header "Authorization: Bearer {!! $code !!}" \
-        --data-urlencode "token@-" "{!! $handoverAddress !!}"
+    gh auth token | tr -d '\n' | curl -q --silent --show-error --fail --noproxy '*' --max-time 20 --request POST \
+        --header "Accept: application/json" --header @/dev/fd/3 \
+        --data-urlencode "token@-" "{!! $handoverAddress !!}" 3<<'CODE'
+Authorization: Bearer {!! $code !!}
+CODE
     echo
 }
 

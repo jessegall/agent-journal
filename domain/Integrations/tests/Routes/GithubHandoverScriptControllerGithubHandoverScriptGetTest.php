@@ -27,6 +27,19 @@ final class GithubHandoverScriptControllerGithubHandoverScriptGetTest extends Ro
         $this->assertStringContainsString(route('integrations.github-handover'), $script);
     }
 
+    public function test_the_code_reaches_curl_only_through_a_descriptor_and_curl_reads_no_config_or_proxy(): void
+    {
+        $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
+        $address = route('integrations.github-handover-script', ['code' => IntegrationFixtures::HANDOVER_CODE]);
+
+        $script = (string) $this->get($address)->assertOk()->getContent();
+        $code = preg_quote(IntegrationFixtures::HANDOVER_CODE, '/');
+
+        $this->assertSame(1, substr_count($script, IntegrationFixtures::HANDOVER_CODE));
+        $this->assertMatchesRegularExpression("/^Authorization:\\sBearer\\s{$code}$/m", $script);
+        $this->assertMatchesRegularExpression('/curl\\s-q\\s.*--noproxy/', $script);
+    }
+
     public function test_a_code_no_handover_waits_on_is_not_found(): void
     {
         $address = route('integrations.github-handover-script', ['code' => IntegrationFixtures::HANDOVER_CODE]);

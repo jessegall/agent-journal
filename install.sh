@@ -9,14 +9,14 @@ main() {
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
     email=${JOURNAL_OWNER_EMAIL:-owner@journal.local}
-    password=$(make_password)
 
     require_docker
+    password=$(read_owner_password)
     offer_removal "$folder"
     fetch_branch "$repository" "$branch" "$folder"
     cd "$folder"
     . scripts/lib/settings.sh
-    write_settings "$folder" "$branch" "$repository" "$email" "$password"
+    write_settings "$folder" "$branch" "$repository" "$email"
     take_given_settings
     choose_agent_network
     choose_front_door_port
@@ -24,7 +24,8 @@ main() {
     keep_settings_private
     start_updater
     wait_for_install
-    print_sign_in "$(read_setting APP_URL)" "$email" "$password"
+    provision_owner "$password"
+    print_sign_in "$(read_setting APP_URL)" "$email"
 }
 
 # The journal runs in Docker with Compose; nothing is installed without both, nor without the tools that fetch it.
@@ -76,7 +77,6 @@ write_settings() {
     set_setting AGENTS_ARRANGEMENT contained
     set_setting COMPOSE_PROFILES contained
     set_setting JOURNAL_OWNER_EMAIL "$4"
-    set_setting JOURNAL_OWNER_PASSWORD "$5"
     set_setting APP_KEY "base64:$(openssl rand -base64 32)"
     set_setting REVERB_APP_ID "$(openssl rand -hex 4)"
     set_setting REVERB_APP_KEY "$(make_password)"
@@ -194,10 +194,58 @@ refuse_updater_error() {
     fi
 }
 
+# The owner's password is typed where nothing echoes it, or read from the descriptor a headless install names; it is
+# never written to a file, an argument or the environment.
+read_owner_password() {
+    if [ -n "${JOURNAL_OWNER_PASSWORD_FD:-}" ]; then
+        read_given_password "$JOURNAL_OWNER_PASSWORD_FD"
+    elif (: </dev/tty) 2>/dev/null; then
+        ask_password
+    else
+        fail "No terminal to type the owner password: name a descriptor that holds it in JOURNAL_OWNER_PASSWORD_FD."
+    fi
+}
+
+read_given_password() {
+    local password
+    case "$1" in '' | *[!0-9]*) fail "JOURNAL_OWNER_PASSWORD_FD names a descriptor by its number." ;; esac
+    IFS= read -r password <&"$1" || true
+    require_password "$password"
+    printf '%s\n' "$password"
+}
+
+ask_password() {
+    local password repeated
+    trap 'stty echo </dev/tty' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+    stty -echo </dev/tty
+    printf 'Choose the owner password: ' >/dev/tty
+    IFS= read -r password </dev/tty
+    printf '\nType it again: ' >/dev/tty
+    IFS= read -r repeated </dev/tty
+    printf '\n' >/dev/tty
+    require_password "$password"
+    [ "$password" = "$repeated" ] || fail "The two passwords differ: run the installer again."
+    printf '%s\n' "$password"
+}
+
+require_password() {
+    [ "${#1}" -ge 8 ] || fail "The owner password needs at least 8 characters."
+}
+
+# The password reaches the app through the input of one command, which keeps only its hash.
+provision_owner() {
+    echo "Making the owner account"
+    printf '%s\n' "$1" | docker compose exec -T app php artisan access:owner-provision ||
+        fail "The owner account could not be made: read why with docker compose logs app."
+}
+
 print_sign_in() {
     echo
     echo "Agent Journal is running at $1"
-    echo "Sign in as $2 with the password $3"
+    echo "Sign in as $2 with the password you chose"
     echo "The folder is $(pwd); docker compose logs -f updater shows each update."
 }
 

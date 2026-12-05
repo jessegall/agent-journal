@@ -150,7 +150,7 @@ install() {
         build_services &&
         write_update_state installing &&
         run_migrations &&
-        artisan run access:owner-ensure &&
+        forget_owner_password &&
         artisan run projects:local-provision &&
         roll_app &&
         write_update_state restarting &&
@@ -160,6 +160,11 @@ install() {
         build_agent_images &&
         artisan exec cache:forget installed-version &&
         check_front_door
+}
+
+# The owner's password is made once by the installer and kept only as a hash; an older install kept it in .env.
+forget_owner_password() {
+    remove_setting JOURNAL_OWNER_PASSWORD
 }
 
 # The app runs in a container and sees no Docker of the machine, so each round the updater writes each service's last

@@ -106,6 +106,18 @@ final class ProjectExportsTest extends TestCase
         $this->assertRefused("same {$this->project('one')}\nsame {$this->project('two')}\n", 'twice');
     }
 
+    public function test_the_installation_and_the_host_logins_are_never_exported_nor_a_folder_holding_them(): void
+    {
+        $installation = $this->project('agent-journal');
+        File::ensureDirectoryExists("{$this->folder}/home/.config/gh");
+
+        $this->assertRefused("journal {$installation}\n", 'no agent may see');
+        $this->assertRefused("inside {$installation}/storage\n", 'no agent may see');
+        $this->assertRefused("projects {$this->folder}/projects\n", 'no agent may see');
+        $this->assertRefused("gh {$this->folder}/home/.config/gh\n", 'no agent may see');
+        $this->assertRefused("config {$this->folder}/home/.config\n", 'no agent may see');
+    }
+
     public function test_a_folder_holding_another_mounted_filesystem_is_refused(): void
     {
         $orchard = $this->project('orchard');
@@ -144,6 +156,8 @@ final class ProjectExportsTest extends TestCase
             'PROJECT_EXPORTS_OVERRIDE' => $this->override(),
             'PATH' => "{$this->folder}/bin:".getenv('PATH'),
             'HOME' => "{$this->folder}/home",
+            'JOURNAL_HOME' => "{$this->folder}/home",
+            'JOURNAL_ROOT' => "{$this->folder}/projects/agent-journal",
         ]);
         $process->run();
 

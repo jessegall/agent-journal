@@ -23,8 +23,7 @@ if ($id === '' || ($previous['id'] ?? '') === $id || time() >= $requestedAt + CU
     exit(0);
 }
 
-file_put_contents("$folder/folder-search.started.next", $id);
-rename("$folder/folder-search.started.next", "$folder/folder-search.started");
+writeWhole("$folder/folder-search.started", $id);
 $deadline = time() + SEARCH_SECONDS;
 $home = getenv('JOURNAL_HOME') ?: dirname((string) getenv('JOURNAL_ROOT'));
 $roots = explode(':', getenv('PROJECT_SEARCH_ROOTS') ?: $home);
@@ -53,6 +52,11 @@ foreach (array_unique($roots) as $root) {
     }
 
     $relative = $within === '' ? '' : substr($within, strlen($root));
+    if (str_contains("$relative/", '/../')) {
+        $failedRoots[] = $root;
+
+        continue;
+    }
     $command = [
         'docker', 'run', '--rm', '--network', 'none', '--read-only',
         '--mount', "type=bind,source=$root,target=/search,readonly",
@@ -94,10 +98,29 @@ foreach (array_unique($roots) as $root) {
 
 $isTooBroad = $isTooBroad || count($paths) > RESULT_LIMIT;
 sort($paths, SORT_STRING);
-file_put_contents("$resultFile.next", json_encode([
+$result = json_encode([
     'id' => $id,
     'paths' => array_slice($paths, 0, RESULT_LIMIT),
     'failedRoots' => $failedRoots,
     'isTooBroad' => $isTooBroad,
-], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
-rename("$resultFile.next", $resultFile);
+], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+writeWhole($resultFile, $result);
+
+/**
+ * Writes the file whole through a new file of a name nobody can guess or place beforehand, created exclusively in the
+ * shared folder, so a link another writer left there is never followed.
+ */
+function writeWhole(string $target, string $content): void
+{
+    $folder = (string) realpath(dirname($target));
+    $next = tempnam($folder, basename($target).'.');
+    if ($next === false || dirname($next) !== $folder) {
+        exit(1);
+    }
+
+    if (file_put_contents($next, $content) === false || ! chmod($next, 0o644)) {
+        exit(1);
+    }
+
+    rename($next, $target);
+}

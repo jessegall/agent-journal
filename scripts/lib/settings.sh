@@ -12,13 +12,30 @@ compose_profiles() {
     [ "$(read_setting AGENTS_ARRANGEMENT)" != contained ] || echo "--profile contained"
 }
 
-# Writes a setting into .env, replacing the line that sets it or adding one.
+# Writes a setting into .env, replacing the line that sets it or adding one; the value never shows in a program's
+# arguments, and .env keeps its owner and mode.
 set_setting() {
     if grep -q "^$1=" .env; then
-        sed -i.previous "s|^$1=.*|$1=$2|" .env && rm -f .env.previous
+        replace_setting "$1" "$2"
     else
         printf '%s=%s\n' "$1" "$2" >> .env
     fi
+}
+
+replace_setting() {
+    local rewritten
+    rewritten=$(mktemp)
+    SETTING_NAME=$1 SETTING_VALUE=$2 awk -f scripts/lib/set-setting.awk .env > "$rewritten" && cat "$rewritten" > .env
+    rm -f "$rewritten"
+}
+
+# Takes a setting out of .env, keeping its owner and mode.
+remove_setting() {
+    local kept
+    grep -q "^$1=" .env || return 0
+    kept=$(mktemp)
+    { grep -v "^$1=" .env || true; } > "$kept" && cat "$kept" > .env
+    rm -f "$kept"
 }
 
 # Adds a compose file to COMPOSE_FILE once, after the files compose reads by default when the setting is unset.

@@ -83,6 +83,19 @@ final class UpdateTest extends TestCase
         $this->assertSame([$pushed, 'done'], [$this->installation->updateState()['commit'], $this->installation->updateState()['step']]);
     }
 
+    public function test_an_install_forgets_an_owner_password_an_older_installer_kept_and_never_sets_one(): void
+    {
+        $this->installation->useSetting('JOURNAL_OWNER_PASSWORD', 'older-dummy-secret');
+        $this->installation->push(['README.md' => 'first']);
+
+        $update = $this->installation->update();
+
+        $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
+        $this->assertSame('', $this->installation->setting('JOURNAL_OWNER_PASSWORD'));
+        $this->assertFalse($this->installation->docker->wasRequested('access:owner'));
+        $this->assertFalse($this->installation->holdsFile('.env.previous'));
+    }
+
     public function test_every_install_activates_the_profiles_so_a_changed_built_in_comes_with_it(): void
     {
         $this->installation->push(['README.md' => 'first']);
