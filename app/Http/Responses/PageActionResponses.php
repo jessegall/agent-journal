@@ -64,6 +64,14 @@ final readonly class PageActionResponses
     }
 
     /**
+     * Back to the page with one value flashed for it, and a notice the toast region shows once.
+     */
+    public function backWithAndNotice(string $key, mixed $value, string $notice): RedirectResponse
+    {
+        return $this->inertia->flash($key, $value)->flash(self::NOTICE, $notice)->back(303);
+    }
+
+    /**
      * On to the page the action made, such as a new agent's conversation, with one value flashed for it.
      */
     public function onToWith(string $address, string $key, mixed $value): RedirectResponse

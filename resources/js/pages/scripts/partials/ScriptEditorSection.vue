@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { acceptCompletion, autocompletion } from "@codemirror/autocomplete";
+import { autocompletion } from "@codemirror/autocomplete";
 import { forceLinting, lintGutter, linter, setDiagnostics } from "@codemirror/lint";
-import { Compartment, EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
-import { indentWithTab, undo } from "@codemirror/commands";
-import { Decoration, keymap, WidgetType } from "@codemirror/view";
+import { Compartment, EditorState, StateEffect, StateField } from "@codemirror/state";
+import { undo } from "@codemirror/commands";
+import { Decoration, WidgetType } from "@codemirror/view";
 import { EditorView, basicSetup } from "codemirror";
 import type { ProfileDraftData, ProfileScriptData } from "@generated/types/scripts";
 import type {
@@ -22,6 +22,7 @@ import PageHeader from "@components/reader/PageHeader.vue";
 import { router } from "@inertiajs/vue3";
 import ScriptCheckPanel from "./ScriptCheckPanel.vue";
 import ScriptTemplatePicker from "./ScriptTemplatePicker.vue";
+import { scriptEditorKeys } from "./scriptEditorKeys";
 import SaveScriptTemplateDialog from "./SaveScriptTemplateDialog.vue";
 import { fillText } from "@shared/fillText";
 import { keyedPost } from "@shared/keyedPost";
@@ -522,7 +523,6 @@ function requestTemplate(template: string, insertion: TemplateInsertion): void {
                 isChecked.value = text() === edited.source;
                 pickingTemplate.value = false;
                 startWriting();
-                notice.value = say("templateLoaded");
             },
             onRefused: (reason) => {
                 templateError.value = reason ?? say("templateFailed");
@@ -606,9 +606,7 @@ onMounted(() => {
             sharedLinesField,
             problemLinesField,
             lintGutter(),
-            Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
-            // Tab indents as in any code editor; Escape then Tab still moves the focus on.
-            keymap.of([indentWithTab]),
+            ...scriptEditorKeys(),
             EditorView.contentAttributes.of({ "aria-label": say("source") }),
             EditorView.updateListener.of((change) => {
                 if (change.docChanged || change.selectionSet) {

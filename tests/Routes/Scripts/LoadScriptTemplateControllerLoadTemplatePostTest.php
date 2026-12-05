@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
+use App\Http\Responses\PageActionResponses;
 use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use App\Scripts\Data\ScriptSource;
 use Illuminate\Support\Str;
@@ -37,7 +38,10 @@ final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
             'template' => 'review-a-working-tree',
             'insertion' => 'replace',
             'version' => 0,
-        ], headers: $this->requestKey())->assertRedirect();
+        ], headers: $this->requestKey())
+            ->assertRedirect()
+            ->assertInertiaFlash('editedDraft')
+            ->assertInertiaFlash(PageActionResponses::NOTICE);
 
         $journal->get('scripts.profile-script', $profile)
             ->assertInertia(fn (AssertableInertia $page) => $page

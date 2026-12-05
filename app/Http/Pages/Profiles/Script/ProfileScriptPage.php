@@ -117,7 +117,6 @@ final class ProfileScriptPage extends PageObject
             'appendTemplate' => 'Append to working copy',
             'previousTemplates' => 'Previous',
             'nextTemplates' => 'Next',
-            'templateLoaded' => 'Template loaded into the working copy.',
             'templateFailed' => 'The template could not be loaded.',
             'cursor' => 'Ln :line, Col :column',
             'complete' => 'Ctrl Space completes',

@@ -25,6 +25,6 @@ final readonly class LoadScriptTemplateController
         $input = $request->toData();
         $draft = $commands->run(new LoadScriptTemplateCommand($key, $input));
 
-        return $responses->backWith('editedDraft', $draft);
+        return $responses->backWithAndNotice('editedDraft', $draft, 'Template loaded into the working copy.');
     }
 }
