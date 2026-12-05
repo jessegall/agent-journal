@@ -13,3 +13,4 @@
 .sf-search { position:relative; display:flex; align-items:center; }
 .sf-search-icon { position:absolute; left:10px; pointer-events:none; color:var(--text-4); opacity:.55; }
 .sf-search-input { padding-left:28px; }
+.sf-wide { width:100%; text-align:left; }

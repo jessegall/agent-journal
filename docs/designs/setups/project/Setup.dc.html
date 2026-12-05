@@ -465,13 +465,18 @@
 
     <sc-if value="{{isUpdate}}" hint-placeholder-val="{{false}}">
       <div class="jr-setup-col center">
-        <span class="jr-chip">New in this update</span>
         <div class="jr-setup-head center">
-          <h1 class="jr-setup-title">[Feature name]</h1>
-          <p class="jr-setup-lead">[One plain sentence on what the feature does for you, and the one choice this setup asks.]</p>
+          <h1 class="jr-setup-title">Update reports</h1>
+          <p class="jr-setup-lead">Every few hours an agent reads what changed in your journal and files a report: what happened, what should improve and where, and what an agent did not seem to understand. Home tells you when one is ready.</p>
+        </div>
+        <div class="jr-list boxed sf-wide" role="list">
+          <div class="jr-row two" role="listitem">
+            <span class="jr-resource-text jr-grow"><span class="jr-resource-name" id="update-reports-label">Update reports</span><span class="jr-resource-line">{{reportsLine}}</span></span>
+            <button type="button" class="jr-toggle" role="switch" aria-checked="{{reportsOn}}" aria-labelledby="update-reports-label" onClick="{{toggleReports}}"><span></span></button>
+          </div>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button primary md">Set it up</button>
+          <button type="button" class="jr-button primary md" onClick="{{goStart}}">Finish setup</button>
         </div>
       </div>
     </sc-if>
@@ -480,7 +485,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","folder","gh","ghSigning","ghToken","ghCommand","github","connecting","connected","account","signing","signed","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"many":{"editor":"boolean","default":false},"ghFound":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"bridge":{"editor":"boolean","default":true},"folder":{"editor":"enum","options":["choose","picking","chosen","failed"],"default":"choose"},"failure":{"editor":"enum","options":["unreachable","refused","connect"],"default":"unreachable"},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["start","connect","local","folder","gh","ghSigning","ghToken","ghCommand","github","connecting","connected","account","signing","signed","done","update"],"default":"start"},"hosted":{"editor":"boolean","default":true},"many":{"editor":"boolean","default":false},"ghFound":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"reports":{"editor":"boolean","default":false},"bridge":{"editor":"boolean","default":true},"folder":{"editor":"enum","options":["choose","picking","chosen","failed"],"default":"choose"},"failure":{"editor":"enum","options":["unreachable","refused","connect"],"default":"unreachable"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { step: null, projects: null, pending: null }; }
   componentDidUpdate() { this.moveOn(); }
@@ -538,7 +543,7 @@ class Component extends DCLogic {
     ].map((repo) => ({ ...repo, pick: () => this.connect({ name: repo.name.split('/')[1], line: 'Cloning ' + repo.name, isLocal: false }) }));
     return {
       rootClass: this.props.dark ? 'jl page dark' : 'jl page',
-      setupName: isUpdate ? 'New setup' : 'Journal setup',
+      setupName: 'Journal setup',
       showSteps: at > 0,
       stepLabel: 'Step ' + at + ' of 4',
       dots,
@@ -562,6 +567,10 @@ class Component extends DCLogic {
       cancelPicker: () => this.setState({ folder: this.state.chosen ? 'chosen' : 'choose' }),
       chooseShown: () => this.setState({ folder: 'chosen', chosen: path }),
       connectFolder: () => this.connect({ name: chosenPath.split('/').pop(), line: chosenPath }),
+      reportsOn: this.state.reports ?? this.props.reports ?? false,
+      reportsLine: (this.state.reports ?? this.props.reports ?? false) ? 'On. A report is filed every few hours.' : 'Off. No reports are filed.',
+      toggleReports: () => this.setState({ reports: !(this.state.reports ?? this.props.reports ?? false) }),
+      goStart: go('start'),
       goConnect: go('connect'), goLocal: go('local'), goFolder: () => this.setState({ step: 'folder', folder: 'choose', chosen: null, path: null }), goGithub: go('github'), goGh: go('gh'), goGhSigning: go('ghSigning'), goGhToken: go('ghToken'), goGhCommand: go('ghCommand'), goDone: go('done'), goAccount: go('account'), goConnected: go('connected'), signClaude: () => this.setState({ step: 'signing', driver: 'Claude Code' }), signCodex: () => this.setState({ step: 'signing', driver: 'Codex' }), driver: this.state.driver ?? 'Claude Code'
     };
   }
