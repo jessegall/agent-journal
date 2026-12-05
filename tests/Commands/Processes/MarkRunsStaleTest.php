@@ -21,6 +21,7 @@ final class MarkRunsStaleTest extends TestCase
 
     public function test_only_the_unfinished_runs_of_the_project_go_stale_and_are_counted(): void
     {
+        $staleReason = 'the rules changed';
         $this->journal->owner()->project('Shop')->agent('Runner')->agent('Shopper', 'agent', 'Shop')
             ->actAs('Shopper')
             ->processRun('Elsewhere', 'cat composer.json')
@@ -30,9 +31,9 @@ final class MarkRunsStaleTest extends TestCase
             ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
 
-        $count = $this->app->make(CommandBus::class)->run(new MarkRunsStaleCommand($run->project_id, 'the rules changed'));
+        $count = $this->app->make(CommandBus::class)->run(new MarkRunsStaleCommand($run->project_id, $staleReason));
 
         $this->assertSame(1, $count);
-        $this->assertSame([true, 'the rules changed'], [$run->refresh()->isStale(), $run->stale_reason]);
+        $this->assertSame([true, $staleReason], [$run->refresh()->isStale(), $run->stale_reason]);
     }
 }

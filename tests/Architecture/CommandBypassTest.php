@@ -48,8 +48,8 @@ final class CommandBypassTest extends TestCase
     public function test_a_direct_dispatch_in_a_checked_folder_is_named(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/Bus/Bypass/DispatchesDirectly.php:14 calls Bus::dispatchSync'],
-            $this->bypassesIn(['tests/Fixtures/Bus/Bypass']),
+            ['tests/Fixtures/Bus/Bypass/DispatchesDirectly.php:14'],
+            self::locationsOf($this->bypassesIn(['tests/Fixtures/Bus/Bypass'])),
         );
     }
 

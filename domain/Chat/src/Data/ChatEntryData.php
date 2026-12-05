@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use Carbon\CarbonImmutable;
+use Domain\Chat\Enums\AuthorType;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -28,6 +29,7 @@ final class ChatEntryData extends Data
         public readonly ChatMessageType $type,
         public readonly int $groupNumber,
         public readonly string $author,
+        public readonly AuthorType $authorType,
         public readonly string|null $authorLabel,
         public readonly CarbonImmutable $createdAt,
         public readonly MessageEntryData|Optional $message = new Optional(),

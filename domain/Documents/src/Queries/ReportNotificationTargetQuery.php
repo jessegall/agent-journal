@@ -9,7 +9,6 @@ use App\Actors\Contracts\ActorLabels;
 use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
-use App\Projects\Dtos\ProjectSelection;
 use Domain\Documents\Models\Report;
 
 /**
@@ -47,14 +46,12 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
 
             $title = $name === null ? $report->title : "{$report->title}, from {$name}";
 
-            $url = $this->pages->addressOf(self::REPORT_PAGE, [
-                'report' => (string) $report->number,
-                ProjectSelection::ADDRESS_PARAMETER => $report->project_id,
-            ]);
+            $url = $this->pages->addressOf(self::REPORT_PAGE, ['report' => (string) $report->number]);
 
             $links[(string) $report->number] = new NotificationLink(
                 $title,
                 $url,
+                $report->project_id,
             );
         }
 

@@ -21,12 +21,17 @@ final class WatchedOutputTest extends TestCase
      */
     private const string RECORDING = 'tests/Fixtures/Docker/watched-exec-output.bin';
 
+    /**
+     * What ls printed of the root folder in the recording.
+     */
+    private const string LISTED = "/:\nbin\n";
+
     public function test_the_output_reads_the_same_in_any_pieces(): void
     {
         $recording = (string) file_get_contents(base_path(self::RECORDING));
 
         foreach ([1, 3, 8, 64, 4096] as $pieceLength) {
-            $this->assertSame([14, "/:\nbin\n", 'ls:'], $this->readInPieces($recording, $pieceLength));
+            $this->assertSame([14, self::LISTED, 'ls:'], $this->readInPieces($recording, $pieceLength));
         }
     }
 

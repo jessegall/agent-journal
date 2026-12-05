@@ -29,20 +29,20 @@ final class IssueSetupCommandLineTest extends TestCase
     {
         $run = $this->runAtLocalCommand();
 
-        $attemptId = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 2, 'digest-1'));
+        $attemptId = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'));
 
         $run->refresh();
         $attempt = ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId);
-        $this->assertSame([$attemptId, 3], [$run->wait_id, $run->revision]);
+        $this->assertSame([$attemptId, 4], [$run->wait_id, $run->revision]);
         $this->assertSame(ProjectExportAttemptStatus::Waiting, $attempt->status);
     }
 
     public function test_a_new_command_replaces_the_request_the_run_waited_on(): void
     {
         $run = $this->runAtLocalCommand();
-        $first = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 2, 'digest-1'));
+        $first = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'));
 
-        $second = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-2'));
+        $second = $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 4, 'digest-2'));
 
         $this->assertSame($second, $run->refresh()->wait_id);
         $this->assertNotSame($first, $second);
@@ -65,6 +65,7 @@ final class IssueSetupCommandLineTest extends TestCase
         $this->journal->owner()->hostedAt('https://journal.example.com')->asOwner(new OfferSetupsCommand());
         $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
         $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'continue'));
+        $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 2, 'local'));
 
         return $run->refresh();
     }

@@ -128,7 +128,8 @@ final class TurnStateTest extends TestCase
 
     public function test_a_subagents_closing_words_go_in_its_name_into_the_inbox_it_shares_with_its_parent_when_it_stops(): void
     {
-        $this->journal->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Scribe', 'Count to five.');
+        [$brief, $reply, $closing] = ['Count to five.', '1, 2, 3, 4, 5', 'Counted to five.'];
+        $this->journal->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Scribe', $brief);
         $session = $this->journal->sessionCalled('Scribe');
 
         // The brief the dispatch sent is the turn's work already.
@@ -141,14 +142,14 @@ final class TurnStateTest extends TestCase
         // A brief left unread or unanswered refuses the stop, and a refused stop never ends the turn.
         $this->journal->runAs('Scribe', new ReadUnreadMessagesCommand());
         $inbox = $this->journal->agentCalled('Scribe')->findInboxSharedWithParent();
-        $this->journal->runAs('Scribe', new SendMessageCommand($inbox->id, '1, 2, 3, 4, 5', 1));
+        $this->journal->runAs('Scribe', new SendMessageCommand($inbox->id, $reply, 1));
 
         $this->journal->stateOn('Scribe', $this->turnState('Scribe'), fn (StateHandle $turns) => $turns
-            ->steps([SessionHook::stop($turnId, 'Counted to five.')], fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::stop($turnId, $closing)], fn (StateAssert $state) => $state->isLive())
             ->event($this->ended($turnId, 'Scribe'), fn (StateAssert $state) => $state->isLive()));
 
         $messages = Message::query()->inInbox($inbox->id)->inNumberOrder()->get();
-        $this->assertSame(['Count to five.', '1, 2, 3, 4, 5', 'Counted to five.'], $messages->pluck('body')->all());
+        $this->assertSame([$brief, $reply, $closing], $messages->pluck('body')->all());
         $this->assertTrue($messages->last()->sender->isSameAs(ActorReference::of($this->journal->agentCalled('Scribe'))));
     }
 

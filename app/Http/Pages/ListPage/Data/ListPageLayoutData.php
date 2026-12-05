@@ -45,41 +45,4 @@ final class ListPageLayoutData extends Data
         #[DataCollectionOf(FormData::class)]
         public readonly array $forms,
     ) {}
-
-    /**
-     * @param  list<ListPageItemData>  $rows
-     */
-    public static function forRows(
-        string $title,
-        string $href,
-        array $rows,
-        PageNoticeData $empty,
-        PageActionSetData $actions,
-        string|null $selectedKey,
-        string|null $note = null,
-        PageNoticeData|Optional $start = new Optional(),
-        PageComponentData|Optional $slotComponent = new Optional(),
-    ): self {
-        $total = count($rows);
-
-        return new self(
-            title: $title,
-            total: $total,
-            isBlank: false,
-            items: $rows,
-            selectedKey: $selectedKey,
-            listHref: $href,
-            actions: $actions,
-            views: [],
-            filters: [],
-            search: Optional::create(),
-            pager: new ListPagePagerData(1, 1),
-            note: $note,
-            empty: $empty,
-            start: $start,
-            rowComponent: Optional::create(),
-            slotComponent: $slotComponent,
-            forms: [],
-        );
-    }
 }

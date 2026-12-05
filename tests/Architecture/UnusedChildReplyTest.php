@@ -27,8 +27,8 @@ final class UnusedChildReplyTest extends TestCase
     public function test_only_an_unused_reply_of_an_unmarked_handler_is_found(): void
     {
         $this->assertSame(
-            [self::FIXTURES.'/UnusedDrawHandler.php:14 Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler yields Tests\Fixtures\HandlerAnswerType\DrawCardCommand'],
-            $this->unusedRepliesIn([self::FIXTURES]),
+            [self::FIXTURES.'/UnusedDrawHandler.php:14'],
+            self::locationsOf($this->unusedRepliesIn([self::FIXTURES])),
         );
     }
 

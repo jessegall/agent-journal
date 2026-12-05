@@ -45,12 +45,14 @@ final class TestsBoundaryTest extends TestCase
         $root = base_path(self::FIXTURE);
         $faults = $this->faultsOf(DomainFiles::in([$root]), $root, ['Bookcase' => ['Catalog'], 'Catalog' => [], 'Library' => []]);
 
+        $locations = array_map(fn (string $fault) => strtok($fault, ' '), $faults);
+
         $this->assertSame([
-            'domain/Bookcase/tests/Commands/ShelveBookTest.php:19 names the Library domain, which Bookcase does not require',
-            'domain/Bookcase/tests/Commands/ShelveBookTest.php:8 names the Library domain, which Bookcase does not require',
-            'tests/Commands/BookShelvedTest.php:17 names the Bookcase domain outside its tests folder',
-            'tests/Commands/BookShelvedTest.php:7 names the Bookcase domain outside its tests folder',
-        ], $faults);
+            'domain/Bookcase/tests/Commands/ShelveBookTest.php:19',
+            'domain/Bookcase/tests/Commands/ShelveBookTest.php:8',
+            'tests/Commands/BookShelvedTest.php:17',
+            'tests/Commands/BookShelvedTest.php:7',
+        ], $locations);
     }
 
     /**

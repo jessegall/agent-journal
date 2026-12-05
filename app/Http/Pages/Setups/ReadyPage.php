@@ -4,42 +4,42 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
-use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\PageObject;
-use App\Http\Pages\Setups\Data\SetupCursorData;
-use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
+use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The last step of a setup: the owner finishes it here.
+ * A setup's last step: the owner finishes the setup here.
  */
 #[TypeScript]
-final class ReadyPage extends PageObject
+final class ReadyPage extends SetupStepPage
 {
     public const string COMPONENT = 'setups/Ready';
-
-    public string $title;
-
-    public string $line;
-
-    public string $finishLabel;
-
-    public function __construct(
-        #[Resolver(SetupCursorResolver::class)]
-        public readonly SetupCursorData $cursor,
-    ) {
-        $this->title = 'You are all set';
-        $this->line = 'You can add more projects anytime from Projects.';
-        $this->finishLabel = 'Finish setup';
-    }
 
     public function component(): string
     {
         return self::COMPONENT;
     }
 
-    protected function tabTitle(): string
+    protected function title(): string
     {
-        return $this->title;
+        return "You're ready";
+    }
+
+    protected function line(): string
+    {
+        return 'You can add more projects anytime from Projects.';
+    }
+
+    /**
+     * Finishing is the page's own post, so the button makes no choice.
+     */
+    protected function primary(): SetupActionData
+    {
+        return new SetupActionData('Finish setup', null);
+    }
+
+    protected function isCentred(): bool
+    {
+        return true;
     }
 }

@@ -5,6 +5,17 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\DataExits;
+use Tests\Fixtures\DataExits\Data\BookcaseLine;
+use Tests\Fixtures\DataExits\Data\CartLine;
+use Tests\Fixtures\DataExits\Data\OrderRow;
+use Tests\Fixtures\DataExits\Data\OrderSubmission;
+use Tests\Fixtures\DataExits\Data\OrderTotals;
+use Tests\Fixtures\DataExits\Data\Receipt;
+use Tests\Fixtures\DataExits\Data\ReceiptLine;
+use Tests\Fixtures\DataExits\Data\RefundRow;
+use Tests\Fixtures\DataExits\Data\ReturnNote;
+use Tests\Fixtures\DataExits\Data\ShipmentReceipt;
+use Tests\Fixtures\DataExits\Data\SummaryData;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -21,17 +32,17 @@ final class DataExitsTest extends TestCase
     public function test_a_crossing_dto_an_internal_data_a_model_data_and_a_dto_named_data_are_named_and_the_right_bases_pass(): void
     {
         $this->assertSame([
-            'Tests\\Fixtures\\DataExits\\Data\\BookcaseLine: Dto -> Data',
-            'Tests\\Fixtures\\DataExits\\Data\\CartLine: Dto -> Data',
-            'Tests\\Fixtures\\DataExits\\Data\\OrderRow: Data -> Resource',
-            'Tests\\Fixtures\\DataExits\\Data\\OrderSubmission: Dto -> Data',
-            'Tests\\Fixtures\\DataExits\\Data\\OrderTotals: Data -> Dto',
-            'Tests\\Fixtures\\DataExits\\Data\\Receipt: Dto -> Data',
-            'Tests\\Fixtures\\DataExits\\Data\\ReceiptLine: Dto -> Data',
-            'Tests\\Fixtures\\DataExits\\Data\\RefundRow: Dto -> Resource',
-            'Tests\\Fixtures\\DataExits\\Data\\ReturnNote: Dto -> Data',
-            'Tests\\Fixtures\\DataExits\\Data\\ShipmentReceipt: Dto -> Data',
-            'Tests\\Fixtures\\DataExits\\Data\\SummaryData: named Data -> Tests\\Fixtures\\DataExits\\Data\\Summary',
+            DataExits::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
+            DataExits::wrongBase(CartLine::class, 'Dto', 'Data'),
+            DataExits::wrongBase(OrderRow::class, 'Data', 'Resource'),
+            DataExits::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
+            DataExits::wrongBase(OrderTotals::class, 'Data', 'Dto'),
+            DataExits::wrongBase(Receipt::class, 'Dto', 'Data'),
+            DataExits::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
+            DataExits::wrongBase(RefundRow::class, 'Dto', 'Resource'),
+            DataExits::wrongBase(ReturnNote::class, 'Dto', 'Data'),
+            DataExits::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
+            DataExits::namedData(SummaryData::class),
         ], DataExits::wrongBaseIn([base_path(self::FIXTURE)]));
     }
 

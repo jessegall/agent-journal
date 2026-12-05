@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
-import { choose } from "@/routes/setups";
 import type { AccountsPage } from "@generated/types/setups";
 import AddAccountWizard from "../../profiles/components/addAccount/AddAccountWizard.vue";
 import type { WizardRequest } from "../../profiles/signIn";
 import ResourceItem from "@components/list/ResourceItem.vue";
-import SetupItemList from "./partials/SetupItemList.vue";
-import SetupStep from "@components/setups/SetupStep.vue";
+import ActionCard from "@components/list/ActionCard.vue";
+import BoxedList from "@components/list/BoxedList.vue";
+import DriverIcon from "@components/icon/DriverIcon.vue";
+import { useAppContext } from "@/framework/appContext";
+import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import { chooseSetupStep } from "@components/setups/setupChoice";
 
 /**
  * The step that signs the owner in to an account for the agents: the accounts there are, the add-account wizard over
@@ -17,29 +19,43 @@ import SetupStep from "@components/setups/SetupStep.vue";
 const props = defineProps<AccountsPage>();
 
 const request = ref<WizardRequest | null>(null);
-
-function chooseStep(choice: string): void {
-    router.post(choose({ run: props.cursor.runId, choice }).url, { revision: props.cursor.revision });
-}
+const { driverLabel } = useAppContext();
+const hasAccounts = computed(() => props.accountItems.length > 0);
 </script>
 
 <template>
-    <SetupStep
-        :cursor="cursor"
-        :title="title"
-        :line="line"
-        :action-label="accountItems.length > 0 ? continueLabel : skipLabel"
-        @act="chooseStep(continueChoice)"
-    >
-        <template v-if="accountItems.length > 0">
-            <SetupItemList :items="accountItems" :key-of="(account) => account.key" data-setup-accounts>
-                <template #default="{ item }"
-                    ><div class="px-3 py-2"><ResourceItem :item="item" /></div
-                ></template>
-            </SetupItemList>
+    <SetupStepLayout :cursor="cursor" :layout="layout">
+        <template v-if="hasAccounts">
+            <BoxedList :items="accountItems" :key-of="(account) => account.key" data-setup-accounts>
+                <template #default="{ item }"><ResourceItem :item="item" /></template>
+            </BoxedList>
         </template>
-        <Button variant="bordered" data-setup-add-account @click="request = { kind: 'new' }">{{ addLabel }}</Button>
-        <Button variant="ghost" size="sm" data-setup-back @click="chooseStep(backChoice)">{{ backLabel }}</Button>
+        <template v-else>
+            <nav class="flex flex-col gap-2.5" :aria-label="layout.title" data-setup-drivers>
+                <template v-for="choice in addForm.methods" :key="choice.driver">
+                    <ActionCard
+                        :title="driverLabel(choice.driver)"
+                        :line="signInLine"
+                        :data-setup-driver="choice.driver"
+                        @click="request = { kind: 'driver', driver: choice.driver }"
+                    >
+                        <template #mark><DriverIcon :driver="choice.driver" :size="18" /></template>
+                    </ActionCard>
+                </template>
+            </nav>
+        </template>
+        <template #actions>
+            <template v-if="hasAccounts">
+                <Button variant="ghost" data-setup-add-account @click="request = { kind: 'new' }">{{
+                    anotherLabel
+                }}</Button>
+            </template>
+            <template v-else>
+                <Button variant="ghost" data-setup-skip @click="chooseSetupStep(cursor, continueChoice)">{{
+                    skipLabel
+                }}</Button>
+            </template>
+        </template>
         <AddAccountWizard
             :request="request"
             :methods="addForm.methods"
@@ -48,5 +64,5 @@ function chooseStep(choice: string): void {
             account-form-prop="addForm"
             @close="request = null"
         />
-    </SetupStep>
+    </SetupStepLayout>
 </template>

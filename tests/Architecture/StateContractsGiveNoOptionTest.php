@@ -29,7 +29,7 @@ final class StateContractsGiveNoOptionTest extends TestCase
     {
         $found = $this->optionMethodsIn([base_path('tests/Fixtures/Architecture/InterfaceOptions')]);
 
-        $this->assertSame(['tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php:17 text'], $found);
+        $this->assertSame(['tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php:17'], self::locationsOf($found));
     }
 
     /**

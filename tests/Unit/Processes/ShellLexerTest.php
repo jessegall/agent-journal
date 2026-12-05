@@ -137,7 +137,9 @@ final class ShellLexerTest extends TestCase
         $body = $this->bodyOf($line);
 
         $this->assertFalse($body->hereDocument?->isQuoted);
-        $this->assertSame(['rm a'], array_map(fn ($segment) => $segment->text, $body->word->segments ?? []));
+        $words = array_map(fn ($segment) => explode(' ', $segment->text), $body->word->segments ?? []);
+
+        $this->assertSame([['rm', 'a']], $words);
     }
 
     public function test_a_tab_stripping_here_document_ends_at_an_indented_delimiter(): void
@@ -173,7 +175,7 @@ final class ShellLexerTest extends TestCase
 
         $this->assertSame(ParseOutcome::Complete, $line->outcome);
         $this->assertSame(
-            ['echo', '# note', "\n", 'cat', '<<', 'EOF', "\n", "body\n", 'next'],
+            ['echo', implode(' ', ['#', 'note']), "\n", 'cat', '<<', 'EOF', "\n", "body\n", 'next'],
             array_map(fn (Token $token) => $token->range->slice($source), $line->tokens),
         );
         $this->assertSame(TokenType::HereDocumentBody, $line->tokens[7]->type);

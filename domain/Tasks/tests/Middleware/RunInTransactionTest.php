@@ -94,7 +94,9 @@ final class RunInTransactionTest extends TestCase
     private array $receivedAt = [];
 
     /**
-     * @var list<string>
+     * Each fact received, as its class and the name a rename carries.
+     *
+     * @var list<list<string>>
      */
     private array $received = [];
 
@@ -882,7 +884,7 @@ final class RunInTransactionTest extends TestCase
         });
 
         $this->assertSame([], $receivedInside);
-        $this->assertSame(['renamed first', 'noted'], $this->received);
+        $this->assertSame([[RowRenamed::class, 'first'], [RowNoted::class]], $this->received);
     }
 
     public function test_a_refusing_transaction_listener_rolls_back_and_its_refusal_reaches_the_caller(): void
@@ -1072,8 +1074,8 @@ final class RunInTransactionTest extends TestCase
         $required = [RowRenamed::class => [NotesFirstRename::class.'@handle']];
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry($required));
         $dispatcher = $this->app->make(Dispatcher::class);
-        $dispatcher->listen(RowRenamed::class, fn (RowRenamed $renamed) => $this->received[] = "renamed {$renamed->name}");
-        $dispatcher->listen(RowNoted::class, fn () => $this->received[] = 'noted');
+        $dispatcher->listen(RowRenamed::class, fn (RowRenamed $renamed) => $this->received[] = [RowRenamed::class, $renamed->name]);
+        $dispatcher->listen(RowNoted::class, fn () => $this->received[] = [RowNoted::class]);
     }
 
     /**

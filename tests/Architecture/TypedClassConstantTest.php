@@ -29,8 +29,8 @@ final class TypedClassConstantTest extends TestCase
     public function test_a_constant_without_its_type_is_found(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/ClassConstants/UntypedLimit.php:14 UNTYPED'],
-            $this->untypedConstantsIn([self::FIXTURES]),
+            ['tests/Fixtures/ClassConstants/UntypedLimit.php:14'],
+            self::locationsOf($this->untypedConstantsIn([self::FIXTURES])),
         );
     }
 

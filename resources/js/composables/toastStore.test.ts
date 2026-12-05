@@ -3,7 +3,7 @@ import { INDIVIDUAL_LIMIT, SUCCESS_MILLISECONDS, toastStore } from "./toastStore
 import type { ToastOutcome } from "./toastStore";
 
 function outcome(number: number, type: ToastOutcome["type"] = "success"): ToastOutcome {
-    return { key: `run-${number}`, type, title: `Run ${number} finished`, href: `/processes/runs/${number}/outcome` };
+    return { key: `run-${number}`, type, title: `Run ${number} finished`, href: `/processes/runs/${number}/outcome`, projectId: null };
 }
 
 describe("toastStore", () => {

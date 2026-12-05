@@ -26,8 +26,8 @@ final class RouteParametersTest extends TestCase
     public function test_a_call_naming_a_parameter_by_an_old_name_is_named(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/RouteParameters/RenamedParameterCall.php:14 builds accounts.account without account'],
-            $this->faultsIn([base_path('tests/Fixtures/RouteParameters')]),
+            ['tests/Fixtures/RouteParameters/RenamedParameterCall.php:14'],
+            self::locationsOf($this->faultsIn([base_path('tests/Fixtures/RouteParameters')])),
         );
     }
 

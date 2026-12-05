@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\PageObject;
-use App\Http\Pages\Setups\Data\SetupCursorData;
+use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\AwaitedAttemptResolver;
-use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
 use App\Projects\Data\ProjectExportAttemptData;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,61 +16,38 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * it reports, which the page then confirms.
  */
 #[TypeScript]
-final class LocalCommandPage extends PageObject
+final class LocalCommandPage extends SetupStepPage
 {
     public const string COMPONENT = 'setups/LocalCommand';
-
-    public string $title;
-
-    public string $line;
 
     /**
      * @var list<string>
      */
     public array $instructions;
 
-    public string $issueLabel;
+    public string $commandLabel;
 
-    public string $waitingLine;
+    public string $issueLabel;
 
     public string $connectingLine;
 
     public string $expiredLine;
 
-    public string $backChoice;
-
-    public string $repositoryChoice;
-
-    public string $repositoryLabel;
-
-    public string $backLabel;
-
     #[Resolver(AwaitedAttemptResolver::class)]
     public ProjectExportAttemptData|Optional $awaitedAttempt;
 
-    public function __construct(
-        #[Resolver(SetupCursorResolver::class)]
-        public readonly SetupCursorData $cursor,
-    ) {
-        $this->title = 'Use your local project';
-
-        $this->line = 'Your agents work in the project on your machine, with your own Claude Code or Codex, while the '
-            .'journal drives them.';
-
+    public function __construct()
+    {
         $this->instructions = [
-            'Open a terminal in your project folder.',
-            'Copy the command below and run it there.',
-            'Come back here: the journal connects the folder as soon as your machine reports it.',
+            "Agents run in your project's folder.",
+            'They use your Claude Code or Codex login.',
+            'Your machine must be on while they work.',
         ];
 
-        $this->issueLabel = 'Show the command';
-        $this->waitingLine = 'Waiting for your machine to report the folder';
+        $this->commandLabel = "Run this in your project's folder:";
+        $this->issueLabel = 'Show a new command';
         $this->connectingLine = 'Connecting the folder your machine reported';
-        $this->expiredLine = 'This command has expired. Show a new one to try again.';
-        $this->backChoice = 'back';
-        $this->repositoryChoice = 'repository';
-        $this->repositoryLabel = 'Start from a GitHub repository instead';
-        $this->backLabel = 'Back';
+        $this->expiredLine = 'This command has expired.';
     }
 
     public function component(): string
@@ -80,9 +55,24 @@ final class LocalCommandPage extends PageObject
         return self::COMPONENT;
     }
 
-    protected function tabTitle(): string
+    protected function title(): string
     {
-        return $this->title;
+        return 'Local project';
+    }
+
+    protected function line(): string
+    {
+        return 'Runs on your machine. Nothing is copied.';
+    }
+
+    protected function back(): SetupActionData
+    {
+        return new SetupActionData('Back', 'back');
+    }
+
+    protected function isWide(): bool
+    {
+        return true;
     }
 
     protected function liveProps(): array

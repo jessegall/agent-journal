@@ -60,7 +60,10 @@ final class ProblemHelpTest extends TestCase
     {
         $page = $this->help()->page($this->owner, $this->picker(['helpQuery' => 'agent 3']));
 
-        $this->assertSame(['Agent 3'], array_map(fn ($recipient) => $recipient->label, $page->recipients));
+        $this->assertSame(
+            [$this->journal->agentCalled('Agent 3')->name],
+            array_map(fn ($recipient) => $recipient->label, $page->recipients),
+        );
     }
 
     public function test_without_chat_the_picker_reads_nothing(): void

@@ -10,7 +10,6 @@ use App\Notifications\Dtos\NotificationLink;
 use App\Processes\Concerns\LinksTargetsOneByOne;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Repositories\Support\RunOutcomeSummaries;
-use App\Projects\Dtos\ProjectSelection;
 use PhpOption\Option;
 
 /**
@@ -41,12 +40,9 @@ final readonly class RunNotificationTargetQuery implements NotificationTargetQue
 
     private function linkOf(RunOutcomeSummaryData $summary): NotificationLink
     {
-        $address = $this->pages->addressOf(self::OUTCOME_PAGE, [
-            'run' => $summary->runId,
-            ProjectSelection::ADDRESS_PARAMETER => $summary->projectId,
-        ]);
+        $address = $this->pages->addressOf(self::OUTCOME_PAGE, ['run' => $summary->runId]);
 
-        return new NotificationLink($summary->label, $address);
+        return new NotificationLink($summary->label, $address, $summary->projectId);
     }
 
     public function disclosesMissing(): bool

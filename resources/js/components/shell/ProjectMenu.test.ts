@@ -11,6 +11,7 @@ const page = reactive({
             { id: "01jd8x0g9m3qz6v4k2t7r5w1cb", key: "site-a", label: "Site" },
             { id: "01jd8x0g9m3qz6v4k2t7r5w1cc", key: "site-b", label: "Site" },
         ] as { id: string; key: string; label: string }[] | undefined,
+        selectedProject: null as string | null,
     },
 });
 const visits: string[] = [];
@@ -20,7 +21,11 @@ vi.mock("@inertiajs/vue3", () => ({
     router: {
         on: () => undefined,
         cancelAll: () => undefined,
-        visit: (address: string) => visits.push(address),
+        visit: (address: string) => {
+            visits.push(address);
+            // The server draws the page again for the choice the visit names.
+            page.props.selectedProject = window.sessionStorage.getItem("journal.project");
+        },
     },
 }));
 
@@ -53,7 +58,8 @@ describe("the project menu", () => {
 
         await view.findAll('[role="menuitemradio"]')[2].trigger("click");
 
-        expect(visits).toEqual(["/?project=01jd8x0g9m3qz6v4k2t7r5w1cb"]);
+        expect(visits).toEqual(["/"]);
+        await view.vm.$nextTick();
         expect(view.get("button").text()).toContain("Site · site-a");
     });
 

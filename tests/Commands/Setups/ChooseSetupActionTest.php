@@ -28,7 +28,7 @@ final class ChooseSetupActionTest extends TestCase
         $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'continue'));
 
         $run->refresh();
-        $this->assertSame(['machine-folder', 2], [$run->step_key, $run->revision]);
+        $this->assertSame(['connect', 2], [$run->step_key, $run->revision]);
     }
 
     public function test_a_choice_the_step_does_not_offer_is_refused(): void

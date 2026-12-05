@@ -8,7 +8,7 @@ import DebugLines from "./DebugLines.vue";
 import type { DockCardEnvelope } from "@shared/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
 import { entriesByMessage, reactionsByMessage, type ReactionCount } from "../../../chatEntries";
-import type { ChatEntryData, MessageEntryData, ParticipantData } from "@generated/types/chat";
+import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
 import type { ConversationIntent, ReplyTarget } from "../../../composables/useConversationIntents";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
 import { useChatScroll } from "../../../composables/useChatScroll";
@@ -32,7 +32,6 @@ const props = withDefaults(
         refused: { entry: RecoveryEntry; reason: string }[];
         // The viewing actor as type:id, the author of the viewer's own entries.
         viewer: string;
-        participants: ParticipantData[];
         // The page prop a send or an answer reads again.
         conversationProp: string;
         // The chat the entries are in, which a reaction names.
@@ -201,11 +200,11 @@ function nameOf(entry: ChatEntryData): string {
 }
 
 /**
- * The driver an agent wrote an entry on, kept with its message; for an entry without one, the driver the roster names
- * for its author now. A user has none.
+ * The driver an agent wrote an entry on, kept with its message; none when its message recorded none, and none for a
+ * user.
  */
 function driverOf(entry: ChatEntryData): string | null {
-    return entry.message?.driverKey ?? props.participants.find((member) => member.actor === entry.author)?.driver ?? null;
+    return entry.message?.driverKey ?? null;
 }
 
 /** What a screen reader says for a message: who wrote it, with the driver for an agent. */
@@ -285,6 +284,7 @@ const isEmpty = computed(
                                     :label="rowLabel(entry)"
                                     :name="nameOf(entry)"
                                     :driver="driverOf(entry)"
+                                    :author-type="entry.authorType"
                                     :original="originalOf(entry.message)"
                                     :reactions="reactionsOf(entry.message)"
                                     :viewer="viewer"

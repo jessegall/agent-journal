@@ -61,4 +61,14 @@ final readonly class Setup
 
         return (int) array_search($key, $keys, true) + 1;
     }
+
+    /**
+     * How many stages the setup counts its steps in; none when no step names one.
+     */
+    public function stageCount(): int
+    {
+        $stages = array_map(static fn (SetupStep $step): int => $step->stage ?? 0, $this->steps);
+
+        return max($stages);
+    }
 }

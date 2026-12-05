@@ -37,6 +37,6 @@ final class WireArraysTest extends TestCase
 
         $targets = array_column(ScanCache::findings(new WireArrayScan(), [$fixture]), 'target');
 
-        $this->assertSame(['new JsonResponse', 'ToolResult::succeeded'], $targets);
+        $this->assertSame(['JsonResponse', 'ToolResult::succeeded'], $targets);
     }
 }

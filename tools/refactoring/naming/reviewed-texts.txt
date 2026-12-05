@@ -2,7 +2,7 @@ ${diagnostic.code}: ${diagnostic.message}
 ${gathered.length} new outcomes
 ${node.label} · ${props.lineLabel(node.line)}
 ${option.description} ${option.billingNote}
-, on any machine, and run this command.
+${props.service} CLI on your machine
 0 ? say("revision", { revision, version: working.workingVersion }) : say("firstRevision") }}
 01JPAGEREQUESTMESSAGE00000
 1 day
@@ -13,11 +13,11 @@ ${option.description} ${option.billingNote}
 4xx
 5xx
 7 days
-A note for it (optional)
 A sample run: it shows what the command does and gives no result.
 A share of a {{ target.recordType }}.
 Access
 Account
+Account connected
 Accounts
 Activate this bundle
 Active
@@ -27,12 +27,11 @@ Add a skill
 Add an account
 Add another
 Add it as a new account
-Add project
 Add to project
 Agent
 Agent containers
-Agent pages
 Agents
+Agents can now work on it.
 Agents can use this skill when needed.
 Agents cannot use this skill.
 Agents in this project
@@ -42,15 +41,12 @@ Agents' worktrees
 All
 All caught up
 All states
-All {{ total }}
 Allow one sample run of this exact line
 Always on
 Any
-Any machine
 Anywhere
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
-Ask for help
 Attempt
 Audit
 Back
@@ -70,23 +66,24 @@ Checked reader revision
 Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
 Choices
-Choose a GitHub repo
 Choose a connection method to try again.
 Choose a folder
 Choose a folder on this machine.
 Choose a project
+Choose a repository
 Choose a source:
 Choose a way to sign in to continue.
 Choose another repository
 Choose another way
+Choose how to connect.
 Choose one
 Choose the folder agents should work in
 Classifying a command does not allow it to run.
 Claude Code
 Clear filters
 Clear search
-Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
+Clone a repository into a new project.
 Clone stopped
 Cloning the repository
 Cloning the repository…
@@ -107,8 +104,15 @@ Confirm folder
 Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be unavailable for a moment.
 Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.
 Connect GitHub to see your repositories
+Connect a GitHub repository
+Connect a project
+Connect a project on your machine.
 Connect again
+Connect an account
+Connect another project
+Connect to GitHub
 Connect using CLI
+Connect your local project
 Connected
 Connecting
 Containers appear while an agent takes a turn, an account signs in or a project folder is managed.
@@ -151,16 +155,13 @@ Driver
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
 Duration
-Earlier fixes
 Edit
 Effort
 Email
 End session
 Engine
 Enter this code there when it asks.
-Errors {{ summary.errors }}
 Every agent works in this project.
-Every host reaches the journal and runs its release, and nothing else needs your attention.
 Every profile reads it
 Every request the journal serves shows here as it arrives, newest first.
 Every skill is added
@@ -169,12 +170,10 @@ Examples
 Exceptional work
 Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Exited (${exit})
+Expires at {{ expiryTime }}
 Expires before
 Failed
-Find
-Find an agent
 First
-Fixed for you
 Fixed public address
 Folder
 Follow the system color scheme
@@ -190,13 +189,10 @@ Global
 Go to Integrations
 Headers
 Health
-Hide it until it changes
 Hide pop-ups for now
 Hide this notice
 How to sign in
 Idle
-Ignore
-Ignored
 In the panel
 Interrupt
 Interrupting
@@ -216,7 +212,6 @@ KiB
 Last
 Last worked
 Leave blank to keep the stored one
-Link a folder already on this machine.
 Link a folder from your machine instead.
 Linked
 Linked records
@@ -226,6 +221,7 @@ Load older
 Loading
 Loading more…
 Loading notifications…
+Local project
 Log lines
 Looking for {{ search.name }} on this machine…
 Looking for {{ searchName }} on this machine…
@@ -243,9 +239,7 @@ Menus and lists
 Method
 Model
 Module bundles waiting
-More
 More actions
-More agents
 More pages
 NOT
 Name
@@ -282,14 +276,12 @@ No share uses this gateway.
 No shares yet.
 No skills yet
 No sources are available to search.
-No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
 Not filled in yet: {{ revision.missingFields.join(", ") }}
 Not reporting
 Not run yet.
 Not shared yet
 Notable
 Nothing matches
-Nothing needs you
 Notifications
 Off
 Offline: start the sharing service.
@@ -305,13 +297,10 @@ Only the most recent lines are available here.
 Only when you ask for it.
 Open
 Open ${item.label}
-Open a terminal in
-Open a terminal in the folder you want to add, on any machine, and run this command.
 Open folder chooser
 Open full run
 Open it on Skills
 Open keyboard help
-Open the chat
 Open the draft
 Open the {{ label }} sign-in page and sign in.
 Open ↗
@@ -332,12 +321,12 @@ Package install
 Page {{ page }} of {{ lastPage }}
 Pages
 Password
-Paste a token
-Paste a token you made on ${props.service}.
+Paste a token from ${props.service}.
 Paste it below and send it.
 Path
 Path or route
 Payload
+Personal access token
 Pool empty
 Pool too large
 Preview saved; it can be confirmed until
@@ -348,6 +337,7 @@ Process control
 Profile
 Profiles
 Project
+Project connected
 Projects
 Proposal
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
@@ -371,12 +361,10 @@ Reader proof
 Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision }}: {{ reader.proofs.length === 0 ? "not checked yet" : reader.proofs.join("; ") }}
 Readers
 Readers and proofs
-Reading problems
 Reading services
 Reading the log…
 Reading the questions
 Reading your repositories
-Reading {{ group.label }}
 Reading, sorting and small chores.
 Ready
 Ready to add on this machine
@@ -418,10 +406,11 @@ Rows
 Rows show here.
 Rule in use: {{ data.activeRevision === 0 ? "none yet" : `revision ${data.activeRevision}` }}
 Rules
-Run a one-time command inside the folder.
-Run one line on a machine where the ${props.service} CLI is signed in.
+Run one command on your machine.
 Run outcome
+Run this in
 Run this in a terminal on a machine where the {{ service }} CLI is signed in. It names the login and asks once before it connects.
+Run this in your project's folder:
 Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.segments.join("; ") }}
 Running
@@ -443,19 +432,17 @@ Search your repositories
 Search {{ source.label }}
 Searching
 Secrets
-Send
+Select a project from your files.
 Send code
 Services
 Session history
 Setups
-Severity
 Share
 Share details
 Share for
 Share gateways
 Share {{ share.number }} · {{ share.status }}
 Shares
-Show again
 Show all shares
 Show in notifications
 Show more
@@ -463,7 +450,6 @@ Show or hide the sidebar
 Show pop-ups again
 Show problems
 Show the account
-Show them again
 Showing {{ count(page.matching) }} of {{ count(page.total) }}
 Shown in the account list and the agent bar.
 Sign in
@@ -473,14 +459,12 @@ Sign-in
 Signed in as {{ accountIdentity }}.
 Simplest work
 Since
-Since {{ clock.format(new Date(problem.since)) }}
 Skill · {{ skill.source }}
 Skills
 Slow only
 Slow: {{ milliseconds(slowBy) }} over the slow mark
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
 Start again
-Start from a repository on GitHub.
 Start it on the machine with
 Start refused
 Started by
@@ -509,7 +493,6 @@ That conversation was for other work; start a new conversation instead.
 That item is no longer available.
 The address is not available.
 The agent daemon is not reporting
-The agent gets the problem, what happened and what was tried in its chat.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
@@ -517,7 +500,6 @@ The gateway provider can see the public address and everything a share shows.
 The journal did not answer. Requests are still recorded.
 The journal looks for the folder in the installation’s search folders.
 The log could not be read
-The page before
 The project has no rule of its own yet.
 The rule in use
 The search could not be completed.
@@ -528,7 +510,6 @@ This cannot be shown here.
 This command stopped working
 This driver cannot run in a container.
 This item is unavailable
-This machine
 This request carried no payload.
 This run was removed.
 This search expired.
@@ -548,7 +529,6 @@ Update share {{ liveShare.number }}
 Updating
 Usage
 Usage unavailable
-Use the ${props.service} CLI
 Use the dark color scheme
 Use the light color scheme
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
@@ -559,20 +539,18 @@ Version control
 Views
 Waiting
 Waiting for sign-in
-Waiting for the command. It works once, until {{ expiryTime }}.
 Waiting for the updater
 Waiting for you to finish on the {{ label }} sign-in page…
-Warnings {{ summary.warnings }}
+Waiting for you to run the command
+Welcome to your journal
 What
 What it says
 What the journal is and how to read and write its records.
-What to do
 When
-Where are the project’s files?
+Where is your project?
 Where the request stands
 Where to get it.
 Who
-Who helps
 Why
 Working
 Write
@@ -581,6 +559,8 @@ You can approve once the request is ready for review; a check first needs a chec
 You can change it later from the list.
 You can close this dialog and see the clone’s progress in Projects.
 You can close this window: the sign-in keeps waiting. Resume it from the Accounts header.
+You're all caught up
+You're ready
 Your last answer did not arrive. Paste it again.
 Your last code did not arrive. Paste it again.
 Your repositories
@@ -590,17 +570,13 @@ a sharing gateway's program in the host's tool folders
 as {{ sample.approvedClasses.join(", ") }}
 characters
 classes
-cleared
 depth
 docker compose --profile updater up -d updater
 docker compose logs {{ service.name }}
 effort
-errors
 executable segments
 exit %s: %s when %s
 field
-fixed
-ignored
 in the list.
 in {{ problem.stream }} bytes {{ problem.start }} to {{ problem.end }}:
 is saved as a {{ driverLabel(driver) }} account.
@@ -611,23 +587,19 @@ model
 ms
 no exit code checked yet: every exit counts as a failure
 no grant
-open its chat
 program
 projects
 purpose
 reader required
-revision
 route {{ row.routeName }}
 segments
 selected
-sha256
 shapes
 the classified command's own file system: its folder, tools and worktree
 the host's own account folders, written by the host tools without the application
 the host's secret file the sign-in runner is given
 tools
 unresolved
-warnings
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ form.guidedWay }} instead
 {{ index
@@ -645,5 +617,4 @@ warnings
 · sign-in page
 ← Stay
 ↑ ↓ choose · Enter runs it · Esc closes
-↑ ↓ move · Esc closes
 ✓ {{ method.title }} works.

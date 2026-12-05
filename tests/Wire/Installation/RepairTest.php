@@ -16,6 +16,11 @@ final class RepairTest extends TestCase
 {
     private const string WEB = 'web';
 
+    /**
+     * The role the recorded compose file labels the web service with.
+     */
+    private const string WEB_ROLE = 'Front door';
+
     private const string STEP = 'agent-images';
 
     private const string START_SERVICE = 'up -d --wait --wait-timeout 120 web';
@@ -62,7 +67,7 @@ final class RepairTest extends TestCase
                 ],
                 [
                     'name' => self::WEB, 'type' => 'service', 'state' => 'healthy',
-                    'role' => 'Front door', 'health' => 'healthy', 'startedAt' => '2026-12-03T11:52:16.549257395Z',
+                    'role' => self::WEB_ROLE, 'health' => 'healthy', 'startedAt' => '2026-12-03T11:52:16.549257395Z',
                     'restarts' => 0,
                 ],
             ],

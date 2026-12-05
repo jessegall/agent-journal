@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { projectHeaders } from "@/composables/useProject";
 import type { NotificationItem } from "@/generated/types/core";
 import { Link } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
@@ -42,6 +43,7 @@ const isUnread = computed(() => props.item.readAt === null);
                 <template v-if="item.target">
                     <Link
                         :href="item.target.url"
+                        :headers="projectHeaders(item.target.projectId)"
                         :data-open="item.id"
                         :aria-label="`Open ${item.title}`"
                         class="underline"

@@ -17,9 +17,17 @@ final class ShownShellLine extends Dto
     public static function of(string $line): string
     {
         if (preg_match(self::SECRET_WORDS, $line) === 1) {
-            return strtok($line, " \t\n").' with a private value';
+            return self::hidden(strtok($line, " \t\n"));
         }
 
         return $line;
+    }
+
+    /**
+     * The line shown for a program whose line holds a private value: its name and nothing of the value.
+     */
+    public static function hidden(string $program): string
+    {
+        return "{$program} with a private value";
     }
 }

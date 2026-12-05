@@ -22,6 +22,7 @@ function pageOf(unread: number, readAt: string | null): NotificationPage {
                     key: "chat.question",
                     id: "message-1",
                     url: "/chat?question=message-1",
+                    projectId: null,
                 },
             },
         ],
@@ -59,14 +60,14 @@ describe("NotificationList", () => {
             items: [],
         });
 
-        expect(list.text()).toContain("Nothing needs you");
+        expect(list.text()).toContain("You're all caught up");
     });
 
     it("shows a failed first load with Retry and never an empty list", () => {
         const list = listOf("failed", null);
 
         expect(list.text()).toContain("Couldn't load notifications");
-        expect(list.text()).not.toContain("Nothing needs you");
+        expect(list.text()).not.toContain("You're all caught up");
         expect(list.find("button").text()).toBe("Retry");
     });
 

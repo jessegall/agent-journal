@@ -23,4 +23,14 @@ final readonly class Violation
     {
         return $this->type->reason($this);
     }
+
+    /**
+     * Where it is, what kind it is, what it names and whose that is, which a fixture compares without the wording.
+     *
+     * @return array{int, ViolationType, string, string}
+     */
+    public function key(): array
+    {
+        return [$this->line, $this->type, $this->subject, $this->owner];
+    }
 }

@@ -85,12 +85,13 @@ final class CommentOnDocumentTest extends TestCase
 
     public function test_a_comment_by_number_lands_on_the_document_as_its_author(): void
     {
-        $commentId = $this->journal->run(new CommentOnDocumentCommand('1', 'Looks good.'));
+        $body = 'Looks good.';
+        $commentId = $this->journal->run(new CommentOnDocumentCommand('1', $body));
 
         $comment = Comment::query()->findOrFail($commentId);
 
         $this->assertSame(
-            [Document::linkType(), Document::query()->sole()->id, 'Looks good.', $this->journal->ownerUser()->id],
+            [Document::linkType(), Document::query()->sole()->id, $body, $this->journal->ownerUser()->id],
             [$comment->target_type, $comment->target_id, $comment->body, $comment->author_id],
         );
     }
@@ -108,17 +109,20 @@ final class CommentOnDocumentTest extends TestCase
 
     public function test_a_user_comments_on_the_whole_document_and_on_an_exact_quote_without_changing_it(): void
     {
-        $this->comment('Looks right.', WholeRecord::Record);
-        $this->comment('Which editor?', TextRange::quote('1', 2, 2, 'the editor', 5, 15));
+        $reply = 'Looks right.';
+        $question = 'Which editor?';
+        $quote = 'the editor';
+        $this->comment($reply, WholeRecord::Record);
+        $this->comment($question, TextRange::quote('1', 2, 2, $quote, 5, 15));
 
         $items = $this->comments()->list($this->document(), new IdListPage())->comments;
 
-        $this->assertSame(['Looks right.', 'Which editor?'], array_map(fn ($item) => $item->comment->body, $items));
+        $this->assertSame([$reply, $question], array_map(fn ($item) => $item->comment->body, $items));
 
         $this->assertInstanceOf(RecordCommentView::class, $items[0]);
         $this->assertInstanceOf(TextCommentView::class, $items[1]);
 
-        $this->assertSame(['1', 'the editor'], [$items[1]->anchor->versionId, $items[1]->anchor->quote]);
+        $this->assertSame(['1', $quote], [$items[1]->anchor->versionId, $items[1]->anchor->quote]);
 
         $this->assertSame('1', $this->documents()->show(1)->revision);
     }

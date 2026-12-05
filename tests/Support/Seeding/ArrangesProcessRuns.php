@@ -30,6 +30,11 @@ use Tests\Support\Seeding\Exceptions\FixtureRefused;
 trait ArrangesProcessRuns
 {
     /**
+     * The host every arranged segment runs on.
+     */
+    public const string PROCESS_HOST = 'test host';
+
+    /**
      * @var array<string, string> each run's id by its name
      */
     private array $processRunIds = [];
@@ -87,7 +92,7 @@ trait ArrangesProcessRuns
      */
     public function runningSegment(string $name, SegmentKey $segment): self
     {
-        SegmentRun::create($this->processRunCalled($name), $segment)->start('test host', 1);
+        SegmentRun::create($this->processRunCalled($name), $segment)->start(self::PROCESS_HOST, 1);
 
         return $this;
     }

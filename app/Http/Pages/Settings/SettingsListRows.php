@@ -2,24 +2,23 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Settings\Resolvers;
+namespace App\Http\Pages\Settings;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Data\ListPageLayoutData;
-use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\Resolver;
-use App\Http\Pages\Settings\SettingsPage;
+use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
+use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
 use App\Http\Pages\Setups\SetupsPage;
 use App\Http\View\Settings\SettingRowView;
 use App\Http\View\Settings\SettingsGroupView;
 use App\Settings\Setting\SettingRegistry;
 
 /**
- * @extends Resolver<ListPageLayoutData>
+ * The rows the Settings list shows: each group of settings, and the diagnostics and setups pages beside them.
  */
-final class SettingsLayoutResolver extends Resolver
+final class SettingsListRows
 {
     private const string DOMAIN_SWITCH = 'domain_';
 
@@ -29,7 +28,12 @@ final class SettingsLayoutResolver extends Resolver
         private readonly SetupRequiredResolver $setup,
     ) {}
 
-    public function resolve(): ListPageLayoutData
+    /**
+     * A row per group of settings, then the request log, the services and the setups once any group is there.
+     *
+     * @return list<ListPageItemData>
+     */
+    public function rows(): array
     {
         $groups = $this->groups->resolve();
         $rows = array_map($this->rowOf(...), $groups);
@@ -44,20 +48,24 @@ final class SettingsLayoutResolver extends Resolver
             $rows[] = $this->setupsRow();
         }
 
-        $section = $this->section->resolve();
-        $selected = $section === '' ? ($groups[0]->key ?? null) : $section;
-
-        return ListPageLayoutData::forRows(
-            SettingsPage::TITLE,
-            route(SettingsPage::ROUTE, absolute: false),
-            $rows,
-            $this->emptyNotice(),
-            new PageActionSetData(),
-            $selected,
-        );
+        return $rows;
     }
 
-    private function emptyNotice(): PageNoticeData
+    /**
+     * The section shown, or the first group of settings when the page opens on none.
+     */
+    public function selectedKey(): string|null
+    {
+        $section = $this->section->resolve();
+
+        if ($section === '') {
+            return ($this->groups->resolve()[0]->key ?? null);
+        }
+
+        return $section;
+    }
+
+    public function emptyNotice(): PageNoticeData
     {
         if ($this->setup->resolve()) {
             $line = 'They show here once the journal has set them up.';
@@ -91,7 +99,13 @@ final class SettingsLayoutResolver extends Resolver
     {
         $href = route(SetupsPage::ROUTE, absolute: false);
 
-        return new ListPageItemData('setups', 'Setups', 'Welcome and feature setups', $href, groupLabel: 'This journal');
+        return ListPageItemData::from([
+            'key' => 'setups',
+            'label' => 'Setups',
+            'line' => 'Welcome and feature setups',
+            'href' => $href,
+            'groupLabel' => 'This journal',
+        ]);
     }
 
     private function row(
@@ -102,13 +116,13 @@ final class SettingsLayoutResolver extends Resolver
         string $href,
         string|null $mark = null,
     ): ListPageItemData {
-        return new ListPageItemData(
-            $key,
-            $label,
-            $line,
-            $href,
-            markLabel: $mark,
-            groupLabel: $heading,
-        );
+        return ListPageItemData::from([
+            'key' => $key,
+            'label' => $label,
+            'line' => $line,
+            'href' => $href,
+            'markLabel' => $mark,
+            'groupLabel' => $heading,
+        ]);
     }
 }

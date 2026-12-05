@@ -8,7 +8,8 @@ use App\Http\Pages\PageObject;
 use App\Setups\Exceptions\SetupRefused;
 
 /**
- * One step of a setup: the page it shows and where each of its choices leads; the last step is finished, not left.
+ * One step of a setup: the page it shows, where each of its choices leads and the stage of the setup it belongs to, if
+ * any; the last step is finished, not left.
  */
 final readonly class SetupStep
 {
@@ -16,6 +17,7 @@ final readonly class SetupStep
      * @param  class-string<PageObject>  $page
      * @param  array<string, string>  $choices  each choice the page offers, by name, and the key of the step it leads to
      * @param  array<string, string>  $outcomes  each outcome of what the step waits on, by name, and the step it leads to
+     * @param  int|null  $stage  the stage the step belongs to, counted from one; steps that are ways to one end share it
      */
     public function __construct(
         public string $key,
@@ -23,6 +25,7 @@ final readonly class SetupStep
         public array $choices,
         public array $outcomes,
         public bool $isLast,
+        public int|null $stage,
     ) {}
 
     /**
@@ -33,7 +36,7 @@ final readonly class SetupStep
      */
     public static function page(string $key, string $page, array $choices): self
     {
-        return new self($key, $page, $choices, [], false);
+        return new self($key, $page, $choices, [], false, null);
     }
 
     /**
@@ -45,7 +48,7 @@ final readonly class SetupStep
      */
     public static function waiting(string $key, string $page, array $choices, array $outcomes): self
     {
-        return new self($key, $page, $choices, $outcomes, false);
+        return new self($key, $page, $choices, $outcomes, false, null);
     }
 
     /**
@@ -55,7 +58,15 @@ final readonly class SetupStep
      */
     public static function last(string $key, string $page): self
     {
-        return new self($key, $page, [], [], true);
+        return new self($key, $page, [], [], true, null);
+    }
+
+    /**
+     * The same step, counted in the given stage of the setup.
+     */
+    public function atStage(int $stage): self
+    {
+        return clone ($this, ['stage' => $stage]);
     }
 
     /**

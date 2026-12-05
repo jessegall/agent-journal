@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { ref } from "vue";
-import Button from "@components/button/Button.vue";
+import { ref, useTemplateRef } from "vue";
 import LocalFolderPicker from "@components/projects/LocalFolderPicker.vue";
-import { choose, machineFolder } from "@/routes/setups";
+import { machineFolder } from "@/routes/setups";
 import type { FolderSearchData } from "@generated/types/connections";
 import type { MachineFolderPage } from "@generated/types/setups";
-import SetupStep from "@components/setups/SetupStep.vue";
+import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import { chooseSetupStep } from "@components/setups/setupChoice";
 
 /**
  * The step that connects a folder of the machine the journal runs on, with the same folder picker as Add project.
@@ -14,6 +14,7 @@ import SetupStep from "@components/setups/SetupStep.vue";
 const props = defineProps<MachineFolderPage & { folderSearch?: FolderSearchData | null }>();
 
 const notice = ref<string | null>(null);
+const picker = useTemplateRef<InstanceType<typeof LocalFolderPicker>>("picker");
 
 function connectFolder(searchId: string, path: string): void {
     router.post(
@@ -22,28 +23,23 @@ function connectFolder(searchId: string, path: string): void {
         { onError: (errors) => (notice.value = Object.values(errors).join(" ")) },
     );
 }
-
-function chooseStep(choice: string): void {
-    router.post(choose({ run: props.cursor.runId, choice }).url, { revision: props.cursor.revision });
-}
 </script>
 
 <template>
-    <SetupStep :cursor="cursor" :title="title" :line="line">
-        <div class="w-full" data-setup-machine-folder>
+    <SetupStepLayout :cursor="cursor" :layout="layout" @act="picker?.chooseFolder()">
+        <div class="w-full empty:hidden" data-setup-machine-folder>
             <LocalFolderPicker
+                ref="picker"
                 :search="folderSearch ?? null"
                 @confirm="connectFolder"
                 @notice="(text) => (notice = text)"
-                @cli="chooseStep(commandChoice)"
-            />
+                @cli="chooseSetupStep(cursor, commandChoice)"
+            >
+                <template #idle />
+            </LocalFolderPicker>
         </div>
         <template v-if="notice !== null">
-            <p role="status" class="text-small text-text-3" data-setup-notice>{{ notice }}</p>
+            <p role="status" class="m-0 text-small text-text-3" data-setup-notice>{{ notice }}</p>
         </template>
-        <Button variant="bare" data-setup-repository-choice @click="chooseStep(repositoryChoice)">{{
-            repositoryLabel
-        }}</Button>
-        <Button variant="ghost" size="sm" data-setup-back @click="chooseStep(backChoice)">{{ backLabel }}</Button>
-    </SetupStep>
+    </SetupStepLayout>
 </template>

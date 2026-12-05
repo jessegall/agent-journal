@@ -111,8 +111,8 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $events = $this->app->make(Dispatcher::class);
 
         foreach (self::MODELS as $model) {
-            $name = class_basename($model);
-            $events->listen("eloquent.saved: {$model}", fn () => $this->timeline[] = "saved {$name}");
+            $line = self::saved($model);
+            $events->listen("eloquent.saved: {$model}", fn () => $this->timeline[] = $line);
         }
 
         foreach (self::EVENTS as $event) {
@@ -138,16 +138,16 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $this->start($task);
 
         $this->assertSame([
-            'saved Task',
-            'saved TaskRun',
-            'saved Plan',
-            'saved AgentStackRow',
+            self::saved(Task::class),
+            self::saved(TaskRun::class),
+            self::saved(Plan::class),
+            self::saved(AgentStackRow::class),
             'commit',
-            'saved AgentStackRow',
+            self::saved(AgentStackRow::class),
             'commit',
             'TaskStarted',
             'PlanProgressChanged',
-            'saved AgentStackRow',
+            self::saved(AgentStackRow::class),
             'commit',
         ], $this->timeline);
     }
@@ -162,16 +162,16 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $this->app->make(StackTransaction::class)->run(fn () => $this->start($task));
 
         $this->assertSame([
-            'saved Task',
-            'saved TaskRun',
-            'saved Plan',
-            'saved AgentStackRow',
+            self::saved(Task::class),
+            self::saved(TaskRun::class),
+            self::saved(Plan::class),
+            self::saved(AgentStackRow::class),
             'commit',
-            'saved AgentStackRow',
+            self::saved(AgentStackRow::class),
             'commit',
             'TaskStarted',
             'PlanProgressChanged',
-            'saved AgentStackRow',
+            self::saved(AgentStackRow::class),
             'commit',
         ], $this->timeline);
     }
@@ -189,7 +189,7 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $this->start($task);
 
         $this->assertSame(
-            ['saved Task', 'saved AgentStackRow', 'commit', 'saved AgentStackRow', 'commit', 'TaskStarted'],
+            [self::saved(Task::class), self::saved(AgentStackRow::class), 'commit', self::saved(AgentStackRow::class), 'commit', 'TaskStarted'],
             $this->timeline,
         );
     }
@@ -207,11 +207,11 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
 
         $this->assertSame(
             [
-                'saved Task',
-                'saved TaskRun',
-                'saved AgentStackRow',
+                self::saved(Task::class),
+                self::saved(TaskRun::class),
+                self::saved(AgentStackRow::class),
                 'commit',
-                'saved AgentStackRow',
+                self::saved(AgentStackRow::class),
                 'commit',
                 'TaskStarted',
             ],
@@ -232,16 +232,16 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
         $this->finish($task);
 
         $this->assertSame([
-            'saved Task',
-            'saved TaskRun',
-            'saved Plan',
+            self::saved(Task::class),
+            self::saved(TaskRun::class),
+            self::saved(Plan::class),
             'commit',
             'TaskFinished',
-            'saved AgentStackRow',
+            self::saved(AgentStackRow::class),
             'commit',
             'commit',
             'PlanProgressChanged',
-            'saved AgentStackRow',
+            self::saved(AgentStackRow::class),
             'commit',
         ], $this->timeline);
     }
@@ -260,11 +260,11 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
 
         $this->assertSame(
             [
-                'saved Task',
-                'saved TaskRun',
+                self::saved(Task::class),
+                self::saved(TaskRun::class),
                 'commit',
                 'TaskFinished',
-                'saved AgentStackRow',
+                self::saved(AgentStackRow::class),
                 'commit',
                 'commit',
             ],
@@ -336,13 +336,13 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
 
         $this->assertSame(
             [
-                'saved Plan',
-                'saved Plan',
-                'saved AgentStackRow',
+                self::saved(Plan::class),
+                self::saved(Plan::class),
+                self::saved(AgentStackRow::class),
                 'commit',
                 'PlanStarted',
                 'PlanProgressChanged',
-                'saved AgentStackRow',
+                self::saved(AgentStackRow::class),
                 'commit',
             ],
             $first,
@@ -430,5 +430,15 @@ final class JournalCommandsBaselineTimelinesTest extends TestCase
     private function planStructure(): PlanStructureEditor
     {
         return $this->app->make(PlanStructureEditor::class);
+    }
+
+    /**
+     * The timeline line of a saved row of the model.
+     *
+     * @param  class-string  $model
+     */
+    private static function saved(string $model): string
+    {
+        return 'saved '.class_basename($model);
     }
 }

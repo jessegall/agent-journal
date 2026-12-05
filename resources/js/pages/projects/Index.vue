@@ -26,6 +26,13 @@ const props = defineProps<{
 }>();
 const addProject = useTemplateRef("addProject");
 
+/** Opens the project a folder just became, from the Add project dialog's last screen. */
+function openLinked(folderId: string): void {
+    const projectId = props.exportItems.find((folder) => folder.id === folderId)?.projectId ?? folderId;
+
+    router.visit(project(projectId).url);
+}
+
 /** The folder that is no project yet shown in the reader, chosen in the list on this page alone. */
 const shownFolderId = ref<string | null>(null);
 const shownFolder = computed(() => props.exportItems.find((folder) => folder.id === shownFolderId.value) ?? null);
@@ -63,5 +70,5 @@ const declaredLayout = computed(() => shownFolderId.value === null
         </template>
     </ListPageLayout>
     <AddProjectDialog ref="addProject" :exports="exportItems" :attempt="exportAttempt ?? null"
-        :github-account="githubAccount" :search="folderSearch" />
+        :github-account="githubAccount" :search="folderSearch" @linked="openLinked" />
 </template>

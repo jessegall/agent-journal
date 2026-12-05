@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AuthorType } from "@generated/types/chat";
 import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
 import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import RichText from "@components/Text/RichText.vue";
@@ -26,6 +27,7 @@ const props = defineProps<{
     label: string;
     name: string;
     driver: string | null;
+    authorType: AuthorType;
     // The entry of the message this one answers, when its page is loaded.
     original: ChatEntryData | undefined;
     reactions: ReactionCount[];
@@ -87,7 +89,7 @@ function react(emoji: string): void {
             </span>
         </template>
         <template v-if="!isSelf && !continuesRun">
-            <MessageHead :name="name" :driver="driver" :time="time">
+            <MessageHead :name="name" :driver="driver" :author-type="authorType" :time="time">
                 <template #actions>
                     <MessageActions ref="actions" :author-label="name" @react="react" @reply="emit('reply')" />
                 </template>

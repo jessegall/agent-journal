@@ -56,20 +56,21 @@ final class SkipTaskWaitTest extends TestCase
 
     public function test_a_skip_needs_a_reason_and_keeps_who_and_when(): void
     {
+        $skipReason = 'Done by hand.';
         $this->runCommand(new AddTaskWaitCommand($this->second->id, $this->first->id));
 
         $this->assertThrows(
             fn () => $this->runCommand(new SkipTaskWaitCommand($this->second->id, $this->first->id, '')),
         );
 
-        $this->runCommand(new SkipTaskWaitCommand($this->second->id, $this->first->id, 'Done by hand.'));
+        $this->runCommand(new SkipTaskWaitCommand($this->second->id, $this->first->id, $skipReason));
 
         $wait = TaskWait::findBetween($this->second->id, $this->first->id);
         $this->assertNotNull($wait?->skipped_at);
 
         $this->assertSame([
             $this->journal->ownerUser()->id,
-            'Done by hand.',
+            $skipReason,
         ], [
             $wait->skipped_by_id,
             $wait->skip_reason,

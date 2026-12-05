@@ -60,14 +60,15 @@ final class DocumentFixturesTest extends TestCase
 
     public function test_the_revision_of_a_number_is_that_revision_of_the_document(): void
     {
+        $body = 'Second words.';
         $documents = $this->journal->owner()->fixtures(DocumentFixtures::class)
             ->publishedDocument('Design', author: 'Owner', body: 'First words.')
-            ->revision('Design', author: 'Owner', body: 'Second words.');
+            ->revision('Design', author: 'Owner', body: $body);
 
         $revision = $documents->revisionOf('Design', 2);
 
         $this->assertSame(
-            [$documents->documentCalled('Design')->id, 'Second words.'],
+            [$documents->documentCalled('Design')->id, $body],
             [$revision->document_id, $revision->body],
         );
     }

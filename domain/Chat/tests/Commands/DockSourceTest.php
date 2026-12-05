@@ -167,6 +167,7 @@ final class DockSourceTest extends TestCase
 
     public function test_a_message_docked_from_its_row_replies_added_then_present_and_shows_its_first_line(): void
     {
+        $title = 'Build ready';
         $owner = $this->journal->ownerUser();
 
         $session = $this->journal->idleAgent('Dock builder')
@@ -176,7 +177,7 @@ final class DockSourceTest extends TestCase
         $message = $this->journal->inboxes()->postMessage(
             $this->journal->inboxes()->defaultOf(ActorReference::of($owner)),
             $owner,
-            "Build ready\nAll checks passed.",
+            "{$title}\nAll checks passed.",
         );
 
         $inboxId = $this->journal->fixtures(ChatFixtures::class)->pairChat(
@@ -190,7 +191,7 @@ final class DockSourceTest extends TestCase
         $this->assertSame(DockOutcome::Present, $this->runKeyed($dock, (string) Str::ulid())->outcome);
 
         $inbox = Inbox::query()->findOrFail($inboxId);
-        $this->assertSame(['Build ready'], $this->dockedTitles($inbox));
+        $this->assertSame([$title], $this->dockedTitles($inbox));
     }
 
     public function test_notes_docked_by_the_owner_and_an_agent_show_each_side_only_what_it_can_read(): void

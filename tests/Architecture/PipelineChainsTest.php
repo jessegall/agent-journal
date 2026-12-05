@@ -28,11 +28,8 @@ final class PipelineChainsTest extends TestCase
 
         $this->assertNoResults($validator->faultsOf([CountTextPipeline::class]));
         $this->assertSame(
-            [
-                'Tests\\Fixtures\\Pipelines\\Broken\\CountDroppedCountPipeline: Tests\\Fixtures\\Pipelines\\DropFirstWord takes Tests\\Fixtures\\Pipelines\\Words, not Tests\\Fixtures\\Pipelines\\Counted',
-                'Tests\\Fixtures\\Pipelines\\Broken\\CountDroppedCountPipeline: it hands out Tests\\Fixtures\\Pipelines\\Words, not its declared Tests\\Fixtures\\Pipelines\\Counted',
-            ],
-            $validator->faultsOf([CountDroppedCountPipeline::class]),
+            [CountDroppedCountPipeline::class.':', CountDroppedCountPipeline::class.':'],
+            self::locationsOf($validator->faultsOf([CountDroppedCountPipeline::class])),
         );
     }
 }

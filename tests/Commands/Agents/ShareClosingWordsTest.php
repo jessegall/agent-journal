@@ -24,23 +24,26 @@ final class ShareClosingWordsTest extends TestCase
 {
     use CommitsHookRows;
 
+    private const string BRIEF = 'Read the code.';
+
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Reader');
+        $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Reader', self::BRIEF);
     }
 
     public function test_a_subagents_closing_words_go_from_it_into_the_inbox_it_shares_with_its_parent(): void
     {
-        $this->journal->runAs('Reader', $this->sharing('Reader', 'Counted to five.'));
+        $words = 'Counted to five.';
+        $this->journal->runAs('Reader', $this->sharing('Reader', $words));
 
         $reader = $this->journal->agentCalled('Reader');
         $messages = $this->messagesIn($reader->findInboxSharedWithParent()->id);
 
-        $this->assertSame(['Read the code.', 'Counted to five.'], array_column($messages, 'body'));
+        $this->assertSame([self::BRIEF, $words], array_column($messages, 'body'));
         $this->assertTrue($messages[1]->sender->isSameAs(ActorReference::of($reader)));
     }
 
@@ -57,12 +60,13 @@ final class ShareClosingWordsTest extends TestCase
     {
         $inboxId = $this->journal->agentCalled('Reader')->findInboxSharedWithParent()->id;
 
-        $this->journal->runAs('Lead', $this->sharing('Lead', "[reply:{$inboxId}:1] The code reads well."));
+        $words = 'The code reads well.';
+        $this->journal->runAs('Lead', $this->sharing('Lead', "[reply:{$inboxId}:1] {$words}"));
 
         $messages = $this->messagesIn($inboxId);
         $lead = ActorReference::of($this->journal->agentCalled('Lead'));
 
-        $this->assertSame(['Read the code.', 'The code reads well.'], array_column($messages, 'body'));
+        $this->assertSame([self::BRIEF, $words], array_column($messages, 'body'));
         $this->assertSame($messages[0]->id, $messages[1]->target_message_id);
         $this->assertTrue($messages[1]->sender->isSameAs($lead));
     }
@@ -70,11 +74,12 @@ final class ShareClosingWordsTest extends TestCase
     public function test_tagged_closing_words_are_left_out_when_the_agent_already_replied_through_the_tool(): void
     {
         $inboxId = $this->journal->agentCalled('Reader')->findInboxSharedWithParent()->id;
-        $this->journal->runAs('Reader', new SendMessageCommand($inboxId, 'Reading it now.', 1));
+        $words = 'Reading it now.';
+        $this->journal->runAs('Reader', new SendMessageCommand($inboxId, $words, 1));
 
-        $this->journal->runAs('Reader', $this->sharing('Reader', "[reply:{$inboxId}:1] Reading it now."));
+        $this->journal->runAs('Reader', $this->sharing('Reader', "[reply:{$inboxId}:1] {$words}"));
 
-        $this->assertSame(['Read the code.', 'Reading it now.'], array_column($this->messagesIn($inboxId), 'body'));
+        $this->assertSame([self::BRIEF, $words], array_column($this->messagesIn($inboxId), 'body'));
     }
 
     public function test_a_tag_naming_an_inbox_the_agent_is_not_in_is_refused(): void

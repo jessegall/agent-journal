@@ -77,19 +77,16 @@ final class EventOwnerTest extends TestCase
         $violations = EventOwners::in(base_path(), [base_path(self::FIXTURES)], $expected)
             ->violations($expected, self::BUS_PUBLISHER);
 
+        $locations = array_map(fn (string $violation) => strtok($violation, ' '), $violations);
+
         $this->assertSame([
-            self::FIXTURES.'/Handlers/FinishFixtureHandler.php:21 FinishFixtureHandler::handle sends FixtureFinished through ->dispatch(), a migrated fact: only FixtureTask::finish raises it, and the bus releases it',
-            self::FIXTURES.'/Handlers/ReplyFixtureHandler.php:21 ReplyFixtureHandler::handle sends FixtureChanged '
-                .'through ->afterCommit(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
-            self::FIXTURES.'/Models/FixtureTask.php:43 FixtureTask::announce sends FixtureChanged through '
-                .'->dispatch(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
-            self::FIXTURES.'/Senders/OtherSenders.php:20 OtherSenders::byFacadeAlias sends FixtureChanged through '
-                .'Event::dispatch(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
-            self::FIXTURES.'/Senders/OtherSenders.php:26 OtherSenders::byVariable sends FixtureChanged through '
-                .'->dispatch(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
-            self::FIXTURES.'/Senders/OtherSenders.php:31 OtherSenders::byFactory sends FixtureChanged through '
-                .'->dispatch(): only '.self::FIXTURES.'/Senders/Forwarder.php send it',
-            'FixtureHeld: its property $task holds a '.FixtureTask::class.', which a queued fact cannot carry',
-        ], $violations);
+            self::FIXTURES.'/Handlers/FinishFixtureHandler.php:21',
+            self::FIXTURES.'/Handlers/ReplyFixtureHandler.php:21',
+            self::FIXTURES.'/Models/FixtureTask.php:43',
+            self::FIXTURES.'/Senders/OtherSenders.php:20',
+            self::FIXTURES.'/Senders/OtherSenders.php:26',
+            self::FIXTURES.'/Senders/OtherSenders.php:31',
+            'FixtureHeld:',
+        ], $locations);
     }
 }

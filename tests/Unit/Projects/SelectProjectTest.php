@@ -50,58 +50,36 @@ final class SelectProjectTest extends TestCase
         $this->actors->set(ActorReference::forUser(self::USER), new OwnerAuthority('web'));
     }
 
-    /**
-     * @return iterable<string, array{array<string, string>, array<string, string>}>
-     */
-    public static function chosenInputs(): iterable
+    public function test_the_header_installs_its_project(): void
     {
-        yield 'the header' => [[SelectProject::HEADER => self::LISTED], []];
-
-        yield 'the query' => [[], [ProjectSelection::ADDRESS_PARAMETER => self::LISTED]];
-
-        yield 'both agreeing' => [
-            [SelectProject::HEADER => self::LISTED],
-            [ProjectSelection::ADDRESS_PARAMETER => self::LISTED],
-        ];
-    }
-
-    /**
-     * @param  array<string, string>  $headers
-     * @param  array<string, string>  $query
-     */
-    #[DataProvider('chosenInputs')]
-    public function test_a_valid_choice_installs_its_project(array $headers, array $query): void
-    {
-        $this->handle($headers, $query);
+        $this->handle([SelectProject::HEADER => self::LISTED], []);
 
         $this->assertEquals(ProjectSelection::of(self::LISTED), $this->store->selection());
     }
 
-    /**
-     * @return iterable<string, array{array<string, string>, array<string, string>}>
-     */
-    public static function refusedInputs(): iterable
+    public function test_a_query_value_never_chooses_a_project(): void
     {
-        yield 'both disagreeing' => [
-            [SelectProject::HEADER => self::LISTED],
-            [ProjectSelection::ADDRESS_PARAMETER => self::UNLISTED],
-        ];
+        $this->handle([], ['project' => self::LISTED]);
 
-        yield 'a malformed id' => [[SelectProject::HEADER => 'not-a-project'], []];
-
-        yield 'a project not listed' => [[], [ProjectSelection::ADDRESS_PARAMETER => self::UNLISTED]];
+        $this->assertEquals(ProjectSelection::all(), $this->store->selection());
     }
 
     /**
-     * @param  array<string, string>  $headers
-     * @param  array<string, string>  $query
+     * @return iterable<string, array{string}>
      */
-    #[DataProvider('refusedInputs')]
-    public function test_a_choice_the_browser_can_not_make_is_unavailable(array $headers, array $query): void
+    public static function refusedChoices(): iterable
+    {
+        yield 'a malformed id' => ['not-a-project'];
+
+        yield 'a project not listed' => [self::UNLISTED];
+    }
+
+    #[DataProvider('refusedChoices')]
+    public function test_a_choice_the_browser_can_not_make_is_unavailable(string $projectId): void
     {
         $this->expectException(ProjectUnavailable::class);
 
-        $this->handle($headers, $query);
+        $this->handle([SelectProject::HEADER => $projectId], []);
     }
 
     public function test_a_guest_choosing_a_listed_project_is_refused_alike(): void

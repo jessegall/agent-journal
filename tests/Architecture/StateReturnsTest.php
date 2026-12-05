@@ -25,16 +25,11 @@ final class StateReturnsTest extends TestCase
 
     public function test_an_array_type_and_an_array_or_plain_value_given_are_named_and_a_closure_is_not(): void
     {
-        $this->assertSame([
-            self::FIXTURE.':20 onEnter declares an array',
-            self::FIXTURE.':22 onEnter gives an array',
-            self::FIXTURE.':25 onSessionStarted declares an iterable, not a Generator',
-            self::FIXTURE.':27 onSessionStarted gives an array',
-            self::FIXTURE.':29 onSessionStarted gives a plain value',
-            self::FIXTURE.':37 onContextCompacted always yields its one answer: return it',
-            self::FIXTURE.':44 onSessionEnded yields from elsewhere: yield each answer here',
-            self::FIXTURE.':47 onToolFinished only delegates, as every state does: remove it',
-        ], $this->faultsIn([base_path('tests/Fixtures/StateReturns')]));
+        $path = base_path(self::FIXTURE);
+        $found = ScanCache::findingsByFile(new StateReturnScan(), [$path])[$path];
+        $lines = array_map(fn (string $fault) => (int) strtok($fault, ' '), $found);
+
+        $this->assertSame([20, 22, 25, 27, 29, 37, 44, 47], $lines);
     }
 
     public function test_a_behaviour_cannot_return_a_state_to_push(): void

@@ -41,14 +41,15 @@ final class StartProcessTest extends TestCase
 
     public function test_the_run_is_bound_to_the_agents_session_and_its_supervisor_started_with_no_container_yet(): void
     {
+        $name = 'read the composer file';
         $session = $this->journal->sessionOf('Builder');
         $session->runIn('container-1');
 
-        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', 'read the composer file', ShellCommandGroup::Tool))->output;
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json', $name, ShellCommandGroup::Tool))->output;
         $run = $this->journal->assertSupervisorStarted($number)->runOfOutput($number);
 
         $this->assertSame(
-            [RunOrigin::Watched, $session->id, null, 'read the composer file'],
+            [RunOrigin::Watched, $session->id, null, $name],
             [$run->origin, $run->initiating_session_id, $run->container_id, $run->name],
         );
     }
@@ -105,10 +106,11 @@ final class StartProcessTest extends TestCase
     {
         $this->journal->sessionOf('Builder')->runIn('container-1');
 
-        $started = $this->journal->runAs('Builder', new StartProcessCommand('cat composer.json | wc -l', 'read the composer file', ShellCommandGroup::Tool));
+        $read = 'cat composer.json';
+        $started = $this->journal->runAs('Builder', new StartProcessCommand("{$read} | wc -l", 'read the composer file', ShellCommandGroup::Tool));
         $run = $this->journal->runOfOutput($started->output);
 
-        $this->assertSame(['bash', '-c', 'cat composer.json'], $run->plan->watchedArguments());
+        $this->assertSame(['bash', '-c', $read], $run->plan->watchedArguments());
         $this->assertSame($this->app->make(AgentTextRenderer::class)->render('core.processes.pipe_dropped'), $started->notice);
     }
 

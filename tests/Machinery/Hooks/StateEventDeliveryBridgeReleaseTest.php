@@ -42,7 +42,9 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
     private const array TABLES = [];
 
     /**
-     * @var list<string>
+     * Each rename received, as its name and the session it was delivered to.
+     *
+     * @var list<array{string, string}>
      */
     private array $received = [];
 
@@ -70,7 +72,7 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
         $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use ($scope): void {
             $audience = $scope->currentDispatch()->get()->audience;
             $target = $audience->isEmpty() ? 'no audience' : $audience->get()->targets[0]->sessionId;
-            $this->received[] = "{$renamed->name} for {$target}";
+            $this->received[] = [$renamed->name, $target];
         });
     }
 
@@ -96,7 +98,7 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
         $this->app->make(StackTransaction::class)->run($siblings);
 
         $this->assertSame([], $receivedBeforeCommit);
-        $this->assertSame(["first for {$first->sessionId}", "second for {$second->sessionId}"], $this->received);
+        $this->assertSame([['first', $first->sessionId], ['second', $second->sessionId]], $this->received);
     }
 
     public function test_a_fact_reaches_the_frame_whose_behaviour_alone_subscribes(): void

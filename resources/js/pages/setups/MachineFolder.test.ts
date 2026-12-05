@@ -13,19 +13,24 @@ const cursor = {
     revision: 2,
     stepKey: "machine-folder",
     setupTitle: "Welcome",
-    position: 2,
-    stepCount: 4,
+    stage: 2,
+    stageCount: 4,
+    isLast: false,
     dismissLabel: "Not right now",
 };
 const page = {
     cursor,
-    title: "Choose your project folder",
-    line: "A line",
-    backChoice: "back",
-    repositoryChoice: "repository",
-    repositoryLabel: "Start from a GitHub repository instead",
+    layout: {
+        title: "Choose a folder",
+        line: "A line",
+        back: { label: "Back", choice: "back" },
+        primary: { label: "Choose a folder", choice: null },
+        options: [],
+        isCentred: false,
+        isWide: false,
+        finishLaterLine: "Finish later",
+    },
     commandChoice: "cli",
-    backLabel: "Back",
 };
 
 describe("the machine folder step", () => {

@@ -13,7 +13,7 @@ import RepositoryPicker from "./RepositoryPicker.vue";
 
 /**
  * Choose a GitHub repo's screen: the repositories of the connected account to pick one from, or the two ways to
- * connect GitHub.
+ * connect GitHub under its own heading, which a page that names the step itself replaces with its heading slot.
  */
 defineProps<{ account: RepositoryAccountData }>();
 const emit = defineEmits<{ cli: [] }>();
@@ -34,10 +34,13 @@ const chosen = defineModel<RepositoryData | null>({ required: true });
     </template>
     <template v-else-if="account.tokenAddress && account.handoverAddress">
         <Stack gap="wide" data-github-way>
-            <div class="flex items-center gap-2">
-                <Icon name="github" :size="18" />
-                <h3 class="font-semibold">Connect GitHub to see your repositories</h3>
-            </div>
+            <slot name="heading" />
+            <template v-if="!$slots.heading">
+                <div class="flex items-center gap-2">
+                    <Icon name="github" :size="18" />
+                    <h3 class="font-semibold">Connect GitHub to see your repositories</h3>
+                </div>
+            </template>
             <AccountConnectChoices service="GitHub"
                 token-help-address="https://github.com/settings/personal-access-tokens/new" :token-address="account.tokenAddress"
                 :handover-address="account.handoverAddress" />

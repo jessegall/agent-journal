@@ -18,6 +18,8 @@ final readonly class ChallengeProbe
 {
     private const int SECONDS = 5;
 
+    public const string REDIRECTED = 'The public origin redirected the probe.';
+
     public function __construct(
         private HttpClient $http,
         private ProbeChallenges $challenges,
@@ -41,7 +43,7 @@ final readonly class ChallengeProbe
         }
 
         if ($response->redirect()) {
-            return new GatewayHealth(['The public origin redirected the probe.']);
+            return new GatewayHealth([self::REDIRECTED]);
         }
 
         if ($response->ok() && substr(

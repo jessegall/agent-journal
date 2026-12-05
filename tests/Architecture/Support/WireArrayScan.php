@@ -25,7 +25,7 @@ final readonly class WireArrayScan implements FileScan
 
     public function key(): string
     {
-        return 'wire-arrays-2';
+        return 'wire-arrays-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -55,7 +55,7 @@ final readonly class WireArrayScan implements FileScan
     {
         if ($receiver instanceof Expr\New_ && $receiver->class instanceof Node\Name
             && in_array($receiver->class->toString(), self::RESPONSE_CLASSES, true)) {
-            return 'new JsonResponse';
+            return 'JsonResponse';
         }
 
         if ($receiver instanceof Expr\StaticCall && $receiver->class instanceof Node\Name

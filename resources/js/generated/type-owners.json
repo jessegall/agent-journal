@@ -1014,10 +1014,34 @@
         "module": "generated/types/setups/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Setups\\ConnectPage",
+        "owner": "setups",
+        "symbol": "ConnectPage",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\Data\\SetupActionData",
+        "owner": "core",
+        "symbol": "SetupActionData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Setups\\Data\\SetupCursorData",
         "owner": "setups",
         "symbol": "SetupCursorData",
         "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\Data\\SetupOptionData",
+        "owner": "setups",
+        "symbol": "SetupOptionData",
+        "module": "generated/types/setups/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Setups\\Data\\SetupStepLayoutData",
+        "owner": "core",
+        "symbol": "SetupStepLayoutData",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Http\\Pages\\Setups\\LocalCommandPage",
@@ -3825,6 +3849,12 @@
         "class": "Domain\\Chat\\Enums\\AgentLogLineType",
         "owner": "chat",
         "symbol": "AgentLogLineType",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\AuthorType",
+        "owner": "chat",
+        "symbol": "AuthorType",
         "module": "generated/types/chat/index.ts"
     },
     {

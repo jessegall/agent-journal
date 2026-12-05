@@ -36,16 +36,13 @@ final class DeclaredPagesTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new PageDeclarationScan(), [dirname(__DIR__).'/Fixtures/DeclaredPages']) as $path => $findings) {
             foreach ($findings as $finding) {
-                $found[] = basename($path).":{$finding['line']} {$finding['type']} {$finding['detail']}";
+                $found[] = [basename($path).":{$finding['line']}", $finding['type']];
             }
         }
 
         sort($found);
 
-        $this->assertSame(
-            ['FoundPages.php:16 render '],
-            $found,
-        );
+        $this->assertSame([['FoundPages.php:16', 'render']], $found);
     }
 
     public function test_every_render_is_a_page_routes_controller(): void

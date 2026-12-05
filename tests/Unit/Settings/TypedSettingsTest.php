@@ -15,6 +15,7 @@ use App\Settings\Dtos\Decimal;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use Closure;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
@@ -141,12 +142,12 @@ final class TypedSettingsTest extends TestCase
 
         $this->assertSame(SettingType::String, $mode->backing);
         $this->assertSame(
-            [['quick', 'A quick look'], ['thorough', 'A thorough review']],
+            [['quick', ReviewMode::Quick->label()], ['thorough', ReviewMode::Thorough->label()]],
             array_map(fn (Choice $choice) => [$choice->optionKey, $choice->label], $mode->options()),
         );
         $this->assertSame(SettingType::Integer, $level->backing);
         $this->assertSame(
-            [[1, 'First Pass'], [2, 'Second Pass']],
+            [[1, Str::headline(ReviewLevel::FirstPass->name)], [2, Str::headline(ReviewLevel::SecondPass->name)]],
             array_map(fn (Choice $choice) => [$choice->optionKey, $choice->label], $level->options()),
         );
         $this->assertSame(ReviewLevel::SecondPass, $level->caseOf(2));

@@ -57,10 +57,11 @@ final class BlockTaskTest extends TestCase
 
     public function test_a_blocked_task_keeps_the_reason_it_waits(): void
     {
-        $this->journal->run(new BlockTaskCommand($this->task->id, $this->run, 'Waits on review.'));
+        $blockReason = 'Waits on review.';
+        $this->journal->run(new BlockTaskCommand($this->task->id, $this->run, $blockReason));
 
         $this->assertSame(
-            [TaskStatus::Blocked, 'Waits on review.'],
+            [TaskStatus::Blocked, $blockReason],
             [$this->task->refresh()->status, $this->task->block_reason],
         );
     }
@@ -88,12 +89,13 @@ final class BlockTaskTest extends TestCase
 
     public function test_a_block_of_one_run_keeps_its_reason_after_the_next_run_starts(): void
     {
+        $reason = 'Waits for the schema.';
 
         $task = $this->tasks()->createTask('task');
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         $this->runCommand(new StartTaskCommand($task->id));
-        $this->runCommand(new BlockTaskCommand($task->id, 1, 'Waits for the schema.'));
+        $this->runCommand(new BlockTaskCommand($task->id, 1, $reason));
         $this->runCommand(new StartTaskCommand($task->id));
 
         $history = $this->app->make(TaskActivityRepository::class)->historyOf($task->id, null, 10);
@@ -101,7 +103,7 @@ final class BlockTaskTest extends TestCase
         $this->assertSame(
             [
                 [2, TaskStatus::Blocked, TaskStatus::Started, null],
-                [1, TaskStatus::Started, TaskStatus::Blocked, 'Waits for the schema.'],
+                [1, TaskStatus::Started, TaskStatus::Blocked, $reason],
                 [1, TaskStatus::Open, TaskStatus::Started, null],
             ],
             array_map(

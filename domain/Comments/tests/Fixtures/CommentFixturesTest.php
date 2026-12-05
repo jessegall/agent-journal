@@ -65,24 +65,25 @@ final class CommentFixturesTest extends TestCase
 
     public function test_a_line_comment_keeps_its_version_and_lines_after_the_text_changes(): void
     {
+        $body = 'All of it.';
         $page = NotePage::written("# Plan\nFirst line.\nSecond line.\n");
         $other = new RecordIdentity(NotePage::linkType(), NotePage::written("# Other\n")->id);
         $target = new RecordIdentity(NotePage::linkType(), $page->id);
 
         $comments = $this->journal->fixtures(CommentFixtures::class)
             ->textComment('Which', $target, 'Owner', 'Which lines?', TextRange::lines('1', 2, 3))
-            ->recordComment('Whole', $target, 'Writer', 'All of it.');
+            ->recordComment('Whole', $target, 'Writer', $body);
 
         $page->forceFill(['text' => "# Plan\nA new first line.\n"])->save();
 
         $comments->assertAnchor('Which', $target, TextAnchorType::Lines, version: '1', lines: [2, 3])
             ->assertNoAnchor('Whole')
-            ->assertComment('Whole', author: 'Writer', body: 'All of it.')
+            ->assertComment('Whole', author: 'Writer', body: $body)
             ->assertCount($target, 2)
             ->assertCount($other, 0);
 
         $whole = $comments->commentCalled('Whole');
 
-        $this->assertSame([$page->id, 'All of it.'], [$whole->target_id, $whole->body]);
+        $this->assertSame([$page->id, $body], [$whole->target_id, $whole->body]);
     }
 }

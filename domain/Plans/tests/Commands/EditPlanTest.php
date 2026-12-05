@@ -38,15 +38,16 @@ final class EditPlanTest extends TestCase
 
     public function test_an_edit_changes_what_it_names_and_moves_the_revision_on(): void
     {
+        $brief = 'Second brief';
         $revision = $this->journal->run(
-            new EditPlanCommand($this->plan->id, 1, brief: 'Second brief', type: PlanType::Fix),
+            new EditPlanCommand($this->plan->id, 1, brief: $brief, type: PlanType::Fix),
         );
 
         $this->plan->refresh();
         $this->assertSame(2, $revision);
 
         $this->assertSame(
-            ['First', 'Second brief', PlanType::Fix],
+            ['First', $brief, PlanType::Fix],
             [$this->plan->title, $this->plan->brief, $this->plan->type],
         );
     }

@@ -81,7 +81,9 @@ final class CloseDocumentTest extends TestCase
     TEXT;
 
     /**
-     * @var list<string>
+     * Each fact received, as its class name and the version or revision it carries.
+     *
+     * @var list<list<int|string>>
      */
     private array $facts = [];
 
@@ -146,21 +148,21 @@ final class CloseDocumentTest extends TestCase
             RecordSettled::class,
         ];
 
-        $events->listen($plain, fn (object $fact) => $this->facts[] = class_basename($fact));
+        $events->listen($plain, fn (object $fact) => $this->facts[] = [class_basename($fact)]);
 
         $events->listen(
             DocumentDraftSaved::class,
-            fn (DocumentDraftSaved $saved) => $this->facts[] = "DocumentDraftSaved v{$saved->version}",
+            fn (DocumentDraftSaved $saved) => $this->facts[] = ['DocumentDraftSaved', $saved->version],
         );
 
         $events->listen(
             DocumentClosed::class,
-            fn (DocumentClosed $closed) => $this->facts[] = "DocumentClosed {$closed->revisionNumber}",
+            fn (DocumentClosed $closed) => $this->facts[] = ['DocumentClosed', $closed->revisionNumber],
         );
 
         $events->listen(
             DocumentPublished::class,
-            fn (DocumentPublished $published) => $this->facts[] = "DocumentPublished {$published->revisionNumber}",
+            fn (DocumentPublished $published) => $this->facts[] = ['DocumentPublished', $published->revisionNumber],
         );
 
         $this->bus()->run(new CreateDocumentCommand(
@@ -175,11 +177,11 @@ final class CloseDocumentTest extends TestCase
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
         $this->assertSame([
-            'DocumentCreated',
-            'DocumentOpened',
-            'DocumentDraftSaved v2',
-            'DocumentClosed 2',
-            'DocumentPublished 2',
+            ['DocumentCreated'],
+            ['DocumentOpened'],
+            ['DocumentDraftSaved', 2],
+            ['DocumentClosed', 2],
+            ['DocumentPublished', 2],
         ], $this->facts);
     }
 
@@ -194,21 +196,21 @@ final class CloseDocumentTest extends TestCase
             RecordSettled::class,
         ];
 
-        $events->listen($plain, fn (object $fact) => $this->facts[] = class_basename($fact));
+        $events->listen($plain, fn (object $fact) => $this->facts[] = [class_basename($fact)]);
 
         $events->listen(
             DocumentDraftSaved::class,
-            fn (DocumentDraftSaved $saved) => $this->facts[] = "DocumentDraftSaved v{$saved->version}",
+            fn (DocumentDraftSaved $saved) => $this->facts[] = ['DocumentDraftSaved', $saved->version],
         );
 
         $events->listen(
             DocumentClosed::class,
-            fn (DocumentClosed $closed) => $this->facts[] = "DocumentClosed {$closed->revisionNumber}",
+            fn (DocumentClosed $closed) => $this->facts[] = ['DocumentClosed', $closed->revisionNumber],
         );
 
         $events->listen(
             DocumentPublished::class,
-            fn (DocumentPublished $published) => $this->facts[] = "DocumentPublished {$published->revisionNumber}",
+            fn (DocumentPublished $published) => $this->facts[] = ['DocumentPublished', $published->revisionNumber],
         );
 
         $this->bus()->run(new CreateDocumentCommand(
@@ -223,7 +225,7 @@ final class CloseDocumentTest extends TestCase
 
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
-        $this->assertSame(['DocumentClosed 1'], $this->facts);
+        $this->assertSame([['DocumentClosed', 1]], $this->facts);
     }
 
     public function test_an_ended_session_closes_a_changed_draft_into_a_revision_and_an_unchanged_one_into_none(): void

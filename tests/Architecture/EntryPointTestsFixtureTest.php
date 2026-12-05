@@ -6,7 +6,9 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\EntryPoints\EntryAttributes;
+use Tests\Architecture\Support\EntryPoints\EntryFault;
 use Tests\Architecture\Support\EntryPoints\EntryPoint;
+use Tests\Architecture\Support\EntryPoints\EntryTestFault;
 use Tests\Architecture\Support\EntryPoints\EntryTestResults;
 use Tests\Architecture\Support\EntryPoints\EntryType;
 use Tests\Architecture\Support\EntryPoints\LoaderEntries;
@@ -24,6 +26,8 @@ final class EntryPointTestsFixtureTest extends TestCase
 {
     private const string SAVE = 'POST settings.save';
 
+    private const string STOP = 'claude-code Stop';
+
     public function test_a_read_with_no_test_and_a_read_test_in_the_wrong_folder_are_listed(): void
     {
         $misplacedTest = new NamedEntry(
@@ -38,12 +42,8 @@ final class EntryPointTestsFixtureTest extends TestCase
             [],
         );
 
-        $this->assertSame([
-            'The read Tests\\Fixtures\\EntryPointTests\\UntestedRead has no test: write one with #[TestsRead] at tests/Reads/UntestedReadTest.php.',
-        ], $results->untested());
-        $this->assertSame([
-            'tests/Machinery/TestedReadTest.php tests the read Tests\\Fixtures\\EntryPointTests\\TestedRead: move it to tests/Reads.',
-        ], $results->misplaced());
+        $this->assertSame([[EntryFault::Untested, UntestedRead::class]], self::keysOf($results->untested()));
+        $this->assertSame([[EntryFault::Misplaced, TestedRead::class]], self::keysOf($results->misplaced()));
     }
 
     public function test_a_read_test_in_a_domain_is_placed_only_at_its_path_there(): void
@@ -62,10 +62,7 @@ final class EntryPointTestsFixtureTest extends TestCase
         );
         $results = new EntryTestResults([LoaderEntries::entryOf(TestedRead::class)], [$domainTest, $strayTest], []);
 
-        $this->assertSame([
-            'domain/Tasks/tests/Machinery/TestedReadTest.php tests the read Tests\\Fixtures\\EntryPointTests\\TestedRead: '
-                .'move it to tests/Reads.',
-        ], $results->misplaced());
+        $this->assertSame([[EntryFault::Misplaced, TestedRead::class]], self::keysOf($results->misplaced()));
     }
 
     public function test_each_entry_no_test_names_is_listed_with_what_to_write(): void
@@ -80,7 +77,7 @@ final class EntryPointTestsFixtureTest extends TestCase
                 new EntryPoint(EntryType::State, 'App\\States\\Drafting', 'tests/States/DraftingTest.php'),
                 new EntryPoint(EntryType::Route, 'POST settings.save', 'tests/Routes'),
                 new EntryPoint(EntryType::McpTool, 'App\\Mcp\\Tools\\ReadTool', 'tests/Mcp'),
-                new EntryPoint(EntryType::Hook, 'claude-code Stop', 'tests/Hooks'),
+                new EntryPoint(EntryType::Hook, self::STOP, 'tests/Hooks'),
                 new EntryPoint(EntryType::Middleware, 'App\\Http\\Middleware\\Gate', 'tests/Middleware/GateTest.php'),
             ],
             [],
@@ -88,23 +85,20 @@ final class EntryPointTestsFixtureTest extends TestCase
         );
 
         $this->assertSame([
-            'The command App\\Commands\\Notes\\ArchiveNote has no test: write it at tests/Commands/Notes/ArchiveNoteTest.php with #[TestsCommand].',
-            'tests/States/DraftingTest.php tests the state App\\States\\Drafting without #[TestsState]: add it.',
-            'The route method POST settings.save has no test: write it with php tests/bin/entry-tests.php --write.',
-            'The MCP tool App\\Mcp\\Tools\\ReadTool has no test: write it with php tests/bin/entry-tests.php --write.',
-            'The hook moment claude-code Stop has no test: name it with #[TestsHook] in a test under tests/Hooks.',
-            'The middleware App\\Http\\Middleware\\Gate has no test: write it at tests/Middleware/GateTest.php with #[TestsMiddleware].',
-        ], $results->untested());
+            [EntryFault::Untested, 'App\\Commands\\Notes\\ArchiveNote'],
+            [EntryFault::WithoutAttribute, 'App\\States\\Drafting'],
+            [EntryFault::Untested, self::SAVE],
+            [EntryFault::Untested, 'App\\Mcp\\Tools\\ReadTool'],
+            [EntryFault::Untested, self::STOP],
+            [EntryFault::Untested, 'App\\Http\\Middleware\\Gate'],
+        ], self::keysOf($results->untested()));
     }
 
     public function test_a_test_outside_every_type_is_listed_and_a_unit_or_stand_in_test_is_not(): void
     {
         $attributes = new EntryAttributes(base_path('tests/Fixtures/EntryPointTests/Kinds'));
 
-        $this->assertSame(
-            ['tests/Loose/LooseTest.php is a test of no kind: move what only it proves, then delete it.'],
-            $attributes->ofNoType(),
-        );
+        $this->assertSame([[EntryFault::OfNoType, 'tests/Loose/LooseTest.php']], self::keysOf($attributes->ofNoType()));
     }
 
     public function test_a_machinery_test_naming_nothing_a_missing_class_or_an_entry_is_listed(): void
@@ -112,11 +106,10 @@ final class EntryPointTestsFixtureTest extends TestCase
         $tests = new MachineryTests(base_path('tests/Fixtures/EntryPointTests/Machinery'));
 
         $this->assertEqualsCanonicalizing([
-            'tests/Machinery/CommandSubjectTest.php names App\\Agents\\Commands\\StartAgent\\StartAgentCommand, a command: '
-                ."its proofs belong in that entry's test.",
-            'tests/Machinery/MissingSubjectTest.php names App\\Support\\NoSuchEngine, which does not exist: name the engine class it proves.',
-            'tests/Machinery/UnnamedTest.php names no engine class: add #[TestsMachinery(...)] with the class it proves.',
-        ], $tests->faults());
+            [EntryFault::NamesEntry, 'tests/Machinery/CommandSubjectTest.php'],
+            [EntryFault::NamesMissingClass, 'tests/Machinery/MissingSubjectTest.php'],
+            [EntryFault::NamesNoEngine, 'tests/Machinery/UnnamedTest.php'],
+        ], self::keysOf($tests->faults()));
     }
 
     public function test_an_entry_two_test_classes_name_is_listed_with_both_files(): void
@@ -124,12 +117,21 @@ final class EntryPointTestsFixtureTest extends TestCase
         $results = new EntryTestResults([], [
             new NamedEntry('tests/Routes/Settings/SaveSettingsPageControllerSavePostTest.php', 'SavePostTest', EntryType::Route, self::SAVE),
             new NamedEntry('tests/Routes/Settings/OtherPostTest.php', 'OtherPostTest', EntryType::Route, self::SAVE),
-            new NamedEntry('tests/Hooks/StopTest.php', 'StopTest', EntryType::Hook, 'claude-code Stop'),
+            new NamedEntry('tests/Hooks/StopTest.php', 'StopTest', EntryType::Hook, self::STOP),
             new NamedEntry('tests/Hooks/StopTest.php', 'StopTest', EntryType::Hook, 'claude-code SubagentStop'),
         ], []);
 
-        $this->assertSame([
-            'The route method POST settings.save is named by more than one test class, in tests/Routes/Settings/SaveSettingsPageControllerSavePostTest.php, tests/Routes/Settings/OtherPostTest.php: keep one.',
-        ], $results->doubles());
+        $this->assertSame([[EntryFault::NamedTwice, self::SAVE]], self::keysOf($results->doubles()));
+    }
+
+    /**
+     * Each fault's type and subject.
+     *
+     * @param  list<EntryTestFault>  $faults
+     * @return list<array{EntryFault, string}>
+     */
+    private static function keysOf(array $faults): array
+    {
+        return array_map(fn (EntryTestFault $fault) => $fault->key(), $faults);
     }
 }

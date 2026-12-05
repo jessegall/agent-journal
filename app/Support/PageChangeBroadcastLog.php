@@ -16,6 +16,8 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class PageChangeBroadcastLog
 {
+    public const string MESSAGE = 'A page change is being broadcast.';
+
     public function __construct(private LoggerInterface $log) {}
 
     public function record(JobProcessing $reading): void
@@ -26,7 +28,7 @@ final readonly class PageChangeBroadcastLog
 
         $queuedAt = (int) $reading->job->payload()['createdAt'];
 
-        $this->log->info('A page change is being broadcast.', [
+        $this->log->info(self::MESSAGE, [
             'job' => $reading->job->uuid(),
             'queue' => $reading->job->getQueue(),
             'waited_seconds' => max(0, CarbonImmutable::now()->getTimestamp() - $queuedAt),

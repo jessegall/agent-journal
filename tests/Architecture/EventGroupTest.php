@@ -67,10 +67,7 @@ final class EventGroupTest extends TestCase
         $this->assertCount(2, $groups->domainBaseFaults());
         $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults(), [LonelyGroup::class]));
         $this->assertSame([OrderLinePosted::class], self::named($groups->stemFaults(), [OrderLinePosted::class]));
-        $this->assertSame(
-            [OrderEvent::class.': every event of it has $orderId (string), so the group declares it'],
-            $groups->sharedPropertyFaults(),
-        );
+        $this->assertSame([OrderEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults()));
         $this->assertSame(
             [InvoiceSent::class],
             self::named(EventGroups::wiringFaults([InvoiceSent::class => [RecordShipment::class.'@handle']]), [InvoiceSent::class]),

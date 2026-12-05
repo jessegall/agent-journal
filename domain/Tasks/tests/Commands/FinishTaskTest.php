@@ -69,10 +69,11 @@ final class FinishTaskTest extends TestCase
 
     public function test_the_runner_finishes_with_its_note_and_works_on_it_no_more(): void
     {
-        $this->journal->run(new FinishTaskCommand($this->task->id, $this->run, 'Built and tested.'));
+        $resultNote = 'Built and tested.';
+        $this->journal->run(new FinishTaskCommand($this->task->id, $this->run, $resultNote));
 
         $this->assertSame(
-            [TaskStatus::Finished, 'Built and tested.'],
+            [TaskStatus::Finished, $resultNote],
             [$this->task->refresh()->status, $this->task->result_note],
         );
 

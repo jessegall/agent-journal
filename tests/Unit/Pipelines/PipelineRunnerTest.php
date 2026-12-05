@@ -98,15 +98,17 @@ final class PipelineRunnerTest extends TestCase
 
     public function test_a_conditional_step_with_no_else_lets_the_value_go_on_when_its_condition_fails(): void
     {
+        $text = 'two words';
         $pipelines = new PipelineRunner(new CatalogueReflectorFactory(), []);
         $dropWhenLong = [
             Step::conditional(fn (Words $words) => str_word_count($words->text) > 2, then: DropFirstWord::class),
         ];
 
-        $short = $pipelines->runSteps($dropWhenLong, new Words('two words'), Words::class);
-        $long = $pipelines->runSteps($dropWhenLong, new Words('three small words'), Words::class);
+        $short = $pipelines->runSteps($dropWhenLong, new Words($text), Words::class);
+        $kept = 'small words';
+        $long = $pipelines->runSteps($dropWhenLong, new Words("three {$kept}"), Words::class);
 
-        $this->assertSame(['two words', 'small words'], [$short->text, $long->text]);
+        $this->assertSame([$text, $kept], [$short->text, $long->text]);
     }
 
     public function test_an_attempted_step_runs_again_from_each_attempts_value_while_its_failure_is_retried(): void

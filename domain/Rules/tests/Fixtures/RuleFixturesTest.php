@@ -52,10 +52,11 @@ final class RuleFixturesTest extends TestCase
 
     public function test_a_proposed_rule_is_proposed_by_its_proposer_and_does_not_hold(): void
     {
-        $rule = $this->rules->proposedRule('Idea', 'A new rule.', proposer: 'Colleague')->ruleCalled('Idea');
+        $text = 'A new rule.';
+        $rule = $this->rules->proposedRule('Idea', $text, proposer: 'Colleague')->ruleCalled('Idea');
 
         $this->assertSame(
-            [RuleStatus::Proposed, $this->journal->userCalled('Colleague')->id, 'A new rule.'],
+            [RuleStatus::Proposed, $this->journal->userCalled('Colleague')->id, $text],
             [$rule->status, $rule->proposer_id, $rule->text],
         );
 

@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
-use App\Http\Pages\Setups\Data\SetupCursorData;
-use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
+use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Projects\Data\RepositoryAccountData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,34 +15,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the journal clones it into a new project.
  */
 #[TypeScript]
-final class RepositoryPage extends PageObject
+final class RepositoryPage extends SetupStepPage
 {
     public const string COMPONENT = 'setups/Repository';
 
-    public string $title;
-
-    public string $line;
-
     public string $cloneLabel;
-
-    public string $backChoice;
-
-    public string $backLabel;
 
     public string $commandChoice;
 
     #[Resolver(GithubAccountResolver::class)]
     public RepositoryAccountData $githubAccount;
 
-    public function __construct(
-        #[Resolver(SetupCursorResolver::class)]
-        public readonly SetupCursorData $cursor,
-    ) {
-        $this->title = 'Start from a GitHub repository';
-        $this->line = 'Pick a repository and the journal clones it into a new project for your agents.';
+    public function __construct()
+    {
         $this->cloneLabel = 'Clone repository';
-        $this->backChoice = 'back';
-        $this->backLabel = 'Back';
         $this->commandChoice = 'cli';
     }
 
@@ -53,15 +37,36 @@ final class RepositoryPage extends PageObject
         return self::COMPONENT;
     }
 
-    protected function tabTitle(): string
+    protected function title(): string
     {
-        return $this->title;
+        if ($this->githubAccount->isConnected) {
+            return 'Choose a repository';
+        }
+
+        return 'Connect to GitHub';
+    }
+
+    protected function line(): string
+    {
+        $login = $this->githubAccount->login;
+
+        if (is_string($login)) {
+            return "Signed in as {$login}";
+        }
+
+        return 'Choose how to connect.';
+    }
+
+    protected function back(): SetupActionData
+    {
+        return new SetupActionData('Back', 'back');
     }
 
     protected function liveProps(): array
     {
         return [
             'cursor',
+            'layout',
             'githubAccount',
         ];
     }

@@ -37,7 +37,7 @@ describe("AccountConnectChoices", () => {
         expect(view.find("[data-option='cli']").exists()).toBe(true);
     });
 
-    it("makes the CLI line and shows it masked until it is shown", async () => {
+    it("makes the CLI line and shows it at once", async () => {
         const view = mount(AccountConnectChoices, { props });
 
         await view.get("[data-option='cli']").trigger("click");
@@ -45,6 +45,6 @@ describe("AccountConnectChoices", () => {
 
         expect(calls.posts).toEqual(["/integrations/github/handovers"]);
         expect(view.find("[data-one-time-command]").exists()).toBe(true);
-        expect(view.html()).not.toContain("code.sh");
+        expect(view.get("[data-one-time-command-line]").text()).toContain("code.sh");
     });
 });

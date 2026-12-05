@@ -25,13 +25,13 @@ final class ChooseSetupFolderTest extends TestCase
     {
         $run = $this->journal->welcomeRunAt('machine-folder');
 
-        $this->journal->asOwner(new ChooseSetupFolderCommand($run->id, 2, '/home/lee/shop'));
+        $this->journal->asOwner(new ChooseSetupFolderCommand($run->id, 3, '/home/lee/shop'));
 
         $hostPaths = array_map(
             fn (ProjectExport $export) => $export->hostPath,
             $this->app->make(ProjectExportCatalogue::class)->waiting(),
         );
-        $this->assertSame(['projects-connected', 3], [$run->refresh()->step_key, $run->revision]);
+        $this->assertSame(['projects-connected', 4], [$run->refresh()->step_key, $run->revision]);
         $this->assertContains('/home/lee/shop', $hostPaths);
     }
 

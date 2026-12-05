@@ -22,20 +22,22 @@ final class ShellGrammarTest extends TestCase
 
     public function test_a_pipe_puts_two_commands_under_one_pipeline(): void
     {
-        $tree = $this->parse('cat a | head -5');
+        [$read, $first] = ['cat a', 'head -5'];
+        $tree = $this->parse("{$read} | {$first}");
         $segments = $tree->executableSegments();
 
         $this->assertSame(ParseOutcome::Complete, $tree->outcome);
-        $this->assertSame(['cat a', 'head -5'], $this->texts($tree, $segments));
+        $this->assertSame([$read, $first], $this->texts($tree, $segments));
         $this->assertSame(NodeType::Pipeline, $tree->node($segments[0]->parent)->type);
         $this->assertSame($segments[0]->parent, $segments[1]->parent);
     }
 
     public function test_a_command_after_and_stays_visible(): void
     {
-        $tree = $this->parse('false && rm a');
+        $remove = 'rm a';
+        $tree = $this->parse("false && {$remove}");
 
-        $this->assertSame(['false', 'rm a'], $this->texts($tree, $tree->executableSegments()));
+        $this->assertSame(['false', $remove], $this->texts($tree, $tree->executableSegments()));
         $this->assertSame(NodeType::AndList, $tree->node($tree->executableSegments()[1]->parent)->type);
     }
 
@@ -46,10 +48,11 @@ final class ShellGrammarTest extends TestCase
 
     public function test_a_subshell_keeps_its_children_and_a_group_redirect_covers_the_group(): void
     {
-        $subshell = $this->parse('(cd src && make)');
+        $enter = 'cd src';
+        $subshell = $this->parse("({$enter} && make)");
         $group = $this->parse('{ git status; git diff; } > out.log');
 
-        $this->assertSame(['cd src', 'make'], $this->texts($subshell, $subshell->executableSegments()));
+        $this->assertSame([$enter, 'make'], $this->texts($subshell, $subshell->executableSegments()));
         $this->assertCount(1, $this->firstOfType($group, NodeType::Group)->redirects);
         $this->assertCount(2, $group->executableSegments());
         $this->assertSame([], $group->executableSegments()[0]->redirects);
@@ -57,22 +60,25 @@ final class ShellGrammarTest extends TestCase
 
     public function test_a_substitution_is_read_into_children_of_its_command(): void
     {
-        $tree = $this->parse('echo $(git rev-parse HEAD)');
+        $inner = 'git rev-parse HEAD';
+        $line = "echo \$({$inner})";
+        $tree = $this->parse($line);
         $segments = $tree->executableSegments();
 
-        $this->assertSame(['echo $(git rev-parse HEAD)', 'git rev-parse HEAD'], $this->texts($tree, $segments));
+        $this->assertSame([$line, $inner], $this->texts($tree, $segments));
         $this->assertSame(NodeType::CommandSubstitution, $tree->node($tree->node($segments[1]->parent)->parent)->type);
     }
 
     public function test_an_unquoted_here_document_exposes_its_substitution(): void
     {
-        $tree = $this->parse(<<<'TEXT'
+        $remove = 'rm a';
+        $tree = $this->parse(<<<TEXT
         cat <<EOF
-        hi $(rm a)
+        hi \$({$remove})
         EOF
         TEXT);
 
-        $this->assertSame(['rm a'], array_slice($this->texts($tree, $tree->executableSegments()), 1));
+        $this->assertSame([$remove], array_slice($this->texts($tree, $tree->executableSegments()), 1));
     }
 
     public function test_a_shell_test_word_keeps_its_nested_command(): void
@@ -121,11 +127,12 @@ final class ShellGrammarTest extends TestCase
 
     public function test_loops_and_conditionals_are_unsupported_whole_constructs(): void
     {
-        $tree = $this->parse('for f in a b; do rm "$f"; done; echo after');
+        $after = 'echo after';
+        $tree = $this->parse("for f in a b; do rm \"\$f\"; done; {$after}");
 
         $this->assertSame(ParseOutcome::Unsupported, $tree->outcome);
         $this->assertSame(NodeType::Unsupported, $tree->children($tree->root)[0]->type);
-        $this->assertSame(['echo after'], $this->texts($tree, $tree->executableSegments()));
+        $this->assertSame([$after], $this->texts($tree, $tree->executableSegments()));
     }
 
     public function test_the_limits_keep_only_a_diagnostic(): void

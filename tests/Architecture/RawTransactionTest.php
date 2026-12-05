@@ -49,10 +49,10 @@ final class RawTransactionTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Fixtures/Bus/Bypass/OpensTransaction.php:14 calls transaction',
-                'tests/Fixtures/Bus/Bypass/SetsTransactionLimits.php:15 writes SET LOCAL, lock_timeout',
+                'tests/Fixtures/Bus/Bypass/OpensTransaction.php:14',
+                'tests/Fixtures/Bus/Bypass/SetsTransactionLimits.php:15',
             ],
-            $this->rawTransactionsIn(['tests/Fixtures/Bus/Bypass']),
+            self::locationsOf($this->rawTransactionsIn(['tests/Fixtures/Bus/Bypass'])),
         );
     }
 

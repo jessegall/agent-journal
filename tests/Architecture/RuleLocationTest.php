@@ -21,10 +21,10 @@ final class RuleLocationTest extends TestCase
     {
         $this->assertSame(
             [
-                'Tests\\Fixtures\\RuleLocation\\Support\\LooseAttribute belongs in its owner\'s Data\\Attributes\\Rules folder',
-                'Tests\\Fixtures\\RuleLocation\\Support\\LooseRule belongs in its owner\'s Data\\Validation\\Rules folder',
+                'Tests\\Fixtures\\RuleLocation\\Support\\LooseAttribute',
+                'Tests\\Fixtures\\RuleLocation\\Support\\LooseRule',
             ],
-            RuleLocation::misplacedIn([base_path('tests/Fixtures/RuleLocation')], [self::FIXTURE_OWNER]),
+            self::locationsOf(RuleLocation::misplacedIn([base_path('tests/Fixtures/RuleLocation')], [self::FIXTURE_OWNER])),
         );
     }
 

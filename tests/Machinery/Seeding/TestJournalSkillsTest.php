@@ -93,7 +93,7 @@ final class TestJournalSkillsTest extends TestCase
 
         $segment = $this->journal->segmentOf('Read', 1);
         $this->assertSame(
-            ['test host', $this->journal->processRunCalled('Read')->id],
+            [TestJournal::PROCESS_HOST, $this->journal->processRunCalled('Read')->id],
             [$segment->host, $segment->process_run_id],
         );
     }

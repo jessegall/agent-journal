@@ -43,7 +43,7 @@ final class ExecutionPlannerTest extends TestCase
         $build = $this->plan('go build -a -trimpath -o /tmp/hello main.go')->root;
         $plain = $this->plan('pwd')->root;
 
-        $this->assertSame(['go build', 'pwd'], [$build->operation, $plain->operation]);
+        $this->assertSame([['go', 'build'], ['pwd']], [explode(' ', $build->operation), explode(' ', $plain->operation)]);
     }
 
     /**

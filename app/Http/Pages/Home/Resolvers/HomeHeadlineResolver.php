@@ -31,7 +31,7 @@ final class HomeHeadlineResolver extends Resolver
         $greeting = $this->greeting();
 
         if ($count === 0) {
-            return "{$greeting}. Nothing needs you.";
+            return "{$greeting}. You're all caught up.";
         }
 
         $countPhrase = self::COUNT_PHRASES[$count];

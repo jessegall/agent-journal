@@ -20,6 +20,8 @@ use Tests\Architecture\Support\ParsedFile;
  */
 final class MoveToolTest extends TestCase
 {
+    private const string HOSTS_COMMENT = '// The hosts it was handed.';
+
     private string $tree;
 
     protected function setUp(): void
@@ -182,7 +184,7 @@ final class MoveToolTest extends TestCase
                 'imports' => ['App\\Contracts\\Hosts'],
                 'implements' => ['App\\Contracts\\Hosts'],
                 'members' => ['LABEL', 'kept', 'hosts'],
-                'comments' => ['hosts' => ['// The hosts it was handed.']],
+                'comments' => ['hosts' => [self::HOSTS_COMMENT]],
                 'classes read' => ['App\\Values\\Kept'],
             ],
             $this->shapeOfKept(),

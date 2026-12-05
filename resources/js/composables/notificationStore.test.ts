@@ -16,7 +16,7 @@ function pageOf(version: number, unread: number, readAt: string | null = null): 
                 sequence: 1,
                 readAt,
                 title: "Which port?",
-                target: { key: "chat.question", id: "message-1", url: "/chat?question=message-1" },
+                target: { key: "chat.question", id: "message-1", url: "/chat?question=message-1", projectId: null },
             },
         ],
     };

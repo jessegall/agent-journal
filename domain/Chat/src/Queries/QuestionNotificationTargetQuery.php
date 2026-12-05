@@ -9,7 +9,6 @@ use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Inboxes\Models\InboxMember;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
-use App\Projects\Dtos\ProjectSelection;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
 
@@ -51,14 +50,12 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
                 continue;
             }
 
-            $url = $this->pages->addressOf(self::CHAT_PAGE, [
-                'inbox' => $question->inboxId,
-                ProjectSelection::ADDRESS_PARAMETER => $question->projectId,
-            ]);
+            $url = $this->pages->addressOf(self::CHAT_PAGE, ['inbox' => $question->inboxId]);
 
             $links[$question->id] = new NotificationLink(
                 $question->firstLine,
                 $url,
+                $question->projectId,
             );
         }
 

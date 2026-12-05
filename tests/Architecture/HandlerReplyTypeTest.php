@@ -30,7 +30,7 @@ final class HandlerReplyTypeTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new HandlerReplyTypeScan(), [dirname(__DIR__).'/Fixtures/HandlerAnswerType']) as $findings) {
             foreach ($findings as $finding) {
-                $found[] = "{$finding['line']} {$finding['message']}";
+                $found[] = [$finding['line'], $finding['message']];
             }
         }
 
@@ -38,10 +38,10 @@ final class HandlerReplyTypeTest extends TestCase
 
         $this->assertSame(
             [
-                '13 '.self::protocol(EventResultHandler::class, CardDrawn::class),
-                '13 '.sprintf(HandlerReplyTypeScan::MESSAGE, WrongTypeHandler::class.'::handle', 'int', 'string'),
-                '14 '.self::protocol(DecisionResultHandler::class, Decision::class),
-                '18 '.self::protocol(AfterCommitResultHandler::class, AfterCommit::class),
+                [13, self::protocol(EventResultHandler::class, CardDrawn::class)],
+                [13, sprintf(HandlerReplyTypeScan::MESSAGE, WrongTypeHandler::class.'::handle', 'int', 'string')],
+                [14, self::protocol(DecisionResultHandler::class, Decision::class)],
+                [18, self::protocol(AfterCommitResultHandler::class, AfterCommit::class)],
             ],
             $found,
         );

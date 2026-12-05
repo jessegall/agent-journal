@@ -18,17 +18,31 @@ final class LiteralSentenceAssertionTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds (rule 67).';
 
+    private const string FIXTURE = 'tests/Fixtures/LiteralSentences';
+
     public function test_no_test_asserts_a_literal_sentence(): void
     {
         $found = [];
 
         foreach (ScanCache::findingsInFolders(new LiteralSentenceAssertionScan(), self::foldersWithTests()) as $path => $all) {
+            if (str_starts_with($path, base_path(self::FIXTURE))) {
+                continue;
+            }
+
             foreach ($all as $assertion) {
                 $found[] = str_replace(base_path().'/', '', $path).":{$assertion['line']} '{$assertion['sentence']}'";
             }
         }
 
         $this->assertNoResults($found, self::HOW_TO_FIX);
+    }
+
+    public function test_a_sentence_is_found_alone_and_inside_nested_lists_but_single_words_pass(): void
+    {
+        $file = base_path(self::FIXTURE.'/SentenceAssertions.php');
+        $found = array_column(ScanCache::findings(new LiteralSentenceAssertionScan(), [$file]), 'line');
+
+        $this->assertSame([17, 25, 25], $found);
     }
 
     /**

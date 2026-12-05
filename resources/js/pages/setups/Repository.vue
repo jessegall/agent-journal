@@ -3,10 +3,11 @@ import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import GithubWay from "@components/projects/GithubWay.vue";
-import { choose, repository as cloneRepository } from "@/routes/setups";
+import { repository as cloneRepository } from "@/routes/setups";
 import type { RepositoryData } from "@generated/types/connections";
 import type { RepositoryPage } from "@generated/types/setups";
-import SetupStep from "@components/setups/SetupStep.vue";
+import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import { chooseSetupStep } from "@components/setups/setupChoice";
 
 /**
  * The step that starts a project from a GitHub repository, with the same GitHub picker as Add project.
@@ -24,25 +25,22 @@ function clonePicked(): void {
         onError: (errors) => (notice.value = Object.values(errors).join(" ")),
     });
 }
-
-function chooseStep(choice: string): void {
-    router.post(choose({ run: props.cursor.runId, choice }).url, { revision: props.cursor.revision });
-}
 </script>
 
 <template>
-    <SetupStep :cursor="cursor" :title="title" :line="line">
-        <div class="flex max-h-[50vh] w-full flex-col text-left" data-setup-repository>
-            <GithubWay v-model="picked" :account="githubAccount" @cli="chooseStep(commandChoice)" />
+    <SetupStepLayout :cursor="cursor" :layout="layout">
+        <div class="flex max-h-[50vh] w-full flex-col" data-setup-repository>
+            <GithubWay v-model="picked" :account="githubAccount" @cli="chooseSetupStep(cursor, commandChoice)">
+                <template #heading />
+            </GithubWay>
         </div>
         <template v-if="notice !== null">
-            <p role="status" class="text-small text-text-3" data-setup-notice>{{ notice }}</p>
+            <p role="status" class="m-0 text-small text-text-3" data-setup-notice>{{ notice }}</p>
         </template>
-        <template v-if="githubAccount.isConnected">
+        <template v-if="githubAccount.isConnected" #actions>
             <Button variant="primary" :disabled="picked === null" data-setup-clone @click="clonePicked">{{
                 cloneLabel
             }}</Button>
         </template>
-        <Button variant="ghost" size="sm" data-setup-back @click="chooseStep(backChoice)">{{ backLabel }}</Button>
-    </SetupStep>
+    </SetupStepLayout>
 </template>

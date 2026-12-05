@@ -99,6 +99,7 @@ export type AgentTerminalData = {
 readonly agentName: string,
 readonly commands: TerminalCommandData[],
 };
+export type AuthorType = 'agent' | 'user';
 export type CardWidth = 'fitted' | 'full';
 export type ChatActivityPage = {
 activity: AgentToolCallsData,
@@ -130,6 +131,7 @@ readonly id: string,
 readonly type: ChatMessageType,
 readonly groupNumber: number,
 readonly author: string,
+readonly authorType: AuthorType,
 readonly authorLabel: string | null,
 readonly createdAt: string,
 readonly message?: MessageEntryData,

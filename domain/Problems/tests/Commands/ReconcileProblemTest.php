@@ -12,6 +12,7 @@ use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
+use Domain\Problems\Support\InstallationProblems;
 use Domain\Problems\Support\ProblemScanContext;
 use Domain\Problems\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -75,7 +76,7 @@ final class ReconcileProblemTest extends TestCase
         $again = $this->active();
 
         $this->assertSame(
-            [ProblemStatus::Cleared, 'The updater found it running again.', null],
+            [ProblemStatus::Cleared, InstallationProblems::RUNNING_AGAIN, null],
             [$cleared->status, $cleared->closed_reason, $cleared->active_key],
         );
         $this->assertNotSame($first->id, $again->id);

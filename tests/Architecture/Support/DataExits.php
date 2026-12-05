@@ -26,18 +26,36 @@ final readonly class DataExits
 
         foreach (self::basesIn($folders) as $type => $bases) {
             if ($bases['needed'] !== $bases['base']) {
-                $faults[] = "{$type}: {$bases['base']} -> {$bases['needed']}";
+                $faults[] = self::wrongBase($type, $bases['base'], $bases['needed']);
             }
 
             // A Dto is a plain value inside the code, never named as Data.
             if ($bases['needed'] === 'Dto' && str_ends_with($type, 'Data')) {
-                $faults[] = "{$type}: named Data -> ".substr($type, 0, -4);
+                $faults[] = self::namedData($type);
             }
         }
 
         sort($faults);
 
         return $faults;
+    }
+
+    /**
+     * The fault of a value class that extends one base and needs another.
+     */
+    public static function wrongBase(string $type, string $base, string $needed): string
+    {
+        return "{$type}: {$base} -> {$needed}";
+    }
+
+    /**
+     * The fault of a Dto named as Data, with the name it takes.
+     */
+    public static function namedData(string $type): string
+    {
+        $name = substr($type, 0, -4);
+
+        return "{$type}: named Data -> {$name}";
     }
 
     /**

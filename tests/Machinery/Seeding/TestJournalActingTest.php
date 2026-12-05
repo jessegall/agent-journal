@@ -151,17 +151,19 @@ final class TestJournalActingTest extends TestCase
 
     public function test_a_command_run_as_an_agent_id_or_a_start_is_that_agents_and_leaves_it_acting(): void
     {
+        $adaBody = 'For Ada.';
+        $beaBody = 'For Bea.';
         $this->journal->owner()->agent('Ada')->agent('Bea')->sharedInbox('Owner', 'Ada')->sharedInbox('Owner', 'Bea');
-        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Ada'), 'For Ada.');
-        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Bea'), 'For Bea.');
+        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Ada'), $adaBody);
+        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Bea'), $beaBody);
         $ada = $this->journal->agentCalled('Ada')->id;
 
         $byId = $this->journal->runAsAgentId($ada, new ReadUnreadMessagesCommand());
-        $this->assertSame(['For Ada.'], array_map(fn (ShownMessage $shown) => $shown->body, $byId->messages));
+        $this->assertSame([$adaBody], array_map(fn (ShownMessage $shown) => $shown->body, $byId->messages));
         $this->assertActor(ActorReference::forAgent($ada));
 
         $byStart = $this->journal->runAsStart($this->journal->testStartCalled('Bea'), new ReadUnreadMessagesCommand());
-        $this->assertSame(['For Bea.'], array_map(fn (ShownMessage $shown) => $shown->body, $byStart->messages));
+        $this->assertSame([$beaBody], array_map(fn (ShownMessage $shown) => $shown->body, $byStart->messages));
         $this->assertActor(ActorReference::forAgent($this->journal->agentCalled('Bea')->id));
     }
 

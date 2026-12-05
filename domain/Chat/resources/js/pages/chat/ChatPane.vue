@@ -455,7 +455,6 @@ watch(isShown, readOnOpen);
                                 :pending="pending"
                                 :refused="refused"
                                 :viewer="conversation.viewer"
-                                :participants="conversation.participants"
                                 :conversation-prop="protectedProp"
                                 :inbox-id="conversation.inboxId"
                                 :start-wait="startWait"

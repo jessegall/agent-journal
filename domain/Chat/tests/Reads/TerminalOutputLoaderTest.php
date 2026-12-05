@@ -44,13 +44,14 @@ final class TerminalOutputLoaderTest extends TestCase
             ->processRun('Python', 'python count.py')
             ->runningSegment('Python', new SegmentKey(1, 1, 'python'))
             ->processRunCalled('Python');
-        $missing = base64_encode("sh: python: not found\n");
+        $error = 'sh: python: not found';
+        $missing = base64_encode("{$error}\n");
         $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'python', OutputStream::Stderr, 0, $missing));
         $this->journal->actAs('Owner');
 
         $printed = $this->read($run->id);
 
-        $this->assertSame(['sh: python: not found'], $printed->lines());
+        $this->assertSame([$error], $printed->lines());
         $this->assertSame(ConsoleStream::Stderr, $printed->stream);
     }
 

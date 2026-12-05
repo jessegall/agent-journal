@@ -31,16 +31,17 @@ final class CreateTaskTest extends TestCase
 
     public function test_an_open_task_is_filed_with_the_next_number_and_its_creator(): void
     {
+        $brief = 'Second brief';
         $projectId = TestProjects::local()->id;
         $firstId = $this->journal->asOwner(new CreateTaskCommand('First', 'First brief', $projectId));
 
-        $secondId = $this->journal->asOwner(new CreateTaskCommand('Second', 'Second brief', $projectId));
+        $secondId = $this->journal->asOwner(new CreateTaskCommand('Second', $brief, $projectId));
 
         $first = Task::query()->findOrFail($firstId);
         $second = Task::query()->findOrFail($secondId);
         $owner = $this->journal->actorCalled('Owner');
         $filed = [$second->title, $second->brief, $second->status];
-        $this->assertSame(['Second', 'Second brief', TaskStatus::Open], $filed);
+        $this->assertSame(['Second', $brief, TaskStatus::Open], $filed);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertSame([$owner->type, $owner->id], [$second->creator_type, $second->creator_id]);
     }

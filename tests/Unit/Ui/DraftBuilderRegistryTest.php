@@ -25,14 +25,15 @@ final class DraftBuilderRegistryTest extends TestCase
 
     public function test_a_registered_builder_drafts_from_replies_and_a_noun_takes_only_one(): void
     {
+        $title = 'Ship it';
         $builders = new DraftBuilders();
         $builders->register('task', StubDraftBuilder::class);
 
-        $draft = $builders->builderFor('task')->draft(['Ship it', 'Soon', 'Yes']);
+        $draft = $builders->builderFor('task')->draft([$title, 'Soon', 'Yes']);
 
         $this->assertTrue($builders->offersGuided('task'));
         $this->assertCount(3, $builders->builderFor('task')->questions());
-        $this->assertSame(['title' => 'Ship it'], $draft->fields);
+        $this->assertSame(['title' => $title], $draft->fields);
         $this->assertSame(StubDraftBuilder::AGENT, $draft->agent);
 
         $this->assertThrows(

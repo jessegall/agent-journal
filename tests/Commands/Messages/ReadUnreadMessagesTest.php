@@ -25,16 +25,18 @@ final class ReadUnreadMessagesTest extends TestCase
 
     public function test_the_unread_messages_are_read_once(): void
     {
+        $firstBody = 'Start the build.';
+        $secondBody = 'Then the tests.';
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $this->journal->postMessage('Owner', $chat, 'Start the build.');
-        $this->journal->postMessage('Owner', $chat, 'Then the tests.');
+        $this->journal->postMessage('Owner', $chat, $firstBody);
+        $this->journal->postMessage('Owner', $chat, $secondBody);
 
         $first = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand());
         $second = $this->journal->run(new ReadUnreadMessagesCommand());
 
         $this->assertSame(
-            ['Start the build.', 'Then the tests.'],
+            [$firstBody, $secondBody],
             array_map(fn ($shown) => $shown->body, $first->messages),
         );
         $this->assertSame([], $second->messages);

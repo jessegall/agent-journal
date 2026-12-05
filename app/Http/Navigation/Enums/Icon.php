@@ -24,6 +24,8 @@ enum Icon: string
     case Profiles = 'agents';
     case Skills = 'skill';
     case Project = 'folder';
+    case Github = 'github';
+    case Laptop = 'laptop';
     case File = 'file';
     case Terminal = 'term';
     case Restart = 'refresh';

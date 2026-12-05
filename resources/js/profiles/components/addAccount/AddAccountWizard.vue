@@ -128,6 +128,10 @@ watch(
             followedId.value = request.attemptId;
         }
 
+        if (request?.kind === "driver") {
+            driver.value = request.driver;
+        }
+
         if (request?.kind === "drafted") {
             driver.value = request.driver;
             method.value = request.method;

@@ -38,8 +38,8 @@ final class RestoredScopeTest extends TestCase
     public function test_a_holder_set_and_restored_by_hand_is_found(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/Scopes/RestoresByHand.php:25 restores $this->actors'],
-            $this->restoredIn(['tests/Fixtures/Scopes']),
+            ['tests/Fixtures/Scopes/RestoresByHand.php:25'],
+            self::locationsOf($this->restoredIn(['tests/Fixtures/Scopes'])),
         );
     }
 

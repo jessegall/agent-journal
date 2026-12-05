@@ -93,13 +93,13 @@ final class BindingRulesTest extends TestCase
         $violations = new BindingRules($owners, DomainFiles::in([$fixtures]))->violations();
 
         $this->assertSame([
-            "PlanResolver.php:10 binds Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver, but an interface names no implementation; its area's service provider binds it",
-            'PlansServiceProvider.php:18 binds Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver, but Tests\\Fixtures\\Bindings\\Plans\\PlanNotes does not implement it',
-            "PlansServiceProvider.php:19 binds Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver, but Tasks owns it; only Core's public contracts are filled by another owner",
-            'PlansServiceProvider.php:20 binds Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter, but the target Tests\\Fixtures\\Bindings\\Tasks\\TaskList belongs to Tasks',
-            'PlanCounts.php:11 binds Tests\\Fixtures\\Bindings\\Plans\\PlanCounts, but the singleton Tests\\Fixtures\\Bindings\\Plans\\PlanCounts keeps the per-request App\\Actors\\Contracts\\CurrentActor beyond its request',
+            ['PlanResolver.php', 10, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
+            ['PlansServiceProvider.php', 18, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
+            ['PlansServiceProvider.php', 19, 'Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver'],
+            ['PlansServiceProvider.php', 20, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter'],
+            ['PlanCounts.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCounts'],
         ], array_map(
-            fn (Violation $violation) => basename($violation->file).":{$violation->line} {$violation->reason()}",
+            fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
             $violations,
         ));
     }

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { notificationToasts } from "./notificationToasts";
 
 function item(id: string, key: string, title: string): NotificationItem {
-    return { id, sequence: 1, readAt: null, title, target: { key, id: "7", url: `/x/${id}` } };
+    return { id, sequence: 1, readAt: null, title, target: { key, id: "7", url: `/x/${id}`, projectId: null } };
 }
 
 describe("notificationToasts", () => {

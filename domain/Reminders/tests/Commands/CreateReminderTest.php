@@ -34,12 +34,13 @@ final class CreateReminderTest extends TestCase
 
     public function test_a_reminder_keeps_its_title_and_due_time_for_its_author_and_is_open(): void
     {
-        $reminderId = $this->journal->run(new CreateReminderCommand('Read the review', self::DUE_AT));
+        $title = 'Read the review';
+        $reminderId = $this->journal->run(new CreateReminderCommand($title, self::DUE_AT));
 
         $reminder = Reminder::query()->findOrFail($reminderId);
 
         $this->assertSame(
-            ['Read the review', ReminderStatus::Open, ActorReference::of($this->journal->ownerUser())->id],
+            [$title, ReminderStatus::Open, ActorReference::of($this->journal->ownerUser())->id],
             [$reminder->title, $reminder->status, $reminder->owningActor()->id],
         );
 

@@ -22,7 +22,7 @@ final readonly class EntryTestResults
     /**
      * Each test that sits away from the place its entry's tests belong, with the place to move it to.
      *
-     * @return list<string>
+     * @return list<EntryTestFault>
      */
     public function misplaced(): array
     {
@@ -31,7 +31,8 @@ final readonly class EntryTestResults
         foreach ($this->named as $named) {
             foreach (array_filter($this->entries, $named->isFor(...)) as $entry) {
                 if (! $entry->isTestLocation($named->file)) {
-                    $misplaced[] = "{$named->file} tests the {$named->type->value} {$named->name}: move it to {$entry->testLocation}.";
+                    $message = "{$named->file} tests the {$named->type->value} {$named->name}: move it to {$entry->testLocation}.";
+                    $misplaced[] = new EntryTestFault(EntryFault::Misplaced, $named->name, $message);
                 }
             }
         }
@@ -44,7 +45,7 @@ final readonly class EntryTestResults
      * its test at the right path lacks; the generator's line for a route method or MCP tool; the attribute and folder
      * of a hook moment or read.
      *
-     * @return list<string>
+     * @return list<EntryTestFault>
      */
     public function untested(): array
     {
@@ -57,39 +58,56 @@ final readonly class EntryTestResults
      * Each entry more than one test class names, with every file that names it; a class naming several methods of one
      * route or several moments counts once.
      *
-     * @return list<string>
+     * @return list<EntryTestFault>
      */
     public function doubles(): array
     {
         $files = [];
+        $types = [];
 
         foreach ($this->named as $named) {
             if ($named->type->hasOneTestClass()) {
-                $files["The {$named->type->value} {$named->name}"][$named->testClass] = $named->file;
+                $files[$named->name][$named->testClass] = $named->file;
+                $types[$named->name] = $named->type;
             }
         }
 
         $doubles = array_filter($files, fn (array $byClass) => count($byClass) > 1);
 
         return array_map(
-            fn (string $entry, array $byClass) => "{$entry} is named by more than one test class, in "
-                .implode(', ', $byClass).': keep one.',
+            fn (string $name, array $byClass) => self::namedTwice($types[$name], $name, $byClass),
             array_keys($doubles),
             $doubles,
         );
     }
 
-    private function gapOf(EntryPoint $entry): string
+    /**
+     * @param  array<string, string>  $byClass
+     */
+    private static function namedTwice(EntryType $type, string $name, array $byClass): EntryTestFault
+    {
+        $files = implode(', ', $byClass);
+        $message = "The {$type->value} {$name} is named by more than one test class, in {$files}: keep one.";
+
+        return new EntryTestFault(EntryFault::NamedTwice, $name, $message);
+    }
+
+    private function gapOf(EntryPoint $entry): EntryTestFault
+    {
+        $hasItsFile = in_array($entry->testLocation, $this->testFiles, true);
+        $isFileOfOneClass = in_array($entry->type, [EntryType::Command, EntryType::State, EntryType::Middleware], true);
+        $fault = $hasItsFile && $isFileOfOneClass ? EntryFault::WithoutAttribute : EntryFault::Untested;
+
+        return new EntryTestFault($fault, $entry->name, $this->gapMessageOf($entry, $hasItsFile));
+    }
+
+    private function gapMessageOf(EntryPoint $entry, bool $hasItsFile): string
     {
         $type = $entry->type->value;
         $attribute = Reflector::of($entry->type->attribute())->shortName();
 
         return match ($entry->type) {
-            EntryType::Command, EntryType::State, EntryType::Middleware => in_array(
-                $entry->testLocation,
-                $this->testFiles,
-                true,
-            )
+            EntryType::Command, EntryType::State, EntryType::Middleware => $hasItsFile
                 ? "{$entry->testLocation} tests the {$type} {$entry->name} without #[{$attribute}]: add it."
                 : "The {$type} {$entry->name} has no test: write it at {$entry->testLocation} with #[{$attribute}].",
             EntryType::Route, EntryType::McpTool => "The {$type} {$entry->name} has no test: write it with "

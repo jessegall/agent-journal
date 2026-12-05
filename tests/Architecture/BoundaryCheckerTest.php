@@ -146,12 +146,8 @@ final class BoundaryCheckerTest extends TestCase
         );
 
         $this->assertSame(
-            ["3 uses Tests\Fixtures\Boundary\Tasks\TaskRecords, which Tasks does not export; add it to Tasks's "
-                .'exports() if it is meant to be public, or use what Tasks exports'],
-            array_map(
-                fn ($violation) => "{$violation->line} {$violation->reason()}",
-                $this->checker()->violations([$use]),
-            ),
+            [[3, ViolationType::PrivateType, 'Tests\Fixtures\Boundary\Tasks\TaskRecords', 'Tasks']],
+            array_map(fn (Violation $violation) => $violation->key(), $this->checker()->violations([$use])),
         );
     }
 

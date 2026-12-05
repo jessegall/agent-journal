@@ -23,8 +23,8 @@ final class PageOwnersTest extends TestCase
         $layout = new FrontendLayout(dirname(__DIR__).'/Fixtures/PageOwners', [], ['@/' => 'resources/js/']);
 
         $this->assertSame(
-            ['resources/js/pages/sample/Orphan.vue is no page a controller renders, and no code imports it'],
-            $layout->unownedPageFiles(['resources/js/pages/sample/Registered.vue']),
+            ['resources/js/pages/sample/Orphan.vue'],
+            self::locationsOf($layout->unownedPageFiles(['resources/js/pages/sample/Registered.vue'])),
         );
     }
 

@@ -19,6 +19,7 @@ use Tests\Fixtures\PublicContracts\Plans\Contracts\PlanResolver;
 use Tests\Fixtures\PublicContracts\Plans\Models\Plan;
 use Tests\Fixtures\PublicContracts\Plans\PlanMissing;
 use Tests\Fixtures\PublicContracts\Plans\PlanService;
+use Tests\Fixtures\PublicContracts\Plans\TaskRow;
 use Tests\Fixtures\PublicContracts\Tasks\Api\TaskRecord;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -33,7 +34,7 @@ final class PublicContractRulesTest extends TestCase
     public function test_a_private_type_reached_through_an_export_fails_at_the_member_that_shows_it(): void
     {
         $this->assertSame(
-            ['PlanCard::__construct() shows Tests\Fixtures\PublicContracts\Plans\TaskRow, private to Plans'],
+            [[ViolationType::PrivateTypeInSignature, TaskRow::class, 'PlanCard::__construct()', 'Plans']],
             $this->violationsOf([PlanCard::class]),
         );
     }
@@ -46,10 +47,10 @@ final class PublicContractRulesTest extends TestCase
     public function test_a_model_a_service_and_an_exception_outside_exceptions_cannot_be_exported(): void
     {
         $this->assertSame([
-            Plan::class.' is an Eloquent model, under values',
-            PlanService::class.' is a class with hidden or changeable state, such as a service, under values',
-            PlanMissing::class." is an exception outside its owner's Exceptions folder, under values",
-            'Tests\Fixtures\PublicContracts\Plans\Gone is a name that does not exist, under values',
+            [ViolationType::RefusedCategory, Plan::class],
+            [ViolationType::RefusedCategory, PlanService::class],
+            [ViolationType::RefusedCategory, PlanMissing::class],
+            [ViolationType::RefusedCategory, 'Tests\Fixtures\PublicContracts\Plans\Gone'],
         ], $this->violationsOf(
             [Plan::class, PlanService::class, PlanMissing::class, 'Tests\Fixtures\PublicContracts\Plans\Gone'],
         ));
@@ -57,7 +58,7 @@ final class PublicContractRulesTest extends TestCase
 
     /**
      * @param  list<string>  $planExports  exported as values, where each refusal is judged; one may name no class
-     * @return list<string>
+     * @return list<list<string|ViolationType>>
      */
     private function violationsOf(array $planExports): array
     {
@@ -86,16 +87,18 @@ final class PublicContractRulesTest extends TestCase
         ));
     }
 
-    private static function describe(Violation $violation): string
+    /**
+     * What a fixture compares of a violation: its type and subject, and for a private type the member that shows it
+     * and the type's owner.
+     *
+     * @return list<string|ViolationType>
+     */
+    private static function describe(Violation $violation): array
     {
-        return match ($violation->type) {
-            ViolationType::PrivateTypeInSignature => sprintf(
-                '%s shows %s, private to %s',
-                $violation->detail,
-                $violation->subject,
-                $violation->owner,
-            ),
-            default => "{$violation->subject} is {$violation->detail}",
-        };
+        if ($violation->type !== ViolationType::PrivateTypeInSignature) {
+            return [$violation->type, $violation->subject];
+        }
+
+        return [$violation->type, $violation->subject, $violation->detail, $violation->owner];
     }
 }

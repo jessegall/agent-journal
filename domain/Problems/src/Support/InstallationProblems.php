@@ -22,6 +22,16 @@ use Domain\Problems\Models\Problem;
  */
 final readonly class InstallationProblems
 {
+    public const string RUNNING_AGAIN = 'The updater found it running again.';
+
+    /**
+     * Where a problem with an installation service comes from, as the console shows it.
+     */
+    public static function sourceOf(string $service): string
+    {
+        return "Installation · {$service}";
+    }
+
     /**
      * @return iterable<ProblemSubject>
      */
@@ -65,7 +75,7 @@ final readonly class InstallationProblems
         $failure = $service->failure;
 
         if ($failure === null) {
-            return ProblemCheck::absent('The updater found it running again.');
+            return ProblemCheck::absent(self::RUNNING_AGAIN);
         }
 
         // A service the supervisor still tries keeps what was recorded: it opens nothing and closes nothing.
@@ -100,11 +110,14 @@ final readonly class InstallationProblems
             ],
         };
 
+        $source = self::sourceOf($name);
+        $since = $failure->since();
+
         return new ProblemObservation(
             $subject,
             ProblemSeverity::Error,
-            "Installation · {$name}",
-            $failure->since(),
+            $source,
+            $since,
             "The updater could not bring back {$name} after {$failure->attempts} tries",
             $reasonCode,
             $reason,

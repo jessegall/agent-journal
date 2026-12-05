@@ -47,7 +47,7 @@ final class PageChangeBroadcastLogTest extends MessagingTestCase
         );
 
         $this->assertSame(
-            [['A page change is being broadcast.', ['job' => 'job-1', 'queue' => 'default', 'waited_seconds' => 3]]],
+            [[PageChangeBroadcastLog::MESSAGE, ['job' => 'job-1', 'queue' => 'default', 'waited_seconds' => 3]]],
             $this->lines,
         );
     }

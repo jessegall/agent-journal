@@ -63,7 +63,7 @@ function send(): void {
     const body = props.form.usesProject === false ? values.value : choice.withProject(values.value);
     keyedPost(props.form.url, body, requestId, {
         onAccepted: () => {
-            toasts.show({ key: requestId, type: "success", title: props.form.confirmation, href: null });
+            toasts.show({ key: requestId, type: "success", title: props.form.confirmation, href: null, projectId: null });
             close();
         },
         onRefused: (reason, field) => (errors.value = { [field ?? "command"]: reason ?? "It was not saved." }),

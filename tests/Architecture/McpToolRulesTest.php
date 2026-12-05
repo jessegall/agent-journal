@@ -73,9 +73,15 @@ final class McpToolRulesTest extends TestCase
 
     private const string SNAKE_CASE = '/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/';
 
+    private const string NOT_ONE_COMMAND = '%s must construct and return exactly one declared command.';
+
+    private const string UNRELATED_WORK = '%s may only prepare command arguments.';
+
     public function test_mcp_classes_name_no_model_query_transaction_event_or_stack(): void
     {
-        $this->assertNoResults($this->forbiddenUsesIn($this->mcpFiles()));
+        $uses = $this->forbiddenUsesIn($this->mcpFiles());
+
+        $this->assertNoResults(array_map(fn (array $use) => implode(' uses ', $use), $uses));
     }
 
     public function test_every_tool_extends_a_journal_base_has_a_snake_case_name_and_requests_no_caller_identity(): void
@@ -90,8 +96,8 @@ final class McpToolRulesTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:8 uses App\Mcp\Models\RetainedPage',
-                'tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:21 uses App\Mcp\Models\RetainedPage',
+                ['tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:8', 'App\Mcp\Models\RetainedPage'],
+                ['tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:21', 'App\Mcp\Models\RetainedPage'],
             ],
             $this->forbiddenUsesIn(DomainFiles::in([base_path('tests/Fixtures/Mcp/Leaky')])),
         );
@@ -132,8 +138,8 @@ final class McpToolRulesTest extends TestCase
     public function test_the_command_rule_detects_two_commands_and_an_unrelated_call(): void
     {
         $this->assertSame([
-            DuplicateCommandTool::class.'::command must construct and return exactly one declared command.',
-            DuplicateCommandTool::class.'::command may only prepare command arguments.',
+            sprintf(self::NOT_ONE_COMMAND, DuplicateCommandTool::class.'::command'),
+            sprintf(self::UNRELATED_WORK, DuplicateCommandTool::class.'::command'),
         ], $this->commandViolations(Reflector::of(DuplicateCommandTool::class)));
     }
 
@@ -175,11 +181,11 @@ final class McpToolRulesTest extends TestCase
 
         if (count($constructions) !== 1 || ! $returned instanceof Return_ || ! $returned->expr instanceof Expr\New_
             || ! $returned->expr->class instanceof ParsedName || $returned->expr->class->toString() !== $command) {
-            $violations[] = "{$subject} must construct and return exactly one declared command.";
+            $violations[] = sprintf(self::NOT_ONE_COMMAND, $subject);
         }
 
         if ($finder->findFirst($node->stmts, $this->isUnrelatedCommandWork(...)) instanceof Node) {
-            $violations[] = "{$subject} may only prepare command arguments.";
+            $violations[] = sprintf(self::UNRELATED_WORK, $subject);
         }
 
         return $violations;
@@ -240,8 +246,10 @@ final class McpToolRulesTest extends TestCase
     }
 
     /**
+     * Each place a file uses a name a tool may not, with that name.
+     *
      * @param  list<string>  $files
-     * @return list<string>
+     * @return list<array{string, string}>
      */
     private function forbiddenUsesIn(array $files): array
     {
@@ -250,12 +258,13 @@ final class McpToolRulesTest extends TestCase
         foreach (ScanCache::findingsByFile(new NamesUsed(), $files) as $path => $uses) {
             foreach ($uses as $use) {
                 if ($this->isForbidden($use)) {
-                    $found[] = substr($path, strlen(base_path()) + 1).":{$use->line} uses {$use->name}";
+                    $file = substr($path, strlen(base_path()) + 1);
+                    $found["{$file}:{$use->line} {$use->name}"] = ["{$file}:{$use->line}", $use->name];
                 }
             }
         }
 
-        return array_values(array_unique($found));
+        return array_values($found);
     }
 
     private function isForbidden(NameUse $use): bool

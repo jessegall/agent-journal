@@ -11,6 +11,7 @@ use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\EventCallScan;
 use Tests\Architecture\Support\ProjectRoots;
 use Tests\Architecture\Support\Violation;
+use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Boundary\EventCalls\Plans\Events\PlanStarted;
 use Tests\Fixtures\Boundary\EventCalls\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\EventCalls\Tasks\TasksDomain;
@@ -29,36 +30,40 @@ final class DomainEventCallTest extends TestCase
     use JudgesFixtureFiles;
 
     /**
-     * @return iterable<string, array{string, list<string>}>
+     * @return iterable<string, array{string, list<list<int|string|ViolationType>>}>
      */
     public static function fixtures(): iterable
     {
+        $closed = 'task.closed';
+        $byHand = ViolationType::ListenerRegisteredByHand;
+        $byString = ViolationType::StringEventName;
+
         yield 'string names where only an event can stand' => ['Plans/Actions/StringEvents.php', [
-            '16 names the event task.closed by a string; name its event class instead',
-            '17 names the event task.closed by a string; name its event class instead',
-            '18 names the event [\'task.closed\'] by a string; name its event class instead',
-            '19 names the event task.closed by a string; name its event class instead',
-            '20 names the event task.closed by a string; name its event class instead',
+            [16, $byString, $closed],
+            [17, $byString, $closed],
+            [18, $byString, "['{$closed}']"],
+            [19, $byString, $closed],
+            [20, $byString, $closed],
         ]];
 
         yield 'an action raising its own events by class' => ['Plans/Actions/ClassEvents.php', [
-            '16 registers a listener for '.PlanStarted::class.' by hand; write a concrete typed listener in a Listeners folder',
+            [16, $byHand, PlanStarted::class],
         ]];
 
         yield 'a listener receiving an event by class' => ['Plans/Listeners/QuietListener.php', []];
 
         yield 'listeners registered by hand' => ['Plans/Providers/RegistersByHand.php', [
-            '16 registers a listener for '.PlanStarted::class.' by hand; write a concrete typed listener in a Listeners folder',
-            '17 names the event plans.* by a string; name its event class instead',
-            '17 registers a listener for plans.* by hand; write a concrete typed listener in a Listeners folder',
-            '22 registers a listener for an event subscriber by hand; write a concrete typed listener in a Listeners folder',
+            [16, $byHand, PlanStarted::class],
+            [17, $byString, 'plans.*'],
+            [17, $byHand, 'plans.*'],
+            [22, $byHand, 'an event subscriber'],
         ]];
     }
 
     public function test_a_listener_passing_on_its_event_fails(): void
     {
         $this->assertSame(
-            ['13 passes the event it received, $event, on to a raise; only the owner of an event raises it'],
+            [[13, ViolationType::ReRaisedReceivedEvent, '$event']],
             $this->violationLines('Plans/Listeners/PassOnEvent.php'),
         );
     }
@@ -66,7 +71,7 @@ final class DomainEventCallTest extends TestCase
     public function test_raising_another_domain_event_by_its_class_fails(): void
     {
         $this->assertSame(
-            ['14 raises Tests\\Fixtures\\Boundary\\EventCalls\\Tasks\\Events\\TaskClosed again, an event of Tasks; only its owner raises it'],
+            [[14, ViolationType::ReRaisedEvent, 'Tests\\Fixtures\\Boundary\\EventCalls\\Tasks\\Events\\TaskClosed', 'Tasks']],
             $this->violationLines('Plans/Listeners/DispatchByClass.php'),
         );
     }
@@ -74,7 +79,7 @@ final class DomainEventCallTest extends TestCase
     public function test_a_domain_raising_a_core_event_fails(): void
     {
         $this->assertSame(
-            ['14 raises App\Agents\Events\StateTypesRequested again, an event of Core; only its owner raises it'],
+            [[14, ViolationType::ReRaisedEvent, 'App\Agents\Events\StateTypesRequested', 'Core']],
             $this->violationLines('Plans/Listeners/RaisesCoreRequest.php'),
         );
     }
@@ -91,7 +96,9 @@ final class DomainEventCallTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * Each violation's line, type and subject, and the owner of a raised event.
+     *
+     * @return list<list<int|string|ViolationType>>
      */
     private function violationLines(string $fixture): array
     {
@@ -99,7 +106,9 @@ final class DomainEventCallTest extends TestCase
         $file = dirname($registry->get('Tasks')->folder).'/'.$fixture;
 
         return array_map(
-            fn (Violation $violation) => "{$violation->line} {$violation->reason()}",
+            fn (Violation $violation) => $violation->type === ViolationType::ReRaisedEvent
+                ? $violation->key()
+                : [$violation->line, $violation->type, $violation->subject],
             $this->checker($registry)->eventCallViolations(ScanCache::findings(new EventCallScan(), [$file])),
         );
     }

@@ -21,6 +21,10 @@ final class MarkdownExcerptsSectionsTest extends TestCase
 {
     use UsesTemporaryFolder;
 
+    private const string RUNNING = 'Running commands';
+
+    private const string READING = 'Reading output';
+
     private const string PURPOSE_TEXT = <<<'TEXT'
         Commands run through the journal.
 
@@ -74,7 +78,7 @@ final class MarkdownExcerptsSectionsTest extends TestCase
             array_map(fn (SkillSection $section) => $section->key, $sections),
         );
         $this->assertSame(
-            ['Purpose', 'Running commands', 'Reading output'],
+            ['Purpose', self::RUNNING, self::READING],
             array_map(fn (SkillSection $section) => $section->heading, $sections),
         );
         $this->assertSame(self::PURPOSE_TEXT, $sections[0]->content);

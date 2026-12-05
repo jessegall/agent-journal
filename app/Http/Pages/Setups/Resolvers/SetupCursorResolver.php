@@ -26,16 +26,17 @@ final class SetupCursorResolver extends Resolver
     {
         $run = SetupRun::findOfOwner($this->request->runId());
         $setup = $this->setups->find($run->setup_key);
-        $position = $setup->positionOf($run->step_key);
-        $stepCount = count($setup->steps);
+        $step = $setup->step($run->step_key);
+        $stageCount = $setup->stageCount();
 
         return new SetupCursorData(
             runId: $run->id,
             revision: $run->revision,
             stepKey: $run->step_key,
             setupTitle: $setup->title,
-            position: $position,
-            stepCount: $stepCount,
+            stage: $step->stage,
+            stageCount: $stageCount,
+            isLast: $step->isLast,
             dismissLabel: 'Not right now',
         );
     }

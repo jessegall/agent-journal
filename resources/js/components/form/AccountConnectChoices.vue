@@ -4,7 +4,7 @@ import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import OneTimeCommand from "@components/display/OneTimeCommand.vue";
-import Icon from "@components/icon/Icon.vue";
+import ActionCard from "@components/list/ActionCard.vue";
 import SecretTokenForm from "@components/form/SecretTokenForm.vue";
 import Stack from "@components/layout/Stack.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -32,14 +32,14 @@ const issuing = useHttp({});
 const options = computed(() => [
     {
         value: "token" as const,
-        title: "Paste a token",
-        description: `Paste a token you made on ${props.service}.`,
+        title: "Personal access token",
+        description: `Paste a token from ${props.service}.`,
         icon: "lock" as const,
     },
     {
         value: "cli" as const,
-        title: `Use the ${props.service} CLI`,
-        description: `Run one line on a machine where the ${props.service} CLI is signed in.`,
+        title: `${props.service} CLI on your machine`,
+        description: "Run one command on your machine.",
         icon: "term" as const,
     },
 ]);
@@ -105,16 +105,17 @@ function goBack(): void {
                 <div><Button size="small" variant="bare" data-account-connect-back @click="goBack">Other ways to connect</Button></div>
             </template>
             <template #default>
-                <div class="grid grid-cols-2 gap-3">
+                <nav class="flex flex-col gap-2.5" :aria-label="`Ways to connect ${service}`">
                     <template v-for="option in options" :key="option.value">
-                        <button type="button" class="grid content-start gap-2 rounded-field border border-line p-4 text-left hover:bg-hover"
-                            :data-option="option.value" @click="choose(option.value)">
-                            <Icon :name="option.icon" :size="20" />
-                            <strong>{{ option.title }}</strong>
-                            <span class="text-small text-text-3">{{ option.description }}</span>
-                        </button>
+                        <ActionCard
+                            :icon="option.icon"
+                            :title="option.title"
+                            :line="option.description"
+                            :data-option="option.value"
+                            @click="choose(option.value)"
+                        />
                     </template>
-                </div>
+                </nav>
             </template>
         </SwitchCase>
     </Stack>

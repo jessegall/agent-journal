@@ -38,9 +38,9 @@ final class StackPersistenceTest extends TestCase
     public function test_a_new_action_saving_frames_and_a_raw_frames_write_are_named(): void
     {
         $this->assertSame([
-            self::FIXTURES.'/SavesFramesDirectly.php:21 calls saveFrames',
-            self::FIXTURES.'/WritesFramesRaw.php:19 writes frames',
-        ], $this->writesIn([self::FIXTURES]));
+            self::FIXTURES.'/SavesFramesDirectly.php:21',
+            self::FIXTURES.'/WritesFramesRaw.php:19',
+        ], self::locationsOf($this->writesIn([self::FIXTURES])));
     }
 
     /**

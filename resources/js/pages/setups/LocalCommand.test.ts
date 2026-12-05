@@ -17,31 +17,33 @@ const cursor = {
     revision: 3,
     stepKey: "local-command",
     setupTitle: "Welcome",
-    position: 2,
-    stepCount: 4,
+    stage: 2,
+    stageCount: 4,
+    isLast: false,
     dismissLabel: "Not right now",
 };
 const page = {
     cursor,
-    title: "Use your local project",
-    line: "A line",
-    instructions: ["Open a terminal.", "Run the command.", "Come back."],
-    issueLabel: "Show the command",
-    waitingLine: "Waiting",
+    layout: {
+        title: "Local project",
+        line: "A line",
+        back: { label: "Back", choice: "back" },
+        options: [],
+        isCentred: false,
+        isWide: true,
+        finishLaterLine: "Finish later",
+    },
+    instructions: ["Agents run in your project's folder.", "They use your login.", "Your machine must be on."],
+    commandLabel: "Run this in your project's folder:",
+    issueLabel: "Show a new command",
     connectingLine: "Connecting",
     expiredLine: "Expired",
-    backChoice: "back",
-    repositoryChoice: "repository",
-    repositoryLabel: "Start from a GitHub repository instead",
-    backLabel: "Back",
 };
 const later = new Date(Date.now() + 600_000).toISOString();
 
 describe("the local project step", () => {
-    it("asks for a command on the revision it shows", async () => {
-        const view = mount(LocalCommand, { props: page });
-
-        await view.get("[data-setup-issue]").trigger("click");
+    it("asks for a command on the revision it shows as soon as it opens", () => {
+        mount(LocalCommand, { props: page });
 
         expect(httpPost).toHaveBeenCalledWith(expect.stringContaining(cursor.runId), expect.anything());
     });

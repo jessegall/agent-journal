@@ -123,6 +123,7 @@ function openDialog(): void {
             :github-account="page.props.githubAccount"
             :search="page.props.folderSearch"
             :refresh-props="['projectChoices']"
+            open-label="Use this project"
             @linked="linkedFolderId = $event"
         />
     </template>

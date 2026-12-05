@@ -54,6 +54,7 @@ function message(
         type: "message",
         groupNumber: options.group ?? number,
         author,
+        authorType: author.startsWith("agent:") ? "agent" : "user",
         authorLabel,
         createdAt: `2026-11-22T13:0${number}:00Z`,
         message: {
@@ -80,7 +81,6 @@ function listOf(
         viewer?: string;
         startWait?: string | null;
         runs?: ChatRun[];
-        participants?: object[];
     } = {},
 ) {
     return mount(MessageList, {
@@ -90,7 +90,6 @@ function listOf(
             pending: props.pending ?? [],
             refused: props.refused ?? [],
             viewer: props.viewer ?? "user:user-1",
-            participants: props.participants ?? [],
             conversationProp: "page",
             inboxId: "inbox-chat",
             startWait: props.startWait ?? null,
@@ -189,7 +188,6 @@ describe("MessageList", () => {
                 message(1, "agent:agent-3", "Agent 3", { driverKey: "codex" }),
                 message(2, "agent:agent-3", "Agent 3", { driverKey: "claude" }),
             ],
-            participants: [{ actor: "agent:agent-3", driver: "claude" }],
         });
 
         expect(list.html()).toContain("Agent 3 · codex");

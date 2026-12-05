@@ -70,6 +70,7 @@ final class BindTaskCheckTest extends TestCase
 
     public function test_a_check_of_the_current_run_binds_its_receipt_once_and_shows_as_a_proof(): void
     {
+        $command = 'acme verify';
         Event::fake([TaskCheckRecorded::class]);
         $task = $this->tasks()->createTask('task');
         $ownerCheckId = (string) Str::ulid();
@@ -83,15 +84,15 @@ final class BindTaskCheckTest extends TestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->runCommand(new StartTaskCommand($task->id));
 
-        $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, 'acme verify'));
+        $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, $command));
 
         $this->assertThrows(
-            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $other, 'acme verify')),
+            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $other, $command)),
             ProcessRunOfAnotherActor::class,
         );
 
         $this->assertThrows(
-            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, 'acme verify')),
+            fn () => $this->runCommand(new RunTaskCheckCommand($task->id, 1, $ownerCheckId, $command)),
             TaskCheckRefused::class,
         );
 
@@ -119,7 +120,7 @@ final class BindTaskCheckTest extends TestCase
         $proofs = $this->app->make(TaskActivityRepository::class)->proofsOf($task->id, null, 10)->proofs;
 
         $this->assertSame(
-            [['acme verify', 'passed', 1]],
+            [[$command, 'passed', 1]],
             array_map(fn (TaskProof $proof) => [
                 $proof->operation,
                 $proof->outcome,

@@ -116,7 +116,7 @@ defineExpose({ focusHeading });
                     <Button size="small" variant="bordered" @click="emit('revealNew')">New notifications</Button>
                 </template>
                 <template v-if="page === null || items.length === 0">
-                    <EmptyState icon="bell" title="Nothing needs you" />
+                    <EmptyState icon="bell" title="You're all caught up" />
                 </template>
                 <template v-else>
                     <div class="flex items-center justify-between gap-2 px-2">

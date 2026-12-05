@@ -69,10 +69,11 @@ final class EventUnitLifecycleAttemptFinishTest extends TestCase
 
     public function test_a_new_attempt_starts_with_empty_queues(): void
     {
-        $this->bus()->run(new QueueNotesCommand('one', ['one later']));
+        $later = 'one later';
+        $this->bus()->run(new QueueNotesCommand('one', [$later]));
         $this->bus()->run(new QueueNotesCommand('two', []));
 
-        $this->assertSame(['one', 'one later', 'two'], $this->texts());
+        $this->assertSame(['one', $later, 'two'], $this->texts());
     }
 
     public function test_an_unenlisted_external_transaction_is_refused_before_any_write(): void

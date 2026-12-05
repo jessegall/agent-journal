@@ -32,6 +32,10 @@ final readonly class NgrokGateway implements ShareGateway
 
     private const int CONTROL_SECONDS = 2;
 
+    public const string NO_FIXED_ADDRESS = 'No fixed HTTPS address is configured for ngrok; a random address is never used.';
+
+    public const string NO_AUTHTOKEN = 'The ngrok authtoken is not stored for the journal.';
+
     public function __construct(
         private Processes $processes,
         private HttpClient $http,
@@ -61,11 +65,11 @@ final readonly class NgrokGateway implements ShareGateway
 
         if (! str_starts_with($settings->publicOrigin, 'https://')
             || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin)) {
-            $problems[] = 'No fixed HTTPS address is configured for ngrok; a random address is never used.';
+            $problems[] = self::NO_FIXED_ADDRESS;
         }
 
         if ($this->authtokenReference($configuration) === null) {
-            $problems[] = 'The ngrok authtoken is not stored for the journal.';
+            $problems[] = self::NO_AUTHTOKEN;
         }
 
         if (! $this->files->isFolder($this->files->pathIn(RootFolder::SharingTunnels, $this->configFolder))) {

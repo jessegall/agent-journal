@@ -41,13 +41,14 @@ final class IssueEvidencePermitTest extends TestCase
 
     public function test_a_known_line_gets_a_permit_for_its_runner(): void
     {
+        $sourceLine = 'ls project';
         $agent = $this->agent();
 
-        $permitId = $this->issue('ls project');
+        $permitId = $this->issue($sourceLine);
 
         $permit = EvidencePermit::query()->findOrFail($permitId);
         $this->assertSame(
-            ['ls project', $agent->type, $agent->id],
+            [$sourceLine, $agent->type, $agent->id],
             [$permit->source_line, $permit->runner_type, $permit->runner_id],
         );
     }

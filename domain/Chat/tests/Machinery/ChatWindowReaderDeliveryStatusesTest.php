@@ -48,15 +48,16 @@ final class ChatWindowReaderDeliveryStatusesTest extends TestCase
 
     public function test_a_failed_delivery_shows_its_reason(): void
     {
+        $deliveryFailure = 'The start was refused.';
         [$chat, $message] = $this->sent();
 
-        $message->failDelivery('The start was refused.', CarbonImmutable::now());
+        $message->failDelivery($deliveryFailure, CarbonImmutable::now());
 
         $shown = $this->shown($chat);
 
         $this->assertSame([
             DeliveryStatus::Failed,
-            'The start was refused.',
+            $deliveryFailure,
         ], [
             $shown->delivery,
             $shown->deliveryFailure,

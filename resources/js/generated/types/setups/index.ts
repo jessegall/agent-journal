@@ -1,77 +1,67 @@
-import { ListPageItemData, ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, RepositoryAccountData } from '../core';
+import { ListPageItemData, SetupStepLayoutData, ProjectExportAttemptData, ProjectChoiceData, ListPageLayoutData, Icon, RepositoryAccountData } from '../core';
 import { AccountListData } from '../accounts';
 export type AccountsPage = {
-title: string,
-line: string,
-addLabel: string,
-continueChoice: string,
-continueLabel: string,
-skipLabel: string,
-backChoice: string,
-backLabel: string,
-accountItems: ListPageItemData[],
-addForm: AccountListData,
-readonly cursor: SetupCursorData,
-};
-export type LocalCommandPage = {
-title: string,
-line: string,
-instructions: string[],
-issueLabel: string,
-waitingLine: string,
-connectingLine: string,
-expiredLine: string,
-backChoice: string,
-repositoryChoice: string,
-repositoryLabel: string,
-backLabel: string,
-awaitedAttempt?: ProjectExportAttemptData,
-readonly cursor: SetupCursorData,
-};
-export type MachineFolderPage = {
-title: string,
-line: string,
-backChoice: string,
-repositoryChoice: string,
-repositoryLabel: string,
-commandChoice: string,
-backLabel: string,
-readonly cursor: SetupCursorData,
-};
-export type ProjectsConnectedPage = {
-title: string,
-line: string,
-anotherChoice: string,
+signInLine: string,
 anotherLabel: string,
 continueChoice: string,
-continueLabel: string,
+skipLabel: string,
+accountItems: ListPageItemData[],
+addForm: AccountListData,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
+};
+export type ConnectPage = {
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
+};
+export type LocalCommandPage = {
+instructions: string[],
+commandLabel: string,
+issueLabel: string,
+connectingLine: string,
+expiredLine: string,
+awaitedAttempt?: ProjectExportAttemptData,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
+};
+export type MachineFolderPage = {
+commandChoice: string,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
+};
+export type ProjectsConnectedPage = {
+anotherChoice: string,
+anotherLabel: string,
 projectChoices: ProjectChoiceData[],
-readonly cursor: SetupCursorData,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
 };
 export type ReadyPage = {
-title: string,
-line: string,
-finishLabel: string,
-readonly cursor: SetupCursorData,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
 };
 export type RepositoryPage = {
-title: string,
-line: string,
 cloneLabel: string,
-backChoice: string,
-backLabel: string,
 commandChoice: string,
 githubAccount: RepositoryAccountData,
-readonly cursor: SetupCursorData,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
 };
 export type SetupCursorData = {
 readonly runId: string,
 readonly revision: number,
 readonly stepKey: string,
 readonly setupTitle: string,
-readonly position: number,
-readonly stepCount: number,
+readonly stage: number | null,
+readonly stageCount: number,
+readonly isLast: boolean,
 readonly dismissLabel: string,
+};
+export type SetupOptionData = {
+readonly choice: string,
+readonly icon: Icon,
+readonly title: string,
+readonly line: string,
 };
 export type SetupRunResource = {
 readonly id: string,
@@ -89,9 +79,6 @@ export type SetupsPage = {
 layout: ListPageLayoutData,
 };
 export type WelcomePage = {
-title: string,
-line: string,
-choice: string,
-choiceLabel: string,
-readonly cursor: SetupCursorData,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
 };

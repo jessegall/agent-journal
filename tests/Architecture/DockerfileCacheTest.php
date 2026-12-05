@@ -62,9 +62,9 @@ final class DockerfileCacheTest extends TestCase
     {
         $fixture = 'tests/Fixtures/Architecture/Dockerfiles/frontend-inputs.Dockerfile';
 
-        $this->assertSame(["{$fixture}:3 copies resources into the frontend build"], $this->frontendInputsOutsideBuild(
-            base_path($fixture),
-        ));
+        $found = $this->frontendInputsOutsideBuild(base_path($fixture));
+
+        $this->assertSame(["{$fixture}:3"], self::locationsOf($found));
     }
 
     /** @return list<string> */

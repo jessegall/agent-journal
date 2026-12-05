@@ -46,23 +46,13 @@ final readonly class SelectProject
     }
 
     /**
-     * The project the request names; header and query naming two projects is refused.
+     * The project the tab names in its header; the address never chooses one.
      *
      * @return Option<string>
-     *
-     * @throws ProjectUnavailable
      */
     private function chosenOf(Request $request): Option
     {
-        $parameter = ProjectSelection::ADDRESS_PARAMETER;
-        $header = Option::fromValue($request->headers->get(self::HEADER));
-        $query = Option::fromValue($request->query->get($parameter))->map(fn (mixed $value) => (string) $value);
-
-        if ($header->isDefined() && $query->isDefined() && $header->get() !== $query->get()) {
-            throw ProjectUnavailable::forChoice();
-        }
-
-        return $header->orElse($query);
+        return Option::fromValue($request->headers->get(self::HEADER));
     }
 
     /**

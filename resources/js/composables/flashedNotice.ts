@@ -10,5 +10,5 @@ export function flashedNoticeToast(flash: FlashData): ToastOutcome[] {
         return [];
     }
 
-    return [{ key: crypto.randomUUID(), type: "success", title: flash.notice, href: null }];
+    return [{ key: crypto.randomUUID(), type: "success", title: flash.notice, href: null, projectId: null }];
 }

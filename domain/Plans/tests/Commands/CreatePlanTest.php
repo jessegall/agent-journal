@@ -36,14 +36,15 @@ final class CreatePlanTest extends TestCase
 
     public function test_a_plan_is_planned_at_its_first_revision_with_its_brief_type_and_creator(): void
     {
+        $brief = 'Ship version 6.';
         $planId = $this->journal->run(
-            new CreatePlanCommand('Release', 'Ship version 6.', PlanType::Build, $this->localId()),
+            new CreatePlanCommand('Release', $brief, PlanType::Build, $this->localId()),
         );
 
         $plan = Plan::query()->findOrFail($planId);
 
         $this->assertSame(
-            ['Ship version 6.', PlanType::Build, PlanStatus::Planned, 1],
+            [$brief, PlanType::Build, PlanStatus::Planned, 1],
             [$plan->brief, $plan->type, $plan->status, $plan->revision],
         );
 

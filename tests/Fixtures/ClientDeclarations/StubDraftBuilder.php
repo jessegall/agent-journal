@@ -18,7 +18,7 @@ final class StubDraftBuilder implements DraftBuilder
     public function questions(): array
     {
         return array_map(
-            fn (int $number) => new DraftQuestionData("Question {$number}", ['Yes', 'No']),
+            fn (int $number) => new DraftQuestionData(self::prompt($number), ['Yes', 'No']),
             [1, 2, 3],
         );
     }
@@ -26,5 +26,13 @@ final class StubDraftBuilder implements DraftBuilder
     public function draft(array $replies): DraftedRecordData
     {
         return new DraftedRecordData(['title' => $replies[0]], self::AGENT);
+    }
+
+    /**
+     * The prompt of the numbered question it asks.
+     */
+    public static function prompt(int $number): string
+    {
+        return "Question {$number}";
     }
 }

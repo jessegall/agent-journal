@@ -19,7 +19,7 @@ export function toastOf(item: NotificationItem, currentUrl: string): ToastOutcom
     }
 
     if (target.key === "report") {
-        return { key: item.id, type: "report", title: item.title, href: target.url };
+        return { key: item.id, type: "report", title: item.title, href: target.url, projectId: target.projectId };
     }
 
     if (target.key !== "run" || item.title === "Run outcome unknown") {
@@ -35,5 +35,6 @@ export function toastOf(item: NotificationItem, currentUrl: string): ToastOutcom
         type: item.title === "Run failed" ? "failure" : "success",
         title: item.title,
         href: target.url,
+        projectId: target.projectId,
     };
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
+use App\Agents\Data\AgentText;
 use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Rules\Commands\ProposeRule\ProposeRuleCommand;
@@ -69,18 +70,19 @@ final class ProposeRuleTest extends TestCase
 
     public function test_a_proposal_keeps_its_reason_proposer_and_replaced_rule_and_does_not_hold(): void
     {
+        $reason = 'The old one is too vague.';
         $old = $this->journal->fixtures(RuleFixtures::class)
             ->holdingRule('Old', 'Old rule.', proposer: 'Planner', approver: 'Owner')
             ->ruleCalled('Old');
 
-        $ruleId = $this->journal->run($this->proposal('New rule.', 'The old one is too vague.', $old->id));
+        $ruleId = $this->journal->run($this->proposal('New rule.', $reason, $old->id));
 
         $rule = Rule::query()->findOrFail($ruleId);
 
         $this->assertSame(
             [
                 RuleStatus::Proposed,
-                'The old one is too vague.',
+                $reason,
                 $old->id,
                 Agent::storedType(),
                 $this->journal->agentCalled('Planner')->id,
@@ -89,7 +91,7 @@ final class ProposeRuleTest extends TestCase
         );
 
         $this->assertSame(
-            ["Rule {$old->number}: Old rule."],
+            [TestText::words(AgentText::of('rules.reminder', ['number' => $old->number, 'text' => $old->text]))],
             array_map(TestText::words(...), $this->app->make(ActiveRuleReader::class)->reminders()),
         );
     }

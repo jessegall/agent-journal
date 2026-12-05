@@ -25,16 +25,18 @@ final class SharedMarkupTest extends TestCase
 
         $found = SharedMarkup::in($root, [$root.'/tests/Fixtures/SharedMarkup']);
 
+        $card = 'article.border.border-line.p-4.rounded-card';
+        $note = 'tests/Fixtures/SharedMarkup/NoteCard.vue';
+        $task = 'tests/Fixtures/SharedMarkup/TaskCard.vue';
+        $warning = 'tests/Fixtures/SharedMarkup/WarningCard.vue';
+
         $this->assertSame(
             [
-                SharedMarkup::STYLED.': tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue'
-                    .': article.border.border-line.p-4.rounded-card',
-                SharedMarkup::STYLED.': tests/Fixtures/SharedMarkup/TaskCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue'
-                    .': article.border.border-line.p-4.rounded-card',
-                SharedMarkup::SAME.': tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/TaskCard.vue'
-                    .': article.border.border-line.p-4.rounded-card',
+                [SharedMarkup::STYLED, [$note, $warning], $card],
+                [SharedMarkup::STYLED, [$task, $warning], $card],
+                [SharedMarkup::SAME, [$note, $task], $card],
             ],
-            $found,
+            array_map(self::shareOf(...), $found),
         );
     }
 
@@ -69,5 +71,17 @@ final class SharedMarkupTest extends TestCase
     private static function baseline(): array
     {
         return file(self::BASELINE, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    }
+
+    /**
+     * A finding's kind of share, the files that share the markup and the markup's root.
+     *
+     * @return array{string, list<string>, string}
+     */
+    private static function shareOf(string $finding): array
+    {
+        [$type, $pair, $root] = explode(': ', $finding, 3);
+
+        return [$type, explode(' + ', $pair), $root];
     }
 }

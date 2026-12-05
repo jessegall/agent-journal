@@ -3,18 +3,22 @@ import { describe, expect, it, vi } from "vitest";
 
 type Handler = (event: { detail: Record<string, unknown> }) => void;
 
+const FIRST = "01jd8x0g9m3qz6v4k2t7r5w1ca";
+const SECOND = "01jd8x0g9m3qz6v4k2t7r5w1cb";
+const LISTED = [{ id: FIRST }, { id: SECOND }];
+
 const handlers: Record<string, Handler> = {};
 const calls: string[] = [];
 const visits: string[] = [];
+const page = { props: { projects: LISTED, selectedProject: null as string | null } };
 let refusal: ((response: { status: number }) => boolean | void) | undefined;
 
-window.history.replaceState(null, "", "/tasks?project=01jd8x0g9m3qz6v4k2t7r5w1ca");
-
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ url: "/plans/3?project=01jd8x0g9m3qz6v4k2t7r5w1cc", props: { projects: [] } }),
+    usePage: () => page,
     router: {
         on: (name: string, handler: Handler) => (handlers[name] = handler),
         cancelAll: () => calls.push("cancelAll"),
+        reload: () => calls.push("reload"),
         visit: (address: string, options?: { onHttpException?: (response: { status: number }) => boolean | void }) => {
             calls.push("visit");
             visits.push(address);
@@ -23,73 +27,75 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-const { addressWith, followProjectChoice, projectOfAddress, useProject } = await import("./useProject");
+const { followProjectChoice, projectHeaders, useProject } = await import("./useProject");
 
 followProjectChoice();
 
-function headersOfNextVisit(): Record<string, string> {
-    const visit = { headers: {} as Record<string, string> };
+function headersOfNextVisit(named: Record<string, string> = {}): Record<string, string> {
+    const visit = { headers: { ...named } };
     handlers.before({ detail: { visit } });
 
     return visit.headers;
 }
 
+function arriveAt(selectedProject: string | null): void {
+    handlers.navigate({ detail: { page: { props: { projects: LISTED, selectedProject } } } });
+}
+
 describe("useProject", () => {
-    it("reads the choice of a server render from the page's own address", () => {
-        vi.stubEnv("SSR", true);
+    it("shows the choice the server drew the page for", () => {
+        page.props.selectedProject = FIRST;
 
-        expect(useProject().chosen.value).toBe("01jd8x0g9m3qz6v4k2t7r5w1cc");
+        expect(useProject().chosen.value).toBe(FIRST);
 
-        vi.unstubAllEnvs();
+        page.props.selectedProject = null;
     });
 
-    it("reads the choice from the address the tab opened at and names it on every visit", () => {
-        expect(useProject().chosen.value).toBe("01jd8x0g9m3qz6v4k2t7r5w1ca");
-        expect(headersOfNextVisit()).toEqual({ "X-Journal-Project": "01jd8x0g9m3qz6v4k2t7r5w1ca" });
-    });
-
-    it("drops the visits under way, then opens the same page at its start under the new choice", () => {
-        window.history.replaceState(null, "", "/tasks?cursor=abc&project=01jd8x0g9m3qz6v4k2t7r5w1ca");
-
-        useProject().choose("01jd8x0g9m3qz6v4k2t7r5w1cb");
-
-        expect(calls).toEqual(["cancelAll", "visit"]);
-        expect(visits).toEqual(["/tasks?project=01jd8x0g9m3qz6v4k2t7r5w1cb"]);
-        expect(headersOfNextVisit()).toEqual({ "X-Journal-Project": "01jd8x0g9m3qz6v4k2t7r5w1cb" });
-    });
-
-    it("opens the section's list when the open record is not in the chosen project", () => {
-        window.history.replaceState(null, "", "/documents/docs/2?project=01jd8x0g9m3qz6v4k2t7r5w1cb");
-        visits.length = 0;
-
-        useProject().choose("01jd8x0g9m3qz6v4k2t7r5w1ca");
-        const isHandled = refusal?.({ status: 404 });
-
-        expect(isHandled).toBe(false);
-        expect(visits).toEqual([
-            "/documents/docs/2?project=01jd8x0g9m3qz6v4k2t7r5w1ca",
-            "/documents?project=01jd8x0g9m3qz6v4k2t7r5w1ca",
-        ]);
-        useProject().choose("01jd8x0g9m3qz6v4k2t7r5w1cb");
-    });
-
-    it("keeps the choice in the address after a link that named none", () => {
-        window.history.replaceState(null, "", "/plans/7");
-
-        handlers.navigate({ detail: { type: "visit", page: { url: "/plans/7" } } });
-
-        expect(projectOfAddress(window.location.href)).toBe("01jd8x0g9m3qz6v4k2t7r5w1cb");
-    });
-
-    it("takes the earlier choice back on Back, and All projects names no header", () => {
-        handlers.navigate({ detail: { type: "history", page: { url: "/tasks" } } });
-
-        expect(useProject().chosen.value).toBeNull();
+    it("names no project while the tab chose none", () => {
         expect(headersOfNextVisit()).toEqual({});
     });
 
-    it("writes an address for one project and for every project", () => {
-        expect(addressWith("/tasks?project=a", null)).toBe("/tasks");
-        expect(addressWith("/tasks", "b")).toBe("/tasks?project=b");
+    it("drops the visits under way, then opens the same page at its start under the new choice", () => {
+        window.history.replaceState(null, "", "/tasks?cursor=abc");
+
+        useProject().choose(SECOND);
+
+        expect(calls).toEqual(["cancelAll", "visit"]);
+        expect(visits).toEqual(["/tasks"]);
+        expect(headersOfNextVisit()).toEqual({ "X-Journal-Project": SECOND });
+        expect(window.location.search).toBe("?cursor=abc");
+    });
+
+    it("opens the section's list when the open record is not in the chosen project", () => {
+        window.history.replaceState(null, "", "/documents/docs/2");
+        visits.length = 0;
+
+        useProject().choose(FIRST);
+        const isHandled = refusal?.({ status: 404 });
+
+        expect(isHandled).toBe(false);
+        expect(visits).toEqual(["/documents/docs/2", "/documents"]);
+    });
+
+    it("reads a page again when the server drew it for another choice than the tab's", () => {
+        calls.length = 0;
+
+        arriveAt(null);
+        arriveAt(FIRST);
+
+        expect(calls).toEqual(["reload"]);
+    });
+
+    it("makes the project a link names the tab's choice", () => {
+        headersOfNextVisit(projectHeaders(SECOND));
+
+        expect(headersOfNextVisit()).toEqual({ "X-Journal-Project": SECOND });
+        expect(projectHeaders(null)).toEqual({});
+    });
+
+    it("forgets a choice that is no longer listed, and All projects names no header", () => {
+        handlers.navigate({ detail: { page: { props: { projects: [], selectedProject: null } } } });
+
+        expect(headersOfNextVisit()).toEqual({});
     });
 });

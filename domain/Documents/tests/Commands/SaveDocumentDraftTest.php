@@ -36,19 +36,21 @@ final class SaveDocumentDraftTest extends TestCase
 
     public function test_title_abstract_and_body_are_saved_together(): void
     {
+        $abstract = 'What we ship';
         $opened = $this->openedDraft();
 
-        $this->journal->run(new SaveDocumentDraftCommand($opened->target(), 'Plan', 'What we ship', self::BODY));
+        $this->journal->run(new SaveDocumentDraftCommand($opened->target(), 'Plan', $abstract, self::BODY));
 
         $draft = DocumentDraft::query()->sole();
-        $this->assertSame(['Plan', 'What we ship'], [$draft->title, $draft->abstract]);
+        $this->assertSame(['Plan', $abstract], [$draft->title, $draft->abstract]);
         $this->assertStringContainsString(self::BODY, $draft->body);
     }
 
     public function test_a_save_on_an_older_version_changes_nothing(): void
     {
+        $abstract = 'What we ship';
         $opened = $this->openedDraft();
-        $this->journal->run(new SaveDocumentDraftCommand($opened->target(), 'Plan', 'What we ship', self::BODY));
+        $this->journal->run(new SaveDocumentDraftCommand($opened->target(), 'Plan', $abstract, self::BODY));
 
         $this->assertThrows(
             fn () => $this->journal->run(new SaveDocumentDraftCommand($opened->target(), 'Stale', 'Stale', 'Stale.')),
@@ -56,7 +58,7 @@ final class SaveDocumentDraftTest extends TestCase
         );
 
         $draft = DocumentDraft::query()->sole();
-        $this->assertSame(['Plan', 'What we ship'], [$draft->title, $draft->abstract]);
+        $this->assertSame(['Plan', $abstract], [$draft->title, $draft->abstract]);
         $this->assertStringContainsString(self::BODY, $draft->body);
     }
 

@@ -249,7 +249,7 @@ describe("the Projects page", () => {
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
-        await view.get("[data-option='repository']").trigger("click");
+        await view.get("[data-way='repository']").trigger("click");
         expect(view.findAll("[data-github-way] [data-account-connect-choices] [data-option]")).toHaveLength(2);
 
         const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations" };
@@ -258,24 +258,20 @@ describe("the Projects page", () => {
             global: DIALOG_INLINE,
         });
         await linked.get("[data-page-primary]").trigger("click");
-        expect(linked.get("[data-option='repository']").text()).toContain("octo-owner");
-        await linked.get("[data-option='repository']").trigger("click");
+        await linked.get("[data-way='repository']").trigger("click");
         expect(linked.get("[data-github-connected]").text()).toContain("octo-owner");
     });
 
-    it("adds a project from the picked repository by sending it to the account's import address", async () => {
+    it("adds a project from the repository picked by sending it to the account's import address", async () => {
         const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations", importAddress: "/integrations/github/imports" };
         const view = mountProjects({
             props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount: connected },
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
-        await view.get("[data-option='repository']").trigger("click");
+        await view.get("[data-way='repository']").trigger("click");
         await flushPromises();
-        expect(view.get("[data-add-repository]").attributes("disabled")).toBeDefined();
-
         await view.get("[data-repository='octo-owner/shop']").trigger("click");
-        await view.get("[data-add-repository]").trigger("click");
 
         expect(visits.post).toHaveBeenCalledWith(
             "/integrations/github/imports",
@@ -291,10 +287,9 @@ describe("the Projects page", () => {
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
-        await view.get("[data-option='repository']").trigger("click");
+        await view.get("[data-way='repository']").trigger("click");
         await flushPromises();
         await view.get("[data-repository='octo-owner/shop']").trigger("click");
-        await view.get("[data-add-repository]").trigger("click");
 
         const latestImport = {
             id: "clone-1",
@@ -325,7 +320,7 @@ describe("the Projects page", () => {
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
-        await view.get("[data-option='folder']").trigger("click");
+        await view.get("[data-way='folder']").trigger("click");
         await view.get("[data-open-folder-chooser]").trigger("click");
         await flushPromises();
 
@@ -351,8 +346,8 @@ describe("the Projects page", () => {
         });
 
         await view.get("[data-page-primary]").trigger("click");
-        expect(view.findAll("[data-option]").map((option) => option.attributes("data-option"))).toEqual(["repository", "cli"]);
-        await view.get("[data-option='repository']").trigger("click");
+        expect(view.findAll("[data-way]").map((way) => way.attributes("data-way"))).toEqual(["repository", "cli"]);
+        await view.get("[data-way='repository']").trigger("click");
 
         expect(view.find("[data-github-way]").exists()).toBe(true);
         expect(view.find("[data-link-project-ways]").exists()).toBe(false);

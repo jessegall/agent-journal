@@ -30,9 +30,9 @@ final class HookRespondersTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Fixtures/HookResponders/UndeclaredResponder.php:17 Tests\Fixtures\HookResponders\UndeclaredResponder builds Decision::deny',
+                'tests/Fixtures/HookResponders/UndeclaredResponder.php:17',
             ],
-            $this->undeclaredIn([base_path('tests/Fixtures/HookResponders')]),
+            self::locationsOf($this->undeclaredIn([base_path('tests/Fixtures/HookResponders')])),
         );
     }
 

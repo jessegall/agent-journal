@@ -14,5 +14,6 @@ final class NotificationLink extends Dto
     public function __construct(
         public readonly string $title,
         public readonly string $url,
+        public readonly string|null $projectId,
     ) {}
 }

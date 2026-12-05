@@ -55,7 +55,7 @@ final class LogTaskRunTest extends TestCase
         $this->runCommand(new StartTaskCommand($task->id));
 
         foreach (range(1, 5) as $line) {
-            $this->runCommand(new LogTaskRunCommand($task->id, 1, "Line {$line}."));
+            $this->runCommand(new LogTaskRunCommand($task->id, 1, self::lineText($line)));
         }
 
         $log = $this->app->make(TaskActivityRepository::class);
@@ -63,13 +63,13 @@ final class LogTaskRunTest extends TestCase
         $older = $log->logBefore($task->id, (int) $newest->olderBefore, 2);
         $newer = $log->logAfter($task->id, 3, 10);
 
-        $this->assertSame(['Line 4.', 'Line 5.'], self::texts($newest->lines));
+        $this->assertSame([self::lineText(4), self::lineText(5)], self::texts($newest->lines));
 
         $this->assertSame([4, 5], [$newest->olderBefore, $newest->newerAfter]);
 
-        $this->assertSame(['Line 2.', 'Line 3.'], self::texts($older->lines));
+        $this->assertSame([self::lineText(2), self::lineText(3)], self::texts($older->lines));
 
-        $this->assertSame(['Line 4.', 'Line 5.'], self::texts($newer->lines));
+        $this->assertSame([self::lineText(4), self::lineText(5)], self::texts($newer->lines));
 
         $this->assertSame([1], array_values(array_unique(array_map(
             fn (TaskLogLine $line) => $line->runNumber,
@@ -104,5 +104,13 @@ final class LogTaskRunTest extends TestCase
     private function tasks(): TaskFixtures
     {
         return $this->journal->fixtures(TaskFixtures::class);
+    }
+
+    /**
+     * The text of the numbered log line the test writes.
+     */
+    private static function lineText(int $number): string
+    {
+        return "Line {$number}.";
     }
 }

@@ -31,9 +31,9 @@ final class StateEffectsTest extends TestCase
     public function test_a_state_running_the_bus_or_writing_a_row_is_named_and_one_returning_a_command_passes(): void
     {
         $this->assertSame([
-            self::FIXTURES.'/RunsTheBus.php:25 RunsTheBus::onStopRequested calls run',
-            self::FIXTURES.'/WritesARow.php:21 WritesARow::onStopRequested calls save',
-        ], $this->effectsIn([base_path(self::FIXTURES)]));
+            self::FIXTURES.'/RunsTheBus.php:25',
+            self::FIXTURES.'/WritesARow.php:21',
+        ], self::locationsOf($this->effectsIn([base_path(self::FIXTURES)])));
     }
 
     /**

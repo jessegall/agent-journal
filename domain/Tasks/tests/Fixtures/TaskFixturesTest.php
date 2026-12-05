@@ -109,11 +109,12 @@ final class TaskFixturesTest extends TestCase
 
     public function test_a_finished_and_a_cancelled_task_keep_their_outcome_and_reason(): void
     {
+        $cancelReason = 'Out of scope.';
         $finished = $this->tasks->finishedTask('Shipped', 'Merged.')->taskCalled('Shipped');
-        $cancelled = $this->tasks->cancelledTask('Dropped', 'Out of scope.')->taskCalled('Dropped');
+        $cancelled = $this->tasks->cancelledTask('Dropped', $cancelReason)->taskCalled('Dropped');
 
         $this->assertSame(
-            [TaskStatus::Finished, 'Merged.', TaskStatus::Cancelled, 'Out of scope.'],
+            [TaskStatus::Finished, 'Merged.', TaskStatus::Cancelled, $cancelReason],
             [$finished->status, $finished->result_note, $cancelled->status, $cancelled->cancel_reason],
         );
     }

@@ -18,6 +18,8 @@ import FolderSearchResults from "./FolderSearchResults.vue";
 const props = defineProps<{ search: FolderSearchData | null }>();
 const emit = defineEmits<{ confirm: [searchId: string, path: string]; notice: [text: string | null]; cli: [] }>();
 
+defineExpose({ chooseFolder });
+
 const searchName = ref("");
 const previousSearch = ref<string | null>(null);
 
@@ -77,6 +79,9 @@ function chooserNotice(error: unknown): string | null {
     </template>
     <template v-else-if="searchName">
         <InlineLoading>Looking for {{ searchName }} on this machine…</InlineLoading>
+    </template>
+    <template v-else-if="$slots.idle">
+        <slot name="idle" :choose="chooseFolder" />
     </template>
     <template v-else>
         <CenteredState data-folder-chooser>

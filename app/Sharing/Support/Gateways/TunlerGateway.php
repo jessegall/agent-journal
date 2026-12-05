@@ -29,6 +29,12 @@ final readonly class TunlerGateway implements ShareGateway
 
     private const string CONNECTED_PREFIX = 'tunnel up: ';
 
+    public const string NOT_INSTALLED = 'The tunler program is not installed at its pinned path.';
+
+    public const string NO_SUBDOMAIN = 'No subdomain is set for Tunler (journal.tunnels.tunler.subdomain).';
+
+    public const string NOT_LOGGED_IN = 'The journal is not logged in to Tunler.';
+
     public function __construct(
         private Processes $processes,
         private GatewayChildren $children,
@@ -48,7 +54,7 @@ final readonly class TunlerGateway implements ShareGateway
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
         if (! is_file($this->binary) || ! is_executable($this->binary)) {
-            return new GatewaySetupCheck(['The tunler program is not installed at its pinned path.']);
+            return new GatewaySetupCheck([self::NOT_INSTALLED]);
         }
 
         $problems = [];
@@ -58,11 +64,11 @@ final readonly class TunlerGateway implements ShareGateway
         }
 
         if (! $this->hasSubdomain()) {
-            $problems[] = 'No subdomain is set for Tunler (journal.tunnels.tunler.subdomain).';
+            $problems[] = self::NO_SUBDOMAIN;
         }
 
         if (! str_contains($this->run(['version']), $configuration->settings->executableVersion)) {
-            $problems[] = "The tunler program is not version {$configuration->settings->executableVersion}.";
+            $problems[] = self::otherVersion($configuration->settings->executableVersion);
         }
 
         try {
@@ -72,14 +78,30 @@ final readonly class TunlerGateway implements ShareGateway
         }
 
         if (! $status->isLoggedIn) {
-            $problems[] = 'The journal is not logged in to Tunler.';
+            $problems[] = self::NOT_LOGGED_IN;
         }
 
         if ($status->host !== $configuration->settings->providerHost) {
-            $problems[] = "Tunler is logged in to another host than {$configuration->settings->providerHost}.";
+            $problems[] = self::otherHost($configuration->settings->providerHost);
         }
 
         return new GatewaySetupCheck($problems);
+    }
+
+    /**
+     * The problem of a tunler program at another version than the pinned one.
+     */
+    public static function otherVersion(string $pinned): string
+    {
+        return "The tunler program is not version {$pinned}.";
+    }
+
+    /**
+     * The problem of a Tunler login to another host than the configured one.
+     */
+    public static function otherHost(string $configured): string
+    {
+        return "Tunler is logged in to another host than {$configured}.";
     }
 
     /**

@@ -35,15 +35,16 @@ final class AgentTasksLoaderTest extends TestCase
 
     public function test_the_tasks_an_agent_holds_are_listed_and_another_agents_are_not(): void
     {
+        $title = 'Read the code';
         $this->journal->installInboxes()->owner()->idleAgent('Reader')->idleAgent('Writer');
-        $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Read the code')->task('Write the docs');
-        $this->assignTo('Reader', $tasks->taskCalled('Read the code')->assignmentIdentity());
+        $tasks = $this->journal->fixtures(TaskFixtures::class)->task($title)->task('Write the docs');
+        $this->assignTo('Reader', $tasks->taskCalled($title)->assignmentIdentity());
         $this->assignTo('Writer', $tasks->taskCalled('Write the docs')->assignmentIdentity());
         $this->journal->actAs('Owner');
 
         $rows = $this->read('Reader')->rows;
 
-        $this->assertSame(['Read the code'], array_map(fn (TaskRow $row) => $row->title, $rows));
+        $this->assertSame([$title], array_map(fn (TaskRow $row) => $row->title, $rows));
     }
 
     private function assignTo(string $agent, RecordIdentity $task): void

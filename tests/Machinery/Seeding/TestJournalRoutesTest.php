@@ -7,6 +7,9 @@ namespace Tests\Machinery\Seeding;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Servers\JournalServer;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Route;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
@@ -37,7 +40,17 @@ final class TestJournalRoutesTest extends TestCase
         $this->journal->get('accounts.accounts')->assertOk();
         $this->journal->delete('accounts.remove', ['account' => $account->id])->assertRedirect();
         $this->journal->assertDispatched(RemoveAccountCommand::class, ['accountId' => $account->id]);
-        $this->journal->put('accounts.rename', ['account' => $account->id])->assertMethodNotAllowed();
+    }
+
+    public function test_put_sends_a_put_that_a_put_only_route_replies_to(): void
+    {
+        $this->journal->owner();
+        Route::put('/journal-test/put', fn (Request $request) => new Response($request->method()))
+            ->middleware('web')
+            ->name('journal-test.put');
+        Route::getRoutes()->refreshNameLookups();
+
+        $this->journal->put('journal-test.put')->assertOk()->assertContent('PUT');
     }
 
     public function test_an_admitted_member_reaches_a_member_route_and_no_other(): void

@@ -1,4 +1,5 @@
 import { SetupCursorData } from '../setups';
+import { SetupStepLayoutData } from '../core';
 export type ReporterRunResource = {
 readonly id: string,
 readonly windowFrom: string,
@@ -14,11 +15,10 @@ readonly revision: number,
 readonly isOn: boolean,
 };
 export type UpdateReportsSetupPage = {
-title: string,
-line: string,
+newLabel: string,
 onLine: string,
 turnOnLabel: string,
-finishLabel: string,
-readonly cursor: SetupCursorData,
 readonly reporter: ReporterSwitchData,
+cursor: SetupCursorData,
+layout: SetupStepLayoutData,
 };

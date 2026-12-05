@@ -24,6 +24,7 @@ final class StopProcessRunTest extends TestCase
 
     public function test_a_claimed_run_is_requested_to_stop_and_stays_running_until_its_supervisor_reports(): void
     {
+        $stopReason = 'not needed';
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
             ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
@@ -31,12 +32,12 @@ final class StopProcessRunTest extends TestCase
         $run->consumeFor('runner-key', (string) config('app.key'));
         $bus = $this->app->make(CommandBus::class);
 
-        $bus->run(new StopProcessRunCommand($run->id, 'not needed'));
+        $bus->run(new StopProcessRunCommand($run->id, $stopReason));
         $bus->run(new StopProcessRunCommand($run->id, 'again'));
 
         $run->refresh();
         $this->assertSame(
-            [LifecycleStatus::Running, 'not needed', true, true],
+            [LifecycleStatus::Running, $stopReason, true, true],
             [$run->lifecycle, $run->stop_reason, $run->isStale(), $run->stop_requested_at !== null],
         );
     }

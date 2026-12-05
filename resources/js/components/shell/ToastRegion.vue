@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { projectHeaders } from "@/composables/useProject";
 import ToastSurface from "@components/feedback/ToastSurface.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import { router, usePage } from "@inertiajs/vue3";
@@ -122,7 +123,13 @@ function quiet(event: Event): void {
                         </p>
                         <template #actions>
                         <template v-if="toast.href !== null">
-                            <Button variant="bordered" size="sm" :href="toast.href">Open</Button>
+                            <Button
+                                variant="bordered"
+                                size="sm"
+                                :href="toast.href"
+                                :headers="projectHeaders(toast.projectId)"
+                                >Open</Button
+                            >
                         </template>
                         <Button variant="bordered" size="sm" @click="dismiss(toast.key, $event)">Dismiss</Button>
                         </template>

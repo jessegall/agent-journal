@@ -120,7 +120,7 @@ final class PolicyCatalogueTest extends TestCase
         $response = ActorNotAllowed::asNonOwner()->render();
 
         $this->assertSame(403, $response->getStatusCode());
-        $this->assertSame(['message' => 'Only an owner of this journal may do this.'], $response->getData(true));
+        $this->assertSame(['message' => ActorNotAllowed::asNonOwner()->getMessage()], $response->getData(true));
     }
 
     private function registerNotes(): void

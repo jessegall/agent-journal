@@ -39,13 +39,14 @@ final class PostQuestionTest extends TestCase
 
     public function test_an_open_question_keeps_its_text_asker_and_target(): void
     {
-        $questionId = $this->journal->run($this->questionCommand('Which database?', QuestionType::Open));
+        $text = 'Which database?';
+        $questionId = $this->journal->run($this->questionCommand($text, QuestionType::Open));
 
         $question = Question::query()->findOrFail($questionId);
 
         $this->assertSame(
             [
-                'Which database?',
+                $text,
                 QuestionType::Open,
                 $this->journal->agentCalled('Planner')->id,
                 $this->journal->ownerUser()->id,

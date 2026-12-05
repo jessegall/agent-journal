@@ -28,13 +28,14 @@ final class SubagentChatLoaderTest extends TestCase
 
     public function test_the_owner_reads_the_conversation_a_subagent_shares_with_its_parent(): void
     {
+        $brief = 'Count to five.';
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')
-            ->subagent('Lead', 'Reader', 'Count to five.');
+            ->subagent('Lead', 'Reader', $brief);
         $this->journal->actAs('Owner');
 
         $page = $this->read('Reader');
 
-        $this->assertSame(['Count to five.'], array_column(array_column($page->toArray()['entries'], 'message'), 'body'));
+        $this->assertSame([$brief], array_column(array_column($page->toArray()['entries'], 'message'), 'body'));
     }
 
     public function test_an_agent_no_other_agent_dispatched_is_refused(): void

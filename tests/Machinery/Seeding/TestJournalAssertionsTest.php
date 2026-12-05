@@ -21,6 +21,13 @@ final class TestJournalAssertionsTest extends TestCase
 {
     use RefreshHookDatabase;
 
+    private const string WRITER = 'Writer';
+
+    /**
+     * The name the last read took from the journal.
+     */
+    private string $readName = '';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -109,9 +116,31 @@ final class TestJournalAssertionsTest extends TestCase
 
     public function test_value_reads_a_fact_without_counting_as_an_assertion(): void
     {
-        $this->journal->assertJournal(fn (Assert $journal) => $journal
-            ->has('agents.Writer', fn (Assert $writer) => $writer
-                ->where('name', $writer->value('name'))
-                ->etc()));
+        $start = $this->numberOfAssertionsPerformed();
+        $this->journal->assertJournal($this->openWriter(...));
+        $opening = $this->numberOfAssertionsPerformed() - $start;
+
+        $start = $this->numberOfAssertionsPerformed();
+        $this->journal->assertJournal($this->readWriterName(...));
+        $reading = $this->numberOfAssertionsPerformed() - $start;
+
+        $this->assertSame([self::WRITER, $opening], [$this->readName, $reading]);
+    }
+
+    private function openWriter(Assert $journal): Assert
+    {
+        return $journal->has('agents.Writer', fn (Assert $writer) => $writer->etc());
+    }
+
+    private function readWriterName(Assert $journal): Assert
+    {
+        return $journal->has('agents.Writer', $this->keepName(...));
+    }
+
+    private function keepName(Assert $writer): Assert
+    {
+        $this->readName = $writer->value('name');
+
+        return $writer->etc();
     }
 }

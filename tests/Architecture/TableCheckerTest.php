@@ -11,48 +11,46 @@ use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
 use Tests\Architecture\Support\TableScan;
 use Tests\Architecture\Support\Violation;
+use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Boundary\Tables\Chat\ChatDomain;
 use Tests\Fixtures\Boundary\Tables\Plans\PlansDomain;
+use Tests\Fixtures\Boundary\Tables\Tasks\Models\Task;
 use Tests\Fixtures\Boundary\Tables\Tasks\TasksDomain;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class TableCheckerTest extends TestCase
 {
-    private const string TABLE_TWICE = 'creates table notes, which %s also creates';
-
-    private const string FILE_NAME_TWICE = 'has the migration file name 2026_01_01_000000_create_tasks_table.php, as does %s';
-
-    private const string TABLE_CHANGED = 'changes table tasks of Tasks from database/migrations';
-
     public function test_queries_pass_on_tables_and_fail_on_every_other_owners_even_a_required_one(): void
     {
         $this->assertSame([
-            '21 uses table messages of Core; only Core reads, joins, keys or changes its tables, so use what Core exports',
-            '22 uses table users of Core; only Core reads, joins, keys or changes its tables, so use what Core exports',
-            '23 uses table links of Core; only Core reads, joins, keys or changes its tables, so use what Core exports',
-            '24 names a table with $name; write the table name out',
-            '25 names a table with self::TABLE; write the table name out',
-            '27 uses table messages of Core; only Core reads, joins, keys or changes its tables, so use what Core exports',
-            '20 uses table tasks of Tasks; only Tasks reads, joins, keys or changes its tables, so use what Tasks exports',
-        ], $this->violationLines('Plans/Queries.php'));
+            [21, ViolationType::OtherOwnersTable, 'messages', 'Core'],
+            [22, ViolationType::OtherOwnersTable, 'users', 'Core'],
+            [23, ViolationType::OtherOwnersTable, 'links', 'Core'],
+            [24, ViolationType::TableNotWritten, '$name', 'no domain'],
+            [25, ViolationType::TableNotWritten, 'self::TABLE', 'no domain'],
+            [27, ViolationType::OtherOwnersTable, 'messages', 'Core'],
+            [20, ViolationType::OtherOwnersTable, 'tasks', 'Tasks'],
+        ], $this->violationKeys('Plans/Queries.php'));
     }
 
     public function test_a_migration_neither_keys_nor_changes_another_owners_table(): void
     {
-        $keysTasks = ' uses table tasks of Tasks; only Tasks reads, joins, keys or changes its tables, so use what Tasks exports';
-
         $this->assertSame(
-            ['26 changes table tasks, which Tasks owns', '15'.$keysTasks, '19'.$keysTasks],
-            $this->violationLines('Plans/Database/Migrations/2026_01_03_000000_create_plans_table.php'),
+            [
+                [26, ViolationType::ChangesOtherTable, 'tasks', 'Tasks'],
+                [15, ViolationType::OtherOwnersTable, 'tasks', 'Tasks'],
+                [19, ViolationType::OtherOwnersTable, 'tasks', 'Tasks'],
+            ],
+            $this->violationKeys('Plans/Database/Migrations/2026_01_03_000000_create_plans_table.php'),
         );
     }
 
     public function test_an_omitted_pivot_fails_and_a_written_pivot_passes(): void
     {
         $this->assertSame(
-            ['20 leaves the pivot table of $this->belongsToMany(\\Tests\\Fixtures\\Boundary\\Tables\\Tasks\\Models\\Task::class) to Laravel; write it out'],
-            $this->violationLines('Plans/Models/Plan.php'),
+            [[20, ViolationType::PivotNotWritten, '$this->belongsToMany(\\'.Task::class.'::class)', 'no domain']],
+            $this->violationKeys('Plans/Models/Plan.php'),
         );
     }
 
@@ -61,39 +59,40 @@ final class TableCheckerTest extends TestCase
         $files = [$this->folder('Plans/Models/Plan.php'), $this->folder('Plans/Models/StrayMessage.php')];
 
         $this->assertSame(
-            ['13 has model table messages, which Core owns'],
-            $this->lines($this->checker()->violations(ModelTables::in($files))),
+            [[13, ViolationType::ModelTableElsewhere, 'messages', 'Core']],
+            $this->keys($this->checker()->violations(ModelTables::in($files))),
         );
     }
 
     public function test_migrations_are_judged_across_domains_and_the_root_folder(): void
     {
-        $reasons = array_map(
-            fn (Violation $violation) => $violation->reason(),
+        $faults = array_map(
+            fn (Violation $violation) => [$violation->type, $violation->subject, $violation->owner],
             $this->checker()->migrationViolations(),
         );
 
-        $this->assertContains(sprintf(self::TABLE_TWICE, $this->chatTasksMigration()), $reasons);
-        $this->assertContains(sprintf(self::FILE_NAME_TWICE, $this->chatTasksMigration()), $reasons);
-        $this->assertContains(self::TABLE_CHANGED, $reasons);
-        $this->assertCount(3, $reasons);
+        $this->assertEqualsCanonicalizing([
+            [ViolationType::TableCreatedTwice, 'notes', $this->chatTasksMigration()],
+            [ViolationType::MigrationNameTwice, '2026_01_01_000000_create_tasks_table.php', $this->chatTasksMigration()],
+            [ViolationType::RootMigrationChangesDomainTable, 'tasks', 'Tasks'],
+        ], $faults);
     }
 
     /**
-     * @return list<string>
+     * @return list<array{int, ViolationType, string, string}>
      */
-    private function violationLines(string $fixture): array
+    private function violationKeys(string $fixture): array
     {
-        return $this->lines($this->checker()->violations(TableScan::of(ParsedFile::fromPath($this->folder($fixture)))));
+        return $this->keys($this->checker()->violations(TableScan::of(ParsedFile::fromPath($this->folder($fixture)))));
     }
 
     /**
      * @param  list<Violation>  $violations
-     * @return list<string>
+     * @return list<array{int, ViolationType, string, string}>
      */
-    private function lines(array $violations): array
+    private function keys(array $violations): array
     {
-        return array_map(fn (Violation $violation) => "{$violation->line} {$violation->reason()}", $violations);
+        return array_map(fn (Violation $violation) => $violation->key(), $violations);
     }
 
     private function checker(): TableChecker

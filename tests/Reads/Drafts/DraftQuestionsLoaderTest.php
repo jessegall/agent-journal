@@ -29,7 +29,7 @@ final class DraftQuestionsLoaderTest extends TestCase
         $reply = $this->read('note');
 
         $this->assertSame(
-            ['Question 1', 'Question 2', 'Question 3'],
+            [StubDraftBuilder::prompt(1), StubDraftBuilder::prompt(2), StubDraftBuilder::prompt(3)],
             array_column($reply->toArray()['questions'], 'prompt'),
         );
     }

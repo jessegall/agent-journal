@@ -23,9 +23,9 @@ final class UnitTestsTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Unit/DatabaseUnitTest.php uses RefreshHookDatabase: a unit test runs without the database, so move it to its entry test or to tests/Machinery.',
+                'tests/Unit/DatabaseUnitTest.php',
             ],
-            new UnitTestDatabaseTraits(base_path('tests/Fixtures/UnitTests'))->users(),
+            self::locationsOf(new UnitTestDatabaseTraits(base_path('tests/Fixtures/UnitTests'))->users()),
         );
     }
 }

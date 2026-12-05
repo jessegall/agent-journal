@@ -16,11 +16,12 @@ final class UnexpectedRefusalTest extends TestCase
 {
     public function test_an_unexpected_failure_names_its_class_and_message_in_testing(): void
     {
+        $details = 'the table is gone';
         $refusal = $this->app->make(RefusalMapper::class)
-            ->refusal(new RuntimeException('the table is gone'), 'tasks.list', 'abc123');
+            ->refusal(new RuntimeException($details), 'tasks.list', 'abc123');
 
         $this->assertSame(
-            ['exception' => RuntimeException::class, 'cause' => 'the table is gone'],
+            ['exception' => RuntimeException::class, 'cause' => $details],
             $refusal->details,
         );
         $this->assertStringContainsString('abc123', $refusal->message);

@@ -33,6 +33,8 @@ parameters:
         - tests/Fixtures/RawReflection/*
         # The static factory scan's fixture repeats calls and passes loose names on purpose; StaticFactoryScanTest reads it.
         - tests/Fixtures/StaticFactories/*
+        # The journal call scan's fixture calls verbs on untyped objects on purpose; FixtureVerbsProvenTest reads it.
+        - tests/Fixtures/JournalCalls/*
         # The core domain text fixture is a small project tree read as text; CoreNamesNoDomainTest reads it.
         - tests/Fixtures/CoreDomainText/*
         # The tests boundary fixture is a small project tree of made-up domains; TestsBoundaryTest reads its syntax trees.

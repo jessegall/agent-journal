@@ -45,6 +45,12 @@ final class ReadShareTest extends SharingTestCase
 {
     use CommitsHookRows;
 
+    private const string BODY = <<<'TEXT'
+        # Goal
+        Ship it.
+
+        TEXT;
+
     private const array TABLES = [
         'share_audits',
         'share_members',
@@ -78,11 +84,8 @@ final class ReadShareTest extends SharingTestCase
 
         $this->journal->owner();
 
-        $this->journal->asOwner(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
-        # Goal
-        Ship it.
-
-        TEXT, TestProjects::local()->id));
+        $project = TestProjects::local()->id;
+        $this->journal->asOwner(new CreateDocumentCommand('Design', 'What we build', self::BODY, $project));
 
         $this->document = Document::query()->where('number', 1)->sole();
 
@@ -103,11 +106,7 @@ final class ReadShareTest extends SharingTestCase
             [
                 'Design',
                 '1',
-                <<<'TEXT'
-                # Goal
-                Ship it.
-    
-                TEXT,
+                self::BODY,
             ],
             [$page->title, $page->publicationVersion, $page->body],
         );

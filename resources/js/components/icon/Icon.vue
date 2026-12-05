@@ -44,6 +44,7 @@ const shapes = {
     "slide-up": '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 9.5 8 7l2.5 2.5"/>',
     "slide-down": '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6.5 8 9l2.5-2.5"/>',
     chevron: '<path d="M6 3.5 10.5 8 6 12.5"/>',
+    "chevron-back": '<path d="M10 3.5 5.5 8l4.5 4.5"/>',
     speech: '<path d="M2.5 3h11v7.5H8L5 13v-2.5H2.5z"/>',
     agents: '<circle cx="6" cy="5.5" r="2"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0"/><path d="M10.5 3.8a2 2 0 0 1 0 3.4"/><path d="M11.5 9.8a3.5 3.5 0 0 1 2 3.2"/>',
     layout: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M9 3v10M9 8h4.5"/>',
@@ -81,6 +82,7 @@ const shapes = {
     skill: '<path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/>',
     lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
     folder: '<path d="M2 4.2h4l1.2 1.5H14v7H2z"/>',
+    laptop: '<rect x="3" y="3.5" width="10" height="7" rx="1"/><path d="M1.5 12.5h13"/>',
     "folder-link":
         '<path d="M7.5 12.5H2V4.2h4l1.2 1.5H14v2M9.6 10.1l1.2-1.2a1.6 1.6 0 0 1 2.3 2.3l-1.2 1.2M10.9 11.6l-1.2 1.2a1.6 1.6 0 0 1-2.3-2.3l1.2-1.2"/>',
     refresh:

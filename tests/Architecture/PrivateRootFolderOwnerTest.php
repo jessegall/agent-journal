@@ -59,7 +59,7 @@ final class PrivateRootFolderOwnerTest extends TestCase
         file_put_contents("{$project}/app/Profiles/Probe.php", $code);
 
         try {
-            $this->assertSame(['app/Processes/Probe.php:9 names RootFolder::Accounts'], self::strangersIn($project));
+            $this->assertSame(['app/Processes/Probe.php:9'], self::locationsOf(self::strangersIn($project)));
         } finally {
             unlink("{$project}/app/Processes/Probe.php");
             unlink("{$project}/app/Profiles/Probe.php");

@@ -4,6 +4,7 @@ import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
 import { RecordMenuTargetData } from '../shell';
 import { ServiceGroup } from '../settings';
+import { SetupOptionData } from '../setups';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
@@ -458,7 +459,7 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly createdAt: string | null,
 };
-export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
+export type Icon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'docs' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'skill' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
 export type InboxMemberResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -641,6 +642,7 @@ export type NotificationDestination = {
 readonly key: string,
 readonly id: string,
 readonly url: string,
+readonly projectId: string | null,
 };
 export type NotificationItem = {
 readonly id: string,
@@ -1130,13 +1132,13 @@ readonly updatedAt: string | null,
 export type ProjectSelectionType = 'all' | 'project' | 'none';
 export type ProjectShowPage = {
 target: ProjectPageTargetData,
-layout: ListPageLayoutData,
 readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
+layout: ListPageLayoutData,
 };
 export type ProjectWorktreeList = {
 readonly worktrees: ProjectWorktreeRow[],
@@ -1167,22 +1169,22 @@ readonly diagnostic: string | null,
 };
 export type ProjectWorktreeStatus = 'preparing' | 'ready' | 'failed' | 'removing' | 'removed';
 export type ProjectsIndexPage = {
-layout: ListPageLayoutData,
 readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
+layout: ListPageLayoutData,
 };
 export type ProjectsPage = {
-layout: ListPageLayoutData,
 readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
 readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
+layout: ListPageLayoutData,
 };
 export type ReadEntitlementType = 'grant' | 'named' | 'resolver';
 export type ReadEvidence = 'claude-skill-tool' | 'full-file-read';
@@ -1599,7 +1601,7 @@ readonly serviceGroup: ServiceGroup,
 readonly service: string,
 readonly isSetupRequired: boolean,
 readonly groups?: SettingsGroupView[],
-readonly layout?: ListPageLayoutData,
+layout: ListPageLayoutData,
 };
 export type SettingsRecordResource = {
 readonly id: string,
@@ -1607,6 +1609,20 @@ readonly owner: string,
 readonly revision: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+};
+export type SetupActionData = {
+readonly label: string,
+readonly choice: string | null,
+};
+export type SetupStepLayoutData = {
+readonly title: string,
+readonly line: string,
+readonly back?: SetupActionData,
+readonly primary?: SetupActionData,
+readonly options: SetupOptionData[],
+readonly isCentred: boolean,
+readonly isWide: boolean,
+readonly finishLaterLine: string,
 };
 export type ShareAuditPage = {
 audit: ShareAuditData,

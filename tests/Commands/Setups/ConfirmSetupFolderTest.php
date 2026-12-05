@@ -30,11 +30,11 @@ final class ConfirmSetupFolderTest extends TestCase
     public function test_the_reported_folder_becomes_a_project_and_the_run_moves_on(): void
     {
         $run = $this->runAtLocalCommand();
-        $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 2, 'digest-1'));
+        $this->journal->asOwner(new IssueSetupCommandLineCommand($run->id, 3, 'digest-1'));
         $report = new RecordProjectExportPathCommand('digest-1', '/Users/lee/tunler', 'lees-mac', null);
         $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
 
-        $this->journal->asOwner(new ConfirmSetupFolderCommand($run->id, 3));
+        $this->journal->asOwner(new ConfirmSetupFolderCommand($run->id, 4));
 
         $run->refresh();
         $folder = HostMachineFolder::query()->acrossActors()->sole();
@@ -48,7 +48,7 @@ final class ConfirmSetupFolderTest extends TestCase
 
         $this->expectExceptionObject(SetupRefused::nothingAwaited());
 
-        $this->journal->asOwner(new ConfirmSetupFolderCommand($run->id, 2));
+        $this->journal->asOwner(new ConfirmSetupFolderCommand($run->id, 3));
     }
 
     /**
@@ -59,6 +59,7 @@ final class ConfirmSetupFolderTest extends TestCase
         $this->journal->owner()->hostedAt('https://journal.example.com')->asOwner(new OfferSetupsCommand());
         $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
         $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 1, 'continue'));
+        $this->journal->asOwner(new ChooseSetupActionCommand($run->id, 2, 'local'));
 
         return $run->refresh();
     }

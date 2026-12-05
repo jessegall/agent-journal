@@ -24,6 +24,7 @@ use Domain\Problems\Http\ProblemConsoleRead;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Models\ProblemIgnore;
+use Domain\Problems\Support\InstallationProblems;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Http\Request;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -76,9 +77,9 @@ final class ProblemConsoleReadTest extends TestCase
         $errors = $this->read()->console($this->owner, $this->problemViewOf(['problemSeverity' => 'error']));
         $ignored = $this->read()->console($this->owner, $this->problemViewOf(['problemSection' => 'ignored']));
 
-        $this->assertSame(['Installation · web'], array_map(fn ($row) => $row->source, $errors->items));
+        $this->assertSame([InstallationProblems::sourceOf('web')], array_map(fn ($row) => $row->source, $errors->items));
         $this->assertSame(ProblemSection::Ignored, $ignored->section);
-        $this->assertSame(['Installation · reverb'], array_map(fn ($row) => $row->source, $ignored->items));
+        $this->assertSame([InstallationProblems::sourceOf('reverb')], array_map(fn ($row) => $row->source, $ignored->items));
     }
 
     public function test_pages_hold_25_rows_newest_first_and_a_cursor_is_bound_to_its_list(): void
@@ -171,7 +172,7 @@ final class ProblemConsoleReadTest extends TestCase
         return Problem::create(new ProblemObservation(
             new ProblemSubject(ProblemType::InstallationService, $service),
             $severity,
-            "Installation · {$service}",
+            InstallationProblems::sourceOf($service),
             $since ?? CarbonImmutable::parse('2026-11-28 14:40:00'),
             "The updater could not bring back {$service} after 5 tries",
             ProblemReason::Stopped,

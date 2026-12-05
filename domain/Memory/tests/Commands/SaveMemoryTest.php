@@ -44,12 +44,13 @@ final class SaveMemoryTest extends TestCase
 
     public function test_a_saved_memory_keeps_its_text_and_weight_for_the_agent_that_saved_it(): void
     {
-        $memoryId = $this->journal->run(new SaveMemoryCommand('Run migrate:fresh after a create-migration edit.', 7));
+        $text = 'Run migrate:fresh after a create-migration edit.';
+        $memoryId = $this->journal->run(new SaveMemoryCommand($text, 7));
 
         $memory = Memory::query()->findOrFail($memoryId);
 
         $this->assertSame(
-            ['Run migrate:fresh after a create-migration edit.', 7, 1],
+            [$text, 7, 1],
             [$memory->text, $memory->weight, $memory->revision],
         );
 

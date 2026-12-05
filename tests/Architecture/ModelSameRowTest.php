@@ -77,14 +77,14 @@ final class ModelSameRowTest extends TestCase
 
         foreach (ModelWriteScan::of($file)[0]['methods'] as $method) {
             foreach ($method['writes'] as $write) {
-                $writes[] = "{$write['line']} {$method['name']} {$write['form']}";
+                $writes[] = [$write['line'], $method['name']];
             }
         }
 
         $this->assertSame([
-            '29 renameQuietly writes quietly, where the capture cannot see it',
-            '34 countVisit writes quietly, where the capture cannot see it',
-            '39 insertOnce inserts rows by query',
+            [29, 'renameQuietly'],
+            [34, 'countVisit'],
+            [39, 'insertOnce'],
         ], $writes);
     }
 

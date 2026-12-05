@@ -45,6 +45,18 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * The place each finding names, the words before its first space, so a fixture compares where a fault is found
+     * and leaves its wording to the check (rule 67).
+     *
+     * @param  list<string>  $findings
+     * @return list<string>
+     */
+    protected static function locationsOf(array $findings): array
+    {
+        return array_map(fn (string $finding) => explode(' ', $finding, 2)[0], $findings);
+    }
+
+    /**
      * @param  list<string>  $paths
      */
     private static function namesAny(string $result, array $paths): bool

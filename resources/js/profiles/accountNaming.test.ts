@@ -40,7 +40,7 @@ const { useAccountNaming } = await import("./accountNaming");
 
 const layout = {
     title: "Accounts",
-    rows: [
+    items: [
         { key: "account-1", label: "Work" },
         { key: "account-2", label: "Home" },
     ],
@@ -61,7 +61,7 @@ describe("useAccountNaming", () => {
         expect(submitted[0].projection({ layout })).toEqual({
             layout: {
                 ...layout,
-                rows: [
+                items: [
                     { key: "account-1", label: "Office" },
                     { key: "account-2", label: "Home" },
                 ],

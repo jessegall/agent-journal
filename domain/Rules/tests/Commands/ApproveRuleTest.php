@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Commands;
 
 use App\Actors\ActorReference;
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Http\Events\PageChanged;
@@ -36,6 +37,8 @@ final class ApproveRuleTest extends TestCase
 {
     use CommitsHookRows;
 
+    private const string TEXT = 'No phase waits on the user.';
+
     private const array TABLES = [
         'rules',
         'users',
@@ -51,7 +54,7 @@ final class ApproveRuleTest extends TestCase
         $this->journal->agent('Planner')->owner();
 
         $this->proposed = $this->journal->fixtures(RuleFixtures::class)
-            ->proposedRule('Proposed', 'No phase waits on the user.', 'Planner', 'Agents keep forgetting it.')
+            ->proposedRule('Proposed', self::TEXT, 'Planner', 'Agents keep forgetting it.')
             ->ruleCalled('Proposed');
     }
 
@@ -62,7 +65,7 @@ final class ApproveRuleTest extends TestCase
         $this->assertSame(RuleStatus::Active, $this->proposed->refresh()->status);
 
         $this->assertSame(
-            ["Rule {$this->proposed->number}: No phase waits on the user."],
+            [TestText::words(self::reminderOf($this->proposed))],
             array_map(TestText::words(...), $this->app->make(ActiveRuleReader::class)->reminders()),
         );
 
@@ -157,6 +160,14 @@ final class ApproveRuleTest extends TestCase
         );
 
         $this->assertSame(RuleStatus::Proposed, $replacement->refresh()->status);
+    }
+
+    /**
+     * The reminder an agent is given of the rule while it holds.
+     */
+    private static function reminderOf(Rule $rule): AgentText
+    {
+        return AgentText::of('rules.reminder', ['number' => $rule->number, 'text' => $rule->text]);
     }
 
     private function approval(Rule $rule, ProjectOwner $owner): ApproveRuleCommand

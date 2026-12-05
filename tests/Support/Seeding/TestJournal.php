@@ -526,9 +526,10 @@ final class TestJournal
         $run = SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
         $walk = [
             new ChooseSetupActionCommand($run->id, 1, 'continue'),
-            new ChooseSetupFolderCommand($run->id, 2, '/srv/shop'),
-            new ChooseSetupActionCommand($run->id, 3, 'continue'),
+            new ChooseSetupActionCommand($run->id, 2, 'folder'),
+            new ChooseSetupFolderCommand($run->id, 3, '/srv/shop'),
             new ChooseSetupActionCommand($run->id, 4, 'continue'),
+            new ChooseSetupActionCommand($run->id, 5, 'continue'),
         ];
 
         foreach ($walk as $step) {
@@ -562,7 +563,7 @@ final class TestJournal
      */
     public function welcomeRunAtRepository(): SetupRun
     {
-        $run = $this->welcomeRunAt('machine-folder');
+        $run = $this->welcomeRunAt('connect');
         $this->asOwner(new ChooseSetupActionCommand($run->id, $run->revision, 'repository'));
 
         return $run->refresh();

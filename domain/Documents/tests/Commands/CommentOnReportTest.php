@@ -46,12 +46,13 @@ final class CommentOnReportTest extends TestCase
 
     public function test_a_comment_by_number_lands_on_the_report_as_its_author(): void
     {
-        $commentId = $this->journal->run(new CommentOnReportCommand('1', 'Looks good.'));
+        $body = 'Looks good.';
+        $commentId = $this->journal->run(new CommentOnReportCommand('1', $body));
 
         $comment = Comment::query()->findOrFail($commentId);
 
         $this->assertSame(
-            [Report::linkType(), Report::query()->sole()->id, 'Looks good.', $this->journal->ownerUser()->id],
+            [Report::linkType(), Report::query()->sole()->id, $body, $this->journal->ownerUser()->id],
             [$comment->target_type, $comment->target_id, $comment->body, $comment->author_id],
         );
     }

@@ -128,16 +128,17 @@ final class ValidateCommandTest extends TestCase
 
     public function test_a_refusal_is_a_form_error_on_the_web_and_a_403_on_an_agent_route(): void
     {
-        Route::post('/bus-test/refuse', fn () => throw NoteRefused::because('Notes are closed for now.'))
+        $refusal = 'Notes are closed for now.';
+        Route::post('/bus-test/refuse', fn () => throw NoteRefused::because($refusal))
             ->middleware('web');
 
         $this->from('/somewhere')
             ->post('/bus-test/refuse')
             ->assertRedirect('/somewhere')
-            ->assertSessionHasErrors(['command' => 'Notes are closed for now.']);
+            ->assertSessionHasErrors(['command' => $refusal]);
         $this->postJson('/bus-test/refuse')
             ->assertStatus(403)
-            ->assertExactJson(['code' => 'note-refused', 'message' => 'Notes are closed for now.', 'fields' => []]);
+            ->assertExactJson(['code' => 'note-refused', 'message' => $refusal, 'fields' => []]);
     }
 
     public function test_the_message_names_each_wrong_field_once_per_line_and_never_its_value(): void

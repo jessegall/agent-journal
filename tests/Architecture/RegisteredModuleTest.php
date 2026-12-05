@@ -23,6 +23,7 @@ use Tests\Architecture\Support\TableScan;
 use Tests\Architecture\Support\TableType;
 use Tests\Architecture\Support\TableUse;
 use Tests\Architecture\Support\Violation;
+use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Api\NoteValue;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
@@ -83,14 +84,11 @@ final class RegisteredModuleTest extends TestCase
         ]);
 
         $this->assertSame([
-            '3 uses Tests\Fixtures\Modules\Notes\Api\NoteValue, but Plans does not require Notes',
-            '4 uses Domain\Tasks\Models\Task, but Notes does not require Tasks',
-            '6 uses table module_notes of Notes; only Notes reads, joins, keys or changes its tables, so use what Notes exports',
-            '7 uses table tasks of Tasks; only Tasks reads, joins, keys or changes its tables, so use what Tasks exports',
-        ], array_map(
-            fn (Violation $violation) => "{$violation->line} {$violation->reason()}",
-            [...$names, ...$tables],
-        ));
+            [3, ViolationType::UndeclaredDomain, NoteValue::class, 'Notes'],
+            [4, ViolationType::UndeclaredDomain, 'Domain\Tasks\Models\Task', 'Tasks'],
+            [6, ViolationType::OtherOwnersTable, 'module_notes', 'Notes'],
+            [7, ViolationType::OtherOwnersTable, 'tasks', 'Tasks'],
+        ], array_map(fn (Violation $violation) => $violation->key(), [...$names, ...$tables]));
     }
 
     private function registry(): DomainRegistry

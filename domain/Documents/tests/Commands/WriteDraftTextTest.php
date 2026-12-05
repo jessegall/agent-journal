@@ -37,11 +37,12 @@ final class WriteDraftTextTest extends TestCase
 
     public function test_the_whole_text_is_written_and_a_stale_write_is_refused(): void
     {
+        $abstract = 'The kept abstract';
         $this->journal->owner();
         $localId = TestProjects::local()->id;
         $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "# Goal\nShip it.\n", $localId));
         $opened = $this->journal->run(new OpenDocumentCommand('1'));
-        $kept = new DraftText('Kept', 'The kept abstract', MarkdownText::workingBody(self::BODY));
+        $kept = new DraftText('Kept', $abstract, MarkdownText::workingBody(self::BODY));
         $stale = new DraftText('Stale', 'Stale', MarkdownText::workingBody('Stale.'));
 
         $this->journal->run(new WriteDraftTextCommand($opened->target(), $kept));
@@ -52,7 +53,7 @@ final class WriteDraftTextTest extends TestCase
         );
 
         $draft = DocumentDraft::query()->sole();
-        $this->assertSame(['Kept', 'The kept abstract'], [$draft->title, $draft->abstract]);
+        $this->assertSame(['Kept', $abstract], [$draft->title, $draft->abstract]);
         $this->assertStringContainsString(self::BODY, $draft->body);
     }
 }

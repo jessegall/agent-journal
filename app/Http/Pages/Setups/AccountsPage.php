@@ -8,14 +8,13 @@ use App\Accounts\Data\AccountListData;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\PageObject;
-use App\Http\Pages\Setups\Data\SetupCursorData;
+use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\AccountItemsResolver;
-use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
 use App\Installation\Contracts\AppContext;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,25 +22,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * wizard, and the way on, which is open with no account too.
  */
 #[TypeScript]
-final class AccountsPage extends PageObject
+final class AccountsPage extends SetupStepPage
 {
     public const string COMPONENT = 'setups/Accounts';
 
-    public string $title;
+    public string $signInLine;
 
-    public string $line;
-
-    public string $addLabel;
+    public string $anotherLabel;
 
     public string $continueChoice;
 
-    public string $continueLabel;
-
     public string $skipLabel;
-
-    public string $backChoice;
-
-    public string $backLabel;
 
     /**
      * @var list<ListPageItemData>
@@ -54,23 +45,13 @@ final class AccountsPage extends PageObject
     public AccountListData $addForm;
 
     public function __construct(
-        #[Resolver(SetupCursorResolver::class)]
-        public readonly SetupCursorData $cursor,
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $installation,
     ) {
-        $this->title = 'Connect an account';
-
-        $this->line = $this->installation->isHosted()
-            ? 'Agents on this server run on an account of yours. Sign one in here; you can add more in Settings › Accounts.'
-            : 'Agents run on your Claude Code or Codex account. Sign one in now, or skip and add one later in Settings › Accounts.';
-
-        $this->addLabel = 'Add an account';
+        $this->signInLine = 'Sign in with your account.';
+        $this->anotherLabel = 'Connect another account';
         $this->continueChoice = 'continue';
-        $this->continueLabel = 'Continue';
         $this->skipLabel = 'Skip for now';
-        $this->backChoice = 'back';
-        $this->backLabel = 'Back';
     }
 
     public function component(): string
@@ -78,15 +59,59 @@ final class AccountsPage extends PageObject
         return self::COMPONENT;
     }
 
-    protected function tabTitle(): string
+    protected function title(): string
     {
-        return $this->title;
+        if ($this->hasAccounts()) {
+            return 'Account connected';
+        }
+
+        return 'Connect an account';
+    }
+
+    protected function line(): string
+    {
+        if ($this->hasAccounts()) {
+            return 'Agents use the accounts you connected.';
+        }
+
+        if ($this->installation->isHosted()) {
+            return 'Optional. Lets agents run on the server while your machine is off.';
+        }
+
+        return 'Optional. Lets agents run on an account of their own.';
+    }
+
+    /**
+     * Back leads to the step before only while no account is connected; after that the way is on.
+     */
+    protected function back(): SetupActionData|Optional
+    {
+        if ($this->hasAccounts()) {
+            return Optional::create();
+        }
+
+        return new SetupActionData('Back', 'back');
+    }
+
+    protected function primary(): SetupActionData|Optional
+    {
+        if ($this->hasAccounts()) {
+            return new SetupActionData('Continue', $this->continueChoice);
+        }
+
+        return Optional::create();
+    }
+
+    private function hasAccounts(): bool
+    {
+        return $this->accountItems !== [];
     }
 
     protected function liveProps(): array
     {
         return [
             'cursor',
+            'layout',
             'accountItems',
             'addForm',
         ];

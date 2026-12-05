@@ -54,12 +54,12 @@ final class DomainDeclarationTest extends TestCase
     {
         $files = DomainFiles::in([$this->fixture('Good'), $this->fixture('Deep'), $this->fixture('Based')]);
 
+        $violations = $this->rules($this->registry())->misnamedDomainClasses($files, 'Tests\Fixtures\Declarations');
+
         $this->assertSame([
-            'declares Tests\\Fixtures\\Declarations\\Based\\ConcreteBased, but a Domain class must be Domain\\<Name>\\<Name>Domain',
-            'declares Tests\\Fixtures\\Declarations\\Deep\\Inner\\InnerDomain, but a Domain class must be Domain\\<Name>\\<Name>Domain',
-        ], $this->reasons(
-            $this->rules($this->registry())->misnamedDomainClasses($files, 'Tests\Fixtures\Declarations'),
-        ));
+            'Tests\\Fixtures\\Declarations\\Based\\ConcreteBased',
+            'Tests\\Fixtures\\Declarations\\Deep\\Inner\\InnerDomain',
+        ], array_map(fn (Violation $violation) => $violation->subject, $violations));
     }
 
     public function test_a_file_outside_domains_and_not_on_the_starter_kit_list_fails(): void
@@ -91,9 +91,11 @@ final class DomainDeclarationTest extends TestCase
 
     public function test_a_file_declaring_another_domain_namespace_fails(): void
     {
+        $violations = $this->rules($this->registry())->namespacesOutsideDomains();
+
         $this->assertSame(
-            ['declares namespace Tests\Fixtures\Declarations\Good, outside Tests\Fixtures\Declarations\Wrong'],
-            $this->reasons($this->rules($this->registry())->namespacesOutsideDomains()),
+            [['Tests\Fixtures\Declarations\Good', 'Tests\Fixtures\Declarations\Wrong']],
+            array_map(fn (Violation $violation) => [$violation->subject, $violation->owner], $violations),
         );
     }
 

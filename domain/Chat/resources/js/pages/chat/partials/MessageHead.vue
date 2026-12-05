@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AuthorType } from "@generated/types/chat";
 import { computed } from "vue";
 import Avatar from "./Avatar.vue";
 
@@ -10,11 +11,12 @@ import Avatar from "./Avatar.vue";
 const props = defineProps<{
     name: string;
     driver: string | null;
+    authorType: AuthorType;
     time: string;
 }>();
 
 const participant = computed(() => ({
-    kind: props.driver === null ? ("user" as const) : ("agent" as const),
+    kind: props.authorType,
     driver: props.driver ?? undefined,
     initials: props.name.slice(0, 1).toUpperCase(),
 }));

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import OneTimeCommand from "@components/display/OneTimeCommand.vue";
 
 describe("OneTimeCommand", () => {
-    it("keeps the command out of the DOM until Show is chosen", async () => {
+    it("shows the command as it is, with no button to hide it", () => {
         const codeLine = "issue-once-token-example";
         const view = mount(OneTimeCommand, {
             props: {
@@ -13,10 +13,7 @@ describe("OneTimeCommand", () => {
             },
         });
 
-        expect(view.html()).not.toContain(codeLine);
-        await view.get("[data-show-command]").trigger("click");
         expect(view.get("[data-one-time-command-line]").text()).toBe(codeLine);
-        await view.get("[data-show-command]").trigger("click");
-        expect(view.get("[data-one-time-command-line]").text()).not.toBe(codeLine);
+        expect(view.find("[data-show-command]").exists()).toBe(false);
     });
 });

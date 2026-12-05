@@ -15,6 +15,8 @@ final class CodexCaptureTest extends TestCase
 {
     private const string MISSING_BEARER = 'Missing bearer';
 
+    private const string SIGNED_OUT = 'Not logged in';
+
     private const string FIXTURES = __DIR__.'/../../Fixtures/Accounts/Codex';
 
     public function test_a_signed_out_exec_fails_its_turn_but_exits_zero(): void
@@ -30,7 +32,7 @@ final class CodexCaptureTest extends TestCase
         $this->assertSame('thread.started', $events[0]['type']);
         $this->assertSame('turn.failed', $events[array_key_last($events)]['type']);
         $this->assertStringContainsString(self::MISSING_BEARER, $events[array_key_last($events)]['error']['message']);
-        $this->assertSame(['stdout' => 'Not logged in', 'exit' => 1], $capture['login_status_signed_out']);
+        $this->assertSame(['stdout' => self::SIGNED_OUT, 'exit' => 1], $capture['login_status_signed_out']);
     }
 
     public function test_the_app_server_offers_sign_in_and_one_owner_executions(): void

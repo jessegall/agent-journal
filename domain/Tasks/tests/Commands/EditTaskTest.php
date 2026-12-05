@@ -34,9 +34,10 @@ final class EditTaskTest extends TestCase
 
     public function test_an_edit_changes_what_it_names_and_moves_the_revision_on(): void
     {
-        $revision = $this->journal->run(new EditTaskCommand($this->task->id, 1, brief: 'Second brief'));
+        $brief = 'Second brief';
+        $revision = $this->journal->run(new EditTaskCommand($this->task->id, 1, brief: $brief));
 
-        $this->assertSame([2, 'First', 'Second brief'], [$revision, $this->task->refresh()->title, $this->task->brief]);
+        $this->assertSame([2, 'First', $brief], [$revision, $this->task->refresh()->title, $this->task->brief]);
     }
 
     public function test_a_stale_revision_is_a_conflict_and_nothing_to_change_is_refused(): void

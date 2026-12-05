@@ -24,6 +24,8 @@ final class EditMemoryTest extends TestCase
 {
     use RefreshHookDatabase;
 
+    private const string FIRST_TEXT = 'First words.';
+
     private Memory $memory;
 
     protected function setUp(): void
@@ -36,29 +38,31 @@ final class EditMemoryTest extends TestCase
             ->actAs('Keeper');
 
         $this->memory = $this->journal->fixtures(MemoryFixtures::class)
-            ->createMemory('Note', 'Keeper', 'First words.', 4);
+            ->createMemory('Note', 'Keeper', self::FIRST_TEXT, 4);
     }
 
     public function test_an_edit_changes_the_text_and_weight_and_moves_the_revision_on(): void
     {
-        $this->journal->run(new EditMemoryCommand($this->memory->id, 1, 'Better words.', 9));
+        $text = 'Better words.';
+        $this->journal->run(new EditMemoryCommand($this->memory->id, 1, $text, 9));
 
         $this->assertSame(
-            ['Better words.', 9, 2],
+            [$text, 9, 2],
             [$this->memory->refresh()->text, $this->memory->weight, $this->memory->revision],
         );
     }
 
     public function test_an_edit_at_a_stale_revision_is_a_conflict_and_keeps_the_newer_text(): void
     {
-        $this->journal->run(new EditMemoryCommand($this->memory->id, 1, 'Newer words.', null));
+        $text = 'Newer words.';
+        $this->journal->run(new EditMemoryCommand($this->memory->id, 1, $text, null));
 
         $this->assertThrows(
             fn () => $this->journal->run(new EditMemoryCommand($this->memory->id, 1, 'Stale words.', null)),
             MemoryRevisionChanged::class,
         );
 
-        $this->assertSame(['Newer words.', 2], [$this->memory->refresh()->text, $this->memory->revision]);
+        $this->assertSame([$text, 2], [$this->memory->refresh()->text, $this->memory->revision]);
     }
 
     public function test_a_blank_text_or_nothing_to_change_is_refused_and_keeps_the_revision(): void
@@ -75,7 +79,7 @@ final class EditMemoryTest extends TestCase
             'text:',
         );
 
-        $this->assertSame(['First words.', 1], [$this->memory->refresh()->text, $this->memory->revision]);
+        $this->assertSame([self::FIRST_TEXT, 1], [$this->memory->refresh()->text, $this->memory->revision]);
     }
 
     public function test_another_agents_memory_is_not_there_for_it_and_stays_as_it_was(): void

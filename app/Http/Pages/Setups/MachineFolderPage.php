@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Contracts\LivePageProps;
-use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\ProjectDialogProps;
-use App\Http\Pages\Setups\Data\SetupCursorData;
-use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
+use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,37 +16,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * on the machine and the owner confirms the path, as in the Add project dialog.
  */
 #[TypeScript]
-final class MachineFolderPage extends PageObject
+final class MachineFolderPage extends SetupStepPage
 {
     public const string COMPONENT = 'setups/MachineFolder';
 
-    public string $title;
-
-    public string $line;
-
-    public string $backChoice;
-
-    public string $repositoryChoice;
-
-    public string $repositoryLabel;
-
     public string $commandChoice;
 
-    public string $backLabel;
-
     public function __construct(
-        #[Resolver(SetupCursorResolver::class)]
-        public readonly SetupCursorData $cursor,
         #[Hidden, FromContainer(ProjectDialogProps::class)]
         public readonly ProjectDialogProps $dialog,
     ) {
-        $this->title = 'Choose your project folder';
-        $this->line = 'Pick the folder your agents should work in. The journal finds it on this machine and connects it.';
-        $this->backChoice = 'back';
-        $this->repositoryChoice = 'repository';
-        $this->repositoryLabel = 'Start from a GitHub repository instead';
         $this->commandChoice = 'cli';
-        $this->backLabel = 'Back';
     }
 
     public function component(): string
@@ -57,9 +34,27 @@ final class MachineFolderPage extends PageObject
         return self::COMPONENT;
     }
 
-    protected function tabTitle(): string
+    protected function title(): string
     {
-        return $this->title;
+        return 'Choose a folder';
+    }
+
+    protected function line(): string
+    {
+        return 'Select the folder your project is in.';
+    }
+
+    protected function back(): SetupActionData
+    {
+        return new SetupActionData('Back', 'back');
+    }
+
+    /**
+     * Choosing opens the page's own folder picker, so the button makes no choice.
+     */
+    protected function primary(): SetupActionData
+    {
+        return new SetupActionData('Choose a folder', null);
     }
 
     /**

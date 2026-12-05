@@ -14,6 +14,7 @@ use SimpleXMLElement;
 use Tests\Architecture\Support\EntryPoints\CommandEntries;
 use Tests\Architecture\Support\EntryPoints\EntryAttributes;
 use Tests\Architecture\Support\EntryPoints\EntryPoint;
+use Tests\Architecture\Support\EntryPoints\EntryTestFault;
 use Tests\Architecture\Support\EntryPoints\EntryTestResults;
 use Tests\Architecture\Support\EntryPoints\EntryType;
 use Tests\Architecture\Support\EntryPoints\HookEntries;
@@ -93,27 +94,27 @@ final class EntryPointTestsTest extends TestCase
 
     public function test_no_two_test_classes_name_one_entry(): void
     {
-        $this->assertNoResults($this->findings()->doubles());
+        $this->assertNoResults(self::messagesOf($this->findings()->doubles()));
     }
 
     public function test_each_test_sits_where_its_types_tests_belong(): void
     {
-        $this->assertNoResults($this->findings()->misplaced());
+        $this->assertNoResults(self::messagesOf($this->findings()->misplaced()));
     }
 
     public function test_every_test_class_is_of_a_type(): void
     {
-        $this->assertNoResults($this->attributes()->ofNoType());
+        $this->assertNoResults(self::messagesOf($this->attributes()->ofNoType()));
     }
 
     public function test_every_machinery_test_names_the_engine_class_it_proves(): void
     {
-        $this->assertNoResults(new MachineryTests(base_path())->faults());
+        $this->assertNoResults(self::messagesOf(new MachineryTests(base_path())->faults()));
     }
 
     public function test_every_entry_has_a_test_naming_it(): void
     {
-        $this->assertNoResults($this->findings()->untested());
+        $this->assertNoResults(self::messagesOf($this->findings()->untested()));
     }
 
     public function test_every_folder_of_entry_tests_is_in_a_test_suite(): void
@@ -214,5 +215,16 @@ final class EntryPointTestsTest extends TestCase
     private function routes(): RouteEntries
     {
         return new RouteEntries($this->app->make(Router::class));
+    }
+
+    /**
+     * The line the gate shows for each fault.
+     *
+     * @param  list<EntryTestFault>  $faults
+     * @return list<string>
+     */
+    private static function messagesOf(array $faults): array
+    {
+        return array_map(fn (EntryTestFault $fault) => $fault->message, $faults);
     }
 }

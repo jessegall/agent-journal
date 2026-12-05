@@ -26,7 +26,7 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
 {
     public function key(): string
     {
-        return 'literal-sentence-assertions-6';
+        return 'literal-sentence-assertions-7';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -101,14 +101,33 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
                 continue;
             }
 
-            $text = self::literalTextOf($argument->value);
-
-            if ($text !== null && preg_match('/\S\s+\S/', $text) === 1) {
-                $sentences[] = $text;
+            foreach (self::literalTextsOf($argument->value) as $text) {
+                if (preg_match('/\S\s+\S/', $text) === 1) {
+                    $sentences[] = $text;
+                }
             }
         }
 
         return $sentences;
+    }
+
+    /**
+     * The literal texts an expected value writes: the value's own, or each item's of a list, at any depth, so a
+     * sentence wrapped in an array is read as well.
+     *
+     * @return list<string>
+     */
+    private static function literalTextsOf(Expr $value): array
+    {
+        if (! $value instanceof Expr\Array_) {
+            $text = self::literalTextOf($value);
+
+            return $text === null ? [] : [$text];
+        }
+
+        $items = array_filter($value->items, fn (Node\ArrayItem|null $item) => $item !== null);
+
+        return array_merge([], ...array_map(fn (Node\ArrayItem $item) => self::literalTextsOf($item->value), $items));
     }
 
     /**

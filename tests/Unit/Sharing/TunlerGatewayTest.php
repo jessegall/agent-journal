@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Sharing\Exceptions\GatewayOpenFailed;
+use App\Sharing\Support\Gateways\ChallengeProbe;
 use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
@@ -80,16 +81,16 @@ final class TunlerGatewayTest extends SharingTestCase
         config(['journal.sharing.tunler.subdomain' => null]);
 
         $this->assertSame([
-            'No subdomain is set for Tunler (journal.tunnels.tunler.subdomain).',
-            'The tunler program is not version 1.4.0.',
-            'The journal is not logged in to Tunler.',
-            'Tunler is logged in to another host than example.test.',
+            TunlerGateway::NO_SUBDOMAIN,
+            TunlerGateway::otherVersion('1.4.0'),
+            TunlerGateway::NOT_LOGGED_IN,
+            TunlerGateway::otherHost('example.test'),
         ], $this->gateway()->setupCheck($this->configuration())->problems);
 
         config(['journal.sharing.tunler.binary' => $this->folder.'/missing']);
 
         $this->assertSame(
-            ['The tunler program is not installed at its pinned path.'],
+            [TunlerGateway::NOT_INSTALLED],
             $this->gateway()->setupCheck($this->configuration())->problems,
         );
     }
@@ -147,7 +148,7 @@ final class TunlerGatewayTest extends SharingTestCase
         $this->http->fake(fn () => $this->http->response('', 302, ['Location' => 'https://elsewhere.test/']));
         $this->app->instance(HttpClient::class, $this->http);
 
-        $this->assertSame(['The public origin redirected the probe.'], $this->gateway()->health($endpoint)->problems);
+        $this->assertSame([ChallengeProbe::REDIRECTED], $this->gateway()->health($endpoint)->problems);
 
         $this->assertFalse(
             $this->gateway()->health(

@@ -116,8 +116,8 @@ final class NgrokGatewayTest extends SharingTestCase
         unlink($this->folder.'/secrets/ngrok-authtoken');
 
         $this->assertSame([
-            'No fixed HTTPS address is configured for ngrok; a random address is never used.',
-            'The ngrok authtoken is not stored for the journal.',
+            NgrokGateway::NO_FIXED_ADDRESS,
+            NgrokGateway::NO_AUTHTOKEN,
         ], $this->gateway()->setupCheck($this->operation('http://docs.example.org')->configuration)->problems);
     }
 

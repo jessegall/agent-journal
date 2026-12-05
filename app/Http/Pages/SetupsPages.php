@@ -10,7 +10,9 @@ use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Setups\AccountsPage;
+use App\Http\Pages\Setups\ConnectPage;
 use App\Http\Pages\Setups\Data\SetupCursorData;
+use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\LocalCommandPage;
 use App\Http\Pages\Setups\MachineFolderPage;
 use App\Http\Pages\Setups\ProjectsConnectedPage;
@@ -69,6 +71,8 @@ final class SetupsPages implements MenuProvider, TypeProvider
             SetupStatus::class,
             SetupsPage::class,
             WelcomePage::class,
+            ConnectPage::class,
+            SetupOptionData::class,
             ReadyPage::class,
             LocalCommandPage::class,
             MachineFolderPage::class,

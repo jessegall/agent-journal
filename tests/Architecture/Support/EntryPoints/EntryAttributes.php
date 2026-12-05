@@ -62,7 +62,7 @@ final readonly class EntryAttributes
      * Each test class of no kind, by its file: outside the unit, machinery and architecture folders, it names no entry
      * and runs against no mock.
      *
-     * @return list<string>
+     * @return list<EntryTestFault>
      */
     public function ofNoType(): array
     {
@@ -75,7 +75,8 @@ final readonly class EntryAttributes
 
             foreach ($classes as $class) {
                 if ($this->isTestOfNoType($file, $class)) {
-                    $found[] = "{$file} is a test of no kind: move what only it proves, then delete it.";
+                    $message = "{$file} is a test of no kind: move what only it proves, then delete it.";
+                    $found[] = new EntryTestFault(EntryFault::OfNoType, $file, $message);
                 }
             }
         }

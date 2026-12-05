@@ -30,12 +30,13 @@ final class RecordProblemChangeTest extends TestCase
 
     public function test_a_committed_change_is_numbered_once_and_a_rolled_back_one_not_at_all(): void
     {
-        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::New, 'mac-1.home fails'));
+        $title = 'mac-1.home fails';
+        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::New, $title));
 
         try {
-            DB::transaction(function (): void {
+            DB::transaction(function () use ($title): void {
                 $this->app->make(RecordProblemChange::class)
-                    ->handle(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Cleared, 'mac-1.home fails'));
+                    ->handle(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Cleared, $title));
 
                 throw new RuntimeException('rolled back');
             });
@@ -44,7 +45,7 @@ final class RecordProblemChangeTest extends TestCase
         }
 
         $this->assertSame(
-            [[1, ProblemTransitionType::New, 'mac-1.home fails']],
+            [[1, ProblemTransitionType::New, $title]],
             ProblemChange::query()->afterSequence(0)->get()
                 ->map(fn (ProblemChange $change) => [$change->sequence, $change->transition, $change->label])
                 ->all(),
@@ -53,12 +54,13 @@ final class RecordProblemChangeTest extends TestCase
 
     public function test_later_writers_get_later_numbers_and_quiet_changes_carry_no_label(): void
     {
-        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Fixed, 'build-2 runs 6.1.4'));
-        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::HandedOff, 'build-2 runs 6.1.4'));
+        $title = 'build-2 runs 6.1.4';
+        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Fixed, $title));
+        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::HandedOff, $title));
         $this->record(new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000001')));
 
         $this->assertSame(
-            [[1, 'build-2 runs 6.1.4', self::PROBLEM], [2, null, self::PROBLEM], [3, null, null]],
+            [[1, $title, self::PROBLEM], [2, null, self::PROBLEM], [3, null, null]],
             ProblemChange::query()->afterSequence(0)->get()
                 ->map(fn (ProblemChange $change) => [$change->sequence, $change->label, $change->problem_id])
                 ->all(),

@@ -17,6 +17,10 @@ use Tests\TestCase;
  */
 final class ScanCacheTest extends TestCase
 {
+    private const string ONE = '// one';
+
+    private const string TWO = '// two';
+
     private string $folder;
 
     private string $key;
@@ -42,22 +46,22 @@ final class ScanCacheTest extends TestCase
     {
         $path = "{$this->folder}/note.php";
 
-        file_put_contents($path, '<?php // one');
+        file_put_contents($path, '<?php '.self::ONE);
         $first = ScanCache::findings($this->scan(), [$path]);
-        file_put_contents($path, '<?php // two');
+        file_put_contents($path, '<?php '.self::TWO);
         $second = ScanCache::findings($this->scan(), [$path]);
 
-        $this->assertSame([['// one'], ['// two']], [$first, $second]);
+        $this->assertSame([[self::ONE], [self::TWO]], [$first, $second]);
     }
 
     public function test_an_unchanged_file_is_not_parsed_again(): void
     {
         $path = "{$this->folder}/note.php";
-        file_put_contents($path, '<?php // one');
+        file_put_contents($path, '<?php '.self::ONE);
         ScanCache::findings($this->scan(), [$path]);
         $parsedBefore = ScanCache::parsedFiles();
 
-        $this->assertSame(['// one'], ScanCache::findings($this->scan(), [$path]));
+        $this->assertSame([self::ONE], ScanCache::findings($this->scan(), [$path]));
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
     }
 
@@ -65,8 +69,8 @@ final class ScanCacheTest extends TestCase
     {
         $first = "{$this->folder}/first.php";
         $second = "{$this->folder}/second.php";
-        file_put_contents($first, '<?php // one');
-        file_put_contents($second, '<?php // two');
+        file_put_contents($first, '<?php '.self::ONE);
+        file_put_contents($second, '<?php '.self::TWO);
 
         ScanCache::findings($this->scan(), [$first, $second]);
         ScanCache::forget();
@@ -75,14 +79,14 @@ final class ScanCacheTest extends TestCase
         $entries = glob(storage_path("framework/testing/scan-cache/{$this->key}/*/*"));
 
         $this->assertCount(1, $entries);
-        $this->assertSame(['// one'], ScanCache::findings($this->scan(), [$first]));
+        $this->assertSame([self::ONE], ScanCache::findings($this->scan(), [$first]));
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
     }
 
     public function test_a_scan_removes_the_files_its_older_code_wrote(): void
     {
         $path = "{$this->folder}/note.php";
-        file_put_contents($path, '<?php // one');
+        file_put_contents($path, '<?php '.self::ONE);
         $older = storage_path("framework/testing/scan-cache/{$this->key}/000000000000/000000000000.cache");
         File::ensureDirectoryExists(dirname($older));
         file_put_contents($older, serialize([]));

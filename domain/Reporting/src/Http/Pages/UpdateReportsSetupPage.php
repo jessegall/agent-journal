@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Reporting\Http\Pages;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\PageObject;
-use App\Http\Pages\Setups\Data\SetupCursorData;
-use App\Http\Pages\Setups\Resolvers\SetupCursorResolver;
+use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Pages\Setups\SetupStepPage;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
 use Domain\Reporting\Http\Pages\Resolvers\ReporterSwitchResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,35 +15,23 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The update reports setup: what the reporter does, a switch that turns it on, and the button that finishes.
  */
 #[TypeScript]
-final class UpdateReportsSetupPage extends PageObject
+final class UpdateReportsSetupPage extends SetupStepPage
 {
     public const string COMPONENT = 'reporting/UpdateReportsSetup';
 
-    public string $title;
-
-    public string $line;
+    public string $newLabel;
 
     public string $onLine;
 
     public string $turnOnLabel;
 
-    public string $finishLabel;
-
     public function __construct(
-        #[Resolver(SetupCursorResolver::class)]
-        public readonly SetupCursorData $cursor,
         #[Resolver(ReporterSwitchResolver::class)]
         public readonly ReporterSwitchData $reporter,
     ) {
-        $this->title = 'Update reports';
-
-        $this->line = 'Every few hours an agent reads what changed in your journal and files a report: what happened, '
-            .'what should improve and where, and what an agent did not seem to understand. Home tells you when one '
-            .'is ready.';
-
+        $this->newLabel = 'New in this update';
         $this->onLine = 'Update reports are on. You can change how often they come in Settings.';
         $this->turnOnLabel = 'Turn on update reports';
-        $this->finishLabel = 'Finish setup';
     }
 
     public function component(): string
@@ -52,8 +39,28 @@ final class UpdateReportsSetupPage extends PageObject
         return self::COMPONENT;
     }
 
-    protected function tabTitle(): string
+    protected function title(): string
     {
-        return $this->title;
+        return 'Update reports';
+    }
+
+    protected function line(): string
+    {
+        return 'Every few hours an agent reads what changed in your journal and files a report: what happened, '
+            .'what should improve and where, and what an agent did not seem to understand. Home tells you when one '
+            .'is ready.';
+    }
+
+    /**
+     * Finishing is the page's own post, so the button makes no choice.
+     */
+    protected function primary(): SetupActionData
+    {
+        return new SetupActionData('Finish setup', null);
+    }
+
+    protected function isCentred(): bool
+    {
+        return true;
     }
 }

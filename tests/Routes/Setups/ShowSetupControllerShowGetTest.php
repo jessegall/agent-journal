@@ -29,13 +29,14 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
         $run = SetupRun::query()->acrossActors()->firstOrFail();
 
         $address = route('setups.show', ['run' => $run->id]);
-        $stepCount = count($this->journal->service(SetupCatalogue::class)->find($run->setup_key)->steps);
+        $stageCount = $this->journal->service(SetupCatalogue::class)->find($run->setup_key)->stageCount();
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->component(WelcomePage::COMPONENT)
                 ->where('cursor.runId', $run->id)
-                ->where('cursor.position', 1)
-                ->where('cursor.stepCount', $stepCount)
+                ->where('cursor.stage', null)
+                ->where('cursor.stageCount', $stageCount)
+                ->where('cursor.isLast', false)
                 ->etc(),
         );
     }

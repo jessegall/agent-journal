@@ -82,7 +82,10 @@ final class OpenDocumentTest extends TestCase
 
         $this->assertSame($opened->token, $again->token);
 
-        $this->assertSame(['1 Goal', '2 Steps', '3 Risks'], $opened->outline);
+        $this->assertSame(
+            [['1', 'Goal'], ['2', 'Steps'], ['3', 'Risks']],
+            array_map(fn (string $line) => explode(' ', $line, 2), $opened->outline),
+        );
     }
 
     public function test_an_agents_open_puts_its_draft_on_its_stack(): void

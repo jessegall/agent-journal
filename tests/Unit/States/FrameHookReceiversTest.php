@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 final class FrameHookReceiversTest extends TestCase
 {
+    public const string SIBLING_LINE = 'sibling line';
+
     /** @return iterable<string, array{Decision, Decision, ReplyType}> */
     public static function decisions(): iterable
     {
@@ -54,7 +56,7 @@ final class FrameHookReceiversTest extends TestCase
         $reply = $this->reply($this->shellHook(), $state);
 
         self::assertSame($expected, $reply->decision->replyType());
-        self::assertSame(['sibling line'], $reply->context);
+        self::assertSame([self::SIBLING_LINE], $reply->context);
         self::assertSame(['work-1', 'work-1'], array_column($reply->steps, 'frameId'));
     }
 
@@ -98,7 +100,7 @@ final class FrameHookReceiversTest extends TestCase
         $target = new StackTarget('agent', 'session');
         $stack = new AgentStack($frames, $factory, $target);
         $texts = $this->createStub(AgentTextRenderer::class);
-        $texts->method('render')->willReturn('sibling line');
+        $texts->method('render')->willReturn(self::SIBLING_LINE);
 
         return $stack->reply($input, $texts);
     }
@@ -128,7 +130,7 @@ final class FrameHookReceiversTest extends TestCase
                     {
                         yield $this->decision;
 
-                        yield new ContextLine('sibling line');
+                        yield new ContextLine(FrameHookReceiversTest::SIBLING_LINE);
                     }
 
                     public function onPromptSubmitted(PromptSubmitted $input): Decision

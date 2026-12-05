@@ -36,7 +36,9 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
     private const array TABLES = [];
 
     /**
-     * @var list<string>
+     * Each released fact, as its class and the name it carries.
+     *
+     * @var list<array{class-string, string}>
      */
     private array $released = [];
 
@@ -52,10 +54,13 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
         });
         $this->useRequired([]);
         $dispatcher = $this->app->make(Dispatcher::class);
-        $dispatcher->listen(RowRenamed::class, fn (RowRenamed $renamed) => $this->released[] = "M {$renamed->name}");
+        $dispatcher->listen(
+            RowRenamed::class,
+            fn (RowRenamed $renamed) => $this->released[] = [RowRenamed::class, $renamed->name],
+        );
         $dispatcher->listen(
             StreamedRenameNoticed::class,
-            fn (StreamedRenameNoticed $noticed) => $this->released[] = "L {$noticed->label}",
+            fn (StreamedRenameNoticed $noticed) => $this->released[] = [StreamedRenameNoticed::class, $noticed->label],
         );
     }
 
@@ -76,7 +81,11 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
             $this->stream('two');
         });
 
-        $this->assertSame(['L one', 'M middle', 'L two'], $this->released);
+        $this->assertSame([
+            [StreamedRenameNoticed::class, 'one'],
+            [RowRenamed::class, 'middle'],
+            [StreamedRenameNoticed::class, 'two'],
+        ], $this->released);
     }
 
     public function test_migrated_streamed_migrated_releases_in_that_order(): void
@@ -89,7 +98,11 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
             $second->rename('two');
         });
 
-        $this->assertSame(['M one', 'L middle', 'M two'], $this->released);
+        $this->assertSame([
+            [RowRenamed::class, 'one'],
+            [StreamedRenameNoticed::class, 'middle'],
+            [RowRenamed::class, 'two'],
+        ], $this->released);
     }
 
     public function test_a_transaction_listeners_staged_occurrence_releases_after_the_commit_in_its_location(): void
@@ -102,7 +115,12 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
             $second->rename('two');
         });
 
-        $this->assertSame(['M one', 'M two', 'L progress of one', 'L progress of two'], $this->released);
+        $this->assertSame([
+            [RowRenamed::class, 'one'],
+            [RowRenamed::class, 'two'],
+            [StreamedRenameNoticed::class, StagesProgress::progressOf('one')],
+            [StreamedRenameNoticed::class, StagesProgress::progressOf('two')],
+        ], $this->released);
     }
 
     public function test_the_fact_of_the_last_save_releases_after_the_commit(): void
@@ -111,7 +129,7 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
 
         $this->commit(fn () => $row->rename('last'));
 
-        $this->assertSame(['M last'], $this->released);
+        $this->assertSame([[RowRenamed::class, 'last']], $this->released);
     }
 
     public function test_a_rollback_releases_nothing(): void

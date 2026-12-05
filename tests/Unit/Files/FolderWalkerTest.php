@@ -21,6 +21,11 @@ use Tests\TestCase;
  */
 final class FolderWalkerTest extends TestCase
 {
+    /**
+     * A folder and a file whose names hold an accent, quotes and spaces.
+     */
+    private const string ODD_FILE = 'mods/é "q" two/Console/Say it.php';
+
     private string $folder;
 
     protected function setUp(): void
@@ -111,7 +116,7 @@ final class FolderWalkerTest extends TestCase
     public function test_a_pattern_matches_one_name_per_star_with_spaces_quotes_and_accents(): void
     {
         $this->assertSame(
-            ['mods/One/Console/Run.php', 'mods/é "q" two/Console/Say it.php'],
+            ['mods/One/Console/Run.php', self::ODD_FILE],
             $this->relativePaths($this->walker()->expand($this->path('mods/*/Console/*.php'))),
         );
         $this->assertSame(['sub/c.php'], $this->relativePaths($this->walker()->expand($this->path('*/c.php'))));

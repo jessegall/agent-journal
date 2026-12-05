@@ -8,12 +8,12 @@ use App\Http\Contracts\LivePageProps;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Data\ListPageLayoutData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Enums\RowMark;
-use App\Http\Pages\PageObject;
+use App\Http\Pages\ListPage\ItemQuery;
+use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Projects\Resolvers\MachineFoldersResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
@@ -26,7 +26,7 @@ use App\Projects\Data\ProjectExportListItemData;
 use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Resources\HostMachineFolderResource;
-use Spatie\LaravelData\Attributes\Computed;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -37,21 +37,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Every Projects page: every project the owner has, and beside them what each page names for its slot; the folders
  * of the machine, why the updater refused the asked ones, the owner's open request to add a folder by
  * its script, and whether the journal runs on the browser's machine.
+ *
+ * @extends ListPage<ListPageItemData>
  */
 #[TypeScript]
-abstract class ProjectsPage extends PageObject
+abstract class ProjectsPage extends ListPage
 {
     public const string COMPONENT = 'projects/Index';
-
-    private const string ROUTE = 'connections.projects';
-
-    /**
-     * The list of projects and folders, and what the page names for the slot beside it.
-     */
-    #[Computed]
-    public ListPageLayoutData $layout {
-        get => $this->layout ??= $this->layoutOf();
-    }
 
     /**
      * @param  list<ProjectData>  $projects
@@ -89,18 +81,49 @@ abstract class ProjectsPage extends PageObject
     }
 
     /**
+     * The rows held in memory: the folders reported or found on the machine, then the projects with no folder, then a
+     * repository still being cloned.
+     *
+     * @return ItemQuery<ListPageItemData>
+     */
+    protected function query(): ItemQuery
+    {
+        return ItemQuery::of($this->rows());
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        return array_values($items->all());
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Project, 'No projects', 'Add a folder or repository to get started.');
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Project, 'Choose a project', 'Choose a project or a connected folder to see it here.');
+    }
+
+    protected function actions(): PageActionSetData
+    {
+        return PageActionSetData::led(PageActionData::dialog('Add project', 'add-project'));
+    }
+
+    /**
+     * Why the updater refused the folders asked for, when it did.
+     */
+    protected function note(): string|null
+    {
+        return $this->exportRefusal;
+    }
+
+    /**
      * The props a page change reloads while the page is open, such as a folder that became ready.
      *
      * @return list<string>
      */
-    /**
-     * The key of the row the page is about; none on the list alone.
-     */
-    protected function selectedKey(): string|null
-    {
-        return null;
-    }
-
     protected function liveProps(): array
     {
         return [
@@ -181,25 +204,5 @@ abstract class ProjectsPage extends PageObject
         $href = route(ProjectShowPage::ROUTE, ['project' => $id], false);
 
         return ProjectListItem::of($id, $label, $folderPath, $href);
-    }
-
-    private function layoutOf(): ListPageLayoutData
-    {
-        $empty = new PageNoticeData(Icon::Project, 'No projects', 'Add a folder or repository to get started.');
-        $actions = PageActionSetData::led(PageActionData::dialog('Add project', 'add-project'));
-        $start = new PageNoticeData(Icon::Project, 'Choose a project', 'Choose a project or a connected folder to see it here.');
-        $listHref = route(self::ROUTE, absolute: false);
-
-        return ListPageLayoutData::forRows(
-            $this->title(),
-            $listHref,
-            $this->rows(),
-            $empty,
-            $actions,
-            $this->selectedKey(),
-            $this->exportRefusal,
-            $start,
-            Optional::create(),
-        );
     }
 }

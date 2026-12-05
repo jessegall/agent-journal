@@ -124,6 +124,7 @@ function chatWith(
                           type: "message",
                           groupNumber: 1,
                           author: "agent:agent-1",
+                          authorType: "agent",
                           authorLabel: "Main agent",
                           createdAt: "2026-11-28T10:00:00Z",
                           message: {

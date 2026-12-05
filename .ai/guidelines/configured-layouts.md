@@ -17,6 +17,32 @@ drawn by hand.
   and a menu behind the ellipsis are lists of the same actions.
 - A layout adds no padding around the content it holds, and draws every action, empty state and row one way.
 
+## Pages of one kind extend one base page
+
+- Pages that share a layout are one kind, and every page of a kind extends that kind's base page object. The base
+  sends the layout's whole configuration as one computed `layout`; a page names only what is its own, through the
+  base's methods, and never repeats a field another page of its kind also sends.
+- A new kind of page gets its base page object and its layout in the same change as its first page, never a page that
+  sets the frame's texts itself.
+- The kinds today: a list page extends `ListPage` and is drawn by `ListPageLayout`; a setup step extends
+  `SetupStepPage` and is drawn by `SetupStepLayout`.
+- `tests/Architecture/PageLayoutBaseTest.php` fails on a Vue page that draws a kind's layout while its page object
+  does not extend that kind's base. A new kind adds its layout and base to the test's map.
+
+## A setup step is a SetupStepPage
+
+`App\Http\Pages\Setups\SetupStepPage` is the page object every setup step extends; it sends the run's `cursor` and
+one computed `layout` (`SetupStepLayoutData`) that `resources/js/layouts/SetupStepLayout.vue` draws: the setup's bar,
+the title, the line, the option cards, the step's own content in the default slot, Back and the way on, and the line
+on finishing later.
+
+- `title()` and `line()`: the step's heading and the line under it.
+- `back()` and `primary()`: a `SetupActionData` with its label and the choice it makes, or none. A primary with no
+  choice is handed to the page as `@act`, for a step that acts itself (finishing, opening a folder picker).
+- `options()`: one `SetupOptionData` card per way on, each making its choice.
+- `isCentred()` for a greeting or a last step, `isWide()` for a step with a long command.
+- A page whose title, line or buttons depend on a live prop lists `layout` among its live props.
+
 ## A list page is a ListPage
 
 `App\Http\Pages\ListPage\ListPage` is the page object every list page extends; it sends one computed `layout`

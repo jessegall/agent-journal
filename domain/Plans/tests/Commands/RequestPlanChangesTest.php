@@ -51,17 +51,18 @@ final class RequestPlanChangesTest extends TestCase
 
     public function test_changes_requested_for_keep_the_reason_and_plan_the_plan_again(): void
     {
+        $decisionReason = 'Split the second phase.';
         $key = (string) Str::uuid();
 
         $reviewId = $this->journal->run(
-            new RequestPlanChangesCommand($this->plan->id, 1, $key, 'Split the second phase.'),
+            new RequestPlanChangesCommand($this->plan->id, 1, $key, $decisionReason),
             $key,
         );
 
         $review = PlanReviewEdition::query()->findOrFail($reviewId);
 
         $this->assertSame(
-            [PlanReviewStatus::ChangesRequested, 'Split the second phase.', PlanStatus::Planned],
+            [PlanReviewStatus::ChangesRequested, $decisionReason, PlanStatus::Planned],
             [$review->status, $review->decision_reason, $this->plan->refresh()->status],
         );
     }

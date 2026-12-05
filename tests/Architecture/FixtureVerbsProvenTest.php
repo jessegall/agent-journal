@@ -11,6 +11,7 @@ use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Tests\Architecture\Support\CallScan;
+use Tests\Architecture\Support\JournalCallScan;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\Assertions\Assert;
@@ -50,7 +51,8 @@ final class FixtureVerbsProvenTest extends TestCase
             ...glob(base_path('domain/*/tests/Machinery/Seeding/*Test.php')) ?: [],
             ...glob(base_path('tests/Wire/Seeding/*Test.php')) ?: [],
         ];
-        $unproven = $this->unprovenOf(Reflector::of(TestJournal::class), $journalTests);
+        $journalCalls = self::journalCallsIn($journalTests);
+        $unproven = $this->unprovenOf(Reflector::of(TestJournal::class), $journalCalls);
 
         foreach (glob(base_path('domain/*/tests/Fixtures/*Fixtures.php')) ?: [] as $file) {
             if (basename($file) === self::REGISTRAR) {
@@ -58,7 +60,8 @@ final class FixtureVerbsProvenTest extends TestCase
             }
 
             $fixture = Reflector::find(self::classIn($file))->get();
-            $unproven = [...$unproven, ...$this->unprovenOf($fixture, glob(dirname($file).'/*Test.php') ?: [])];
+            $fixtureCalls = self::calledIn(glob(dirname($file).'/*Test.php') ?: []);
+            $unproven = [...$unproven, ...$this->unprovenOf($fixture, $fixtureCalls)];
         }
 
         $this->assertNoResults($unproven, self::HOW_TO_FIX);
@@ -87,6 +90,14 @@ final class FixtureVerbsProvenTest extends TestCase
         $this->assertNoResults($unproven, self::HOW_TO_FIX);
     }
 
+    public function test_only_calls_on_the_journal_count_as_its_verbs(): void
+    {
+        $file = base_path('tests/Fixtures/JournalCalls/JournalCallers.php');
+        $methods = array_column(ScanCache::findings(new JournalCallScan(), [$file]), 'method');
+
+        $this->assertEqualsCanonicalizing(['put', 'owner', 'idleAgent', 'run'], $methods);
+    }
+
     /**
      * Whether the method is a verb of its subject: it hands the subject back.
      */
@@ -95,6 +106,24 @@ final class FixtureVerbsProvenTest extends TestCase
         return $method->returnType()
             ->map(fn (DeclaredType $type) => $type->isNamed() && in_array($type->name(), ['self', 'static'], true))
             ->getOrElse(false);
+    }
+
+    /**
+     * Each method the tests call on the test journal itself, so a method of the same name on another object proves
+     * nothing.
+     *
+     * @param  list<string>  $tests
+     * @return list<string>
+     */
+    private static function journalCallsIn(array $tests): array
+    {
+        $called = [];
+
+        foreach (ScanCache::findingsByFile(new JournalCallScan(), $tests) as $calls) {
+            $called = [...$called, ...array_column($calls, 'method')];
+        }
+
+        return array_values(array_unique($called));
     }
 
     /**
@@ -139,15 +168,14 @@ final class FixtureVerbsProvenTest extends TestCase
     }
 
     /**
-     * Each public method of the class, its traits' included, that none of the tests calls, as Class::method.
+     * Each public method of the class, its traits' included, that none of the called methods names, as Class::method.
      *
      * @param  Reflector<object>  $type
-     * @param  list<string>  $tests
+     * @param  list<string>  $called
      * @return list<string>
      */
-    private function unprovenOf(Reflector $type, array $tests): array
+    private function unprovenOf(Reflector $type, array $called): array
     {
-        $called = self::calledIn($tests);
         $unproven = array_filter(
             $type->methods(),
             fn (ReflectedMethod $method) => $method->isPublic()

@@ -80,9 +80,10 @@ final class ToolLineTest extends TestCase
 
     public function test_the_shown_shell_line_masks_a_secret_and_keeps_any_other_line(): void
     {
+        $plainLine = 'git status';
         $this->assertSame(
-            ['gh with a private value', 'git status'],
-            [ShownShellLine::of('gh auth login --with-token secret'), ShownShellLine::of('git status')],
+            [ShownShellLine::hidden('gh'), $plainLine],
+            [ShownShellLine::of('gh auth login --with-token secret'), ShownShellLine::of($plainLine)],
         );
     }
 

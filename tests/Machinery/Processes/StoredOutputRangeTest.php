@@ -30,7 +30,10 @@ final class StoredOutputRangeTest extends TestCase
             ->processRunCalled('Read');
         $bus = $this->app->make(CommandBus::class);
 
-        foreach ([0 => 'hello ', 6 => 'world', 11 => '!!'] as $from => $text) {
+        $chunks = [0 => 'hello ', 6 => 'world', 11 => '!!'];
+        $written = implode('', $chunks);
+
+        foreach ($chunks as $from => $text) {
             $bus->run(
                 new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, $from, base64_encode($text)),
             );
@@ -40,7 +43,7 @@ final class StoredOutputRangeTest extends TestCase
         $output = $this->app->make(StoredOutput::class);
 
         $this->assertSame(
-            ['lo wo', 'd!!', ''],
+            [substr($written, 3, 5), substr($written, 10), ''],
             [
                 $output->range($segment, OutputStream::Stdout, 3, 5),
                 $output->range($segment, OutputStream::Stdout, 10, 100),

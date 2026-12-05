@@ -21,8 +21,9 @@ final class SetupCursorData extends Data
         public readonly int $revision,
         public readonly string $stepKey,
         public readonly string $setupTitle,
-        public readonly int $position,
-        public readonly int $stepCount,
+        public readonly int|null $stage,
+        public readonly int $stageCount,
+        public readonly bool $isLast,
         public readonly string $dismissLabel,
     ) {}
 }

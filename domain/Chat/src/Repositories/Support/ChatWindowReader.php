@@ -35,6 +35,7 @@ use Domain\Chat\Data\MessageInput;
 use Domain\Chat\Data\ParticipantData;
 use Domain\Chat\Data\QuestionEntryData;
 use Domain\Chat\Dtos\Support\ChatAgent;
+use Domain\Chat\Enums\AuthorType;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Models\ChatMessage;
@@ -210,6 +211,7 @@ final readonly class ChatWindowReader
                 'type' => $resource->type,
                 'groupNumber' => $resource->groupNumber,
                 'author' => $author->text(),
+                'authorType' => AuthorType::of($author),
                 'authorLabel' => $names->nameOf($author),
                 'createdAt' => $resource->createdAt,
                 ...$this->sourceFieldsOf($row, $viewer, $readIds, $readByOthers, $questions),

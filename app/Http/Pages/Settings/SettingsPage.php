@@ -13,10 +13,11 @@ use App\Http\Loaders\Settings\ServicesLoader;
 use App\Http\Navigation\Declarations\Loader;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Http\Pages\ListPage\Data\ListPageLayoutData;
-use App\Http\Pages\PageObject;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ItemQuery;
+use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
-use App\Http\Pages\Settings\Resolvers\SettingsLayoutResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
@@ -25,16 +26,21 @@ use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Settings\SettingsOwnerCheck;
 use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingsGroupView;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Settings page: every owner's settings as groups in the order the page lists them, and the group asked for.
+ *
+ * @extends ListPage<ListPageItemData>
  */
 #[TypeScript]
-final class SettingsPage extends PageObject
+final class SettingsPage extends ListPage
 {
     public const string COMPONENT = 'settings/Index';
 
@@ -103,8 +109,8 @@ final class SettingsPage extends PageObject
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class)]
         public readonly ClosureLazy|array $groups,
-        #[Resolver(SettingsLayoutResolver::class)]
-        public readonly ClosureLazy|ListPageLayoutData $layout,
+        #[Hidden, FromContainer(SettingsListRows::class)]
+        public readonly SettingsListRows $listRows,
     ) {}
 
     /**
@@ -132,6 +138,29 @@ final class SettingsPage extends PageObject
     public function component(): string
     {
         return self::COMPONENT;
+    }
+
+    /**
+     * @return ItemQuery<ListPageItemData>
+     */
+    protected function query(): ItemQuery
+    {
+        return ItemQuery::of($this->listRows->rows());
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        return array_values($items->all());
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return $this->listRows->emptyNotice();
+    }
+
+    protected function selectedKey(): string|null
+    {
+        return $this->listRows->selectedKey();
     }
 
     /**

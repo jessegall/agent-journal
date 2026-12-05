@@ -30,6 +30,8 @@ final class BroadcastRunningCommandTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
+    private const string LINE = 'Bash npm test';
+
     private const string CHANGED_AT = '2026-11-28T10:00:00.123456Z';
 
     protected function setUp(): void
@@ -62,7 +64,7 @@ final class BroadcastRunningCommandTest extends TestCase
             $this->assertSame($expected, $userIds);
             $this->assertSame([
                 'agentId' => $this->journal->agentCalled('Planner')->id,
-                'line' => 'Bash npm test',
+                'line' => self::LINE,
                 'isRunning' => true,
                 'changedAt' => self::CHANGED_AT,
             ], $message->broadcastWith());
@@ -108,7 +110,7 @@ final class BroadcastRunningCommandTest extends TestCase
     private function changePlanner(): void
     {
         $this->app->make(BroadcastRunningCommand::class)->handle(
-            new RunningToolChanged($this->journal->agentCalled('Planner')->id, 'Bash npm test', true, self::CHANGED_AT),
+            new RunningToolChanged($this->journal->agentCalled('Planner')->id, self::LINE, true, self::CHANGED_AT),
         );
     }
 }

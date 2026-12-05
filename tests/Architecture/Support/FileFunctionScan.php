@@ -87,7 +87,7 @@ final readonly class FileFunctionScan implements FileScan
 
     public function key(): string
     {
-        return 'file-functions-2';
+        return 'file-functions-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -118,7 +118,7 @@ final readonly class FileFunctionScan implements FileScan
             }
 
             $class = $new->class->toString();
-            $results[] = self::result($new, "new {$class}", self::ITERATORS[$class]);
+            $results[] = self::result($new, $class, self::ITERATORS[$class]);
         }
 
         foreach ($finder->findInstanceOf($file->statements, Node\Name::class) as $name) {

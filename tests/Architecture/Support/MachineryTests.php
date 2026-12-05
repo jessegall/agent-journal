@@ -10,6 +10,8 @@ use App\Mcp\Tools\JournalTool;
 use App\States\AgentState;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
+use Tests\Architecture\Support\EntryPoints\EntryFault;
+use Tests\Architecture\Support\EntryPoints\EntryTestFault;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\ScanCache\ScanCache;
 
@@ -34,7 +36,7 @@ final readonly class MachineryTests
     public function __construct(private string $root) {}
 
     /**
-     * @return list<string>
+     * @return list<EntryTestFault>
      */
     public function faults(): array
     {
@@ -56,7 +58,7 @@ final readonly class MachineryTests
     }
 
     /**
-     * @return list<string>
+     * @return list<EntryTestFault>
      */
     private function faultsOf(string $file, string $class): array
     {
@@ -70,7 +72,9 @@ final readonly class MachineryTests
         );
 
         if ($subjects === []) {
-            return ["{$file} names no engine class: add #[TestsMachinery(...)] with the class it proves."];
+            $message = "{$file} names no engine class: add #[TestsMachinery(...)] with the class it proves.";
+
+            return [new EntryTestFault(EntryFault::NamesNoEngine, $file, $message)];
         }
 
         return array_merge(...array_map(fn (string $subject) => $this->faultsOfSubject($file, $subject), $subjects));
@@ -87,16 +91,20 @@ final readonly class MachineryTests
     }
 
     /**
-     * @return list<string>
+     * @return list<EntryTestFault>
      */
     private function faultsOfSubject(string $file, string $subject): array
     {
         if (! Reflector::exists($subject)) {
-            return ["{$file} names {$subject}, which does not exist: name the engine class it proves."];
+            $message = "{$file} names {$subject}, which does not exist: name the engine class it proves.";
+
+            return [new EntryTestFault(EntryFault::NamesMissingClass, $file, $message)];
         }
 
         if (preg_match(self::CONTROLLER, $subject) === 1) {
-            return ["{$file} names {$subject}, a controller: its proofs belong in that route's test."];
+            $message = "{$file} names {$subject}, a controller: its proofs belong in that route's test.";
+
+            return [new EntryTestFault(EntryFault::NamesEntry, $file, $message)];
         }
 
         $types = array_filter(
@@ -105,9 +113,13 @@ final readonly class MachineryTests
             ARRAY_FILTER_USE_BOTH,
         );
 
-        return array_values(array_map(
-            fn (string $type) => "{$file} names {$subject}, a {$type}: its proofs belong in that entry's test.",
-            $types,
-        ));
+        return array_values(array_map(fn (string $type) => self::namesEntry($file, $subject, $type), $types));
+    }
+
+    private static function namesEntry(string $file, string $subject, string $type): EntryTestFault
+    {
+        $message = "{$file} names {$subject}, a {$type}: its proofs belong in that entry's test.";
+
+        return new EntryTestFault(EntryFault::NamesEntry, $file, $message);
     }
 }

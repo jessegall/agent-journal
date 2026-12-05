@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Setups\Data;
+
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * How a setup step's frame draws: its title and line, its way back and its way on, the cards it offers, whether it is
+ * centred or wide, and where the owner finishes the setup later.
+ */
+#[TypeScript]
+final class SetupStepLayoutData extends Data
+{
+    /**
+     * @param  list<SetupOptionData>  $options
+     */
+    public function __construct(
+        public readonly string $title,
+        public readonly string $line,
+        public readonly SetupActionData|Optional $back,
+        public readonly SetupActionData|Optional $primary,
+        #[DataCollectionOf(SetupOptionData::class)]
+        public readonly array $options,
+        public readonly bool $isCentred,
+        public readonly bool $isWide,
+        public readonly string $finishLaterLine,
+    ) {}
+}

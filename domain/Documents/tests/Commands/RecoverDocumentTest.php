@@ -82,6 +82,7 @@ final class RecoverDocumentTest extends TestCase
 
     public function test_a_user_recovers_an_agents_draft_and_the_revision_keeps_the_agent_as_author(): void
     {
+        $reason = 'Agent gone.';
         $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
         $draft = $this->bus()->run(new OpenDocumentCommand('1'));
         $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', self::SHIPPED_SOON));
@@ -92,7 +93,7 @@ final class RecoverDocumentTest extends TestCase
         $this->assertSame(self::SHIPPED_SOON, trim(substr($editing->held->body, -14)));
 
         try {
-            $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', $draft->token, 1), 'Agent gone.'));
+            $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', $draft->token, 1), $reason));
             $this->fail('A recovery on an old version was accepted.');
         } catch (DraftConflict) {
             $documentDraft = DocumentDraft::query()->count();
@@ -107,7 +108,7 @@ final class RecoverDocumentTest extends TestCase
         $this->assertSame(TestIds::of(9), $this->documents()->revisions(1, 1)[1]->authorId);
 
         $this->assertSame(
-            [CloseCause::Recovery, TestIds::of(1), 'Agent gone.'],
+            [CloseCause::Recovery, TestIds::of(1), $reason],
             [$close->cause, $close->closer_id, $close->reason],
         );
 

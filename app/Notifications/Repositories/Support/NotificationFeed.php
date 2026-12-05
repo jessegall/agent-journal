@@ -97,6 +97,7 @@ final readonly class NotificationFeed
                 $occurrence->target_key,
                 $occurrence->target_id,
                 $found->url,
+                $found->projectId,
             ))->getOrElse(Optional::create()),
         ]);
 

@@ -21,8 +21,8 @@ export type ToastType = "success" | "failure" | "report";
 /**
  * One live outcome as a toast presents it: a key of its own, its type, a plain title and the server's destination.
  */
-// href is where Open leads, null for an outcome shown on the page it is about.
-export type ToastOutcome = { key: string; type: ToastType; title: string; href: string | null };
+// href is where Open leads, null for an outcome shown on the page it is about; projectId is the project it opens in.
+export type ToastOutcome = { key: string; type: ToastType; title: string; href: string | null; projectId: string | null };
 
 export type Toast = ToastOutcome & { holds: string[] };
 

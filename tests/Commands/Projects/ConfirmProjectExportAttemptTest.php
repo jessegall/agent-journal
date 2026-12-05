@@ -39,7 +39,8 @@ final class ConfirmProjectExportAttemptTest extends TestCase
 
     public function test_the_reported_folder_is_requested_for_under_a_free_id_its_name_gives(): void
     {
-        $attemptId = $this->reported('/home/lee/My Shop');
+        $folder = '/home/lee/My Shop';
+        $attemptId = $this->reported($folder);
 
         $export = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId));
 
@@ -48,7 +49,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
             fn (ProjectExport $export) => [$export->id, $export->hostPath],
             $this->app->make(ProjectExportCatalogue::class)->waiting(),
         );
-        $this->assertContains(['my-shop-2', '/home/lee/My Shop'], $waiting);
+        $this->assertContains(['my-shop-2', $folder], $waiting);
         $this->assertSame(
             ProjectExportAttemptStatus::Confirmed,
             ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId)->status,

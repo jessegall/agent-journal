@@ -13,6 +13,8 @@ type SignInCodeDirection = Extract<DriverLook, { type: "declared" }>["look"]["si
  */
 export type WizardRequest =
     | { kind: "new" }
+    // A new account of one driver, chosen before the wizard opens.
+    | { kind: "driver"; driver: string }
     | { kind: "resume"; attemptId: string }
     | { kind: "again"; driver: string; accountId: string }
     // An agent's draft: the driver and the way to sign in chosen, and the name the new account takes.
