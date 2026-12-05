@@ -226,7 +226,7 @@ trait CommittedHookStack
             'session_policies',
             'session_tokens',
             'process_runs',
-            'part_runs',
+            'segment_runs',
             'shell_requests',
             'pending_agent_messages',
         ];

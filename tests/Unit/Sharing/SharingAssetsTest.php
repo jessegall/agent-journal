@@ -7,10 +7,10 @@ namespace Tests\Unit\Sharing;
 use App\Http\Responses\Sharing\SharingAssets;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Tests\Commands\Sharing\SharingTestCase;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 
 /**
  * The share reader's manifest is read through the funnel: once while it is unchanged, again after a build rewrote it,
@@ -18,7 +18,7 @@ use Tests\Support\Files\UsesTemporaryPlaces;
  */
 final class SharingAssetsTest extends SharingTestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private string $project;
 
@@ -26,7 +26,7 @@ final class SharingAssetsTest extends SharingTestCase
     {
         parent::setUp();
 
-        $this->project = $this->placeInTemporaryFolder(Place::Project);
+        $this->project = $this->useTemporaryFolderFor(RootFolder::Project);
         mkdir("{$this->project}/public/".SharingAssets::FOLDER, 0o755, true);
         CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinute());
     }
@@ -71,6 +71,6 @@ final class SharingAssetsTest extends SharingTestCase
 
     private function manifest(): FilePath
     {
-        return FilePath::in(Place::Project, 'public/'.SharingAssets::FOLDER.'/manifest.json');
+        return FilePath::in(RootFolder::Project, 'public/'.SharingAssets::FOLDER.'/manifest.json');
     }
 }

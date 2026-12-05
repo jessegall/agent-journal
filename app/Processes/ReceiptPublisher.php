@@ -10,7 +10,7 @@ use App\Processes\Models\ResultReceipt;
 
 /**
  * Writes a result receipt only after reading the stored assessment and its run again through the validator, and
- * supersedes the part's earlier receipt.
+ * supersedes the segment's earlier receipt.
  */
 final readonly class ReceiptPublisher
 {
@@ -23,7 +23,7 @@ final readonly class ReceiptPublisher
 
         $earlier = ResultReceipt::query()
             ->current()
-            ->ofPartRun($checked->part->id)
+            ->ofSegmentRun($checked->segment->id)
             ->lockForUpdate()
             ->first();
 

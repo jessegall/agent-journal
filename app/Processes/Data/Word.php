@@ -123,7 +123,7 @@ final class Word extends Data
     }
 
     /**
-     * Whether the word is one segment ending in =, the name part before the ( of an array assignment.
+     * Whether the word is one segment ending in =, the name segment before the ( of an array assignment.
      */
     public function isArrayName(): bool
     {

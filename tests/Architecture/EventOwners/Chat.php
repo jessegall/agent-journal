@@ -23,7 +23,7 @@ return [
     ],
     DockChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['DockPlacement::create', 'DockPlacement::remove'],
+        'owner' => ['DockEntry::create', 'DockEntry::remove'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new DockChanged('conversation'),

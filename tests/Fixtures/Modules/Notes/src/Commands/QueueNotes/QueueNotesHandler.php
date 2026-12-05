@@ -21,7 +21,7 @@ final class QueueNotesHandler implements CommandHandler
         $id = (int) $this->database->table('module_command_rows')->insertGetId(['text' => $command->text]);
         $last = array_key_last($command->later);
         $later = array_map(
-            fn (string $text, int $place) => new AuditNoteCommand($text, $command->failsLast && $place === $last),
+            fn (string $text, int $location) => new AuditNoteCommand($text, $command->failsLast && $location === $last),
             $command->later,
             array_keys($command->later),
         );

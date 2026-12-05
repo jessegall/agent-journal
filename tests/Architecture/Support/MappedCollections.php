@@ -26,11 +26,11 @@ final class MappedCollections
     public static function in(array $folders): array
     {
         $findings = ScanCache::findings(new MappedCollectionScan(), DomainFiles::in($folders));
-        $places = array_values(array_map(self::placeOf(...), array_filter($findings, self::fillsCollection(...))));
-        $places = array_values(array_unique($places));
-        sort($places);
+        $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::fillsCollection(...))));
+        $locations = array_values(array_unique($locations));
+        sort($locations);
 
-        return $places;
+        return $locations;
     }
 
     private static function fillsCollection(string $finding): bool
@@ -63,7 +63,7 @@ final class MappedCollections
         return array_values($named)[0] ?? null;
     }
 
-    private static function placeOf(string $finding): string
+    private static function locationOf(string $finding): string
     {
         return explode('|', $finding, 3)[2];
     }

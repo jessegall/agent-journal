@@ -36,8 +36,8 @@ function chosenNamesIn(array $arguments): array
     $lines = file(substr($option[0], strlen('--names=')), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
 
     foreach ($lines as $line) {
-        [$place, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
-        $names[$place] = $name;
+        [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
+        $names[$location] = $name;
     }
 
     return $names;
@@ -48,16 +48,16 @@ function chosenNamesIn(array $arguments): array
  *
  * @return array<string, list<int>>
  */
-function placesIn(string $listFile): array
+function locationsIn(string $listFile): array
 {
-    $places = [];
+    $locations = [];
 
     foreach (file($listFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
         [$file, $number] = explode(':', trim($line));
-        $places[$file][] = (int) $number;
+        $locations[$file][] = (int) $number;
     }
 
-    return $places;
+    return $locations;
 }
 
 /**
@@ -303,15 +303,15 @@ function nativeTypeOf(string $described): array
     preg_match_all('/\\\\?[A-Z][A-Za-z0-9_]*(?:\\\\[A-Za-z0-9_]+)+/', $described, $named);
     $classes = array_map(fn (string $class) => ltrim($class, '\\'), $named[0]);
 
-    foreach (unionParts($described) as $part) {
-        $part = (string) preg_replace('/^(static|\$this)\((.+)\)$/', '$2', $part);
-        $base = (string) preg_replace('/[<{(].*$/s', '', $part);
+    foreach (unionPieces($described) as $piece) {
+        $piece = (string) preg_replace('/^(static|\$this)\((.+)\)$/', '$2', $piece);
+        $base = (string) preg_replace('/[<{(].*$/s', '', $piece);
 
         $native = match (true) {
-            $part === 'null' => 'null',
+            $piece === 'null' => 'null',
             preg_match('/^(int|positive-int|negative-int|non-negative-int|non-positive-int|-?\d+)$/', $base) === 1 => 'int',
             $base === 'float' || preg_match('/^-?\d+\.\d+$/', $base) === 1 => 'float',
-            preg_match('/^(string|non-empty-string|non-falsy-string|numeric-string|literal-string|lowercase-string|class-string|truthy-string)$/', $base) === 1, str_starts_with($part, "'") => 'string',
+            preg_match('/^(string|non-empty-string|non-falsy-string|numeric-string|literal-string|lowercase-string|class-string|truthy-string)$/', $base) === 1, str_starts_with($piece, "'") => 'string',
             in_array($base, ['bool', 'true', 'false'], true) => $base,
             in_array($base, ['array', 'list', 'non-empty-array', 'non-empty-list'], true) => 'array',
             in_array($base, ['mixed', 'object', 'callable', 'iterable', 'void', 'never'], true) => $base,
@@ -343,11 +343,11 @@ function nativeTypeOf(string $described): array
 
     $nativeText = implode('|', $names);
     // A choice of literals, such as 'Edit'|'Write', says no more than its native type for a method's own result.
-    $plainParts = array_values(array_unique(array_map(
-        fn (string $part) => literalTypeOf($part) ?? scalarTypeOf($part) ?? docOf($part),
-        unionParts($described),
+    $plainPieces = array_values(array_unique(array_map(
+        fn (string $piece) => literalTypeOf($piece) ?? scalarTypeOf($piece) ?? docOf($piece),
+        unionPieces($described),
     )));
-    $plainDescription = implode('|', $plainParts);
+    $plainDescription = implode('|', $plainPieces);
     $documentation = $plainDescription === $nativeText || $nativeText === 'mixed' ? null : $plainDescription;
 
     return [
@@ -360,11 +360,11 @@ function nativeTypeOf(string $described): array
 /**
  * The native type of a literal, such as string for 'Edit'; none for anything else.
  */
-function literalTypeOf(string $part): string|null
+function literalTypeOf(string $piece): string|null
 {
     return match (true) {
-        str_starts_with($part, "'") => 'string',
-        preg_match('/^-?\\d+$/', $part) === 1 => 'int',
+        str_starts_with($piece, "'") => 'string',
+        preg_match('/^-?\\d+$/', $piece) === 1 => 'int',
         default => null,
     };
 }
@@ -373,9 +373,9 @@ function literalTypeOf(string $part): string|null
  * The plain scalar a refined one comes down to, such as string for non-empty-string or int for int<0, max>; a doc
  * comment keeps only what the native type cannot say.
  */
-function scalarTypeOf(string $part): string|null
+function scalarTypeOf(string $piece): string|null
 {
-    $base = (string) preg_replace('/<.*$/s', '', $part);
+    $base = (string) preg_replace('/<.*$/s', '', $piece);
 
     return match (true) {
         preg_match('/^(int|positive-int|negative-int|non-negative-int|non-positive-int)$/', $base) === 1 => 'int',
@@ -394,9 +394,9 @@ function docOf(string $described): string
 
 function shortName(string $class): string
 {
-    $parts = explode('\\', $class);
+    $pieces = explode('\\', $class);
 
-    return end($parts);
+    return end($pieces);
 }
 
 /**
@@ -404,9 +404,9 @@ function shortName(string $class): string
  *
  * @return list<string>
  */
-function unionParts(string $described): array
+function unionPieces(string $described): array
 {
-    $parts = [];
+    $pieces = [];
     $depth = 0;
     $current = '';
 
@@ -418,7 +418,7 @@ function unionParts(string $described): array
         };
 
         if ($character === '|' && $depth === 0) {
-            $parts[] = trim($current);
+            $pieces[] = trim($current);
             $current = '';
 
             continue;
@@ -427,9 +427,9 @@ function unionParts(string $described): array
         $current .= $character;
     }
 
-    $parts[] = trim($current);
+    $pieces[] = trim($current);
 
-    return $parts;
+    return $pieces;
 }
 
 /**

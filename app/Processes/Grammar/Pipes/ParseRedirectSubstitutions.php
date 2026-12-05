@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Http\Data\Redirect;
 use App\Processes\Grammar\Pipelines\ReadSubstitutionsPipeline;
-use App\Processes\Grammar\RedirectParts;
+use App\Processes\Grammar\RedirectProgress;
 use App\Processes\Grammar\SubstitutionsRead;
 use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
 use App\Processes\Support\PipelineAdapter;
@@ -14,7 +14,7 @@ use App\Processes\Support\PipelineAdapter;
 /**
  * Reads the substitutions of a redirect through the substitutions pipeline.
  *
- * @extends PipelineAdapter<RedirectParts, SubstitutionsRead>
+ * @extends PipelineAdapter<RedirectProgress, SubstitutionsRead>
  */
 final readonly class ParseRedirectSubstitutions extends PipelineAdapter
 {

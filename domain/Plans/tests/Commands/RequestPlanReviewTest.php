@@ -191,7 +191,7 @@ final class RequestPlanReviewTest extends TestCase
             ->plan('Release', title: 'Build the release page')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Reading')->withPhase('Reading', fn (TestPhase $phase) => $phase
-                ->place($task->assignmentIdentity())))
+                ->withTasks($task->assignmentIdentity())))
             ->planCalled('Release');
 
         return [

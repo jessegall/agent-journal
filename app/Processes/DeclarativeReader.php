@@ -7,9 +7,9 @@ namespace App\Processes;
 use App\Processes\Data\OutputRecord;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Dtos\OutputFrame;
-use App\Processes\Dtos\PartEnd;
 use App\Processes\Dtos\ReaderResult;
 use App\Processes\Dtos\ReadProgress;
+use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
@@ -25,7 +25,7 @@ use App\Shell\Enums\StreamUse;
 use App\Shell\Enums\SummaryRule;
 
 /**
- * Reads a part's committed output with one declarative definition under its output contract. Each stream is decoded apart: a line is read once, when its newline arrives, so a line or a character
+ * Reads a segment's committed output with one declarative definition under its output contract. Each stream is decoded apart: a line is read once, when its newline arrives, so a line or a character
  * split across chunks is never cut and stdout and stderr are never joined. Every substantive line must be accounted
  * for by a rule; any other line, encoding fault or limit becomes a problem, and all problems are kept together.
  */
@@ -56,7 +56,7 @@ final readonly class DeclarativeReader
         return $builder->build();
     }
 
-    public function finish(ReaderCheckpoint $at, PartEnd $end): ReaderResult
+    public function finish(ReaderCheckpoint $at, SegmentEnd $end): ReaderResult
     {
         $builder = new CheckpointBuilder($at, $this->revision);
 
@@ -67,7 +67,7 @@ final readonly class DeclarativeReader
         if (! $end->hasEnded()) {
             $builder->problemOfWholeOutput(
                 ProblemCode::OutputIncomplete,
-                'The part has not ended, so its output is not whole.',
+                'The segment has not ended, so its output is not whole.',
             );
         }
 
@@ -295,9 +295,9 @@ final readonly class DeclarativeReader
         }
 
         if ($total !== null && isset($counts[$total])) {
-            $parts = array_sum(array_intersect_key($counts, array_flip($this->definition->countFields)));
+            $segments = array_sum(array_intersect_key($counts, array_flip($this->definition->countFields)));
 
-            if ($parts !== $counts[$total]) {
+            if ($segments !== $counts[$total]) {
                 $builder->problemOfWholeOutput(
                     ProblemCode::CountsInvalid,
                     'The summary counts do not add up to its total.',

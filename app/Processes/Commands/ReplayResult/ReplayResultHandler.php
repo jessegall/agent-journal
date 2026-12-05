@@ -10,58 +10,61 @@ use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
 use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
-use App\Processes\PartAssessments;
+use App\Processes\Models\SegmentRun;
 use App\Processes\ProcessAdministration;
+use App\Processes\SegmentAssessments;
 use App\Shell\Models\RuleRevision;
 
 /**
- * Replays only a finished normal part whose operation's contract is still the one it ran under, so a repaired reader
+ * Replays only a finished normal segment whose operation's contract is still the one it ran under, so a repaired reader
  * can give it a result without running anything again; the original assessment stays as it was.
  */
 final readonly class ReplayResultHandler implements CommandHandler
 {
-    public function __construct(private ProcessAdministration $administration, private PartAssessments $assessments) {}
+    public function __construct(
+        private ProcessAdministration $administration,
+        private SegmentAssessments $assessments,
+    ) {}
 
     /**
      * @throws ReplayRefused
      */
     public function handle(ReplayResultCommand $command): string
     {
-        $part = PartRun::ownedForUpdate($command->partRunId);
-        $run = ProcessRun::findForAnyActor($part->process_run_id);
+        $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
+        $run = ProcessRun::findForAnyActor($segment->process_run_id);
         $actor = $command->dispatchedBy();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {
-            throw ReplayRefused::ofAnotherActor($part->id);
+            throw ReplayRefused::ofAnotherActor($segment->id);
         }
 
         if ($run->mode !== RunMode::Normal) {
-            throw ReplayRefused::evidenceRun($part->id);
+            throw ReplayRefused::evidenceRun($segment->id);
         }
 
-        if ($part->lifecycle !== LifecycleStatus::Ended) {
-            throw ReplayRefused::notEnded($part->id);
+        if ($segment->lifecycle !== LifecycleStatus::Ended) {
+            throw ReplayRefused::notEnded($segment->id);
         }
 
-        $pairs = $this->assessments->pairOf($part);
+        $pairs = $this->assessments->pairOf($segment);
 
         if ($pairs === []) {
-            throw ReplayRefused::noPair($part->operation);
+            throw ReplayRefused::noPair($segment->operation);
         }
 
-        $this->checkSameContract($part, $pairs[0]);
+        $this->checkSameContract($segment, $pairs[0]);
 
-        return $this->assessments->assess($part, $pairs[0]);
+        return $this->assessments->assess($segment, $pairs[0]);
     }
 
     /**
      * @throws ReplayRefused
      */
-    private function checkSameContract(PartRun $part, ApprovedPair $pair): void
+    private function checkSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
-        $previous = OutputAssessment::findLatestOf($part);
+        $previous = OutputAssessment::findLatestOf($segment);
 
         if ($previous === null) {
             return;
@@ -70,7 +73,7 @@ final readonly class ReplayResultHandler implements CommandHandler
         $assessedUnder = RuleRevision::query()->findOrFail($previous->rule_revision_id)->payload->contracts;
 
         if ($assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest()) {
-            throw ReplayRefused::contractChanged($part->id);
+            throw ReplayRefused::contractChanged($segment->id);
         }
     }
 }

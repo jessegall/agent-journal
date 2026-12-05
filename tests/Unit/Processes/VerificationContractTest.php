@@ -23,7 +23,7 @@ use App\Shell\Exceptions\VerificationContractInvalid;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A verification contract is built from validated parts: every exit is listed
+ * A verification contract is built from validated segments: every exit is listed
  * with its evidence, anything else is an execution error, and a broken field is named.
  */
 final class VerificationContractTest extends TestCase

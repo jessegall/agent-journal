@@ -25,12 +25,12 @@ final class ClosedHookPointsTest extends TestCase
     public function test_an_abstract_method_returning_an_enum_is_listed_and_an_interface_parameter_and_a_concrete_method_are_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ClosedHookPoints')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
-        sort($places);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        sort($locations);
 
         $this->assertSame([
             'tests/Fixtures/ClosedHookPoints/NotePages.php:9',
-        ], $places);
+        ], $locations);
     }
 
     /**

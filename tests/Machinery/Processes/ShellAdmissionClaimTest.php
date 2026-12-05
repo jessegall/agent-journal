@@ -17,7 +17,7 @@ use Tests\TestCase;
 
 /**
  * A request key admits once for its actor: a replay answers the same run only for the same call, the admitted plan
- * is sealed by the digest of the whole plan, and a run starts when its first part spawns, not when it is claimed.
+ * is sealed by the digest of the whole plan, and a run starts when its first segment spawns, not when it is claimed.
  */
 #[TestsMachinery(ShellAdmission::class)]
 final class ShellAdmissionClaimTest extends TestCase
@@ -61,7 +61,7 @@ final class ShellAdmissionClaimTest extends TestCase
         $this->assertNotSame($run->plan->treeDigest, $run->plan_digest);
     }
 
-    public function test_a_claimed_run_has_not_started_until_its_first_part_spawns(): void
+    public function test_a_claimed_run_has_not_started_until_its_first_segment_spawns(): void
     {
         $run = ProcessRun::query()->findOrFail($this->admit('cat composer.json', base_path(), 'key-1')->runId());
         $run->consumeFor('runner-key', (string) config('app.key'));

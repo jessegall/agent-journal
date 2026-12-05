@@ -8,7 +8,7 @@ use App\Processes\Enums\OutputStream;
 use Spatie\LaravelData\Data;
 
 /**
- * The last lines of a part's stream, as diagnostic output, and the bytes before them.
+ * The last lines of a segment's stream, as diagnostic output, and the bytes before them.
  */
 final class OutputTail extends Data
 {
@@ -26,9 +26,9 @@ final class OutputTail extends Data
     ) {}
 
     /**
-     * The tail of a run that ran no part, such as one stopped before it started: nothing was written to the stream.
+     * The tail of a run that ran no segment, such as one stopped before it started: nothing was written to the stream.
      */
-    public static function ofNoPart(OutputStream $stream): self
+    public static function ofNoSegment(OutputStream $stream): self
     {
         return new self(self::LABEL, $stream->value, '', 0, 0);
     }

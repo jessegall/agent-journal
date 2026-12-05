@@ -17,6 +17,6 @@ final class ScriptEditorChatData extends Data
         public readonly string|null $removeAddress,
         public readonly bool $isStopped,
         public readonly ChatData|Optional $chat,
-        public readonly string|null $placement = null,
+        public readonly string|null $position = null,
     ) {}
 }

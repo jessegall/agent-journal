@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 
 /**
- * Parts shown one under another, in order.
+ * Elements shown one under another, in order.
  */
-final readonly class Stack implements DockPart
+final readonly class Stack implements DockElement
 {
     /**
-     * @var list<DockPart>
+     * @var list<DockElement>
      */
     public array $children;
 
-    public function __construct(public string $key, DockPart ...$children)
+    public function __construct(public string $key, DockElement ...$children)
     {
-        PartKey::assertGiven($key, PartType::Stack);
+        ElementKey::assertGiven($key, ElementType::Stack);
 
         $this->children = array_values($children);
     }
 
-    public static function of(string $key, DockPart ...$children): self
+    public static function of(string $key, DockElement ...$children): self
     {
         return new self($key, ...$children);
     }
@@ -32,7 +32,7 @@ final readonly class Stack implements DockPart
     /**
      * The stack at the root of a card.
      */
-    public static function root(DockPart ...$children): self
+    public static function root(DockElement ...$children): self
     {
         return new self('root', ...$children);
     }
@@ -42,9 +42,9 @@ final readonly class Stack implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::Stack;
+        return ElementType::Stack;
     }
 
     public function children(): array

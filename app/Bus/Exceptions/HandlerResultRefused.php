@@ -11,13 +11,13 @@ use LogicException;
  */
 final class HandlerResultRefused extends LogicException
 {
-    private function __construct(public readonly string $method, public readonly string $partType, string $reason)
+    private function __construct(public readonly string $method, public readonly string $pieceType, string $reason)
     {
-        parent::__construct("{$method} refused {$partType}: {$reason}");
+        parent::__construct("{$method} refused {$pieceType}: {$reason}");
     }
 
-    public static function at(string $method, mixed $part, string $reason): self
+    public static function at(string $method, mixed $piece, string $reason): self
     {
-        return new self($method, get_debug_type($part), $reason);
+        return new self($method, get_debug_type($piece), $reason);
     }
 }

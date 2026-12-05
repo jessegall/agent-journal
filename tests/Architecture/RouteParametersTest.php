@@ -42,7 +42,7 @@ final class RouteParametersTest extends TestCase
         $faults = [];
 
         foreach ($calls as $call) {
-            [$name, $keys, $place] = explode('|', $call, 3);
+            [$name, $keys, $location] = explode('|', $call, 3);
             $route = $routes->getByName($name);
 
             if ($route === null) {
@@ -56,7 +56,7 @@ final class RouteParametersTest extends TestCase
             $missing = array_diff($route->parameterNames(), $optional, array_filter(explode(',', $keys)));
 
             if ($missing !== []) {
-                $faults[] = str_replace(base_path().'/', '', $place)." builds {$name} without ".implode(', ', $missing);
+                $faults[] = str_replace(base_path().'/', '', $location)." builds {$name} without ".implode(', ', $missing);
             }
         }
 

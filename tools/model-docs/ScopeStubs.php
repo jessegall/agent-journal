@@ -7,7 +7,7 @@ namespace Tools\ModelDocs;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
@@ -100,7 +100,7 @@ final readonly class ScopeStubs
         $models = [];
 
         foreach ($locations as $location) {
-            foreach ($files->matching(FilePath::in(Place::Project, $location)) as $folder) {
+            foreach ($files->matching(FilePath::in(RootFolder::Project, $location)) as $folder) {
                 foreach ($files->list($folder->path, Depth::levels(Depth::LEVEL_LIMIT), '*.php') as $file) {
                     $class = $file->isFile() ? self::classIn($files->codeFile($file->path)) : null;
                     $type = $class !== null && Reflector::exists($class) ? Reflector::of($class) : null;

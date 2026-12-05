@@ -64,9 +64,9 @@ final readonly class FrontendLayout
         $faults = [];
 
         foreach ($files as $file) {
-            $place = $this->placeOf($file);
+            $location = $this->locationOf($file);
 
-            if (str_starts_with($place, 'library/') || str_starts_with($place, 'components/library/')) {
+            if (str_starts_with($location, 'library/') || str_starts_with($location, 'components/library/')) {
                 $faults[] = "{$file} belongs in a component type folder or in shared/";
 
                 continue;
@@ -76,14 +76,14 @@ final readonly class FrontendLayout
                 continue;
             }
 
-            if (preg_match('#^(layouts|panels|components/[^/]+|pages/[^/]+(/partials)?)/[^/]+\.vue$#', $place) !== 1) {
+            if (preg_match('#^(layouts|panels|components/[^/]+|pages/[^/]+(/partials)?)/[^/]+\.vue$#', $location) !== 1) {
                 $faults[] = "{$file} is outside layouts/, panels/, components/<component>/, pages/<page>/ and "
                     .'pages/<page>/partials/';
 
                 continue;
             }
 
-            array_push($faults, ...$this->importFaults($file, $place, $importers[$file] ?? []));
+            array_push($faults, ...$this->importFaults($file, $location, $importers[$file] ?? []));
         }
 
         return $faults;
@@ -104,7 +104,7 @@ final readonly class FrontendLayout
 
         foreach ($files as $file) {
             $isPageFile = str_ends_with($file, '.vue')
-                && preg_match('#^pages/[^/]+/[^/]+\.vue$#', $this->placeOf($file)) === 1;
+                && preg_match('#^pages/[^/]+/[^/]+\.vue$#', $this->locationOf($file)) === 1;
             $codeImporters = array_filter(
                 $importers[$file] ?? [],
                 fn (string $importer) => ! str_ends_with($importer, '.test.ts'),
@@ -122,14 +122,14 @@ final readonly class FrontendLayout
      * @param  list<string>  $importers
      * @return list<string>
      */
-    private function importFaults(string $file, string $place, array $importers): array
+    private function importFaults(string $file, string $location, array $importers): array
     {
-        $isPartial = preg_match('#^pages/[^/]+/partials/#', $place) === 1;
-        $isShared = str_starts_with($place, 'components/');
+        $isPartial = preg_match('#^pages/[^/]+/partials/#', $location) === 1;
+        $isShared = str_starts_with($location, 'components/');
         $codeImporters = array_filter($importers, fn (string $importer) => ! str_ends_with($importer, '.test.ts'));
 
         if ($isPartial) {
-            $page = $this->rootOf($file).'/'.dirname($place, 2).'/';
+            $page = $this->rootOf($file).'/'.dirname($location, 2).'/';
 
             return array_values(array_map(
                 fn (string $importer) => "{$importer} imports the partial {$file} of another page",
@@ -148,7 +148,7 @@ final readonly class FrontendLayout
      */
     private function pageOf(string $file): string|null
     {
-        $matched = preg_match('#^pages/[^/]+/#', $this->placeOf($file), $page);
+        $matched = preg_match('#^pages/[^/]+/#', $this->locationOf($file), $page);
 
         return $matched === 1 ? $this->rootOf($file).'/'.$page[0] : null;
     }
@@ -156,7 +156,7 @@ final readonly class FrontendLayout
     /**
      * The file's path inside its root.
      */
-    private function placeOf(string $file): string
+    private function locationOf(string $file): string
     {
         return substr($file, strlen($this->rootOf($file)) + 1);
     }
@@ -254,16 +254,16 @@ final readonly class FrontendLayout
      */
     public static function joined(string $folder, string $relative): string
     {
-        $parts = [];
+        $pieces = [];
 
-        foreach (explode('/', $folder.'/'.$relative) as $part) {
-            match ($part) {
+        foreach (explode('/', $folder.'/'.$relative) as $piece) {
+            match ($piece) {
                 '', '.' => null,
-                '..' => array_pop($parts),
-                default => $parts[] = $part,
+                '..' => array_pop($pieces),
+                default => $pieces[] = $piece,
             };
         }
 
-        return implode('/', $parts);
+        return implode('/', $pieces);
     }
 }

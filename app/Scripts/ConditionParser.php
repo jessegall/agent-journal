@@ -34,13 +34,13 @@ final class ConditionParser
 
     public static function parse(ScriptLine $line): ScriptCondition
     {
-        $count = preg_match_all(self::TOKEN, $line->operand, $parts);
+        $count = preg_match_all(self::TOKEN, $line->operand, $pieces);
 
         if ($count === false || $count === 0 || $count > self::TOKEN_LIMIT) {
             throw self::invalid($line);
         }
 
-        $parser = new self($line, new ArrayIterator($parts[0]));
+        $parser = new self($line, new ArrayIterator($pieces[0]));
         $condition = $parser->either();
 
         if ($parser->current() !== null) {
@@ -104,16 +104,16 @@ final class ConditionParser
         $field = $this->current();
         $path = '/^([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)$/D';
 
-        if ($field === null || preg_match($path, $field, $parts) !== 1) {
+        if ($field === null || preg_match($path, $field, $pieces) !== 1) {
             throw self::invalid($this->line);
         }
 
         $this->tokens->next();
-        $object = strtolower($parts[1]);
+        $object = strtolower($pieces[1]);
 
         $operand = [
             'object' => $object,
-            'member' => $parts[2],
+            'member' => $pieces[2],
             'isNegated' => false,
         ];
 

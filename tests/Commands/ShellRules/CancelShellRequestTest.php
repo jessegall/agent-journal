@@ -28,7 +28,7 @@ final class CancelShellRequestTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_a_cancelled_request_stays_readable_and_a_new_attempt_opens_a_new_one(): void

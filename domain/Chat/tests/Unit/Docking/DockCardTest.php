@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Unit\Docking;
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\DisclosureStatus;
 use App\Processes\Enums\OutputStream;
-use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Data\OutputBlockData;
 use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Enums\ConsoleStream;
@@ -22,7 +22,7 @@ use Domain\Chat\Support\Cards\Subtitle;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A dock card is built from typed parts: sibling keys are unique, progress stays in range, a disclosure shows
+ * A dock card is built from typed elements: sibling keys are unique, progress stays in range, a disclosure shows
  * something, console text is plain, and a card past its budget is marked to show only its summary.
  */
 final class DockCardTest extends TestCase
@@ -38,7 +38,7 @@ final class DockCardTest extends TestCase
         );
 
         $this->assertSame($header->title, $card->header->title);
-        $this->assertSame(['holder', 'state'], array_map(fn (DockPart $part) => $part->key(), $card->root->children()));
+        $this->assertSame(['holder', 'state'], array_map(fn (DockElement $element) => $element->key(), $card->root->children()));
         $this->assertFalse($card->isOverBudget);
     }
 
@@ -70,7 +70,7 @@ final class DockCardTest extends TestCase
         new Disclosure('checks', 'Checks', DisclosureStatus::Closed, Stack::of('body'));
     }
 
-    public function test_a_card_of_more_than_128_parts_is_over_its_budget(): void
+    public function test_a_card_of_more_than_128_elements_is_over_its_budget(): void
     {
         $lines = array_map(fn (int $index) => new Subtitle("line-{$index}", 'x'), range(1, DockCard::NODE_LIMIT));
 

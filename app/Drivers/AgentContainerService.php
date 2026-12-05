@@ -24,7 +24,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -96,7 +96,7 @@ final readonly class AgentContainerService
      */
     public function run(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
-        $fence = FilePath::in(Place::Project, 'project-exports/start.lock');
+        $fence = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
         $container = $this->files->sharedLocked($fence, fn () => $this->containerOf($driver, $session, $turn));
 
         return $container->id;
@@ -229,7 +229,7 @@ final readonly class AgentContainerService
 
     public function startDigest(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
-        $fence = FilePath::in(Place::Project, 'project-exports/start.lock');
+        $fence = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
 
         return $this->files->sharedLocked($fence, fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
     }
@@ -265,7 +265,7 @@ final readonly class AgentContainerService
         ];
 
         if ($projects !== []) {
-            $placements = array_map(fn (ProjectMounts $project): string => $project->placementDigest(), $projects);
+            $placements = array_map(fn (ProjectMounts $project): string => $project->mountDigest(), $projects);
             $labels['journal.placement'] = hash('sha256', implode(':', $placements));
         }
 

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Skills\Navigation\Exceptions\FileOutsidePlaces;
+use App\Skills\Navigation\Exceptions\FileOutsideRootFolders;
 use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\Exceptions\CodeReadOutsideProject;
 use App\Support\Files\ClosedFolders;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FolderEntries;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileUnreadable;
 use App\Support\Files\FolderWalker;
 use App\Support\Files\PathConfinement;
-use App\Support\Files\PlaceRoots;
-use App\Support\Files\PlaceRootSettings;
+use App\Support\Files\RootFolderPaths;
+use App\Support\Files\RootFolderSettings;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Closure;
@@ -169,8 +169,8 @@ final class ProjectCode
         Psr4ClassNames|null $names = null,
         ReflectorFactory $reflectors = new CatalogueReflectorFactory(),
     ): self {
-        $config = new Repository(['journal' => ['files' => ['places' => ['project' => $root]]]]);
-        $roots = new PlaceRoots(new PlaceRootSettings($config));
+        $config = new Repository(['journal' => ['files' => ['root_folders' => ['project' => $root]]]]);
+        $roots = new RootFolderPaths(new RootFolderSettings($config));
         $closed = new ClosedFolders($roots);
         $confinement = new PathConfinement($roots, $closed);
 
@@ -183,15 +183,15 @@ final class ProjectCode
 
     /**
      * The project file path of an absolute path in this project's code, such as a folder a class names with __DIR__;
-     * FileOutsidePlaces when it lies outside the project.
+     * FileOutsideRootFolders when it lies outside the project.
      */
     public function projectPathOf(string $absolutePath): FilePath
     {
         if (! str_starts_with($absolutePath, "{$this->projectRoot}/")) {
-            throw FileOutsidePlaces::given();
+            throw FileOutsideRootFolders::given();
         }
 
-        return FilePath::in(Place::Project, substr($absolutePath, strlen($this->projectRoot) + 1));
+        return FilePath::in(RootFolder::Project, substr($absolutePath, strlen($this->projectRoot) + 1));
     }
 
     /**
@@ -246,8 +246,8 @@ final class ProjectCode
 
     private function assertProject(FilePath $path): void
     {
-        if ($path->place !== Place::Project) {
-            throw CodeReadOutsideProject::for($path->place);
+        if ($path->rootFolder !== RootFolder::Project) {
+            throw CodeReadOutsideProject::for($path->rootFolder);
         }
     }
 

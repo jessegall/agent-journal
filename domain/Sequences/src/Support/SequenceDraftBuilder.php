@@ -40,8 +40,8 @@ final readonly class SequenceDraftBuilder implements DraftBuilder
     {
         $draft = DraftReplies::of($replies);
 
-        $parts = array_map(trim(...), explode(',', $draft->to(2)));
-        $steps = array_values(array_filter($parts, fn (string $step) => $step !== ''));
+        $pieces = array_map(trim(...), explode(',', $draft->to(2)));
+        $steps = array_values(array_filter($pieces, fn (string $step) => $step !== ''));
 
         return DraftedRecordData::from([
             'fields' => [

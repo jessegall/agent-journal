@@ -27,35 +27,35 @@ final class DockedOutput extends Dto implements Dockable
     public function __construct(
         #[Ulid]
         public readonly string $runId,
-        public readonly int $part,
+        public readonly int $piece,
         public readonly OutputStream $stream,
         private readonly int $attempt,
         private readonly TerminalOutputData $printed,
     ) {}
 
-    public static function keyOf(string $runId, int $part, OutputStream $stream): string
+    public static function keyOf(string $runId, int $piece, OutputStream $stream): string
     {
-        return "{$runId}:{$part}:{$stream->value}";
+        return "{$runId}:{$piece}:{$stream->value}";
     }
 
     public function identifyFor(DockDefinition $definition): DockIdentity
     {
-        return $definition->identity(self::keyOf($this->runId, $this->part, $this->stream));
+        return $definition->identity(self::keyOf($this->runId, $this->piece, $this->stream));
     }
 
     public function composeDockCard(CardContext $context): DockCard
     {
         $attempt = $this->attempt > 1 ? " (attempt {$this->attempt})" : '';
-        $label = "Part {$this->part} · {$this->stream->value}{$attempt}";
+        $label = "Part {$this->piece} · {$this->stream->value}{$attempt}";
 
         if ($this->printed->lines() === []) {
             $waiting = new StateLabel('state', 'Waiting for output', Tone::Muted);
 
-            return DockCard::ofParts(new DockHeader($label, Icon::Terminal, $waiting));
+            return DockCard::ofElements(new DockHeader($label, Icon::Terminal, $waiting));
         }
 
         $output = new ConsoleOutput('output', $this->printed);
 
-        return DockCard::ofParts(new DockHeader($label, Icon::Terminal), $output);
+        return DockCard::ofElements(new DockHeader($label, Icon::Terminal), $output);
     }
 }

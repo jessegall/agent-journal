@@ -32,7 +32,7 @@ final class PackageScriptsTest extends TestCase
             [ShellClass::Read, ShellClass::Edit, ShellClass::Verification],
             $classification->requiredClasses()->classes,
         );
-        $this->assertSame(ShellType::Verification, $classification->parts[0]->purpose);
+        $this->assertSame(ShellType::Verification, $classification->segments[0]->purpose);
     }
 
     public function test_the_inside_test_chain_joins_every_child_with_its_contract(): void
@@ -42,7 +42,7 @@ final class PackageScriptsTest extends TestCase
         $this->assertTrue($classification->isKnown());
         $this->assertTrue($classification->requiredClasses()->contains(ShellClass::Verification));
         $this->assertTrue($classification->requiredClasses()->contains(ShellClass::Delete));
-        $this->assertCount(4, $classification->parts[0]->contracts);
+        $this->assertCount(4, $classification->segments[0]->contracts);
         $this->assertStringContainsString(
             'script:composer.json#test:inside@',
             $classification->facts()[0]->origin->reference(),
@@ -56,7 +56,7 @@ final class PackageScriptsTest extends TestCase
         $classification = $this->classify('npm run check', $root);
 
         $this->assertSame([ShellClass::Delete], $classification->requiredClasses()->classes);
-        $this->assertSame(ShellType::Ordinary, $classification->parts[0]->purpose);
+        $this->assertSame(ShellType::Ordinary, $classification->segments[0]->purpose);
     }
 
     public function test_a_changed_body_gives_a_new_digest(): void
@@ -84,8 +84,8 @@ final class PackageScriptsTest extends TestCase
         $this->assertSame(
             [ShellType::Verification, ShellType::Ordinary, [ShellClass::Delete]],
             [
-                $this->classifyIn('npm run check', $root, $site)->parts[0]->purpose,
-                $this->classifyIn('npm run check', $root, $documentation)->parts[0]->purpose,
+                $this->classifyIn('npm run check', $root, $site)->segments[0]->purpose,
+                $this->classifyIn('npm run check', $root, $documentation)->segments[0]->purpose,
                 $this->classifyIn('npm run check', $root, "{$documentation}/nested")->requiredClasses()->classes,
             ],
         );

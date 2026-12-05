@@ -9,7 +9,7 @@ use App\Processes\Contracts\ProgramClassifier as ProgramClassifierContract;
 use App\Processes\Data\Word;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ProgramIdentity;
-use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
@@ -33,10 +33,10 @@ final readonly class ProgramClassifier implements ProgramClassifierContract
         int $node,
         ProgramIdentity $program,
         ExecutionContext $context,
-    ): PartClassification {
+    ): SegmentClassification {
         $reason = AgentText::of('core.shell.no_journal_route');
         $unresolved = new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $reason);
 
-        return new PartClassification($node, [], [$unresolved], ShellType::Unknown, $program);
+        return new SegmentClassification($node, [], [$unresolved], ShellType::Unknown, $program);
     }
 }

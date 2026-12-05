@@ -60,8 +60,8 @@ final class HandlerReplyTypeTest extends TestCase
         $this->assertNoResults($found, implode("\n", $found));
     }
 
-    private static function protocol(string $handler, string $part): string
+    private static function protocol(string $handler, string $piece): string
     {
-        return sprintf(HandlerReplyTypeScan::PROTOCOL_MESSAGE, "{$handler}::handle", $part);
+        return sprintf(HandlerReplyTypeScan::PROTOCOL_MESSAGE, "{$handler}::handle", $piece);
     }
 }

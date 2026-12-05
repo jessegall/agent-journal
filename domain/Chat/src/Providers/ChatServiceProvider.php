@@ -52,7 +52,7 @@ use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\ScriptEditorChat;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
-use Domain\Chat\Support\Wire\PartMap;
+use Domain\Chat\Support\Wire\ElementMap;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Illuminate\Support\ServiceProvider;
 
@@ -70,7 +70,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->bind(DestinationGateContract::class, DestinationGate::class);
         $this->app->bind(CardEncoderContract::class, CardEncoder::class);
         $this->app->bind(FallbackDockFinderContract::class, FallbackDockFinder::class);
-        $this->app->singleton(PartMap::class, PartMap::standard(...));
+        $this->app->singleton(ElementMap::class, ElementMap::standard(...));
         $this->app->singleton(ChatMarkRegistry::class);
         $this->app->make(TypeScriptProviders::class)->add(DockNodeTypes::class);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
-use App\Processes\Dtos\PartSummary;
-use App\Processes\Enums\PartResultType;
-use App\Processes\Models\PartRun;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
+use App\Processes\Dtos\SegmentSummary;
+use App\Processes\Enums\SegmentResultType;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaries;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
@@ -21,8 +21,8 @@ use Tests\Support\TestRunAdmissions;
 use Tests\TestCase;
 
 /**
- * A test, check or build that ran with no reader says so, so its agent adds one; a part no reader is meant for, such
- * as an echo, states no result at all; and a part whose reader has not given its result yet is still being read.
+ * A test, check or build that ran with no reader says so, so its agent adds one; a segment no reader is meant for, such
+ * as an echo, states no result at all; and a segment whose reader has not given its result yet is still being read.
  */
 #[TestsMachinery(OutputSummaries::class)]
 final class OutputSummariesTest extends TestCase
@@ -49,43 +49,43 @@ final class OutputSummariesTest extends TestCase
             base_path(),
             RequestPauseReason::ReaderRequired,
         ));
-        $this->endedPart($run, 1, 'phpstan analyse');
-        $this->endedPart($run, 2, 'echo');
+        $this->endedSegment($run, 1, 'phpstan analyse');
+        $this->endedSegment($run, 2, 'echo');
 
-        $parts = $this->journal->asOwnerReading(fn () => $this->partsOf($run));
+        $segments = $this->journal->asOwnerReading(fn () => $this->segmentsOf($run));
 
         $this->assertSame(
-            [PartResultType::NoReader, PartResultType::Unread],
-            [$parts[0]->result->type, $parts[1]->result->type],
+            [SegmentResultType::NoReader, SegmentResultType::Unread],
+            [$segments[0]->result->type, $segments[1]->result->type],
         );
     }
 
-    public function test_a_part_whose_reader_has_not_given_its_result_yet_is_still_being_read(): void
+    public function test_a_segment_whose_reader_has_not_given_its_result_yet_is_still_being_read(): void
     {
-        $part = $this->normalRun(0, self::PASSED_OUTPUT);
-        $run = ProcessRun::findForAnyActor($part->process_run_id);
+        $segment = $this->normalRun(0, self::PASSED_OUTPUT);
+        $run = ProcessRun::findForAnyActor($segment->process_run_id);
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
 
-        $parts = $this->partsOf($run);
+        $segments = $this->segmentsOf($run);
 
-        $this->assertSame(PartResultType::Reading, $parts[0]->result->type);
+        $this->assertSame(SegmentResultType::Reading, $segments[0]->result->type);
     }
 
     /**
-     * @return list<PartSummary>
+     * @return list<SegmentSummary>
      */
-    private function partsOf(ProcessRun $run): array
+    private function segmentsOf(ProcessRun $run): array
     {
         $summaries = $this->app->make(OutputSummaries::class);
-        $parts = $run->parts()->bySyntaxNodeThenAttempt()->get();
+        $segments = $run->segments()->bySyntaxNodeThenAttempt()->get();
 
-        return array_values($parts->map(fn (PartRun $part) => $summaries->partOf($run, $part))->all());
+        return array_values($segments->map(fn (SegmentRun $segment) => $summaries->segmentOf($run, $segment))->all());
     }
 
-    private function endedPart(ProcessRun $run, int $node, string $operation): void
+    private function endedSegment(ProcessRun $run, int $node, string $operation): void
     {
-        $part = PartRun::create($run, new PartKey($node, 1, $operation));
-        $part->start('host', 1);
-        $part->finishProcess(PartEnd::exited(0));
+        $segment = SegmentRun::create($run, new SegmentKey($node, 1, $operation));
+        $segment->start('host', 1);
+        $segment->finishProcess(SegmentEnd::exited(0));
     }
 }

@@ -7,17 +7,17 @@ namespace App\Processes\Data;
 use Spatie\LaravelData\Data;
 
 /**
- * What a read of a numbered output shows: the run it holds, how each of its parts ended, and the last lines of one
- * stream of the part that started last.
+ * What a read of a numbered output shows: the run it holds, how each of its segments ended, and the last lines of one
+ * stream of the segment that started last.
  */
 final class NumberedOutputRead extends Data
 {
     /**
-     * @param  list<string>  $parts
+     * @param  list<string>  $segments
      */
     public function __construct(
         public readonly string $run,
-        public readonly array $parts,
+        public readonly array $segments,
         public readonly OutputTail $tail,
     ) {}
 }

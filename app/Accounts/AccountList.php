@@ -18,7 +18,7 @@ use App\Drivers\DriverService;
 use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Optional;
 
@@ -142,7 +142,7 @@ final readonly class AccountList
     {
         $file = basename($this->drivers->containerDriver($account->driver)->credentialsFile());
 
-        $folder = FilePath::in(Place::Accounts, $account->asResource()->loginFolder);
+        $folder = FilePath::in(RootFolder::Accounts, $account->asResource()->loginFolder);
         $in = $folder->child($file);
 
         return $this->files->exists($in);

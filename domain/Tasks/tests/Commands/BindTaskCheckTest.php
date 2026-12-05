@@ -192,7 +192,7 @@ final class BindTaskCheckTest extends TestCase
                 return None::create();
             }
 
-            public function forPart(string $runId): Option
+            public function forSegment(string $runId): Option
             {
                 return None::create();
             }

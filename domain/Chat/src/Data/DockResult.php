@@ -10,19 +10,19 @@ use Spatie\LaravelData\Data;
 
 /**
  * The answer of a dock or an undock, the same over the browser, the journal and MCP: its outcome and, unless nothing
- * was there to act on, the placement.
+ * was there to act on, the entry.
  */
 final class DockResult extends Data
 {
     private function __construct(
         public readonly DockOutcome $outcome,
         #[Ulid]
-        public readonly string|null $placementId,
+        public readonly string|null $entryId,
     ) {}
 
-    public static function of(DockOutcome $outcome, string $placementId): self
+    public static function of(DockOutcome $outcome, string $entryId): self
     {
-        return new self($outcome, $placementId);
+        return new self($outcome, $entryId);
     }
 
     public static function unavailable(): self

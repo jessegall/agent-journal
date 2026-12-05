@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\CompoundParts;
+use App\Processes\Grammar\CompoundProgress;
 use App\Processes\Grammar\Unparsed\UnparsedCompound;
 use App\Shell\Enums\AnalysisLimit;
 
@@ -18,7 +18,7 @@ final readonly class OpenCompoundNode implements Pipe
     /**
      * @throws ShellGrammarStopped
      */
-    public function handle(UnparsedCompound $toParse): CompoundParts
+    public function handle(UnparsedCompound $toParse): CompoundProgress
     {
         $cursor = $toParse->cursor();
 
@@ -30,6 +30,6 @@ final readonly class OpenCompoundNode implements Pipe
         $cursor->advance();
         $node = $toParse->draft()->add($toParse->type, $open->range, null);
 
-        return new CompoundParts($toParse, $node, $open->range, []);
+        return new CompoundProgress($toParse, $node, $open->range, []);
     }
 }

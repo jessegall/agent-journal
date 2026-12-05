@@ -25,9 +25,9 @@ final class RequestServicesTest extends TestCase
     public function test_a_request_method_taking_a_repository_is_listed(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/RequestServices')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-        $this->assertSame(['tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php:12'], $places);
+        $this->assertSame(['tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php:12'], $locations);
     }
 
     /**

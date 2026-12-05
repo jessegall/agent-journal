@@ -1,5 +1,5 @@
-import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigurePartData, ShareFiltersData, SharePreviewData, ShareControlsPartData, ShareRuntimeData, ShareAuditData } from '../sharing';
-import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListPartData, RunListItemData, RunWindowData } from '../processes';
+import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigureSectionData, ShareFiltersData, SharePreviewData, ShareControlsSectionData, ShareRuntimeData, ShareAuditData } from '../sharing';
+import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
 import { RecordMenuTargetData } from '../shell';
@@ -378,7 +378,7 @@ readonly projectId: string | null,
 readonly actorType: string,
 readonly actorId: string,
 readonly processRunId: string,
-readonly partRunId: string,
+readonly segmentRunId: string,
 readonly source: EvidenceSource,
 readonly firstByte: number,
 readonly endByte: number,
@@ -406,7 +406,7 @@ export type FrameLiveness = 'live' | 'finished' | 'disabled';
 export type GatewaysPage = {
 readonly isSharingRunning: boolean,
 readonly revisions: GatewayRevisionData[],
-readonly configure: GatewayConfigurePartData,
+readonly configure: GatewayConfigureSectionData,
 };
 export type GenerationStatus = 'ready' | 'failed' | 'retired';
 export type GivenSkill = {
@@ -693,7 +693,7 @@ export type OfflineReplyMode = 'neutral' | 'refuse';
 export type OutputAssessmentResource = {
 readonly id: string,
 readonly projectId: string | null,
-readonly partRunId: string,
+readonly segmentRunId: string,
 readonly readerRevisionId: string,
 readonly ruleRevisionId: string,
 readonly interpretation: InterpretationStatus,
@@ -702,7 +702,7 @@ readonly createdAt: string,
 };
 export type OutputChunkResource = {
 readonly id: string,
-readonly partRunId: string,
+readonly segmentRunId: string,
 readonly stream: OutputStream,
 readonly offset: number,
 readonly length: number,
@@ -764,27 +764,6 @@ readonly label: string,
 readonly display: string,
 readonly icon: Icon,
 };
-export type PartRunResource = {
-readonly id: string,
-readonly processRunId: string,
-readonly syntaxNode: number,
-readonly attempt: number,
-readonly operation: string,
-readonly lifecycle: LifecycleStatus,
-readonly startedAt: string | null,
-readonly endedAt: string | null,
-readonly pid: number | null,
-readonly host: string | null,
-readonly endType: PartEndType,
-readonly endCode: number,
-readonly endReason: string | null,
-readonly streamsDrained: boolean,
-readonly skipReason: string,
-readonly stopReason: string,
-readonly captureState: CaptureStatus,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
-};
 export type PendingAgentMessageResource = {
 readonly id: string,
 readonly actorType: string,
@@ -805,8 +784,6 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type Permissions = 'shared' | 'owner-only' | 'open' | 'pass-through';
-export type Place = 'project' | 'accounts' | 'session-skills' | 'sharing-secrets' | 'integration-credentials' | 'sharing-tunnels' | 'temporary' | 'process-output' | 'uploads';
-export type PlaceExemption = 'command-file-system' | 'user-named-file' | 'gateway-binary' | 'host-secret-file' | 'host-account-folder';
 export type PolicyGrant = {
 readonly policy: string,
 readonly access: AccessType,
@@ -1324,7 +1301,7 @@ readonly tabs: PageLinkData[],
 };
 export type ReaderPositionResource = {
 readonly id: string,
-readonly partRunId: string,
+readonly segmentRunId: string,
 readonly readerRevisionId: string,
 readonly purpose: PositionPurpose,
 readonly interpretation: InterpretationStatus,
@@ -1400,7 +1377,7 @@ export type ResultReceiptResource = {
 readonly id: string,
 readonly projectId: string | null,
 readonly processRunId: string,
-readonly partRunId: string,
+readonly segmentRunId: string,
 readonly attempt: number,
 readonly workFingerprint: string,
 readonly ruleRevisionId: string,
@@ -1418,6 +1395,8 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type RewriteSupport = 'without_approval' | 'needs_approval';
+export type RootFolder = 'project' | 'accounts' | 'session-skills' | 'sharing-secrets' | 'integration-credentials' | 'sharing-tunnels' | 'temporary' | 'process-output' | 'uploads';
+export type RootFolderExemption = 'command-file-system' | 'user-named-file' | 'gateway-binary' | 'host-secret-file' | 'host-account-folder';
 export type RowMark = 'locked' | 'busy' | 'done' | 'failed';
 export type RuleProposalResource = {
 readonly id: string,
@@ -1618,6 +1597,27 @@ readonly heading: string | null,
 readonly firstLine: number,
 readonly lastLine: number,
 };
+export type SegmentRunResource = {
+readonly id: string,
+readonly processRunId: string,
+readonly syntaxNode: number,
+readonly attempt: number,
+readonly operation: string,
+readonly lifecycle: LifecycleStatus,
+readonly startedAt: string | null,
+readonly endedAt: string | null,
+readonly pid: number | null,
+readonly host: string | null,
+readonly endType: SegmentEndType,
+readonly endCode: number,
+readonly endReason: string | null,
+readonly streamsDrained: boolean,
+readonly skipReason: string,
+readonly stopReason: string,
+readonly captureState: CaptureStatus,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
 export type ServiceListLabels = {
 readonly engine: string,
 readonly agents: string,
@@ -1715,7 +1715,7 @@ readonly updatedAt: string | null,
 export type ShareAuditPage = {
 audit: ShareAuditData,
 target: SharePageTargetData,
-controls: ShareControlsPartData,
+controls: ShareControlsSectionData,
 runtime: ShareRuntimeData,
 tab: string,
 };
@@ -1731,7 +1731,7 @@ readonly createdAt: string,
 export type ShareDetailsPage = {
 details: ShareDetailsView,
 target: SharePageTargetData,
-controls: ShareControlsPartData,
+controls: ShareControlsSectionData,
 runtime: ShareRuntimeData,
 tab: string,
 };
@@ -1898,7 +1898,7 @@ readonly status: RequestStatus | null,
 readonly sort: RequestSort,
 readonly requests?: RequestList,
 readonly ruleItems?: ClassificationRuleListItemData[],
-readonly bundles?: BundleListPartData,
+readonly bundles?: BundleListSectionData,
 };
 export type SignInAttemptResource = {
 readonly id: string,
@@ -2043,7 +2043,7 @@ readonly startOffset: number | null,
 readonly endOffset: number | null,
 };
 export type TextAnchorType = 'section' | 'lines' | 'quote';
-export type TextPart = {
+export type TextExcerpt = {
 readonly text: string,
 readonly firstLine: number,
 readonly lastLine: number,

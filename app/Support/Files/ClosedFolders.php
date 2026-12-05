@@ -6,19 +6,19 @@ namespace App\Support\Files;
 
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 /**
- * The folders the file funnel never enters: the project's closed folders, and the root of every private place as
- * seen from any other place.
+ * The folders the file funnel never enters: the project's closed folders, and the root of every private root folder as
+ * seen from any other root folder.
  */
 final readonly class ClosedFolders
 {
-    public function __construct(private PlaceRoots $roots) {}
+    public function __construct(private RootFolderPaths $roots) {}
 
     public function assertNotClosed(FilePath $file): void
     {
-        foreach ($this->closedIn($file->place) as $folder) {
+        foreach ($this->closedIn($file->rootFolder) as $folder) {
             if ($file->relative === $folder || str_starts_with($file->relative, "{$folder}/")) {
                 throw FolderClosed::at($folder);
             }
@@ -26,19 +26,19 @@ final readonly class ClosedFolders
     }
 
     /**
-     * The closed folders of a place, each relative to its root.
+     * The closed folders of a root folder, each relative to its root.
      *
      * @return list<string>
      */
-    public function closedIn(Place $place): array
+    public function closedIn(RootFolder $rootFolder): array
     {
-        $folders = $place->closedFolders();
-        $root = $this->roots->root($place);
+        $folders = $rootFolder->closedFolders();
+        $root = $this->roots->root($rootFolder);
 
         foreach ($this->roots->available() as $other) {
             $otherRoot = $this->roots->root($other);
 
-            if ($other !== $place && $other->isPrivate() && str_starts_with($otherRoot, "{$root}/")) {
+            if ($other !== $rootFolder && $other->isPrivate() && str_starts_with($otherRoot, "{$root}/")) {
                 $folders[] = substr($otherRoot, strlen($root) + 1);
             }
         }

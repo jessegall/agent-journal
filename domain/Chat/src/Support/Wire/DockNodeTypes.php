@@ -14,21 +14,22 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptIdentifier;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptRaw;
 
 /**
- * The TypeScript of the dock's wire, written from the part map: one node type per part, the DockNode union of them,
+ * The TypeScript of the dock's wire, written from the element map: one node type per element, the DockNode union of them,
  * the link a card opens and the card envelope. Nobody writes these by hand.
  */
 final readonly class DockNodeTypes implements TransformedProvider
 {
-    public function __construct(private PartMap $parts) {}
+    public function __construct(private ElementMap $elements) {}
 
     public function provide(): array
     {
         $nodes = array_map(
-            fn (PartDescriptor $descriptor) => $this->alias($descriptor->nodeName(), $descriptor->typeScript()),
-            $this->parts->descriptors(),
+            fn (ElementDescriptor $descriptor) => $this->alias($descriptor->nodeName(), $descriptor->typeScript()),
+            $this->elements->descriptors(),
         );
 
-        $names = array_map(fn (PartDescriptor $descriptor) => $descriptor->nodeName(), $this->parts->descriptors());
+        $descriptors = $this->elements->descriptors();
+        $names = array_map(fn (ElementDescriptor $descriptor) => $descriptor->nodeName(), $descriptors);
         $union = implode(' | ', $names);
         $version = EncodedCard::VERSION;
 
@@ -44,7 +45,7 @@ final readonly class DockNodeTypes implements TransformedProvider
             ),
             $this->alias(
                 'DockCardEnvelope',
-                "{version: {$version}; placementId: string; source: {type: string; id: string}; "
+                "{version: {$version}; entryId: string; source: {type: string; id: string}; "
                 .'accessibleName: string; header: DockHeader; open: DockLink | null; '
                 .'root: DockNode | null}',
             ),

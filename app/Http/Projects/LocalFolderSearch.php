@@ -9,7 +9,7 @@ use App\Projects\Dtos\FolderSearchRequest;
 use App\Projects\Dtos\FolderSearchResult;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 use JsonException;
@@ -107,6 +107,6 @@ final readonly class LocalFolderSearch
 
     private function path(string $path): FilePath
     {
-        return FilePath::in(Place::Project, $this->folder.'/'.$path);
+        return FilePath::in(RootFolder::Project, $this->folder.'/'.$path);
     }
 }

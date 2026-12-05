@@ -19,7 +19,7 @@ const appContext = vi.hoisted(() => ({
 }));
 vi.mock("@shared/appContext", () => appContext);
 vi.mock("@/framework/appContext", () => appContext);
-vi.mock("./partials/AddAccountPart.vue", () => ({
+vi.mock("./partials/AddAccountSection.vue", () => ({
     __esModule: true,
     default: { template: "<div data-add-account-part />" },
 }));
@@ -161,7 +161,7 @@ describe("the Accounts page", () => {
     });
 
     it("opens the sign-in beside the list while an account is being added", async () => {
-        const slotComponent = { owner: null, path: "pages/accounts/partials/AddAccountPart" };
+        const slotComponent = { owner: null, path: "pages/accounts/partials/AddAccountSection" };
         const view = mount(Accounts, {
             props: { layout: listPageLayout({ slotComponent }) },
             attrs: { addForm: { rows: [], attempts: [], methods: [] } },

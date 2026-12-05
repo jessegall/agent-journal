@@ -31,8 +31,8 @@ final class ChildPagesTest extends TestCase
     public function test_a_chosen_value_a_tab_read_a_misnamed_resolver_and_an_enum_on_a_child_page_are_listed_and_the_right_ones_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ChildPages')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
-        sort($places);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        sort($locations);
 
         $this->assertSame([
             'tests/Fixtures/ChildPages/Http/View/RecordPageRead.php:7',
@@ -43,7 +43,7 @@ final class ChildPagesTest extends TestCase
             'tests/Fixtures/ChildPages/TargetRequests.php:7',
             'tests/Fixtures/ChildPages/routes.php:8',
             'tests/Fixtures/ChildPages/routes.php:9',
-        ], $places);
+        ], $locations);
     }
 
     /**

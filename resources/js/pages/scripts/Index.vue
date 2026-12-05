@@ -6,7 +6,7 @@ import PageHeader from "@components/reader/PageHeader.vue";
 import { Deferred, router, usePage } from "@inertiajs/vue3";
 import type { ProfileScriptPage } from "@shared/CoreTypes";
 import { computed, shallowRef, watch } from "vue";
-import ScriptEditorPart from "./partials/ScriptEditorPart.vue";
+import ScriptEditorSection from "./partials/ScriptEditorSection.vue";
 
 const props = defineProps<ProfileScriptPage & { title: string }>();
 const page = usePage();
@@ -25,7 +25,7 @@ function readScript(): void {
 <template>
     <div class="flex h-full min-h-0 flex-col overflow-auto bg-bg">
         <template v-if="script">
-            <ScriptEditorPart
+            <ScriptEditorSection
                 :key="profile"
                 :script="script"
                 :title="title"

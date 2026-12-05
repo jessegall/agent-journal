@@ -7,7 +7,7 @@ namespace App\Records\Reads\Contracts;
 use App\Records\Data\TextSections;
 use App\Records\Data\TextVersionSummary;
 use App\Support\Data\RecordIdentity;
-use App\Support\Data\TextPart;
+use App\Support\Data\TextExcerpt;
 use App\Support\Data\TextSelection;
 use App\Support\Reads\Dtos\PageSize;
 
@@ -30,5 +30,5 @@ interface TextRepository
     /**
      * A bounded part of the version's lines, with the line to read on from when it was cut.
      */
-    public function read(RecordIdentity $target, string $version, TextSelection $selection): TextPart;
+    public function read(RecordIdentity $target, string $version, TextSelection $selection): TextExcerpt;
 }

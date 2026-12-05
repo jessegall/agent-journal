@@ -23,7 +23,7 @@ final class BlankLineAfterBlockFixer implements FixerInterface
     /**
      * The first tokens after a closing brace that go on with what the brace closed.
      */
-    private const array KEEPS_ITS_PLACE = [
+    private const array KEEPS_ITS_POSITION = [
         T_ELSE,
         T_ELSEIF,
         T_CATCH,
@@ -90,7 +90,7 @@ final class BlankLineAfterBlockFixer implements FixerInterface
 
             $isSameIndent = self::indentOf($gap) === $this->braceIndent($tokens, $index);
 
-            if ($next === null || $this->keepsItsPlace($next) || ! $isSameIndent) {
+            if ($next === null || $this->keepsItsLocation($next) || ! $isSameIndent) {
                 continue;
             }
 
@@ -108,9 +108,9 @@ final class BlankLineAfterBlockFixer implements FixerInterface
         return $before->isWhitespace() && str_contains($before->getContent(), "\n");
     }
 
-    private function keepsItsPlace(Token $next): bool
+    private function keepsItsLocation(Token $next): bool
     {
-        return $next->equalsAny(['}', ')', ']', ';', ',']) || $next->isGivenKind(self::KEEPS_ITS_PLACE);
+        return $next->equalsAny(['}', ')', ']', ';', ',']) || $next->isGivenKind(self::KEEPS_ITS_POSITION);
     }
 
     private function braceIndent(Tokens $tokens, int $brace): string

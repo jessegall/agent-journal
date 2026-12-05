@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * A docked source as its owner composed it: the header every card shows, the page it opens when the viewer may open
- * one, and one root part under the header. A card past the node or byte budget is marked to show only its summary.
+ * one, and one root element under the header. A card past the node or byte budget is marked to show only its summary.
  */
 final readonly class DockCard
 {
@@ -19,25 +19,25 @@ final readonly class DockCard
 
     private function __construct(
         public DockHeader $header,
-        public DockPart $root,
+        public DockElement $root,
         public DockDestination|null $open,
         public bool $isOverBudget,
     ) {}
 
     /**
-     * A card whose parts stand one under another under its header.
+     * A card whose elements stand one under another under its header.
      *
      * @throws DockCardInvalid
      */
-    public static function ofParts(DockHeader $header, DockPart ...$parts): self
+    public static function ofElements(DockHeader $header, DockElement ...$elements): self
     {
-        return self::named($header, Stack::root(...$parts));
+        return self::named($header, Stack::root(...$elements));
     }
 
     /**
      * @throws DockCardInvalid
      */
-    public static function named(DockHeader $header, DockPart $root, DockDestination|null $open = null): self
+    public static function named(DockHeader $header, DockElement $root, DockDestination|null $open = null): self
     {
         $nodes = self::checkedNodeCount($root);
 
@@ -52,14 +52,14 @@ final readonly class DockCard
     }
 
     /**
-     * The parts under and including this one, refusing two siblings that share a key.
+     * The elements under and including this one, refusing two siblings that share a key.
      */
-    private static function checkedNodeCount(DockPart $part): int
+    private static function checkedNodeCount(DockElement $element): int
     {
         $keys = [];
         $count = 1;
 
-        foreach ($part->children() as $child) {
+        foreach ($element->children() as $child) {
             if (isset($keys[$child->key()])) {
                 throw DockCardInvalid::repeatedKey($child->key());
             }

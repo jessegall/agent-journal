@@ -7,7 +7,7 @@ namespace Tests\Unit\Projects;
 use App\Http\Projects\MachineMark;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\TestCase;
 
 /**
@@ -31,7 +31,7 @@ final class MachineMarkTest extends TestCase
         $this->files = $this->app->make(Files::class);
 
         foreach ([self::ID_FILE, self::ROOT_FILE] as $path) {
-            $file = FilePath::in(Place::Project, $path);
+            $file = FilePath::in(RootFolder::Project, $path);
 
             if ($this->files->exists($file)) {
                 $this->files->delete($file);
@@ -46,8 +46,8 @@ final class MachineMarkTest extends TestCase
 
     public function test_a_marked_journal_names_another_machine_by_the_id_in_its_installation_folder(): void
     {
-        $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
-        $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/journal\n");
+        $this->files->write(FilePath::in(RootFolder::Project, self::ID_FILE), self::MACHINE_ID."\n");
+        $this->files->write(FilePath::in(RootFolder::Project, self::ROOT_FILE), "/srv/journal\n");
 
         $line = $this->mark()->machineLine();
 
@@ -58,8 +58,8 @@ final class MachineMarkTest extends TestCase
 
     public function test_a_root_a_shell_line_cannot_hold_plainly_names_no_other_machine(): void
     {
-        $this->files->write(FilePath::in(Place::Project, self::ID_FILE), self::MACHINE_ID."\n");
-        $this->files->write(FilePath::in(Place::Project, self::ROOT_FILE), "/srv/my journal\n");
+        $this->files->write(FilePath::in(RootFolder::Project, self::ID_FILE), self::MACHINE_ID."\n");
+        $this->files->write(FilePath::in(RootFolder::Project, self::ROOT_FILE), "/srv/my journal\n");
 
         $this->assertSame(':;', $this->mark()->machineLine());
     }

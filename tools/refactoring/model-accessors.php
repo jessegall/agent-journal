@@ -160,14 +160,14 @@ function returnsModel(string $source, ClassMethod $method): bool
     }
 
     $type = isAccessor($method) ? accessorTypeOf($method) : returnedName($method);
-    $parts = array_diff(explode('|', ltrim($type, '?')), ['null']);
+    $pieces = array_diff(explode('|', ltrim($type, '?')), ['null']);
 
-    return array_any($parts, function (string $part) use ($source): bool {
-        if (preg_match('/^\w+$/', $part) !== 1 || in_array($part, ['self', 'static'], true)) {
+    return array_any($pieces, function (string $piece) use ($source): bool {
+        if (preg_match('/^\w+$/', $piece) !== 1 || in_array($piece, ['self', 'static'], true)) {
             return false;
         }
 
-        $full = importedName($source, $part);
+        $full = importedName($source, $piece);
 
         if (! Reflector::exists($full)) {
             return false;
@@ -184,24 +184,24 @@ function returnsModel(string $source, ClassMethod $method): bool
  */
 function givesAccessorValue(string $source, string $type): bool
 {
-    $parts = array_diff(explode('|', ltrim($type, '?')), ['null']);
+    $pieces = array_diff(explode('|', ltrim($type, '?')), ['null']);
 
-    return $parts !== [] && array_all(
-        $parts,
-        fn (string $part) => isScalarPart($source, $part) || isObjectPart($source, $part),
+    return $pieces !== [] && array_all(
+        $pieces,
+        fn (string $piece) => isScalarPiece($source, $piece) || isObjectPiece($source, $piece),
     );
 }
 
 /**
  * Whether one part of a type names a class or interface that is no model, as a property read may give.
  */
-function isObjectPart(string $source, string $part): bool
+function isObjectPiece(string $source, string $piece): bool
 {
-    if (preg_match('/^\\\\?[A-Z][\\w\\\\]*(<.*>)?$/', $part) !== 1) {
+    if (preg_match('/^\\\\?[A-Z][\\w\\\\]*(<.*>)?$/', $piece) !== 1) {
         return false;
     }
 
-    $full = importedName($source, preg_replace('/<.*$/', '', ltrim($part, '\\')));
+    $full = importedName($source, preg_replace('/<.*$/', '', ltrim($piece, '\\')));
 
     if (! Reflector::exists($full)) {
         return false;
@@ -215,18 +215,18 @@ function isObjectPart(string $source, string $part): bool
 /**
  * Whether one part of a type is a scalar, a backed enum or one case of a backed enum.
  */
-function isScalarPart(string $source, string $part): bool
+function isScalarPiece(string $source, string $piece): bool
 {
     // A refined string such as lowercase-string&non-falsy-string is a string still.
-    if (str_contains($part, '&')) {
-        return array_all(explode('&', $part), fn (string $refined) => preg_match(SCALAR_TYPES, $refined) === 1);
+    if (str_contains($piece, '&')) {
+        return array_all(explode('&', $piece), fn (string $refined) => preg_match(SCALAR_TYPES, $refined) === 1);
     }
 
-    if (preg_match(SCALAR_TYPES, $part) === 1) {
+    if (preg_match(SCALAR_TYPES, $piece) === 1) {
         return true;
     }
 
-    if (preg_match('/^(\w+)(::\w+)?$/', $part, $enum) !== 1) {
+    if (preg_match('/^(\w+)(::\w+)?$/', $piece, $enum) !== 1) {
         return false;
     }
 

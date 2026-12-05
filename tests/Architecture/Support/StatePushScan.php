@@ -56,7 +56,7 @@ final readonly class StatePushScan implements FileScan
         SaveCall::class => ['handle'],
         SessionStateLifecycle::class => ['open'],
         StackStatePushService::class => ['prepare', 'persistNext'],
-        StateEventDelivery::class => ['evaluate', 'place', 'recover'],
+        StateEventDelivery::class => ['evaluate', 'pushWork', 'recover'],
         StatePush::class => ['push', 'prepare', 'settle', 'persist'],
         UserStack::class => ['push'],
     ];

@@ -92,7 +92,7 @@ final readonly class CommentRepository implements CommentResolverContract
 
         $chosen = $this->chosen($selection, $anchor);
 
-        return new TextCommentLocation($card, $anchor, MarkdownText::body($text->text)->part($chosen));
+        return new TextCommentLocation($card, $anchor, MarkdownText::body($text->text)->excerpt($chosen));
     }
 
     /**

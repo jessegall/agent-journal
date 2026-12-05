@@ -31,9 +31,9 @@ final readonly class ModelWrite
      */
     public function area(): string
     {
-        $parts = explode('/', $this->path);
+        $pieces = explode('/', $this->path);
 
-        return $parts[0] === 'app' ? 'Core' : ($parts[1] ?? $this->path);
+        return $pieces[0] === 'app' ? 'Core' : ($pieces[1] ?? $this->path);
     }
 
     /**
@@ -41,7 +41,7 @@ final readonly class ModelWrite
      *
      * @return array{string, int}
      */
-    public function place(): array
+    public function location(): array
     {
         return [$this->path, $this->line];
     }

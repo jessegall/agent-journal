@@ -10,7 +10,7 @@ use App\Bus\Dtos\RuleOrigin;
 use App\Bus\Dtos\SyntaxOrigin;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Dtos\Classification;
-use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ShellClass;
@@ -20,7 +20,7 @@ use Tests\Support\Processes\ParsesBashLines;
 use Tests\TestCase;
 
 /**
- * A classification unions the facts of its parts and redirects, keeps where each came from, and stays unknown while
+ * A classification unions the facts of its segments and redirects, keeps where each came from, and stays unknown while
  * anything is unresolved.
  */
 final class ClassificationTest extends TestCase
@@ -32,10 +32,10 @@ final class ClassificationTest extends TestCase
     public function test_a_redirect_writes_while_the_program_reads_each_on_its_node(): void
     {
         $tree = $this->parse('cat a > b');
-        $cat = $tree->executableParts()[0];
+        $cat = $tree->executableSegments()[0];
         $classification = new Classification(
             $tree,
-            [$this->part($cat->id, ShellClass::Read)],
+            [$this->segment($cat->id, ShellClass::Read)],
             [new ClassFact(ShellClass::Write, $cat->id, new SyntaxOrigin('redirect'), 'the > redirect writes b')],
         );
 
@@ -45,13 +45,13 @@ final class ClassificationTest extends TestCase
         $this->assertTrue($classification->changesFiles());
     }
 
-    public function test_a_chain_requires_the_union_of_its_parts(): void
+    public function test_a_chain_requires_the_union_of_its_segments(): void
     {
         $tree = $this->parse('cat a && rm a');
-        [$cat, $rm] = $tree->executableParts();
+        [$cat, $rm] = $tree->executableSegments();
         $classification = new Classification(
             $tree,
-            [$this->part($cat->id, ShellClass::Read), $this->part($rm->id, ShellClass::Delete)],
+            [$this->segment($cat->id, ShellClass::Read), $this->segment($rm->id, ShellClass::Delete)],
             [],
         );
 
@@ -62,9 +62,9 @@ final class ClassificationTest extends TestCase
     public function test_an_unresolved_fact_keeps_the_command_unknown(): void
     {
         $tree = $this->parse('frobnicate --all');
-        $node = $tree->executableParts()[0]->id;
+        $node = $tree->executableSegments()[0]->id;
         $reason = AgentText::of('core.shell.no_rule_for_program', ['program' => 'frobnicate']);
-        $unknown = new PartClassification(
+        $unknown = new SegmentClassification(
             $node,
             [],
             [new UnresolvedFact(UnresolvedType::UnknownProgram, $node, $reason)],
@@ -87,17 +87,17 @@ final class ClassificationTest extends TestCase
         $this->assertSame(self::VERIFICATION_LABEL, ShellClass::Verification->label());
         $this->assertSame(
             OutputRequirement::Full,
-            new PartClassification(0, [], [], ShellType::Verification)->outputRequirement(),
+            new SegmentClassification(0, [], [], ShellType::Verification)->outputRequirement(),
         );
         $this->assertSame(
             OutputRequirement::Ordinary,
-            new PartClassification(0, [], [], ShellType::Ordinary)->outputRequirement(),
+            new SegmentClassification(0, [], [], ShellType::Ordinary)->outputRequirement(),
         );
     }
 
-    private function part(int $node, ShellClass $class): PartClassification
+    private function segment(int $node, ShellClass $class): SegmentClassification
     {
-        return new PartClassification(
+        return new SegmentClassification(
             $node,
             [new ClassFact($class, $node, new RuleOrigin('fixture', 1), 'declared')],
             [],

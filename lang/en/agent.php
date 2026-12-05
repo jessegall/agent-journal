@@ -91,7 +91,7 @@ return [
         'rules_overlap' => 'The command rules {first} ({first_scope}) and {second} ({second_scope}) both match {words} with '
             .'words that overlap; make their grammars disjoint or replace one exactly.',
         'plan_incomplete' => 'Only a command line read whole can be planned.',
-        'plan_unknown_part' => 'A command line with an unknown part cannot be planned.',
+        'plan_unknown_segment' => 'A command line with an unknown part cannot be planned.',
         'plan_unsupported_node' => 'The {type} node {node} cannot be planned.',
         'plan_dynamic_word' => 'A word of node {node} is only known when it runs.',
         'phase_timing' => 'Plan {plan} phase {phase} still has {tasks}; tests and checks run at the end of the phase.',

@@ -11,14 +11,14 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Sharing\SharingOwnerCheck;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\ShareRelationType;
-use App\Sharing\Data\GatewayConfigurePartData;
+use App\Sharing\Data\GatewayConfigureSectionData;
 use App\Sharing\Data\GatewayRevisionData;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareAuditEntryData;
 use App\Sharing\Data\ShareCandidateData;
-use App\Sharing\Data\ShareControlsPartData;
+use App\Sharing\Data\ShareControlsSectionData;
 use App\Sharing\Data\ShareFiltersData;
 use App\Sharing\Data\ShareLinkData;
 use App\Sharing\Data\ShareListItemData;
@@ -58,14 +58,14 @@ final class SharingPages implements NavigationProvider, TypeProvider
     public function types(): array
     {
         return [
-            GatewayConfigurePartData::class,
+            GatewayConfigureSectionData::class,
             GatewayRevisionData::class,
             RootShareData::class,
             SavedSharePreviewData::class,
             ShareAuditData::class,
             ShareAuditEntryData::class,
             ShareCandidateData::class,
-            ShareControlsPartData::class,
+            ShareControlsSectionData::class,
             ShareFiltersData::class,
             ShareLinkData::class,
             ShareMemberData::class,

@@ -68,16 +68,16 @@ final readonly class FrontendDomainBoundary
 
     private function domainRefusal(string $owner, string $file, string $specifier): string|null
     {
-        $parts = explode('/', $specifier);
-        $first = $parts[0];
-        $second = $parts[1] ?? '';
-        $third = $parts[2] ?? '';
+        $pieces = explode('/', $specifier);
+        $first = $pieces[0];
+        $second = $pieces[1] ?? '';
+        $third = $pieces[2] ?? '';
 
         return match (true) {
             str_starts_with($specifier, '.') => $this->leavesFolder($owner, $file, $specifier),
             $first === '@domain' => $second === $owner || $third === 'exports' ? null : "another domain's files (@domain/{$second})",
             $first === '@generated' => $third === $owner ? null : "another owner's generated {$second}",
-            in_array($first, self::SHARED, true) => in_array('..', $parts, true) ? 'a shared import leaves its folder' : null,
+            in_array($first, self::SHARED, true) => in_array('..', $pieces, true) ? 'a shared import leaves its folder' : null,
             $first === '@' => 'the shell (@/) is not a domain\'s to import',
             str_starts_with($specifier, '/') => 'an absolute path',
             default => null,
@@ -86,10 +86,10 @@ final readonly class FrontendDomainBoundary
 
     private function coreRefusal(string $specifier): string|null
     {
-        $parts = explode('/', $specifier);
-        $first = $parts[0];
-        $second = $parts[1] ?? '';
-        $third = $parts[2] ?? '';
+        $pieces = explode('/', $specifier);
+        $first = $pieces[0];
+        $second = $pieces[1] ?? '';
+        $third = $pieces[2] ?? '';
         $leansOnDomain = $first === '@domain' && $third !== 'exports';
         $readsDomainOutput = $first === '@generated' && $this->isDomain($third);
 

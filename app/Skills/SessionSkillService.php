@@ -14,7 +14,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 /**
  * Hands a session its skills at every start of a run: the skills its profile and context select from the newest ready
@@ -37,7 +37,7 @@ final readonly class SessionSkillService
      */
     public function hand(AgentSession $session): FilePath
     {
-        $folder = FilePath::in(Place::SessionSkills, $session->id);
+        $folder = FilePath::in(RootFolder::SessionSkills, $session->id);
         $this->files->makeFolder($folder, Permissions::Shared);
         $generation = SkillGeneration::findLatestReady();
 
@@ -86,7 +86,7 @@ final readonly class SessionSkillService
      */
     public function remove(string $sessionId): void
     {
-        $this->files->deleteFolder(FilePath::in(Place::SessionSkills, $sessionId), Depth::levels(2));
+        $this->files->deleteFolder(FilePath::in(RootFolder::SessionSkills, $sessionId), Depth::levels(2));
     }
 
     /**

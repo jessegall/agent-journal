@@ -8,7 +8,7 @@ use App\Agents\Data\AgentText;
 use RuntimeException;
 
 /**
- * A command line cannot become an execution plan: it was not read completely, a part is not known, or a node or word
+ * A command line cannot become an execution plan: it was not read completely, a segment is not known, or a node or word
  * can only be known when it runs. There is no whole-line fallback.
  */
 final class ExecutionPlanRefused extends RuntimeException
@@ -25,7 +25,7 @@ final class ExecutionPlanRefused extends RuntimeException
 
     public static function unknown(): self
     {
-        return new self(AgentText::of('core.shell.plan_unknown_part'));
+        return new self(AgentText::of('core.shell.plan_unknown_segment'));
     }
 
     public static function unsupportedNode(string $type, int $node): self

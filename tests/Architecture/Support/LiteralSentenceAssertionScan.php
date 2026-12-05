@@ -160,7 +160,7 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
         }
 
         return implode('', array_map(
-            fn (Node $part) => $part instanceof InterpolatedStringPart ? $part->value : 'value',
+            fn (Node $piece) => $piece instanceof InterpolatedStringPart ? $piece->value : 'value',
             $value->parts,
         ));
     }

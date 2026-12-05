@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire\Fields;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Contracts\Docking\PartField;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Contracts\Docking\ElementField;
 use Domain\Chat\Support\Wire\DestinationEncoder;
 use Spatie\LaravelData\Data;
 
 /**
  * A field holding a value class, a list of them or nothing, sent as the value class sends itself.
  */
-final readonly class DataField implements PartField
+final readonly class DataField implements ElementField
 {
     private function __construct(private string $name, private string $typeScript) {}
 
@@ -31,9 +31,9 @@ final readonly class DataField implements PartField
         return $this->typeScript;
     }
 
-    public function encode(DockPart $part, DestinationEncoder $destinations): mixed
+    public function encode(DockElement $element, DestinationEncoder $destinations): mixed
     {
-        $value = $part->{$this->name};
+        $value = $element->{$this->name};
 
         if ($value instanceof Data) {
             return $value->toArray();

@@ -28,7 +28,7 @@ final class RemoveScriptEditorChatTest extends TestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_removing_a_placement_detaches_the_editor(): void
+    public function test_removing_a_dock_entry_detaches_the_editor(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');

@@ -74,7 +74,7 @@ final readonly class IsolatedListener
         }
 
         if ($this->listener instanceof Closure) {
-            return 'Closure at '.Reflector::placeOf($this->listener);
+            return 'Closure at '.Reflector::locationOf($this->listener);
         }
 
         if (is_array($this->listener)) {

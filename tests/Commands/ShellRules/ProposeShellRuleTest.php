@@ -46,7 +46,7 @@ final class ProposeShellRuleTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_a_complete_proposal_waits_for_review_and_moves_the_request_on_without_activating(): void

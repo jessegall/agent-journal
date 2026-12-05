@@ -189,7 +189,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
             data-chat-list-trigger
             @click="toggle"
         />
-        <Popover v-model:open="isOpen" label="Chats" :anchor="anchor" :width="384" placement="below" align="right">
+        <Popover v-model:open="isOpen" label="Chats" :anchor="anchor" :width="384" side="below" align="right">
             <div>
                 <SearchField
                     v-model="search"

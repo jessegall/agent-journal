@@ -6,35 +6,35 @@ namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Exceptions\OutputStorageFailed;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\File;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The runner sends a part's output in chunks at their offset, and the journal answers how far it has kept; a chunk
+ * The runner sends a segment's output in chunks at their offset, and the journal answers how far it has kept; a chunk
  * sent again at an offset already kept adds nothing.
  */
 #[TestsCommand(RecordRunChunkCommand::class)]
 final class RecordRunChunkTest extends TestCase
 {
     use RefreshHookDatabase;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     public function test_a_chunk_a_crashed_attempt_left_is_taken_only_with_the_same_bytes(): void
     {
-        $root = $this->placeInTemporaryFolder(Place::ProcessOutput);
+        $root = $this->useTemporaryFolderFor(RootFolder::ProcessOutput);
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
-        $folder = "{$root}/{$run->id}/{$this->journal->partOf('Read', 1)->id}/stdout";
+        $folder = "{$root}/{$run->id}/{$this->journal->segmentOf('Read', 1)->id}/stdout";
         File::makeDirectory($folder, 0o700, true);
         File::put($folder.'/'.str_pad('0', 20, '0', STR_PAD_LEFT).'.chunk', 'hello ');
         File::put($folder.'/'.str_pad('6', 20, '0', STR_PAD_LEFT).'.chunk', 'other');
@@ -52,7 +52,7 @@ final class RecordRunChunkTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $bus = $this->app->make(CommandBus::class);
         $chunk = fn (int $offset, string $text) => $bus->run(
@@ -84,7 +84,7 @@ final class RecordRunChunkTest extends TestCase
     }
 
     /**
-     * Sends a chunk of a running part's output at an offset; null sends bytes that are not base64.
+     * Sends a chunk of a running segment's output at an offset; null sends bytes that are not base64.
      *
      * @return callable(int, string|null): int
      */
@@ -92,7 +92,7 @@ final class RecordRunChunkTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $bus = $this->app->make(CommandBus::class);
 

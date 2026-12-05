@@ -102,7 +102,7 @@ final class RecordPageRequest extends FormRequest
      *
      * @return array<string, array{firstLine: int, lastLine: int|null}>
      */
-    public function textPartsByVersion(): array
+    public function textExcerptsByVersion(): array
     {
         if (! $this->filled('textVersion')) {
             return [];

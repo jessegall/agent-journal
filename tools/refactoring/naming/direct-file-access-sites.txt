@@ -1,7 +1,7 @@
 # The direct file access sites outside the Files area: 0 still waiting to move to App\Support\Files\Contracts\Files,
 # and 12 exempt. One line per file and form, without line numbers. A task that moves a site removes its own
 # lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
-# #[OutsideThePlaces(PlaceExemption::...)], for a reason the user settled.
+# #[OutsideTheRootFolders(RootFolderExemption::...)], for a reason the user settled.
 # tests/Architecture/DirectFileAccessTest.php fails on a site that is not listed and on a listed site the code no
 # longer has. Regenerate with: php tools/refactoring/direct-file-sites.php --write
 # The exemptions:

@@ -11,17 +11,17 @@ use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
 use App\Processes\Exceptions\OutputNumberUnknown;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputSummaries;
 use App\Processes\ProcessOutputAccess;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use Generator;
 
 /**
- * Reads a numbered output for its agent: the last lines of one stream of the part that started last, which records
- * its own byte range, then how each part ended, recording the envelope of every part shown as read.
+ * Reads a numbered output for its agent: the last lines of one stream of the segment that started last, which records
+ * its own byte range, then how each segment ended, recording the envelope of every segment shown as read.
  */
 #[AtomicChildren('The evidence describes the output the read returned.')]
 final readonly class ReadNumberedOutputHandler implements CommandHandler
@@ -36,33 +36,33 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     public function handle(ReadNumberedOutputCommand $command): Generator
     {
         $run = $this->outputs->runOf($command->number);
-        $tail = OutputTail::ofNoPart($command->stream);
+        $tail = OutputTail::ofNoSegment($command->stream);
 
-        // A run that ran no part has no newest node: its read is the explicit empty one, still told to its agent.
-        if (PartRun::hasAnyOf($run->id)) {
-            $newestNode = PartRun::resolveNewestNodeOf($run->id);
+        // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
+        if (SegmentRun::hasAnyOf($run->id)) {
+            $newestNode = SegmentRun::resolveNewestNodeOf($run->id);
             $tail = yield new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines);
         }
 
-        $parts = $run->parts()->bySyntaxNodeThenAttempt()->limit(ProcessRun::PART_LIMIT)->get();
-        $envelopes = array_values($parts->map($this->messageOf(...))->all());
+        $segments = $run->segments()->bySyntaxNodeThenAttempt()->limit(ProcessRun::SEGMENT_LIMIT)->get();
+        $envelopes = array_values($segments->map($this->messageOf(...))->all());
         $shown = RunOutcome::resolveVersionOf($run->id);
 
         yield new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
 
-        $lines = array_values($parts->map(fn (PartRun $part) => $this->describe($run, $part))->all());
+        $lines = array_values($segments->map(fn (SegmentRun $segment) => $this->describe($run, $segment))->all());
 
-        return NumberedOutputRead::from(['run' => $run->id, 'parts' => $lines, 'tail' => $tail]);
+        return NumberedOutputRead::from(['run' => $run->id, 'segments' => $lines, 'tail' => $tail]);
     }
 
-    private function messageOf(PartRun $part): EvidenceRange
+    private function messageOf(SegmentRun $segment): EvidenceRange
     {
-        return EvidenceRange::message($part->id);
+        return EvidenceRange::message($segment->id);
     }
 
-    private function describe(ProcessRun $run, PartRun $part): string
+    private function describe(ProcessRun $run, SegmentRun $segment): string
     {
-        $summary = $this->summaries->partOf($run, $part);
+        $summary = $this->summaries->segmentOf($run, $segment);
         $code = $summary->code === null ? '' : " with code {$summary->code}";
         $result = $summary->result->describe();
 

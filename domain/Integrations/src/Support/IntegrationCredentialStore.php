@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Illuminate\Container\Attributes\Config;
@@ -91,7 +91,7 @@ final readonly class IntegrationCredentialStore
 
     private function fileOf(string $reference): FilePath
     {
-        return FilePath::in(Place::IntegrationCredentials, $reference);
+        return FilePath::in(RootFolder::IntegrationCredentials, $reference);
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Sharing\Support\Share\ShareCursor;
-use App\Sharing\Support\Share\SharePlace;
+use App\Sharing\Support\Share\ShareLocation;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 
@@ -27,19 +27,25 @@ final class ShareCursorData extends Data
     public static function fromShareCursor(ShareCursor $cursor): self
     {
         return new self(
-            $cursor->place->shareId,
-            $cursor->place->scopeVersion,
-            $cursor->place->path,
-            $cursor->place->relation,
-            $cursor->place->ordering,
+            $cursor->location->shareId,
+            $cursor->location->scopeVersion,
+            $cursor->location->path,
+            $cursor->location->relation,
+            $cursor->location->ordering,
             $cursor->continuation,
         );
     }
 
     public function cursor(): ShareCursor
     {
-        $place = new SharePlace($this->shareId, $this->scopeVersion, $this->path, $this->relation, $this->ordering);
+        $location = new ShareLocation(
+            $this->shareId,
+            $this->scopeVersion,
+            $this->path,
+            $this->relation,
+            $this->ordering,
+        );
 
-        return new ShareCursor($place, $this->continuation);
+        return new ShareCursor($location, $this->continuation);
     }
 }

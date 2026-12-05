@@ -21,5 +21,5 @@ interface ResultReceipts
     /**
      * @return Option<PublishedResult>
      */
-    public function forPart(string $partRunId): Option;
+    public function forSegment(string $segmentRunId): Option;
 }

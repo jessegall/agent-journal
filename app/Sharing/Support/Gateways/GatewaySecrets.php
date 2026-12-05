@@ -8,7 +8,7 @@ use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 /**
  * The gateways' secrets, each kept as a file named by its reference in the journal's private secrets folder, so a
@@ -75,6 +75,6 @@ final readonly class GatewaySecrets
             throw GatewaySecretRefused::forReference($reference);
         }
 
-        return FilePath::in(Place::SharingSecrets, $reference);
+        return FilePath::in(RootFolder::SharingSecrets, $reference);
     }
 }

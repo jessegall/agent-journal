@@ -2,11 +2,11 @@
 import { router } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { DocumentCommentsPartData } from "@generated/types/documents";
+import type { DocumentCommentsSectionData } from "@generated/types/documents";
 import DocumentComments from "./DocumentComments.vue";
 import { draftFor } from "@shared/lineComments";
 
-function part(overrides: Partial<DocumentCommentsPartData> = {}): DocumentCommentsPartData {
+function part(overrides: Partial<DocumentCommentsSectionData> = {}): DocumentCommentsSectionData {
     return {
         revision: "3",
         target: "doc 7",
@@ -24,7 +24,7 @@ function part(overrides: Partial<DocumentCommentsPartData> = {}): DocumentCommen
     };
 }
 
-function mountPart(props: DocumentCommentsPartData) {
+function mountPart(props: DocumentCommentsSectionData) {
     return mount(DocumentComments, { props, attachTo: document.body });
 }
 

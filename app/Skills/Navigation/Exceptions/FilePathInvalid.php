@@ -7,14 +7,14 @@ namespace App\Skills\Navigation\Exceptions;
 use InvalidArgumentException;
 
 /**
- * A path inside a place that could reach outside it: it escapes its root with '..', starts at the root, or holds a NUL byte.
+ * A path inside a root folder that could reach outside it: it escapes its root with '..', starts at the root, or holds a NUL byte.
  */
 final class FilePathInvalid extends InvalidArgumentException
 {
     public static function escapesItsRoot(string $relative): self
     {
         return new self(
-            "The path {$relative} leaves its place: name a path inside the place, without '..' or a leading '/'.",
+            "The path {$relative} leaves its root folder: name a path inside the root folder, without '..' or a leading '/'.",
         );
     }
 

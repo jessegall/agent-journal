@@ -81,10 +81,10 @@ function renamesByClass(string $listPath): array
     $renames = [];
 
     foreach (file($listPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-        $parts = preg_split('/\s+/', trim($line)) ?: [];
+        $pieces = preg_split('/\s+/', trim($line)) ?: [];
 
-        if (count($parts) === 4 && $parts[0] === 'property') {
-            $renames[ltrim($parts[1], '\\')][$parts[2]] = $parts[3];
+        if (count($pieces) === 4 && $pieces[0] === 'property') {
+            $renames[ltrim($pieces[1], '\\')][$pieces[2]] = $pieces[3];
         }
     }
 

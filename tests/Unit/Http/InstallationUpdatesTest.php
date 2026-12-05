@@ -8,7 +8,7 @@ use App\Http\Enums\InstallationUpdateStep;
 use App\Http\InstallationUpdates;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\TestCase;
 
 /**
@@ -26,7 +26,7 @@ final class InstallationUpdatesTest extends TestCase
         parent::setUp();
 
         $this->files = $this->app->make(Files::class);
-        $file = FilePath::in(Place::Project, self::UPDATE);
+        $file = FilePath::in(RootFolder::Project, self::UPDATE);
 
         if ($this->files->exists($file)) {
             $this->files->delete($file);
@@ -61,7 +61,7 @@ final class InstallationUpdatesTest extends TestCase
 
     private function write(string $text): void
     {
-        $this->files->write(FilePath::in(Place::Project, self::UPDATE), $text);
+        $this->files->write(FilePath::in(RootFolder::Project, self::UPDATE), $text);
     }
 
     private function updates(): InstallationUpdates

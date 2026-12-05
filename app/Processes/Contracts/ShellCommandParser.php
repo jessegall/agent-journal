@@ -8,7 +8,7 @@ use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
 
 /**
- * Reads a shell line into its parsed parts and facts; the Processes domain supplies the parser.
+ * Reads a shell line into its parsed segments and facts; the Processes domain supplies the parser.
  */
 interface ShellCommandParser
 {

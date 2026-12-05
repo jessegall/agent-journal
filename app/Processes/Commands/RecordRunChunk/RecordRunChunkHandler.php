@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordRunChunk;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Execution\RunEvents;
 use App\Processes\Models\ProcessRun;
@@ -27,8 +27,8 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         $processRun = ProcessRun::findLockedForAnyActor($command->processRunId);
 
         $events = new RunEvents($processRun, $this->recorder);
-        $part = new PartKey($command->node, $command->attempt, $command->operation);
-        $stored = $events->outputOffset($part, $command->stream);
+        $segment = new SegmentKey($command->node, $command->attempt, $command->operation);
+        $stored = $events->outputOffset($segment, $command->stream);
         $bytes = base64_decode($command->bytes, true);
 
         if ($bytes === false) {
@@ -43,7 +43,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         $tail = substr($bytes, $stored - $command->offset);
 
         if ($tail !== '') {
-            $events->output($part, $command->stream, $tail);
+            $events->output($segment, $command->stream, $tail);
         }
 
         return $stored + strlen($tail);

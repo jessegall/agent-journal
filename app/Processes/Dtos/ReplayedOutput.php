@@ -8,7 +8,7 @@ use App\Processes\Data\ReaderCheckpoint;
 use Spatie\LaravelData\Dto;
 
 /**
- * A reader replayed over a part's stored output: where it stopped reading each stream, and what it made of it.
+ * A reader replayed over a segment's stored output: where it stopped reading each stream, and what it made of it.
  */
 final class ReplayedOutput extends Dto
 {

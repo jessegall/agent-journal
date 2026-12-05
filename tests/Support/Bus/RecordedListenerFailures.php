@@ -48,7 +48,7 @@ final class RecordedListenerFailures implements CommittedListenerFailures
      */
     public function expect(string|Closure $listener, int $times = 1): void
     {
-        $identity = $listener instanceof Closure ? 'Closure at '.Reflector::placeOf($listener) : $listener;
+        $identity = $listener instanceof Closure ? 'Closure at '.Reflector::locationOf($listener) : $listener;
 
         $this->expected[$identity] = ($this->expected[$identity] ?? 0) + $times;
     }

@@ -55,7 +55,7 @@ final class AgentTextsRenderTest extends TestCase
         $this->app->make(AgentTextRenderer::class)->render(AgentText::of('tests.said'));
     }
 
-    public function test_a_text_given_as_a_value_is_rendered_in_place(): void
+    public function test_a_text_given_as_a_value_is_rendered_inline(): void
     {
         $text = AgentText::of('tests.said', ['text' => AgentText::of('tests.said', ['text' => 'inner'])]);
 

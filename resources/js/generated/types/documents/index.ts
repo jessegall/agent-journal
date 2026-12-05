@@ -1,5 +1,5 @@
 import { PageComponentData, ListPageLayoutData, ReaderPage, ChildPageTabData, LayoutMenuData, RecordCard } from '../core';
-import { RecordCommentsPartData } from '../comments';
+import { RecordCommentsSectionData } from '../comments';
 export type AttentionFilter = 'active' | 'settled' | 'all';
 export type AttentionStatus = 'active' | 'settled';
 export type CloseCard = {
@@ -43,7 +43,7 @@ readonly closedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type DocumentCommentsPartData = {
+export type DocumentCommentsSectionData = {
 readonly revision: string,
 readonly target: string,
 readonly commentAddress: string,
@@ -73,7 +73,7 @@ readonly openedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type DocumentFeedbackPartData = {
+export type DocumentFeedbackSectionData = {
 readonly recipients: DocumentRecipientData[],
 readonly address: string,
 };
@@ -93,7 +93,7 @@ tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 };
 export type DocumentLinksPage = {
-links: RecordLinksPartData,
+links: RecordLinksSectionData,
 target: DocumentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -103,7 +103,7 @@ export type DocumentPageTargetData = {
 readonly document: DocumentView,
 readonly editing: DraftState,
 readonly actions: LayoutMenuData,
-readonly feedback: DocumentFeedbackPartData,
+readonly feedback: DocumentFeedbackSectionData,
 readonly page: ReaderPage,
 readonly tabs: ChildPageTabData[],
 };
@@ -156,8 +156,8 @@ layout: ListPageLayoutData,
 };
 export type DocumentTextTabData = {
 readonly isPublic: boolean,
-readonly lines: DocumentCommentsPartData,
-readonly comments: RecordCommentsPartData,
+readonly lines: DocumentCommentsSectionData,
+readonly comments: RecordCommentsSectionData,
 };
 export type DocumentThreadData = {
 readonly id: string,
@@ -186,7 +186,7 @@ layout: ListPageLayoutData,
 export type DocumentsPage = {
 layout: ListPageLayoutData,
 };
-export type DraftEditorPartData = {
+export type DraftEditorSectionData = {
 readonly number: string,
 readonly draft: DraftView,
 };
@@ -237,7 +237,7 @@ readonly settlements: SettlementCard[],
 readonly closes: CloseCard[],
 readonly links: RecordCard[],
 };
-export type RecordLinksPartData = {
+export type RecordLinksSectionData = {
 readonly source: string,
 readonly links: RecordCard[],
 };
@@ -253,7 +253,7 @@ readonly settledAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type RecordSharePartData = {
+export type RecordShareSectionData = {
 readonly reference: string,
 };
 export type RecordText = {
@@ -266,7 +266,7 @@ readonly text?: string,
 readonly lines?: string,
 readonly continuation?: string,
 };
-export type RecoverDraftPartData = {
+export type RecoverDraftSectionData = {
 readonly number: string,
 readonly holder: string,
 readonly held: DraftView,
@@ -279,7 +279,7 @@ tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 };
 export type ReportLinksPage = {
-links: RecordLinksPartData,
+links: RecordLinksSectionData,
 target: ReportPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -315,7 +315,7 @@ layout: ListPageLayoutData,
 };
 export type ReportTextTabData = {
 readonly isPublic: boolean,
-readonly comments: RecordCommentsPartData,
+readonly comments: RecordCommentsSectionData,
 };
 export type ReportView = {
 readonly id: string,

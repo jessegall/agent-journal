@@ -8,7 +8,7 @@ use App\Messages\Dtos\IncomingFile;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Files;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Tests\TestCase;
@@ -47,7 +47,7 @@ final class PostChatMessageTest extends TestCase
         $this->assertSame(self::BODY, $message->body);
         $this->assertSame(['notes.txt', 'plan.txt'], $uploads->pluck('name')->all());
         $stored = $uploads->map(
-            fn (Upload $upload) => $files->read(FilePath::in(Place::Uploads, $upload->stored_path)),
+            fn (Upload $upload) => $files->read(FilePath::in(RootFolder::Uploads, $upload->stored_path)),
         );
         $this->assertSame([self::BYTES, self::BYTES], $stored->all());
     }
@@ -64,7 +64,7 @@ final class PostChatMessageTest extends TestCase
 
     private function incomingFile(Files $files, string $name): IncomingFile
     {
-        $temporary = FilePath::in(Place::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
+        $temporary = FilePath::in(RootFolder::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
         $files->write($temporary, self::BYTES);
 
         return IncomingFile::from([

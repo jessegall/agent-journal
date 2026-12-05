@@ -23,7 +23,7 @@ final class ModelResources
     {
         $models = array_filter(self::modelsIn($folders), fn (array $model) => $model['resource'] === null);
 
-        return self::placesOf($models);
+        return self::locationsOf($models);
     }
 
     /**
@@ -37,7 +37,7 @@ final class ModelResources
         $models = array_filter(self::modelsIn($folders), fn (array $model) => $model['resource'] !== null);
         $givers = array_count_values(array_column($models, 'resource'));
 
-        return self::placesOf(array_filter($models, fn (array $model) => $givers[$model['resource']] > 1));
+        return self::locationsOf(array_filter($models, fn (array $model) => $givers[$model['resource']] > 1));
     }
 
     /**
@@ -59,12 +59,12 @@ final class ModelResources
      * @param  array<array{place: string}>  $models
      * @return list<string>
      */
-    private static function placesOf(array $models): array
+    private static function locationsOf(array $models): array
     {
-        $places = array_column($models, 'place');
-        sort($places);
+        $locations = array_column($models, 'place');
+        sort($locations);
 
-        return $places;
+        return $locations;
     }
 
     /**

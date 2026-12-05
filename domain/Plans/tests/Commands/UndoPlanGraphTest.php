@@ -47,8 +47,8 @@ final class UndoPlanGraphTest extends TestCase
             ->plan('Ship')
             ->withPlan('Ship', fn (TestPlan $plan) => $plan
                 ->addPhase('Design')->withPhase('Design', fn (TestPhase $phase) => $phase
-                ->place($this->design->assignmentIdentity()))->addPhase('Build'))
-            ->withPhase('Build', fn (TestPhase $phase) => $phase->place($this->build->assignmentIdentity()))
+                ->withTasks($this->design->assignmentIdentity()))->addPhase('Build'))
+            ->withPhase('Build', fn (TestPhase $phase) => $phase->withTasks($this->build->assignmentIdentity()))
             ->planCalled('Ship');
         TaskWait::create($this->build, $this->design, ActorReference::system());
         $this->journal->asOwnerReading(fn () => $this->app->make(PlanGraphEditor::class)->suggest($this->plan));

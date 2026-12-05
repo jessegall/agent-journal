@@ -26,7 +26,7 @@ final class ResultWork
     /**
      * The most parts, terminals and queued items one attempt accepts; a retry counts afresh.
      */
-    public const int PARTS_PER_ATTEMPT_LIMIT = 4096;
+    public const int PIECES_PER_ATTEMPT_LIMIT = 4096;
 
     /**
      * @var list<QueuedCommand>
@@ -38,7 +38,7 @@ final class ResultWork
      */
     private array $pushes = [];
 
-    private int $parts = 0;
+    private int $pieces = 0;
 
     private int $sequence = 0;
 
@@ -81,9 +81,9 @@ final class ResultWork
      *
      * @throws HandlerResultRefused
      */
-    public function charge(ResultOrigin $origin, mixed $part): void
+    public function charge(ResultOrigin $origin, mixed $piece): void
     {
-        $this->chargeTurn($origin->method(), $part);
+        $this->chargeTurn($origin->method(), $piece);
     }
 
     /**
@@ -91,14 +91,14 @@ final class ResultWork
      *
      * @throws HandlerResultRefused
      */
-    public function chargeTurn(string $turn, mixed $part): void
+    public function chargeTurn(string $turn, mixed $piece): void
     {
-        $this->parts++;
+        $this->pieces++;
 
-        if ($this->parts > self::PARTS_PER_ATTEMPT_LIMIT) {
-            $reason = 'the attempt accepted '.self::PARTS_PER_ATTEMPT_LIMIT.' parts already';
+        if ($this->pieces > self::PIECES_PER_ATTEMPT_LIMIT) {
+            $reason = 'the attempt accepted '.self::PIECES_PER_ATTEMPT_LIMIT.' parts already';
 
-            throw HandlerResultRefused::at($turn, $part, $reason);
+            throw HandlerResultRefused::at($turn, $piece, $reason);
         }
     }
 
@@ -109,7 +109,7 @@ final class ResultWork
      */
     public function assertHealthy(EventUnit $unit): void
     {
-        if ($this->parts > self::PARTS_PER_ATTEMPT_LIMIT || $unit->hasFailed()) {
+        if ($this->pieces > self::PIECES_PER_ATTEMPT_LIMIT || $unit->hasFailed()) {
             throw EventUnitRefused::failedBeforeCommit('the attempt');
         }
     }

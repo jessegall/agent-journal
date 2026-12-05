@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Grammar\CompoundParts;
+use App\Processes\Grammar\CompoundProgress;
 use App\Processes\Grammar\NodeRead;
 
 /**
@@ -13,10 +13,10 @@ use App\Processes\Grammar\NodeRead;
  */
 final readonly class CloseCompoundNode implements Pipe
 {
-    public function handle(CompoundParts $parts): NodeRead
+    public function handle(CompoundProgress $segments): NodeRead
     {
-        $parts->toParse->draft()->finish($parts->node, $parts->range, [], $parts->redirects);
+        $segments->toParse->draft()->finish($segments->node, $segments->range, [], $segments->redirects);
 
-        return new NodeRead($parts->node);
+        return new NodeRead($segments->node);
     }
 }

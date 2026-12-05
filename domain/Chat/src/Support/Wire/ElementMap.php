@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support\Wire;
+
+use App\Http\Enums\Alignment;
+use App\Http\Enums\Emphasis;
+use App\Processes\Enums\DisclosureStatus;
+use App\Processes\Enums\Tone;
+use App\Support\Registry;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Contracts\Docking\ElementField;
+use Domain\Chat\Enums\ConsoleStream;
+use Domain\Chat\Enums\ElementType;
+use Domain\Chat\Enums\StateMark;
+use Domain\Chat\Exceptions\ElementMapInvalid;
+use Domain\Chat\Support\Cards\Button;
+use Domain\Chat\Support\Cards\ConsoleOutput;
+use Domain\Chat\Support\Cards\CountedProgress;
+use Domain\Chat\Support\Cards\Disclosure;
+use Domain\Chat\Support\Cards\Duration;
+use Domain\Chat\Support\Cards\Group;
+use Domain\Chat\Support\Cards\IndeterminateProgress;
+use Domain\Chat\Support\Cards\MessagesExcerpt;
+use Domain\Chat\Support\Cards\RichText;
+use Domain\Chat\Support\Cards\Row;
+use Domain\Chat\Support\Cards\Stack;
+use Domain\Chat\Support\Cards\StateLabel;
+use Domain\Chat\Support\Cards\Subtitle;
+use Domain\Chat\Support\Wire\Fields\DataField;
+use Domain\Chat\Support\Wire\Fields\DestinationField;
+use Domain\Chat\Support\Wire\Fields\EnumField;
+use Domain\Chat\Support\Wire\Fields\ExcerptField;
+use Domain\Chat\Support\Wire\Fields\InstantField;
+use Domain\Chat\Support\Wire\Fields\NumberField;
+use Domain\Chat\Support\Wire\Fields\TextField;
+
+/**
+ * The one map from each element class to the literal type it is written as and its fields, read by the encoder and by
+ * the TypeScript generator alike. Every element is mapped once; no owner adds one.
+ */
+final class ElementMap
+{
+    /**
+     * @var Registry<ElementDescriptor>
+     */
+    private readonly Registry $descriptors;
+
+    /**
+     * @var Registry<ElementDescriptor>
+     */
+    private readonly Registry $byType;
+
+    public function __construct()
+    {
+        $this->descriptors = Registry::once(
+            ElementMapInvalid::unmappedClass(...),
+            ElementMapInvalid::repeatedClass(...),
+        );
+
+        $this->byType = Registry::once(ElementMapInvalid::unmappedType(...), ElementMapInvalid::repeatedType(...));
+    }
+
+    public static function standard(): self
+    {
+        $openField = DestinationField::named('open');
+        $labelField = TextField::named('label');
+        $textField = TextField::named('text');
+
+        $map = new self();
+        $map->element(Stack::class, ElementType::Stack);
+        $map->element(Row::class, ElementType::Row, EnumField::named('alignment', Alignment::class));
+        $map->element(Group::class, ElementType::Group, $labelField);
+
+        $map->element(
+            Disclosure::class,
+            ElementType::Disclosure,
+            TextField::named('title'),
+            EnumField::named('initial', DisclosureStatus::class),
+        );
+
+        $map->element(Subtitle::class, ElementType::Subtitle, $textField);
+
+        $map->element(
+            StateLabel::class,
+            ElementType::StateLabel,
+            $textField,
+            EnumField::named('tone', Tone::class),
+            EnumField::optional('mark', StateMark::class),
+        );
+
+        $map->element(
+            CountedProgress::class,
+            ElementType::CountedProgress,
+            NumberField::named('completed'),
+            NumberField::named('total'),
+        );
+
+        $map->element(IndeterminateProgress::class, ElementType::IndeterminateProgress, $labelField);
+
+        $map->element(
+            Duration::class,
+            ElementType::Duration,
+            InstantField::named('startedAt'),
+            InstantField::optional('finishedAt'),
+        );
+
+        $map->element(
+            ConsoleOutput::class,
+            ElementType::ConsoleOutput,
+            EnumField::named('stream', ConsoleStream::class),
+            DataField::named('blocks', ConsoleOutput::BLOCKS_TYPE),
+            DataField::named('earlier', ConsoleOutput::EARLIER_TYPE),
+            DataField::named('later', ConsoleOutput::LATER_TYPE),
+            $openField,
+        );
+
+        $map->element(
+            MessagesExcerpt::class,
+            ElementType::MessagesExcerpt,
+            ExcerptField::named('messages'),
+            $openField,
+        );
+
+        $map->element(
+            Button::class,
+            ElementType::Button,
+            $labelField,
+            EnumField::named('emphasis', Emphasis::class),
+            DestinationField::named('target'),
+        );
+
+        $map->element(RichText::class, ElementType::RichText, TextField::named('html'));
+
+        $map->assertEveryTypeMapped();
+
+        return $map;
+    }
+
+    /**
+     * @param  class-string<DockElement>  $class
+     */
+    public function element(string $class, ElementType $type, ElementField ...$fields): void
+    {
+        $descriptor = new ElementDescriptor($class, $type, array_values($fields));
+        $this->byType->put($type->value, $descriptor);
+        $this->descriptors->put($class, $descriptor);
+    }
+
+    public function descriptorOf(DockElement $element): ElementDescriptor
+    {
+        return $this->descriptors->get($element::class);
+    }
+
+    /**
+     * @return list<ElementDescriptor>
+     */
+    public function descriptors(): array
+    {
+        return array_values($this->descriptors->all());
+    }
+
+    public function assertEveryTypeMapped(): void
+    {
+        foreach (ElementType::cases() as $type) {
+            if (! $this->byType->has($type->value)) {
+                throw ElementMapInvalid::unmappedType($type->value);
+            }
+        }
+    }
+}

@@ -12,8 +12,8 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Policies\ProcessPolicy;
 
 /**
- * Reads a numbered output as the agent was told of it: its run, how each part ended and the last lines of its newest
- * part.
+ * Reads a numbered output as the agent was told of it: its run, how each segment ended and the last lines of its newest
+ * segment.
  *
  * @extends Command<NumberedOutputRead>
  */

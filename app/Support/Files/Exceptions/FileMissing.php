@@ -7,7 +7,7 @@ namespace App\Support\Files\Exceptions;
 use RuntimeException;
 
 /**
- * A path inside its place that names no file or folder.
+ * A path inside its root folder that names no file or folder.
  */
 final class FileMissing extends RuntimeException
 {

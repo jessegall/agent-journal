@@ -7,22 +7,22 @@ namespace Tests\Unit\Files;
 use App\Agents\Exceptions\FileUnwritable;
 use App\Processes\Exceptions\FileExists;
 use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**
  * The funnel writes whole files atomically with their mode from the start, creates only where nothing is, appends
- * under a lock, makes missing folders with the place's mode, and refuses closed folders and links out of the place.
+ * under a lock, makes missing folders with the root folder's mode, and refuses closed folders and links out of the root folder.
  */
 final class LocalFilesWriteTest extends TestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private const string APPENDED_LOG = "one\ntwo\n";
 
@@ -34,8 +34,8 @@ final class LocalFilesWriteTest extends TestCase
     {
         parent::setUp();
 
-        $this->project = $this->placeInTemporaryFolder(Place::Project);
-        $this->secrets = $this->placeInTemporaryFolder(Place::SharingSecrets);
+        $this->project = $this->useTemporaryFolderFor(RootFolder::Project);
+        $this->secrets = $this->useTemporaryFolderFor(RootFolder::SharingSecrets);
         mkdir("{$this->project}/vendor");
         CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinute());
     }
@@ -71,7 +71,7 @@ final class LocalFilesWriteTest extends TestCase
 
     public function test_a_secret_is_written_readable_by_its_owner_only(): void
     {
-        $this->files()->write(FilePath::in(Place::SharingSecrets, 'gateway-token'), 'secret', Permissions::OwnerOnly);
+        $this->files()->write(FilePath::in(RootFolder::SharingSecrets, 'gateway-token'), 'secret', Permissions::OwnerOnly);
 
         $this->assertSame(0o600, fileperms("{$this->secrets}/gateway-token") & 0o777);
     }
@@ -98,9 +98,9 @@ final class LocalFilesWriteTest extends TestCase
         $this->assertSame(self::APPENDED_LOG, file_get_contents("{$this->project}/log/bypass.log"));
     }
 
-    public function test_missing_folders_are_made_with_the_place_mode(): void
+    public function test_missing_folders_are_made_with_the_root_folder_mode(): void
     {
-        $this->files()->write(FilePath::in(Place::SharingSecrets, 'tunnels/ngrok/token'), 'x', Permissions::OwnerOnly);
+        $this->files()->write(FilePath::in(RootFolder::SharingSecrets, 'tunnels/ngrok/token'), 'x', Permissions::OwnerOnly);
         $this->files()->makeFolder($this->path('public/build'), Permissions::Shared);
 
         $this->assertSame(0o700, fileperms("{$this->secrets}/tunnels") & 0o777);
@@ -109,7 +109,7 @@ final class LocalFilesWriteTest extends TestCase
 
     public function test_a_private_folder_is_its_owner_s_and_the_folders_made_above_it_can_be_passed_through(): void
     {
-        $folder = FilePath::in(Place::SharingSecrets, 'sign-ins/attempt-1/config');
+        $folder = FilePath::in(RootFolder::SharingSecrets, 'sign-ins/attempt-1/config');
         $this->files()->makeFolder($folder, Permissions::OwnerOnly);
 
         $this->assertSame(0o700, fileperms("{$this->secrets}/sign-ins/attempt-1/config") & 0o777);
@@ -124,14 +124,14 @@ final class LocalFilesWriteTest extends TestCase
         $this->assertFileDoesNotExist("{$this->project}/vendor/x.php");
     }
 
-    public function test_a_write_through_a_folder_linking_out_of_the_place_is_refused_before_any_byte(): void
+    public function test_a_write_through_a_folder_linking_out_of_the_root_folder_is_refused_before_any_byte(): void
     {
         $outside = sys_get_temp_dir().'/outside-'.bin2hex(random_bytes(6));
         mkdir($outside);
         symlink($outside, "{$this->project}/out");
 
         try {
-            $this->assertThrows(fn () => $this->files()->write($this->path('out/x'), 'x'), LinkLeavesPlace::class);
+            $this->assertThrows(fn () => $this->files()->write($this->path('out/x'), 'x'), LinkLeavesRootFolder::class);
             $this->assertSame([], array_values(array_diff(scandir($outside) ?: [], ['.', '..'])));
         } finally {
             rmdir($outside);
@@ -164,6 +164,6 @@ final class LocalFilesWriteTest extends TestCase
 
     private function path(string $relative): FilePath
     {
-        return FilePath::in(Place::Project, $relative);
+        return FilePath::in(RootFolder::Project, $relative);
     }
 }

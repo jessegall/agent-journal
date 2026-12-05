@@ -15,7 +15,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -50,7 +50,7 @@ final class ClaudeSignInTest extends DockerTestCase
     public function the_pasted_code_reaches_the_login_and_the_login_ends(): void
     {
         $files = $this->app->make(Files::class);
-        $this->replies = FilePath::in(Place::Accounts, 'sign-ins/test-'.Str::lower(Str::random(8)).'/answer');
+        $this->replies = FilePath::in(RootFolder::Accounts, 'sign-ins/test-'.Str::lower(Str::random(8)).'/answer');
         $files->makeFolder($this->replies, Permissions::Shared);
 
         $replyMount = new Mount(

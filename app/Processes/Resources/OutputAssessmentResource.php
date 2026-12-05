@@ -23,7 +23,7 @@ final class OutputAssessmentResource extends Resource
         #[Ulid]
         public readonly string|null $projectId,
         #[Ulid]
-        public readonly string $partRunId,
+        public readonly string $segmentRunId,
         #[Ulid]
         public readonly string $readerRevisionId,
         #[Ulid]

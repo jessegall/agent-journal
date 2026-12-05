@@ -55,8 +55,8 @@ final class ToolLine extends Dto
      */
     public static function operation(Operation $operation): self
     {
-        $nameParts = explode(':', $operation->name, 2);
-        $name = end($nameParts);
+        $namePieces = explode(':', $operation->name, 2);
+        $name = end($namePieces);
         $subject = $operation->resources === [] ? '' : $operation->resources[0]->target;
 
         return self::named($name, $subject);

@@ -35,7 +35,7 @@ final readonly class ShareCursors
      *
      * @throws ShareReadRefused
      */
-    public function read(string $text, SharePlace $expected): ShareCursor
+    public function read(string $text, ShareLocation $expected): ShareCursor
     {
         [$encodedCursor, $signature] = explode('.', $text, 2) + [1 => ''];
 

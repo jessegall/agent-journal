@@ -18,7 +18,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner takes a placement off the dock of one of their chats.
+ * The owner takes a entry off the dock of one of their chats.
  */
 #[TestsRoute('POST', 'chat.undock')]
 final class UndockControllerUndockPostTest extends GuardedRouteEntryTestCase
@@ -41,15 +41,15 @@ final class UndockControllerUndockPostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $inbox = $journal->owner()->inboxCalled('Owner');
-        $placementId = strtolower((string) Str::ulid());
+        $entryId = strtolower((string) Str::ulid());
         $taskId = strtolower((string) Str::ulid());
 
         return RouteCall::as(Caller::User)
-            ->payload(['inboxId' => $inbox->id, 'placementId' => $placementId, 'type' => 'tasks.task', 'id' => $taskId])
-            ->reply(UndockSourceCommand::class, DockResult::of(DockOutcome::Removed, $placementId))
+            ->payload(['inboxId' => $inbox->id, 'entryId' => $entryId, 'type' => 'tasks.task', 'id' => $taskId])
+            ->reply(UndockSourceCommand::class, DockResult::of(DockOutcome::Removed, $entryId))
             ->expects(UndockSourceCommand::class, [
                 'chat' => $inbox->id,
-                'placementId' => $placementId,
+                'entryId' => $entryId,
                 'source' => new DockIdentity('tasks.task', $taskId),
             ]);
     }

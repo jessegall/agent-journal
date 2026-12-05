@@ -17,7 +17,7 @@ use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Exceptions\ChatUnavailable;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Support\Wire\EncodedCard;
@@ -34,7 +34,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsNotesModule;
 
 /**
- * A user docks a source in a conversation once: a second dock of it answers the placement it has, and an agent the
+ * A user docks a source in a conversation once: a second dock of it answers the entry it has, and an agent the
  * user cannot see or a conversation the user takes no part in is refused before anything is docked.
  */
 #[TestsCommand(DockSourceCommand::class)]
@@ -57,7 +57,7 @@ final class DockSourceTest extends TestCase
         'assignments',
         'shell_receipts',
         'links',
-        'dock_placements',
+        'dock_entries',
         'number_groups',
         'messages',
         'documents',
@@ -124,16 +124,16 @@ final class DockSourceTest extends TestCase
         $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($this->agentId)->id;
     }
 
-    public function test_a_second_dock_of_one_source_replies_its_one_placement(): void
+    public function test_a_second_dock_of_one_source_replies_its_one_entry(): void
     {
         $added = $this->runKeyed($this->dockNote(), (string) Str::ulid());
         $present = $this->runKeyed($this->dockNote(), (string) Str::ulid());
 
         $this->assertSame([DockOutcome::Added, DockOutcome::Present], [$added->outcome, $present->outcome]);
 
-        $this->assertSame($added->placementId, $present->placementId);
-        $dockPlacement = DockPlacement::query()->count();
-        $this->assertSame(1, $dockPlacement);
+        $this->assertSame($added->entryId, $present->entryId);
+        $dockEntry = DockEntry::query()->count();
+        $this->assertSame(1, $dockEntry);
     }
 
     public function test_an_agent_out_of_sight_is_refused_before_anything_is_docked(): void
@@ -143,12 +143,12 @@ final class DockSourceTest extends TestCase
         try {
             $this->app->make(DockRequests::class)->inboxWith(strtolower((string) Str::ulid()));
         } finally {
-            $dockPlacement = DockPlacement::query()->count();
-            $this->assertSame(0, $dockPlacement);
+            $dockEntry = DockEntry::query()->count();
+            $this->assertSame(0, $dockEntry);
         }
     }
 
-    public function test_a_conversation_the_user_takes_no_part_in_is_refused(): void
+    public function test_a_conversation_the_user_is_not_in_is_refused(): void
     {
         $this->journal->idleAgent('Agent one')->idleAgent('Agent two');
 
@@ -231,21 +231,21 @@ final class DockSourceTest extends TestCase
 
         $this->assertSame(
             [['unavailable', ''], ['shown', self::TASK_TITLE]],
-            array_map(fn (array $placement) => [
-                $placement['status'],
-                $placement['title'],
-            ], $listed['placements']),
+            array_map(fn (array $entry) => [
+                $entry['status'],
+                $entry['title'],
+            ], $listed['entries']),
         );
 
-        $placement = DockPlacement::query()->where('dockable_id', $agentsNote->id)->sole();
+        $entry = DockEntry::query()->where('dockable_id', $agentsNote->id)->sole();
 
         $this->journal->keyed(fn () => $this->journal->runAsStart(
             $this->agent,
-            new UndockSourceCommand($this->chatInboxId, $placement->id, $agentsNote),
+            new UndockSourceCommand($this->chatInboxId, $entry->id, $agentsNote),
         ));
 
-        $dockPlacement = DockPlacement::query()->count();
-        $this->assertSame(1, $dockPlacement);
+        $dockEntry = DockEntry::query()->count();
+        $this->assertSame(1, $dockEntry);
     }
 
     private function noteOf(string $agentId): Note

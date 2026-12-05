@@ -53,7 +53,7 @@ final class RecoverDocumentTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
 
         $this->journal->actAsUserId(TestIds::of(1));
 

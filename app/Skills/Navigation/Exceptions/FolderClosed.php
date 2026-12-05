@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Skills\Navigation\Exceptions;
 
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use RuntimeException;
 
 /**
- * A path the file funnel never enters: a closed folder inside a place, or a private place reached from outside it.
+ * A path the file funnel never enters: a closed folder inside a root folder, or a private root folder reached from outside it.
  */
 final class FolderClosed extends RuntimeException
 {
@@ -17,8 +17,8 @@ final class FolderClosed extends RuntimeException
         return new self("The folder {$folder} is closed: no read, list or write enters it.");
     }
 
-    public static function privatePlace(Place $place): self
+    public static function privateRootFolder(RootFolder $folder): self
     {
-        return new self("The path lies in the private place {$place->value}, which only its owner names.");
+        return new self("The path lies in the private root folder {$folder->value}, which only its owner names.");
     }
 }

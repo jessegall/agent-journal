@@ -33,18 +33,18 @@ final class DockRemoveToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Builder');
         $chats = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Builder');
-        $placement = strtolower((string) Str::ulid());
+        $entry = strtolower((string) Str::ulid());
 
         $source = new DockIdentity('tasks.task', strtolower((string) Str::ulid()));
 
         return ToolCall::by($start)
             ->arguments([
-                'placement_id' => $placement,
+                'entry_id' => $entry,
                 'type' => 'tasks.task',
                 'source_id' => $source->id,
                 'request_key' => 'dock-remove-1',
             ])
-            ->reply(UndockSourceCommand::class, DockResult::of(DockOutcome::Removed, $placement))
-            ->expects(UndockSourceCommand::class, ['placementId' => $placement, 'source' => $source]);
+            ->reply(UndockSourceCommand::class, DockResult::of(DockOutcome::Removed, $entry))
+            ->expects(UndockSourceCommand::class, ['entryId' => $entry, 'source' => $source]);
     }
 }

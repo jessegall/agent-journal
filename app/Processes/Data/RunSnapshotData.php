@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RunSnapshotData extends Data
 {
     /**
-     * @param  list<PartSnapshotData>  $parts
+     * @param  list<SegmentSnapshotData>  $segments
      */
     public function __construct(
         #[Ulid]
@@ -26,7 +26,7 @@ final class RunSnapshotData extends Data
         public readonly string $mode,
         public readonly string $lifecycle,
         public readonly bool $isRunning,
-        #[DataCollectionOf(PartSnapshotData::class)]
-        public readonly array $parts,
+        #[DataCollectionOf(SegmentSnapshotData::class)]
+        public readonly array $segments,
     ) {}
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Enums;
 
 /**
- * How far a part's output was kept: still recording, complete, incomplete, found corrupt, or removed by retention.
+ * How far a segment's output was kept: still recording, complete, incomplete, found corrupt, or removed by retention.
  */
 enum CaptureStatus: string
 {

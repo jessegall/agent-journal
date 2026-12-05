@@ -36,12 +36,12 @@ final class HttpOnlyServicesTest extends TestCase
     public function test_a_response_outside_http_and_a_service_only_http_uses_are_listed(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/HttpOnlyServices')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
             'tests/Fixtures/HttpOnlyServices/Support/NoteOpener.php:12',
             'tests/Fixtures/HttpOnlyServices/Support/NoteOpener.php:20',
-        ], $places);
+        ], $locations);
     }
 
     /**

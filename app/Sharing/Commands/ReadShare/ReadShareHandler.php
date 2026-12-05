@@ -23,7 +23,7 @@ use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareCursor;
 use App\Sharing\Support\Share\ShareCursors;
-use App\Sharing\Support\Share\SharePlace;
+use App\Sharing\Support\Share\ShareLocation;
 use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\SharedPage;
@@ -202,15 +202,15 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
         $relation = $owned[0]->name;
 
-        $place = new SharePlace(
+        $location = new ShareLocation(
             $share->id,
             $share->scope_version,
             $path->text,
             $relation,
-            SharePlace::ORDER_WRITTEN_THEN_ID,
+            ShareLocation::ORDER_WRITTEN_THEN_ID,
         );
 
-        $continuation = $this->continuation($cursor, $place);
+        $continuation = $this->continuation($cursor, $location);
         $provider = $this->records->provider($target->type);
 
         $page = $budget->run(
@@ -220,7 +220,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             ),
         );
 
-        $next = $this->next($page, $place);
+        $next = $this->next($page, $location);
 
         return [
             array_map(SharedPageItem::fromCard(...), $page->eligible),
@@ -235,23 +235,23 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         return SharedPage::refused();
     }
 
-    private function continuation(string|null $cursor, SharePlace $place): string|null
+    private function continuation(string|null $cursor, ShareLocation $location): string|null
     {
         if ($cursor === null) {
             return null;
         }
 
-        return $this->cursors->read($cursor, $place)->continuation;
+        return $this->cursors->read($cursor, $location)->continuation;
     }
 
-    private function next(ShareRecords $page, SharePlace $place): string|null
+    private function next(ShareRecords $page, ShareLocation $location): string|null
     {
         if ($page->continuation === null) {
             return null;
         }
 
         return $this->cursors->write(
-            new ShareCursor($place, $page->continuation),
+            new ShareCursor($location, $page->continuation),
         );
     }
 }

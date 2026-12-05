@@ -178,7 +178,7 @@ final class Reflector implements ReflectorContract
     /**
      * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
      */
-    public static function placeOf(Closure $closure): string
+    public static function locationOf(Closure $closure): string
     {
         $function = new ReflectionFunction($closure);
 

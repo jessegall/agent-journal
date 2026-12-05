@@ -8,8 +8,8 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Support\Data\RecordIdentity;
-use Domain\Chat\Commands\PlaceDockSource\PlaceDockSourceCommand;
-use Domain\Chat\Commands\PlaceTranscriptSource\PlaceTranscriptSourceCommand;
+use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
+use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
@@ -26,7 +26,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
      * record it stands for docked once and its one row refreshed after; a chat that is gone, a recipient no longer in
      * it, or a version already shown changes nothing. Answers the mark it changed.
      *
-     * @return Generator<int, PlaceDockSourceCommand|PlaceTranscriptSourceCommand, mixed, RecordIdentity|null>
+     * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, RecordIdentity|null>
      */
     public function handle(ProjectChatMarkCommand $command): Generator
     {
@@ -45,9 +45,9 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
         $shown = RecordIdentity::of($mark);
 
         if ($change->docksSource()) {
-            yield from $this->placeCard($change);
+            yield from $this->locationCard($change);
         } elseif ($mark->wasRecentlyCreated) {
-            yield new PlaceTranscriptSourceCommand($change->address->inbox->id, $shown, ChatMessageType::Event);
+            yield new ShowProjectedTranscriptSourceCommand($change->address->inbox->id, $shown, ChatMessageType::Event);
         }
 
         return $shown;
@@ -57,9 +57,9 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
      * The record docks in the chat with its row on the first change; a later one refreshes that row in place. A row
      * that shows the record in another chat is left where it is.
      *
-     * @return Generator<int, PlaceDockSourceCommand|PlaceTranscriptSourceCommand, mixed, void>
+     * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, void>
      */
-    private function placeCard(MarkChange $change): Generator
+    private function locationCard(MarkChange $change): Generator
     {
         $chatId = $change->address->inbox->id;
         $entry = ChatMessage::findForSourceKey($change->source->type, $change->source->id);
@@ -67,9 +67,9 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
         if ($entry === null) {
             $source = DockIdentity::of($change->source);
 
-            yield new PlaceDockSourceCommand($chatId, $source, $change->address->recipient);
+            yield new DockProjectedSourceCommand($chatId, $source, $change->address->recipient);
 
-            yield new PlaceTranscriptSourceCommand($chatId, $change->source, ChatMessageType::Event);
+            yield new ShowProjectedTranscriptSourceCommand($chatId, $change->source, ChatMessageType::Event);
 
             return;
         }

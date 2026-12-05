@@ -27,9 +27,9 @@ final class RelativeWorkspacePath extends Dto
      */
     public static function ofRegistration(string $path): self
     {
-        $parts = explode('/', $path);
+        $pieces = explode('/', $path);
 
-        if ($path === '' || str_starts_with($path, '/') || array_intersect($parts, ['', '.', '..']) !== []) {
+        if ($path === '' || str_starts_with($path, '/') || array_intersect($pieces, ['', '.', '..']) !== []) {
             throw WorkspacePathRefused::leaving($path);
         }
 

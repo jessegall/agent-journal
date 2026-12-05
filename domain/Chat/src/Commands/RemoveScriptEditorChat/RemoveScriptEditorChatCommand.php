@@ -18,5 +18,5 @@ use App\Profiles\Policies\ProfileAdministrationPolicy;
 #[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
 final readonly class RemoveScriptEditorChatCommand extends Command
 {
-    public function __construct(public ProfileKey $profile, public string $placement) {}
+    public function __construct(public ProfileKey $profile, public string $position) {}
 }

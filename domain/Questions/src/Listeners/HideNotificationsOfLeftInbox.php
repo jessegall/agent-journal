@@ -23,11 +23,11 @@ final readonly class HideNotificationsOfLeftInbox implements Listener
     public function handle(InboxLeft $event): void
     {
         $command = new HideLeftInboxNotificationsCommand($event->actor, $event->inboxId);
-        $part = "hide-left-inbox-{$event->inboxId}-{$event->actor->type}-{$event->actor->id}";
+        $piece = "hide-left-inbox-{$event->inboxId}-{$event->actor->type}-{$event->actor->id}";
         $batch = 0;
 
         do {
-            $hidden = $this->keys->forPart("{$part}-{$batch}", fn () => $this->hide($command));
+            $hidden = $this->keys->forChild("{$piece}-{$batch}", fn () => $this->hide($command));
             $batch++;
         } while ($hidden === HideLeftInboxNotificationsCommand::BATCH);
     }

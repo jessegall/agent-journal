@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Processes\Grammar\CompoundParts;
+use App\Processes\Grammar\CompoundProgress;
 use App\Processes\Grammar\ListRead;
 use App\Processes\Grammar\Pipelines\ReadListPipeline;
 use App\Processes\Grammar\Unparsed\UnparsedList;
@@ -13,7 +13,7 @@ use App\Processes\Support\PipelineAdapter;
 /**
  * Reads the list inside a subshell or group through the list pipeline again.
  *
- * @extends PipelineAdapter<CompoundParts, ListRead>
+ * @extends PipelineAdapter<CompoundProgress, ListRead>
  */
 final readonly class ParseCompoundList extends PipelineAdapter
 {
@@ -32,7 +32,7 @@ final readonly class ParseCompoundList extends PipelineAdapter
         return $input->toParse->list($input->node);
     }
 
-    protected function back(object $parsedList, object $input): CompoundParts
+    protected function back(object $parsedList, object $input): CompoundProgress
     {
         return $input;
     }

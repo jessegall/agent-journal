@@ -38,7 +38,7 @@ final class AssignFirstReadWorkTest extends TestCase
         $this->assertSame(0, MessageHandling::query()->count());
     }
 
-    public function test_a_replying_agent_takes_part_and_its_grant_is_delivered_once(): void
+    public function test_a_replying_agent_joins_and_its_grant_is_delivered_once(): void
     {
         $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Build it.');
 

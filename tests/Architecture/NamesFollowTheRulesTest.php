@@ -105,7 +105,7 @@ final class NamesFollowTheRulesTest extends TestCase
     }
 
     #[TimeLimit(seconds: 60, reason: 'It reads every name of the project to learn its words.')]
-    public function test_the_learned_words_are_written_for_the_scans_of_part_of_the_code(): void
+    public function test_the_learned_words_are_written_for_the_scans_of_some_of_the_code(): void
     {
         $scan = self::wholeScan();
         $words = json_decode((string) file_get_contents(base_path('storage/names/vocabulary.json')), true, 4, JSON_THROW_ON_ERROR);

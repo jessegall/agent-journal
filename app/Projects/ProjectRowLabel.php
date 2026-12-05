@@ -46,12 +46,12 @@ final class ProjectRowLabel implements ProjectRowLabelContract
 
     public function lineFor(ProjectOwner $owner, string $line): string
     {
-        $parts = [
+        $pieces = [
             $this->labelFor($owner),
             $line,
         ];
 
-        $shown = array_filter($parts, fn (string|null $part) => $part !== null && $part !== '');
+        $shown = array_filter($pieces, fn (string|null $piece) => $piece !== null && $piece !== '');
 
         return implode(' · ', $shown);
     }

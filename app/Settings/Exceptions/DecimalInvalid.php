@@ -17,7 +17,7 @@ final class DecimalInvalid extends InvalidArgumentException
         return new self('A decimal is written as an optional minus, digits, and optionally a point followed by digits: no plus, spaces, exponent or words.');
     }
 
-    public static function tooManyPlaces(int $scale, Throwable|null $previous = null): self
+    public static function tooManyDecimals(int $scale, Throwable|null $previous = null): self
     {
         return new self("The decimal has more than {$scale} fractional digits.", previous: $previous);
     }

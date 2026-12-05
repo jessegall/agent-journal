@@ -38,7 +38,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
     /**
      * Protocol parts a handler gives the bus; none of them is a business value.
      */
-    private const array PROTOCOL_PARTS = [
+    private const array PROTOCOL_PIECES = [
         Event::class,
         AfterCommit::class,
         AgentState::class,
@@ -137,10 +137,10 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         }
 
         foreach ($returned as $type) {
-            $part = self::protocolPartOf($type);
-            $isAllowedEvent = $part === Event::class && in_array('null', $declared, true);
+            $piece = self::protocolPieceOf($type);
+            $isAllowedEvent = $piece === Event::class && in_array('null', $declared, true);
 
-            if ($part !== null && ! $isAllowedEvent) {
+            if ($piece !== null && ! $isAllowedEvent) {
                 return ['line' => $return->getStartLine(), 'message' => sprintf(self::PROTOCOL_MESSAGE, $method, $type)];
             }
         }
@@ -194,7 +194,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         }
 
         // Any other part answers null; a value the reader cannot type stays unknown.
-        return array_filter($types, fn (string $type) => self::protocolPartOf($type) !== null) !== [] ? ['null'] : [];
+        return array_filter($types, fn (string $type) => self::protocolPieceOf($type) !== null) !== [] ? ['null'] : [];
     }
 
     /**
@@ -254,11 +254,11 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         return false;
     }
 
-    private static function protocolPartOf(string $type): string|null
+    private static function protocolPieceOf(string $type): string|null
     {
-        foreach (self::PROTOCOL_PARTS as $part) {
-            if (self::isA($type, $part)) {
-                return $part;
+        foreach (self::PROTOCOL_PIECES as $piece) {
+            if (self::isA($type, $piece)) {
+                return $piece;
             }
         }
 

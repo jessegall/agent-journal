@@ -257,7 +257,7 @@ final readonly class InlineArgumentScan implements FileScan
     private static function valuesIn(Node $value): int
     {
         if ($value instanceof InterpolatedString) {
-            return count(array_filter($value->parts, fn (Node $part) => ! $part instanceof InterpolatedStringPart));
+            return count(array_filter($value->parts, fn (Node $piece) => ! $piece instanceof InterpolatedStringPart));
         }
 
         if ($value instanceof Concat) {

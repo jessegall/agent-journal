@@ -4,52 +4,52 @@ declare(strict_types=1);
 
 namespace App\Http\Processes;
 
-use App\Processes\Dtos\PartActivity;
+use App\Processes\Dtos\SegmentActivity;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Models\OutputChunk;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Processes\StoredOutput;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Factory;
 
 /**
- * The generic view of every part of a run, ordinary or check, normal or evidence: built from the part's lifecycle and its newest committed chunk only. It is no reader: it makes no assessment
- * and never claims a result, and a draining part shows finalizing however far its reader got.
+ * The generic view of every segment of a run, ordinary or check, normal or evidence: built from the segment's lifecycle and its newest committed chunk only. It is no reader: it makes no assessment
+ * and never claims a result, and a draining segment shows finalizing however far its reader got.
  */
 final readonly class ActivityProjection
 {
     public function __construct(private Factory $disks, private StoredOutput $output) {}
 
     /**
-     * @return list<PartActivity>
+     * @return list<SegmentActivity>
      */
     public function ofRun(ProcessRun $run): array
     {
-        $parts = $run->parts()->bySyntaxNodeThenAttempt()->limit(ProcessRun::PART_LIMIT)->get();
+        $segments = $run->segments()->bySyntaxNodeThenAttempt()->limit(ProcessRun::SEGMENT_LIMIT)->get();
 
-        return array_values($parts->map(fn (PartRun $part) => $this->ofPart($part))->all());
+        return array_values($segments->map(fn (SegmentRun $segment) => $this->ofSegment($segment))->all());
     }
 
-    public function ofPart(PartRun $part): PartActivity
+    public function ofSegment(SegmentRun $segment): SegmentActivity
     {
-        $newest = OutputChunk::query()->ofPartRun($part->id)->byOffsetDescending()->first();
-        $started = $part->started_at ?? $part->created_at;
-        $until = $part->ended_at ?? CarbonImmutable::now();
+        $newest = OutputChunk::query()->ofSegmentRun($segment->id)->byOffsetDescending()->first();
+        $started = $segment->started_at ?? $segment->created_at;
+        $until = $segment->ended_at ?? CarbonImmutable::now();
 
-        $lifecycle = $this->lifecycleOf($part->lifecycle);
+        $lifecycle = $this->lifecycleOf($segment->lifecycle);
 
         $elapsedSeconds = $this->elapsedSeconds($started, $until);
         $lastActivityAt = $newest === null ? '' : $newest->captured_at->toIso8601String();
         $latestLine = $this->latestLine($newest);
 
-        return new PartActivity(
-            $part->id,
-            $part->operation,
+        return new SegmentActivity(
+            $segment->id,
+            $segment->operation,
             $lifecycle,
             $elapsedSeconds,
-            $part->stream_offsets,
+            $segment->stream_offsets,
             $lastActivityAt,
             $latestLine,
         );

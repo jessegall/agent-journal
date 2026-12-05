@@ -8,14 +8,14 @@ use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Contracts\ResultReceipts;
 use App\Bus\Enums\CommandEntry;
-use App\Processes\Data\PartProjection;
+use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Models\TaskCheck;
 
 /**
- * Receives a process run's committed change and, when a part of it has a current result receipt and the run is a task
- * check not yet bound, has the journal bind that receipt through Tasks' own command. A run no check names, or a part
+ * Receives a process run's committed change and, when a segment of it has a current result receipt and the run is a task
+ * check not yet bound, has the journal bind that receipt through Tasks' own command. A run no check names, or a segment
  * without a receipt, binds nothing; a replay finds the check bound and changes nothing.
  */
 final readonly class BindTaskCheckResults implements Listener
@@ -35,14 +35,14 @@ final readonly class BindTaskCheckResults implements Listener
             return;
         }
 
-        foreach ($event->parts as $part) {
-            $this->bindPart($part);
+        foreach ($event->segments as $segment) {
+            $this->bindSegment($segment);
         }
     }
 
-    private function bindPart(PartProjection $part): void
+    private function bindSegment(SegmentProjection $segment): void
     {
-        $result = $this->receipts->forPart($part->partRunId)->getOrElse(null);
+        $result = $this->receipts->forSegment($segment->segmentRunId)->getOrElse(null);
 
         if ($result === null) {
             return;

@@ -32,7 +32,7 @@ final class StateEventScopeTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_the_same_object_dispatched_twice_carries_distinct_occurrences_through_outer_commit(): void

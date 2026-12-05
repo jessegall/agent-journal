@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Data;
 
 use App\Records\Data\TextSections;
-use App\Support\Data\TextPart;
+use App\Support\Data\TextExcerpt;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,6 +20,6 @@ final class RecordReadsData extends Data
     public function __construct(
         public readonly RecordCommentLocation|TextCommentLocation|Optional $commentLocation = new Optional(),
         public readonly TextSections|Optional $textSections = new Optional(),
-        public readonly TextPart|Optional $textPart = new Optional(),
+        public readonly TextExcerpt|Optional $textPiece = new Optional(),
     ) {}
 }

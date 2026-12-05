@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Attributes;
+
+use App\Support\Files\Enums\RootFolderExemption;
+use Attribute;
+
+/**
+ * Marks a method that touches files outside the funnel's root folders for a reason the user settled; the architecture test
+ * lists its sites apart, by that reason, instead of waiting for them to move.
+ */
+#[Attribute(Attribute::TARGET_METHOD)]
+final readonly class OutsideTheRootFolders
+{
+    public function __construct(public RootFolderExemption $exemption) {}
+}

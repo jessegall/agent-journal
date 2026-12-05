@@ -17,7 +17,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
 final class HttpRequestsTest extends TestCase
 {
-    private const string HOW_TO_PLACE = 'Build and send each of these HTTP requests in a private method of its own, '
+    private const string HOW_TO_MOVE = 'Build and send each of these HTTP requests in a private method of its own, '
         ."named for the call, and let the public method call it:\n";
 
     private const string HOW_TO_NAME = 'Name each of these variables $response, '
@@ -35,7 +35,7 @@ final class HttpRequestsTest extends TestCase
             }
         }
 
-        $this->assertNoResults($misplaced, self::HOW_TO_PLACE.implode("\n", $misplaced));
+        $this->assertNoResults($misplaced, self::HOW_TO_MOVE.implode("\n", $misplaced));
     }
 
     public function test_what_the_http_client_returned_is_named_response(): void

@@ -10,7 +10,7 @@ use App\Http\Data\Redirect;
 use App\Processes\Data\Word;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Data\SourceRange;
-use App\Processes\Grammar\RedirectParts;
+use App\Processes\Grammar\RedirectProgress;
 use App\Processes\Grammar\Unparsed\UnparsedRedirect;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\RedirectType;
@@ -26,7 +26,7 @@ final readonly class ParseRedirectTarget implements Pipe
     /**
      * @throws ShellGrammarStopped
      */
-    public function handle(UnparsedRedirect $toParse): RedirectParts
+    public function handle(UnparsedRedirect $toParse): RedirectProgress
     {
         $cursor = $toParse->cursor();
         $operator = $cursor->current();
@@ -37,7 +37,7 @@ final readonly class ParseRedirectTarget implements Pipe
         if ($type === RedirectType::Close) {
             $redirect = new Redirect($operator->descriptor, $type, new Word([], $operatorRange), $operatorRange);
 
-            return new RedirectParts($redirect, $toParse->nothingToRead($operatorRange));
+            return new RedirectProgress($redirect, $toParse->nothingToRead($operatorRange));
         }
 
         $start = $operatorRange->start;
@@ -50,7 +50,7 @@ final readonly class ParseRedirectTarget implements Pipe
 
         $redirect = new Redirect($operator->descriptor, $type, $target, $range);
 
-        return new RedirectParts($redirect, $toParse->substitutions($target, $toParse->owner));
+        return new RedirectProgress($redirect, $toParse->substitutions($target, $toParse->owner));
     }
 
     /**
@@ -75,7 +75,7 @@ final readonly class ParseRedirectTarget implements Pipe
      *
      * @throws ShellGrammarStopped
      */
-    private function hereDocument(UnparsedRedirect $toParse, int $descriptor, SourceRange $range): RedirectParts
+    private function hereDocument(UnparsedRedirect $toParse, int $descriptor, SourceRange $range): RedirectProgress
     {
         $cursor = $toParse->cursor();
         $offset = $cursor->offset();
@@ -92,9 +92,9 @@ final readonly class ParseRedirectTarget implements Pipe
         $redirect = new Redirect($descriptor, RedirectType::HereDocument, $hereDocument, $range);
 
         if ($body->word === null) {
-            return new RedirectParts($redirect, $toParse->nothingToRead($range));
+            return new RedirectProgress($redirect, $toParse->nothingToRead($range));
         }
 
-        return new RedirectParts($redirect, $toParse->substitutions($body->word->shiftedBy($offset), $node));
+        return new RedirectProgress($redirect, $toParse->substitutions($body->word->shiftedBy($offset), $node));
     }
 }

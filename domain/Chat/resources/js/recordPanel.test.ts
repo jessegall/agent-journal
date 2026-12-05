@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { ConsoleOutputNode, DockCardEnvelope } from "@shared/dockCards";
-import { bodyParts, hasContent, iconStatusOf, isFlush, openedRecordOf } from "./recordPanel";
+import { bodyElements, hasContent, iconStatusOf, isFlush, openedRecordOf } from "./recordPanel";
 
 function card(id: string, finishedAt: string | null): DockCardEnvelope {
     return {
         version: 1,
-        placementId: `line-${id}`,
+        entryId: `line-${id}`,
         source: { type: "sequences.sequence-run", id },
         accessibleName: `Run ${id}`,
         header: {
@@ -34,19 +34,19 @@ describe("openedRecordOf", () => {
 });
 
 describe("hasContent", () => {
-    it("shows parts under the header only for a card whose root holds some", () => {
-        const withPart = card("r3", null);
-        const emptyRoot: DockCardEnvelope = { ...withPart, root: { type: "stack", key: "root", children: [] } };
-        const headerOnly: DockCardEnvelope = { ...withPart, root: null };
+    it("shows elements under the header only for a card whose root holds some", () => {
+        const withElement = card("r3", null);
+        const emptyRoot: DockCardEnvelope = { ...withElement, root: { type: "stack", key: "root", children: [] } };
+        const headerOnly: DockCardEnvelope = { ...withElement, root: null };
 
-        expect(hasContent(withPart)).toBe(true);
+        expect(hasContent(withElement)).toBe(true);
         expect(hasContent(emptyRoot)).toBe(false);
         expect(hasContent(headerOnly)).toBe(false);
     });
 });
 
-describe("bodyParts", () => {
-    it("lists the root stack's parts, the terminal flush and every other part padded", () => {
+describe("bodyElements", () => {
+    it("lists the root stack's elements, the terminal flush and every other element padded", () => {
         const output: ConsoleOutputNode = {
             type: "console-output",
             key: "output",
@@ -61,11 +61,11 @@ describe("bodyParts", () => {
             root: { type: "stack", key: "root", children: [{ type: "subtitle", key: "line", text: "Step 1" }, output] },
         };
 
-        expect(bodyParts(withTerminal).map((part) => [part.key, isFlush(part)])).toEqual([
+        expect(bodyElements(withTerminal).map((element) => [element.key, isFlush(element)])).toEqual([
             ["line", false],
             ["output", true],
         ]);
-        expect(bodyParts({ ...withTerminal, root: null })).toEqual([]);
+        expect(bodyElements({ ...withTerminal, root: null })).toEqual([]);
     });
 });
 

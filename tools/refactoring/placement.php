@@ -154,27 +154,27 @@ foreach ($codeRoots as $codeRoot) {
 }
 
 foreach (array_keys($declared) as $class) {
-    $parts = explode('\\', $class);
-    $isFree = count($parts) > 3 && array_intersect(array_slice($parts, 1, -1), FREE_KINDS) !== [];
+    $pieces = explode('\\', $class);
+    $isFree = count($pieces) > 3 && array_intersect(array_slice($pieces, 1, -1), FREE_KINDS) !== [];
     $subjects = array_values(array_diff(array_unique(array_map(
         fn (string $namespace) => explode('\\', $namespace)[1] ?? '',
         $users[$class] ?? [],
     )), NO_SUBJECTS));
 
-    if (! $isFree || count($subjects) !== 1 || $subjects[0] === $parts[1] || hasFixedHome($class)
+    if (! $isFree || count($subjects) !== 1 || $subjects[0] === $pieces[1] || hasFixedHome($class)
         || isUsedInItsSubject($class, $texts, $root)) {
         continue;
     }
 
     // A class leaving Support goes into the subject's own kind folder, such as Exceptions or Data.
-    $home = array_slice($parts, 2);
-    $typeAt = array_key_first(array_filter($home, fn (string $part) => in_array($part, [
+    $home = array_slice($pieces, 2);
+    $typeAt = array_key_first(array_filter($home, fn (string $piece) => in_array($piece, [
         'Data',
         'Exceptions',
         'Repositories',
         'Queries',
     ], true)));
-    $home = $parts[1] === 'Support' && $typeAt !== null ? array_slice($home, $typeAt) : $home;
+    $home = $pieces[1] === 'Support' && $typeAt !== null ? array_slice($home, $typeAt) : $home;
     $target = implode('\\', ['App', $subjects[0], ...$home]);
     $faults[] = $isListing ? "{$class} {$target} # used by {$subjects[0]} alone" : "{$class} is used by {$subjects[0]} alone: move it to {$target}";
 }
@@ -200,9 +200,9 @@ function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool
 
     foreach (typesIn($codeRoots) as $class => $type) {
         $type = dataSupportKind($type);
-        $parts = explode('\\', $class);
+        $pieces = explode('\\', $class);
 
-        if ($type === null || $parts[0] !== 'App' || hasFixedHome($class)) {
+        if ($type === null || $pieces[0] !== 'App' || hasFixedHome($class)) {
             continue;
         }
 
@@ -211,8 +211,8 @@ function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool
             ...usingDomains($class, $root),
         ];
         $isShared = count(array_unique($subjects)) > 1;
-        $isInData = $parts[1] === 'Data';
-        $name = end($parts);
+        $isInData = $pieces[1] === 'Data';
+        $name = end($pieces);
         $target = match (true) {
             $isShared && ! $isInData => "App\\Data\\{$type}\\{$name}",
             ! $isShared && $isInData && count($subjects) === 1 && ! str_contains($subjects[0], '\\') => "App\\{$subjects[0]}\\{$type}\\{$name}",
@@ -262,8 +262,8 @@ function dataSupportKind(array $type): string|null
  */
 function usingDomains(string $class, string $root): array
 {
-    $parts = explode('\\', $class);
-    $word = '/\\b'.preg_quote(end($parts), '/').'\\b/';
+    $pieces = explode('\\', $class);
+    $word = '/\\b'.preg_quote(end($pieces), '/').'\\b/';
     $domains = [];
 
     foreach (glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [] as $source) {
@@ -347,10 +347,10 @@ function ownGroupsOf(array $types): array
  */
 function groupTarget(string $group, string $subject): string
 {
-    $parts = explode('\\', $group);
-    $contractsAt = (int) array_search('Contracts', $parts, true);
+    $pieces = explode('\\', $group);
+    $contractsAt = (int) array_search('Contracts', $pieces, true);
 
-    return implode('\\', ['App', $subject, ...array_slice($parts, $contractsAt)]);
+    return implode('\\', ['App', $subject, ...array_slice($pieces, $contractsAt)]);
 }
 
 /**
@@ -432,15 +432,15 @@ function valueFolderTarget(string $class, string $base): string|null
         'Spatie\\LaravelData\\Resource' => 'Resources',
         default => null,
     };
-    $parts = explode('\\', $class);
-    $namespace = array_slice($parts, 0, -1);
+    $pieces = explode('\\', $class);
+    $namespace = array_slice($pieces, 0, -1);
     $isPageObject = str_contains($class, '\\Http\\View\\') || str_contains($class, '\\Http\\Pages\\');
 
     if ($typeFolder === null || $isPageObject || array_intersect($namespace, ['Data', 'Dtos', 'Resources']) !== []) {
         return null;
     }
 
-    return implode('\\', [...$namespace, $typeFolder, end($parts)]);
+    return implode('\\', [...$namespace, $typeFolder, end($pieces)]);
 }
 
 /**
@@ -451,17 +451,17 @@ function valueFolderTarget(string $class, string $base): string|null
  */
 function usingSubjectTarget(string $class, array $texts, string $root): string|null
 {
-    $parts = explode('\\', $class);
-    $typeAt = array_key_first(array_filter($parts, fn (string $part) => in_array($part, ['Events', 'Dtos'], true)));
+    $pieces = explode('\\', $class);
+    $typeAt = array_key_first(array_filter($pieces, fn (string $piece) => in_array($piece, ['Events', 'Dtos'], true)));
 
-    if ($parts[0] !== 'App' || $typeAt === null || in_array($parts[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $texts, $root)) {
+    if ($pieces[0] !== 'App' || $typeAt === null || in_array($pieces[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $texts, $root)) {
         return null;
     }
 
     $subjects = usingSubjects($class, $texts, $root);
 
     if (count($subjects) === 1) {
-        return implode('\\', ['App', $subjects[0], ...array_slice($parts, $typeAt)]);
+        return implode('\\', ['App', $subjects[0], ...array_slice($pieces, $typeAt)]);
     }
 
     return null;
@@ -475,14 +475,14 @@ function usingSubjectTarget(string $class, array $texts, string $root): string|n
  */
 function usingSubjects(string $class, array $texts, string $root): array
 {
-    $parts = explode('\\', $class);
-    $subjectPath = $root.'/app/'.implode('/', array_slice($parts, 1)).'.php';
-    $word = '/\\b'.preg_quote(end($parts), '/').'\\b/';
+    $pieces = explode('\\', $class);
+    $subjectPath = $root.'/app/'.implode('/', array_slice($pieces, 1)).'.php';
+    $word = '/\\b'.preg_quote(end($pieces), '/').'\\b/';
     $subjects = [];
 
     foreach ($texts as $path => $text) {
-        $place = explode('/', substr($path, strlen("{$root}/app/")));
-        $subject = count($place) > 1 ? $place[0] : '';
+        $location = explode('/', substr($path, strlen("{$root}/app/")));
+        $subject = count($location) > 1 ? $location[0] : '';
 
         if ($path !== $subjectPath && ! in_array($subject, NO_SUBJECTS, true) && preg_match($word, $text) === 1) {
             $subjects[$subject] = true;
@@ -509,10 +509,10 @@ function hasFixedHome(string $class): bool
 
 function isUsedInItsSubject(string $class, array $texts, string $root): bool
 {
-    $parts = explode('\\', $class);
-    $folder = "{$root}/app/{$parts[1]}/";
-    $subjectPath = $root.'/app/'.implode('/', array_slice($parts, 1)).'.php';
-    $word = '/\\b'.preg_quote(end($parts), '/').'\\b/';
+    $pieces = explode('\\', $class);
+    $folder = "{$root}/app/{$pieces[1]}/";
+    $subjectPath = $root.'/app/'.implode('/', array_slice($pieces, 1)).'.php';
+    $word = '/\\b'.preg_quote(end($pieces), '/').'\\b/';
 
     foreach ($texts as $path => $text) {
         if ($path !== $subjectPath && str_starts_with($path, $folder) && preg_match($word, $text) === 1) {
@@ -835,7 +835,7 @@ function namespaceOf(string $relative): string
         return rtrim('App\\'.str_replace('/', '\\', substr($relative, 4)), '\\');
     }
 
-    $parts = explode('/', $relative);
+    $pieces = explode('/', $relative);
 
-    return rtrim('Domain\\'.$parts[1].'\\'.implode('\\', array_slice($parts, 3)), '\\');
+    return rtrim('Domain\\'.$pieces[1].'\\'.implode('\\', array_slice($pieces, 3)), '\\');
 }

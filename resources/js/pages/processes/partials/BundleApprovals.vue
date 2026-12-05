@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
 import Button from "@components/button/Button.vue";
-import type { BundleListPartData, BundleListItemData } from "@generated/types/processes";
+import type { BundleListSectionData, BundleListItemData } from "@generated/types/processes";
 import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, reactive, useTemplateRef } from "vue";
 import { useHostProp } from "@shared/hostProp";
@@ -9,10 +9,10 @@ import { keyedPost } from "@shared/keyedPost";
 import { approveRuleBundle } from "@generated/routes/processes";
 
 /**
- * The module rule bundles waiting for activation, as a native part of the review list: each at its exact digest, with
+ * The module rule bundles waiting for activation, as a native segment of the review list: each at its exact digest, with
  * its rules, activated with its own idempotency key; a refused activation shows above them.
  */
-defineProps<BundleListPartData>();
+defineProps<BundleListSectionData>();
 
 const page = usePage<{ errors: Record<string, string> }>();
 const host = useHostProp();

@@ -5,32 +5,32 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Wire;
 
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
-use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\DockLink;
 
 /**
- * Writes a card for the browser through the part map: its header, then each part as its mapped literal type, its key,
+ * Writes a card for the browser through the element map: its header, then each element as its mapped literal type, its key,
  * its fields and its children. A card past its node or byte budget keeps only its header.
  */
 final readonly class CardEncoder implements CardEncoderContract
 {
-    public function __construct(private PartMap $parts, private DestinationEncoder $destinations) {}
+    public function __construct(private ElementMap $elements, private DestinationEncoder $destinations) {}
 
-    public function encode(DockCard $card, string $placementId, DockIdentity $source): EncodedCard
+    public function encode(DockCard $card, string $entryId, DockIdentity $source): EncodedCard
     {
         $root = $this->node($card->root);
         $header = $this->header($card->header);
 
         if ($card->isOverBudget || strlen((string) json_encode($root)) > DockCard::BYTE_LIMIT) {
-            return new EncodedCard($placementId, $source, $header, null, null);
+            return new EncodedCard($entryId, $source, $header, null, null);
         }
 
         $open = $this->open($card);
 
-        return new EncodedCard($placementId, $source, $header, $open, $root);
+        return new EncodedCard($entryId, $source, $header, $open, $root);
     }
 
     /**
@@ -70,21 +70,21 @@ final readonly class CardEncoder implements CardEncoderContract
     /**
      * @return array<string, mixed>
      */
-    private function node(DockPart $part): array
+    private function node(DockElement $element): array
     {
-        $descriptor = $this->parts->descriptorOf($part);
+        $descriptor = $this->elements->descriptorOf($element);
 
         $node = [
             'type' => $descriptor->type->value,
-            'key' => $part->key(),
+            'key' => $element->key(),
         ];
 
         foreach ($descriptor->fields as $field) {
-            $node[$field->name()] = $field->encode($part, $this->destinations);
+            $node[$field->name()] = $field->encode($element, $this->destinations);
         }
 
         if ($descriptor->type->isContainer()) {
-            $node['children'] = array_map($this->node(...), $part->children());
+            $node['children'] = array_map($this->node(...), $element->children());
         }
 
         return $node;

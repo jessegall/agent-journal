@@ -24,7 +24,7 @@ final class ResultReceiptResource extends Resource
         #[Ulid]
         public readonly string $processRunId,
         #[Ulid]
-        public readonly string $partRunId,
+        public readonly string $segmentRunId,
         public readonly int $attempt,
         public readonly string $workFingerprint,
         #[Ulid]

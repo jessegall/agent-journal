@@ -12,14 +12,14 @@ use App\Messages\Models\Message;
 use App\Processes\Enums\LifecycleStatus;
 use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\OverTheWire;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Support\Wire\ScenarioWire;
 use Tests\TestCase;
@@ -29,9 +29,9 @@ use Tests\TestCase;
 final class ScenarioDriverTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
-    private const array TABLES = ['agent_stacks', 'skill_reads', 'messages', 'chat_messages', 'dock_placements'];
+    private const array TABLES = ['agent_stacks', 'skill_reads', 'messages', 'chat_messages', 'dock_entries'];
 
     private const string OUTPUT = 'journal-scenario-output';
 
@@ -45,7 +45,7 @@ final class ScenarioDriverTest extends TestCase
     {
         parent::setUp();
 
-        $this->skills = $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->skills = $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->useRecordedDockerExec();
     }
 

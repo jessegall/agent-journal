@@ -64,7 +64,7 @@ final class ApprovePlanReviewTest extends TestCase
             ->plan('Release', title: 'Build the release page')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Writing')->withPhase('Writing', fn (TestPhase $phase) => $phase
-                ->place($this->task->assignmentIdentity())))
+                ->withTasks($this->task->assignmentIdentity())))
             ->planCalled('Release');
     }
 

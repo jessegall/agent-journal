@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Processes\Data\Word;
-use App\Shell\Attributes\OutsideThePlaces;
+use App\Shell\Attributes\OutsideTheRootFolders;
 use App\Shell\Data\ScriptBinding;
 use App\Shell\Dtos\Images\PackageFile;
 use App\Shell\Dtos\ScriptBody;
-use App\Support\Files\Enums\PlaceExemption;
+use App\Support\Files\Enums\RootFolderExemption;
 use JsonException;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
@@ -65,7 +65,7 @@ final readonly class PackageScripts
      * The nearest folder from the working folder up to the project root that holds the manager's package file, as
      * the manager itself finds it; the project root when none on the way does.
      */
-    #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
+    #[OutsideTheRootFolders(RootFolderExemption::CommandFileSystem)]
     private function packageFolderOf(string $tool, string $workingFolder, string $projectRoot): string
     {
         $root = rtrim($projectRoot, '/');
@@ -85,7 +85,7 @@ final readonly class PackageScripts
     /**
      * @return list<ScriptBody>
      */
-    #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
+    #[OutsideTheRootFolders(RootFolderExemption::CommandFileSystem)]
     public function bodyOf(string $tool, string $name, string $projectRoot): array
     {
         $file = self::PACKAGE_FILES[$tool];
@@ -130,7 +130,7 @@ final readonly class PackageScripts
     /**
      * @return list<string>
      */
-    #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
+    #[OutsideTheRootFolders(RootFolderExemption::CommandFileSystem)]
     private function lines(string $path, string $name): array
     {
         if (! is_file($path)) {

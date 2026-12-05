@@ -40,14 +40,14 @@ final readonly class StateEventResult
         $effects = [];
         $pushes = [];
 
-        foreach ($replied as $part) {
-            if ($part instanceof AgentState) {
-                $pushes[] = $part;
+        foreach ($replied as $piece) {
+            if ($piece instanceof AgentState) {
+                $pushes[] = $piece;
 
                 continue;
             }
 
-            $effects[] = $part;
+            $effects[] = $piece;
         }
 
         return new self($selection->frame->record(), $selection->method, $selection->slot, $effects, $pushes);

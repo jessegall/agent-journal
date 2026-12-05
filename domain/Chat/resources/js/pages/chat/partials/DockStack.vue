@@ -15,7 +15,7 @@ import { provideDockFolds } from "../../../dock/dockFolds";
 
 /**
  * The sources docked in this conversation, newest first, as a stack of cards above the composer; with more than one it
- * folds to the newest, and Show all fans it out. Folds are kept by placement and part, so a refresh keeps them; a dock
+ * folds to the newest, and Show all fans it out. Folds are kept by entry and part, so a refresh keeps them; a dock
  * whose grant may be gone empties at once.
  */
 const props = defineProps<{
@@ -53,9 +53,9 @@ watch(
             return;
         }
 
-        const known = new Set(requested.value ? loaded.value.map((card) => card.placementId) : []);
+        const known = new Set(requested.value ? loaded.value.map((card) => card.entryId) : []);
         const earlier = requested.value ? loaded.value : [];
-        loaded.value = [...earlier, ...page.cards.filter((card) => !known.has(card.placementId))];
+        loaded.value = [...earlier, ...page.cards.filter((card) => !known.has(card.entryId))];
         requested.value = false;
     },
 );
@@ -77,7 +77,7 @@ function undock(card: DockCardEnvelope): void {
         undockRoute().url,
         {
             inboxId: props.inboxId,
-            placementId: card.placementId,
+            entryId: card.entryId,
             type: card.source.type,
             id: card.source.id,
         },
@@ -107,7 +107,7 @@ function undock(card: DockCardEnvelope): void {
                 </template>
             </header>
             <ul class="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
-                <template v-for="(card, index) in shown" :key="card.placementId">
+                <template v-for="(card, index) in shown" :key="card.entryId">
                     <li
                         :class="{
                             'shadow-[0_4px_0_-1px_var(--raised),0_4px_0_0_var(--border-3),0_8px_0_-2px_var(--raised),0_8px_0_-1px_var(--border-3)] rounded-card':

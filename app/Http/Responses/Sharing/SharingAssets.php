@@ -6,7 +6,7 @@ namespace App\Http\Responses\Sharing;
 
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileJsonInvalid;
 
 /**
@@ -80,7 +80,7 @@ final readonly class SharingAssets
      */
     private function manifest(): array
     {
-        $manifest = FilePath::in(Place::Project, 'public/'.self::FOLDER.'/manifest.json');
+        $manifest = FilePath::in(RootFolder::Project, 'public/'.self::FOLDER.'/manifest.json');
 
         if ($this->files->exists($manifest)) {
             return $this->files->readJson($manifest);

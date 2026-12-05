@@ -287,17 +287,17 @@ return [
     'files' => [
         /*
         |--------------------------------------------------------------------------
-        | Places
+        | Root folders
         |--------------------------------------------------------------------------
         |
-        | The root folder of each place the file funnel may touch. The private
-        | places of accounts and sharing keep their one setting where their own
+        | The folder on the host of each root folder the file funnel may touch. The
+        | private root folders of accounts and sharing keep their one setting where their own
         | areas read it (accounts.root, sharing.secrets_dir, sharing.tunnels_dir),
         | as process-output keeps its disk's root.
         |
         */
 
-        'places' => [
+        'root_folders' => [
             'project' => base_path(),
             'temporary' => sys_get_temp_dir(),
             'uploads' => storage_path('app/uploads'),

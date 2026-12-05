@@ -13,7 +13,7 @@ use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSortResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestsResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestStatusResolver;
 use App\Http\View\Processes\RequestList;
-use App\Processes\Data\BundleListPartData;
+use App\Processes\Data\BundleListSectionData;
 use App\Processes\Data\ClassificationRuleListItemData;
 use App\Processes\Enums\RequestSort;
 use App\Shell\Enums\RequestStatus;
@@ -44,7 +44,7 @@ final class ShellRequestsPage extends PageObject
         #[DataCollectionOf(ClassificationRuleListItemData::class), Resolver(ShellRequestRuleItemsResolver::class)]
         public readonly ClosureLazy|array $ruleItems,
         #[Resolver(ShellRequestBundlesResolver::class)]
-        public readonly ClosureLazy|BundleListPartData $bundles,
+        public readonly ClosureLazy|BundleListSectionData $bundles,
     ) {}
 
     public function title(): string

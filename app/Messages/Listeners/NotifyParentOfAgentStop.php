@@ -29,7 +29,7 @@ final readonly class NotifyParentOfAgentStop implements Listener
 
         $notice = new NotifyParentOfStopCommand($event->parentAgentId, $event->agentId, $event->sessionId);
 
-        $this->keys->forPart("agent-stopped-{$event->stopId}", fn () => $this->commands->runAsJournal(
+        $this->keys->forChild("agent-stopped-{$event->stopId}", fn () => $this->commands->runAsJournal(
             CommandEntry::DriverWorker,
             'child stopped',
             $notice,

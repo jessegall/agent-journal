@@ -147,7 +147,7 @@ function ownerOf(string $contract): string
 
 function shortName(string $name): string
 {
-    $parts = explode('\\', $name);
+    $pieces = explode('\\', $name);
 
-    return end($parts);
+    return end($pieces);
 }

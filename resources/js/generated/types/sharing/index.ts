@@ -1,4 +1,4 @@
-export type GatewayConfigurePartData = {
+export type GatewayConfigureSectionData = {
 readonly gatewayKeys: string[],
 };
 export type GatewayEndpointStatus = 'opening' | 'open' | 'closing' | 'closed';
@@ -55,7 +55,7 @@ readonly title: string,
 readonly publicationVersion: string,
 readonly isShared: boolean,
 };
-export type ShareControlsPartData = {
+export type ShareControlsSectionData = {
 readonly id: string,
 readonly status: ShareStatus,
 readonly canReveal: boolean,

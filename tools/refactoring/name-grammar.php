@@ -149,9 +149,9 @@ function verbsOf(array $names, bool $shouldIncludeActionClasses): array
     $verbs = [];
 
     foreach ($names as $declared) {
-        $isTest = preg_match('#Test\.php|tests/Support/#', $declared->place) === 1;
+        $isTest = preg_match('#Test\.php|tests/Support/#', $declared->location) === 1;
         $isCommand = $declared->role === 'action' && in_array($declared->declarationType, ['method', 'function'], true)
-            && ! str_contains($declared->place, '.sh');
+            && ! str_contains($declared->location, '.sh');
         $isActionClass = $shouldIncludeActionClasses && $declared->role === 'action' && $declared->declarationType === 'class';
 
         if (! $isTest && ($isCommand || $isActionClass)) {
@@ -290,7 +290,7 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
         ]);
 
         foreach ($reasons as $reason) {
-            $faults[] = "{$declared->declarationType} {$declared->name} ({$declared->place}): {$reason}";
+            $faults[] = "{$declared->declarationType} {$declared->name} ({$declared->location}): {$reason}";
         }
     }
 
@@ -310,16 +310,16 @@ function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $all
     $nameWords = wordsOf($declared->name);
     $ownerName = (string) preg_replace('/^.*\\\\/', '', $declared->owner);
     $nameOwner = (string) preg_replace('/::.*$/', '', $declared->name);
-    $fileName = pathinfo((string) preg_replace('/:\d+$/', '', $declared->place), PATHINFO_FILENAME);
+    $fileName = pathinfo((string) preg_replace('/:\d+$/', '', $declared->location), PATHINFO_FILENAME);
     $companionWords = [
         ...$nameWords,
         ...wordsOf($ownerName),
         ...wordsOf($nameOwner),
         ...wordsOf($fileName),
     ];
-    $isAllowedBy = fn (string $place) => str_starts_with($place, 'with:')
-        ? in_array(substr($place, strlen('with:')), $companionWords, true)
-        : str_contains($declared->place, $place);
+    $isAllowedBy = fn (string $location) => str_starts_with($location, 'with:')
+        ? in_array(substr($location, strlen('with:')), $companionWords, true)
+        : str_contains($declared->location, $location);
     $isForbiddenHere = fn (string $word) => isset($forbidden[$word])
         && ! array_any($allowedFolders[$word] ?? [], $isAllowedBy);
     $words = array_values(array_unique(array_filter($nameWords, $isForbiddenHere)));
@@ -420,7 +420,7 @@ function sharedActionWordsOf(array $names): array
     $counts = [];
 
     foreach ($names as $declared) {
-        $isInActionFolder = preg_match(ACTION_FOLDERS, $declared->place) === 1 && ! str_ends_with($declared->name, 'Test');
+        $isInActionFolder = preg_match(ACTION_FOLDERS, $declared->location) === 1 && ! str_ends_with($declared->name, 'Test');
 
         if ($declared->declarationType === 'class' && $isInActionFolder) {
             $first = firstWordOf($declared->name);
@@ -684,7 +684,7 @@ function getterFault(DeclaredName $declared): string|null
 function shellFunctionFault(DeclaredName $declared, array $verbs, array $nouns): string|null
 {
     $first = firstWordOf($declared->name);
-    $isShellFunction = $declared->declarationType === 'function' && str_contains($declared->place, '.sh');
+    $isShellFunction = $declared->declarationType === 'function' && str_contains($declared->location, '.sh');
     $isVerb = isset($verbs[$first]) || in_array($first, QUESTION_WORDS, true);
     $isNoun = isset($nouns[$first]) || isset($nouns[rtrim($first, 's')]) || preg_match('/(ed|ing)$/', $first) === 1;
 

@@ -25,9 +25,9 @@ final class PageComponentLoadsTest extends TestCase
     public function test_a_named_component_that_loads_is_listed_and_one_that_draws_its_props_is_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/PageComponentLoads')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-        $this->assertSame(['tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php:11'], $places);
+        $this->assertSame(['tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php:11'], $locations);
     }
 
     /**

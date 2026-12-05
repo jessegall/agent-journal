@@ -15,7 +15,7 @@ use App\Domains\DomainRegistry;
 use App\Processes\OutputRecorder;
 use App\Projects\Models\Project;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\DatabaseManager;
@@ -96,7 +96,7 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
         $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());
-        $this->keepPlacesApart();
+        $this->keepRootFoldersApart();
     }
 
     /**
@@ -114,17 +114,17 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Points the process-output and uploads places at folders of this worker's own, so a run one parallel worker
+     * Points the process-output and uploads root folders at folders of this worker's own, so a run one parallel worker
      * cleans up or fills never changes what another worker's admission reads, and no test writes the machine's uploads.
      */
-    private function keepPlacesApart(): void
+    private function keepRootFoldersApart(): void
     {
         $token = getenv('TEST_TOKEN') ?: 'alone';
 
-        foreach ([Place::ProcessOutput, Place::Uploads] as $place) {
-            $folder = sys_get_temp_dir()."/journal-{$place->value}-{$token}";
-            File::ensureDirectoryExists($folder, $place->folderMode());
-            config([$place->rootSetting() => (string) realpath($folder)]);
+        foreach ([RootFolder::ProcessOutput, RootFolder::Uploads] as $rootFolder) {
+            $folder = sys_get_temp_dir()."/journal-{$rootFolder->value}-{$token}";
+            File::ensureDirectoryExists($folder, $rootFolder->folderMode());
+            config([$rootFolder->rootSetting() => (string) realpath($folder)]);
         }
 
         // The folders the journal asks the updater to make are listed in a file of the test's own, never the

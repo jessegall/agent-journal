@@ -51,15 +51,15 @@ final class RestoredScopeTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new RestoredScopeScan(), array_map(base_path(...), $folders)) as $path => $places) {
+        foreach (ScanCache::findingsInFolders(new RestoredScopeScan(), array_map(base_path(...), $folders)) as $path => $locations) {
             $file = substr($path, strlen(base_path()) + 1);
 
             if (array_key_exists($file, self::OWNERS)) {
                 continue;
             }
 
-            foreach ($places as $place) {
-                $found[] = substr($path, strlen(base_path()) + 1).":{$place['line']} restores {$place['receiver']}";
+            foreach ($locations as $location) {
+                $found[] = substr($path, strlen(base_path()) + 1).":{$location['line']} restores {$location['receiver']}";
             }
         }
 

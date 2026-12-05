@@ -30,8 +30,8 @@ final readonly class EntryTestResults
 
         foreach ($this->named as $named) {
             foreach (array_filter($this->entries, $named->isFor(...)) as $entry) {
-                if (! $entry->isTestPlace($named->file)) {
-                    $misplaced[] = "{$named->file} tests the {$named->type->value} {$named->name}: move it to {$entry->testPlace}.";
+                if (! $entry->isTestLocation($named->file)) {
+                    $misplaced[] = "{$named->file} tests the {$named->type->value} {$named->name}: move it to {$entry->testLocation}.";
                 }
             }
         }
@@ -86,17 +86,17 @@ final readonly class EntryTestResults
 
         return match ($entry->type) {
             EntryType::Command, EntryType::State, EntryType::Middleware => in_array(
-                $entry->testPlace,
+                $entry->testLocation,
                 $this->testFiles,
                 true,
             )
-                ? "{$entry->testPlace} tests the {$type} {$entry->name} without #[{$attribute}]: add it."
-                : "The {$type} {$entry->name} has no test: write it at {$entry->testPlace} with #[{$attribute}].",
+                ? "{$entry->testLocation} tests the {$type} {$entry->name} without #[{$attribute}]: add it."
+                : "The {$type} {$entry->name} has no test: write it at {$entry->testLocation} with #[{$attribute}].",
             EntryType::Route, EntryType::McpTool => "The {$type} {$entry->name} has no test: write it with "
                 .'php tests/bin/entry-tests.php --write.',
-            EntryType::Hook => "The {$type} {$entry->name} has no test: name it with #[{$attribute}] in a test under {$entry->testPlace}.",
+            EntryType::Hook => "The {$type} {$entry->name} has no test: name it with #[{$attribute}] in a test under {$entry->testLocation}.",
             EntryType::Read => "The read {$entry->name} has no test: write one with #[{$attribute}] at "
-                ."{$entry->testPlace}/".class_basename($entry->name).'Test.php.',
+                ."{$entry->testLocation}/".class_basename($entry->name).'Test.php.',
         };
     }
 

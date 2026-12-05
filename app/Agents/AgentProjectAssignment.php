@@ -46,7 +46,7 @@ final readonly class AgentProjectAssignment
     public function leave(Agent $agent, string $projectId): void
     {
         $projects = AgentProjectSet::ofAgent($agent->id)->without($projectId);
-        $this->place($agent, $projects);
+        $this->applyProjects($agent, $projects);
     }
 
     /**
@@ -74,7 +74,7 @@ final readonly class AgentProjectAssignment
             }
         }
 
-        $this->place($agent, $projects);
+        $this->applyProjects($agent, $projects);
 
         return true;
     }
@@ -82,11 +82,11 @@ final readonly class AgentProjectAssignment
     /**
      * The agent's rows become the set and the agent is placed in it, its records moving with its main project.
      */
-    private function place(Agent $agent, AgentProjectSet $projects): void
+    private function applyProjects(Agent $agent, AgentProjectSet $projects): void
     {
         $this->writeRows($agent, $projects);
         $earlierOwnerKey = $agent->projectOwner()->key();
-        $agent->placeIn($projects, $earlierOwnerKey);
+        $agent->workIn($projects, $earlierOwnerKey);
     }
 
     /**

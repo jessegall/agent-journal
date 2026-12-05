@@ -72,17 +72,17 @@ final readonly class ActorReference implements Actor
      */
     public static function fromText(string $text): self
     {
-        if (preg_match('/^([a-z-]+):([0-9a-hjkmnp-tv-z]{26})$/i', $text, $parts) !== 1) {
+        if (preg_match('/^([a-z-]+):([0-9a-hjkmnp-tv-z]{26})$/i', $text, $pieces) !== 1) {
             throw InvalidActorText::for($text);
         }
 
-        $type = strtolower($parts[1]);
+        $type = strtolower($pieces[1]);
 
         if ($type === SystemActor::storedType()) {
             throw InvalidActorText::for($text);
         }
 
-        return new self($type, strtolower($parts[2]));
+        return new self($type, strtolower($pieces[2]));
     }
 
     /**

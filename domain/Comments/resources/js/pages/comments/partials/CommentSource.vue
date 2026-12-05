@@ -29,8 +29,8 @@ const lines = computed<SourceLine[]>(() => {
     const endOffset = anchor.endOffset;
     let windowByte = 0;
 
-    return props.location.part.text.split("\n").map((line, index): SourceLine => {
-        const number = props.location.part.firstLine + index;
+    return props.location.piece.text.split("\n").map((line, index): SourceLine => {
+        const number = props.location.piece.firstLine + index;
         const lineBytes = encoder.encode(line);
         const inWindow = number >= anchor.firstLine && number <= anchor.lastLine;
 

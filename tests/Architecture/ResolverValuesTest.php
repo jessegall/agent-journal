@@ -25,14 +25,14 @@ final class ResolverValuesTest extends TestCase
     public function test_a_wrapping_resolver_and_a_bare_lazy_property_are_listed(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverValues')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
             'tests/Fixtures/ResolverValues/NotePages.php:16',
             'tests/Fixtures/ResolverValues/NotePages.php:18',
             'tests/Fixtures/ResolverValues/NotePages.php:34',
             'tests/Fixtures/ResolverValues/NotePages.php:41',
-        ], $places);
+        ], $locations);
     }
 
     /**

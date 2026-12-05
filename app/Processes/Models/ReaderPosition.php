@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
- * @property string $part_run_id
+ * @property string $segment_run_id
  * @property string $reader_revision_id
  * @property PositionPurpose $purpose
  * @property ReaderCheckpoint $checkpoint
@@ -51,7 +51,7 @@ final class ReaderPosition extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The reader broke on this part (an exception, its time budget or an oversized record); capture goes on and a
+     * The reader broke on this segment (an exception, its time budget or an oversized record); capture goes on and a
      * restart resumes from the last committed offset.
      */
     public function markFailed(): void
@@ -102,16 +102,16 @@ final class ReaderPosition extends JournalModel implements ReadableModel
     // ----------[ Internals ]----------
 
     /**
-     * The part's position of the purpose for the reader revision, made at the checkpoint when it is new.
+     * The segment's position of the purpose for the reader revision, made at the checkpoint when it is new.
      */
     private static function madeFor(
-        PartRun $part,
+        SegmentRun $segment,
         ReaderRevision $revision,
         PositionPurpose $purpose,
         ReaderCheckpoint $checkpoint,
     ): self {
         $position = new self();
-        $position->part_run_id = $part->id;
+        $position->segment_run_id = $segment->id;
         $position->reader_revision_id = $revision->id;
         $position->purpose = $purpose;
         $position->checkpoint = $checkpoint;
@@ -119,42 +119,42 @@ final class ReaderPosition extends JournalModel implements ReadableModel
 
         $position->insertIfAbsent();
 
-        return self::query()->forPurpose($part, $revision, $purpose)->sole();
+        return self::query()->forPurpose($segment, $revision, $purpose)->sole();
     }
 
     // ----------[ Queries ]----------
 
     /**
-     * The live position of a reader in a part, started empty the first time.
+     * The live position of a reader in a segment, started empty the first time.
      */
-    public static function findOf(PartRun $part, ReaderRevision $revision): self
+    public static function findOf(SegmentRun $segment, ReaderRevision $revision): self
     {
-        return self::madeFor($part, $revision, PositionPurpose::Live, new ReaderCheckpoint());
+        return self::madeFor($segment, $revision, PositionPurpose::Live, new ReaderCheckpoint());
     }
 
     /**
      * A replay's own position, apart from the live one: it starts again from the first byte each time.
      */
-    public static function findReplayOf(PartRun $part, ReaderRevision $revision, ReaderCheckpoint $consumed): self
+    public static function findReplayOf(SegmentRun $segment, ReaderRevision $revision, ReaderCheckpoint $consumed): self
     {
-        return self::madeFor($part, $revision, PositionPurpose::Replay, $consumed);
+        return self::madeFor($segment, $revision, PositionPurpose::Replay, $consumed);
     }
 
     // ----------[ Scopes ]----------
 
     /**
-     * The reader revision's position on the part for that purpose.
+     * The reader revision's position on the segment for that purpose.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function forPurpose(
         Builder $query,
-        PartRun $part,
+        SegmentRun $segment,
         ReaderRevision $revision,
         PositionPurpose $purpose,
     ): void {
-        $query->where('part_run_id', $part->id)
+        $query->where('segment_run_id', $segment->id)
             ->where('reader_revision_id', $revision->id)
             ->where('purpose', $purpose);
     }
@@ -171,14 +171,14 @@ final class ReaderPosition extends JournalModel implements ReadableModel
     }
 
     /**
-     * The rows of the given part run.
+     * The rows of the given segment run.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofPartRun(Builder $query, string $runId): void
+    protected function ofSegmentRun(Builder $query, string $runId): void
     {
-        $query->where('part_run_id', $runId);
+        $query->where('segment_run_id', $runId);
     }
 
     /**

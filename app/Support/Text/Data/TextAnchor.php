@@ -104,12 +104,12 @@ final class TextAnchor extends Data
      */
     public function description(): string
     {
-        $place = "on version {$this->versionLabel}, lines {$this->firstLine}-{$this->lastLine}";
+        $location = "on version {$this->versionLabel}, lines {$this->firstLine}-{$this->lastLine}";
 
         if ($this->quote === '') {
-            return $place;
+            return $location;
         }
 
-        return "{$place}: \"{$this->quote}\"";
+        return "{$location}: \"{$this->quote}\"";
     }
 }

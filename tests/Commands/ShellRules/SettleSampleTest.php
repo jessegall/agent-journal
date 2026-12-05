@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\ShellRules;
 
 use App\Processes\Dtos\CapturedChunk;
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -105,10 +105,10 @@ final class SettleSampleTest extends TestCase
             new StartSampleCommand($this->requestId, $permitId, 'first'),
         );
 
-        $part = $this->part($runId);
-        $part->start('host', 1);
-        $part->finishProcess(PartEnd::exited(0));
-        $part->finishDraining();
+        $segment = $this->segment($runId);
+        $segment->start('host', 1);
+        $segment->finishProcess(SegmentEnd::exited(0));
+        $segment->finishDraining();
 
         $this->assertSame(RequestStatus::AwaitingSampleApproval, $this->settle()->status);
     }
@@ -128,25 +128,25 @@ final class SettleSampleTest extends TestCase
 
     private function endRun(string $runId, int $status): void
     {
-        $part = $this->part($runId);
-        $part->start('host', 1);
+        $segment = $this->segment($runId);
+        $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
-        $chunk = new CapturedChunk($part, OutputStream::Stdout, <<<'TEXT'
+        $chunk = new CapturedChunk($segment, OutputStream::Stdout, <<<'TEXT'
         ok first
         done 1 0
 
         TEXT, CarbonImmutable::now());
         $recorder->append($chunk);
-        $part->finishProcess(PartEnd::exited($status));
-        $part->finishDraining();
-        $recorder->finish($part, PartEnd::exited($status));
+        $segment->finishProcess(SegmentEnd::exited($status));
+        $segment->finishDraining();
+        $recorder->finish($segment, SegmentEnd::exited($status));
     }
 
-    private function part(string $runId): PartRun
+    private function segment(string $runId): SegmentRun
     {
-        return PartRun::create(
+        return SegmentRun::create(
             ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId),
-            new PartKey(1, 1, 'acme verify'),
+            new SegmentKey(1, 1, 'acme verify'),
         );
     }
 

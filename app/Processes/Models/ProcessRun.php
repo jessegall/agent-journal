@@ -111,8 +111,8 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, ProcessEvent> $events
  * @property-read int|null $events_count
- * @property-read Collection<int, PartRun> $parts
- * @property-read int|null $parts_count
+ * @property-read Collection<int, SegmentRun> $segments
+ * @property-read int|null $segments_count
  *
  * @mixin \Eloquent
  */
@@ -129,9 +129,9 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public const int QUICK_COMMAND_SECOND_LIMIT = 10;
 
     /**
-     * The most parts, attempts included, a run reads with itself.
+     * The most segments, attempts included, a run reads with itself.
      */
-    public const int PART_LIMIT = 500;
+    public const int SEGMENT_LIMIT = 500;
 
     /**
      * The seconds a run's readers may still take after it ended before the waiting agent is answered without them.
@@ -218,7 +218,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 
     /**
      * A rule, binding or policy the run was admitted under changed: an admission not yet started is refused, and a
-     * running run starts no further part; parts already started keep their records.
+     * running run starts no further segment; segments already started keep their records.
      */
     public function markStale(string $reason): void
     {
@@ -269,7 +269,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Notes the moment the run's first part spawned, its real start, which comes after its admission was consumed.
+     * Notes the moment the run's first segment spawned, its real start, which comes after its admission was consumed.
      */
     public function recordSpawn(): void
     {
@@ -376,7 +376,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Nothing more will come from the run's supervisor; its unfinished parts were marked lost.
+     * Nothing more will come from the run's supervisor; its unfinished segments were marked lost.
      */
     public function markLost(): void
     {
@@ -437,7 +437,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Asks the run to stop, once: it starts no further part, and it is stopped only when its supervisor reports that
+     * Asks the run to stop, once: it starts no further segment, and it is stopped only when its supervisor reports that
      * its process group ended, so the journal never claims a stop it has no evidence of.
      */
     public function requestStop(string $reason): void
@@ -521,31 +521,31 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     /**
      * Whether its result may answer the agent: an evidence run never gets a result receipt.
      *
-     * Whether every part ended on its own and its output was captured complete, as a sample must to be evidence.
+     * Whether every segment ended on its own and its output was captured complete, as a sample must to be evidence.
      */
     public function hasCompleteEvidence(): bool
     {
-        $parts = $this->parts()->limit(self::PART_LIMIT)->get();
+        $segments = $this->segments()->limit(self::SEGMENT_LIMIT)->get();
 
-        return $parts->isNotEmpty() && $this->isEveryPartCaptured($parts);
+        return $segments->isNotEmpty() && $this->isEverySegmentCaptured($segments);
     }
 
     /**
-     * Whether every part of the run has reached a final state, so its evidence can be judged.
+     * Whether every segment of the run has reached a final state, so its evidence can be judged.
      */
     public function hasEnded(): bool
     {
-        $parts = $this->parts()->limit(self::PART_LIMIT)->get();
+        $segments = $this->segments()->limit(self::SEGMENT_LIMIT)->get();
 
-        return self::areAllPartsFinal($parts);
+        return self::areAllSegmentsFinal($segments);
     }
 
     /**
-     * Whether every part it was read with has reached a final state; a run read with no part has not ended.
+     * Whether every segment it was read with has reached a final state; a run read with no segment has not ended.
      */
-    public function areLoadedPartsFinal(): bool
+    public function areLoadedSegmentsFinal(): bool
     {
-        return self::areAllPartsFinal($this->parts);
+        return self::areAllSegmentsFinal($this->segments);
     }
 
     /**
@@ -586,11 +586,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Whether the host that took the run has sent anything for it: a heartbeat or a part.
+     * Whether the host that took the run has sent anything for it: a heartbeat or a segment.
      */
     public function hasContactFromItsHost(): bool
     {
-        return $this->heartbeat_at !== null || $this->parts()->exists();
+        return $this->heartbeat_at !== null || $this->segments()->exists();
     }
 
     /**
@@ -644,15 +644,15 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Every byte each part of the run printed, one range for each stream it wrote, as a shell that showed it whole.
+     * Every byte each segment of the run printed, one range for each stream it wrote, as a shell that showed it whole.
      *
      * @return list<EvidenceRange>
      */
     public function shownRanges(): array
     {
-        $parts = $this->parts()->limit(self::PART_LIMIT)->get();
+        $segments = $this->segments()->limit(self::SEGMENT_LIMIT)->get();
 
-        return array_merge([], ...$parts->map(fn (PartRun $part) => $part->shownRanges())->all());
+        return array_merge([], ...$segments->map(fn (SegmentRun $segment) => $segment->shownRanges())->all());
     }
 
     // ----------[ Accessors ]----------
@@ -691,11 +691,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     // ----------[ Relations ]----------
 
     /**
-     * @return HasMany<PartRun, $this>
+     * @return HasMany<SegmentRun, $this>
      */
-    public function parts(): HasMany
+    public function segments(): HasMany
     {
-        return $this->hasMany(PartRun::class);
+        return $this->hasMany(SegmentRun::class);
     }
 
     /**
@@ -753,13 +753,13 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * Whether a run's parts have all reached a final state; a run with no part yet has not ended.
+     * Whether a run's segments have all reached a final state; a run with no segment yet has not ended.
      *
-     * @param  Collection<int, PartRun>  $parts
+     * @param  Collection<int, SegmentRun>  $segments
      */
-    private static function areAllPartsFinal(Collection $parts): bool
+    private static function areAllSegmentsFinal(Collection $segments): bool
     {
-        return $parts->isNotEmpty() && self::isEveryPartFinal($parts);
+        return $segments->isNotEmpty() && self::isEverySegmentFinal($segments);
     }
 
     // ----------[ Queries ]----------
@@ -807,24 +807,30 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     // ----------[ Scopes ]----------
 
     /**
-     * Runs read with all their parts, at most PART_LIMIT of them.
+     * Runs read with all their segments, at most SEGMENT_LIMIT of them.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withAllParts(Builder $query): void
+    protected function withAllSegments(Builder $query): void
     {
-        $query->with(['parts' => RelationRead::complete(max: self::PART_LIMIT)->constraint()]);
+        $query->with(['segments' => RelationRead::complete(max: self::SEGMENT_LIMIT)->constraint()]);
     }
 
     /**
-     * The actor's newest runs, with their parts, newest first.
+     * The actor's newest runs, with their segments, newest first.
      *
      * @return Collection<int, self>
      */
     public static function findNewestOfActor(string $actorId, int $limit): Collection
     {
-        return self::query()->acrossActors()->ofActorId($actorId)->newestFirst()->withAllParts()->limit($limit)->get();
+        return self::query()
+            ->acrossActors()
+            ->ofActorId($actorId)
+            ->newestFirst()
+            ->withAllSegments()
+            ->limit($limit)
+            ->get();
     }
 
     /**
@@ -921,22 +927,22 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * @param  Collection<int, PartRun>  $parts
+     * @param  Collection<int, SegmentRun>  $segments
      */
-    private function isEveryPartCaptured(Collection $parts): bool
+    private function isEverySegmentCaptured(Collection $segments): bool
     {
-        return $parts->every(
-            fn (PartRun $part) => $part->lifecycle === LifecycleStatus::Ended
-                    && $part->capture_state === CaptureStatus::Complete,
+        return $segments->every(
+            fn (SegmentRun $segment) => $segment->lifecycle === LifecycleStatus::Ended
+                    && $segment->capture_state === CaptureStatus::Complete,
         );
     }
 
     /**
-     * @param  Collection<int, PartRun>  $parts
+     * @param  Collection<int, SegmentRun>  $segments
      */
-    private static function isEveryPartFinal(Collection $parts): bool
+    private static function isEverySegmentFinal(Collection $segments): bool
     {
-        return $parts->every(fn (PartRun $part) => $part->lifecycle->isFinal());
+        return $segments->every(fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
     }
 
     /**

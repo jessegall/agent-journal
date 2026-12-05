@@ -6,18 +6,18 @@ namespace App\Processes\Commands\RecordRunEvents;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Commands\AssessPartOutput\AssessPartOutputCommand;
+use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Data\RunEvent;
 use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Execution\RunEvents;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\RunUpdates;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use Generator;
 
-#[AtomicChildren('An ended part is assessed in the transaction that records its end.')]
+#[AtomicChildren('An ended segment is assessed in the transaction that records its end.')]
 final readonly class RecordRunEventsHandler implements CommandHandler
 {
     public function __construct(
@@ -26,7 +26,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AssessPartOutputCommand, mixed, int>
+     * @return Generator<int, AssessSegmentOutputCommand, mixed, int>
      */
     public function handle(RecordRunEventsCommand $command): Generator
     {
@@ -44,13 +44,13 @@ final readonly class RecordRunEventsHandler implements CommandHandler
             $event->applyTo($events->at($event->sequence));
         }
 
-        foreach (PartRun::query()->endedUnassessedOf($processRun)->limit(100)->get() as $ended) {
-            yield new AssessPartOutputCommand($ended->id);
+        foreach (SegmentRun::query()->endedUnassessedOf($processRun)->limit(100)->get() as $ended) {
+            yield new AssessSegmentOutputCommand($ended->id);
         }
 
         if (array_any($batch, fn (RunEvent $event) => $event->type->isTerminal())) {
-            foreach ($processRun->parts()->limit(ProcessRun::PART_LIMIT)->get() as $part) {
-                $this->updates->settled($part);
+            foreach ($processRun->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get() as $segment) {
+                $this->updates->settled($segment);
             }
         }
 

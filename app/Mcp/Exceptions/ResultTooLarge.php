@@ -11,8 +11,8 @@ use RuntimeException;
  */
 final class ResultTooLarge extends RuntimeException
 {
-    public static function for(string $part, int $bytes, int $limit): self
+    public static function for(string $piece, int $bytes, int $limit): self
     {
-        return new self("The {$part} of a tool result is {$bytes} bytes, over its budget of {$limit} bytes.");
+        return new self("The {$piece} of a tool result is {$bytes} bytes, over its budget of {$limit} bytes.");
     }
 }

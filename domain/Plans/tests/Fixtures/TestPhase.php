@@ -20,9 +20,9 @@ final readonly class TestPhase
     /**
      * The tasks are placed at the end of the phase, in this order, as the Plans command places them.
      */
-    public function place(RecordIdentity ...$tasks): self
+    public function withTasks(RecordIdentity ...$tasks): self
     {
-        $this->plans->placeIn($this->name, ...$tasks);
+        $this->plans->addTasksToPhase($this->name, ...$tasks);
 
         return $this;
     }

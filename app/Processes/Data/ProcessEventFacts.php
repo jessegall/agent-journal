@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Models\ProcessEvent;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -20,7 +20,7 @@ final class ProcessEventFacts extends Data
 {
     public function __construct(
         public readonly string $type,
-        public readonly string|null $part = null,
+        public readonly string|null $segment = null,
         public readonly int|null $pid = null,
         public readonly string|null $end = null,
         public readonly int|null $code = null,
@@ -31,47 +31,47 @@ final class ProcessEventFacts extends Data
         public readonly self|null $conflicting = null,
     ) {}
 
-    public static function partQueued(PartKey $part): self
+    public static function segmentQueued(SegmentKey $segment): self
     {
-        return new self('part_queued', part: $part->name());
+        return new self('segment_queued', segment: $segment->name());
     }
 
-    public static function partStarted(PartKey $part, int $pid): self
+    public static function segmentStarted(SegmentKey $segment, int $pid): self
     {
-        return new self('part_started', part: $part->name(), pid: $pid);
+        return new self('segment_started', segment: $segment->name(), pid: $pid);
     }
 
     /**
-     * A part that runs inside its parent's process, so it has no pid of its own.
+     * A segment that runs inside its parent's process, so it has no pid of its own.
      */
-    public static function partStartedInside(PartKey $part): self
+    public static function segmentStartedInside(SegmentKey $segment): self
     {
-        return new self('part_started', part: $part->name());
+        return new self('segment_started', segment: $segment->name());
     }
 
-    public static function partEnded(PartKey $part, PartEnd $end): self
+    public static function segmentEnded(SegmentKey $segment, SegmentEnd $end): self
     {
-        return new self('part_ended', part: $part->name(), end: $end->type->value, code: $end->code);
+        return new self('segment_ended', segment: $segment->name(), end: $end->type->value, code: $end->code);
     }
 
-    public static function partSkipped(PartKey $part, string $controllingResult): self
+    public static function segmentSkipped(SegmentKey $segment, string $controllingResult): self
     {
-        return new self('part_skipped', part: $part->name(), because: $controllingResult);
+        return new self('segment_skipped', segment: $segment->name(), because: $controllingResult);
     }
 
-    public static function partStartFailed(PartKey $part, string $reason): self
+    public static function segmentStartFailed(SegmentKey $segment, string $reason): self
     {
-        return new self('part_start_failed', part: $part->name(), reason: $reason);
+        return new self('segment_start_failed', segment: $segment->name(), reason: $reason);
     }
 
-    public static function partStopped(PartKey $part, string $reason): self
+    public static function segmentStopped(SegmentKey $segment, string $reason): self
     {
-        return new self('part_stopped', part: $part->name(), reason: $reason);
+        return new self('segment_stopped', segment: $segment->name(), reason: $reason);
     }
 
-    public static function partLost(PartKey $part): self
+    public static function segmentLost(SegmentKey $segment): self
     {
-        return new self('part_lost', part: $part->name());
+        return new self('segment_lost', segment: $segment->name());
     }
 
     public static function runStopped(string $reason): self

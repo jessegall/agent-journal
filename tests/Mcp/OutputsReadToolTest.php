@@ -8,7 +8,7 @@ use App\Mcp\Tools\OutputsReadTool;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessOutput;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -27,7 +27,7 @@ final class OutputsReadToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->signedStart('Runner');
         $run = $journal->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->outputNumbered('Read')
             ->processRunCalled('Read');
         $number = ProcessOutput::findOfRun($run->id)?->number;

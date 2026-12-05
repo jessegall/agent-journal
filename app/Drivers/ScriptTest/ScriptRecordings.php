@@ -11,7 +11,7 @@ use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptScenarioStep;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 final readonly class ScriptRecordings
 {
@@ -82,7 +82,7 @@ final readonly class ScriptRecordings
      */
     private function recordingsOf(string $protocol): array
     {
-        $path = FilePath::in(Place::Project, "app/Drivers/ScriptTest/recordings/{$protocol}.json");
+        $path = FilePath::in(RootFolder::Project, "app/Drivers/ScriptTest/recordings/{$protocol}.json");
 
         return $this->files->readJson($path);
     }

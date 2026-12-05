@@ -8,15 +8,15 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One run as its page shows it: the snapshot the live updates keep current, each part's escaped output tails and the
+ * One run as its page shows it: the snapshot the live updates keep current, each segment's escaped output tails and the
  * problems of its latest assessment.
  */
 #[TypeScript]
 final class RunWindowData extends Data
 {
     /**
-     * @param  array<string, list<PartOutputData>>  $outputs  part id => its streams
-     * @param  array<string, list<ProblemData>>  $problems  part id => the problems of its latest assessment
+     * @param  array<string, list<SegmentOutputData>>  $outputs  segment id => its streams
+     * @param  array<string, list<ProblemData>>  $problems  segment id => the problems of its latest assessment
      */
     public function __construct(
         public readonly RunSnapshotData $snapshot,

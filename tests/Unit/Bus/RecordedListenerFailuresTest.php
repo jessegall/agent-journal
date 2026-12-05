@@ -59,7 +59,7 @@ final class RecordedListenerFailuresTest extends TestCase
         $this->assertThrows(fn () => $recorder->assertAllExpected(), AssertionFailedError::class);
     }
 
-    public function test_a_closure_is_matched_by_its_place(): void
+    public function test_a_closure_is_matched_by_its_position(): void
     {
         $recorder = $this->recorder();
         $listener = function (): void {};

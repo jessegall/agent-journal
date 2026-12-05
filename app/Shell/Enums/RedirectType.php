@@ -21,7 +21,7 @@ enum RedirectType: string
     case HereString = 'here_string';
 
     /**
-     * Whether the redirect sends a part's output away from where a reader sees it: to a file or closed.
+     * Whether the redirect sends a segment's output away from where a reader sees it: to a file or closed.
      */
     public function hidesOutput(): bool
     {

@@ -6,7 +6,7 @@ namespace Domain\Documents\Console\Commands\Support;
 
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 /**
  * The token and version of the drafts this agent holds, kept in a file beside the agent so an edit can name the
@@ -68,6 +68,6 @@ final readonly class DraftTokens
 
     private function path(): FilePath
     {
-        return FilePath::in(Place::Temporary, self::FILE);
+        return FilePath::in(RootFolder::Temporary, self::FILE);
     }
 }

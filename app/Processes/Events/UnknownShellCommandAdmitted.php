@@ -9,7 +9,7 @@ use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\ProcessRunEvent;
 
 /**
- * A run was admitted with parts no rule knows that the project has not classified: the programs of those parts.
+ * A run was admitted with segments no rule knows that the project has not classified: the programs of those segments.
  */
 final readonly class UnknownShellCommandAdmitted implements ProcessEvent, ProcessRunEvent
 {

@@ -6,7 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\StopRefused;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -26,7 +26,7 @@ final class StopProcessRunTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $run->consumeFor('runner-key', (string) config('app.key'));
         $bus = $this->app->make(CommandBus::class);

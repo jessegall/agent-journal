@@ -23,7 +23,7 @@ final class RecordShippedSampleTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_sample_is_recorded_as_one_part_of_a_sample_run(): void
+    public function test_the_sample_is_recorded_as_one_piece_of_a_sample_run(): void
     {
         $reader = new ShippedReaders()->all()[0];
         $core = $reader->coreRuleIn($this->app->make(ShellRuleRegistry::class));
@@ -42,6 +42,6 @@ final class RecordShippedSampleTest extends TestCase
 
         $runId = $this->journal->asOwner(new RecordShippedSampleCommand($requestId, $reader, $sample));
 
-        $this->assertSame(1, ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->parts()->count());
+        $this->assertSame(1, ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->segments()->count());
     }
 }

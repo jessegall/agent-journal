@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire\Fields;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Contracts\Docking\PartField;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Contracts\Docking\ElementField;
 use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field of plain text, escaped where it is drawn.
  */
-final readonly class TextField implements PartField
+final readonly class TextField implements ElementField
 {
     public function __construct(private string $name) {}
 
@@ -30,9 +30,9 @@ final readonly class TextField implements PartField
         return 'string';
     }
 
-    public function encode(DockPart $part, DestinationEncoder $destinations): mixed
+    public function encode(DockElement $element, DestinationEncoder $destinations): mixed
     {
-        $value = $part->{$this->name};
+        $value = $element->{$this->name};
 
         return (string) $value;
     }

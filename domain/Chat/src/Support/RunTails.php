@@ -6,8 +6,8 @@ namespace Domain\Chat\Support;
 
 use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use Domain\Chat\Data\EarlierOutputData;
 use Domain\Chat\Data\LaterOutputData;
 use Domain\Chat\Data\OutputBlockData;
@@ -17,9 +17,9 @@ use Domain\Chat\Enums\ConsoleStream;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 
 /**
- * The lines a run printed, read from the streams its last part wrote, standard output before standard error: its
- * newest lines, a page of the lines before those a terminal shows, or the lines after them. A run with no part, or a
- * part that wrote nothing, printed nothing.
+ * The lines a run printed, read from the streams its last segment wrote, standard output before standard error: its
+ * newest lines, a page of the lines before those a terminal shows, or the lines after them. A run with no segment, or a
+ * segment that wrote nothing, printed nothing.
  */
 final readonly class RunTails
 {
@@ -35,11 +35,11 @@ final readonly class RunTails
     public function __construct(private StoredOutput $output) {}
 
     /**
-     * The newest lines a run printed, read from every stream its last part wrote.
+     * The newest lines a run printed, read from every stream its last segment wrote.
      */
     public function of(ProcessRun $run, int $lineLimit): TerminalOutputData
     {
-        $last = $run->parts->sortBy(['syntax_node', 'attempt'])->last();
+        $last = $run->segments->sortBy(['syntax_node', 'attempt'])->last();
 
         if ($last === null) {
             return new TerminalOutputData($run->id, [], ConsoleStream::Stdout, null, null);
@@ -48,18 +48,24 @@ final readonly class RunTails
         $written = $this->writtenStreams($last);
 
         if ($written === []) {
-            return new TerminalOutputData($run->id, [], ConsoleStream::Stdout, null, $this->laterOf($run, $last, self::STREAMS));
+            $later = $this->laterOf($run, $last, self::STREAMS);
+
+            return new TerminalOutputData($run->id, [], ConsoleStream::Stdout, null, $later);
         }
 
         return $this->newest($run, $last, $written, $this->laterOf($run, $last, self::STREAMS), $lineLimit);
     }
 
     /**
-     * The newest lines one stream of a part printed.
+     * The newest lines one stream of a segment printed.
      */
-    public function ofStream(ProcessRun $run, PartRun $part, OutputStream $stream, int $lineLimit): TerminalOutputData
-    {
-        return $this->newest($run, $part, [$stream], $this->laterOf($run, $part, [$stream]), $lineLimit);
+    public function ofStream(
+        ProcessRun $run,
+        SegmentRun $segment,
+        OutputStream $stream,
+        int $lineLimit,
+    ): TerminalOutputData {
+        return $this->newest($run, $segment, [$stream], $this->laterOf($run, $segment, [$stream]), $lineLimit);
     }
 
     /**
@@ -67,8 +73,8 @@ final readonly class RunTails
      */
     public function before(ProcessRun $run, EarlierOutputData $earlier, int $lineLimit): TerminalOutputData
     {
-        $part = $this->partOf($run, $earlier->partId);
-        $page = $this->readBack($part, $earlier, $lineLimit);
+        $segment = $this->segmentOf($run, $earlier->segmentId);
+        $page = $this->readBack($segment, $earlier, $lineLimit);
         $stream = $this->streamOf($earlier->streams);
 
         return new TerminalOutputData($run->id, $page['blocks'], $stream, $page['earlier'], null);
@@ -79,39 +85,39 @@ final readonly class RunTails
      */
     public function after(ProcessRun $run, LaterOutputData $later): TerminalOutputData
     {
-        $part = $this->partOf($run, $later->partId);
+        $segment = $this->segmentOf($run, $later->segmentId);
         $blocks = [];
         $starts = [];
         $streams = [];
 
         foreach ($later->starts as $start) {
-            $read = $this->output->linesFrom($part, $start->stream, $start->byte);
+            $read = $this->output->linesFrom($segment, $start->stream, $start->byte);
             $blocks[] = new OutputBlockData($start->stream, $this->linesOf($read['text']), $read['isLastLineOpen']);
             $starts[] = new StreamPositionData($start->stream, $read['next']);
             $streams[] = $start->stream;
         }
 
-        $next = new LaterOutputData($run->id, $part->id, $starts);
+        $next = new LaterOutputData($run->id, $segment->id, $starts);
 
         return new TerminalOutputData($run->id, $blocks, $this->streamOf($streams), null, $next);
     }
 
     /**
-     * The newest lines of these streams of a part, read back from the end of the last of them, with where the newer
+     * The newest lines of these streams of a segment, read back from the end of the last of them, with where the newer
      * lines of the streams the terminal follows start.
      *
      * @param  non-empty-list<OutputStream>  $streams
      */
     private function newest(
         ProcessRun $run,
-        PartRun $part,
+        SegmentRun $segment,
         array $streams,
         LaterOutputData $later,
         int $lineLimit,
     ): TerminalOutputData {
         $lastStream = $streams[array_key_last($streams)];
-        $end = new EarlierOutputData($run->id, $part->id, $streams, $part->committedLengthOf($lastStream));
-        $page = $this->readBack($part, $end, $lineLimit);
+        $end = new EarlierOutputData($run->id, $segment->id, $streams, $segment->committedLengthOf($lastStream));
+        $page = $this->readBack($segment, $end, $lineLimit);
 
         return new TerminalOutputData($run->id, $page['blocks'], $this->streamOf($streams), $page['earlier'], $later);
     }
@@ -122,7 +128,7 @@ final readonly class RunTails
      *
      * @return array{blocks: list<OutputBlockData>, earlier: EarlierOutputData|null}
      */
-    private function readBack(PartRun $part, EarlierOutputData $position, int $lineLimit): array
+    private function readBack(SegmentRun $segment, EarlierOutputData $position, int $lineLimit): array
     {
         $streams = $position->streams;
         $before = $position->before;
@@ -131,11 +137,12 @@ final readonly class RunTails
 
         while ($streams !== [] && $count < $lineLimit) {
             $stream = $streams[array_key_last($streams)];
-            $page = $this->output->linesBefore($part, $stream, $before, $lineLimit - $count);
+            $page = $this->output->linesBefore($segment, $stream, $before, $lineLimit - $count);
             $lines = $this->linesOf($page['text']);
 
             if ($lines !== []) {
-                array_unshift($blocks, new OutputBlockData($stream, $lines, $this->isOpenAt($part, $stream, $before)));
+                $isOpen = $this->isOpenAt($segment, $stream, $before);
+                array_unshift($blocks, new OutputBlockData($stream, $lines, $isOpen));
                 $count += count($lines);
             }
 
@@ -146,7 +153,7 @@ final readonly class RunTails
             }
 
             array_pop($streams);
-            $before = $this->lengthOfLast($part, $streams);
+            $before = $this->lengthOfLast($segment, $streams);
         }
 
         return [
@@ -159,29 +166,29 @@ final readonly class RunTails
      * Whether lines read back from this byte end in a line still waiting for its newline: only a read from the
      * stream's end can.
      */
-    private function isOpenAt(PartRun $part, OutputStream $stream, int $endByte): bool
+    private function isOpenAt(SegmentRun $segment, OutputStream $stream, int $endByte): bool
     {
-        if ($endByte !== $part->committedLengthOf($stream)) {
+        if ($endByte !== $segment->committedLengthOf($stream)) {
             return false;
         }
 
-        return $this->output->openLineStart($part, $stream) < $endByte;
+        return $this->output->openLineStart($segment, $stream) < $endByte;
     }
 
     /**
-     * Where the newer lines of these streams of a part start.
+     * Where the newer lines of these streams of a segment start.
      *
      * @param  list<OutputStream>  $streams
      */
-    private function laterOf(ProcessRun $run, PartRun $part, array $streams): LaterOutputData
+    private function laterOf(ProcessRun $run, SegmentRun $segment, array $streams): LaterOutputData
     {
         $starts = [];
 
         foreach ($streams as $stream) {
-            $starts[] = new StreamPositionData($stream, $this->output->openLineStart($part, $stream));
+            $starts[] = new StreamPositionData($stream, $this->output->openLineStart($segment, $stream));
         }
 
-        return new LaterOutputData($run->id, $part->id, $starts);
+        return new LaterOutputData($run->id, $segment->id, $starts);
     }
 
     /**
@@ -193,37 +200,37 @@ final readonly class RunTails
             return null;
         }
 
-        return new EarlierOutputData($position->runId, $position->partId, $streams, $before);
+        return new EarlierOutputData($position->runId, $position->segmentId, $streams, $before);
     }
 
-    private function partOf(ProcessRun $run, string $partId): PartRun
+    private function segmentOf(ProcessRun $run, string $segmentId): SegmentRun
     {
-        return $run->parts->firstWhere('id', $partId) ?? throw DockSourceUnavailable::of('part', $partId);
+        return $run->segments->firstWhere('id', $segmentId) ?? throw DockSourceUnavailable::of('segment', $segmentId);
     }
 
     /**
      * @param  list<OutputStream>  $streams
      */
-    private function lengthOfLast(PartRun $part, array $streams): int
+    private function lengthOfLast(SegmentRun $segment, array $streams): int
     {
         if ($streams === []) {
             return 0;
         }
 
-        return $part->committedLengthOf($streams[array_key_last($streams)]);
+        return $segment->committedLengthOf($streams[array_key_last($streams)]);
     }
 
     /**
-     * The streams a part wrote anything to, in the order their lines are shown.
+     * The streams a segment wrote anything to, in the order their lines are shown.
      *
      * @return list<OutputStream>
      */
-    private function writtenStreams(PartRun $part): array
+    private function writtenStreams(SegmentRun $segment): array
     {
         $written = [];
 
         foreach (self::STREAMS as $stream) {
-            if ($part->committedLengthOf($stream) > 0) {
+            if ($segment->committedLengthOf($stream) > 0) {
                 $written[] = $stream;
             }
         }

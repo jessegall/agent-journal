@@ -7,7 +7,7 @@ namespace App\Http;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Process\Factory as ProcessFactory;
 
@@ -39,7 +39,7 @@ final readonly class InstalledVersion implements InstalledVersionContract
      */
     public function label(): string
     {
-        $installed = $this->files->pathIn(Place::Project, base_path('storage/installation/installed-version'));
+        $installed = $this->files->pathIn(RootFolder::Project, base_path('storage/installation/installed-version'));
 
         if ($this->files->exists($installed)) {
             return $this->cache->rememberForever(self::CACHE_KEY, fn () => $this->installedLabel($installed));

@@ -6,9 +6,9 @@ namespace Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\PartRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -26,7 +26,7 @@ final class StoredOutputRangeTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $bus = $this->app->make(CommandBus::class);
 
@@ -36,15 +36,15 @@ final class StoredOutputRangeTest extends TestCase
             );
         }
 
-        $part = PartRun::findLatestAttemptAt($run, 1);
+        $segment = SegmentRun::findLatestAttemptAt($run, 1);
         $output = $this->app->make(StoredOutput::class);
 
         $this->assertSame(
             ['lo wo', 'd!!', ''],
             [
-                $output->range($part, OutputStream::Stdout, 3, 5),
-                $output->range($part, OutputStream::Stdout, 10, 100),
-                $output->range($part, OutputStream::Stdout, 13, 5),
+                $output->range($segment, OutputStream::Stdout, 3, 5),
+                $output->range($segment, OutputStream::Stdout, 10, 100),
+                $output->range($segment, OutputStream::Stdout, 13, 5),
             ],
         );
     }
@@ -53,19 +53,19 @@ final class StoredOutputRangeTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Print', 'yes')
-            ->runningPart('Print', new PartKey(1, 1, 'yes'))
+            ->runningSegment('Print', new SegmentKey(1, 1, 'yes'))
             ->processRunCalled('Print');
         $line = str_repeat('y', 99)."\n";
         $text = str_repeat($line, 200).'open';
         $this->app->make(CommandBus::class)->run(
             new RecordRunChunkCommand($run->id, 1, 1, 'yes', OutputStream::Stdout, 0, base64_encode($text)),
         );
-        $part = PartRun::findLatestAttemptAt($run, 1);
+        $segment = SegmentRun::findLatestAttemptAt($run, 1);
         $output = $this->app->make(StoredOutput::class);
 
-        $back = $output->linesBefore($part, OutputStream::Stdout, 200 * 100, 1_000);
-        $on = $output->linesFrom($part, OutputStream::Stdout, 0);
-        $end = $output->linesFrom($part, OutputStream::Stdout, 199 * 100);
+        $back = $output->linesBefore($segment, OutputStream::Stdout, 200 * 100, 1_000);
+        $on = $output->linesFrom($segment, OutputStream::Stdout, 0);
+        $end = $output->linesFrom($segment, OutputStream::Stdout, 199 * 100);
 
         $this->assertSame(0, $back['before'] % 100);
         $this->assertSame(StoredOutput::TAIL_BYTE_LIMIT - StoredOutput::TAIL_BYTE_LIMIT % 100, 200 * 100 - $back['before']);
@@ -73,6 +73,6 @@ final class StoredOutputRangeTest extends TestCase
         $this->assertFalse($on['isLastLineOpen']);
         $this->assertTrue($end['isLastLineOpen']);
         $this->assertSame(200 * 100, $end['next']);
-        $this->assertSame(200 * 100, $output->openLineStart($part, OutputStream::Stdout));
+        $this->assertSame(200 * 100, $output->openLineStart($segment, OutputStream::Stdout));
     }
 }

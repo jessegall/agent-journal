@@ -18,7 +18,7 @@ use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -101,7 +101,7 @@ final class AccountSignInServiceTest extends TestCase
         $this->assertSame(SignInStatus::Complete, $attempt->status);
         $this->attemptId = $attempt->id;
         $account = Account::query()->findOrFail($attempt->result_account_id);
-        $folder = FilePath::in(Place::Accounts, $account->login_folder);
+        $folder = FilePath::in(RootFolder::Accounts, $account->login_folder);
         $file = basename($this->app->make(TestDriver::class)->credentialsFile());
         $this->journal->asGuest();
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);

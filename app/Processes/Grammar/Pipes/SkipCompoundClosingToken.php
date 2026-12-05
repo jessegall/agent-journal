@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\CompoundParts;
+use App\Processes\Grammar\CompoundProgress;
 use App\Processes\Grammar\Data\SourceRange;
 
 /**
@@ -18,11 +18,11 @@ final readonly class SkipCompoundClosingToken implements Pipe
     /**
      * @throws ShellGrammarStopped
      */
-    public function handle(CompoundParts $parts): CompoundParts
+    public function handle(CompoundProgress $segments): CompoundProgress
     {
-        $reading = $parts->toParse;
+        $reading = $segments->toParse;
         $cursor = $reading->cursor();
-        $start = $parts->range->start + $cursor->offset();
+        $start = $segments->range->start + $cursor->offset();
 
         if (! $cursor->is($reading->closing)) {
             $agentText = AgentText::of('core.shell.not_closed', ['construct' => $reading->name()]);
@@ -36,6 +36,6 @@ final readonly class SkipCompoundClosingToken implements Pipe
         $end = $cursor->currentEnd();
         $cursor->advance();
 
-        return $parts->closedAt(new SourceRange($start, $end));
+        return $segments->closedAt(new SourceRange($start, $end));
     }
 }

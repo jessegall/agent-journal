@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 
 /**
  * A longer text the journal's safe Markdown renderer turned into HTML, such as the skill a mark names, scrolling
  * within its height.
  */
-final readonly class RichText implements DockPart
+final readonly class RichText implements DockElement
 {
     public function __construct(public string $key, public string $html)
     {
-        PartKey::assertGiven($key, PartType::RichText);
+        ElementKey::assertGiven($key, ElementType::RichText);
     }
 
     public function key(): string
@@ -23,9 +23,9 @@ final readonly class RichText implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::RichText;
+        return ElementType::RichText;
     }
 
     public function children(): array

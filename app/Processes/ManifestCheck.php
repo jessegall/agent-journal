@@ -6,14 +6,14 @@ namespace App\Processes;
 
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Models\OutputChunk;
-use App\Processes\Models\PartRun;
+use App\Processes\Models\SegmentRun;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Collection;
 
 /**
- * Checks a part's stored output against its manifest: each stream's pieces run on from offset 0 with no gap, every
+ * Checks a segment's stored output against its manifest: each stream's pieces run on from offset 0 with no gap, every
  * stored file still matches its digest, and each stream ends where the recorder counted. A gap is Incomplete, a
  * changed file Corrupt.
  */
@@ -22,24 +22,24 @@ final readonly class ManifestCheck
     public function __construct(private Files $files) {}
 
     /**
-     * Whether the part captured its whole output and every stored piece of it still holds.
+     * Whether the segment captured its whole output and every stored piece of it still holds.
      */
-    public function isCaptureComplete(PartRun $part): bool
+    public function isCaptureComplete(SegmentRun $segment): bool
     {
-        return $part->capture_state->isComplete() && $this->stateOf($part)->isComplete();
+        return $segment->capture_state->isComplete() && $this->stateOf($segment)->isComplete();
     }
 
-    public function stateOf(PartRun $part): CaptureStatus
+    public function stateOf(SegmentRun $segment): CaptureStatus
     {
         $next = [];
         $state = CaptureStatus::Complete;
 
-        OutputChunk::query()->ofPartRun($part->id)->chunkById(500, function (
+        OutputChunk::query()->ofSegmentRun($segment->id)->chunkById(500, function (
             Collection $chunks,
         ) use (&$next, &$state): void {
             foreach ($chunks as $chunk) {
                 $stream = $chunk->stream->value;
-                $stored = FilePath::in(Place::ProcessOutput, $chunk->storage_path);
+                $stored = FilePath::in(RootFolder::ProcessOutput, $chunk->storage_path);
 
                 if ($chunk->offset !== ($next[$stream] ?? 0) || ! $this->files->exists($stored)) {
                     $state = $state === CaptureStatus::Corrupt ? $state : CaptureStatus::Incomplete;
@@ -51,7 +51,7 @@ final readonly class ManifestCheck
             }
         });
 
-        foreach ($part->stream_offsets as $stream => $counted) {
+        foreach ($segment->stream_offsets as $stream => $counted) {
             if (($next[$stream] ?? 0) !== $counted) {
                 $state = $state === CaptureStatus::Corrupt ? $state : CaptureStatus::Incomplete;
             }

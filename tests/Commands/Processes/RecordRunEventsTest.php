@@ -7,7 +7,7 @@ namespace Tests\Commands\Processes;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunLogicalResult;
@@ -29,7 +29,7 @@ final class RecordRunEventsTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $run->forceFill(['heartbeat_at' => null])->save();
 
@@ -45,7 +45,7 @@ final class RecordRunEventsTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'go build ./...')
-            ->runningPart('Build', new PartKey(1, 1, 'go'))
+            ->runningSegment('Build', new SegmentKey(1, 1, 'go'))
             ->processRunCalled('Build');
         $run->consumeFor('runner-key', (string) config('app.key'));
         $bus = $this->app->make(CommandBus::class);
@@ -67,7 +67,7 @@ final class RecordRunEventsTest extends TestCase
         $this->freezeTime();
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'go build ./...')
-            ->runningPart('Build', new PartKey(1, 1, 'go'))
+            ->runningSegment('Build', new SegmentKey(1, 1, 'go'))
             ->processRunCalled('Build');
         $run->consumeFor('runner-key', (string) config('app.key'));
 

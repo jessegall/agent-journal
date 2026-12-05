@@ -32,11 +32,11 @@ final class ModelFields
         $findings = ScanCache::findings(new ModelFieldScan(), DomainFiles::in($folders));
         $bases = DataExits::basesIn($folders);
         $bypasses = array_filter($findings, fn (string $finding) => self::bypassesResource($finding, $bases));
-        $places = array_map(self::placeOf(...), $bypasses);
-        $places = array_values(array_unique($places));
-        sort($places);
+        $locations = array_map(self::locationOf(...), $bypasses);
+        $locations = array_values(array_unique($locations));
+        sort($locations);
 
-        return $places;
+        return $locations;
     }
 
     /** @param array<string, array{base: string, needed: string}> $bases */
@@ -87,7 +87,7 @@ final class ModelFields
         return $type instanceof ReflectionNamedType ? $type->getName() : null;
     }
 
-    private static function placeOf(string $finding): string
+    private static function locationOf(string $finding): string
     {
         return explode('|', $finding, 4)[3];
     }

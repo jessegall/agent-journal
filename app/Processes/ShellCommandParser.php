@@ -6,17 +6,17 @@ namespace App\Processes;
 
 use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
-use App\Agents\Dtos\CommandPart;
+use App\Agents\Dtos\CommandSegment;
 use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Data\ShellTree;
 use App\Processes\Data\Word;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ShellCommand;
-use App\Processes\Enums\PartJoin;
+use App\Processes\Enums\SegmentJoin;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Dtos\Classification;
-use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\ShellEffect;
@@ -24,7 +24,7 @@ use App\Shell\Enums\ShellType;
 use App\Support\Syntax\TreeParser;
 
 /**
- * Reads a shell line through the syntax tree and the classifier: each executable part gets its program, arguments,
+ * Reads a shell line through the syntax tree and the classifier: each executable segment gets its program, arguments,
  * effect and type. It reads only the line, so no flag can make a command look safe, and a word known only at run time
  * leaves the line not fully read.
  */
@@ -43,14 +43,14 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
         $folder = (string) getcwd();
         $classification = $this->classifier->classify($tree, new ExecutionContext($dialect, $folder, $folder));
 
-        $parts = array_map(
-            fn (PartClassification $part) => $this->partOf($tree, $classification, $part),
-            $classification->parts,
+        $segments = array_map(
+            fn (SegmentClassification $segment) => $this->segmentOf($tree, $classification, $segment),
+            $classification->segments,
         );
 
         $hasBackgroundJob = array_any($tree->nodes, fn (ShellNode $node) => $node->type === NodeType::Background);
 
-        return new ShellCommand($line, $dialect, $this->outcomeOf($tree), $parts, $hasBackgroundJob);
+        return new ShellCommand($line, $dialect, $this->outcomeOf($tree), $segments, $hasBackgroundJob);
     }
 
     /**
@@ -59,7 +59,7 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
     private function outcomeOf(ShellTree $tree): ParseOutcome
     {
         $dynamic = array_any(
-            $tree->executableParts(),
+            $tree->executableSegments(),
             $this->hasExpansion(...),
         );
 
@@ -70,34 +70,37 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
         return ParseOutcome::Complete;
     }
 
-    private function partOf(ShellTree $tree, Classification $classification, PartClassification $part): CommandPart
-    {
-        $argv = $classification->argvOf($part);
+    private function segmentOf(
+        ShellTree $tree,
+        Classification $classification,
+        SegmentClassification $segment,
+    ): CommandSegment {
+        $argv = $classification->argvOf($segment);
         $arguments = array_slice($argv, 1);
-        $effect = $this->effectOf($classification, $part);
-        $join = $this->joinAfter($tree, $tree->node($part->node));
+        $effect = $this->effectOf($classification, $segment);
+        $join = $this->joinAfter($tree, $tree->node($segment->node));
 
-        return new CommandPart(
-            $part->program === null ? '' : $part->program->original,
+        return new CommandSegment(
+            $segment->program === null ? '' : $segment->program->original,
             $arguments,
             $effect,
-            $part->isKnown() ? $part->purpose : ShellType::Unknown,
-            $part->isKnown() && $part->isTestOrBuild(),
+            $segment->isKnown() ? $segment->purpose : ShellType::Unknown,
+            $segment->isKnown() && $segment->isTestOrBuild(),
             $join,
         );
     }
 
     /**
-     * How the part joins the command after it: the list operator of the nearest list in which it is not the last
+     * How the segment joins the command after it: the list operator of the nearest list in which it is not the last
      * command; the line's last command ends it.
      */
-    private function joinAfter(ShellTree $tree, ShellNode $node): PartJoin
+    private function joinAfter(ShellTree $tree, ShellNode $node): SegmentJoin
     {
         $current = $node;
 
         while (! $current->isRoot) {
             $parent = $tree->node($current->parent);
-            $join = $parent->type->partJoin();
+            $join = $parent->type->segmentJoin();
 
             if ($join !== null && ! $this->isLastChild($parent, $current)) {
                 return $join;
@@ -106,20 +109,20 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
             $current = $parent;
         }
 
-        return PartJoin::End;
+        return SegmentJoin::End;
     }
 
     /**
-     * An unknown part may do anything; a known one changes files when its own classes do, or when the syntax inside it
+     * An unknown segment may do anything; a known one changes files when its own classes do, or when the syntax inside it
      * does, such as a redirect that writes.
      */
-    private function effectOf(Classification $classification, PartClassification $part): ShellEffect
+    private function effectOf(Classification $classification, SegmentClassification $segment): ShellEffect
     {
-        if (! $part->isKnown()) {
+        if (! $segment->isKnown()) {
             return ShellEffect::Unknown;
         }
 
-        $facts = $classification->factsOf($part);
+        $facts = $classification->factsOf($segment);
 
         $changesFiles = array_any(
             $facts,
@@ -138,8 +141,8 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
         return $parent->children !== [] && $parent->children[count($parent->children) - 1] === $node->id;
     }
 
-    private function hasExpansion(ShellNode $part): bool
+    private function hasExpansion(ShellNode $segment): bool
     {
-        return array_any($part->words, fn (Word $word) => $word->hasExpansion());
+        return array_any($segment->words, fn (Word $word) => $word->hasExpansion());
     }
 }

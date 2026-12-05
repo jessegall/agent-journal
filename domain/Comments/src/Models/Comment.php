@@ -37,7 +37,7 @@ use Override;
  * @property CarbonImmutable $created_at
  * @property-read CommentAnchor|null $anchor
  * @property-read ActorReference $author
- * @property-read mixed $place_label
+ * @property-read mixed $location_label
  * @property-read mixed $target
  *
  * @mixin \Eloquent
@@ -123,7 +123,7 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
      *
      * @return Attribute<non-falsy-string, never>
      */
-    protected function placeLabel(): Attribute
+    protected function locationLabel(): Attribute
     {
         return Accessor::get(function () {
             if ($this->anchor === null) {

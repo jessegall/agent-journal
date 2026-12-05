@@ -8,7 +8,7 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\FrontMatter;
 use App\Support\MarkdownText;
-use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Data\MarkSubject;
 use Domain\Chat\Enums\MarkSubjectType;
@@ -28,14 +28,14 @@ final readonly class MarkContents
     public function __construct(private SkillRepository $skills) {}
 
     /**
-     * @return list<DockPart>
+     * @return list<DockElement>
      */
-    public function partsOf(MarkSnapshot $shown): array
+    public function elementsOf(MarkSnapshot $shown): array
     {
         $skill = $this->skillOf($shown->subject);
 
         if ($skill !== null) {
-            return $this->skillParts($skill);
+            return $this->skillElements($skill);
         }
 
         if ($shown->detail === '') {
@@ -64,9 +64,9 @@ final readonly class MarkContents
     }
 
     /**
-     * @return list<DockPart>
+     * @return list<DockElement>
      */
-    private function skillParts(SkillEntry $skill): array
+    private function skillElements(SkillEntry $skill): array
     {
         $body = FrontMatter::without($skill->rendered->markdown);
         $html = MarkdownText::body($body)->toSafeHtml();

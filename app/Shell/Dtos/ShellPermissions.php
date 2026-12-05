@@ -61,7 +61,7 @@ final class ShellPermissions extends Dto
     }
 
     /**
-     * Whether a part with these classes and this argv may run.
+     * Whether a segment with these classes and this argv may run.
      *
      * @param  list<string>  $argv
      */

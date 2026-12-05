@@ -21,7 +21,7 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     public function handle(RestartAgentCommand $command): Generator
     {
-        Agent::findLockedForPlacement($command->agentId);
+        Agent::findLockedForFolderChange($command->agentId);
         $session = AgentSession::findLiveOf($command->agentId);
 
         if ($session === null) {

@@ -18,12 +18,12 @@ use PhpParser\NodeFinder;
 
 $isApplying = in_array('--apply', $argv, true);
 $listFile = (string) (array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0] ?? '');
-$places = placesIn($listFile);
+$locations = locationsIn($listFile);
 $chosenNames = chosenNamesIn($argv);
 $sites = [];
 $listed = [];
 
-foreach ($places as $file => $lines) {
+foreach ($locations as $file => $lines) {
     [$found, $skipped] = sitesIn($file, $lines, $chosenNames);
     array_push($sites, ...$found);
     array_push($listed, ...$skipped);
@@ -69,8 +69,8 @@ function sitesIn(string $file, array $lines, array $chosenNames): array
             continue;
         }
 
-        $place = "{$file}:{$ternary->getStartLine()}";
-        $name = $chosenNames[$place] ?? nameOf($ternary);
+        $location = "{$file}:{$ternary->getStartLine()}";
+        $name = $chosenNames[$location] ?? nameOf($ternary);
         $statement = statementOf($ternary);
         $class = classOf($ternary);
         $method = enclosingMethodOf($ternary);
@@ -85,14 +85,14 @@ function sitesIn(string $file, array $lines, array $chosenNames): array
         };
 
         if ($reason !== null) {
-            $skipped[] = "{$place}\t{$reason}";
+            $skipped[] = "{$location}\t{$reason}";
 
             continue;
         }
 
         $sites[] = [
             'file' => $file,
-            'place' => $place,
+            'place' => $location,
             'ternary' => $ternary,
             'node' => $ternary,
             'name' => $name,

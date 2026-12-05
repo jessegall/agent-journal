@@ -10,16 +10,16 @@ use App\Access\Dtos\OutputVerdict;
 use App\Http\Data\Redirect;
 use App\Processes\Data\ShellTree;
 use App\Shell\Dtos\Classification;
-use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\StreamUse;
 
 /**
- * Refuses a command line that would hide the output of a check or build before anything starts: a pipe out of the part or anything around it, a redirect of its output or errors to a file or
+ * Refuses a command line that would hide the output of a check or build before anything starts: a pipe out of the segment or anything around it, a redirect of its output or errors to a file or
  * /dev/null, a closed stream, or a merge of its streams when its contract needs them apart. pipefail and ! skip
- * nothing; an input redirect and an ordinary part are never refused.
+ * nothing; an input redirect and an ordinary segment are never refused.
  */
 final readonly class OutputPolicy
 {
@@ -27,11 +27,11 @@ final readonly class OutputPolicy
     {
         $hidden = [];
 
-        foreach ($classification->parts as $part) {
-            if ($part->purpose->outputRequirement() === OutputRequirement::Full) {
+        foreach ($classification->segments as $segment) {
+            if ($segment->purpose->outputRequirement() === OutputRequirement::Full) {
                 $hidden = [
                     ...$hidden,
-                    ...$this->hiddenAround($classification->tree, $part),
+                    ...$this->hiddenAround($classification->tree, $segment),
                 ];
             }
         }
@@ -42,21 +42,21 @@ final readonly class OutputPolicy
     /**
      * @return list<HiddenOutput>
      */
-    private function hiddenAround(ShellTree $tree, PartClassification $part): array
+    private function hiddenAround(ShellTree $tree, SegmentClassification $segment): array
     {
-        $partNode = $part->nodeIn($tree);
-        $correction = $tree->withoutRedirects($partNode);
+        $segmentNode = $segment->nodeIn($tree);
+        $correction = $tree->withoutRedirects($segmentNode);
         $hidden = [];
-        $node = $partNode;
+        $node = $segmentNode;
 
         while (true) {
             foreach ($node->redirects as $redirect) {
-                $lost = $this->lostBy($redirect, $part);
+                $lost = $this->lostBy($redirect, $segment);
 
                 if ($lost !== []) {
                     $streams = implode(' and ', $lost);
                     $redirectText = $tree->textOf($redirect->range);
-                    $hidden[] = new HiddenOutput($part->node, $streams, $redirectText, $correction);
+                    $hidden[] = new HiddenOutput($segment->node, $streams, $redirectText, $correction);
                 }
             }
 
@@ -67,7 +67,7 @@ final readonly class OutputPolicy
             $parent = $tree->node($node->parent);
 
             if ($parent->type === NodeType::Pipeline && $this->isBeforeTheLastCommand($tree, $parent, $node)) {
-                $hidden[] = new HiddenOutput($part->node, 'output and exit status', 'the pipe', $correction);
+                $hidden[] = new HiddenOutput($segment->node, 'output and exit status', 'the pipe', $correction);
             }
 
             $node = $parent;
@@ -77,7 +77,7 @@ final readonly class OutputPolicy
     /**
      * @return list<string>
      */
-    private function lostBy(Redirect $redirect, PartClassification $part): array
+    private function lostBy(Redirect $redirect, SegmentClassification $segment): array
     {
         if (! in_array($redirect->descriptor, [1, 2], true)) {
             return [];
@@ -92,7 +92,7 @@ final readonly class OutputPolicy
         $merged = $redirect->type === RedirectType::DuplicateOutput;
 
         $requiresSeparateStreams = array_any(
-            $part->contracts,
+            $segment->contracts,
             fn ($contract) => $contract->output->streams === StreamUse::Separate,
         );
 

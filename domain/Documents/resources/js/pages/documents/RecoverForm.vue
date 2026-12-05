@@ -2,7 +2,7 @@
 import Input from "@components/form/Input.vue";
 import { useForm } from "@inertiajs/vue3";
 import { recoverDraft } from "@generated/routes/documents";
-import type { RecoverDraftPartData } from "@generated/types/documents";
+import type { RecoverDraftSectionData } from "@generated/types/documents";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
 import { formSendingHooks } from "@shared/usePageChanges";
@@ -11,7 +11,7 @@ import { formSendingHooks } from "@shared/usePageChanges";
  * A user recovers someone else's held draft, as a native part of the document's layout: it shows who holds it, when
  * it was last saved and the text that will be kept, and closes it at the version shown with a required reason.
  */
-const props = defineProps<RecoverDraftPartData>();
+const props = defineProps<RecoverDraftSectionData>();
 
 const form = useForm({
     token: props.held.token,

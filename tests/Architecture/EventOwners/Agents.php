@@ -103,7 +103,7 @@ return [
     ],
     AgentProjectsChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Agent::placeIn',
+        'owner' => 'Agent::workIn',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentProjectsChanged('agent', 'project', ['project'], 'global'),
@@ -179,7 +179,7 @@ return [
     ],
     TerminalSessionRegistered::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AgentSession::placeOnHostMachine',
+        'owner' => 'AgentSession::runInHostFolder',
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new TerminalSessionRegistered('session', 'folder'),

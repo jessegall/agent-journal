@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Data;
 
 use App\Records\Pages\Data\RecordCard;
-use App\Support\Data\TextPart;
+use App\Support\Data\TextExcerpt;
 use App\Support\Text\Data\TextAnchor;
 use Domain\Comments\Enums\CommentType;
 use Spatie\LaravelData\Attributes\Computed;
@@ -29,6 +29,6 @@ final class TextCommentLocation extends Data
     public function __construct(
         public readonly RecordCard $target,
         public readonly TextAnchor $anchor,
-        public readonly TextPart $part,
+        public readonly TextExcerpt $piece,
     ) {}
 }

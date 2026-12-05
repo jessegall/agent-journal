@@ -7,18 +7,18 @@ namespace App\Http\Pages\Run\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Processes\RunSnapshotReader;
 use App\Http\Requests\Processes\RunPageRequest;
-use App\Processes\Data\PartOutputData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\RunWindowData;
+use App\Processes\Data\SegmentOutputData;
 use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
 use Spatie\LaravelData\Optional;
 
 /**
- * The run the run page names: its live snapshot, the tail of every stream of every part and the problems of each
- * part's latest assessment; none when the viewer cannot see the run.
+ * The run the run page names: its live snapshot, the tail of every stream of every segment and the problems of each
+ * segment's latest assessment; none when the viewer cannot see the run.
  *
  * @extends Resolver<RunWindowData|Optional>
  */
@@ -27,12 +27,12 @@ final class RunWindowResolver extends Resolver
     private const int TAIL_LINES = 200;
 
     /**
-     * The most parts the run's window shows.
+     * The most segments the run's window shows.
      */
-    private const int SHOWN_PART_LIMIT = 20;
+    private const int SHOWN_SEGMENT_LIMIT = 20;
 
     /**
-     * The most output text the whole window shows; the parts past it show their counts without text.
+     * The most output text the whole window shows; the segments past it show their counts without text.
      */
     private const int SHOWN_BYTE_LIMIT = 65_536;
 
@@ -52,49 +52,57 @@ final class RunWindowResolver extends Resolver
 
         $snapshot = $this->snapshots->snapshot($runId);
         $run = ProcessRun::query()->forActor()->whereKey($snapshot->runId)->firstOrFail();
-        $parts = $run->parts()->limit(self::SHOWN_PART_LIMIT)->get();
+        $segments = $run->segments()->limit(self::SHOWN_SEGMENT_LIMIT)->get();
         $budget = self::SHOWN_BYTE_LIMIT;
 
-        $partOutputs = [];
+        $segmentOutputs = [];
 
-        // Each part's outputs spend what is left of the one byte budget, so the parts are read in turn.
-        foreach ($parts as $part) {
-            $outputs = $this->outputs($budget, $part);
-            $budget -= array_sum(array_map(fn (PartOutputData $output) => strlen($output->text), $outputs));
-            $partOutputs[$part->id] = $outputs;
+        // Each segment's outputs spend what is left of the one byte budget, so the segments are read in turn.
+        foreach ($segments as $segment) {
+            $outputs = $this->outputs($budget, $segment);
+            $budget -= array_sum(array_map(fn (SegmentOutputData $output) => strlen($output->text), $outputs));
+            $segmentOutputs[$segment->id] = $outputs;
         }
 
-        $problems = $parts->mapWithKeys(fn (PartRun $part) => [$part->id => $this->problemsOf($part)])->all();
+        $problems = $segments->mapWithKeys($this->problemsKeyedBySegment(...))->all();
 
         return new RunWindowData(
             $snapshot,
-            $partOutputs,
+            $segmentOutputs,
             $problems,
             $run->stop_reason,
         );
     }
 
     /**
-     * @return list<PartOutputData>
+     * @return list<SegmentOutputData>
      */
-    private function outputsOf(PartRun $part): array
+    private function outputsOf(SegmentRun $segment): array
     {
         $outputs = [];
 
-        foreach ($part->recordedStreams() as $stream) {
-            $tail = $this->output->tail($part, $stream, self::TAIL_LINES);
-            $outputs[] = new PartOutputData($stream->value, $tail['before'], $tail['end'], $tail['text']);
+        foreach ($segment->recordedStreams() as $stream) {
+            $tail = $this->output->tail($segment, $stream, self::TAIL_LINES);
+            $outputs[] = new SegmentOutputData($stream->value, $tail['before'], $tail['end'], $tail['text']);
         }
 
         return $outputs;
     }
 
     /**
+     * @return array<string, list<ProblemData>>
+     */
+    private function problemsKeyedBySegment(SegmentRun $segment): array
+    {
+        return [$segment->id => $this->problemsOf($segment)];
+    }
+
+    /**
      * @return list<ProblemData>
      */
-    private function problemsOf(PartRun $part): array
+    private function problemsOf(SegmentRun $segment): array
     {
-        $result = OutputAssessment::findLatestOf($part);
+        $result = OutputAssessment::findLatestOf($segment);
 
         if ($result === null) {
             return [];
@@ -104,14 +112,14 @@ final class RunWindowResolver extends Resolver
     }
 
     /**
-     * @return list<PartOutputData>
+     * @return list<SegmentOutputData>
      */
-    private function outputs(int $budget, PartRun $part): array
+    private function outputs(int $budget, SegmentRun $segment): array
     {
         if ($budget <= 0) {
             return [];
         }
 
-        return $this->outputsOf($part);
+        return $this->outputsOf($segment);
     }
 }

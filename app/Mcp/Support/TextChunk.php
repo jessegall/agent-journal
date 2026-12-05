@@ -40,25 +40,25 @@ final readonly class TextChunk
         int $byteLimit = self::BYTE_LIMIT,
     ): self {
         $lines = explode("\n", $text);
-        $parts = [];
+        $pieces = [];
         $bytes = 0;
         $line = $lineStart;
         $character = $characterStart;
 
-        while ($line <= count($lines) && count($parts) < self::MAX_LINES) {
+        while ($line <= count($lines) && count($pieces) < self::MAX_LINES) {
             $rest = mb_substr($lines[$line - 1], $character, null, self::ENCODING);
-            $capacity = $byteLimit - $bytes - (int) ($parts !== []);
+            $capacity = $byteLimit - $bytes - (int) ($pieces !== []);
 
             if ($capacity < 0) {
                 break;
             }
 
             if (strlen($rest) > $capacity) {
-                $part = mb_strcut($rest, 0, $capacity, self::ENCODING);
-                $parts[] = $part;
+                $piece = mb_strcut($rest, 0, $capacity, self::ENCODING);
+                $pieces[] = $piece;
 
-                $chunkText = implode("\n", $parts);
-                $nextCharacterIndex = $character + mb_strlen($part, self::ENCODING);
+                $chunkText = implode("\n", $pieces);
+                $nextCharacterIndex = $character + mb_strlen($piece, self::ENCODING);
 
                 return new self(
                     $chunkText,
@@ -70,12 +70,12 @@ final readonly class TextChunk
                 );
             }
 
-            $parts[] = $rest;
-            $bytes += strlen($rest) + (int) (count($parts) > 1);
+            $pieces[] = $rest;
+            $bytes += strlen($rest) + (int) (count($pieces) > 1);
             $line++;
             $character = 0;
         }
 
-        return new self(implode("\n", $parts), $lineStart, $characterStart, $line, 0, $line <= count($lines));
+        return new self(implode("\n", $pieces), $lineStart, $characterStart, $line, 0, $line <= count($lines));
     }
 }

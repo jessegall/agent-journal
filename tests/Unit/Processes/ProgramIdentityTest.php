@@ -59,9 +59,9 @@ final class ProgramIdentityTest extends TestCase
     public function test_a_word_known_only_at_run_time_is_an_unresolved_executable(): void
     {
         $tree = $this->parser()->parse('$TOOL --help', ShellDialect::Bash);
-        $part = $tree->executableParts()[0];
+        $segment = $tree->executableSegments()[0];
 
-        $result = new ProgramNames()->canonical($part->words[0], $part->id, []);
+        $result = new ProgramNames()->canonical($segment->words[0], $segment->id, []);
 
         $this->assertInstanceOf(UnresolvedFact::class, $result);
         $this->assertSame(UnresolvedType::UnresolvedExecutable, $result->type);
@@ -72,8 +72,8 @@ final class ProgramIdentityTest extends TestCase
      */
     private function program(string $line, array $spellings = []): ProgramIdentity
     {
-        $part = $this->parser()->parse($line, ShellDialect::Bash)->executableParts()[0];
-        $program = new ProgramNames()->canonical($part->words[0], $part->id, $spellings);
+        $segment = $this->parser()->parse($line, ShellDialect::Bash)->executableSegments()[0];
+        $program = new ProgramNames()->canonical($segment->words[0], $segment->id, $spellings);
         $this->assertInstanceOf(ProgramIdentity::class, $program);
 
         return $program;

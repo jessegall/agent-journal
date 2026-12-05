@@ -7,12 +7,12 @@ namespace App\Messages\Commands\StoreUpload;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Models\Upload;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Files;
 use Illuminate\Support\Str;
 
 /**
- * Moves the sent file from the temporary folder into the uploads place under a name of its own, and records it as the
+ * Moves the sent file from the temporary folder into the uploads root folder under a name of its own, and records it as the
  * actor's upload.
  */
 final readonly class StoreUploadHandler implements CommandHandler
@@ -24,8 +24,8 @@ final readonly class StoreUploadHandler implements CommandHandler
         $file = $command->file;
         $storedPath = strtolower((string) Str::ulid());
 
-        $received = $this->files->pathIn(Place::Temporary, $file->temporaryPath);
-        $stored = FilePath::in(Place::Uploads, $storedPath);
+        $received = $this->files->pathIn(RootFolder::Temporary, $file->temporaryPath);
+        $stored = FilePath::in(RootFolder::Uploads, $storedPath);
         $this->files->move($received, $stored);
 
         return Upload::create($command->dispatchedBy(), $file->name, $file->mimeType, $file->size, $storedPath)->id;

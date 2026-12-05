@@ -19,9 +19,9 @@ const filterTests: Record<ChatListFilter, (agent: AgentOptionData) => boolean> =
  * A text split around the first place the search matches it, so the match can be underlined; no match leaves it
  * whole in `before`.
  */
-export type MatchParts = { before: string; match: string; after: string };
+export type MatchPieces = { before: string; match: string; after: string };
 
-export function matchParts(text: string, search: string): MatchParts {
+export function matchPieces(text: string, search: string): MatchPieces {
     const query = search.trim().toLowerCase();
     const at = query === "" ? -1 : text.toLowerCase().indexOf(query);
 

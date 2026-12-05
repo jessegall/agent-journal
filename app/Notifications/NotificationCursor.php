@@ -27,13 +27,13 @@ final readonly class NotificationCursor
      */
     public static function read(string $text, string $scopeId): self
     {
-        $parts = CursorText::partsOf($text);
+        $pieces = CursorText::piecesOf($text);
 
-        if (count($parts) !== 2 || $parts[0] !== $scopeId || ! ctype_digit($parts[1])) {
+        if (count($pieces) !== 2 || $pieces[0] !== $scopeId || ! ctype_digit($pieces[1])) {
             throw NotificationCursorInvalid::create();
         }
 
-        return new self($scopeId, (int) $parts[1]);
+        return new self($scopeId, (int) $pieces[1]);
     }
 
     public function text(): string

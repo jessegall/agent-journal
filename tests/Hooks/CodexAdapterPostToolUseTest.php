@@ -10,10 +10,10 @@ use App\Drivers\Hooks\Enums\HookEvent;
 use App\Skills\Models\SkillReadEntry;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsHook;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
 use Tests\TestCase;
 
@@ -25,7 +25,7 @@ use Tests\TestCase;
 final class CodexAdapterPostToolUseTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     protected const array TABLES = ['agent_stacks', 'hook_calls', 'skill_generations', 'skill_reads'];
 
@@ -44,7 +44,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
 
     public function test_a_shell_line_that_printed_a_handed_skill_whole_records_it_as_read(): void
     {
-        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Lead')->refreshSkills();
         $session = $this->journal->sessionCalled('Lead');
         $folder = $this->app->make(SessionSkillService::class)->hand($session);

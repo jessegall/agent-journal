@@ -21,7 +21,7 @@ final class OutputChunkResource extends Resource
         #[Ulid]
         public readonly string $id,
         #[Ulid]
-        public readonly string $partRunId,
+        public readonly string $segmentRunId,
         public readonly OutputStream $stream,
         public readonly int $offset,
         public readonly int $length,

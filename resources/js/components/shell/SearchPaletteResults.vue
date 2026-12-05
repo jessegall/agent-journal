@@ -49,7 +49,7 @@ const groups = computed<HitGroup[]>(() => {
         byKey.set(hit.sourceKey, group);
     }
 
-    return [...byKey.values()].sort((first, second) => placeOf(sources, first.key) - placeOf(sources, second.key));
+    return [...byKey.values()].sort((first, second) => locationOf(sources, first.key) - locationOf(sources, second.key));
 });
 const isOneGroup = computed(() => props.search.within.value !== null || groups.value.length === 1);
 const words = computed(() => props.search.words.value.trim());
@@ -67,16 +67,16 @@ function sourceOf(key: string): PaletteSourceData | null {
     return props.search.sources.value.find((source) => source.key === key) ?? null;
 }
 
-function placeOf(sources: PaletteSourceData[], key: string): number {
-    const place = sources.findIndex((source) => source.key === key);
+function locationOf(sources: PaletteSourceData[], key: string): number {
+    const location = sources.findIndex((source) => source.key === key);
 
-    return place < 0 ? sources.length : place;
+    return location < 0 ? sources.length : location;
 }
 
 /**
  * The excerpt cut around the words without regard to case, so the matched part is marked as text, never as markup.
  */
-function partsOf(text: string): { text: string; matched: boolean }[] {
+function piecesOf(text: string): { text: string; matched: boolean }[] {
     const words = props.search.words.value.trim();
     const at = words === "" ? -1 : text.toLowerCase().indexOf(words.toLowerCase());
 
@@ -88,7 +88,7 @@ function partsOf(text: string): { text: string; matched: boolean }[] {
         { text: text.slice(0, at), matched: false },
         { text: text.slice(at, at + words.length), matched: true },
         { text: text.slice(at + words.length), matched: false },
-    ].filter((part) => part.text !== "");
+    ].filter((piece) => piece.text !== "");
 }
 
 function press(key: string): void {
@@ -128,8 +128,8 @@ defineExpose({ press, listId, activeId });
                         reply?.directOpenLabel
                     }}</MenuItem>
                 </template>
-                <template v-for="(group, place) in groups" :key="group.key">
-                    <template v-if="place > 0">
+                <template v-for="(group, location) in groups" :key="group.key">
+                    <template v-if="location > 0">
                         <MenuSeparator />
                     </template>
                     <MenuGroup :label="group.source?.label ?? group.hits[0].sourceLabel" :hides-label="isOneGroup">
@@ -142,11 +142,11 @@ defineExpose({ press, listId, activeId });
                             >
                                 <template #leading><Icon :name="group.source?.icon ?? 'records'" :size="13" /></template>
                                 <span class="truncate"
-                                    ><template v-for="(part, index) in partsOf(hit.title)" :key="index"
-                                        ><template v-if="part.matched"
-                                            ><mark class="bg-transparent font-semibold text-text">{{ part.text }}</mark></template
+                                    ><template v-for="(piece, index) in piecesOf(hit.title)" :key="index"
+                                        ><template v-if="piece.matched"
+                                            ><mark class="bg-transparent font-semibold text-text">{{ piece.text }}</mark></template
                                         ><template v-else
-                                            ><span>{{ part.text }}</span></template
+                                            ><span>{{ piece.text }}</span></template
                                         ></template
                                     ></span
                                 >

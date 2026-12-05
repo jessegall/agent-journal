@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
-use App\Agents\Dtos\CommandPart;
+use App\Agents\Dtos\CommandSegment;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\ShellType;
 use Spatie\LaravelData\Dto;
 
 /**
- * A shell line as the Processes parser read it: the source, its dialect, how far the parse got, and its parts.
+ * A shell line as the Processes parser read it: the source, its dialect, how far the parse got, and its segments.
  */
 final class ShellCommand extends Dto
 {
     /**
-     * @param  list<CommandPart>  $parts  each simple command of the line, in order
+     * @param  list<CommandSegment>  $segments  each simple command of the line, in order
      */
     public function __construct(
         public readonly string $source,
         public readonly ShellDialect $dialect,
         public readonly ParseOutcome $outcome,
-        public readonly array $parts,
+        public readonly array $segments,
         // Whether the line sends a command to the background with &.
         public readonly bool $hasBackgroundJob = false,
     ) {}
@@ -37,8 +37,8 @@ final class ShellCommand extends Dto
             return true;
         }
 
-        foreach ($this->parts as $part) {
-            if ($part->effect->changesFiles()) {
+        foreach ($this->segments as $segment) {
+            if ($segment->effect->changesFiles()) {
                 return true;
             }
         }
@@ -47,17 +47,17 @@ final class ShellCommand extends Dto
     }
 
     /**
-     * Whether the line belongs in start_process: a part runs a test or a build and every part is known, so a line
-     * with an unknown part keeps the remedy of its unknown command first.
+     * Whether the line belongs in start_process: a segment runs a test or a build and every segment is known, so a line
+     * with an unknown segment keeps the remedy of its unknown command first.
      */
     public function needsStartProcess(): bool
     {
         return $this->hasTestOrBuild()
-            && ! $this->hasUnknownPart();
+            && ! $this->hasUnknownSegment();
     }
 
     /**
-     * Whether running the line only reads: the parser read it whole and no part of it changes files or could.
+     * Whether running the line only reads: the parser read it whole and no segment of it changes files or could.
      */
     public function readsOnly(): bool
     {
@@ -65,24 +65,24 @@ final class ShellCommand extends Dto
     }
 
     /**
-     * The programs of the parts no rule knows, each once, in order.
+     * The programs of the segments no rule knows, each once, in order.
      *
      * @return list<string>
      */
     public function unknownPrograms(): array
     {
-        $unknown = array_filter($this->parts, fn (CommandPart $part) => $part->type === ShellType::Unknown);
+        $unknown = array_filter($this->segments, fn (CommandSegment $segment) => $segment->type === ShellType::Unknown);
 
-        return array_values(array_unique(array_map(fn (CommandPart $part) => $part->program, $unknown)));
+        return array_values(array_unique(array_map(fn (CommandSegment $segment) => $segment->program, $unknown)));
     }
 
     private function hasTestOrBuild(): bool
     {
-        return array_any($this->parts, fn (CommandPart $part) => $part->isTestOrBuild);
+        return array_any($this->segments, fn (CommandSegment $segment) => $segment->isTestOrBuild);
     }
 
-    private function hasUnknownPart(): bool
+    private function hasUnknownSegment(): bool
     {
-        return array_any($this->parts, fn (CommandPart $part) => $part->type === ShellType::Unknown);
+        return array_any($this->segments, fn (CommandSegment $segment) => $segment->type === ShellType::Unknown);
     }
 }

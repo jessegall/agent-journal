@@ -14,7 +14,7 @@ use SensitiveParameter;
 use SplFileInfo;
 
 /**
- * Writes at a real path already confined to its place: a whole file replaced atomically, a file created only when
+ * Writes at a real path already confined to its root folder: a whole file replaced atomically, a file created only when
  * none is there, a line appended under a lock. A new file has its mode from the moment it appears.
  */
 final readonly class FileWriter

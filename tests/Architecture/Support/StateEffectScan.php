@@ -58,7 +58,7 @@ final readonly class StateEffectScan implements FileScan
 
         $inStates = str_contains($file->path, '/States/');
 
-        foreach ($finder->find($file->statements, fn (Node $node) => self::isStatePart($node, $inStates)) as $type) {
+        foreach ($finder->find($file->statements, fn (Node $node) => self::isStatePiece($node, $inStates)) as $type) {
             /** @var Stmt\Class_|Stmt\Trait_ $type */
             $name = self::identifier($type->name);
 
@@ -75,7 +75,7 @@ final readonly class StateEffectScan implements FileScan
     /**
      * A class extending the base state, or a trait kept beside the states for them to share.
      */
-    private static function isStatePart(Node $node, bool $isInStates): bool
+    private static function isStatePiece(Node $node, bool $isInStates): bool
     {
         if ($node instanceof Stmt\Trait_) {
             return $isInStates;

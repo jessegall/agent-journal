@@ -7,11 +7,11 @@ namespace App\Sharing\Support\Gateways;
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Enums\GatewayAddressCheck;
 use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Shell\Attributes\OutsideThePlaces;
+use App\Shell\Attributes\OutsideTheRootFolders;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
-use App\Support\Files\Enums\PlaceExemption;
+use App\Support\Files\Enums\RootFolder;
+use App\Support\Files\Enums\RootFolderExemption;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpClient;
@@ -49,7 +49,7 @@ final readonly class NgrokGateway implements ShareGateway
         private Files $files,
     ) {}
 
-    #[OutsideThePlaces(PlaceExemption::GatewayBinary)]
+    #[OutsideTheRootFolders(RootFolderExemption::GatewayBinary)]
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
         if (! is_file($this->binary) || ! is_executable($this->binary)) {
@@ -68,7 +68,7 @@ final readonly class NgrokGateway implements ShareGateway
             $problems[] = 'The ngrok authtoken is not stored for the journal.';
         }
 
-        if (! $this->files->isFolder($this->files->pathIn(Place::SharingTunnels, $this->configFolder))) {
+        if (! $this->files->isFolder($this->files->pathIn(RootFolder::SharingTunnels, $this->configFolder))) {
             $problems[] = "The journal's ngrok configuration folder does not exist.";
         }
 
@@ -181,7 +181,7 @@ final readonly class NgrokGateway implements ShareGateway
      */
     private function writeConfiguration(string $authtoken): string
     {
-        $file = $this->files->pathIn(Place::SharingTunnels, $this->configFolder)->child('ngrok.yml');
+        $file = $this->files->pathIn(RootFolder::SharingTunnels, $this->configFolder)->child('ngrok.yml');
         $quotedAuthtoken = json_encode($authtoken, JSON_THROW_ON_ERROR);
 
         $this->files->write($file, <<<YAML

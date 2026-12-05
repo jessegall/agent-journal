@@ -12,7 +12,7 @@ use App\Bus\Command;
 use App\Support\Eloquent\Contracts\Identifiable;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Dtos\DockDefinition;
-use Domain\Chat\Policies\DockPlacementPolicy;
+use Domain\Chat\Policies\DockEntryPolicy;
 use Domain\Chat\Support\Cards\DockIdentity;
 
 /**
@@ -23,7 +23,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(DockPlacementPolicy::class, AccessType::Edit)]
+#[Authorize(DockEntryPolicy::class, AccessType::Edit)]
 final readonly class DockSourceCommand extends Command
 {
     public DockIdentity $source;

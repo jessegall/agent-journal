@@ -21,7 +21,7 @@ final readonly class HookReplyScan implements FileScan
 {
     private const array DECISIONS = ['allow', 'deny', 'rewrite', 'delegate'];
 
-    private const array REPLY_PARTS = ['MessageLine', 'ContextLine', 'HookAnswer'];
+    private const array REPLY_PIECES = ['MessageLine', 'ContextLine', 'HookAnswer'];
 
     public function key(): string
     {
@@ -59,7 +59,7 @@ final readonly class HookReplyScan implements FileScan
         if ($node instanceof Expr\New_ && $node->class instanceof Node\Name) {
             $made = $node->class->getLast();
 
-            return in_array($made, self::REPLY_PARTS, true) ? "makes a {$made}" : null;
+            return in_array($made, self::REPLY_PIECES, true) ? "makes a {$made}" : null;
         }
 
         return null;

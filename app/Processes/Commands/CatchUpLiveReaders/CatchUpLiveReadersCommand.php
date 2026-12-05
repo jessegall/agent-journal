@@ -9,7 +9,7 @@ use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 
 /**
- * The journal reads on every recently written part whose live reader may have missed a chunk, the last one too.
+ * The journal reads on every recently written segment whose live reader may have missed a chunk, the last one too.
  *
  * @extends Command<int>
  */

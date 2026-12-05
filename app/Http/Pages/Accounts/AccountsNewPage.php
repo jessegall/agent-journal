@@ -23,6 +23,6 @@ class AccountsNewPage extends AccountsPage
 
     protected function slotComponent(): PageComponentData
     {
-        return new PageComponentData(null, 'pages/accounts/partials/AddAccountPart');
+        return new PageComponentData(null, 'pages/accounts/partials/AddAccountSection');
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Enums;
 
 /**
- * Why a reader keeps a position in a part: reading it live as output arrives, or replaying its retained bytes.
+ * Why a reader keeps a position in a segment: reading it live as output arrives, or replaying its retained bytes.
  */
 enum PositionPurpose: string
 {

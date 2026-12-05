@@ -18,18 +18,18 @@ final class ExplanationData extends Data
     /**
      * @param  list<ExplainedNodeData>  $nodes
      * @param  list<string>  $requiredClasses  the union of every class the command needs
-     * @param  list<HeldPartData>  $held  the parts the journal will not run yet, each with its command request
+     * @param  list<HeldSegmentData>  $held  the segments the journal will not run yet, each with its command request
      */
     public function __construct(
         public readonly string $outcome,
         public readonly string|null $diagnostic,
         public readonly int|null $diagnosticPosition,
-        public readonly int $executableParts,
+        public readonly int $executableSegments,
         #[DataCollectionOf(ExplainedNodeData::class)]
         public readonly array $nodes,
         public readonly array $requiredClasses = [],
         public readonly bool $isKnown = true,
-        #[DataCollectionOf(HeldPartData::class)]
+        #[DataCollectionOf(HeldSegmentData::class)]
         public readonly array $held = [],
         public readonly string $notice = '',
     ) {}

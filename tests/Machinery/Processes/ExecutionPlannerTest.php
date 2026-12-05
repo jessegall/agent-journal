@@ -15,7 +15,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The planner lowers the tree admission judged: each child shell's parts take numbers of their own, and a form the
+ * The planner lowers the tree admission judged: each child shell's segments take numbers of their own, and a form the
  * runner cannot run as written is refused before anything starts.
  */
 #[TestsMachinery(ExecutionPlanner::class)]
@@ -27,7 +27,7 @@ final class ExecutionPlannerTest extends TestCase
     /** A here-document body with a dollar sign that a quoted delimiter keeps as written. */
     private const string HERE_BODY = "price \$5\n";
 
-    public function test_two_child_shells_never_share_a_part_number(): void
+    public function test_two_child_shells_never_share_a_segment_number(): void
     {
         $nodes = $this->nodesOf($this->plan("sh -c 'pwd' && sh -c 'pwd'")->root);
 
@@ -35,7 +35,7 @@ final class ExecutionPlannerTest extends TestCase
     }
 
     /**
-     * A build's part runs as its rule's operation, the name its reader and approvals use; any other command as its
+     * A build's segment runs as its rule's operation, the name its reader and approvals use; any other command as its
      * program.
      */
     public function test_a_build_runs_as_its_rules_operation_and_a_plain_command_as_its_program(): void

@@ -11,7 +11,7 @@ namespace App\Shell\Enums;
 enum AnalysisLimit: int
 {
     case SourceBytes = 65_536;
-    case ExecutableParts = 1_024;
+    case ExecutableSegments = 1_024;
     case Depth = 32;
     case Milliseconds = 100;
 
@@ -30,7 +30,7 @@ enum AnalysisLimit: int
     {
         return match ($this) {
             self::SourceBytes => intdiv($this->value, 1_024).' KiB',
-            self::ExecutableParts => $this->value.' executable parts',
+            self::ExecutableSegments => $this->value.' executable segments',
             self::Depth => 'depth '.$this->value,
             self::Milliseconds => $this->value.' ms',
         };

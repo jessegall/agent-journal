@@ -6,7 +6,7 @@ namespace App\Support\Bootstrap;
 
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FolderEntry;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\ProjectCode;
 
 /**
@@ -21,7 +21,7 @@ final readonly class CoreListenerFolders
     public static function all(): array
     {
         $code = ProjectCode::current();
-        $folders = $code->folder(FilePath::in(Place::Project, 'app/*/Listeners'));
+        $folders = $code->folder(FilePath::in(RootFolder::Project, 'app/*/Listeners'));
 
         $entries = array_filter(iterator_to_array($folders, false), fn (FolderEntry $entry) => $entry->isFolder());
 

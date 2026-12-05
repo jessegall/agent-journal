@@ -20,7 +20,7 @@ final class TestJournalRequestsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_an_unknown_actor_leaves_the_actor_in_place(): void
+    public function test_an_unknown_actor_leaves_the_actor_unchanged(): void
     {
         $this->journal->owner()->agent('Ada')->actAs('Ada');
 

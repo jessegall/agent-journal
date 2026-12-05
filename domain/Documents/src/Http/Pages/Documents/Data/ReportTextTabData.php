@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Data;
 
-use Domain\Comments\Data\RecordCommentsPartData;
+use Domain\Comments\Data\RecordCommentsSectionData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +16,6 @@ final class ReportTextTabData extends Data
 {
     public function __construct(
         public readonly bool $isPublic,
-        public readonly RecordCommentsPartData $comments,
+        public readonly RecordCommentsSectionData $comments,
     ) {}
 }

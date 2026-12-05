@@ -12,7 +12,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 
@@ -55,7 +55,7 @@ final readonly class AgentUserService
             return (int) $this->configured;
         }
 
-        $record = FilePath::in(Place::Accounts, self::RECORD);
+        $record = FilePath::in(RootFolder::Accounts, self::RECORD);
         $kept = $this->files->readWhenPresent($record)->filter(ctype_digit(...));
 
         if ($kept->isDefined()) {
@@ -75,7 +75,7 @@ final readonly class AgentUserService
     private function probe(): int
     {
         $name = Str::lower(Str::random(12));
-        $folder = FilePath::in(Place::Accounts, self::PROBE_FOLDER."/{$name}");
+        $folder = FilePath::in(RootFolder::Accounts, self::PROBE_FOLDER."/{$name}");
         $this->files->makeFolder($folder, Permissions::Open);
         $this->folders->buildProjectHelperImage();
 

@@ -7,21 +7,21 @@ namespace App\Processes;
 use App\Agents\Exceptions\FileUnwritable;
 use App\Bus\Results\ResultFrames;
 use App\Processes\Dtos\CapturedChunk;
-use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Exceptions\FileExists;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Processes\Models\OutputChunk;
-use App\Processes\Models\PartRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
 use App\Processes\Support\Reads\Dtos\OutputPosition;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 /**
- * Keeps every byte a part writes on the private process-output disk: each piece is
+ * Keeps every byte a segment writes on the private process-output disk: each piece is
  * written append-only to its own file and synced before its row is created, so a row never points at bytes that are
  * not stored. Bytes are stored raw: binary data and carriage returns stay as written.
  */
@@ -34,26 +34,26 @@ final readonly class OutputRecorder implements OutputRecorderContract
     public function append(CapturedChunk $chunk): OutputPosition
     {
         $stream = $chunk->stream->value;
-        $offset = $chunk->part->stream_offsets[$stream] ?? 0;
+        $offset = $chunk->segment->stream_offsets[$stream] ?? 0;
 
-        $relative = "{$chunk->part->process_run_id}/{$chunk->part->id}/{$stream}/".str_pad(
+        $relative = "{$chunk->segment->process_run_id}/{$chunk->segment->id}/{$stream}/".str_pad(
             (string) $offset,
             20,
             '0',
             STR_PAD_LEFT,
         ).'.chunk';
 
-        $this->write(FilePath::in(Place::ProcessOutput, $relative), $chunk->bytes);
+        $this->write(FilePath::in(RootFolder::ProcessOutput, $relative), $chunk->bytes);
         $stored = OutputChunk::create($chunk, $offset, $relative);
-        $chunk->part->captureUpTo($stored);
-        $this->replies->afterCommit(new OutputChunkCommitted($chunk->part->id, $stream, $offset, $stored->length));
+        $chunk->segment->captureUpTo($stored);
+        $this->replies->afterCommit(new OutputChunkCommitted($chunk->segment->id, $stream, $offset, $stored->length));
 
         return new OutputPosition($chunk->stream, $offset + $stored->length);
     }
 
-    public function finish(PartRun $part, PartEnd $end): void
+    public function finish(SegmentRun $segment, SegmentEnd $end): void
     {
-        $part->markCapture($this->manifest->stateOf($part));
+        $segment->markCapture($this->manifest->stateOf($segment));
     }
 
     /**

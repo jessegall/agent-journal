@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Cards;
 
 use App\Http\Enums\Emphasis;
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 
 /**
  * A button that opens a page its owner declared; the page checks the viewer's access again as it opens.
  */
-final readonly class Button implements DockPart
+final readonly class Button implements DockElement
 {
     public function __construct(
         public string $key,
@@ -19,7 +19,7 @@ final readonly class Button implements DockPart
         public Emphasis $emphasis,
         public DockDestination $target,
     ) {
-        PartKey::assertGiven($key, PartType::Button);
+        ElementKey::assertGiven($key, ElementType::Button);
     }
 
     public function key(): string
@@ -27,9 +27,9 @@ final readonly class Button implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::Button;
+        return ElementType::Button;
     }
 
     public function children(): array

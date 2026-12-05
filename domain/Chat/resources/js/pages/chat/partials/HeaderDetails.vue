@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DockHeader } from "@shared/dockCards";
-import DockPart from "../../../components/dock/DockPart.vue";
+import DockElement from "../../../components/dock/DockElement.vue";
 
 /**
  * The small facts a card's owner puts in its header beside its state, such as how long it ran and how it ended, one
@@ -15,7 +15,7 @@ defineProps<{ header: DockHeader; path: string }>();
             <template v-if="index > 0">
                 <span aria-hidden="true">·</span>
             </template>
-            <DockPart :node="detail" :path="`${path}/${detail.key}`" />
+            <DockElement :node="detail" :path="`${path}/${detail.key}`" />
         </template>
     </span>
 </template>

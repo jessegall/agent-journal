@@ -50,7 +50,7 @@ final class PlanFixturesTest extends TestCase
         $this->assertTrue($plans->createPlan('Release')->is($plans->planCalled('Release')));
     }
 
-    public function test_a_task_placed_in_a_phase_stands_at_its_place(): void
+    public function test_a_task_put_in_a_phase_stands_at_its_position(): void
     {
         $this->journal->owner();
 
@@ -64,7 +64,7 @@ final class PlanFixturesTest extends TestCase
         $this->journal->fixtures(PlanFixtures::class)
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
-                ->addPhase('Build')->withPhase('Build', fn (TestPhase $phase) => $phase->place($task)))
+                ->addPhase('Build')->withPhase('Build', fn (TestPhase $phase) => $phase->withTasks($task)))
             ->withPhase('Build', fn (TestPhase $phase) => $phase->assertTask($task, 1));
     }
 
@@ -77,7 +77,7 @@ final class PlanFixturesTest extends TestCase
             TestPlan $release,
         ) => $release
             ->addPhase('Build')
-            ->withPhase('Build', fn (TestPhase $phase) => $phase->place($plan))));
+            ->withPhase('Build', fn (TestPhase $phase) => $phase->withTasks($plan))));
 
         $phaseTask = PhaseTask::query()->count();
         $this->assertSame(0, $phaseTask);
@@ -126,7 +126,7 @@ final class PlanFixturesTest extends TestCase
         $this->assertSame($this->journal->ownerUser()->id, $plans->planCalled('Done')->creator_id);
     }
 
-    public function test_tasks_placed_in_a_phase_stand_in_the_order_given(): void
+    public function test_tasks_put_in_a_phase_stand_in_the_order_given(): void
     {
         $this->journal->owner();
 
@@ -148,7 +148,7 @@ final class PlanFixturesTest extends TestCase
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $plan) => $plan->addPhase('Work'))
             ->withPhase('Work', fn (TestPhase $phase) => $phase
-                ->place($first, $second)->assertTask($first, 1)->assertTask($second, 2));
+                ->withTasks($first, $second)->assertTask($first, 1)->assertTask($second, 2));
     }
 
     public function test_a_phase_added_by_the_plans_name_takes_its_next_number_and_holds_the_tasks_placed_in_it(): void
@@ -166,7 +166,7 @@ final class PlanFixturesTest extends TestCase
             ->plan('Release')
             ->addPhaseTo('Release', 'Design')
             ->addPhaseTo('Release', 'Build', 'Build it')
-            ->placeIn('Build', $task);
+            ->addTasksToPhase('Build', $task);
 
         $plans
             ->withPhase('Design', fn (TestPhase $phase) => $phase->assertNumberIn($plans->planCalled('Release'), 1))

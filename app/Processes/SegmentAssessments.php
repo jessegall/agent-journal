@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes;
+
+use App\Bus\Results\ResultFrames;
+use App\Processes\Data\OutputProblem;
+use App\Processes\Dtos\ApprovedPair;
+use App\Processes\Events\EvidenceFoundInvalid;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ReaderPosition;
+use App\Processes\Models\ReaderRevision;
+use App\Processes\Models\SegmentRun;
+use App\Shell\ActiveRules;
+
+/**
+ * Assesses an ended segment with the active approved pair of its operation: the reader replayed over the retained bytes
+ * from the first byte into its own position, the validator, a new assessment linked to the one it replaces, and a
+ * receipt only from a valid one. Nothing is run again.
+ */
+final readonly class SegmentAssessments
+{
+    public function __construct(
+        private ActiveRules $rules,
+        private ReaderReplay $replays,
+        private EvidenceValidator $validator,
+        private ReceiptPublisher $publisher,
+        private ResultFrames $replies,
+        private RunUpdates $updates,
+    ) {}
+
+    /**
+     * The approved pair of the segment's operation, or none when it is no check with an approved proven reader.
+     *
+     * @return list<ApprovedPair>
+     */
+    public function pairOf(SegmentRun $segment): array
+    {
+        $approved = $this->rules->approvedFor($segment->operation);
+
+        if ($approved === []
+            || $approved[0]->payload->contracts === []
+            || $approved[0]->reader_approvals->items() === []) {
+            return [];
+        }
+
+        $reader = ReaderRevision::query()->findOrFail($approved[0]->reader_approvals->items()[0]->readerRevisionId);
+
+        return [new ApprovedPair($approved[0], $approved[0]->payload->contracts[0], $reader)];
+    }
+
+    /**
+     * The receipt id of the new assessment, or empty when it found problems.
+     */
+    public function assess(SegmentRun $segment, ApprovedPair $pair): string
+    {
+        $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
+        $readerPosition = ReaderPosition::findReplayOf($segment, $pair->reader, $replayed->consumed);
+        $readerPosition->rewindTo($replayed->consumed);
+        $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
+        $run = ProcessRun::findForAnyActor($segment->process_run_id);
+        $result = OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation);
+        $this->updates->settled($segment);
+
+        if (! $validation->isValid()) {
+            $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $validation->problems);
+
+            $actor = $run->author();
+
+            $invalid = new EvidenceFoundInvalid($result->id, $segment->id, $actor, $codes);
+            $this->replies->afterCommit($invalid);
+
+            return '';
+        }
+
+        return $this->publisher->publish($this->validator->verify($result))->id;
+    }
+}

@@ -130,7 +130,7 @@ function loadDock(token: string): void {
                     :load-more="loadDock"
                     protected-prop="editorConversation"
                     :editor-working-version="workingVersion"
-                    :editor-placement="editor.placement ?? undefined"
+                    :editor-position="editor.position ?? undefined"
                 />
                 <template v-if="hasTests">
                     <div class="flex justify-end border-t border-line px-4 py-2">

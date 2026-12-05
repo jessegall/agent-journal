@@ -10,7 +10,7 @@ namespace Tests\Architecture\Support\EntryPoints;
  */
 final readonly class EntryPoint
 {
-    public function __construct(public EntryType $type, public string $name, public string $testPlace) {}
+    public function __construct(public EntryType $type, public string $name, public string $testLocation) {}
 
     /**
      * The folder of this type's tests in core or in the domain the class belongs to.
@@ -25,8 +25,8 @@ final readonly class EntryPoint
     /**
      * Whether a test file sits where this entry's test belongs.
      */
-    public function isTestPlace(string $file): bool
+    public function isTestLocation(string $file): bool
     {
-        return $this->type->hasTestFile() ? $file === $this->testPlace : str_starts_with($file, "{$this->testPlace}/");
+        return $this->type->hasTestFile() ? $file === $this->testLocation : str_starts_with($file, "{$this->testLocation}/");
     }
 }

@@ -14,14 +14,14 @@ use App\Support\Files;
 use App\Support\Files\ClosedFolders;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\DepthTooDeep;
 use App\Support\Files\FileContents;
 use App\Support\Files\FileWriter;
 use App\Support\Files\FolderWalker;
 use App\Support\Files\PathConfinement;
-use App\Support\Files\PlaceRoots;
-use App\Support\Files\PlaceRootSettings;
+use App\Support\Files\RootFolderPaths;
+use App\Support\Files\RootFolderSettings;
 use App\Support\ProjectCode;
 use Illuminate\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
@@ -48,33 +48,33 @@ mkdir($folder.'/deep/'.implode('/', array_map(fn (int $level) => "level-{$level}
 // A file changed within the last second is never kept, so the files settle first.
 sleep(2);
 
-$config = new Repository(['journal' => ['files' => ['places' => ['project' => $folder, 'temporary' => $folder]]]]);
-$roots = new PlaceRoots(new PlaceRootSettings($config));
+$config = new Repository(['journal' => ['files' => ['rootFolders' => ['project' => $folder, 'temporary' => $folder]]]]);
+$roots = new RootFolderPaths(new RootFolderSettings($config));
 $closed = new ClosedFolders($roots);
 $confinement = new PathConfinement($roots, $closed);
 $contents = new FileContents(CACHED_BYTES, LARGEST_CACHED_FILE);
 $walker = new FolderWalker($roots, $closed, $confinement);
 $files = new Files($roots, $confinement, $contents, $walker, ProjectCode::over($folder), new FileWriter());
 
-$unchanged = FilePath::in(Place::Project, 'unchanged.json');
+$unchanged = FilePath::in(RootFolder::Project, 'unchanged.json');
 
 foreach (range(1, 1000) as $read) {
     $files->read($unchanged);
 }
 
-$large = FilePath::in(Place::Project, 'large.log');
+$large = FilePath::in(RootFolder::Project, 'large.log');
 $files->read($large);
 $files->read($large);
 $keptBefore = $contents->keptBytes();
 
 foreach (range(1, 200) as $number) {
-    $files->read(FilePath::in(Place::Project, "many/{$number}.txt"));
+    $files->read(FilePath::in(RootFolder::Project, "many/{$number}.txt"));
 }
 
-$walked = $files->list(FilePath::in(Place::Project, 'deep'), Depth::levels(16));
+$walked = $files->list(FilePath::in(RootFolder::Project, 'deep'), Depth::levels(16));
 
 try {
-    $files->list(FilePath::in(Place::Project, 'deep'), Depth::levels(17));
+    $files->list(FilePath::in(RootFolder::Project, 'deep'), Depth::levels(17));
     $refused = 'no';
 } catch (DepthTooDeep) {
     $refused = 'yes, before any read';

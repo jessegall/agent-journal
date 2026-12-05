@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Processes\Enums\PartEndType;
+use App\Processes\Enums\SegmentEndType;
 use App\Processes\Execution\SpawnedProcess;
 use App\Processes\Models\ProcessRun;
 use Tests\Fixtures\Processes\CollectedOutput;
 use Tests\TestCase;
 
 /**
- * The supervisor runs control flow, builtins and argv spawns, each part with its own record and its own end.
+ * The supervisor runs control flow, builtins and argv spawns, each segment with its own record and its own end.
  */
 final class SupervisorTest extends TestCase
 {
@@ -43,7 +43,7 @@ final class SupervisorTest extends TestCase
         $process->kill(9);
 
         $end = $process->wait();
-        $this->assertSame(PartEndType::Signalled, $end->type);
+        $this->assertSame(SegmentEndType::Signalled, $end->type);
         $this->assertFalse($end->hasStatus());
     }
 }

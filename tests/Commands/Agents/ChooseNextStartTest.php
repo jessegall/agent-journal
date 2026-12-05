@@ -24,7 +24,7 @@ final class ChooseNextStartTest extends TestCase
 
     private const string LATER_ACCOUNT = '01m8gv00000000000000000002';
 
-    public function test_the_first_choice_is_kept_and_a_later_one_takes_its_place(): void
+    public function test_the_first_choice_is_kept_and_a_later_one_replaces_it(): void
     {
         $agentId = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main')->id;
 

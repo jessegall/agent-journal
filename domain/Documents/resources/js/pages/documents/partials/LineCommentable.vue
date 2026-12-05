@@ -23,22 +23,22 @@ const anchor = ref(1);
 const cursor = ref(1);
 const isComposing = ref(false);
 const isButtonHidden = ref(false);
-const buttonPlace = ref({ top: 0, left: 0 });
+const buttonLocation = ref({ top: 0, left: 0 });
 const lines = computed(() => Array.from({ length: props.lineCount }, (_, index) => index + 1));
 
 function select(from: number, to: number): void {
     range.value = { from: Math.min(from, to), to: Math.max(from, to) };
     isButtonHidden.value = false;
-    placeButton();
+    locationButton();
 }
 
-async function placeButton(): Promise<void> {
+async function locationButton(): Promise<void> {
     await nextTick();
 
     const end = root.value?.querySelector<HTMLElement>(`[data-line="${range.value?.to}"]`);
 
     if (end) {
-        buttonPlace.value = {
+        buttonLocation.value = {
             top: end.offsetTop,
             left: end.offsetLeft + end.offsetWidth,
         };
@@ -159,8 +159,8 @@ defineSlots<{
         </template>
         <template v-if="range && !isComposing && !isButtonHidden">
             <CommentButton
-                :top="buttonPlace.top"
-                :left="buttonPlace.left"
+                :top="buttonLocation.top"
+                :left="buttonLocation.left"
                 @comment="comment"
                 @dismiss="isButtonHidden = true"
             />

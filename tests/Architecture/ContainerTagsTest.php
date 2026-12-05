@@ -29,12 +29,12 @@ final class ContainerTagsTest extends TestCase
             [base_path('tests/Fixtures/ContainerTags/Core')],
             [base_path('tests/Fixtures/ContainerTags/Domain')],
         );
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
             'tests/Fixtures/ContainerTags/Domain/BookcaseServiceProvider.php:16',
             'tests/Fixtures/ContainerTags/Domain/BookcaseServiceProvider.php:17',
-        ], $places);
+        ], $locations);
     }
 
     /**

@@ -7,7 +7,7 @@ namespace App\Http\Pages\Projects\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -25,7 +25,7 @@ final class ProjectExportRefusalResolver extends Resolver
 
     public function resolve(): string|null
     {
-        $path = FilePath::in(Place::Project, $this->refusal);
+        $path = FilePath::in(RootFolder::Project, $this->refusal);
 
         return $this->files->readWhenPresent($path)->getOrElse(null);
     }

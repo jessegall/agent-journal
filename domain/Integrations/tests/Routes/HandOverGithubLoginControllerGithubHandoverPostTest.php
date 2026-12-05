@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
@@ -19,13 +19,13 @@ use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'integrations.github-handover')]
 final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEntryTestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private const string TOKEN = 'gho_clitoken';
 
@@ -33,7 +33,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::IntegrationCredentials);
+        $this->useTemporaryFolderFor(RootFolder::IntegrationCredentials);
     }
 
     public function test_the_handed_over_login_connects_the_handovers_owner(): void

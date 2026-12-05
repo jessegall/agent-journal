@@ -7,7 +7,7 @@ namespace App\Http\Projects;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;
 use SensitiveParameter;
@@ -42,10 +42,10 @@ final readonly class FolderReportScript
             'statusAddress' => escapeshellarg($this->urls->route('connections.projects.folder-report-status')),
             'projectsAddress' => escapeshellarg($this->urls->route('connections.projects')),
             'confirmationSeconds' => ProjectExportAttempt::MINUTE_LIMIT * 60,
-            'terminalLibrary' => $this->files->read(FilePath::in(Place::Project, self::TERMINAL_LIBRARY)),
-            'terminalLink' => $this->files->read(FilePath::in(Place::Project, self::TERMINAL_LINK)),
-            'launcher' => $this->files->read(FilePath::in(Place::Project, self::LAUNCHER)),
-            'stub' => $this->files->read(FilePath::in(Place::Project, self::STUB)),
+            'terminalLibrary' => $this->files->read(FilePath::in(RootFolder::Project, self::TERMINAL_LIBRARY)),
+            'terminalLink' => $this->files->read(FilePath::in(RootFolder::Project, self::TERMINAL_LINK)),
+            'launcher' => $this->files->read(FilePath::in(RootFolder::Project, self::LAUNCHER)),
+            'stub' => $this->files->read(FilePath::in(RootFolder::Project, self::STUB)),
         ];
 
         return $this->views->make('generators.folder-report-script', $values)->render();

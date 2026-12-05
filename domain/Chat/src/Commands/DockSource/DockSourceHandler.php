@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\DockSource;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\DockRequests;
 
 final readonly class DockSourceHandler extends ChatCommandHandler
@@ -15,7 +15,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
     public function __construct(private DockRequests $requests) {}
 
     /**
-     * Docks the source, or answers the placement it has there already; the locked chat keeps two docks of
+     * Docks the source, or answers the entry it has there already; the locked chat keeps two docks of
      * one source to one row.
      */
     public function handle(DockSourceCommand $command): DockResult
@@ -23,7 +23,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source, $command->presentation);
-        $existing = DockPlacement::findDocked($inbox, $source);
+        $existing = DockEntry::findDocked($inbox, $source);
 
         if ($existing !== null) {
             return DockResult::of(DockOutcome::Present, $existing->id);
@@ -31,7 +31,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
 
         $sourceOwner = $this->requests->ownerOf($source);
 
-        $placement = DockPlacement::create(
+        $entry = DockEntry::create(
             $inbox,
             $source,
             $sourceOwner,
@@ -39,6 +39,6 @@ final readonly class DockSourceHandler extends ChatCommandHandler
             $command->dispatchedBy(),
         );
 
-        return DockResult::of(DockOutcome::Added, $placement->id);
+        return DockResult::of(DockOutcome::Added, $entry->id);
     }
 }

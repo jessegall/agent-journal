@@ -21,7 +21,7 @@ function renameNames(array $arguments): int
     $chosen = array_filter(declaredNames($phpFiles), fn (DeclaredName $declared) => isChosen($declared, $options));
     $frontendChosen = array_values(array_filter(
         frontendNames($options['paths']),
-        fn (DeclaredName $declared) => in_array(preg_replace('/:\d+$/', '', $declared->place), $files, true) && isChosen($declared, $options),
+        fn (DeclaredName $declared) => in_array(preg_replace('/:\d+$/', '', $declared->location), $files, true) && isChosen($declared, $options),
     ));
     $typeLines = [];
     $memberLines = [];
@@ -114,7 +114,7 @@ function renameLine(DeclaredName $declared, array $options): string
 {
     $shortName = ltrim((string) preg_replace('/^.*::|\(\)$/', '', $declared->name), '$');
     $renamed = replacedWord($shortName, $options);
-    $file = (string) preg_replace('/:\d+$/', '', $declared->place);
+    $file = (string) preg_replace('/:\d+$/', '', $declared->location);
 
     return match ($declared->declarationType) {
         'class', 'interface', 'trait', 'enum' => "{$declared->owner} {$renamed}",
@@ -273,7 +273,7 @@ function frontendRenameLine(DeclaredName $declared, array $options): string
 {
     $shortName = (string) preg_replace('/^.*::/', '', $declared->name);
 
-    return "{$declared->place} {$shortName} ".replacedWord($shortName, $options);
+    return "{$declared->location} {$shortName} ".replacedWord($shortName, $options);
 }
 
 /**

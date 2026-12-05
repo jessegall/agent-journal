@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Http\Data\Redirect;
-use App\Processes\Grammar\CompoundParts;
+use App\Processes\Grammar\CompoundProgress;
 use App\Processes\Grammar\Pipelines\ReadRedirectPipeline;
 use App\Processes\Grammar\Unparsed\UnparsedRedirect;
 use App\Processes\Support\PipelineAdapter;
@@ -13,7 +13,7 @@ use App\Processes\Support\PipelineAdapter;
 /**
  * Reads a redirect after a subshell or group through the redirect pipeline.
  *
- * @extends PipelineAdapter<CompoundParts, Redirect>
+ * @extends PipelineAdapter<CompoundProgress, Redirect>
  */
 final readonly class AttachRedirectToCompound extends PipelineAdapter
 {
@@ -32,7 +32,7 @@ final readonly class AttachRedirectToCompound extends PipelineAdapter
         return $input->toParse->redirect($input->node);
     }
 
-    protected function back(object $parsedRedirect, object $input): CompoundParts
+    protected function back(object $parsedRedirect, object $input): CompoundProgress
     {
         return $input->withRedirect($parsedRedirect);
     }

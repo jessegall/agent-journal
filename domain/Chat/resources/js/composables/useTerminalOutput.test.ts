@@ -29,8 +29,8 @@ vi.mock("@shared/loaders", () => ({
 
 const { useTerminalOutput } = await import("./useTerminalOutput");
 
-const earlier: EarlierOutputData = { runId: "run-1", partId: "part-1", streams: ["stdout"], before: 40 };
-const later: LaterOutputData = { runId: "run-1", partId: "part-1", starts: [{ stream: "stdout", byte: 60 }] };
+const earlier: EarlierOutputData = { runId: "run-1", segmentId: "segment-1", streams: ["stdout"], before: 40 };
+const later: LaterOutputData = { runId: "run-1", segmentId: "segment-1", starts: [{ stream: "stdout", byte: 60 }] };
 
 function output(lines: string[], isLastLineOpen = false, next: Partial<TerminalOutputData> = {}): TerminalOutputData {
     return {

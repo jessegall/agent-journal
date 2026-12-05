@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Files\Enums\PlaceExemption;
+use App\Support\Files\Enums\RootFolderExemption;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -29,7 +29,7 @@ final readonly class DirectFileAccess
         'app/Support/Files/FileWriter.php',
         'app/Support/Files/FolderWalker.php',
         'app/Support/Files/PathConfinement.php',
-        'app/Support/Files/PlaceRoots.php',
+        'app/Support/Files/RootFolderPaths.php',
         'app/Support/Files/Dtos/FileStat.php',
     ];
 
@@ -83,7 +83,7 @@ final readonly class DirectFileAccess
 
     /**
      * Each file and form found, as the list writes them, sorted: a site still waiting to move as 'path form', and a
-     * site the user settled as outside the places as 'exempt Reason path form', which sorts after them.
+     * site the user settled as outside the root folders as 'exempt Reason path form', which sorts after them.
      *
      * @return list<string>
      */
@@ -152,7 +152,7 @@ final readonly class DirectFileAccess
         # The direct file access sites outside the Files area: {$waiting} still waiting to move to App\\Support\\Files\\Contracts\\Files,
         # and {$exempt} exempt. One line per file and form, without line numbers. A task that moves a site removes its own
         # lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
-        # #[OutsideThePlaces(PlaceExemption::...)], for a reason the user settled.
+        # #[OutsideTheRootFolders(RootFolderExemption::...)], for a reason the user settled.
         # tests/Architecture/DirectFileAccessTest.php fails on a site that is not listed and on a listed site the code no
         # longer has. Regenerate with: php tools/refactoring/direct-file-sites.php --write
         # The exemptions:
@@ -166,8 +166,8 @@ final readonly class DirectFileAccess
     private static function exemptionLines(): string
     {
         $lines = array_map(
-            fn (PlaceExemption $exemption) => "#   {$exemption->name}: {$exemption->description()}\n",
-            PlaceExemption::cases(),
+            fn (RootFolderExemption $exemption) => "#   {$exemption->name}: {$exemption->description()}\n",
+            RootFolderExemption::cases(),
         );
 
         return implode('', $lines)."\n";

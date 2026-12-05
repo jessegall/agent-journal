@@ -18,11 +18,11 @@ use App\States\ReadSkillState;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TestText;
@@ -37,7 +37,7 @@ use Tests\TestCase;
 final class RootStateTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
@@ -72,7 +72,7 @@ final class RootStateTest extends TestCase
             ->shell('git status && php artisan test', fn (StateAssert $state) => $state->replies(ReplyType::Deny)));
     }
 
-    public function test_a_check_a_custom_command_ordinary_work_and_a_line_with_an_unknown_part_pass_on(): void
+    public function test_a_check_a_custom_command_ordinary_work_and_a_line_with_an_unknown_segment_pass_on(): void
     {
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
             ->shell('phpstan analyse', fn (StateAssert $state) => $state->replies(ReplyType::Delegate))
@@ -86,7 +86,7 @@ final class RootStateTest extends TestCase
 
     public function test_at_its_next_prompt_the_agent_is_requested_to_read_the_mandatory_skills_handed_whole(): void
     {
-        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->refreshSkills();
         $session = $this->journal->sessionCalled('Writer');
         $this->app->make(SessionSkillService::class)->hand($session);

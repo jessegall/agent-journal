@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $id
  * @property string|null $project_id
  * @property string $process_run_id
- * @property string $part_run_id
+ * @property string $segment_run_id
  * @property int $attempt
  * @property string $work_fingerprint
  * @property string $rule_revision_id
@@ -62,15 +62,15 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     // ----------[ Constructors ]----------
 
     /**
-     * The receipt of a verified output, bound to its run, part, revisions, manifest and assessment.
+     * The receipt of a verified output, bound to its run, segment, revisions, manifest and assessment.
      */
     public static function create(VerifiedOutput $verified, string $exitPolicyDigest): self
     {
         $resultReceipt = new self();
         $resultReceipt->project_id = $verified->run->project_id;
         $resultReceipt->process_run_id = $verified->run->id;
-        $resultReceipt->part_run_id = $verified->part->id;
-        $resultReceipt->attempt = $verified->part->attempt;
+        $resultReceipt->segment_run_id = $verified->segment->id;
+        $resultReceipt->attempt = $verified->segment->attempt;
         $resultReceipt->work_fingerprint = $verified->run->plan_digest;
         $resultReceipt->rule_revision_id = $verified->declaration->id;
         $resultReceipt->reader_revision_id = $verified->result->reader_revision_id;
@@ -86,7 +86,7 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     // ----------[ Mutations ]----------
 
     /**
-     * This receipt no longer stands: a newer one for the same part replaced it.
+     * This receipt no longer stands: a newer one for the same segment replaced it.
      */
     public function supersedeBy(self $newer): void
     {
@@ -125,11 +125,11 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     // ----------[ Answers ]----------
 
     /**
-     * The canonical operation of the part this receipt is the result of.
+     * The canonical operation of the segment this receipt is the result of.
      */
     public function operation(): string
     {
-        return PartRun::query()->whereKey($this->part_run_id)->value('operation');
+        return SegmentRun::query()->whereKey($this->segment_run_id)->value('operation');
     }
 
     // ----------[ Scopes ]----------
@@ -144,13 +144,13 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     }
 
     /**
-     * The rows of the given part run.
+     * The rows of the given segment run.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofPartRun(Builder $query, string $runId): void
+    protected function ofSegmentRun(Builder $query, string $runId): void
     {
-        $query->where('part_run_id', $runId);
+        $query->where('segment_run_id', $runId);
     }
 }

@@ -7,7 +7,7 @@ namespace App\Http;
 use App\Http\Data\InstallationUpdateData;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use JsonException;
 use PhpOption\None;
@@ -33,7 +33,7 @@ final readonly class InstallationUpdates
      */
     public function last(): Option
     {
-        return $this->files->readWhenPresent(FilePath::in(Place::Project, $this->update))
+        return $this->files->readWhenPresent(FilePath::in(RootFolder::Project, $this->update))
             ->flatMap($this->updateOf(...));
     }
 

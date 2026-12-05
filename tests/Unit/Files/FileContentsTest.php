@@ -6,7 +6,7 @@ namespace Tests\Unit\Files;
 
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FileStat;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\FileContents;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
@@ -191,7 +191,7 @@ final class FileContentsTest extends TestCase
 
     private function digest(string $name): FileStat
     {
-        return FileStat::of(FilePath::in(Place::Temporary, $name), $this->real($name));
+        return FileStat::of(FilePath::in(RootFolder::Temporary, $name), $this->real($name));
     }
 
     private function read(FileContents $contents, string $name): string

@@ -21,9 +21,9 @@ export class ChatRowsUnavailable extends Error {
     }
 }
 
-export function chatTimelineFor(editorPlacement: () => string | undefined): ChatTimelineClient {
+export function chatTimelineFor(editorPosition: () => string | undefined): ChatTimelineClient {
     async function rows(inboxId: string, beforeId: string | null): Promise<ChatRowsPageData> {
-        const answer = await load(chatRows, { inboxId, beforeId, editorPlacement: editorPlacement() ?? null });
+        const answer = await load(chatRows, { inboxId, beforeId, editorPosition: editorPosition() ?? null });
 
         if (answer.status === "ok") {
             return answer.value;

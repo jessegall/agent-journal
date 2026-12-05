@@ -53,8 +53,8 @@ final readonly class McpCall implements McpCallContract
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         );
 
-        $replyParts = $replied->response->responses()->map(fn (Response $part) => (string) $part->content());
-        $replyText = $replyParts->implode("\n");
+        $replyPieces = $replied->response->responses()->map(fn (Response $piece) => (string) $piece->content());
+        $replyText = $replyPieces->implode("\n");
 
         $this->toolCalls->record($agent, new RecordedToolCall(
             $tool,

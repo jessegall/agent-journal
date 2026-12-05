@@ -34,12 +34,12 @@ final class ThinControllersTest extends TestCase
     public function test_a_deciding_action_and_one_running_two_commands_are_listed(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ThinControllers')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
             'tests/Fixtures/ThinControllers/Http/Controllers/NoteController.php:21',
             'tests/Fixtures/ThinControllers/Http/Controllers/NoteController.php:31',
-        ], $places);
+        ], $locations);
     }
 
     /**

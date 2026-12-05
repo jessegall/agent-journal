@@ -8,12 +8,12 @@ use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Models\Agent;
 use App\Processes\Dtos\CapturedChunk;
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
@@ -71,11 +71,11 @@ final class RecordEvidenceReadsTest extends TestCase
         $run = $this->sampleRun();
         $this->assertFalse($this->request->hasReadEvidence($run));
 
-        $this->read($run, EvidenceRange::message($this->partOf($run)));
-        $this->read($run, EvidenceRange::bytes($this->partOf($run), EvidenceSource::Stdout, 0, 5));
+        $this->read($run, EvidenceRange::message($this->segmentOf($run)));
+        $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stdout, 0, 5));
         $this->assertFalse($this->request->hasReadEvidence($run));
 
-        $this->read($run, EvidenceRange::bytes($this->partOf($run), EvidenceSource::Stderr, 0, 5));
+        $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stderr, 0, 5));
         $this->assertTrue($this->request->hasReadEvidence($run));
     }
 
@@ -83,8 +83,8 @@ final class RecordEvidenceReadsTest extends TestCase
     {
         $run = $this->sampleRun();
 
-        $this->read($run, EvidenceRange::bytes($this->partOf($run), EvidenceSource::Stdout, 0, 5));
-        $this->read($run, EvidenceRange::bytes($this->partOf($run), EvidenceSource::Stderr, 0, 5));
+        $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stdout, 0, 5));
+        $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stderr, 0, 5));
 
         $this->assertFalse($this->request->hasReadEvidence($run));
     }
@@ -97,9 +97,9 @@ final class RecordEvidenceReadsTest extends TestCase
         $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($run->id, [$range], 0));
     }
 
-    private function partOf(ProcessRun $run): string
+    private function segmentOf(ProcessRun $run): string
     {
-        return PartRun::query()->where('process_run_id', $run->id)->sole()->id;
+        return SegmentRun::query()->where('process_run_id', $run->id)->sole()->id;
     }
 
     private function sampleRun(): ProcessRun
@@ -112,18 +112,18 @@ final class RecordEvidenceReadsTest extends TestCase
                 projectId: $this->request->project_id,
             ),
         );
-        $part = PartRun::create($run, new PartKey(1, 1, self::OPERATION));
-        $part->start('host', 1);
+        $segment = SegmentRun::create($run, new SegmentKey(1, 1, self::OPERATION));
+        $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
         $now = CarbonImmutable::now();
-        $recorder->append(new CapturedChunk($part, OutputStream::Stdout, <<<'TEXT'
+        $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, <<<'TEXT'
         ok first
         done 1 0
 
         TEXT, $now));
-        $recorder->append(new CapturedChunk($part, OutputStream::Stderr, "warning\n", $now));
-        $part->finishProcess(PartEnd::exited(0));
-        $part->finishDraining();
+        $recorder->append(new CapturedChunk($segment, OutputStream::Stderr, "warning\n", $now));
+        $segment->finishProcess(SegmentEnd::exited(0));
+        $segment->finishDraining();
 
         return $run;
     }

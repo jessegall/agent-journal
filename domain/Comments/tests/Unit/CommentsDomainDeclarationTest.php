@@ -32,7 +32,7 @@ final class CommentsDomainDeclarationTest extends TestCase
             'PublicCommentPage',
             'RecordCommentLocation',
             'RecordCommentView',
-            'RecordCommentsPartData',
+            'RecordCommentsSectionData',
             'RecordReadsData',
             'TextCommentLocation',
             'TextCommentView',

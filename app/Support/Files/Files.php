@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Support\Files;
 
-use App\Skills\Navigation\Exceptions\FileOutsidePlaces;
-use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\FileOutsideRootFolders;
+use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Contracts\Files as FilesContract;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FileStat;
 use App\Support\Files\Dtos\FolderEntries;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileJsonInvalid;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\Exceptions\FileReadReentered;
 use App\Support\Files\Exceptions\FileUnreadable;
-use App\Support\Files\Exceptions\PlaceUnavailable;
+use App\Support\Files\Exceptions\RootFolderUnavailable;
 use App\Support\ProjectCode;
 use Closure;
 use JsonException;
@@ -26,8 +26,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The files of the places on this machine's disk. Each read holds this worker's read flag, so a read started inside
- * another is refused; a private place's file is opened on every read and never kept.
+ * The files of the root folders on this machine's disk. Each read holds this worker's read flag, so a read started inside
+ * another is refused; a private root folder's file is opened on every read and never kept.
  */
 final class Files implements FilesContract
 {
@@ -37,7 +37,7 @@ final class Files implements FilesContract
     private FilePath|null $reading = null;
 
     public function __construct(
-        private readonly PlaceRoots $roots,
+        private readonly RootFolderPaths $roots,
         private readonly PathConfinement $confinement,
         private readonly FileContents $contents,
         private readonly FolderWalker $walker,
@@ -50,9 +50,9 @@ final class Files implements FilesContract
         return $this->roots->filePathOf($absolutePath);
     }
 
-    public function pathIn(Place $place, string $absolutePath): FilePath
+    public function pathIn(RootFolder $rootFolder, string $absolutePath): FilePath
     {
-        return $this->roots->pathIn($place, $absolutePath);
+        return $this->roots->pathIn($rootFolder, $absolutePath);
     }
 
     public function realPath(FilePath $path): string
@@ -78,8 +78,8 @@ final class Files implements FilesContract
     {
         try {
             $file = $this->roots->filePathOf($path);
-        } catch (FileOutsidePlaces) {
-            return $this->readOutsidePlaces($path, null);
+        } catch (FileOutsideRootFolders) {
+            return $this->readOutsideRootFolders($path, null);
         }
 
         return $this->read($file);
@@ -89,8 +89,8 @@ final class Files implements FilesContract
     {
         try {
             $file = $this->roots->filePathOf($path);
-        } catch (FileOutsidePlaces) {
-            return $this->readOutsidePlaces($path, $bytes);
+        } catch (FileOutsideRootFolders) {
+            return $this->readOutsideRootFolders($path, $bytes);
         }
 
         return $this->readAtMost($file, $bytes);
@@ -142,9 +142,9 @@ final class Files implements FilesContract
         try {
             $absolute = $this->absolute($target, $path);
 
-            return $this->roots->pathIn($link->place, $absolute);
-        } catch (FileOutsidePlaces $outside) {
-            throw LinkLeavesPlace::from($link->label(), $outside);
+            return $this->roots->pathIn($link->rootFolder, $absolute);
+        } catch (FileOutsideRootFolders $outside) {
+            throw LinkLeavesRootFolder::from($link->label(), $outside);
         }
     }
 
@@ -202,7 +202,7 @@ final class Files implements FilesContract
 
     public function append(FilePath $file, string $line): void
     {
-        $mode = Permissions::of($file->place)->mode();
+        $mode = Permissions::of($file->rootFolder)->mode();
 
         $this->writeThrough($file, fn (string $real) => $this->writer->append($real, $line, $mode, $file->label()));
     }
@@ -234,8 +234,8 @@ final class Files implements FilesContract
 
     public function link(FilePath $link, FilePath $target): void
     {
-        if ($target->place !== $link->place) {
-            throw LinkLeavesPlace::from($link->label());
+        if ($target->rootFolder !== $link->rootFolder) {
+            throw LinkLeavesRootFolder::from($link->label());
         }
 
         $path = $this->confinement->entryPath($link);
@@ -272,7 +272,7 @@ final class Files implements FilesContract
      */
     private function underLock(FilePath $lock, Closure $work, int $operation): mixed
     {
-        $mode = Permissions::of($lock->place)->mode();
+        $mode = Permissions::of($lock->rootFolder)->mode();
         $path = $this->writablePath($lock);
         $handle = $this->writer->lockOpened($path, $mode, $lock->label(), $operation);
 
@@ -286,7 +286,7 @@ final class Files implements FilesContract
 
     public function scratch(Closure $work, string $extension = ''): mixed
     {
-        $file = FilePath::in(Place::Temporary, 'journal-scratch-'.bin2hex(random_bytes(8)).$extension);
+        $file = FilePath::in(RootFolder::Temporary, 'journal-scratch-'.bin2hex(random_bytes(8)).$extension);
 
         try {
             return $work($file);
@@ -297,7 +297,7 @@ final class Files implements FilesContract
 
     public function scratchFolder(Closure $work): mixed
     {
-        $folder = FilePath::in(Place::Temporary, 'journal-scratch-'.bin2hex(random_bytes(8)));
+        $folder = FilePath::in(RootFolder::Temporary, 'journal-scratch-'.bin2hex(random_bytes(8)));
         $this->makeFolder($folder, Permissions::Shared);
 
         try {
@@ -318,12 +318,12 @@ final class Files implements FilesContract
         }
     }
 
-    public function freeSpace(Place $place): int
+    public function freeSpace(RootFolder $rootFolder): int
     {
-        $free = disk_free_space($this->roots->root($place));
+        $free = disk_free_space($this->roots->root($rootFolder));
 
         if ($free === false) {
-            throw PlaceUnavailable::for($place);
+            throw RootFolderUnavailable::for($rootFolder);
         }
 
         return (int) $free;
@@ -335,10 +335,10 @@ final class Files implements FilesContract
     }
 
     /**
-     * A file the user named that lies outside every place, read as named: the exemption the user settled for a
+     * A file the user named that lies outside every root folder, read as named: the exemption the user settled for a
      * command's own file argument.
      */
-    private function readOutsidePlaces(string $path, int|null $limit): string
+    private function readOutsideRootFolders(string $path, int|null $limit): string
     {
         if (! is_file($path)) {
             throw FileMissing::at($path);
@@ -354,12 +354,12 @@ final class Files implements FilesContract
     }
 
     /**
-     * The real path a file is written at, inside its place and no closed folder, with its missing folders made.
+     * The real path a file is written at, inside its root folder and no closed folder, with its missing folders made.
      */
     private function writablePath(FilePath $file): string
     {
         $real = $this->confinement->resolvedForWrite($file);
-        $this->writer->makeFolderAbove($real, $file->place->folderMode(), $file->label());
+        $this->writer->makeFolderAbove($real, $file->rootFolder->folderMode(), $file->label());
 
         return $real;
     }
@@ -494,7 +494,7 @@ final class Files implements FilesContract
     {
         $stat = $this->stat($file);
 
-        if ($file->place->isPrivate()) {
+        if ($file->rootFolder->isPrivate()) {
             $bytes = $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
 
             return $this->decoded($file, $bytes);
@@ -511,7 +511,7 @@ final class Files implements FilesContract
     {
         $stat = $this->stat($file);
 
-        if ($file->place->isPrivate()) {
+        if ($file->rootFolder->isPrivate()) {
             return $this->contents->fresh($stat, fn () => $this->hashed($file, $stat));
         }
 
@@ -522,7 +522,7 @@ final class Files implements FilesContract
     {
         $stat = $this->stat($file);
 
-        if ($file->place->isPrivate()) {
+        if ($file->rootFolder->isPrivate()) {
             return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
         }
 

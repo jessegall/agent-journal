@@ -10,9 +10,9 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Models\SignInAttempt;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -23,13 +23,13 @@ use Tests\TestCase;
 final class CancelSignInTest extends TestCase
 {
     use RefreshHookDatabase;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::Accounts);
+        $this->useTemporaryFolderFor(RootFolder::Accounts);
         $this->journal->owner();
     }
 

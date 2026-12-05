@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\UndockSource;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\DockRequests;
 
 final readonly class UndockSourceHandler extends ChatCommandHandler
@@ -15,7 +15,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
     public function __construct(private DockRequests $requests) {}
 
     /**
-     * Removes the placement when it docks that source in this chat; any other id is answered as nothing to
+     * Removes the entry when it docks that source in this chat; any other id is answered as nothing to
      * act on, without saying why.
      */
     public function handle(UndockSourceCommand $command): DockResult
@@ -23,14 +23,14 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source);
-        $placement = DockPlacement::findMatching($inbox, $command->placementId, $source);
+        $entry = DockEntry::findMatching($inbox, $command->entryId, $source);
 
-        if ($placement === null) {
+        if ($entry === null) {
             return DockResult::unavailable();
         }
 
-        $placement->remove();
+        $entry->remove();
 
-        return DockResult::of(DockOutcome::Removed, $command->placementId);
+        return DockResult::of(DockOutcome::Removed, $command->entryId);
     }
 }

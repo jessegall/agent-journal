@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, useTemplateRef, type CSSProperties } from "vue";
-import { WINDOW_EDGE } from "@/composables/fixedPlacement";
+import { WINDOW_EDGE } from "@/composables/fixedPosition";
 
 /**
  * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it
@@ -21,7 +21,7 @@ const CAPACITY_ABOVE = 32;
 const id = useId();
 const shown = ref(false);
 const trigger = ref<HTMLElement | null>(null);
-const place = ref<CSSProperties>({});
+const coordinates = ref<CSSProperties>({});
 const tip = useTemplateRef<HTMLElement>("tip");
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -36,7 +36,7 @@ function showAtOnce(event: FocusEvent): void {
 }
 
 async function show(): Promise<void> {
-    place.value = placeBy(trigger.value?.getBoundingClientRect());
+    coordinates.value = positionBy(trigger.value?.getBoundingClientRect());
     shown.value = true;
     await nextTick();
     keepInWindow();
@@ -55,12 +55,12 @@ function keepInWindow(): void {
     const shift = pastLeft - pastRight;
 
     if (shift !== 0) {
-        place.value = { ...place.value, marginLeft: `${shift}px` };
+        coordinates.value = { ...coordinates.value, marginLeft: `${shift}px` };
     }
 }
 
 /** Where the tooltip sits on the page: centred above its trigger (below it at the top of the window), or beside it. */
-function placeBy(box: DOMRect | undefined): CSSProperties {
+function positionBy(box: DOMRect | undefined): CSSProperties {
     if (box === undefined) {
         return {};
     }
@@ -106,7 +106,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                     ref="tip"
                     role="tooltip"
                     class="pointer-events-none fixed z-(--z-menu) rounded-control border border-border-2 bg-raised px-2 py-[3px] text-small whitespace-nowrap text-text shadow-pop"
-                    :style="place"
+                    :style="coordinates"
                     >{{ text }}</span
                 >
             </Teleport>

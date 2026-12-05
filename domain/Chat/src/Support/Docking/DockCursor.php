@@ -15,7 +15,7 @@ use PhpOption\Some;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
- * Where the next page of a conversation's dock starts: after the last placement read, or at its end. It travels
+ * Where the next page of a conversation's dock starts: after the last entry read, or at its end. It travels
  * encrypted and signed, bound to the viewer and the conversation, and expires; the end reads like any other place.
  */
 final readonly class DockCursor
@@ -26,7 +26,7 @@ final readonly class DockCursor
         public string $viewer,
         public string $conversation,
         public string|null $assignedAt,
-        public string|null $placementId,
+        public string|null $entryId,
         public bool $hasEnded,
     ) {}
 
@@ -39,9 +39,9 @@ final readonly class DockCursor
         string $viewer,
         string $conversation,
         CarbonImmutable $assignedAt,
-        string $placementId,
+        string $entryId,
     ): self {
-        return new self($viewer, $conversation, $assignedAt->format('Y-m-d H:i:s.uP'), $placementId, false);
+        return new self($viewer, $conversation, $assignedAt->format('Y-m-d H:i:s.uP'), $entryId, false);
     }
 
     public static function end(string $viewer, string $conversation): self
@@ -57,19 +57,19 @@ final readonly class DockCursor
     public static function read(Encrypter $encrypter, string $token, string $viewer, string $conversation): Option
     {
         try {
-            $place = DockCursorData::from(json_decode($encrypter->decryptString($token), true, 4, JSON_THROW_ON_ERROR));
+            $location = DockCursorData::from(json_decode($encrypter->decryptString($token), true, 4, JSON_THROW_ON_ERROR));
         } catch (DecryptException|JsonException|CannotCreateData) {
             return None::create();
         }
 
-        $issuedHere = $place->viewer === $viewer && $place->conversation === $conversation;
+        $issuedHere = $location->viewer === $viewer && $location->conversation === $conversation;
 
-        if (! $issuedHere || $place->expires < CarbonImmutable::now()->getTimestamp()) {
+        if (! $issuedHere || $location->expires < CarbonImmutable::now()->getTimestamp()) {
             return None::create();
         }
 
         return Some::create(
-            new self($viewer, $conversation, $place->assignedAt, $place->placementId, $place->hasEnded),
+            new self($viewer, $conversation, $location->assignedAt, $location->entryId, $location->hasEnded),
         );
     }
 
@@ -79,7 +79,7 @@ final readonly class DockCursor
             'viewer' => $this->viewer,
             'conversation' => $this->conversation,
             'assignedAt' => $this->assignedAt,
-            'placementId' => $this->placementId,
+            'entryId' => $this->entryId,
             'hasEnded' => $this->hasEnded,
             'expires' => CarbonImmutable::now()->addMinutes(self::LIFETIME_MINUTES)->getTimestamp(),
         ])->toJson();

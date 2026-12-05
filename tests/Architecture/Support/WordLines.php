@@ -135,7 +135,7 @@ final readonly class WordLines
         foreach ($files as $file) {
             $isWanted = $file instanceof SplFileInfo
                 && in_array($file->getExtension(), $extensions, true)
-                && ! array_any($skipped, fn (string $part): bool => str_contains($file->getPathname(), $part));
+                && ! array_any($skipped, fn (string $piece): bool => str_contains($file->getPathname(), $piece));
 
             if ($isWanted) {
                 $paths[] = $file->getPathname();

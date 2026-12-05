@@ -115,7 +115,7 @@ final class ShippedReader extends Dto
     }
 
     /**
-     * A file of the shipped proof folder, part of the project's code and read once per process.
+     * A file of the shipped proof folder, segment of the project's code and read once per process.
      */
     private function proofFile(string $name): string
     {

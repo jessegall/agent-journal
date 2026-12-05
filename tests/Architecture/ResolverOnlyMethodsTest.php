@@ -25,13 +25,13 @@ final class ResolverOnlyMethodsTest extends TestCase
     public function test_a_method_one_resolver_uses_and_a_class_only_resolvers_use_are_listed(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverOnlyMethods')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
             'tests/Fixtures/ResolverOnlyMethods/Notes.php:21',
             'tests/Fixtures/ResolverOnlyMethods/Notes.php:31',
             'tests/Fixtures/ResolverOnlyMethods/Notes.php:39',
-        ], $places);
+        ], $locations);
     }
 
     /**
@@ -122,8 +122,8 @@ final class ResolverOnlyMethodsTest extends TestCase
             $resolvers = [...$resolvers, ...$owners];
 
             if (count($owners) === 1) {
-                $place = "{$declaration['file']}:{$line}";
-                $faults[] = "{$place}\t{$class}::{$method} only {$owners[0]} calls: move it there";
+                $location = "{$declaration['file']}:{$line}";
+                $faults[] = "{$location}\t{$class}::{$method} only {$owners[0]} calls: move it there";
             }
         }
 

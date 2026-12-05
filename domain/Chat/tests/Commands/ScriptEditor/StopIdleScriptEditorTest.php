@@ -27,7 +27,7 @@ final class StopIdleScriptEditorTest extends TestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_a_stale_timer_does_not_stop_the_current_placement(): void
+    public function test_a_stale_timer_does_not_stop_the_current_dock_entry(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');

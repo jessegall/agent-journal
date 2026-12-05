@@ -7,11 +7,11 @@ namespace App\Processes\Contracts;
 use App\Processes\Data\Word;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ProgramIdentity;
-use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\SegmentClassification;
 
 /**
  * The trusted extension seam for a program too complex for a declarative rule, such as an interpreter: it classifies
- * one part of that program itself, reporting what it cannot place as unresolved facts.
+ * one segment of that program itself, reporting what it cannot place as unresolved facts.
  */
 interface ProgramClassifier
 {
@@ -28,5 +28,5 @@ interface ProgramClassifier
         int $node,
         ProgramIdentity $program,
         ExecutionContext $context,
-    ): PartClassification;
+    ): SegmentClassification;
 }

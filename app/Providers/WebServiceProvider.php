@@ -46,7 +46,7 @@ use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\ClientDeclarations;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\PageChangeBroadcastLog;
 use App\Support\PageComponents;
 use App\Support\RefusalReason;
@@ -270,7 +270,7 @@ final class WebServiceProvider extends ServiceProvider
     private function installationFaults(): InstallationFaults
     {
         $files = $this->app->make(Files::class);
-        $path = FilePath::in(Place::Project, (string) config('journal.installation.faults'));
+        $path = FilePath::in(RootFolder::Project, (string) config('journal.installation.faults'));
         $logger = $this->app->make(LoggerInterface::class);
 
         return new InstallationFaults($files, $path, $logger);

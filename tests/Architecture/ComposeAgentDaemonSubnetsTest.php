@@ -37,7 +37,7 @@ final class ComposeAgentDaemonSubnetsTest extends TestCase
         /** @var array{services: array<string, array{command?: list<string>}>} $compose */
         $compose = Yaml::parse(File::get($composeFile));
         $command = $compose['services']['agent-docker']['command'] ?? [];
-        $ranges = array_filter($command, fn (string $part) => str_starts_with($part, self::SUBNETS_FLAG));
+        $ranges = array_filter($command, fn (string $piece) => str_starts_with($piece, self::SUBNETS_FLAG));
 
         return $ranges === [] ? [self::NO_SUBNETS] : [];
     }

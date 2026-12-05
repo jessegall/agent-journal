@@ -12,7 +12,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Policies\ProcessPolicy;
 
 /**
- * Reads the last lines of one stream of a run's part and records the byte range the actor was shown.
+ * Reads the last lines of one stream of a run's segment and records the byte range the actor was shown.
  *
  * @extends Command<OutputTail>
  */
@@ -21,7 +21,7 @@ final readonly class ReadOutputTailCommand extends Command
 {
     public function __construct(
         public string $processRunId,
-        public int $part,
+        public int $segment,
         public OutputStream $stream,
         public int $lines,
     ) {}

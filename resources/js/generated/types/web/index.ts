@@ -111,11 +111,11 @@ readonly icon?: Icon,
 readonly url?: string,
 readonly group?: string,
 };
-export type ReadReceiptPartData = {
+export type ReadReceiptSectionData = {
 readonly targetKey: string,
 readonly targetId: string,
 };
-export type RecoveryRefusalPartData = {
+export type RecoveryRefusalSectionData = {
 readonly errorKey: string,
 };
 export type ShellData = {

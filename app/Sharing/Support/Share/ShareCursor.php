@@ -11,15 +11,15 @@ namespace App\Sharing\Support\Share;
 final readonly class ShareCursor
 {
     public function __construct(
-        public SharePlace $place,
+        public ShareLocation $location,
         public string $continuation,
     ) {}
 
     /**
      * Whether this cursor was made for the same share, scope version, path, relation and order.
      */
-    public function belongsTo(SharePlace $expected): bool
+    public function belongsTo(ShareLocation $expected): bool
     {
-        return $this->place->isSameAs($expected);
+        return $this->location->isSameAs($expected);
     }
 }

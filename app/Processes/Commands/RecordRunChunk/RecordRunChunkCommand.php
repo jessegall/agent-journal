@@ -11,7 +11,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Policies\ProcessPolicy;
 
 /**
- * Stores one chunk of a part's spooled output once, given as its base64 bytes at its offset, its file before its row, and answers the stream's stored end in bytes; a
+ * Stores one chunk of a segment's spooled output once, given as its base64 bytes at its offset, its file before its row, and answers the stream's stored end in bytes; a
  * chunk the journal already holds stores nothing and answers the end it has.
  *
  * @extends Command<int>

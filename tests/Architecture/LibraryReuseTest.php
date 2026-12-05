@@ -42,10 +42,10 @@ final class LibraryReuseTest extends TestCase
         $baseline = self::baseline();
         $new = [];
 
-        foreach ($this->offenders() as $place => $offender) {
+        foreach ($this->offenders() as $location => $offender) {
             if (! in_array($offender, $baseline, true)) {
-                $element = substr($place, strrpos($place, ':') + 1);
-                $new[] = $place.' use '.LibraryReuse::componentFor($element);
+                $element = substr($location, strrpos($location, ':') + 1);
+                $new[] = $location.' use '.LibraryReuse::componentFor($element);
             }
         }
 

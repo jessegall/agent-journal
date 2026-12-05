@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Unit\Docking;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Processes\Enums\Tone;
-use Domain\Chat\Enums\PartType;
-use Domain\Chat\Exceptions\PartMapInvalid;
+use Domain\Chat\Enums\ElementType;
+use Domain\Chat\Exceptions\ElementMapInvalid;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
@@ -16,16 +16,16 @@ use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
-use Domain\Chat\Support\Wire\PartMap;
+use Domain\Chat\Support\Wire\ElementMap;
 use Domain\Chat\Tests\TestCase;
 
 /**
- * A card goes on the wire through the one part map: each part as its literal type, and the TypeScript union is
- * written from the same map, so a part left out of it fails both.
+ * A card goes on the wire through the one element map: each element as its literal type, and the TypeScript union is
+ * written from the same map, so a element left out of it fails both.
  */
 final class DockCardEncoderTest extends TestCase
 {
-    private const string EXAMPLE_MESSAGE = '{"version":1,"placementId":"P7","source":{"type":"message","id":"M4"},"accessibleName":"Message 4","header":{"title":"Message 4","value":"","icon":"speech","state":{"type":"state-label","key":"state","text":"Sent","tone":"good","mark":null},"details":[{"type":"subtitle","key":"exit","text":"Exit 0"}],"width":"fitted"},"open":null,"root":{"type":"stack","key":"root","children":[{"type":"subtitle","key":"status","text":"Ready"}]}}';
+    private const string EXAMPLE_MESSAGE = '{"version":1,"entryId":"P7","source":{"type":"message","id":"M4"},"accessibleName":"Message 4","header":{"title":"Message 4","value":"","icon":"speech","state":{"type":"state-label","key":"state","text":"Sent","tone":"good","mark":null},"details":[{"type":"subtitle","key":"exit","text":"Exit 0"}],"width":"fitted"},"open":null,"root":{"type":"stack","key":"root","children":[{"type":"subtitle","key":"status","text":"Ready"}]}}';
 
     public function test_the_design_example_card_is_written_as_its_message(): void
     {
@@ -54,21 +54,21 @@ final class DockCardEncoderTest extends TestCase
         $this->assertNull($encoded->open);
     }
 
-    public function test_the_typescript_union_names_every_part(): void
+    public function test_the_typescript_union_names_every_element(): void
     {
-        $union = collect(new DockNodeTypes(PartMap::standard())->provide())
+        $union = collect(new DockNodeTypes(ElementMap::standard())->provide())
             ->first(fn ($transformed) => $transformed->getName() === 'DockNode');
 
         $this->assertNotNull($union);
-        $this->assertCount(count(PartType::cases()), PartMap::standard()->descriptors());
+        $this->assertCount(count(ElementType::cases()), ElementMap::standard()->descriptors());
     }
 
-    public function test_a_map_that_leaves_a_part_out_is_refused(): void
+    public function test_a_map_that_leaves_a_element_out_is_refused(): void
     {
-        $map = new PartMap();
-        $map->part(Stack::class, PartType::Stack);
+        $map = new ElementMap();
+        $map->element(Stack::class, ElementType::Stack);
 
-        $this->expectExceptionObject(PartMapInvalid::unmappedType(PartType::Row->value));
+        $this->expectExceptionObject(ElementMapInvalid::unmappedType(ElementType::Row->value));
 
         $map->assertEveryTypeMapped();
     }

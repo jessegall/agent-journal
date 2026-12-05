@@ -1424,9 +1424,9 @@
     },
     {
       "owner": "Processes",
-      "stem": "AssessPartOutput",
-      "command": "App\\Processes\\Commands\\AssessPartOutput\\AssessPartOutputCommand",
-      "handler": "App\\Processes\\Commands\\AssessPartOutput\\AssessPartOutputHandler",
+      "stem": "AssessSegmentOutput",
+      "command": "App\\Processes\\Commands\\AssessSegmentOutput\\AssessSegmentOutputCommand",
+      "handler": "App\\Processes\\Commands\\AssessSegmentOutput\\AssessSegmentOutputHandler",
       "class": "paired Core area"
     },
     {
@@ -1487,9 +1487,9 @@
     },
     {
       "owner": "Processes",
-      "stem": "ReadPartLive",
-      "command": "App\\Processes\\Commands\\ReadPartLive\\ReadPartLiveCommand",
-      "handler": "App\\Processes\\Commands\\ReadPartLive\\ReadPartLiveHandler",
+      "stem": "ReadSegmentLive",
+      "command": "App\\Processes\\Commands\\ReadSegmentLive\\ReadSegmentLiveCommand",
+      "handler": "App\\Processes\\Commands\\ReadSegmentLive\\ReadSegmentLiveHandler",
       "class": "paired Core area"
     },
     {

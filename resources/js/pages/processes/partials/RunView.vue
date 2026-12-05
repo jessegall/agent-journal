@@ -4,11 +4,11 @@ import type { RunWindowData } from "@generated/types/processes";
 import { cleanRun, stopRun, verifyRestoredOutput } from "@generated/routes/processes";
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
-import PartCard from "./PartCard.vue";
+import SegmentCard from "./SegmentCard.vue";
 
 /**
- * One run with every part as a card, a native part of the run's layout page. The page is read again on every live change of the run, so what it shows is the
- * stored state, never a guess; a stop button ends the run's further parts.
+ * One run with every segment as a card, a native segment of the run's layout page. The page is read again on every live change of the run, so what it shows is the
+ * stored state, never a guess; a stop button ends the run's further segments.
  */
 const data = defineProps<RunWindowData>();
 
@@ -22,14 +22,14 @@ const running = computed(() => data.snapshot.isRunning);
 const isStopRequested = ref(false);
 
 const storedBytes = computed(() =>
-    data.snapshot.parts.reduce(
-        (total, part) => total + Object.values(part.bytes).reduce((sum, bytes) => sum + bytes, 0),
+    data.snapshot.segments.reduce(
+        (total, segment) => total + Object.values(segment.bytes).reduce((sum, bytes) => sum + bytes, 0),
         0,
     ),
 );
 
 function clean(): void {
-    if (!window.confirm(`Remove ${storedBytes.value} bytes of stored output from this run? Its parts stay listed.`)) {
+    if (!window.confirm(`Remove ${storedBytes.value} bytes of stored output from this run? Its segments stay listed.`)) {
         return;
     }
     router.post(
@@ -42,7 +42,7 @@ function clean(): void {
     );
 }
 
-const isOutputMissing = computed(() => data.snapshot.parts.some((part) => part.isOutputLost));
+const isOutputMissing = computed(() => data.snapshot.segments.some((segment) => segment.isOutputLost));
 
 function checkRestoredOutput(): void {
     router.post(
@@ -92,11 +92,11 @@ function stop(): void {
                 <Button variant="bordered" @click="checkRestoredOutput"> Check output restored to the disk </Button>
             </template>
         </template>
-        <template v-for="part in data.snapshot.parts" :key="part.id">
-            <PartCard
-                :part="part"
-                :outputs="data.outputs[part.id] ?? []"
-                :problems="data.problems[part.id] ?? []"
+        <template v-for="segment in data.snapshot.segments" :key="segment.id">
+            <SegmentCard
+                :segment="segment"
+                :outputs="data.outputs[segment.id] ?? []"
+                :problems="data.problems[segment.id] ?? []"
                 :evidence-only="data.snapshot.mode === 'evidence'"
             />
         </template>

@@ -6,7 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ final class StopLeftoverProcessesTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $this->journal->actAs('Owner');
         $bus = $this->app->make(CommandBus::class);

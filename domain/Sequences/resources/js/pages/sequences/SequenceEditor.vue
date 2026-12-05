@@ -9,7 +9,7 @@ import FormErrors from "@components/form/FormErrors.vue";
 import Icon from "@components/icon/Icon.vue";
 import Select from "@components/form/Select.vue";
 import { useProjectChoice } from "@shared/useProjectChoice";
-import type { SequenceEditorPartData } from "@generated/types/sequences";
+import type { SequenceEditorSectionData } from "@generated/types/sequences";
 import { canMove, emptyStep, errorsByStep, moveStep, moveTo, oppositeOf, removeStep } from "../../sequenceDraft";
 import type { Direction, FocusAfter } from "../../sequenceDraft";
 import HintText from "@components/Text/HintText.vue";
@@ -19,7 +19,7 @@ import HintText from "@components/Text/HintText.vue";
  * handle, Move up, Move down and Remove, keeping the focus on the moved or nearest row. Saving sends the draft; errors
  * show beside their field and a failed save keeps every text.
  */
-const props = defineProps<SequenceEditorPartData>();
+const props = defineProps<SequenceEditorSectionData>();
 // A new sequence belongs to a project, or to none (Global); an existing one keeps its own.
 const projectChoice = useProjectChoice(() => true);
 const { project, isAsked: isProjectRequested, options: projectOptions } = projectChoice;

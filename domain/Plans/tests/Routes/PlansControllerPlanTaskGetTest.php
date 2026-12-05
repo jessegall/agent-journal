@@ -53,7 +53,7 @@ final class PlansControllerPlanTaskGetTest extends GuardedRouteEntryTestCase
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Working')->withPhase('Working', fn (TestPhase $phase) => $phase
-                ->place($task->assignmentIdentity())));
+                ->withTasks($task->assignmentIdentity())));
 
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plans->planCalled('Release')->number, 'task' => $task->number]);

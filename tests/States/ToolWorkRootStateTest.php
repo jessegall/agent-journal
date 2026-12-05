@@ -14,11 +14,11 @@ use App\States\Contracts\StateBuilder;
 use App\States\StartPayloads\OutputStart;
 use App\States\StartPayloads\SessionStart;
 use App\States\ToolWorkRootState;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ use Tests\TestCase;
 final class ToolWorkRootStateTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private const array TABLES = ['agent_stacks', 'process_outputs', 'process_runs', 'skill_generations', 'skill_reads'];
 
@@ -50,7 +50,7 @@ final class ToolWorkRootStateTest extends TestCase
 
     public function test_a_skill_loaded_whole_is_recorded_as_read_though_nobody_requested(): void
     {
-        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Reader')->refreshSkills();
         $session = $this->journal->sessionCalled('Reader');
         $this->app->make(SessionSkillService::class)->hand($session);

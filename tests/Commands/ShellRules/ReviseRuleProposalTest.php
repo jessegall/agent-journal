@@ -33,7 +33,7 @@ final class ReviseRuleProposalTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_the_author_revises_to_revision_two_and_another_agent_cannot(): void

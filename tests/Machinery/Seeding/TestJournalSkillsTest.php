@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Models\ProcessOutput;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
@@ -18,7 +18,7 @@ use Tests\TestCase;
 
 /**
  * The journal makes a skill and builds it into a generation, checks a session's handed skills, and admits a process
- * run for an agent with a started part.
+ * run for an agent with a started segment.
  */
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalSkillsTest extends TestCase
@@ -30,7 +30,7 @@ final class TestJournalSkillsTest extends TestCase
      */
     protected const array TABLES = [
         'skill_generations', 'skill_requests', 'skill_revisions', 'skills', 'number_groups',
-        'shell_receipts', 'process_runs', 'part_runs', 'skill_reads',
+        'shell_receipts', 'process_runs', 'segment_runs', 'skill_reads',
     ];
 
     protected function setUp(): void
@@ -83,17 +83,17 @@ final class TestJournalSkillsTest extends TestCase
         $this->assertSame([true, true], [$created->isUnclaimed(), $named->isUnclaimed()]);
     }
 
-    public function test_a_process_run_is_admitted_for_the_agent_with_its_part_started(): void
+    public function test_a_process_run_is_admitted_for_the_agent_with_its_segment_started(): void
     {
-        $this->journal->actAs('Writer')->processRun('Read', 'cat composer.json')->runningPart(
+        $this->journal->actAs('Writer')->processRun('Read', 'cat composer.json')->runningSegment(
             'Read',
-            new PartKey(1, 1, 'cat'),
+            new SegmentKey(1, 1, 'cat'),
         );
 
-        $part = $this->journal->partOf('Read', 1);
+        $segment = $this->journal->segmentOf('Read', 1);
         $this->assertSame(
             ['test host', $this->journal->processRunCalled('Read')->id],
-            [$part->host, $part->process_run_id],
+            [$segment->host, $segment->process_run_id],
         );
     }
 

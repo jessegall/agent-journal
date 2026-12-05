@@ -23,7 +23,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
      */
     public function handle(ChangeAgentProjectsCommand $command): Generator
     {
-        $agent = Agent::findLockedForPlacement($command->agentId);
+        $agent = Agent::findLockedForFolderChange($command->agentId);
 
         if ($agent->project_revision !== $command->readAtRevision) {
             throw AgentProjectsStale::readAgain();

@@ -10,7 +10,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A placement to undock from one chat, named by its inbox, with the source it docks; the inbox keeps the window on
+ * A entry to undock from one chat, named by its inbox, with the source it docks; the inbox keeps the window on
  * the same chat.
  */
 #[TypeScript]
@@ -20,7 +20,7 @@ final class UndockInput extends Data
         #[Ulid]
         public readonly string $inboxId,
         #[Ulid]
-        public readonly string $placementId,
+        public readonly string $entryId,
         #[Max(64)]
         public readonly string $type,
         #[Ulid]

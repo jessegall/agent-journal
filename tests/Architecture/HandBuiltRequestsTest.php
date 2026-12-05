@@ -66,14 +66,14 @@ final class HandBuiltRequestsTest extends TestCase
         $this->assertNoResults($this->faultsIn($folders, new RawRequestBodyScan()));
     }
 
-    public function test_an_array_body_in_place_or_in_a_variable_is_listed_and_a_data_body_is_not(): void
+    public function test_an_array_body_written_inline_or_in_a_variable_is_listed_and_a_data_body_is_not(): void
     {
         $faults = $this->faultsIn([base_path(self::FIXTURE)], new RawRequestBodyScan());
         preg_match_all('#HandBuiltRequests/(\w+)\.php:(\d+)\t#', implode("\n", $faults), $found, PREG_SET_ORDER);
-        $places = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
-        sort($places);
+        $locations = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+        sort($locations);
 
-        $this->assertSame(['ContainerCreator:21', 'ExecStarter:28'], $places);
+        $this->assertSame(['ContainerCreator:21', 'ExecStarter:28'], $locations);
     }
 
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]

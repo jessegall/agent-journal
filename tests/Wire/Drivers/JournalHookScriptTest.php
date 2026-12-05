@@ -227,8 +227,8 @@ final class JournalHookScriptTest extends TestCase
      */
     private function optionOf(array $arguments, string $option): string
     {
-        $place = array_search($option, $arguments, true);
+        $location = array_search($option, $arguments, true);
 
-        return $arguments[$place + 1];
+        return $arguments[$location + 1];
     }
 }

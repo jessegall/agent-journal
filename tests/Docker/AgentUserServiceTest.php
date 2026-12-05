@@ -11,7 +11,7 @@ use App\Projects\Project\ProjectFolderService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -28,14 +28,14 @@ final class AgentUserServiceTest extends DockerTestCase
     {
         config()->set('journal.accounts.agent_user');
         $files = $this->app->make(Files::class);
-        $record = FilePath::in(Place::Accounts, 'agent-user');
+        $record = FilePath::in(RootFolder::Accounts, 'agent-user');
 
         if ($files->exists($record)) {
             $files->delete($record);
         }
 
         $user = $this->app->make(AgentUserService::class)->onVolume();
-        $folder = FilePath::in(Place::Accounts, 'agent-user-test-'.Str::lower(Str::random(8)));
+        $folder = FilePath::in(RootFolder::Accounts, 'agent-user-test-'.Str::lower(Str::random(8)));
         $files->makeFolder($folder, Permissions::OwnerOnly);
         $files->changeOwner($folder, $user);
 

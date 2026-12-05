@@ -51,7 +51,7 @@ abstract class AgentsPage extends ListPage
         return Agent::query()
             ->notDeleted()
             ->notSubagents()
-            ->withListItemParts()
+            ->withListItemRelations()
             ->lastWorkedFirst();
     }
 

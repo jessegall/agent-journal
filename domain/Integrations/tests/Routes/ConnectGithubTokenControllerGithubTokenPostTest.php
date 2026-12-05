@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -15,7 +15,7 @@ use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\TestJournal;
 
 /**
@@ -24,7 +24,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'integrations.github-token')]
 final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRouteEntryTestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private const string TOKEN = 'gho_pastedtoken';
 
@@ -32,7 +32,7 @@ final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRoute
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::IntegrationCredentials);
+        $this->useTemporaryFolderFor(RootFolder::IntegrationCredentials);
     }
 
     public function test_a_token_github_confirms_connects_as_its_login_and_is_kept_only_sealed(): void

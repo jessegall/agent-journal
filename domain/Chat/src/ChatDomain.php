@@ -37,7 +37,7 @@ use Domain\Chat\Http\Loaders\LaterOutputLoader;
 use Domain\Chat\Http\Loaders\SubagentChatLoader;
 use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Http\Loaders\TerminalOutputLoader;
-use Domain\Chat\Policies\DockPlacementPolicy;
+use Domain\Chat\Policies\DockEntryPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Menus\ChatMenuSubject;
 use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
@@ -125,7 +125,7 @@ final class ChatDomain extends Domain implements
                 [AccessType::Edit],
             ),
             new PolicyDefinition(
-                DockPlacementPolicy::class,
+                DockEntryPolicy::class,
                 [AccessType::Edit],
             ),
         ];

@@ -17,8 +17,8 @@ use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Enums\DockedStatus;
 use Domain\Chat\Exceptions\DockCardInvalid;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
-use Domain\Chat\Exceptions\PartMapInvalid;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Exceptions\ElementMapInvalid;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Wire\EncodedCard;
@@ -27,8 +27,8 @@ use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * One page of the cards docked in a chat, as the viewer may see them: placements read newest first in
- * batches, each type's cards composed by its owner in one batch, then put back in placement order. A page stops at its
+ * One page of the cards docked in a chat, as the viewer may see them: entries read newest first in
+ * batches, each type's cards composed by its owner in one batch, then put back in entry order. A page stops at its
  * card limit, its scan limit or its byte budget, and never says what it left out or why.
  */
 final readonly class DockPageReader
@@ -79,37 +79,37 @@ final readonly class DockPageReader
         $cards = [];
         $bytes = 0;
         $scanned = 0;
-        $place = $start;
+        $location = $start;
         $wanted = max(1, min($limit, self::LARGEST_CARD_LIMIT));
 
         while ($scanned < self::SCAN_LIMIT) {
-            $batch = $this->batchAfter($inbox, $place);
+            $batch = $this->batchAfter($inbox, $location);
             $composed = $this->composed($batch, $context);
 
-            foreach ($batch as $placement) {
+            foreach ($batch as $entry) {
                 $scanned++;
-                $card = $composed->find($placement->source);
-                $next = DockCursor::after($viewer, $inboxKey, $placement->assigned_at, $placement->id);
+                $card = $composed->find($entry->source);
+                $next = DockCursor::after($viewer, $inboxKey, $entry->assigned_at, $entry->id);
 
                 if ($card->isEmpty()) {
-                    $place = $next;
+                    $location = $next;
 
                     continue;
                 }
 
-                $encoded = $this->encoded($card->get(), $placement);
+                $encoded = $this->encoded($card->get(), $entry);
                 $size = strlen((string) json_encode($encoded));
 
                 if ($bytes + $size > self::BYTE_LIMIT) {
-                    return new DockPageData($cards, $place->token($this->encrypter), true);
+                    return new DockPageData($cards, $location->token($this->encrypter), true);
                 }
 
                 $cards[] = $encoded;
                 $bytes += $size;
-                $place = $next;
+                $location = $next;
 
                 if (count($cards) === $wanted) {
-                    return new DockPageData($cards, $place->token($this->encrypter), true);
+                    return new DockPageData($cards, $location->token($this->encrypter), true);
                 }
             }
 
@@ -118,7 +118,7 @@ final readonly class DockPageReader
             }
         }
 
-        return new DockPageData($cards, $place->token($this->encrypter), true);
+        return new DockPageData($cards, $location->token($this->encrypter), true);
     }
 
     /**
@@ -148,34 +148,34 @@ final readonly class DockPageReader
         $shown = [];
 
         foreach ($page->cards as $card) {
-            $shown[$card->placementId] = $card;
+            $shown[$card->entryId] = $card;
         }
 
-        $placements = DockPlacement::query()
+        $entries = DockEntry::query()
             ->inInbox($inbox)
             ->byAssignedAt()
             ->limit($limit + 1)
             ->get();
 
-        $listed = $placements->take($limit)->map(
-            fn (DockPlacement $placement) => self::listed($placement, $shown[$placement->id] ?? null),
+        $listed = $entries->take($limit)->map(
+            fn (DockEntry $entry) => self::listed($entry, $shown[$entry->id] ?? null),
         );
 
         return DockListData::from([
             'inboxId' => $inbox->id,
-            'placements' => array_values($listed->all()),
-            'hasMore' => $placements->count() > $limit,
+            'entries' => array_values($listed->all()),
+            'hasMore' => $entries->count() > $limit,
         ]);
     }
 
     /**
-     * @return Collection<int, DockPlacement>
+     * @return Collection<int, DockEntry>
      */
-    private function batchAfter(Inbox $inbox, DockCursor $place): Collection
+    private function batchAfter(Inbox $inbox, DockCursor $location): Collection
     {
-        return DockPlacement::query()
+        return DockEntry::query()
             ->inInbox($inbox)
-            ->olderThan($place->assignedAt, $place->placementId)
+            ->olderThan($location->assignedAt, $location->entryId)
             ->newestAssignedFirst()
             ->limit(self::BATCH_LIMIT)
             ->get();
@@ -185,11 +185,11 @@ final readonly class DockPageReader
      * Each type's cards composed by its owner, one batch per type; a type no longer registered, or an owner that
      * composes a card against the card language, shows none of its cards.
      *
-     * @param  Collection<int, DockPlacement>  $placements
+     * @param  Collection<int, DockEntry>  $entries
      */
-    private function composed(Collection $placements, CardContext $context): DockCards
+    private function composed(Collection $entries, CardContext $context): DockCards
     {
-        $sources = array_values($placements->map(fn (DockPlacement $placement) => $placement->source)->all());
+        $sources = array_values($entries->map(fn (DockEntry $entry) => $entry->source)->all());
 
         return $this->composedSources(
             $sources,
@@ -224,23 +224,23 @@ final readonly class DockPageReader
         return $cards;
     }
 
-    private function encoded(DockCard $card, DockPlacement $placement): EncodedCard
+    private function encoded(DockCard $card, DockEntry $entry): EncodedCard
     {
         try {
-            return $this->encoder->encode($card, $placement->id, $placement->source);
-        } catch (PartMapInvalid) {
-            return EncodedCard::headerOnly($placement->id, $placement->source, $card->header);
+            return $this->encoder->encode($card, $entry->id, $entry->source);
+        } catch (ElementMapInvalid) {
+            return EncodedCard::headerOnly($entry->id, $entry->source, $card->header);
         }
     }
 
-    private static function listed(DockPlacement $placement, EncodedCard|null $card): DockedSourceData
+    private static function listed(DockEntry $entry, EncodedCard|null $card): DockedSourceData
     {
-        $placementResource = $placement->asResource();
+        $entryResource = $entry->asResource();
 
         return DockedSourceData::from([
-            'placementId' => $placementResource->id,
-            'type' => $placementResource->dockableType,
-            'sourceId' => $placementResource->dockableId,
+            'entryId' => $entryResource->id,
+            'type' => $entryResource->dockableType,
+            'sourceId' => $entryResource->dockableId,
             'title' => $card === null ? '' : $card->accessibleName,
             'status' => $card === null ? DockedStatus::Unavailable : DockedStatus::Shown,
         ]);

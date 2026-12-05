@@ -22,9 +22,9 @@ final class RequestKey implements RequestKeyContract
     /**
      * The most characters of the request's key a part's own key keeps, leaving room for the part's hash.
      */
-    private const int PART_KEY_PREFIX_LIMIT = 100;
+    private const int CHILD_KEY_PREFIX_LIMIT = 100;
 
-    private const int PART_DIGEST_LENGTH = 16;
+    private const int CHILD_DIGEST_LENGTH = 16;
 
     private string|null $key = null;
 
@@ -130,29 +130,29 @@ final class RequestKey implements RequestKeyContract
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function forPart(string $part, Closure $work): mixed
+    public function forChild(string $piece, Closure $work): mixed
     {
         if ($this->key === null) {
             return $work();
         }
 
-        return $this->within((string) $this->partitionKeyFor($part), $work);
+        return $this->within((string) $this->partitionKeyFor($piece), $work);
     }
 
     /**
      * The key a partition of this request's write is receipted under, made from the request's key and the part as
-     * forPart makes it, without changing the request's key; none for a request without a key.
+     * forChild makes it, without changing the request's key; none for a request without a key.
      */
-    public function partitionKeyFor(string $part): string|null
+    public function partitionKeyFor(string $piece): string|null
     {
         if ($this->key === null) {
             return null;
         }
 
-        $fullDigest = hash('sha256', $this->key.$part);
-        $digest = substr($fullDigest, 0, self::PART_DIGEST_LENGTH);
+        $fullDigest = hash('sha256', $this->key.$piece);
+        $digest = substr($fullDigest, 0, self::CHILD_DIGEST_LENGTH);
 
-        return substr($this->key, 0, self::PART_KEY_PREFIX_LIMIT).'-'.$digest;
+        return substr($this->key, 0, self::CHILD_KEY_PREFIX_LIMIT).'-'.$digest;
     }
 
     /**

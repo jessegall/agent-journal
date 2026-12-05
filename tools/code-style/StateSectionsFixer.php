@@ -122,11 +122,11 @@ final class StateSectionsFixer implements FixerInterface
 
         $sections['Lifecycle'] = $this->inOrder($sections['Lifecycle'], self::LIFECYCLE);
         $sections['Hooks'] = $this->inOrder($sections['Hooks'], [...$hooks, self::TICK]);
-        $parts = array_values($sections['']);
+        $pieces = array_values($sections['']);
 
         foreach (array_filter($sections) as $name => $texts) {
             if ($name !== '') {
-                $parts[] = "    // ----------[ {$name} ]----------\n\n".implode("\n\n", $texts);
+                $pieces[] = "    // ----------[ {$name} ]----------\n\n".implode("\n\n", $texts);
             }
         }
 
@@ -134,7 +134,7 @@ final class StateSectionsFixer implements FixerInterface
         $start = strrpos(substr($source, 0, $first), "\n") + 1;
         $end = end($methods)->getEndFilePos() + 1;
 
-        return substr($source, 0, $start).implode("\n\n", $parts).substr($source, $end);
+        return substr($source, 0, $start).implode("\n\n", $pieces).substr($source, $end);
     }
 
     /**

@@ -11,20 +11,20 @@ use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**
- * A part's retained output cannot be replayed into a new assessment: nothing was run again.
+ * A segment's retained output cannot be replayed into a new assessment: nothing was run again.
  */
 final class ReplayRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     use RendersRefusal;
 
-    public static function evidenceRun(string $partRunId): self
+    public static function evidenceRun(string $segmentRunId): self
     {
-        return new self("Part {$partRunId} belongs to an evidence sample: it replays only as proof material.");
+        return new self("Segment {$segmentRunId} belongs to an evidence sample: it replays only as proof material.");
     }
 
-    public static function notEnded(string $partRunId): self
+    public static function notEnded(string $segmentRunId): self
     {
-        return new self("Part {$partRunId} has not ended, so its output is not whole yet.");
+        return new self("Segment {$segmentRunId} has not ended, so its output is not whole yet.");
     }
 
     public static function noPair(string $operation): self
@@ -32,14 +32,14 @@ final class ReplayRefused extends RuntimeException implements CodedRefusal, Comm
         return new self("{$operation} has no approved proven reader to replay with.");
     }
 
-    public static function contractChanged(string $partRunId): self
+    public static function contractChanged(string $segmentRunId): self
     {
-        return new self("The contract of part {$partRunId}'s operation changed since it ran; run it again instead.");
+        return new self("The contract of segment {$segmentRunId}'s operation changed since it ran; run it again instead.");
     }
 
-    public static function ofAnotherActor(string $partRunId): self
+    public static function ofAnotherActor(string $segmentRunId): self
     {
-        return new self("Only a user, or the actor who ran part {$partRunId}, may replay it.");
+        return new self("Only a user, or the actor who ran segment {$segmentRunId}, may replay it.");
     }
 
     protected function status(): int

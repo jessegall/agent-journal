@@ -31,18 +31,18 @@ final readonly class ResultFrame
      * @throws HandlerResultRefused
      * @throws ChildDispatchFailed
      */
-    public function accept(mixed $part, ResultSlot $slot): mixed
+    public function accept(mixed $piece, ResultSlot $slot): mixed
     {
-        $this->work->charge($this->origin, $part);
+        $this->work->charge($this->origin, $piece);
 
         return match (true) {
-            $part instanceof HandlerResult => $this->acceptResult($part, $slot),
-            $part instanceof Command => $this->acceptCommand($part, $slot),
-            $part instanceof AfterCommit => $this->acceptAfterCommit($part, $slot),
-            $part instanceof Event => $this->acceptFact($part, $part, $slot),
-            $part instanceof AgentState => $this->acceptState($part, $slot),
-            $part instanceof Decision, $part instanceof ContextLine, $part instanceof MessageLine => $this->acceptControl($part, $slot),
-            default => $this->acceptValue($part, $slot),
+            $piece instanceof HandlerResult => $this->acceptResult($piece, $slot),
+            $piece instanceof Command => $this->acceptCommand($piece, $slot),
+            $piece instanceof AfterCommit => $this->acceptAfterCommit($piece, $slot),
+            $piece instanceof Event => $this->acceptFact($piece, $piece, $slot),
+            $piece instanceof AgentState => $this->acceptState($piece, $slot),
+            $piece instanceof Decision, $piece instanceof ContextLine, $piece instanceof MessageLine => $this->acceptControl($piece, $slot),
+            default => $this->acceptValue($piece, $slot),
         };
     }
 
@@ -95,25 +95,25 @@ final readonly class ResultFrame
         }
     }
 
-    private function acceptAfterCommit(AfterCommit $part, ResultSlot $slot): null
+    private function acceptAfterCommit(AfterCommit $piece, ResultSlot $slot): null
     {
-        if ($part->effect instanceof Event) {
-            return $this->acceptFact($part->effect, $part, $slot);
+        if ($piece->effect instanceof Event) {
+            return $this->acceptFact($piece->effect, $piece, $slot);
         }
 
         if ($slot === ResultSlot::Business) {
-            throw $this->refuse($part, 'a command is no business result');
+            throw $this->refuse($piece, 'a command is no business result');
         }
 
-        $this->work->enqueueAfterCommit($this->origin, $this->origin->child($part->effect));
+        $this->work->enqueueAfterCommit($this->origin, $this->origin->child($piece->effect));
 
         return null;
     }
 
-    private function acceptFact(Event $event, Event|AfterCommit $part, ResultSlot $slot): null
+    private function acceptFact(Event $event, Event|AfterCommit $piece, ResultSlot $slot): null
     {
         if ($slot === ResultSlot::Business) {
-            throw $this->refuse($part, 'a fact is no business result');
+            throw $this->refuse($piece, 'a fact is no business result');
         }
 
         $this->origin->assertEffectAllowed($event);
@@ -158,9 +158,9 @@ final readonly class ResultFrame
         throw $this->refuse($value, is_array($value) ? 'an array of effects' : 'not an effect');
     }
 
-    private function refuse(mixed $part, string $reason): HandlerResultRefused
+    private function refuse(mixed $piece, string $reason): HandlerResultRefused
     {
-        return HandlerResultRefused::at($this->origin->method(), $part, $reason);
+        return HandlerResultRefused::at($this->origin->method(), $piece, $reason);
     }
 
     private function thrownFailure(ResultSlot $slot, Throwable $failure): Throwable

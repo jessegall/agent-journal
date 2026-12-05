@@ -17,7 +17,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It reads every test file.')]
 final class WireTestsTest extends TestCase
 {
-    private const string HOW_TO_PLACE = 'Move a test over the wire into tests/Wire and mark every test there #[OverTheWire]:';
+    private const string HOW_TO_MOVE = 'Move a test over the wire into tests/Wire and mark every test there #[OverTheWire]:';
 
     private const string HOW_TO_NAME = 'Call a mock a mock, never by its old name:';
 
@@ -48,7 +48,7 @@ final class WireTestsTest extends TestCase
             }
         }
 
-        $this->assertNoResults($misplaced, self::HOW_TO_PLACE);
+        $this->assertNoResults($misplaced, self::HOW_TO_MOVE);
     }
 
     public function test_no_test_file_calls_a_mock_by_its_old_name(): void

@@ -40,8 +40,8 @@ function sameWait(first: TaskGraphEdge, second: TaskGraphEdge): boolean {
 }
 
 function pathOf(prerequisiteId: string, dependentId: string): string {
-    const from = layout.value.placements[prerequisiteId];
-    const to = layout.value.placements[dependentId];
+    const from = layout.value.positions[prerequisiteId];
+    const to = layout.value.positions[dependentId];
     const startX = from.x + NODE_WIDTH;
     const startY = from.y + NODE_HEIGHT / 2;
     const endX = to.x;
@@ -52,8 +52,8 @@ function pathOf(prerequisiteId: string, dependentId: string): string {
 }
 
 function middleOf(prerequisiteId: string, dependentId: string): { x: number; y: number } {
-    const from = layout.value.placements[prerequisiteId];
-    const to = layout.value.placements[dependentId];
+    const from = layout.value.positions[prerequisiteId];
+    const to = layout.value.positions[dependentId];
 
     return { x: (from.x + NODE_WIDTH + to.x) / 2, y: (from.y + to.y + NODE_HEIGHT) / 2 };
 }
@@ -132,8 +132,8 @@ function strokeWidthOf(edge: DrawnEdge): number {
                     :class="bottlenecks.has(node.id) && 'ring-2 ring-text-3'"
                     :style="{
                         position: 'absolute',
-                        left: `${layout.placements[node.id].x}px`,
-                        top: `${layout.placements[node.id].y}px`,
+                        left: `${layout.positions[node.id].x}px`,
+                        top: `${layout.positions[node.id].y}px`,
                         width: `${NODE_WIDTH}px`,
                         height: `${NODE_HEIGHT}px`,
                     }"

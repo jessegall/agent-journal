@@ -132,10 +132,10 @@ final readonly class SharedMarkup
                 $token = self::tokenOf($name, $attributes);
                 $styles = self::isPlain($name) ? self::stylesOf($name, $attributes) : [];
 
-                foreach (array_keys($open) as $place) {
-                    $open[$place]['shape'][] = $name;
-                    $open[$place]['look'] = [...$open[$place]['look'], ...$styles];
-                    $open[$place]['drawn'] += $styles === [] ? 0 : 1;
+                foreach (array_keys($open) as $location) {
+                    $open[$location]['shape'][] = $name;
+                    $open[$location]['look'] = [...$open[$location]['look'], ...$styles];
+                    $open[$location]['drawn'] += $styles === [] ? 0 : 1;
                 }
 
                 if ($selfClosing === '' && ! in_array(strtolower($name), self::VOID, true) && $name !== 'template') {
@@ -148,7 +148,7 @@ final readonly class SharedMarkup
 
             $piece = array_pop($open);
 
-            if ($piece !== null && self::isPart($piece)) {
+            if ($piece !== null && self::isPiece($piece)) {
                 $pieces[] = $piece;
             }
         }
@@ -159,7 +159,7 @@ final readonly class SharedMarkup
     /**
      * @param  array{tag: string, root: string, shape: list<string>, look: list<string>, drawn: int}  $piece
      */
-    private static function isPart(array $piece): bool
+    private static function isPiece(array $piece): bool
     {
         return $piece['drawn'] >= self::DRAWN_ELEMENT_MINIMUM && count($piece['shape']) <= self::PIECE_ELEMENT_LIMIT;
     }

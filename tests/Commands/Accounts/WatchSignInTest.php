@@ -9,10 +9,10 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -24,13 +24,13 @@ use Tests\TestCase;
 final class WatchSignInTest extends TestCase
 {
     use RefreshHookDatabase;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::Accounts);
+        $this->useTemporaryFolderFor(RootFolder::Accounts);
         $this->journal->owner();
         Queue::fake();
     }

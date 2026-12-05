@@ -37,7 +37,7 @@ final readonly class DeclaredName
     public function __construct(
         public string $declarationType,
         public string $name,
-        public string $place,
+        public string $location,
         public string $role = 'thing',
         // The full name of the type a type or member name belongs to, which the renamers take; none for a local name.
         public string $owner = '',
@@ -107,7 +107,7 @@ function declaredNames(array $files): array
     }
 
     return array_map(fn (DeclaredName $declared) => isTraitOverride($declared, $traitUserParents)
-        ? new DeclaredName($declared->declarationType, $declared->name, $declared->place, 'override', $declared->owner)
+        ? new DeclaredName($declared->declarationType, $declared->name, $declared->location, 'override', $declared->owner)
         : $declared, $names);
 }
 

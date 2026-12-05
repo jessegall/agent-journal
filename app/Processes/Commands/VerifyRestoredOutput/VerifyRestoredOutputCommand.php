@@ -11,8 +11,8 @@ use App\Processes\Data\RestoredCaptures;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**
- * After an operator restored files to the output disk, a user checks a run's parts against their original chunk
- * checksums; only parts whose every byte matches become complete again.
+ * After an operator restored files to the output disk, a user checks a run's segments against their original chunk
+ * checksums; only segments whose every byte matches become complete again.
  *
  * @extends Command<RestoredCaptures>
  */

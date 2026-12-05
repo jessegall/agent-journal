@@ -10,7 +10,7 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * The places a file touches the disk directly: a call to a PHP file function, a directory iterator made with new, or
+ * The lines where a file touches the disk directly: a call to a PHP file function, a directory iterator made with new, or
  * a name of Finder, Laravel's Filesystem or its File facade. Each finding names the Files method to use instead. A
  * method or static call that only shares a function's name, and a call on a php:// stream, are not file access.
  *
@@ -81,9 +81,9 @@ final readonly class FileFunctionScan implements FileScan
     ];
 
     /**
-     * The attribute that marks a method whose file access the user settled as outside the places.
+     * The attribute that marks a method whose file access the user settled as outside the root folders.
      */
-    private const string EXEMPTION_MARK = 'App\Shell\Attributes\OutsideThePlaces';
+    private const string EXEMPTION_MARK = 'App\Shell\Attributes\OutsideTheRootFolders';
 
     public function key(): string
     {
@@ -148,7 +148,7 @@ final readonly class FileFunctionScan implements FileScan
     }
 
     /**
-     * The PlaceExemption case the method around the node names with #[OutsideThePlaces], such as
+     * The RootFolderExemption case the method around the node names with #[OutsideTheRootFolders], such as
      * CommandFileSystem; none when the method has no such mark.
      */
     private static function exemptionOf(Node $node): string|null

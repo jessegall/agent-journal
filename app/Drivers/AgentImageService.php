@@ -10,7 +10,7 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -35,7 +35,7 @@ final readonly class AgentImageService
      */
     public function prepare(ContainerDriver $driver): DockerImage
     {
-        $folder = FilePath::in(Place::Temporary, "agent-images/{$driver->name()}");
+        $folder = FilePath::in(RootFolder::Temporary, "agent-images/{$driver->name()}");
         $this->files->deleteFolder($folder, Depth::one());
         $this->copyFolderOf($this->base, $folder);
         $this->copyFolderOf($driver->dockerfile(), $folder);

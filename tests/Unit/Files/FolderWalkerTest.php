@@ -10,7 +10,7 @@ use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FolderEntry;
 use App\Support\Files\Enums\EntryType;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\FolderWalker;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
@@ -37,7 +37,7 @@ final class FolderWalkerTest extends TestCase
             file_put_contents("{$this->folder}/{$path}", 'x');
         }
 
-        config(['journal.files.places.project' => $this->folder]);
+        config(['journal.files.root_folders.project' => $this->folder]);
     }
 
     protected function tearDown(): void
@@ -134,7 +134,7 @@ final class FolderWalkerTest extends TestCase
 
     private function path(string $relative): FilePath
     {
-        return FilePath::in(Place::Project, $relative);
+        return FilePath::in(RootFolder::Project, $relative);
     }
 
     private function walker(): FolderWalker

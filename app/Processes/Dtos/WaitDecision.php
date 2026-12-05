@@ -8,7 +8,7 @@ use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
 
 /**
- * Whether an admitted command may go on past the foreground deadline, and, when it may not, the first part or syntax
+ * Whether an admitted command may go on past the foreground deadline, and, when it may not, the first segment or syntax
  * that keeps it in the foreground: its node in the tree and why.
  */
 final class WaitDecision extends Dto

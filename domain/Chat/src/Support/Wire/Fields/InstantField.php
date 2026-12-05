@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Wire\Fields;
 
 use DateTimeInterface;
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Contracts\Docking\PartField;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Contracts\Docking\ElementField;
 use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
- * A field holding a moment, written in ISO 8601; an optional one is null where the part leaves it out.
+ * A field holding a moment, written in ISO 8601; an optional one is null where the element leaves it out.
  */
-final readonly class InstantField implements PartField
+final readonly class InstantField implements ElementField
 {
     private function __construct(private string $name, private bool $isOptional) {}
 
@@ -40,9 +40,9 @@ final readonly class InstantField implements PartField
         return 'string';
     }
 
-    public function encode(DockPart $part, DestinationEncoder $destinations): mixed
+    public function encode(DockElement $element, DestinationEncoder $destinations): mixed
     {
-        $value = $part->{$this->name};
+        $value = $element->{$this->name};
 
         if ($value instanceof DateTimeInterface) {
             return $value->format(DateTimeInterface::ATOM);

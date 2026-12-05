@@ -10,13 +10,13 @@ use App\Processes\Grammar\Unparsed\UnparsedWord;
 use App\Shell\Enums\TokenType;
 
 /**
- * A simple command part-way through: its parts so far, and whether a word turned it into an array assignment.
+ * A simple command part-way through: its segments so far, and whether a word turned it into an array assignment.
  */
 final readonly class SimpleCommandDraft
 {
     public function __construct(
         public UnparsedCommand $toParse,
-        public SimpleCommandParts $parts,
+        public SimpleCommandProgress $segments,
         public bool $isArrayAssignment,
     ) {}
 
@@ -35,7 +35,7 @@ final readonly class SimpleCommandDraft
         return $cursor->is(TokenType::Redirect)
             || $cursor->is(TokenType::Word)
             || $cursor->is(TokenType::OpenBrace)
-            || ($cursor->is(TokenType::CloseBrace) && $this->parts->hasArguments());
+            || ($cursor->is(TokenType::CloseBrace) && $this->segments->hasArguments());
     }
 
     public function isAtRedirect(): bool
@@ -45,12 +45,12 @@ final readonly class SimpleCommandDraft
 
     public function withRedirect(Redirect $redirect): self
     {
-        return new self($this->toParse, $this->parts->withRedirect($redirect), false);
+        return new self($this->toParse, $this->segments->withRedirect($redirect), false);
     }
 
     public function withWord(UnparsedWord $word): self
     {
-        return new self($this->toParse, $this->parts->withWord($word), false);
+        return new self($this->toParse, $this->segments->withWord($word), false);
     }
 
     public function asArrayAssignment(): self

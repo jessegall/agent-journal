@@ -9,7 +9,7 @@ export const NODE_HEIGHT = 44;
 export const COLUMN_GAP = 72;
 export const ROW_GAP = 14;
 
-export type Placement = { x: number; y: number };
+export type Position = { x: number; y: number };
 
 /**
  * The depth of each task: 0 for one that waits for none, else one more than the deepest task it waits for. A wait that
@@ -68,13 +68,13 @@ export function columnsOf(nodes: TaskGraphNode[], edges: TaskGraphEdge[]): strin
 export function layoutOf(
     nodes: TaskGraphNode[],
     edges: TaskGraphEdge[],
-): { placements: Record<string, Placement>; width: number; height: number } {
+): { positions: Record<string, Position>; width: number; height: number } {
     const columns = columnsOf(nodes, edges);
-    const placements: Record<string, Placement> = {};
+    const positions: Record<string, Position> = {};
 
     columns.forEach((column, columnIndex) => {
         column.forEach((id, rowIndex) => {
-            placements[id] = {
+            positions[id] = {
                 x: columnIndex * (NODE_WIDTH + COLUMN_GAP),
                 y: rowIndex * (NODE_HEIGHT + ROW_GAP),
             };
@@ -84,7 +84,7 @@ export function layoutOf(
     const tallest = Math.max(0, ...columns.map((column) => column.length));
 
     return {
-        placements,
+        positions,
         width: Math.max(0, columns.length * (NODE_WIDTH + COLUMN_GAP) - COLUMN_GAP),
         height: Math.max(0, tallest * (NODE_HEIGHT + ROW_GAP) - ROW_GAP),
     };

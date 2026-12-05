@@ -7,8 +7,8 @@ namespace Domain\Tasks\Support\States;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateBuilder;
-use App\States\Decisions\WorkPlacement;
-use App\States\Enums\PlacementMode;
+use App\States\Decisions\WorkPush;
+use App\States\Enums\PushMode;
 use App\States\SessionRootState;
 use App\States\StartPayloads\SessionStart;
 use Domain\Tasks\Events\StartWaitRecorded;
@@ -43,19 +43,19 @@ final class TaskRootState extends SessionRootState
         }
     }
 
-    public function onTaskWorkAccepted(TaskWorkAccepted $event): WorkPlacement
+    public function onTaskWorkAccepted(TaskWorkAccepted $event): WorkPush
     {
-        return new WorkPlacement($this->workOn($event->taskId), PlacementMode::Activate);
+        return new WorkPush($this->workOn($event->taskId), PushMode::Activate);
     }
 
-    public function onTaskFocusChanged(TaskFocusChanged $event): WorkPlacement
+    public function onTaskFocusChanged(TaskFocusChanged $event): WorkPush
     {
-        return new WorkPlacement($this->workOn($event->taskId), PlacementMode::Focus);
+        return new WorkPush($this->workOn($event->taskId), PushMode::Focus);
     }
 
-    public function onTaskRunResumeRequested(TaskRunResumeRequested $event): WorkPlacement
+    public function onTaskRunResumeRequested(TaskRunResumeRequested $event): WorkPush
     {
-        return new WorkPlacement($this->workOn($event->taskId), PlacementMode::Resume);
+        return new WorkPush($this->workOn($event->taskId), PushMode::Resume);
     }
 
     private function workOn(string $taskId): WorkOnTasksState

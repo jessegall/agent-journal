@@ -20,8 +20,8 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Data\WordSegment;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\Classification;
-use App\Shell\Dtos\PartClassification;
 use App\Shell\Dtos\ScriptBody;
+use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\NodeType;
@@ -46,7 +46,7 @@ use PhpOption\Option;
 final readonly class CommandClassifier implements CommandClassifierContract
 {
     /**
-     * Assignments that change which program runs or how a shell starts; any of them leaves the part unresolved.
+     * Assignments that change which program runs or how a shell starts; any of them leaves the segment unresolved.
      */
     private const array CONTEXT_ASSIGNMENTS = [
         'PATH',
@@ -133,7 +133,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             return new Classification(
                 $tree,
                 [
-                    new PartClassification(
+                    new SegmentClassification(
                         $tree->root,
                         [],
                         [new UnresolvedFact(UnresolvedType::UnsupportedSyntax, $tree->root, $reason)],
@@ -144,7 +144,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
-        $parts = [];
+        $segments = [];
         $syntaxFacts = [];
 
         foreach ($tree->nodes as $node) {
@@ -154,31 +154,31 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 ...$this->backgroundFacts($node),
             ];
 
-            $parts = [
-                ...$parts,
-                ...$this->partOf($tree, $node, $depth, $context),
+            $segments = [
+                ...$segments,
+                ...$this->segmentOf($tree, $node, $depth, $context),
             ];
         }
 
-        return new Classification($tree, $parts, $syntaxFacts);
+        return new Classification($tree, $segments, $syntaxFacts);
     }
 
     /**
-     * The part a node stands for: a simple command, an unsupported construct, or another node whose redirects are
+     * The segment a node stands for: a simple command, an unsupported construct, or another node whose redirects are
      * unresolved; none for a node that only joins its children.
      *
-     * @return list<PartClassification>
+     * @return list<SegmentClassification>
      */
-    private function partOf(ShellTree $tree, ShellNode $node, int $depth, ExecutionContext $context): array
+    private function segmentOf(ShellTree $tree, ShellNode $node, int $depth, ExecutionContext $context): array
     {
         $unresolvedRedirects = $this->redirects->unresolvedOf($node);
 
         return match (true) {
             $node->type === NodeType::SimpleCommand => [
-                $this->commandPart($tree, $node, $unresolvedRedirects, $depth, $context),
+                $this->commandSegment($tree, $node, $unresolvedRedirects, $depth, $context),
             ],
             $node->type === NodeType::Unsupported => [
-                new PartClassification(
+                new SegmentClassification(
                     $node->id,
                     [],
                     [
@@ -193,7 +193,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 ),
             ],
             $unresolvedRedirects !== [] => [
-                new PartClassification($node->id, [], $unresolvedRedirects, ShellType::Unknown),
+                new SegmentClassification($node->id, [], $unresolvedRedirects, ShellType::Unknown),
             ],
             default => [],
         };
@@ -202,20 +202,20 @@ final readonly class CommandClassifier implements CommandClassifierContract
     /**
      * @param  list<UnresolvedFact>  $unresolvedRedirects
      */
-    private function commandPart(
+    private function commandSegment(
         ShellTree $tree,
         ShellNode $node,
         array $unresolvedRedirects,
         int $depth,
         ExecutionContext $context,
-    ): PartClassification {
+    ): SegmentClassification {
         $unresolved = [
             ...$this->assignmentFacts($tree, $node),
             ...$unresolvedRedirects,
         ];
 
         if ($node->words === []) {
-            return new PartClassification(
+            return new SegmentClassification(
                 $node->id,
                 [],
                 $unresolved,
@@ -223,16 +223,16 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
-        $part = $this->classifyWords($node->words, $node->id, $depth, $context);
+        $segment = $this->classifyWords($node->words, $node->id, $depth, $context);
 
-        return new PartClassification(
+        return new SegmentClassification(
             $node->id,
-            $part->facts,
-            [...$part->unresolved, ...$unresolved],
-            $unresolved === [] ? $part->purpose : ShellType::Unknown,
-            $part->program,
-            $part->contracts,
-            $part->wait,
+            $segment->facts,
+            [...$segment->unresolved, ...$unresolved],
+            $unresolved === [] ? $segment->purpose : ShellType::Unknown,
+            $segment->program,
+            $segment->contracts,
+            $segment->wait,
         );
     }
 
@@ -242,14 +242,18 @@ final readonly class CommandClassifier implements CommandClassifierContract
      *
      * @param  list<Word>  $words
      */
-    private function classifyWords(array $words, int $node, int $depth, ExecutionContext $context): PartClassification
-    {
+    private function classifyWords(
+        array $words,
+        int $node,
+        int $depth,
+        ExecutionContext $context,
+    ): SegmentClassification {
         if ($words === []) {
-            return new PartClassification($node, [], [], ShellType::Ordinary);
+            return new SegmentClassification($node, [], [], ShellType::Ordinary);
         }
 
         if (AnalysisLimit::Depth->isPassedBy($depth)) {
-            return new PartClassification(
+            return new SegmentClassification(
                 $node,
                 [],
                 [
@@ -267,7 +271,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $program = $this->names->canonical($boundWords[0], $node, $this->rules->spellings());
 
         if ($program instanceof UnresolvedFact) {
-            return new PartClassification($node, [], [$program], ShellType::Unknown);
+            return new SegmentClassification($node, [], [$program], ShellType::Unknown);
         }
 
         $programClassifiers = $this->programClassifiers->for($program);
@@ -284,41 +288,41 @@ final readonly class CommandClassifier implements CommandClassifierContract
         );
 
         if ($scripts !== []) {
-            return $this->scriptPart($program, $scripts[0], $node, $depth, $context);
+            return $this->scriptSegment($program, $scripts[0], $node, $depth, $context);
         }
 
         $wrapper = $this->wrappers->byFamily()[$program->family] ?? null;
 
         return match (true) {
             in_array($program->family, self::SOURCE_READERS, true) => $this->unseenSource($node, $program),
-            array_key_exists($program->family, self::SHELL_DIALECTS) => $this->shellPart(
+            array_key_exists($program->family, self::SHELL_DIALECTS) => $this->shellSegment(
                 $program,
                 $boundWords,
                 $node,
                 $depth,
                 $context,
             ),
-            $program->family === 'find' => $this->findPart($program, $boundWords, $node, $depth, $context),
-            $program->family === 'git' => $this->gitPart($program, $boundWords, $node),
-            $wrapper !== null => $this->wrapperPart($wrapper, $program, $boundWords, $node, $depth, $context),
-            default => $this->rulePart($program, $boundWords, $node),
+            $program->family === 'find' => $this->findSegment($program, $boundWords, $node, $depth, $context),
+            $program->family === 'git' => $this->gitSegment($program, $boundWords, $node),
+            $wrapper !== null => $this->wrapperSegment($wrapper, $program, $boundWords, $node, $depth, $context),
+            default => $this->ruleSegment($program, $boundWords, $node),
         };
     }
 
     /**
      * @param  list<Word>  $words
      */
-    private function rulePart(ProgramIdentity $program, array $words, int $node): PartClassification
+    private function ruleSegment(ProgramIdentity $program, array $words, int $node): SegmentClassification
     {
         $rule = $this->rules->match($program, array_slice($words, 1), $node);
 
         if ($rule instanceof UnresolvedFact) {
-            return new PartClassification($node, [], [$rule], ShellType::Unknown, $program);
+            return new SegmentClassification($node, [], [$rule], ShellType::Unknown, $program);
         }
 
         $facts = $this->ruleFacts($rule, $node);
 
-        return new PartClassification(
+        return new SegmentClassification(
             $node,
             $facts,
             [],
@@ -332,11 +336,11 @@ final readonly class CommandClassifier implements CommandClassifierContract
     /**
      * Git with its global options read first: -C, --git-dir, --work-tree, --no-pager and
      * --no-optional-locks are passed over; options that change configuration, the executable path or the pager leave
-     * the part unresolved, and an unknown global option never shifts the subcommand.
+     * the segment unresolved, and an unknown global option never shifts the subcommand.
      *
      * @param  list<Word>  $words
      */
-    private function gitPart(ProgramIdentity $program, array $words, int $node): PartClassification
+    private function gitSegment(ProgramIdentity $program, array $words, int $node): SegmentClassification
     {
         $index = 1;
 
@@ -364,23 +368,23 @@ final readonly class CommandClassifier implements CommandClassifierContract
             }
         }
 
-        return $this->rulePart($program, [$words[0], ...array_slice($words, $index)], $node);
+        return $this->ruleSegment($program, [$words[0], ...array_slice($words, $index)], $node);
     }
 
     /**
      * A package script: each body line is read as a command of its own, an
      *
-     * @-reference as the command it names, and the script's part is the union of its children with the purpose of the
+     * @-reference as the command it names, and the script's segment is the union of its children with the purpose of the
      * first child that has one, never a purpose taken from the script's name. A Composer callback that is not declared
      * harmless is unknown.
      */
-    private function scriptPart(
+    private function scriptSegment(
         ProgramIdentity $program,
         ScriptBody $script,
         int $node,
         int $depth,
         ExecutionContext $context,
-    ): PartClassification {
+    ): SegmentClassification {
         $children = [];
 
         foreach ($script->lines as $line) {
@@ -419,13 +423,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
 
             $contracts = array_merge(
-                ...array_map(fn (PartClassification $part) => $part->contracts, $inner->parts),
+                ...array_map(fn (SegmentClassification $segment) => $segment->contracts, $inner->segments),
             );
 
             $unresolved = $inner->unresolved();
-            $purpose = $this->purposeOf($inner->parts);
+            $purpose = $this->purposeOf($inner->segments);
 
-            $children[] = new PartClassification(
+            $children[] = new SegmentClassification(
                 $node,
                 $facts,
                 $unresolved,
@@ -475,14 +479,14 @@ final readonly class CommandClassifier implements CommandClassifierContract
      *
      * @param  list<Word>  $words
      */
-    private function wrapperPart(
+    private function wrapperSegment(
         WrapperRule $wrapper,
         ProgramIdentity $program,
         array $words,
         int $node,
         int $depth,
         ExecutionContext $context,
-    ): PartClassification {
+    ): SegmentClassification {
         $wrapperFacts = array_map(
             fn (ShellClass $class) => new ClassFact(
                 $class,
@@ -544,7 +548,16 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $child = array_slice($words, $index + $wrapper->leadingOperands);
 
         if ($child === []) {
-            return $this->defaultChildOf($wrapper, $program, $words[0], $node, $wrapperFacts, $unresolved, $depth, $context);
+            return $this->defaultChildOf(
+                $wrapper,
+                $program,
+                $words[0],
+                $node,
+                $wrapperFacts,
+                $unresolved,
+                $depth,
+                $context,
+            );
         }
 
         if ($wrapper->family === 'xargs' && array_key_exists((string) $child[0]->literal(), self::SHELL_DIALECTS)) {
@@ -566,7 +579,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     }
 
     /**
-     * A wrapper with no child: xargs runs echo when echo is declared; any other wrapper only does its own part.
+     * A wrapper with no child: xargs runs echo when echo is declared; any other wrapper only does its own segment.
      *
      * @param  list<ClassFact>  $wrapperFacts
      * @param  list<UnresolvedFact>  $unresolved
@@ -580,7 +593,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         array $unresolved,
         int $depth,
         ExecutionContext $context,
-    ): PartClassification {
+    ): SegmentClassification {
         if ($wrapper->family !== 'xargs') {
             return WrapperChildFacts::join($node, $program, $wrapperFacts, $unresolved, []);
         }
@@ -597,18 +610,18 @@ final readonly class CommandClassifier implements CommandClassifierContract
     }
 
     /**
-     * sh, bash or zsh -c with a literal source: the source is read as a tree of its own in that dialect and its parts
-     * join the shell's part. A shell without -c runs a script or its input, which this analysis cannot see.
+     * sh, bash or zsh -c with a literal source: the source is read as a tree of its own in that dialect and its segments
+     * join the shell's segment. A shell without -c runs a script or its input, which this analysis cannot see.
      *
      * @param  list<Word>  $words
      */
-    private function shellPart(
+    private function shellSegment(
         ProgramIdentity $program,
         array $words,
         int $node,
         int $depth,
         ExecutionContext $context,
-    ): PartClassification {
+    ): SegmentClassification {
         $index = 1;
 
         while ($index < count($words) && in_array($words[$index]->literal(), self::PLAIN_SHELL_OPTIONS, true)) {
@@ -649,9 +662,9 @@ final readonly class CommandClassifier implements CommandClassifierContract
 
         $facts = $inner->facts();
         $unresolved = $inner->unresolved();
-        $purpose = $this->purposeOf($inner->parts);
+        $purpose = $this->purposeOf($inner->segments);
 
-        $source = new PartClassification(
+        $source = new SegmentClassification(
             $node,
             $facts,
             $unresolved,
@@ -668,13 +681,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
      *
      * @param  list<Word>  $words
      */
-    private function findPart(
+    private function findSegment(
         ProgramIdentity $program,
         array $words,
         int $node,
         int $depth,
         ExecutionContext $context,
-    ): PartClassification {
+    ): SegmentClassification {
         $origin = new RuleOrigin('core.find', 1);
         $wrapperFacts = [new ClassFact(ShellClass::Read, $node, $origin, 'find reads the folders it walks.')];
         $children = [];
@@ -736,14 +749,14 @@ final readonly class CommandClassifier implements CommandClassifierContract
     }
 
     /**
-     * The purpose a group of parts serves together: the first purpose that is not ordinary.
+     * The purpose a group of segments serves together: the first purpose that is not ordinary.
      *
-     * @param  list<PartClassification>  $parts
+     * @param  list<SegmentClassification>  $segments
      */
-    private function purposeOf(array $parts): ShellType
+    private function purposeOf(array $segments): ShellType
     {
         $special = array_values(
-            array_filter($parts, fn (PartClassification $part) => $part->purpose !== ShellType::Ordinary),
+            array_filter($segments, fn (SegmentClassification $segment) => $segment->purpose !== ShellType::Ordinary),
         );
 
         if ($special === []) {
@@ -753,7 +766,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         return $special[0]->purpose;
     }
 
-    private function unseenSource(int $node, ProgramIdentity $program): PartClassification
+    private function unseenSource(int $node, ProgramIdentity $program): SegmentClassification
     {
         $agentText = AgentText::of('core.shell.source_unseen', ['program' => $program->family]);
 
@@ -765,8 +778,8 @@ final readonly class CommandClassifier implements CommandClassifierContract
         ProgramIdentity $program,
         UnresolvedType $type,
         AgentText $reason,
-    ): PartClassification {
-        return new PartClassification(
+    ): SegmentClassification {
+        return new SegmentClassification(
             $node,
             [],
             [new UnresolvedFact($type, $node, $reason)],

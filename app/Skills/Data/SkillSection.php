@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Data;
 
 use App\Skills\Dtos\SkillOwner;
-use App\Skills\Support\Reads\Contracts\MarkdownPartReader;
-use App\Skills\Support\Reads\Data\MarkdownPart;
+use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
+use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use Spatie\LaravelData\Data;
 
 /**
@@ -17,7 +17,7 @@ final class SkillSection extends Data
     public function __construct(
         public readonly string $key,
         public readonly string $heading,
-        public readonly string|MarkdownPart $content,
+        public readonly string|MarkdownExcerpt $content,
     ) {}
 
     public static function text(string $key, string $heading, string $markdown): self
@@ -25,9 +25,9 @@ final class SkillSection extends Data
         return new self($key, $heading, $markdown);
     }
 
-    public static function markdown(string $key, string $heading, MarkdownPart $part): self
+    public static function markdown(string $key, string $heading, MarkdownExcerpt $piece): self
     {
-        return new self($key, $heading, $part);
+        return new self($key, $heading, $piece);
     }
 
     /**
@@ -45,10 +45,10 @@ final class SkillSection extends Data
     /**
      * The section's Markdown: as written, or read from its part in the owner's folder.
      */
-    public function body(MarkdownPartReader $parts, SkillOwner $owner): string
+    public function body(MarkdownExcerptReader $pieces, SkillOwner $owner): string
     {
-        if ($this->content instanceof MarkdownPart) {
-            return $parts->read($this->content, $owner);
+        if ($this->content instanceof MarkdownExcerpt) {
+            return $pieces->read($this->content, $owner);
         }
 
         return $this->content;

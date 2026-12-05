@@ -2,7 +2,7 @@
 import PageHeader from "@components/reader/PageHeader.vue";
 import { dateTime } from "@shared/format";
 import type { SharePreviewPage } from "@shared/CoreTypes";
-import SharePreviewPart from "./partials/SharePreviewPart.vue";
+import SharePreviewSection from "./partials/SharePreviewSection.vue";
 import HintText from "@components/Text/HintText.vue";
 
 /**
@@ -37,7 +37,7 @@ const BEFORE_YOU_SHARE = [
                     ><p>{{ line }}</p></template
                 >
             </section>
-            <SharePreviewPart v-bind="preview" />
+            <SharePreviewSection v-bind="preview" />
         </div>
     </div>
 </template>

@@ -2,7 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { SequenceEditorPartData } from "@generated/types/sequences";
+import type { SequenceEditorSectionData } from "@generated/types/sequences";
 import SequenceEditor from "./SequenceEditor.vue";
 
 // The editor reads the page's projects to ask which one a new sequence belongs to.
@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", async (original) => ({
     usePage: () => page,
 }));
 
-function definition(overrides: Partial<SequenceEditorPartData> = {}): SequenceEditorPartData {
+function definition(overrides: Partial<SequenceEditorSectionData> = {}): SequenceEditorSectionData {
     return {
         name: "Release",
         steps: ["a", "b", "c"].map((id) => ({ id, title: `Step ${id}`, runsWhen: "now", doneWhen: "later" })),
@@ -24,7 +24,7 @@ function definition(overrides: Partial<SequenceEditorPartData> = {}): SequenceEd
     };
 }
 
-function mountEditor(props: SequenceEditorPartData) {
+function mountEditor(props: SequenceEditorSectionData) {
     return mount(SequenceEditor, {
         props,
         attachTo: document.body,

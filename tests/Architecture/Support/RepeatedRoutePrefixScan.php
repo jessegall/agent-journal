@@ -80,7 +80,7 @@ final readonly class RepeatedRoutePrefixScan implements FileScan
         return match (true) {
             $value instanceof String_ => $value->value,
             $value instanceof InterpolatedString => implode('', array_map(
-                fn (Node $part) => $part instanceof Node\InterpolatedStringPart ? $part->value : '{}',
+                fn (Node $piece) => $piece instanceof Node\InterpolatedStringPart ? $piece->value : '{}',
                 $value->parts,
             )),
             default => null,

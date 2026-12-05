@@ -20,7 +20,7 @@ use App\Agents\Inputs\ToolRequested;
 use App\Bus\Contracts\Command;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Contracts\ReplyPiece;
 use Generator;
 
 /**
@@ -33,89 +33,89 @@ interface HookHandler
     /**
      * The agent's session started.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onSessionStarted(SessionStarted $input);
 
     /**
      * A prompt was handed to the agent, before it starts its turn on it.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onPromptSubmitted(PromptSubmitted $input);
 
     /**
      * The agent is about to run a shell line: deny it, rewrite it, or pass it on.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onShellCommandRequested(ShellCommandRequested $input);
 
     /**
      * The agent is about to call a tool that is no shell line, file edit or journal tool: deny it or pass it on.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onToolRequested(ToolRequested $input);
 
     /**
      * The agent is about to create, change or remove files: deny it or pass it on.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onFileEditRequested(FileEditRequested $input);
 
     /**
      * The agent wants to end its turn: a deny sends it back to work with the reason.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onStopRequested(StopRequested $input);
 
     /**
      * The agent's context was compacted, so what it was told before may be gone.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onContextCompacted(ContextCompacted $input);
 
     /**
      * A tool call of the agent ended; nothing can be refused any more, only noted or answered with lines.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onToolFinished(ToolFinished $input);
 
     /**
      * A tool call of the agent ended by loading one of its handed skills whole, as its driver reports it.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onSkillLoaded(SkillLoaded $input);
 
     /**
      * The agent wrote a piece of mid-turn text.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onAgentNarrated(AgentNarrated $input);
 
     /**
      * The driver stopped after reporting a failure.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onStopFailed(StopFailed $input);
 
     /**
      * The agent's session ended.
      *
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onSessionEnded(SessionEnded $input);
 
     /**
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|void
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|void
      */
     public function onTerminalWorkRequested(TerminalWorkRequested $input);
 }

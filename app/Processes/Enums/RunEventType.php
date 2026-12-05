@@ -9,29 +9,29 @@ namespace App\Processes\Enums;
  */
 enum RunEventType: string
 {
-    case PartQueued = 'part_queued';
-    case PartStarted = 'part_started';
-    case PartStartedInside = 'part_started_inside';
-    case PartEnded = 'part_ended';
-    case PartSkipped = 'part_skipped';
-    case PartStartFailed = 'part_start_failed';
-    case PartStopped = 'part_stopped';
-    case PartLost = 'part_lost';
+    case SegmentQueued = 'segment_queued';
+    case SegmentStarted = 'segment_started';
+    case SegmentStartedInside = 'segment_started_inside';
+    case SegmentEnded = 'segment_ended';
+    case SegmentSkipped = 'segment_skipped';
+    case SegmentStartFailed = 'segment_start_failed';
+    case SegmentStopped = 'segment_stopped';
+    case SegmentLost = 'segment_lost';
     case RunStopped = 'run_stopped';
     case RunFinished = 'run_finished';
     case Heartbeat = 'heartbeat';
 
     /**
-     * Whether the event ends a part or the run, so its live update goes out at once.
+     * Whether the event ends a segment or the run, so its live update goes out at once.
      */
     public function isTerminal(): bool
     {
         return in_array($this, [
-            self::PartEnded,
-            self::PartSkipped,
-            self::PartStartFailed,
-            self::PartStopped,
-            self::PartLost,
+            self::SegmentEnded,
+            self::SegmentSkipped,
+            self::SegmentStartFailed,
+            self::SegmentStopped,
+            self::SegmentLost,
             self::RunStopped,
             self::RunFinished,
         ], true);

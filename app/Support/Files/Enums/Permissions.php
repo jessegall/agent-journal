@@ -24,11 +24,11 @@ enum Permissions: string
     case PassThrough = 'pass-through';
 
     /**
-     * The permissions a new file of a place gets when the caller names none: a private place's files are its owner's.
+     * The permissions a new file of a root folder gets when the caller names none: a private root folder's files are its owner's.
      */
-    public static function of(Place $place): self
+    public static function of(RootFolder $rootFolder): self
     {
-        if ($place->isPrivate()) {
+        if ($rootFolder->isPrivate()) {
             return self::OwnerOnly;
         }
 

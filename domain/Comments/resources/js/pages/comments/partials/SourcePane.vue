@@ -4,7 +4,7 @@ import Stack from "@components/layout/Stack.vue";
 import { useHostProp } from "@shared/hostProp";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, watch } from "vue";
-import type { TextPart } from "@shared/CoreTypes";
+import type { TextExcerpt } from "@shared/CoreTypes";
 import Button from "@components/button/Button.vue";
 import Input from "@components/form/Input.vue";
 import { describeRange, quoteIn, type TextRangeChoice } from "@components/Text/textRange";
@@ -19,15 +19,15 @@ const props = defineProps<{
     version: string;
     firstLine: number;
     lastLine: number;
-    found?: TextPart;
+    found?: TextExcerpt;
 }>();
 const hostProp = useHostProp();
 
 const emit = defineEmits<{ choose: [range: TextRangeChoice]; close: [] }>();
 
-const part = ref<TextPart | null>(null);
+const piece = ref<TextExcerpt | null>(null);
 const failure = ref("");
-const lines = computed(() => (part.value === null ? [] : part.value.text.split("\n")));
+const lines = computed(() => (piece.value === null ? [] : piece.value.text.split("\n")));
 const chosen = ref<TextRangeChoice | null>(null);
 const typedFirst = ref(String(props.firstLine));
 const typedLast = ref(String(props.lastLine));
@@ -38,7 +38,7 @@ watch(
     () => props.found,
     (found) => {
         if (found !== undefined) {
-            part.value = found;
+            piece.value = found;
         }
     },
     { immediate: true },
@@ -70,7 +70,7 @@ function takeSelection(): void {
     const selection = window.getSelection();
 
     if (
-        part.value === null ||
+        piece.value === null ||
         selection === null ||
         selection.isCollapsed ||
         selection.anchorNode === null ||
@@ -92,7 +92,7 @@ function takeSelection(): void {
         ends[0].line < ends[1].line || (ends[0].line === ends[1].line && ends[0].character <= ends[1].character)
             ? [ends[0], ends[1]]
             : [ends[1], ends[0]];
-    chosen.value = quoteIn(lines.value, part.value.firstLine, start, end, props.version);
+    chosen.value = quoteIn(lines.value, piece.value.firstLine, start, end, props.version);
 }
 
 function takeLines(): void {
@@ -123,7 +123,7 @@ function confirm(): void {
            
             tabindex="0"
             @mouseup="takeSelection"
-            @keyup="takeSelection"><template v-for="(line, index) in lines" :key="index"><span class="text-text-3 tabular-nums select-none">{{ String((part?.firstLine ?? 0) + index).padStart(4, ' ') }}  </span><span :data-line="(part?.firstLine ?? 0) + index">{{ line }}</span>
+            @keyup="takeSelection"><template v-for="(line, index) in lines" :key="index"><span class="text-text-3 tabular-nums select-none">{{ String((piece?.firstLine ?? 0) + index).padStart(4, ' ') }}  </span><span :data-line="(piece?.firstLine ?? 0) + index">{{ line }}</span>
 </template></CodeBlock>
         <div class="flex flex-wrap items-center gap-2">
             <label class="text-small"

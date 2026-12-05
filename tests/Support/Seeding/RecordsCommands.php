@@ -45,7 +45,7 @@ trait RecordsCommands
      */
     public function recorderReply(string $command, mixed $reply): self
     {
-        $this->recorderInPlace()->reply($command, $reply);
+        $this->recorderInLocation()->reply($command, $reply);
 
         return $this;
     }
@@ -69,7 +69,7 @@ trait RecordsCommands
      */
     public function dispatched(): array
     {
-        return $this->recorderInPlace()->recorded();
+        return $this->recorderInLocation()->recorded();
     }
 
     /**
@@ -182,7 +182,7 @@ trait RecordsCommands
         return $this;
     }
 
-    private function recorderInPlace(): CommandRecorder
+    private function recorderInLocation(): CommandRecorder
     {
         return $this->recorder ?? throw FixtureRefused::noRecorder();
     }

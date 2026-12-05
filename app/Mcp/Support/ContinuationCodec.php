@@ -61,17 +61,17 @@ final readonly class ContinuationCodec implements ContinuationCodecContract
      */
     public function open(string $cursor, string $tool, string $selector): Continuation
     {
-        $parts = explode('.', $cursor);
+        $pieces = explode('.', $cursor);
 
-        if (count($parts) !== 2) {
+        if (count($pieces) !== 2) {
             throw ContinuationInvalid::unreadable();
         }
 
-        if (! hash_equals($this->signatureOf($parts[0]), $parts[1])) {
+        if (! hash_equals($this->signatureOf($pieces[0]), $pieces[1])) {
             throw ContinuationInvalid::changed();
         }
 
-        $fields = $this->fieldsOf($parts[0]);
+        $fields = $this->fieldsOf($pieces[0]);
 
         if ($fields->agent !== $this->agent->agentId || $fields->session !== $this->agent->sessionId) {
             throw ContinuationInvalid::foreign();

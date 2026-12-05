@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Execution;
 
 use App\Processes\Contracts\StopSignal as StopSignalContract;
-use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Enums\OutputStream;
 
 /**
- * One external part started with proc_open from an argv array, never a shell string. It hands each piece of its output
+ * One external segment started with proc_open from an argv array, never a shell string. It hands each piece of its output
  * to a callback as it is read and reports its own end: an exit status, or the signal that killed it.
  */
 final class SpawnedProcess
@@ -148,7 +148,7 @@ final class SpawnedProcess
      * Waits for the process to end and reports how: its exit status, or the signal that killed it, never a made-up
      * status.
      */
-    public function wait(): PartEnd
+    public function wait(): SegmentEnd
     {
         while (! $this->hasEnded()) {
             usleep(10_000);
@@ -158,13 +158,13 @@ final class SpawnedProcess
         proc_close($this->process);
 
         if ($status === null) {
-            return PartEnd::unavailable('The process status could not be read.');
+            return SegmentEnd::unavailable('The process status could not be read.');
         }
 
         return match (true) {
-            $status['signaled'] => PartEnd::signalled($status['termsig']),
-            $status['exitcode'] >= 0 => PartEnd::exited($status['exitcode']),
-            default => PartEnd::unavailable('The process status was already collected elsewhere.'),
+            $status['signaled'] => SegmentEnd::signalled($status['termsig']),
+            $status['exitcode'] >= 0 => SegmentEnd::exited($status['exitcode']),
+            default => SegmentEnd::unavailable('The process status was already collected elsewhere.'),
         };
     }
 

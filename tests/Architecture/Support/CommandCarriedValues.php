@@ -73,9 +73,9 @@ final class CommandCarriedValues
         $types = $type instanceof ReflectionUnionType ? $type->getTypes() : [$type];
         $names = [];
 
-        foreach ($types as $part) {
-            if ($part instanceof ReflectionNamedType && ! $part->isBuiltin()) {
-                $names[] = $part->getName();
+        foreach ($types as $piece) {
+            if ($piece instanceof ReflectionNamedType && ! $piece->isBuiltin()) {
+                $names[] = $piece->getName();
             }
         }
 

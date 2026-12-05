@@ -12,7 +12,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
@@ -58,7 +58,7 @@ abstract class DockerTestCase extends TestCase
         foreach ($this->sessionIds as $sessionId) {
             $this->engine()->delete("/volumes/journal-scratch-{$sessionId}");
             $this->engine()->delete("/volumes/journal-tmp-{$sessionId}");
-            $this->app->make(Files::class)->deleteFolder(FilePath::in(Place::SessionSkills, $sessionId), Depth::levels(2));
+            $this->app->make(Files::class)->deleteFolder(FilePath::in(RootFolder::SessionSkills, $sessionId), Depth::levels(2));
         }
 
         parent::tearDown();
@@ -86,7 +86,7 @@ abstract class DockerTestCase extends TestCase
         $sessionId = 'test-'.Str::lower(Str::random(8));
         $this->sessionIds[] = $sessionId;
         $files = $this->app->make(Files::class);
-        $folder = FilePath::in(Place::SessionSkills, $sessionId);
+        $folder = FilePath::in(RootFolder::SessionSkills, $sessionId);
         $files->makeFolder($folder, Permissions::Shared);
 
         foreach ($skills as $key => $markdown) {

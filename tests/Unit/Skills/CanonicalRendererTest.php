@@ -8,8 +8,8 @@ use App\Skills\CanonicalRenderer;
 use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillSourceInvalid;
-use App\Skills\FileMarkdownPartReader;
-use App\Skills\Support\Reads\Data\MarkdownPart;
+use App\Skills\FileMarkdownExcerptReader;
+use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Skills\Guide\GuideSkill;
@@ -82,7 +82,7 @@ final class CanonicalRendererTest extends TestCase
     {
         $this->expectException(SkillSourceInvalid::class);
         $this->expectExceptionMessage(SkillSourceInvalid::missingHeading(
-            MarkdownPart::heading('guide.md', ['Guide', 'Failure', 'Again'])->selector(),
+            MarkdownExcerpt::heading('guide.md', ['Guide', 'Failure', 'Again'])->selector(),
         )->getMessage());
 
         $this->renderer()->render(
@@ -104,7 +104,7 @@ final class CanonicalRendererTest extends TestCase
     }
 
     #[DataProvider('filesOutsideTheFolder')]
-    public function test_a_part_outside_the_owner_folder_is_refused(string $file): void
+    public function test_an_excerpt_outside_the_owner_folder_is_refused(string $file): void
     {
         $this->expectException(SkillSourceInvalid::class);
 
@@ -155,7 +155,7 @@ final class CanonicalRendererTest extends TestCase
         try {
             $this->expectException(SkillSourceInvalid::class);
             $this->expectExceptionMessage(SkillSourceInvalid::repeatedHeading(
-                MarkdownPart::heading('guide.md', ['Guide', 'Failure', 'Retry'])->selector(),
+                MarkdownExcerpt::heading('guide.md', ['Guide', 'Failure', 'Retry'])->selector(),
             )->getMessage());
 
             $this->renderer()->render(new GuideSkill(), $this->owner($root));
@@ -176,7 +176,7 @@ final class CanonicalRendererTest extends TestCase
 
     private function renderer(): CanonicalRenderer
     {
-        return new CanonicalRenderer($this->app->make(FileMarkdownPartReader::class));
+        return new CanonicalRenderer($this->app->make(FileMarkdownExcerptReader::class));
     }
 
     private function owner(string $root): SkillOwner

@@ -10,7 +10,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use SensitiveParameter;
 
 /**
@@ -34,7 +34,7 @@ final readonly class AccountLoginService
      */
     public function write(string $accountId, PastedSignIn $signIn, #[SensitiveParameter] string $secret): void
     {
-        $folder = FilePath::in(Place::Accounts, $accountId);
+        $folder = FilePath::in(RootFolder::Accounts, $accountId);
         $this->writeFiles($folder, $signIn->loginFilesOf($secret));
     }
 
@@ -59,7 +59,7 @@ final readonly class AccountLoginService
      */
     public function stage(string $attemptId, #[SensitiveParameter] array $files): void
     {
-        $root = FilePath::in(Place::Accounts, self::GENERATIONS);
+        $root = FilePath::in(RootFolder::Accounts, self::GENERATIONS);
         $this->files->makeFolder($root, Permissions::PassThrough);
 
         $lock = $root->child($attemptId.'.lock');
@@ -72,7 +72,7 @@ final readonly class AccountLoginService
 
     public function discardGeneration(string $attemptId): void
     {
-        $root = FilePath::in(Place::Accounts, self::GENERATIONS);
+        $root = FilePath::in(RootFolder::Accounts, self::GENERATIONS);
         $this->files->makeFolder($root, Permissions::PassThrough);
         $lock = $root->child($attemptId.'.lock');
         $this->files->locked($lock, fn () => $this->deleteGeneration($root, $attemptId));
@@ -134,6 +134,6 @@ final readonly class AccountLoginService
      */
     public function remove(string $accountId): void
     {
-        $this->files->deleteFolder(FilePath::in(Place::Accounts, $accountId), Depth::levels(Depth::LEVEL_LIMIT));
+        $this->files->deleteFolder(FilePath::in(RootFolder::Accounts, $accountId), Depth::levels(Depth::LEVEL_LIMIT));
     }
 }

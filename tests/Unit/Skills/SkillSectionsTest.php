@@ -8,7 +8,7 @@ use App\Skills\Data\SkillSection;
 use App\Skills\Dtos\SkillOwner;
 use App\Skills\Dtos\SkillSections;
 use App\Skills\Exceptions\SkillSourceInvalid;
-use App\Skills\FileMarkdownPartReader;
+use App\Skills\FileMarkdownExcerptReader;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ final class SkillSectionsTest extends TestCase
         $first = SkillSection::text('first', 'First', 'One.');
         $second = SkillSection::text('second', 'Second', 'Two.');
 
-        $resolved = SkillSections::listed($first, $second)->resolve($this->app->make(FileMarkdownPartReader::class), SkillOwner::stored(), 'Guide');
+        $resolved = SkillSections::listed($first, $second)->resolve($this->app->make(FileMarkdownExcerptReader::class), SkillOwner::stored(), 'Guide');
 
         $this->assertSame([$first, $second], $resolved);
     }
@@ -44,15 +44,15 @@ final class SkillSectionsTest extends TestCase
         $owner = new SkillOwner('Guide', $root, [], true);
 
         try {
-            $resolved = SkillSections::fromFile('guide.md')->resolve($this->app->make(FileMarkdownPartReader::class), $owner, 'Guide');
-            $this->assertEquals($this->app->make(FileMarkdownPartReader::class)->sectionsOf('guide.md', $owner, 'Guide'), $resolved);
+            $resolved = SkillSections::fromFile('guide.md')->resolve($this->app->make(FileMarkdownExcerptReader::class), $owner, 'Guide');
+            $this->assertEquals($this->app->make(FileMarkdownExcerptReader::class)->sectionsOf('guide.md', $owner, 'Guide'), $resolved);
             $this->assertSame(
                 ['purpose', 'retrying'],
                 array_map(fn (SkillSection $section) => $section->key, $resolved),
             );
 
             $this->expectException(SkillSourceInvalid::class);
-            SkillSections::fromFile('guide.md')->resolve($this->app->make(FileMarkdownPartReader::class), $owner, 'Other');
+            SkillSections::fromFile('guide.md')->resolve($this->app->make(FileMarkdownExcerptReader::class), $owner, 'Other');
         } finally {
             File::deleteDirectory($root);
         }

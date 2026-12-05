@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileJsonInvalid;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\Exceptions\FileReadReentered;
@@ -41,8 +41,8 @@ final class LocalFilesTest extends TestCase
         mkdir("{$this->folder}/accounts", 0o700, true);
         mkdir("{$this->folder}/outside", 0o700, true);
         config([
-            'journal.files.places.project' => "{$this->folder}/project",
-            'journal.files.places.temporary' => "{$this->folder}/project",
+            'journal.files.root_folders.project' => "{$this->folder}/project",
+            'journal.files.root_folders.temporary' => "{$this->folder}/project",
             'journal.accounts.root' => "{$this->folder}/accounts",
         ]);
         CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinute());
@@ -76,7 +76,7 @@ final class LocalFilesTest extends TestCase
         $this->assertSame(1, $this->files->readCount($file));
     }
 
-    public function test_a_missing_file_is_refused_by_place_and_relative_path(): void
+    public function test_a_missing_file_is_refused_by_root_folder_and_relative_path(): void
     {
         try {
             $this->files->read($this->path('docs/none.json'));
@@ -190,7 +190,7 @@ final class LocalFilesTest extends TestCase
     public function test_a_private_file_is_opened_on_every_read_and_never_kept(): void
     {
         file_put_contents("{$this->folder}/accounts/settings.json", '{"secret": true}');
-        $file = FilePath::in(Place::Accounts, 'settings.json');
+        $file = FilePath::in(RootFolder::Accounts, 'settings.json');
 
         $this->files->read($file);
         $this->files->readJson($file);
@@ -242,15 +242,15 @@ final class LocalFilesTest extends TestCase
 
         try {
             $this->files->read($this->path('docs/x.md'));
-            $this->fail('A link out of the place was read.');
-        } catch (LinkLeavesPlace $refusal) {
+            $this->fail('A link out of the root folder was read.');
+        } catch (LinkLeavesRootFolder $refusal) {
             $this->assertStringNotContainsString('outside', $refusal->getMessage());
         }
     }
 
     private function path(string $relative): FilePath
     {
-        return FilePath::in(Place::Project, $relative);
+        return FilePath::in(RootFolder::Project, $relative);
     }
 
     /**

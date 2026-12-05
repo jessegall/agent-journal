@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SidePanelPlace } from "@components/shell/sidePanelContext";
+import type { SidePanelPosition } from "@components/shell/sidePanelContext";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
@@ -11,7 +11,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: SidePanelHeader } = await import("@components/reader/SidePanelHeader.vue");
 const { provideSidePanel } = await import("@components/shell/sidePanelContext");
 
-function headerIn(place: SidePanelPlace) {
+function headerIn(place: SidePanelPosition) {
     const host = defineComponent({
         setup() {
             provideSidePanel(place);
@@ -23,7 +23,7 @@ function headerIn(place: SidePanelPlace) {
     return mount(host, { attachTo: document.body });
 }
 
-function placeBesideTheChat(): SidePanelPlace {
+function placeBesideTheChat(): SidePanelPosition {
     return {
         backLabel: null,
         back: vi.fn(),

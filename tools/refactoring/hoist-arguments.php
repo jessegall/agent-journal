@@ -171,8 +171,8 @@ function chosenNamesIn(array $arguments): array
     $lines = file(substr($option[0], strlen('--names=')), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
 
     foreach ($lines as $line) {
-        [$place, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
-        $names[$place] = $name;
+        [$location, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
+        $names[$location] = $name;
     }
 
     return $names;
@@ -340,7 +340,7 @@ function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): array
     $node = $argument->getAttribute('parent');
 
     while ($node !== $statement) {
-        $reason = placeReason($node);
+        $reason = locationReason($node);
 
         if ($reason !== null) {
             return [
@@ -381,7 +381,7 @@ function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): array
 /**
  * Why a value inside this node may not run each time the statement does, or null when it always runs.
  */
-function placeReason(Node $node): string|null
+function locationReason(Node $node): string|null
 {
     return match (true) {
         $node instanceof Expr\Closure, $node instanceof Expr\ArrowFunction => 'inside a closure',
@@ -411,7 +411,7 @@ function evaluatedBefore(Node $node, Node $child): array
         return [];
     }
 
-    $parts = match (true) {
+    $pieces = match (true) {
         $node instanceof MethodCall => [
             $node->var,
             ...$node->args,
@@ -437,13 +437,13 @@ function evaluatedBefore(Node $node, Node $child): array
     };
     $before = [];
 
-    foreach ($parts as $part) {
-        if ($part === $child) {
+    foreach ($pieces as $piece) {
+        if ($piece === $child) {
             break;
         }
 
-        if ($part instanceof Node) {
-            $before[] = $part;
+        if ($piece instanceof Node) {
+            $before[] = $piece;
         }
     }
 
@@ -479,8 +479,8 @@ function chosenFor(string $file, array $chosenNames): array
 {
     $chosen = [];
 
-    foreach ($chosenNames as $place => $name) {
-        [$path, $line] = explode(':', $place) + [1 => '0'];
+    foreach ($chosenNames as $location => $name) {
+        [$path, $line] = explode(':', $location) + [1 => '0'];
 
         if (str_ends_with($file, $path)) {
             $chosen[(int) $line] = $name;

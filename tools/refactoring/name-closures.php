@@ -23,7 +23,7 @@ $chosenNames = chosenNamesIn($argv);
 
 // --show prints each place with the method it sits in and its text, to choose the names from.
 if (in_array('--show', $argv, true)) {
-    foreach (placesIn($listFile) as $file => $lines) {
+    foreach (locationsIn($listFile) as $file => $lines) {
         $code = (string) file_get_contents(ROOT.'/'.$file);
         $statements = parsed($file, $code);
 
@@ -40,7 +40,7 @@ if (in_array('--show', $argv, true)) {
 $sites = [];
 $listed = [];
 
-foreach (placesIn($listFile) as $file => $lines) {
+foreach (locationsIn($listFile) as $file => $lines) {
     [$found, $skipped] = closureSitesIn($file, $lines, $chosenNames);
     array_push($sites, ...$found);
     array_push($listed, ...$skipped);
@@ -115,9 +115,9 @@ function closureSitesIn(string $file, array $lines, array $chosenNames): array
     $skipped = [];
 
     foreach ($lines as $line) {
-        $place = "{$file}:{$line}";
+        $location = "{$file}:{$line}";
         $node = outerClosureAt($statements, $line) ?? loopAt($statements, $line);
-        $name = $chosenNames[$place] ?? null;
+        $name = $chosenNames[$location] ?? null;
         $class = $node === null ? null : classOf($node);
         $statement = $node === null ? null : statementOf($node);
 
@@ -132,7 +132,7 @@ function closureSitesIn(string $file, array $lines, array $chosenNames): array
         };
 
         if ($reason !== null) {
-            $skipped[] = "{$place}\t{$reason}";
+            $skipped[] = "{$location}\t{$reason}";
 
             continue;
         }
@@ -142,7 +142,7 @@ function closureSitesIn(string $file, array $lines, array $chosenNames): array
 
         $sites[] = [
             'file' => $file,
-            'place' => $place,
+            'place' => $location,
             'node' => $node,
             'name' => $name,
             'variables' => $captured,
@@ -350,7 +350,7 @@ function parameterDocsOf(array $parameters, string $described, string|null $buil
     $open = strpos($described, '(');
     $returnAt = strlen($described) - strlen(closureReturnOf($described));
     $list = $open === false ? '' : substr($described, $open + 1, max(0, (int) strrpos(substr($described, 0, $returnAt), ')') - $open - 1));
-    $types = $list === '' ? [] : array_map(fn (string $part) => trim((string) preg_replace('/\s+\$\w+$/', '', $part)), splitTopLevel($list));
+    $types = $list === '' ? [] : array_map(fn (string $piece) => trim((string) preg_replace('/\s+\$\w+$/', '', $piece)), splitTopLevel($list));
     $documentation = [];
 
     foreach ($parameters as $index => $parameter) {
@@ -390,7 +390,7 @@ function enclosingBuilderDoc(Node $node): string|null
  */
 function splitTopLevel(string $list): array
 {
-    $parts = [];
+    $pieces = [];
     $depth = 0;
     $current = '';
 
@@ -402,7 +402,7 @@ function splitTopLevel(string $list): array
         };
 
         if ($character === ',' && $depth === 0) {
-            $parts[] = $current;
+            $pieces[] = $current;
             $current = '';
 
             continue;
@@ -412,7 +412,7 @@ function splitTopLevel(string $list): array
     }
 
     return [
-        ...$parts,
+        ...$pieces,
         $current,
     ];
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Enums;
 
 /**
- * What a command part does to files, as the parser knows it.
+ * What a command segment does to files, as the parser knows it.
  */
 enum ShellEffect: string
 {

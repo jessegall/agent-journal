@@ -23,25 +23,25 @@ final class ShellGrammarTest extends TestCase
     public function test_a_pipe_puts_two_commands_under_one_pipeline(): void
     {
         $tree = $this->parse('cat a | head -5');
-        $parts = $tree->executableParts();
+        $segments = $tree->executableSegments();
 
         $this->assertSame(ParseOutcome::Complete, $tree->outcome);
-        $this->assertSame(['cat a', 'head -5'], $this->texts($tree, $parts));
-        $this->assertSame(NodeType::Pipeline, $tree->node($parts[0]->parent)->type);
-        $this->assertSame($parts[0]->parent, $parts[1]->parent);
+        $this->assertSame(['cat a', 'head -5'], $this->texts($tree, $segments));
+        $this->assertSame(NodeType::Pipeline, $tree->node($segments[0]->parent)->type);
+        $this->assertSame($segments[0]->parent, $segments[1]->parent);
     }
 
     public function test_a_command_after_and_stays_visible(): void
     {
         $tree = $this->parse('false && rm a');
 
-        $this->assertSame(['false', 'rm a'], $this->texts($tree, $tree->executableParts()));
-        $this->assertSame(NodeType::AndList, $tree->node($tree->executableParts()[1]->parent)->type);
+        $this->assertSame(['false', 'rm a'], $this->texts($tree, $tree->executableSegments()));
+        $this->assertSame(NodeType::AndList, $tree->node($tree->executableSegments()[1]->parent)->type);
     }
 
-    public function test_a_quoted_semicolon_stays_one_part(): void
+    public function test_a_quoted_semicolon_stays_one_segment(): void
     {
-        $this->assertCount(1, $this->parse('echo "a; b"')->executableParts());
+        $this->assertCount(1, $this->parse('echo "a; b"')->executableSegments());
     }
 
     public function test_a_subshell_keeps_its_children_and_a_group_redirect_covers_the_group(): void
@@ -49,19 +49,19 @@ final class ShellGrammarTest extends TestCase
         $subshell = $this->parse('(cd src && make)');
         $group = $this->parse('{ git status; git diff; } > out.log');
 
-        $this->assertSame(['cd src', 'make'], $this->texts($subshell, $subshell->executableParts()));
+        $this->assertSame(['cd src', 'make'], $this->texts($subshell, $subshell->executableSegments()));
         $this->assertCount(1, $this->firstOfType($group, NodeType::Group)->redirects);
-        $this->assertCount(2, $group->executableParts());
-        $this->assertSame([], $group->executableParts()[0]->redirects);
+        $this->assertCount(2, $group->executableSegments());
+        $this->assertSame([], $group->executableSegments()[0]->redirects);
     }
 
     public function test_a_substitution_is_read_into_children_of_its_command(): void
     {
         $tree = $this->parse('echo $(git rev-parse HEAD)');
-        $parts = $tree->executableParts();
+        $segments = $tree->executableSegments();
 
-        $this->assertSame(['echo $(git rev-parse HEAD)', 'git rev-parse HEAD'], $this->texts($tree, $parts));
-        $this->assertSame(NodeType::CommandSubstitution, $tree->node($tree->node($parts[1]->parent)->parent)->type);
+        $this->assertSame(['echo $(git rev-parse HEAD)', 'git rev-parse HEAD'], $this->texts($tree, $segments));
+        $this->assertSame(NodeType::CommandSubstitution, $tree->node($tree->node($segments[1]->parent)->parent)->type);
     }
 
     public function test_an_unquoted_here_document_exposes_its_substitution(): void
@@ -72,41 +72,41 @@ final class ShellGrammarTest extends TestCase
         EOF
         TEXT);
 
-        $this->assertSame(['rm a'], array_slice($this->texts($tree, $tree->executableParts()), 1));
+        $this->assertSame(['rm a'], array_slice($this->texts($tree, $tree->executableSegments()), 1));
     }
 
     public function test_a_shell_test_word_keeps_its_nested_command(): void
     {
         $tree = $this->parse('[[ $(true) = yes ]]');
-        $parts = $tree->executableParts();
+        $segments = $tree->executableSegments();
 
         $this->assertSame(ParseOutcome::Complete, $tree->outcome);
-        $this->assertCount(2, $parts);
-        $this->assertSame('true', $parts[1]->range->slice($tree->source));
+        $this->assertCount(2, $segments);
+        $this->assertSame('true', $segments[1]->range->slice($tree->source));
     }
 
     public function test_a_background_job_is_its_node(): void
     {
         $tree = $this->parse('sleep 5 & echo done');
 
-        $this->assertSame(NodeType::Background, $tree->node($tree->executableParts()[0]->parent)->type);
+        $this->assertSame(NodeType::Background, $tree->node($tree->executableSegments()[0]->parent)->type);
     }
 
     public function test_a_redirect_only_command_has_no_words(): void
     {
-        $parts = $this->parse('> out.log')->executableParts();
+        $segments = $this->parse('> out.log')->executableSegments();
 
-        $this->assertCount(1, $parts);
-        $this->assertSame([], $parts[0]->words);
-        $this->assertCount(1, $parts[0]->redirects);
+        $this->assertCount(1, $segments);
+        $this->assertSame([], $segments[0]->words);
+        $this->assertCount(1, $segments[0]->redirects);
     }
 
-    public function test_an_empty_or_comment_line_is_complete_with_no_part(): void
+    public function test_an_empty_or_comment_line_is_complete_with_no_segment(): void
     {
         foreach (['', '   ', '# only a note'] as $line) {
             $tree = $this->parse($line);
             $this->assertSame(ParseOutcome::Complete, $tree->outcome, $line);
-            $this->assertSame([], $tree->executableParts(), $line);
+            $this->assertSame([], $tree->executableSegments(), $line);
         }
     }
 
@@ -125,20 +125,20 @@ final class ShellGrammarTest extends TestCase
 
         $this->assertSame(ParseOutcome::Unsupported, $tree->outcome);
         $this->assertSame(NodeType::Unsupported, $tree->children($tree->root)[0]->type);
-        $this->assertSame(['echo after'], $this->texts($tree, $tree->executableParts()));
+        $this->assertSame(['echo after'], $this->texts($tree, $tree->executableSegments()));
     }
 
     public function test_the_limits_keep_only_a_diagnostic(): void
     {
         $tooLong = $this->parse(str_repeat('a', AnalysisLimit::SourceBytes->value + 1));
-        $tooMany = $this->parse(implode(';', array_fill(0, AnalysisLimit::ExecutableParts->value + 1, 'true')));
+        $tooMany = $this->parse(implode(';', array_fill(0, AnalysisLimit::ExecutableSegments->value + 1, 'true')));
         $tooDeep = $this->parse(
             str_repeat('( ', AnalysisLimit::Depth->value + 1).'true'.str_repeat(' )', AnalysisLimit::Depth->value + 1),
         );
 
         foreach ([$tooLong, $tooMany, $tooDeep] as $tree) {
             $this->assertSame(ParseOutcome::LimitExceeded, $tree->outcome);
-            $this->assertSame([], $tree->executableParts());
+            $this->assertSame([], $tree->executableSegments());
         }
 
         $this->assertNotNull($tooMany->diagnostic);

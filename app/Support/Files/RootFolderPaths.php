@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Files;
+
+use App\Skills\Navigation\Exceptions\FileOutsideRootFolders;
+use App\Skills\Navigation\Exceptions\FilePathInvalid;
+use App\Skills\Navigation\Exceptions\FolderClosed;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\RootFolder;
+use App\Support\Files\Exceptions\RootFolderUnavailable;
+use SensitiveParameter;
+
+/**
+ * The folder on the host of each root folder, read from its setting when the root folder is used, so one missing root stops only
+ * its own root folder.
+ */
+final readonly class RootFolderPaths
+{
+    public function __construct(private RootFolderSettings $settings) {}
+
+    /**
+     * The real root of the root folder; a missing root is made with the root folder's mode when it can be, and only a root that
+     * is not configured or cannot be made is unavailable.
+     */
+    public function root(RootFolder $folder): string
+    {
+        $root = $this->existingRoot($folder) ?? $this->madeRoot($folder);
+
+        if ($root === null) {
+            throw RootFolderUnavailable::for($folder);
+        }
+
+        return $root;
+    }
+
+    /**
+     * The root folders whose folder on the host exists now.
+     *
+     * @return list<RootFolder>
+     */
+    public function available(): array
+    {
+        return array_values(array_filter(RootFolder::cases(), $this->hasExistingRoot(...)));
+    }
+
+    /**
+     * The file path of an absolute path in a root folder the caller names, a private one included, as an account folder
+     * handed over by its owner; FileOutsideRootFolders when the path does not lie in that root folder.
+     */
+    public function pathIn(RootFolder $folder, #[SensitiveParameter] string $absolutePath): FilePath
+    {
+        $root = $this->root($folder);
+        $real = $this->realPathOf($absolutePath);
+
+        if (! $this->isWithin($real, $folder)) {
+            throw FileOutsideRootFolders::given();
+        }
+
+        return FilePath::in($folder, ltrim(substr($real, strlen($root)), '/'));
+    }
+
+    /**
+     * The file path of an absolute path given from outside, such as a command's --file, in the open root folder that holds
+     * it; a private root folder's file is never reached this way.
+     */
+    public function filePathOf(#[SensitiveParameter] string $absolutePath): FilePath
+    {
+        if (str_contains($absolutePath, "\0")) {
+            throw FilePathInvalid::nulByte();
+        }
+
+        $real = $this->realPathOf($absolutePath);
+        $rootFolder = $this->innermostRootFolderOf($real);
+
+        if ($rootFolder->isPrivate()) {
+            throw FolderClosed::privateRootFolder($rootFolder);
+        }
+
+        return FilePath::in($rootFolder, ltrim(substr($real, strlen($this->root($rootFolder))), '/'));
+    }
+
+    /**
+     * Whether a real path is the root folder's root or lies beneath it.
+     */
+    public function isWithin(#[SensitiveParameter] string $real, RootFolder $folder): bool
+    {
+        $root = $this->root($folder);
+
+        return $real === $root || str_starts_with($real, rtrim($root, '/').'/');
+    }
+
+    /**
+     * The root folder whose root lies closest above a real path, so a private root folder inside the project is the one found.
+     */
+    private function innermostRootFolderOf(#[SensitiveParameter] string $real): RootFolder
+    {
+        $holders = array_filter($this->available(), fn (RootFolder $rootFolder) => $this->isWithin($real, $rootFolder));
+
+        if ($holders === []) {
+            throw FileOutsideRootFolders::given();
+        }
+
+        usort($holders, $this->byLongestRoot(...));
+
+        return $holders[0];
+    }
+
+    /**
+     * The real path of a path; for a path not there yet, the real path of its nearest existing folder followed by the
+     * names below it, none of which may climb.
+     */
+    private function realPathOf(#[SensitiveParameter] string $path): string
+    {
+        $existing = $path;
+        $missing = [];
+
+        while (realpath($existing) === false) {
+            $name = basename($existing);
+
+            if ($name === '..' || $existing === dirname($existing)) {
+                throw FileOutsideRootFolders::given();
+            }
+
+            array_unshift($missing, $name);
+            $existing = dirname($existing);
+        }
+
+        return rtrim((string) realpath($existing).'/'.implode('/', $missing), '/');
+    }
+
+    /**
+     * The configured root, made now with the root folder's mode; none when it is not configured or cannot be made.
+     */
+    private function madeRoot(RootFolder $folder): string|null
+    {
+        $configured = $this->settings->configuredRoot($folder);
+
+        if ($configured === null || ! @mkdir($configured, $folder->folderMode(), true)) {
+            return null;
+        }
+
+        return $this->existingRoot($folder);
+    }
+
+    private function hasExistingRoot(RootFolder $folder): bool
+    {
+        return $this->existingRoot($folder) !== null;
+    }
+
+    private function byLongestRoot(RootFolder $one, RootFolder $other): int
+    {
+        return strlen($this->root($other)) <=> strlen($this->root($one));
+    }
+
+    private function existingRoot(RootFolder $folder): string|null
+    {
+        $configured = $this->settings->configuredRoot($folder);
+
+        if ($configured === null) {
+            return null;
+        }
+
+        $real = realpath($configured);
+
+        if ($real !== false && is_dir($real)) {
+            return $real;
+        }
+
+        return null;
+    }
+}

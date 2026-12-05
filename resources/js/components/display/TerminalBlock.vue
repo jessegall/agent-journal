@@ -50,7 +50,7 @@ function noticeScroll(): void {
 }
 
 /** New lines follow at the bottom; earlier lines added above leave the shown lines where they were. */
-function placeLines(): void {
+function locationLines(): void {
     if (!isScrolledUp && !isPointerOver) {
         showNewestLines();
 
@@ -67,7 +67,7 @@ onMounted(showNewestLines);
 onBeforeUpdate(() => {
     if (box.value !== null) distanceFromBottom = distanceOf(box.value);
 });
-onUpdated(placeLines);
+onUpdated(locationLines);
 </script>
 
 <template>

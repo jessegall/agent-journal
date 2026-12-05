@@ -57,7 +57,7 @@ final class ApplyTaskWaitsTest extends TestCase
         $this->journal->owner();
 
         $this->tasks = array_map(
-            fn (int $place) => $this->tasks()->task("Step {$place}")->taskCalled("Step {$place}"),
+            fn (int $location) => $this->tasks()->task("Step {$location}")->taskCalled("Step {$location}"),
             [1, 2, 3, 4],
         );
 

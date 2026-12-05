@@ -13,7 +13,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Where a terminal's newer lines start: the part of a run and, for each stream the terminal shows in their order, the
+ * Where a terminal's newer lines start: the segment of a run and, for each stream the terminal shows in their order, the
  * byte its next read starts at, the start of a line still without its newline or else the stream's end.
  */
 #[TypeScript]
@@ -27,7 +27,7 @@ final class LaterOutputData extends Data
         #[Ulid]
         public readonly string $runId,
         #[Ulid]
-        public readonly string $partId,
+        public readonly string $segmentId,
         #[DataCollectionOf(StreamPositionData::class), Min(1), DistinctList('stream')]
         public readonly array $starts,
     ) {}

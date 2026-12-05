@@ -7,7 +7,7 @@ namespace Tests\Commands\Processes;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\StoredOutput;
 use App\Shell\Models\EvidenceRead;
@@ -16,7 +16,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An agent reads the last lines of a part's output, and the bytes it was shown are recorded as its read of the run.
+ * An agent reads the last lines of a segment's output, and the bytes it was shown are recorded as its read of the run.
  */
 #[TestsCommand(ReadOutputTailCommand::class)]
 final class ReadOutputTailTest extends TestCase
@@ -27,7 +27,7 @@ final class ReadOutputTailTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $lines = ['first', 'second', 'third'];
         $bus = $this->app->make(CommandBus::class);
@@ -55,7 +55,7 @@ final class ReadOutputTailTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
         $bytes = str_repeat('a', 20_000).str_repeat('z', StoredOutput::PREVIEW_CHARACTER_LIMIT);
         $bus = $this->app->make(CommandBus::class);
@@ -74,7 +74,7 @@ final class ReadOutputTailTest extends TestCase
     {
         $run = $this->journal->scratchStart('Scratch')
             ->processRun('Scratch read', 'uname -s')
-            ->runningPart('Scratch read', new PartKey(1, 1, 'uname'))
+            ->runningSegment('Scratch read', new SegmentKey(1, 1, 'uname'))
             ->processRunCalled('Scratch read');
         $bus = $this->app->make(CommandBus::class);
         $bus->run(new RecordRunChunkCommand($run->id, 1, 1, 'uname', OutputStream::Stdout, 0, base64_encode("Linux\n")));

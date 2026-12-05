@@ -71,7 +71,7 @@ final class ReplyFrameTest extends TestCase
         $this->assertFalse($this->work->runNextCommand());
     }
 
-    public function test_after_commit_and_a_plain_fact_take_their_place_in_the_one_stream(): void
+    public function test_after_commit_and_a_plain_fact_take_their_turn_in_the_one_stream(): void
     {
         $wrapped = new InboxOpened('wrapped');
         $plain = new InboxOpened('plain');
@@ -117,7 +117,7 @@ final class ReplyFrameTest extends TestCase
 
         $this->assertSame(
             [[MockOrigin::METHOD, AfterCommit::class], [MockOrigin::METHOD, WriteNoteCommand::class]],
-            [[$fact->method, $fact->partType], [$command->method, $command->partType]],
+            [[$fact->method, $fact->pieceType], [$command->method, $command->pieceType]],
         );
         $this->assertSame([], $this->staged());
     }
@@ -128,7 +128,7 @@ final class ReplyFrameTest extends TestCase
 
         $refused = $this->refusal(HandlerResult::of('result'));
 
-        $this->assertSame(HandlerResult::class, $refused->partType);
+        $this->assertSame(HandlerResult::class, $refused->pieceType);
     }
 
     public function test_an_array_of_effects_is_refused_yielded_or_declared(): void
@@ -138,7 +138,7 @@ final class ReplyFrameTest extends TestCase
         })());
         $declared = $this->refusal(HandlerResult::of('result')->then([new WriteNoteCommand('one')]));
 
-        $this->assertSame(['array', 'array'], [$yielded->partType, $declared->partType]);
+        $this->assertSame(['array', 'array'], [$yielded->pieceType, $declared->pieceType]);
         $this->assertSame([], $this->origin->ran);
     }
 
@@ -153,7 +153,7 @@ final class ReplyFrameTest extends TestCase
             return 'done';
         })());
 
-        $this->assertSame(['string', 'done'], [$scalar->partType, $nothing]);
+        $this->assertSame(['string', 'done'], [$scalar->pieceType, $nothing]);
     }
 
     public function test_a_hook_decision_is_recorded_when_yielded_and_refused_as_deferred_work(): void
@@ -165,7 +165,7 @@ final class ReplyFrameTest extends TestCase
         })());
         $deferred = $this->refusal(HandlerResult::of('result')->then(Decision::allow()));
 
-        $this->assertSame([[$decision], Decision::class], [$this->origin->controls, $deferred->partType]);
+        $this->assertSame([[$decision], Decision::class], [$this->origin->controls, $deferred->pieceType]);
     }
 
     public function test_a_yielded_state_is_queued_for_its_push(): void
@@ -209,11 +209,11 @@ final class ReplyFrameTest extends TestCase
         $this->assertSame('terminal', $reply);
     }
 
-    public function test_the_attempt_refuses_the_part_past_its_limit(): void
+    public function test_the_attempt_refuses_the_piece_past_its_limit(): void
     {
         $frame = $this->frame();
 
-        for ($part = 1; $part <= ResultWork::PARTS_PER_ATTEMPT_LIMIT; $part++) {
+        for ($piece = 1; $piece <= ResultWork::PIECES_PER_ATTEMPT_LIMIT; $piece++) {
             $frame->accept(null, ResultSlot::Yielded);
         }
 

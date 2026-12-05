@@ -26,11 +26,11 @@ final readonly class RootRule
      */
     public static function parse(string $text): self
     {
-        $parts = explode(':', $text, 2);
+        $pieces = explode(':', $text, 2);
 
         try {
-            if (count($parts) === 2 && $parts[1] !== '') {
-                return new self(AccessType::from($parts[0]), $parts[1]);
+            if (count($pieces) === 2 && $pieces[1] !== '') {
+                return new self(AccessType::from($pieces[0]), $pieces[1]);
             }
 
             throw ProfileProposalRefused::rootRule($text);

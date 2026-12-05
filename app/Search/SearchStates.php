@@ -204,13 +204,13 @@ final readonly class SearchStates
      */
     private function opened(SearchOwner $owner, string $handle): array
     {
-        $parts = explode('.', $handle);
+        $pieces = explode('.', $handle);
 
-        if (count($parts) !== 3) {
+        if (count($pieces) !== 3) {
             throw SearchHandleRefused::make();
         }
 
-        [$searchId, $positionId, $signature] = $parts;
+        [$searchId, $positionId, $signature] = $pieces;
 
         if (! hash_equals($this->signatureOf($owner, $searchId, $positionId), $signature)) {
             throw SearchHandleRefused::make();

@@ -26,15 +26,15 @@ final class HandBuiltRequestValuesTest extends TestCase
     public function test_a_value_made_by_hand_and_input_shaped_by_hand_are_listed_and_a_data_form_request_is_not(): void
     {
         $faults = $this->builtValuesIn([base_path('tests/Fixtures/HandBuiltRequestValues')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
-        sort($places);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        sort($locations);
 
         $this->assertSame([
             'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:17',
             'tests/Fixtures/HandBuiltRequestValues/ShapedStartRequest.php:19',
             'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:18',
             'tests/Fixtures/HandBuiltRequestValues/StartRequest.php:23',
-        ], $places);
+        ], $locations);
     }
 
     /**

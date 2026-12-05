@@ -211,7 +211,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
         );
     }
 
-    public function test_a_recorder_verb_before_the_recorder_is_in_place_is_refused(): void
+    public function test_a_recorder_verb_before_the_recorder_is_set_up_is_refused(): void
     {
         $this->assertThrows(
             fn () => $this->journal->dispatched(),

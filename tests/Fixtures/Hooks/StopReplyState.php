@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Hooks;
 use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
 use App\States\AgentState;
-use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Contracts\ReplyPiece;
 use App\Agents\Inputs\StopRequested;
 use Generator;
 
@@ -17,14 +17,14 @@ use Generator;
 final class StopReplyState extends AgentState
 {
     /**
-     * @param  ReplyPart|Command<mixed>|Event|Generator<int, ReplyPart|Command<mixed>|Event>  $reply
+     * @param  ReplyPiece|Command<mixed>|Event|Generator<int, ReplyPiece|Command<mixed>|Event>  $reply
      */
-    public function __construct(private readonly ReplyPart|Command|Event|AgentState|Generator $reply) {}
+    public function __construct(private readonly ReplyPiece|Command|Event|AgentState|Generator $reply) {}
 
     /**
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>
      */
-    public function onStopRequested(StopRequested $input): ReplyPart|Command|Event|AgentState|Generator
+    public function onStopRequested(StopRequested $input): ReplyPiece|Command|Event|AgentState|Generator
     {
         return $this->reply;
     }

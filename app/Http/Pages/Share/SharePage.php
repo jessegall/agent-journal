@@ -12,7 +12,7 @@ use App\Http\Pages\Share\Data\SharePageTargetData;
 use App\Http\Pages\Share\Resolvers\ShareControlsResolver;
 use App\Http\Pages\Share\Resolvers\SharePageTargetResolver;
 use App\Http\Pages\Share\Resolvers\ShareRuntimeResolver;
-use App\Sharing\Data\ShareControlsPartData;
+use App\Sharing\Data\ShareControlsSectionData;
 use App\Sharing\Data\ShareRuntimeData;
 use Spatie\LaravelData\Attributes\Computed;
 
@@ -30,7 +30,7 @@ abstract class SharePage extends PageObject implements TabPageProvider
     public SharePageTargetData $target;
 
     #[Resolver(ShareControlsResolver::class)]
-    public ShareControlsPartData $controls;
+    public ShareControlsSectionData $controls;
 
     #[Resolver(ShareRuntimeResolver::class)]
     public ShareRuntimeData $runtime;

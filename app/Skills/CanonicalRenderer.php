@@ -26,13 +26,13 @@ final readonly class CanonicalRenderer
     private const int MOST_BYTES = 262_144;
 
     public function __construct(
-        private FileMarkdownPartReader $parts,
+        private FileMarkdownExcerptReader $pieces,
     ) {}
 
     public function render(Skill $skill, SkillOwner $owner): RenderedSkill
     {
         $key = SkillKey::fromString($skill->key());
-        $sections = $skill->sections()->resolve($this->parts, $owner, $skill->name());
+        $sections = $skill->sections()->resolve($this->pieces, $owner, $skill->name());
         $this->checkSections($key, $sections);
         $this->assertValidDescription($key, $skill->description());
 
@@ -102,6 +102,6 @@ final readonly class CanonicalRenderer
 
     private function bodyOf(SkillSection $section, SkillOwner $owner): string
     {
-        return trim(str_replace(["\r\n", "\r"], "\n", $section->body($this->parts, $owner)), "\n");
+        return trim(str_replace(["\r\n", "\r"], "\n", $section->body($this->pieces, $owner)), "\n");
     }
 }

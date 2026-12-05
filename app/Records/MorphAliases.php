@@ -36,8 +36,8 @@ final readonly class MorphAliases
             $path = base_path($folder);
 
             foreach (ProjectCode::in($path, Model::class) as $class) {
-                $place = array_diff(array_slice(explode('\\', $class), 1, -1), ['Models']);
-                $areas = array_map(fn (string $area) => Str::kebab($area), $place);
+                $namespaceFolders = array_diff(array_slice(explode('\\', $class), 1, -1), ['Models']);
+                $areas = array_map(fn (string $area) => Str::kebab($area), $namespaceFolders);
 
                 $alias = implode('.', ['core', ...$areas, self::modelName($class)]);
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Pages\Attributes\Resolver;
-use Domain\Documents\Data\RecordLinksPartData;
+use Domain\Documents\Data\RecordLinksSectionData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentLinksResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -18,7 +18,7 @@ final class DocumentLinksPage extends DocumentShowPage
     public const string ROUTE = 'documents.document-links';
 
     #[Resolver(DocumentLinksResolver::class)]
-    public RecordLinksPartData $links;
+    public RecordLinksSectionData $links;
 
     public static function key(): string
     {

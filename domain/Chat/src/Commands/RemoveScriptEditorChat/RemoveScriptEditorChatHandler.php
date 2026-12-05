@@ -30,7 +30,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
         $owner = $command->dispatchedBy();
         $binding = ScriptEditorBinding::findLockedCurrentFor($command->profile, $owner->id);
 
-        if ($binding === null || $binding->id !== $command->placement) {
+        if ($binding === null || $binding->id !== $command->position) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
 

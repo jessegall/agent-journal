@@ -18,7 +18,7 @@ final class ExplainedNodeData extends Data
      * @param  list<string>  $classes  the classes this node carries itself, as values such as read
      * @param  list<string>  $provenance  where each of those classes comes from, such as rule:core.cat@1
      * @param  list<string>  $unresolved  why something about this node could not be placed
-     * @param  list<string>  $contract  the contract a test, check or build part is judged by, as readable lines
+     * @param  list<string>  $contract  the contract a test, check or build segment is judged by, as readable lines
      */
     public function __construct(
         public readonly int $id,

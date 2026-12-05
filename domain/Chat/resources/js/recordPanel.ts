@@ -19,7 +19,7 @@ const TONE_STATUS: Record<StateLabelNode["tone"], IconStatus> = {
     warn: "busy",
 };
 
-/** Whether a card shows parts under its header; one past its budget, or with an empty root, shows none. */
+/** Whether a card shows elements under its header; one past its budget, or with an empty root, shows none. */
 export function hasContent(card: DockCardEnvelope): boolean {
     if (card.root === null) {
         return false;
@@ -28,11 +28,11 @@ export function hasContent(card: DockCardEnvelope): boolean {
     return !("children" in card.root) || card.root.children.length > 0;
 }
 
-/** Parts that reach the card's edges, such as a terminal; every other part keeps its own padding. */
-const FLUSH_PARTS: ReadonlySet<DockNode["type"]> = new Set(["console-output"]);
+/** Elements that reach the card's edges, such as a terminal; every other element keeps its own padding. */
+const FLUSH_PIECES: ReadonlySet<DockNode["type"]> = new Set(["console-output"]);
 
-/** The parts a card shows under its header, one under another: its root stack's children, or the root alone. */
-export function bodyParts(card: DockCardEnvelope): DockNode[] {
+/** The elements a card shows under its header, one under another: its root stack's children, or the root alone. */
+export function bodyElements(card: DockCardEnvelope): DockNode[] {
     if (card.root === null) {
         return [];
     }
@@ -40,9 +40,9 @@ export function bodyParts(card: DockCardEnvelope): DockNode[] {
     return card.root.type === "stack" ? card.root.children : [card.root];
 }
 
-/** Whether a part reaches the card's edges instead of keeping padding around it. */
-export function isFlush(part: DockNode): boolean {
-    return FLUSH_PARTS.has(part.type);
+/** Whether a element reaches the card's edges instead of keeping padding around it. */
+export function isFlush(piece: DockNode): boolean {
+    return FLUSH_PIECES.has(piece.type);
 }
 
 /** The key a record is known by across the chat's lines: its type and id. */

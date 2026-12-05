@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\FileAccess;
 
-use App\Shell\Attributes\OutsideThePlaces;
-use App\Support\Files\Enums\PlaceExemption;
+use App\Shell\Attributes\OutsideTheRootFolders;
+use App\Support\Files\Enums\RootFolderExemption;
 use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;
@@ -64,7 +64,7 @@ final class DirectFileAccess
         ];
     }
 
-    #[OutsideThePlaces(PlaceExemption::UserNamedFile)]
+    #[OutsideTheRootFolders(RootFolderExemption::UserNamedFile)]
     public function exempt(string $path): string|false
     {
         return file_get_contents($path);

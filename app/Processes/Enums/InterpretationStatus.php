@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Enums;
 
 /**
- * How far a part's output was interpreted: no approved reader yet, read while still running, read whole and valid,
+ * How far a segment's output was interpreted: no approved reader yet, read while still running, read whole and valid,
  * read whole with problems, or the reader itself failed.
  */
 enum InterpretationStatus: string

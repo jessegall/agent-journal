@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
 use Tools\ModelDocs\ScopeStubs;
 
@@ -22,5 +22,5 @@ $app->make(Kernel::class)->bootstrap();
 
 $files = $app->make(Files::class);
 $stubs = ScopeStubs::of($files, config('ide-helper.model_locations'));
-$files->write(FilePath::in(Place::Project, '_ide_helper_scopes.php'), $stubs->file());
+$files->write(FilePath::in(RootFolder::Project, '_ide_helper_scopes.php'), $stubs->file());
 echo "Wrote _ide_helper_scopes.php: {$stubs->scopeCount()} scopes on {$stubs->builderCount()} builders.\n";

@@ -9,14 +9,14 @@ use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Messages\Dtos\IncomingFile;
 use App\Messages\Models\Upload;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Files;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A file a request brought moves from the temporary folder into the uploads place and becomes its sender's upload,
+ * A file a request brought moves from the temporary folder into the uploads root folder and becomes its sender's upload,
  * which no message carries yet.
  */
 #[TestsCommand(StoreUploadCommand::class)]
@@ -28,11 +28,11 @@ final class StoreUploadTest extends TestCase
 
     private const string BYTES = 'hello';
 
-    public function test_the_sent_file_is_kept_in_the_uploads_place_as_the_senders_upload(): void
+    public function test_the_sent_file_is_kept_in_the_uploads_root_folder_as_the_senders_upload(): void
     {
         $this->journal->owner();
         $files = $this->app->make(Files::class);
-        $temporary = FilePath::in(Place::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
+        $temporary = FilePath::in(RootFolder::Temporary, 'journal-upload-'.bin2hex(random_bytes(6)));
         $files->write($temporary, self::BYTES);
         $incoming = IncomingFile::from([
             'temporaryPath' => $files->realPath($temporary),
@@ -50,7 +50,7 @@ final class StoreUploadTest extends TestCase
         );
         $this->assertNull($upload->message_id);
         $this->assertTrue(ActorReference::of($this->journal->ownerUser())->isSameAs($upload->owningActor()));
-        $this->assertSame(self::BYTES, $files->read(FilePath::in(Place::Uploads, $upload->stored_path)));
+        $this->assertSame(self::BYTES, $files->read(FilePath::in(RootFolder::Uploads, $upload->stored_path)));
         $this->assertFalse($files->exists($temporary));
     }
 }

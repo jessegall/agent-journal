@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { retryShare, revokeShare } from "@generated/routes/sharing";
-import type { ShareControlsPartData } from "@generated/types/sharing";
+import type { ShareControlsSectionData } from "@generated/types/sharing";
 import { keyedPost } from "@shared/keyedPost";
 import { revealShareLink } from "@generated/routes/sharing";
 import { router, usePage } from "@inertiajs/vue3";
@@ -14,7 +14,7 @@ import CopyButton from "@components/button/CopyButton.vue";
  * is fetched only when the owner reveals it, kept in this component alone and never in the page's data, and dropped
  * when the share changes or is revoked; a refused retry or revoke comes back as the page's errors, shown here.
  */
-const props = defineProps<ShareControlsPartData>();
+const props = defineProps<ShareControlsSectionData>();
 
 const revealed = ref<string | null>(null);
 const revealFailed = ref(false);

@@ -19,7 +19,7 @@ final class ChangeAgentProjectsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_stale_project_change_leaves_the_newer_choice_in_place(): void
+    public function test_a_stale_project_change_keeps_the_newer_choice(): void
     {
         $this->journal->owner()->idleAgent('Writer')->exportFolders(['manual' => '/srv/manual']);
         $writer = $this->journal->agentCalled('Writer');

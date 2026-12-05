@@ -23,7 +23,7 @@ final class PlanStep extends Data
      * @param  array<string, PlanWord>  $assignments
      * @param  list<PlanStep>  $children  substitutions first, in source order, before the command that uses them
      * @param  list<string>  $positional  $1, $2 ... of a child shell
-     * @param  string  $operation  what its part runs as: its rule's operation for a test, check or build, else its
+     * @param  string  $operation  what its segment runs as: its rule's operation for a test, check or build, else its
      *                             first word
      */
     public function __construct(

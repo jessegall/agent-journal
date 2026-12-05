@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Files;
 
 use App\Skills\Exceptions\FolderMissing;
-use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Skills\Navigation\Exceptions\LinkLoop;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Exceptions\FileMissing;
@@ -13,7 +13,7 @@ use App\Support\Files\Exceptions\FileUnreadable;
 use SensitiveParameter;
 
 /**
- * The real path of a file path, kept inside its place: no closed folder, no link out of the place, no link loop, and
+ * The real path of a file path, kept inside its root folder: no closed folder, no link out of the root folder, no link loop, and
  * an opened file that is the one checked.
  */
 final readonly class PathConfinement
@@ -23,10 +23,10 @@ final readonly class PathConfinement
      */
     public const int LINK_LIMIT = 40;
 
-    public function __construct(private PlaceRoots $roots, private ClosedFolders $closed) {}
+    public function __construct(private RootFolderPaths $roots, private ClosedFolders $closed) {}
 
     /**
-     * The real path of an existing file or folder; a link inside the place is followed.
+     * The real path of an existing file or folder; a link inside the root folder is followed.
      */
     public function resolved(FilePath $file): string
     {
@@ -34,12 +34,12 @@ final readonly class PathConfinement
     }
 
     /**
-     * The real path of what is at a path, none when nothing is; a link out of the place is still refused.
+     * The real path of what is at a path, none when nothing is; a link out of the root folder is still refused.
      */
     public function existingRealPath(FilePath $file): string|null
     {
         $this->closed->assertNotClosed($file);
-        $root = $this->roots->root($file->place);
+        $root = $this->roots->root($file->rootFolder);
         $real = $this->freshRealPath($root, $file);
 
         if ($real === null) {
@@ -65,12 +65,12 @@ final readonly class PathConfinement
 
     /**
      * The real path a file will be written at, whether or not it exists: its nearest existing folder must lie inside
-     * the place, so no byte is written through a link that leaves it.
+     * the root folder, so no byte is written through a link that leaves it.
      */
     public function resolvedForWrite(FilePath $file): string
     {
         $this->closed->assertNotClosed($file);
-        $root = $this->roots->root($file->place);
+        $root = $this->roots->root($file->rootFolder);
         $existing = $this->absolutePath($root, $file);
         $missing = [];
         clearstatcache(true, $existing);
@@ -83,7 +83,7 @@ final readonly class PathConfinement
         $real = realpath($existing);
 
         if ($real === false) {
-            throw LinkLeavesPlace::from($file->label());
+            throw LinkLeavesRootFolder::from($file->label());
         }
 
         $confined = $this->confined($file, $root, $real);
@@ -96,7 +96,7 @@ final readonly class PathConfinement
     }
 
     /**
-     * The path of the entry itself, its folder confined to the place and its last name not followed, so a link is
+     * The path of the entry itself, its folder confined to the root folder and its last name not followed, so a link is
      * moved or removed as the link, never its target.
      */
     public function entryPath(FilePath $file): string
@@ -124,7 +124,7 @@ final readonly class PathConfinement
         }
 
         if (is_link($real)) {
-            throw LinkLeavesPlace::from($file->label());
+            throw LinkLeavesRootFolder::from($file->label());
         }
 
         if (! is_file($real)) {
@@ -142,7 +142,7 @@ final readonly class PathConfinement
         if ($opened === false || $opened['ino'] !== $checked['ino'] || $opened['dev'] !== $checked['dev']) {
             fclose($handle);
 
-            throw LinkLeavesPlace::from($file->label());
+            throw LinkLeavesRootFolder::from($file->label());
         }
 
         return $handle;
@@ -174,7 +174,7 @@ final readonly class PathConfinement
     }
 
     /**
-     * A real path, refused when it leaves the place root or lies in a closed folder once its links are followed.
+     * A real path, refused when it leaves the root folder or lies in a closed folder once its links are followed.
      */
     private function confined(
         FilePath $file,
@@ -183,11 +183,11 @@ final readonly class PathConfinement
         #[SensitiveParameter]
         string $real,
     ): string {
-        if (! $this->roots->isWithin($real, $file->place)) {
-            throw LinkLeavesPlace::from($file->label());
+        if (! $this->roots->isWithin($real, $file->rootFolder)) {
+            throw LinkLeavesRootFolder::from($file->label());
         }
 
-        $this->closed->assertNotClosed(FilePath::in($file->place, ltrim(substr($real, strlen($root)), '/')));
+        $this->closed->assertNotClosed(FilePath::in($file->rootFolder, ltrim(substr($real, strlen($root)), '/')));
 
         return $real;
     }
@@ -240,7 +240,7 @@ final readonly class PathConfinement
      */
     private function missing(FilePath $file, FileMissing|FolderMissing $missing): LinkLoop|FileMissing|FolderMissing
     {
-        if ($this->isLinkLoop($file, $this->roots->root($file->place))) {
+        if ($this->isLinkLoop($file, $this->roots->root($file->rootFolder))) {
             return LinkLoop::at($file->label());
         }
 

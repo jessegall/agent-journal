@@ -11,13 +11,11 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Http\View\Processes\RequestList;
 use App\Processes\Data\BundleListItemData;
-use App\Processes\Data\BundleListPartData;
+use App\Processes\Data\BundleListSectionData;
 use App\Processes\Data\ClassificationRuleListItemData;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Data\ExplanationData;
-use App\Processes\Data\HeldPartData;
-use App\Processes\Data\PartOutputData;
-use App\Processes\Data\PartSnapshotData;
+use App\Processes\Data\HeldSegmentData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\ReaderProofData;
 use App\Processes\Data\RequestListItemData;
@@ -26,15 +24,14 @@ use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\RunWindowData;
 use App\Processes\Data\SampleData;
+use App\Processes\Data\SegmentOutputData;
+use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Enums\AdmissionStatus;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Enums\PartEndType;
-use App\Processes\Enums\PartJoin;
-use App\Processes\Enums\PartResultType;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\RequestSort;
@@ -45,13 +42,16 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\RunResultSource;
+use App\Processes\Enums\SegmentEndType;
+use App\Processes\Enums\SegmentJoin;
+use App\Processes\Enums\SegmentResultType;
 use App\Processes\Enums\ShellDialect;
 use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\RecordRole;
 use App\Shell\Data\ClassificationSummaryData;
-use App\Shell\Data\PartSummaryData;
+use App\Shell\Data\SegmentSummaryData;
 use App\Shell\Enums\AdmissionRefusalCode;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\BindingType;
@@ -83,7 +83,7 @@ use App\Shell\Enums\TokenType;
 use App\Shell\Enums\ToolType;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\Enums\UnsupportedKeyword;
-use App\Shell\Enums\WordPlace;
+use App\Shell\Enums\WordRole;
 use App\Shell\Enums\WordSegmentType;
 
 /**
@@ -111,17 +111,17 @@ final class ProcessPages implements NavigationProvider, TypeProvider
     public function types(): array
     {
         return [
-            BundleListPartData::class,
+            BundleListSectionData::class,
             BundleListItemData::class,
             ClassificationRuleListItemData::class,
             ClassificationSummaryData::class,
             DeclarationData::class,
             ExplainedNodeData::class,
             ExplanationData::class,
-            HeldPartData::class,
-            PartOutputData::class,
-            PartSnapshotData::class,
-            PartSummaryData::class,
+            HeldSegmentData::class,
+            SegmentOutputData::class,
+            SegmentSnapshotData::class,
+            SegmentSummaryData::class,
             ProblemData::class,
             ProposalData::class,
             ReaderProofData::class,
@@ -159,9 +159,9 @@ final class ProcessPages implements NavigationProvider, TypeProvider
             OutputRequirement::class,
             OutputStream::class,
             ParseOutcome::class,
-            PartEndType::class,
-            PartJoin::class,
-            PartResultType::class,
+            SegmentEndType::class,
+            SegmentJoin::class,
+            SegmentResultType::class,
             PositionPurpose::class,
             ProblemCode::class,
             ProgressType::class,
@@ -185,7 +185,7 @@ final class ProcessPages implements NavigationProvider, TypeProvider
             ToolType::class,
             UnresolvedType::class,
             UnsupportedKeyword::class,
-            WordPlace::class,
+            WordRole::class,
             WordSegmentType::class,
         ];
     }

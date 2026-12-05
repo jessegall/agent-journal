@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="Value extends string | number">
 import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from "vue";
-import { placeNearAnchor } from "@/composables/fixedPlacement";
+import { positionNearAnchor } from "@/composables/fixedPosition";
 import { useDropdown } from "@/composables/useDropdown";
 import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
@@ -37,7 +37,7 @@ const button = useTemplateRef<HTMLButtonElement>("button");
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 const panel = useTemplateRef<HTMLElement>("panel");
 const search = useTemplateRef<InstanceType<typeof SearchField>>("search");
-const place = ref({ left: 0, top: 0, minWidth: 0 });
+const coordinates = ref({ left: 0, top: 0, minWidth: 0 });
 const activeId = ref<string | null>(null);
 const words = ref("");
 const listId = `select-${useId()}`;
@@ -63,7 +63,7 @@ async function open(): Promise<void> {
     }
 
     await nextTick();
-    placeList();
+    locationList();
     window.addEventListener("scroll", closeOnOutsideScroll, { capture: true });
     activeId.value = chosen.value === undefined ? null : optionId(chosen.value);
 
@@ -100,7 +100,7 @@ function closeOnOutsideScroll(event: Event): void {
     shut();
 }
 
-function placeList(): void {
+function locationList(): void {
     const box = root.value?.getBoundingClientRect();
     const element = panel.value;
 
@@ -108,8 +108,8 @@ function placeList(): void {
         return;
     }
 
-    const near = placeNearAnchor(box, Math.max(element.offsetWidth, box.width), element.offsetHeight, "right");
-    place.value = { ...near, minWidth: box.width };
+    const near = positionNearAnchor(box, Math.max(element.offsetWidth, box.width), element.offsetHeight, "right");
+    coordinates.value = { ...near, minWidth: box.width };
 }
 
 onBeforeUnmount(() => window.removeEventListener("scroll", closeOnOutsideScroll, { capture: true }));
@@ -167,7 +167,7 @@ function passOrOpen(event: KeyboardEvent): void {
             v-show="isOpen"
             ref="panel"
             class="fixed z-(--z-menu) flex max-h-80 w-max max-w-110 flex-col overflow-hidden rounded-menu border border-border-2 bg-raised whitespace-nowrap shadow-(--shadow-pop)"
-            :style="{ left: `${place.left}px`, top: `${place.top}px`, minWidth: `${place.minWidth}px` }"
+            :style="{ left: `${coordinates.left}px`, top: `${coordinates.top}px`, minWidth: `${coordinates.minWidth}px` }"
         >
             <template v-if="isSearchable">
                 <SearchField

@@ -14,7 +14,7 @@ use App\Skills\Data\StartProfile;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\ConditionOutcome;
 use App\Skills\Exceptions\SkillKeyInvalid;
-use App\Skills\Support\Reads\Data\MarkdownPart;
+use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use Tests\Support\TestActors;
 use Tests\Support\TestIds;
 use Tests\TestCase;
@@ -41,10 +41,10 @@ final class SkillContractsTest extends TestCase
         SkillKey::fromString('Journal_Plans');
     }
 
-    public function test_sections_and_parts_keep_what_they_were_built_with_and_everyone_matches(): void
+    public function test_sections_and_excerpts_keep_what_they_were_built_with_and_everyone_matches(): void
     {
-        $part = MarkdownPart::heading('plans.md', ['Failure', 'Retry']);
-        $section = SkillSection::markdown('phases', 'Working a phase', $part);
+        $piece = MarkdownExcerpt::heading('plans.md', ['Failure', 'Retry']);
+        $section = SkillSection::markdown('phases', 'Working a phase', $piece);
         $context = new SkillContext(
             TestActors::agentIdentity(3),
             TestIds::of(4),
@@ -54,9 +54,9 @@ final class SkillContractsTest extends TestCase
             ProviderKey::fromString('openai'),
         );
 
-        $this->assertSame(self::PLANS_SELECTOR, $part->selector());
-        $this->assertTrue(MarkdownPart::body('plans.md')->isWholeBody());
-        $this->assertSame($part, $section->content);
+        $this->assertSame(self::PLANS_SELECTOR, $piece->selector());
+        $this->assertTrue(MarkdownExcerpt::body('plans.md')->isWholeBody());
+        $this->assertSame($piece, $section->content);
         $this->assertSame(self::PLAN_PURPOSE, SkillSection::text('purpose', 'Plans', self::PLAN_PURPOSE)->content);
         $this->assertSame(ConditionOutcome::Match, Conditions::everyone()->evaluate($context)->outcome);
         $this->assertTrue($context->profile->isProfileFree());

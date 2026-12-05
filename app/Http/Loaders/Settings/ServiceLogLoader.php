@@ -12,7 +12,7 @@ use App\Http\Requests\Services\Data\ServiceLogInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\ConnectionException;
@@ -49,7 +49,7 @@ final readonly class ServiceLogLoader
 
     private function engineLog(string $name): ServiceLogData
     {
-        $log = FilePath::in(Place::Project, "{$this->serviceLogs}/{$name}.log");
+        $log = FilePath::in(RootFolder::Project, "{$this->serviceLogs}/{$name}.log");
         $isListed = $this->faults->read(CarbonImmutable::now())->configures($name);
 
         if (! $isListed || ! $this->files->exists($log)) {

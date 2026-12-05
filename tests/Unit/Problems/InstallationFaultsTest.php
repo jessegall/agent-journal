@@ -8,7 +8,7 @@ use App\Http\InstallationFaults;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Mockery;
 use Psr\Log\LoggerInterface;
@@ -28,7 +28,7 @@ final class InstallationFaultsTest extends TestCase
     {
         parent::setUp();
 
-        $this->faults = FilePath::in(Place::Temporary, 'installation-faults-test/faults.json');
+        $this->faults = FilePath::in(RootFolder::Temporary, 'installation-faults-test/faults.json');
         $this->files = $this->app->make(Files::class);
 
         if (! $this->files->isFolder($this->faults->parent())) {

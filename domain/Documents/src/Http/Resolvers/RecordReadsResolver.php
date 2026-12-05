@@ -42,7 +42,7 @@ abstract class RecordReadsResolver extends Resolver
             $reads['textSections'] = $this->text->sections($record, $version, 0, $this->page->sectionsPageSize());
         }
 
-        foreach ($this->page->textPartsByVersion() as $version => $selection) {
+        foreach ($this->page->textExcerptsByVersion() as $version => $selection) {
             $reads['textPart'] = $this->text->read($record, $version, TextSelection::from($selection));
         }
 

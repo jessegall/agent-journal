@@ -2657,10 +2657,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c080e759417424432ffec41b8a7d912db64b9e95",
-        "old_path": "domain/Documents/src/Data/DocumentCommentsPartData.php",
-        "old_class": "Domain\\Documents\\Data\\DocumentCommentsPartData",
-        "final_path": "domain/Documents/src/Data/DocumentCommentsPartData.php",
-        "final_class": "Domain\\Documents\\Data\\DocumentCommentsPartData",
+        "old_path": "domain/Documents/src/Data/DocumentCommentsSectionData.php",
+        "old_class": "Domain\\Documents\\Data\\DocumentCommentsSectionData",
+        "final_path": "domain/Documents/src/Data/DocumentCommentsSectionData.php",
+        "final_class": "Domain\\Documents\\Data\\DocumentCommentsSectionData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -2752,10 +2752,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "5c41666df5c55e66fb58855dcc7a05744e1546f9",
-        "old_path": "domain/Documents/src/Data/DraftEditorPartData.php",
-        "old_class": "Domain\\Documents\\Data\\DraftEditorPartData",
-        "final_path": "domain/Documents/src/Data/DraftEditorPartData.php",
-        "final_class": "Domain\\Documents\\Data\\DraftEditorPartData",
+        "old_path": "domain/Documents/src/Data/DraftEditorSectionData.php",
+        "old_class": "Domain\\Documents\\Data\\DraftEditorSectionData",
+        "final_path": "domain/Documents/src/Data/DraftEditorSectionData.php",
+        "final_class": "Domain\\Documents\\Data\\DraftEditorSectionData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -2847,10 +2847,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "64c6491d808b47bc467433b253bcf5b2f7f58777",
-        "old_path": "domain/Documents/src/Data/RecordCommentsPartData.php",
-        "old_class": "Domain\\Documents\\Data\\RecordCommentsPartData",
-        "final_path": "domain/Documents/src/Data/RecordCommentsPartData.php",
-        "final_class": "Domain\\Documents\\Data\\RecordCommentsPartData",
+        "old_path": "domain/Documents/src/Data/RecordCommentsSectionData.php",
+        "old_class": "Domain\\Documents\\Data\\RecordCommentsSectionData",
+        "final_path": "domain/Documents/src/Data/RecordCommentsSectionData.php",
+        "final_class": "Domain\\Documents\\Data\\RecordCommentsSectionData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -2885,10 +2885,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4ede5de3e6a1960915f58e3ed2c2d477d2935ba5",
-        "old_path": "domain/Documents/src/Data/RecordLinksPartData.php",
-        "old_class": "Domain\\Documents\\Data\\RecordLinksPartData",
-        "final_path": "domain/Documents/src/Data/RecordLinksPartData.php",
-        "final_class": "Domain\\Documents\\Data\\RecordLinksPartData",
+        "old_path": "domain/Documents/src/Data/RecordLinksSectionData.php",
+        "old_class": "Domain\\Documents\\Data\\RecordLinksSectionData",
+        "final_path": "domain/Documents/src/Data/RecordLinksSectionData.php",
+        "final_class": "Domain\\Documents\\Data\\RecordLinksSectionData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -2923,10 +2923,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "aa41ccf4fe7d5391c1f63eff0b9fea67439b59ea",
-        "old_path": "domain/Documents/src/Data/RecordSharePartData.php",
-        "old_class": "Domain\\Documents\\Data\\RecordSharePartData",
-        "final_path": "domain/Documents/src/Data/RecordSharePartData.php",
-        "final_class": "Domain\\Documents\\Data\\RecordSharePartData",
+        "old_path": "domain/Documents/src/Data/RecordShareSectionData.php",
+        "old_class": "Domain\\Documents\\Data\\RecordShareSectionData",
+        "final_path": "domain/Documents/src/Data/RecordShareSectionData.php",
+        "final_class": "Domain\\Documents\\Data\\RecordShareSectionData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -2961,10 +2961,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4a90809ba9a7d2e586ee23bbc2db59b119bbcd16",
-        "old_path": "domain/Documents/src/Data/RecoverDraftPartData.php",
-        "old_class": "Domain\\Documents\\Data\\RecoverDraftPartData",
-        "final_path": "domain/Documents/src/Data/RecoverDraftPartData.php",
-        "final_class": "Domain\\Documents\\Data\\RecoverDraftPartData",
+        "old_path": "domain/Documents/src/Data/RecoverDraftSectionData.php",
+        "old_class": "Domain\\Documents\\Data\\RecoverDraftSectionData",
+        "final_path": "domain/Documents/src/Data/RecoverDraftSectionData.php",
+        "final_class": "Domain\\Documents\\Data\\RecoverDraftSectionData",
         "status": "stay",
         "kind": "class",
         "generator": {

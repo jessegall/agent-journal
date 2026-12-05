@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Hooks;
 use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
 use App\States\AgentState;
-use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Contracts\ReplyPiece;
 use App\Agents\Inputs\ShellCommandRequested;
 use Closure;
 use Generator;
@@ -18,14 +18,14 @@ use Generator;
 final class ShellReplyState extends AgentState
 {
     /**
-     * @param  Closure(ShellCommandRequested): (ReplyPart|Command<mixed>|Event|Generator<int, ReplyPart|Command<mixed>|Event>)  $reply
+     * @param  Closure(ShellCommandRequested): (ReplyPiece|Command<mixed>|Event|Generator<int, ReplyPiece|Command<mixed>|Event>)  $reply
      */
     public function __construct(private readonly Closure $reply) {}
 
     /**
-     * @return ReplyPart|Command<mixed>|Event|Generator<int, ReplyPart|Command<mixed>|Event>
+     * @return ReplyPiece|Command<mixed>|Event|Generator<int, ReplyPiece|Command<mixed>|Event>
      */
-    public function onShellCommandRequested(ShellCommandRequested $input): ReplyPart|Command|Event|Generator
+    public function onShellCommandRequested(ShellCommandRequested $input): ReplyPiece|Command|Event|Generator
     {
         return ($this->reply)($input);
     }

@@ -191,7 +191,7 @@ final class RepairTest extends TestCase
         ]);
     }
 
-    public function test_a_malformed_or_failed_probe_leaves_the_previous_snapshot_in_place(): void
+    public function test_a_malformed_or_failed_probe_keeps_the_previous_snapshot(): void
     {
         $this->installation->repair();
         $previous = $this->installation->faultsSnapshot();

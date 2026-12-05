@@ -14,7 +14,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockResult;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
@@ -28,8 +28,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsNotesModule;
 
 /**
- * A user undocks a placement: undocking on chat's own page returns there, a retried dock under the first key answers
- * the first time even after the placement is gone, and a guessed placement is nothing to act on.
+ * A user undocks a entry: undocking on chat's own page returns there, a retried dock under the first key answers
+ * the first time even after the entry is gone, and a guessed entry is nothing to act on.
  */
 #[TestsCommand(UndockSourceCommand::class)]
 final class UndockSourceTest extends TestCase
@@ -49,7 +49,7 @@ final class UndockSourceTest extends TestCase
         'assignments',
         'shell_receipts',
         'links',
-        'dock_placements',
+        'dock_entries',
     ];
 
     private User $owner;
@@ -108,18 +108,18 @@ final class UndockSourceTest extends TestCase
         $added = $this->runKeyed($this->dockNote(), $key);
 
         $this->runKeyed(
-            new UndockSourceCommand($this->conversationId, (string) $added->placementId, $this->note),
+            new UndockSourceCommand($this->conversationId, (string) $added->entryId, $this->note),
             (string) Str::ulid(),
         );
 
         $retried = $this->runKeyed($this->dockNote(), $key);
 
         $this->assertEquals($added, $retried);
-        $dockPlacement = DockPlacement::query()->count();
-        $this->assertSame(0, $dockPlacement);
+        $dockEntry = DockEntry::query()->count();
+        $this->assertSame(0, $dockEntry);
     }
 
-    public function test_a_guessed_placement_is_nothing_to_act_on(): void
+    public function test_a_guessed_entry_is_nothing_to_act_on(): void
     {
         $this->runKeyed($this->dockNote(), (string) Str::ulid());
 
@@ -133,8 +133,8 @@ final class UndockSourceTest extends TestCase
         );
 
         $this->assertEquals(DockResult::unavailable(), $guessed);
-        $dockPlacement = DockPlacement::query()->count();
-        $this->assertSame(1, $dockPlacement);
+        $dockEntry = DockEntry::query()->count();
+        $this->assertSame(1, $dockEntry);
     }
 
     private function dockNote(): DockSourceCommand

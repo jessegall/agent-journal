@@ -158,12 +158,12 @@ final class ShellRuleRegistryTest extends TestCase
         $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CatalogueReflectorFactory(), []));
         $container->bind(ReflectorFactory::class, CatalogueReflectorFactory::class);
         $container->instance(ContainerContract::class, $container);
-        $part = $container->make(TreeParser::class)->parse($line, ShellDialect::Bash)->executableParts()[0];
+        $segment = $container->make(TreeParser::class)->parse($line, ShellDialect::Bash)->executableSegments()[0];
 
         return $registry->match(
-            new ProgramIdentity((string) $part->words[0]->literal(), (string) $part->words[0]->literal()),
-            array_slice($part->words, 1),
-            $part->id,
+            new ProgramIdentity((string) $segment->words[0]->literal(), (string) $segment->words[0]->literal()),
+            array_slice($segment->words, 1),
+            $segment->id,
         );
     }
 }

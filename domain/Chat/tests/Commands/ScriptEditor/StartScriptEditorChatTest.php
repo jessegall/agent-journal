@@ -27,7 +27,7 @@ final class StartScriptEditorChatTest extends TestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_starting_an_existing_placement_keeps_its_inbox(): void
+    public function test_starting_an_existing_dock_entry_keeps_its_inbox(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');

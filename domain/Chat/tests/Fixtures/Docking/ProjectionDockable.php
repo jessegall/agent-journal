@@ -15,7 +15,7 @@ use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\Subtitle;
 
 /**
- * A source whose id says what its card is: a large one near the card's byte budget, one with a part that cannot be
+ * A source whose id says what its card is: a large one near the card's byte budget, one with a element that cannot be
  * written, or a small one.
  */
 final readonly class ProjectionDockable implements Dockable
@@ -40,7 +40,7 @@ final readonly class ProjectionDockable implements Dockable
                 $line,
                 new Subtitle('text', str_repeat('x', self::LARGE_TEXT_CHARACTERS)),
             )),
-            str_starts_with($this->id, 'broken-') => DockCard::named($header, Stack::of('root', $line, new UnmappedPart())),
+            str_starts_with($this->id, 'broken-') => DockCard::named($header, Stack::of('root', $line, new UnmappedElement())),
             default => DockCard::named($header, Stack::of('root', $line)),
         };
     }

@@ -21,7 +21,7 @@ final class ProcessRunsControllerRunGetTest extends GuardedRouteEntryTestCase
 {
     use RunsAcmeRequests;
 
-    public function test_the_run_of_the_route_is_sent_with_its_parts(): void
+    public function test_the_run_of_the_route_is_sent_with_its_pieces(): void
     {
         $this->send($this->arrangedCall(), Caller::User)->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProcessRunsController::RUN_PAGE)

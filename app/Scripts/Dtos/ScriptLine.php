@@ -22,9 +22,9 @@ final class ScriptLine extends Dto
     {
         $body = ltrim($line);
         $column = mb_strlen($line) - mb_strlen($body) + 1;
-        $parts = preg_split('/\h+/u', rtrim($body), 2, PREG_SPLIT_OFFSET_CAPTURE);
+        $pieces = preg_split('/\h+/u', rtrim($body), 2, PREG_SPLIT_OFFSET_CAPTURE);
 
-        if ($parts === false) {
+        if ($pieces === false) {
             throw ScriptSyntaxError::at(
                 DiagnosticCode::InvalidForm,
                 new ScriptRange($number, $column, 1),
@@ -32,9 +32,9 @@ final class ScriptLine extends Dto
             );
         }
 
-        $token = $parts[0][0];
+        $token = $pieces[0][0];
 
-        [$operand, $offset] = $parts[1] ?? [
+        [$operand, $offset] = $pieces[1] ?? [
             '',
             strlen($token),
         ];

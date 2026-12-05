@@ -33,14 +33,14 @@ final class RegisteredTypesCheckedTest extends TestCase
      */
     private function skipsIn(array $folders): array
     {
-        $places = [];
+        $locations = [];
 
         foreach (ScanCache::findingsInFolders(new ReadTimeTypeCheckScan(), $folders) as $path => $results) {
             foreach ($results as $result) {
-                $places[] = str_replace(base_path().'/', '', $path).":{$result['line']}";
+                $locations[] = str_replace(base_path().'/', '', $path).":{$result['line']}";
             }
         }
 
-        return $places;
+        return $locations;
     }
 }

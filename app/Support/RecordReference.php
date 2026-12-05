@@ -48,11 +48,11 @@ final readonly class RecordReference
      */
     public static function parse(string $text): self
     {
-        if (preg_match('/^([a-z][a-z-]*) (\S+)$/', $text, $parts) !== 1) {
+        if (preg_match('/^([a-z][a-z-]*) (\S+)$/', $text, $pieces) !== 1) {
             throw InvalidRecordReference::unreadable($text);
         }
 
-        return self::ofWrittenNumber($parts[1], $parts[2]);
+        return self::ofWrittenNumber($pieces[1], $pieces[2]);
     }
 
     /**

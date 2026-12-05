@@ -9,7 +9,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Sharing\Contracts\ShareStatusQuery;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentRepository;
-use Domain\Comments\Data\RecordCommentsPartData;
+use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Requests\ReportPageRequest;
@@ -37,7 +37,7 @@ final class ReportTextTabResolver extends Resolver
         $reference = RecordReference::of('report', $number);
         $identity = $this->records->identify($reference);
 
-        $comments = RecordCommentsPartData::from([
+        $comments = RecordCommentsSectionData::from([
             'comments' => $this->comments->list($identity, $this->page->commentsPage()),
             'target' => "report {$number}",
             'reads' => $this->reads->resolve(),

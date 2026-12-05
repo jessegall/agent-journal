@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use App\Support\Files\Enums\RootFolder;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**
- * A link's target is read inside its place and refused when it leads out, and a link re-pointed while one Files
+ * A link's target is read inside its root folder and refused when it leads out, and a link re-pointed while one Files
  * instance lives on is followed to its new target at the next read (story 40).
  */
 final class LocalFilesLinkTest extends TestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private const string FIRST_GENERATION = "# generation-1\n";
 
@@ -29,7 +29,7 @@ final class LocalFilesLinkTest extends TestCase
     {
         parent::setUp();
 
-        $this->skills = $this->placeInTemporaryFolder(Place::ProcessOutput);
+        $this->skills = $this->useTemporaryFolderFor(RootFolder::ProcessOutput);
 
         foreach (['generation-1', 'generation-2'] as $generation) {
             mkdir("{$this->skills}/generations/{$generation}", 0o755, true);
@@ -39,24 +39,24 @@ final class LocalFilesLinkTest extends TestCase
         symlink("{$this->skills}/generations/generation-1", "{$this->skills}/active");
     }
 
-    public function test_a_link_target_inside_the_place_is_its_file_path(): void
+    public function test_a_link_target_inside_the_root_folder_is_its_file_path(): void
     {
         $this->assertEquals(
-            FilePath::in(Place::ProcessOutput, 'generations/generation-1'),
-            $this->files()->linkTarget(FilePath::in(Place::ProcessOutput, 'active')),
+            FilePath::in(RootFolder::ProcessOutput, 'generations/generation-1'),
+            $this->files()->linkTarget(FilePath::in(RootFolder::ProcessOutput, 'active')),
         );
     }
 
-    public function test_a_link_target_outside_the_place_is_refused_without_naming_it(): void
+    public function test_a_link_target_outside_the_root_folder_is_refused_without_naming_it(): void
     {
         $outside = sys_get_temp_dir().'/link-outside-'.bin2hex(random_bytes(6));
         mkdir($outside);
         symlink($outside, "{$this->skills}/out");
 
         try {
-            $this->files()->linkTarget(FilePath::in(Place::ProcessOutput, 'out'));
-            $this->fail('A link out of the place was followed.');
-        } catch (LinkLeavesPlace $refusal) {
+            $this->files()->linkTarget(FilePath::in(RootFolder::ProcessOutput, 'out'));
+            $this->fail('A link out of the root folder was followed.');
+        } catch (LinkLeavesRootFolder $refusal) {
             $this->assertStringNotContainsString($outside, $refusal->getMessage());
         } finally {
             rmdir($outside);
@@ -66,7 +66,7 @@ final class LocalFilesLinkTest extends TestCase
     public function test_a_link_re_pointed_while_files_lives_on_is_followed_to_its_new_target(): void
     {
         $files = $this->files();
-        $skill = FilePath::in(Place::ProcessOutput, 'active/SKILL.md');
+        $skill = FilePath::in(RootFolder::ProcessOutput, 'active/SKILL.md');
 
         $this->assertSame(self::FIRST_GENERATION, $files->read($skill));
 

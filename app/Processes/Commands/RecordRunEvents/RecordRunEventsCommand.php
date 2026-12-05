@@ -10,8 +10,8 @@ use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 
 /**
- * Applies a batch of a run's spooled events in order, each sequence number once, then assesses the parts that ended
- * and settles the run's parts when an event ended it; it answers how many events it took.
+ * Applies a batch of a run's spooled events in order, each sequence number once, then assesses the segments that ended
+ * and settles the run's segments when an event ended it; it answers how many events it took.
  *
  * @extends Command<int>
  */

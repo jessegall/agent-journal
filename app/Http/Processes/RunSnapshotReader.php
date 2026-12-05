@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Processes;
 
 use App\Bus\Contracts\ResultReceipts;
-use App\Processes\Data\PartSnapshotData;
 use App\Processes\Data\RunSnapshotData;
+use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
+use App\Processes\Models\SegmentRun;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The snapshot of one run of the selected project that the caller may see: every part with its lifecycle,
+ * The snapshot of one run of the selected project that the caller may see: every segment with its lifecycle,
  * capture, live reading, latest assessment and receipt kept apart, and the run's last update number.
  */
 final readonly class RunSnapshotReader
@@ -38,7 +38,7 @@ final readonly class RunSnapshotReader
     {
         $run = $this->visibleRuns()->whereKey($runId)->firstOr(fn () => throw new NotFoundHttpException());
 
-        $parts = $run->parts()->bySyntaxNodeThenAttempt()->limit(ProcessRun::PART_LIMIT)->get();
+        $segments = $run->segments()->bySyntaxNodeThenAttempt()->limit(ProcessRun::SEGMENT_LIMIT)->get();
 
         return RunSnapshotData::from([
             'runId' => $run->id,
@@ -46,7 +46,7 @@ final readonly class RunSnapshotReader
             'mode' => $run->mode->value,
             'lifecycle' => $run->lifecycle->value,
             'isRunning' => ! $run->lifecycle->isFinal(),
-            'parts' => array_values($parts->map(fn (PartRun $part) => $this->partOf($part))->all()),
+            'segments' => array_values($segments->map(fn (SegmentRun $segment) => $this->segmentOf($segment))->all()),
         ]);
     }
 
@@ -58,19 +58,19 @@ final readonly class RunSnapshotReader
         return ProcessRun::query()->forActor();
     }
 
-    private function partOf(PartRun $part): PartSnapshotData
+    private function segmentOf(SegmentRun $segment): SegmentSnapshotData
     {
-        $activity = $this->activity->ofPart($part);
+        $activity = $this->activity->ofSegment($segment);
 
         $position = ReaderPosition::query()
-            ->ofPartRun($part->id)
+            ->ofSegmentRun($segment->id)
             ->withPurpose(PositionPurpose::Live)
             ->first();
 
-        $result = OutputAssessment::findLatestOf($part);
-        $receipt = $this->receipts->forPart($part->id);
+        $result = OutputAssessment::findLatestOf($segment);
+        $receipt = $this->receipts->forSegment($segment->id);
         $receipt = $receipt->isDefined() ? $receipt->get()->receiptId : null;
 
-        return PartSnapshotData::of($part, $activity, $position, $result, $receipt);
+        return SegmentSnapshotData::of($segment, $activity, $position, $result, $receipt);
     }
 }

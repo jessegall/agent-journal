@@ -6,7 +6,7 @@ namespace App\Agents\States\Delivery;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
-use App\Agents\Contracts\Events\PlacesWork;
+use App\Agents\Contracts\Events\PushesWork;
 use App\Agents\Exceptions\FrameNotHeld;
 use App\Agents\Exceptions\StateEventAfterCommitFailed;
 use App\Agents\Exceptions\StateEventCommandRefused;
@@ -34,12 +34,12 @@ use App\States\Contracts\Work\StackWork;
 use App\States\Data\StackTarget;
 use App\States\Decisions\RecoveryOffer;
 use App\States\Decisions\RecoveryOffers;
-use App\States\Decisions\WorkPlacement;
+use App\States\Decisions\WorkPush;
 use App\States\Declarations\StateEvents;
 use App\States\Engine\Enums\StackMoment;
 use App\States\Engine\Enums\StateEventStage;
 use App\States\EngineStacks;
-use App\States\Enums\PlacementMode;
+use App\States\Enums\PushMode;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Exceptions\StateReplyRefused;
 use App\States\FrameMoment;
@@ -97,14 +97,14 @@ final readonly class StateEventDelivery
     {
         $event = $admitted->event;
 
-        if ($event instanceof PlacesWork && ! $admitted->admits($event->target)) {
+        if ($event instanceof PushesWork && ! $admitted->admits($event->target)) {
             throw StackTargetRefused::forTarget($event->target->description());
         }
 
         $targets = $this->targetsFor($admitted);
 
         if ($targets === []) {
-            if ($event instanceof PlacesWork) {
+            if ($event instanceof PushesWork) {
                 $this->stacks->assertOpen($event->target);
 
                 throw StackTargetRefused::forTarget($event->target->description());
@@ -131,7 +131,7 @@ final readonly class StateEventDelivery
     {
         $event = $dispatch->event;
 
-        if ($event instanceof PlacesWork) {
+        if ($event instanceof PushesWork) {
             $listening = $this->stacks->listeningTo($event);
 
             if ($this->hasTarget($listening, $event->target)) {
@@ -199,7 +199,7 @@ final readonly class StateEventDelivery
         $event = $dispatch->event;
 
         if ($stack->isEmpty()) {
-            if ($event instanceof PlacesWork) {
+            if ($event instanceof PushesWork) {
                 throw StackTargetRefused::forTarget($target->description());
             }
 
@@ -207,7 +207,7 @@ final readonly class StateEventDelivery
         }
 
         $listenerResults = [];
-        $placement = null;
+        $workPush = null;
 
         $stackAfter = $stack->get();
         $before = $stackAfter->snapshot();
@@ -241,21 +241,21 @@ final readonly class StateEventDelivery
                 ];
             }
 
-            if (! $event instanceof PlacesWork || ! $result->work instanceof WorkPlacement) {
+            if (! $event instanceof PushesWork || ! $result->work instanceof WorkPush) {
                 continue;
             }
 
             if ($result->work->matches($event->requiredSubject())) {
-                $placement = $result->work;
+                $workPush = $result->work;
             }
         }
 
-        if ($event instanceof PlacesWork) {
-            if ($placement === null) {
+        if ($event instanceof PushesWork) {
+            if ($workPush === null) {
                 throw StackTargetRefused::forTarget($target->description());
             }
 
-            $stackAfter = $this->place($stackAfter, $placement, $target);
+            $stackAfter = $this->pushWork($stackAfter, $workPush, $target);
         }
 
         foreach ($before->momentsOf($stackAfter) as $moment) {
@@ -332,26 +332,26 @@ final readonly class StateEventDelivery
         return StateEventResult::fromMoment($moment->ownerSelection());
     }
 
-    private function place(AgentStack $stack, WorkPlacement $placement, StackTarget $target): AgentStack
+    private function pushWork(AgentStack $stack, WorkPush $push, StackTarget $target): AgentStack
     {
-        $state = $placement->state;
+        $state = $push->state;
         $held = $stack->holdsLive($state);
 
-        if ($placement->mode === PlacementMode::Focus && ! $held) {
+        if ($push->mode === PushMode::Focus && ! $held) {
             throw FrameNotHeld::for($state, $target);
         }
 
-        if ($held && $placement->mode !== PlacementMode::Activate) {
+        if ($held && $push->mode !== PushMode::Activate) {
             return $stack->withLiveFrameLifted($state);
         }
 
-        $placed = $stack->withoutExposedInactive()->withStateOnTop($state);
+        $pushed = $stack->withoutExposedInactive()->withStateOnTop($state);
 
-        if (! $placed->holdsLive($state)) {
+        if (! $pushed->holdsLive($state)) {
             throw ActivationRefused::for($state, $target);
         }
 
-        return $placed;
+        return $pushed;
     }
 
     private function invoke(

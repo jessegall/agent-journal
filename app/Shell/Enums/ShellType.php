@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Enums;
 
 /**
- * What a command part is, as the parser knows it: a test run or a build must run through a command alias.
+ * What a command segment is, as the parser knows it: a test run or a build must run through a command alias.
  */
 enum ShellType: string
 {
@@ -28,7 +28,7 @@ enum ShellType: string
     }
 
     /**
-     * How much output a part of this purpose must keep: tests, checks and builds keep it whole.
+     * How much output a segment of this purpose must keep: tests, checks and builds keep it whole.
      */
     public function outputRequirement(): OutputRequirement
     {

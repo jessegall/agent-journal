@@ -97,9 +97,9 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "902e41d35838f6259fb09d0438373a1653cfc1e8",
-        "old_path": "domain/Plans/resources/js/CountedProgressPlaces.test.ts",
+        "old_path": "domain/Plans/resources/js/CountedProgressPositions.test.ts",
         "old_class": null,
-        "final_path": "domain/Plans/resources/js/CountedProgressPlaces.test.ts",
+        "final_path": "domain/Plans/resources/js/CountedProgressPositions.test.ts",
         "final_class": null,
         "status": "generate",
         "kind": "vue/ts",

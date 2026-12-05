@@ -1482,9 +1482,9 @@
         "module": "generated/types/shell/index.ts"
     },
     {
-        "class": "App\\Notifications\\Data\\ReadReceiptPartData",
+        "class": "App\\Notifications\\Data\\ReadReceiptSectionData",
         "owner": "web",
-        "symbol": "ReadReceiptPartData",
+        "symbol": "ReadReceiptSectionData",
         "module": "generated/types/web/index.ts"
     },
     {
@@ -1656,9 +1656,9 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Processes\\Data\\BundleListPartData",
+        "class": "App\\Processes\\Data\\BundleListSectionData",
         "owner": "processes",
-        "symbol": "BundleListPartData",
+        "symbol": "BundleListSectionData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -1680,21 +1680,9 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Processes\\Data\\HeldPartData",
+        "class": "App\\Processes\\Data\\HeldSegmentData",
         "owner": "processes",
-        "symbol": "HeldPartData",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Data\\PartOutputData",
-        "owner": "processes",
-        "symbol": "PartOutputData",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Data\\PartSnapshotData",
-        "owner": "processes",
-        "symbol": "PartSnapshotData",
+        "symbol": "HeldSegmentData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -1710,9 +1698,9 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Processes\\Data\\RecoveryRefusalPartData",
+        "class": "App\\Processes\\Data\\RecoveryRefusalSectionData",
         "owner": "web",
-        "symbol": "RecoveryRefusalPartData",
+        "symbol": "RecoveryRefusalSectionData",
         "module": "generated/types/web/index.ts"
     },
     {
@@ -1749,6 +1737,18 @@
         "class": "App\\Processes\\Data\\SampleData",
         "owner": "processes",
         "symbol": "SampleData",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
+        "class": "App\\Processes\\Data\\SegmentOutputData",
+        "owner": "processes",
+        "symbol": "SegmentOutputData",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
+        "class": "App\\Processes\\Data\\SegmentSnapshotData",
+        "owner": "processes",
+        "symbol": "SegmentSnapshotData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -1791,24 +1791,6 @@
         "class": "App\\Processes\\Enums\\OutputStream",
         "owner": "processes",
         "symbol": "OutputStream",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Enums\\PartEndType",
-        "owner": "processes",
-        "symbol": "PartEndType",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Enums\\PartJoin",
-        "owner": "processes",
-        "symbol": "PartJoin",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Enums\\PartResultType",
-        "owner": "processes",
-        "symbol": "PartResultType",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -1884,6 +1866,24 @@
         "module": "generated/types/processes/index.ts"
     },
     {
+        "class": "App\\Processes\\Enums\\SegmentEndType",
+        "owner": "processes",
+        "symbol": "SegmentEndType",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
+        "class": "App\\Processes\\Enums\\SegmentJoin",
+        "owner": "processes",
+        "symbol": "SegmentJoin",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
+        "class": "App\\Processes\\Enums\\SegmentResultType",
+        "owner": "processes",
+        "symbol": "SegmentResultType",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
         "class": "App\\Processes\\Enums\\ShellDialect",
         "owner": "processes",
         "symbol": "ShellDialect",
@@ -1905,12 +1905,6 @@
         "class": "App\\Processes\\Resources\\OutputChunkResource",
         "owner": "core",
         "symbol": "OutputChunkResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Resources\\PartRunResource",
-        "owner": "core",
-        "symbol": "PartRunResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1965,6 +1959,12 @@
         "class": "App\\Processes\\Resources\\RunResultConflictResource",
         "owner": "core",
         "symbol": "RunResultConflictResource",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Processes\\Resources\\SegmentRunResource",
+        "owner": "core",
+        "symbol": "SegmentRunResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2934,9 +2934,9 @@
         "module": "generated/types/setups/index.ts"
     },
     {
-        "class": "App\\Sharing\\Data\\GatewayConfigurePartData",
+        "class": "App\\Sharing\\Data\\GatewayConfigureSectionData",
         "owner": "sharing",
-        "symbol": "GatewayConfigurePartData",
+        "symbol": "GatewayConfigureSectionData",
         "module": "generated/types/sharing/index.ts"
     },
     {
@@ -2976,9 +2976,9 @@
         "module": "generated/types/sharing/index.ts"
     },
     {
-        "class": "App\\Sharing\\Data\\ShareControlsPartData",
+        "class": "App\\Sharing\\Data\\ShareControlsSectionData",
         "owner": "sharing",
-        "symbol": "ShareControlsPartData",
+        "symbol": "ShareControlsSectionData",
         "module": "generated/types/sharing/index.ts"
     },
     {
@@ -3114,9 +3114,9 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Shell\\Data\\PartSummaryData",
+        "class": "App\\Shell\\Data\\SegmentSummaryData",
         "owner": "processes",
-        "symbol": "PartSummaryData",
+        "symbol": "SegmentSummaryData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -3342,9 +3342,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Shell\\Enums\\WordPlace",
+        "class": "App\\Shell\\Enums\\WordRole",
         "owner": "processes",
-        "symbol": "WordPlace",
+        "symbol": "WordRole",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -3588,9 +3588,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Data\\TextPart",
+        "class": "App\\Support\\Data\\TextExcerpt",
         "owner": "core",
-        "symbol": "TextPart",
+        "symbol": "TextExcerpt",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3624,15 +3624,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Files\\Enums\\Place",
+        "class": "App\\Support\\Files\\Enums\\RootFolder",
         "owner": "core",
-        "symbol": "Place",
+        "symbol": "RootFolder",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Files\\Enums\\PlaceExemption",
+        "class": "App\\Support\\Files\\Enums\\RootFolderExemption",
         "owner": "core",
-        "symbol": "PlaceExemption",
+        "symbol": "RootFolderExemption",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3978,21 +3978,21 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Enums\\MarkPlacement",
+        "class": "Domain\\Chat\\Enums\\ElementType",
         "owner": "chat",
-        "symbol": "MarkPlacement",
+        "symbol": "ElementType",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\MarkPosition",
+        "owner": "chat",
+        "symbol": "MarkPosition",
         "module": "generated/types/chat/index.ts"
     },
     {
         "class": "Domain\\Chat\\Enums\\MarkSubjectType",
         "owner": "chat",
         "symbol": "MarkSubjectType",
-        "module": "generated/types/chat/index.ts"
-    },
-    {
-        "class": "Domain\\Chat\\Enums\\PartType",
-        "owner": "chat",
-        "symbol": "PartType",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -4044,9 +4044,9 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Resources\\DockPlacementResource",
+        "class": "Domain\\Chat\\Resources\\DockEntryResource",
         "owner": "chat",
-        "symbol": "DockPlacementResource",
+        "symbol": "DockEntryResource",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -4080,9 +4080,9 @@
         "module": "generated/types/comments/index.ts"
     },
     {
-        "class": "Domain\\Comments\\Data\\RecordCommentsPartData",
+        "class": "Domain\\Comments\\Data\\RecordCommentsSectionData",
         "owner": "comments",
-        "symbol": "RecordCommentsPartData",
+        "symbol": "RecordCommentsSectionData",
         "module": "generated/types/comments/index.ts"
     },
     {
@@ -4140,15 +4140,15 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\DocumentCommentsPartData",
+        "class": "Domain\\Documents\\Data\\DocumentCommentsSectionData",
         "owner": "documents",
-        "symbol": "DocumentCommentsPartData",
+        "symbol": "DocumentCommentsSectionData",
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\DocumentFeedbackPartData",
+        "class": "Domain\\Documents\\Data\\DocumentFeedbackSectionData",
         "owner": "documents",
-        "symbol": "DocumentFeedbackPartData",
+        "symbol": "DocumentFeedbackSectionData",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4188,9 +4188,9 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\DraftEditorPartData",
+        "class": "Domain\\Documents\\Data\\DraftEditorSectionData",
         "owner": "documents",
-        "symbol": "DraftEditorPartData",
+        "symbol": "DraftEditorSectionData",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4224,15 +4224,15 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\RecordLinksPartData",
+        "class": "Domain\\Documents\\Data\\RecordLinksSectionData",
         "owner": "documents",
-        "symbol": "RecordLinksPartData",
+        "symbol": "RecordLinksSectionData",
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\RecordSharePartData",
+        "class": "Domain\\Documents\\Data\\RecordShareSectionData",
         "owner": "documents",
-        "symbol": "RecordSharePartData",
+        "symbol": "RecordShareSectionData",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4242,9 +4242,9 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\RecoverDraftPartData",
+        "class": "Domain\\Documents\\Data\\RecoverDraftSectionData",
         "owner": "documents",
-        "symbol": "RecoverDraftPartData",
+        "symbol": "RecoverDraftSectionData",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4800,9 +4800,9 @@
         "module": "generated/types/rules/index.ts"
     },
     {
-        "class": "Domain\\Sequences\\Data\\SequenceEditorPartData",
+        "class": "Domain\\Sequences\\Data\\SequenceEditorSectionData",
         "owner": "sequences",
-        "symbol": "SequenceEditorPartData",
+        "symbol": "SequenceEditorSectionData",
         "module": "generated/types/sequences/index.ts"
     },
     {

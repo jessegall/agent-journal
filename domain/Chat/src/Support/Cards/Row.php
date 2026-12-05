@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Cards;
 
 use App\Http\Enums\Alignment;
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 
 /**
- * Parts shown side by side, wrapping on a narrow card, placed by the alignment.
+ * Elements shown side by side, wrapping on a narrow card, placed by the alignment.
  */
-final readonly class Row implements DockPart
+final readonly class Row implements DockElement
 {
     /**
-     * @var list<DockPart>
+     * @var list<DockElement>
      */
     public array $children;
 
-    public function __construct(public string $key, public Alignment $alignment, DockPart ...$children)
+    public function __construct(public string $key, public Alignment $alignment, DockElement ...$children)
     {
-        PartKey::assertGiven($key, PartType::Row);
+        ElementKey::assertGiven($key, ElementType::Row);
 
         $this->children = array_values($children);
     }
@@ -30,9 +30,9 @@ final readonly class Row implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::Row;
+        return ElementType::Row;
     }
 
     public function children(): array

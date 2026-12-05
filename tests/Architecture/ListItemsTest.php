@@ -25,12 +25,12 @@ final class ListItemsTest extends TestCase
     public function test_a_row_name_and_a_resolver_not_named_for_items_are_listed(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ListItems')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
             'tests/Fixtures/ListItems/NoteLists.php:13',
             'tests/Fixtures/ListItems/NoteLists.php:15',
-        ], $places);
+        ], $locations);
     }
 
     /**

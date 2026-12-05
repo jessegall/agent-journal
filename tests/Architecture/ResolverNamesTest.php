@@ -25,9 +25,9 @@ final class ResolverNamesTest extends TestCase
     public function test_a_misnamed_resolver_is_listed_and_a_fitting_or_shared_one_is_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverNames')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-        $this->assertSame(['tests/Fixtures/ResolverNames/Http/Pages/NotePages.php:15'], $places);
+        $this->assertSame(['tests/Fixtures/ResolverNames/Http/Pages/NotePages.php:15'], $locations);
     }
 
     /**
@@ -46,10 +46,10 @@ final class ResolverNamesTest extends TestCase
 
         $faults = [];
 
-        foreach ($uses as $resolver => $places) {
-            $isShared = count($places) > 1;
+        foreach ($uses as $resolver => $locations) {
+            $isShared = count($locations) > 1;
 
-            foreach ($places as [$path, $result]) {
+            foreach ($locations as [$path, $result]) {
                 if (! $result['fits'] && ! $isShared) {
                     $faults[] = "{$path}:{$result['line']}\t{$resolver} fills it: name it {$result['expected']}";
                 }

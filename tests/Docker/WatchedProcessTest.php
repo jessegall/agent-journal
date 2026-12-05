@@ -74,14 +74,14 @@ final class WatchedProcessTest extends TestCase
 
         $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool))->output;
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
-        $part = $run->parts()->sole();
+        $piece = $run->segments()->sole();
         $stored = $this->app->make(StoredOutput::class);
 
-        $this->assertSame([LifecycleStatus::Ended, 2], [$run->lifecycle, $part->end_code]);
+        $this->assertSame([LifecycleStatus::Ended, 2], [$run->lifecycle, $piece->end_code]);
         $this->assertGreaterThan(1, $run->process_group_id);
         // ls names each folder it lists first, so the output starting with the first folder shows the handshake is gone.
-        $this->assertStringStartsWith('/:', $stored->bytes($part, OutputStream::Stdout));
-        $this->assertStringContainsString('journal-missing', $stored->bytes($part, OutputStream::Stderr));
+        $this->assertStringStartsWith('/:', $stored->bytes($piece, OutputStream::Stdout));
+        $this->assertStringContainsString('journal-missing', $stored->bytes($piece, OutputStream::Stderr));
     }
 
     #[Test]
@@ -113,10 +113,10 @@ final class WatchedProcessTest extends TestCase
         $this->containerId = null;
 
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
-        $part = $run->parts()->sole();
+        $piece = $run->segments()->sole();
         $work = $this->app->make(Docker::class)->inspectNamed("journal-work-{$run->initiating_session_id}");
 
-        $this->assertSame([LifecycleStatus::Ended, 0], [$run->lifecycle, $part->end_code]);
+        $this->assertSame([LifecycleStatus::Ended, 0], [$run->lifecycle, $piece->end_code]);
         $this->assertSame($work?->id, $run->container_id);
         $this->assertNotSame($turnContainer, $run->container_id);
         $temporary = new Mount("journal-tmp-{$run->initiating_session_id}", '/tmp', false);

@@ -78,8 +78,8 @@ final class IdPropertyRules
         $type = $property->getType();
         $types = $type instanceof ReflectionUnionType ? $type->getTypes() : [$type];
 
-        foreach ($types as $part) {
-            if ($part instanceof ReflectionNamedType && $part->getName() === 'string') {
+        foreach ($types as $piece) {
+            if ($piece instanceof ReflectionNamedType && $piece->getName() === 'string') {
                 return true;
             }
         }

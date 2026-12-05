@@ -46,7 +46,7 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
             return new ScriptEditorChatData($start, null, null, false, Optional::create());
         }
 
-        $placement = [
+        $position = [
             'profile' => $profile->key,
             'placement' => $binding->id,
         ];
@@ -63,8 +63,8 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
             ->conversation($conversation)
             ->finish();
 
-        $replace = $this->urls->route('chat.script-editor.replace', $placement, false);
-        $remove = $this->urls->route('chat.script-editor.remove', $placement, false);
+        $replace = $this->urls->route('chat.script-editor.replace', $position, false);
+        $remove = $this->urls->route('chat.script-editor.remove', $position, false);
 
         return new ScriptEditorChatData(
             $start,

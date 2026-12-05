@@ -13,11 +13,11 @@ use App\Skills\SessionSkillService;
 use App\States\ReadMessageState;
 use App\States\StartPayloads\InboxReading;
 use App\States\StateBuilder;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
@@ -26,7 +26,7 @@ use Tests\TestCase;
 final class ReadMessageStateTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private const array TABLES = [
         'agent_stacks',
@@ -55,7 +55,7 @@ final class ReadMessageStateTest extends TestCase
 
     public function test_a_skill_loaded_while_reading_is_recorded_once_and_ends_the_walk(): void
     {
-        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Planner')->refreshSkills()->sharedInbox('Owner', 'Planner');
         $session = $this->journal->sessionCalled('Planner');
         $this->app->make(SessionSkillService::class)->hand($session);

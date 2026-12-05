@@ -16,11 +16,11 @@ final readonly class RemoveScriptEditorChatController
     #[Dispatches(RemoveScriptEditorChatCommand::class)]
     public function __invoke(
         string $profile,
-        string $placement,
+        string $position,
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $commands->run(new RemoveScriptEditorChatCommand(ProfileKey::fromString($profile), $placement));
+        $commands->run(new RemoveScriptEditorChatCommand(ProfileKey::fromString($profile), $position));
 
         return $responses->back();
     }

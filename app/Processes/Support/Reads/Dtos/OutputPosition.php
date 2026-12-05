@@ -8,7 +8,7 @@ use App\Processes\Enums\OutputStream;
 use Spatie\LaravelData\Dto;
 
 /**
- * How far a part's stream is stored: the byte offset after its last committed chunk.
+ * How far a segment's stream is stored: the byte offset after its last committed chunk.
  */
 final class OutputPosition extends Dto
 {

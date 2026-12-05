@@ -9,7 +9,7 @@ use App\Mcp\Tools\JournalTool;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -137,7 +137,7 @@ final readonly class EntryTestFiles
     }
 
     /**
-     * The class text: the template with each part in place, a domain's test booting that domain.
+     * The class text: the template with each part filled in, a domain's test booting that domain.
      *
      * @param  list<string>  $imports
      */
@@ -173,7 +173,7 @@ final readonly class EntryTestFiles
 
         sort($imports);
 
-        return strtr($this->files->read(FilePath::in(Place::Project, self::TEMPLATE)), [
+        return strtr($this->files->read(FilePath::in(RootFolder::Project, self::TEMPLATE)), [
             '{namespace}' => $namespace,
             '{imports}' => implode("\n", array_map(fn (string $import) => "use {$import};", array_unique($imports))),
             '{entry}' => $entry,
@@ -217,7 +217,7 @@ final readonly class EntryTestFiles
     private function recordings(): array
     {
         $recordings = [];
-        $folder = FilePath::in(Place::Project, self::RECORDINGS);
+        $folder = FilePath::in(RootFolder::Project, self::RECORDINGS);
 
         foreach ($this->files->list($folder, pattern: '*.json')->paths() as $file) {
             /** @var array{method: string, url: string} $request */

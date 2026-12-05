@@ -194,7 +194,7 @@ function send(): void {
                     :version="version"
                     :first-line="sourceWindow.firstLine"
                     :last-line="sourceWindow.lastLine"
-                    :found="reads?.textPart"
+                    :found="reads?.textPiece"
                     @choose="choose"
                     @close="sourceWindow = null"
                 />

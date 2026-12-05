@@ -11,7 +11,7 @@ use App\Processes\Data\CleanPreview;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**
- * A user removes the stored output of ended runs, after seeing a preview of what goes; their parts say the output
+ * A user removes the stored output of ended runs, after seeing a preview of what goes; their segments say the output
  * was removed and their receipts stay.
  *
  * @extends Command<CleanPreview>

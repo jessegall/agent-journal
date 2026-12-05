@@ -6,7 +6,7 @@ namespace App\Bus\Classification;
 
 use App\Access\Dtos\ClassFact;
 use App\Processes\Dtos\ProgramIdentity;
-use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\ShellType;
 
@@ -19,7 +19,7 @@ final readonly class WrapperChildFacts
     /**
      * @param  list<ClassFact>  $ownedFacts
      * @param  list<UnresolvedFact>  $declaredUnresolved
-     * @param  list<PartClassification>  $children
+     * @param  list<SegmentClassification>  $children
      */
     public static function join(
         int $node,
@@ -27,7 +27,7 @@ final readonly class WrapperChildFacts
         array $ownedFacts,
         array $declaredUnresolved,
         array $children,
-    ): PartClassification {
+    ): SegmentClassification {
         $facts = $ownedFacts;
         $unresolved = $declaredUnresolved;
         $purpose = ShellType::Ordinary;
@@ -63,7 +63,7 @@ final readonly class WrapperChildFacts
             $purpose = $purpose === ShellType::Ordinary ? $child->purpose : $purpose;
         }
 
-        return new PartClassification(
+        return new SegmentClassification(
             $node,
             $facts,
             $unresolved,

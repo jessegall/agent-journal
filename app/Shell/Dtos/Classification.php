@@ -16,19 +16,19 @@ use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
 
 /**
- * The classification of one shell tree: every executable part with its facts, and the
- * facts the shell syntax gives by itself, a redirect's or a background job's, which belong to no part's program. The
+ * The classification of one shell tree: every executable segment with its facts, and the
+ * facts the shell syntax gives by itself, a redirect's or a background job's, which belong to no segment's program. The
  * classes a command needs are the union of all of them, each traceable to the facts that gave it.
  */
 final class Classification extends Dto
 {
     /**
-     * @param  list<PartClassification>  $parts
+     * @param  list<SegmentClassification>  $segments
      * @param  list<ClassFact>  $syntaxFacts
      */
     public function __construct(
         public readonly ShellTree $tree,
-        public readonly array $parts,
+        public readonly array $segments,
         public readonly array $syntaxFacts,
     ) {}
 
@@ -38,17 +38,18 @@ final class Classification extends Dto
     }
 
     /**
-     * Every class fact of the command, the parts' first and then the syntax's, which say where each required class
+     * Every class fact of the command, the segments' first and then the syntax's, which say where each required class
      * comes from.
      *
      * @return list<ClassFact>
      */
     public function facts(): array
     {
-        $partFacts = array_merge(...array_map(fn (PartClassification $part) => $part->facts, $this->parts));
+        $factLists = array_map(fn (SegmentClassification $segment) => $segment->facts, $this->segments);
+        $segmentFacts = array_merge(...$factLists);
 
         return [
-            ...$partFacts,
+            ...$segmentFacts,
             ...$this->syntaxFacts,
         ];
     }
@@ -64,16 +65,16 @@ final class Classification extends Dto
     }
 
     /**
-     * Timed only when every part's rule is timed and no syntax, such as a redirect, holds the command; otherwise held
-     * by the first part or syntax in the tree that is not, so the order of the parts never changes the decision.
+     * Timed only when every segment's rule is timed and no syntax, such as a redirect, holds the command; otherwise held
+     * by the first segment or syntax in the tree that is not, so the order of the segments never changes the decision.
      */
     public function waitDecision(): WaitDecision
     {
         $holds = [];
 
-        foreach ($this->parts as $part) {
-            if ($part->wait === WaitPolicy::Foreground) {
-                $holds[$part->node] = $part->holdReason();
+        foreach ($this->segments as $segment) {
+            if ($segment->wait === WaitPolicy::Foreground) {
+                $holds[$segment->node] = $segment->holdReason();
             }
         }
 
@@ -81,8 +82,8 @@ final class Classification extends Dto
             $holds[$fact->node] ??= $fact->origin->reference();
         }
 
-        if ($this->parts === []) {
-            return WaitDecision::heldBy(0, 'part:none');
+        if ($this->segments === []) {
+            return WaitDecision::heldBy(0, 'segment:none');
         }
 
         if ($holds === []) {
@@ -95,7 +96,7 @@ final class Classification extends Dto
     }
 
     /**
-     * The operation of each part that is a test, check or build, by its node, as its rule and reader name it.
+     * The operation of each segment that is a test, check or build, by its node, as its rule and reader name it.
      *
      * @return array<int, string>
      */
@@ -103,9 +104,9 @@ final class Classification extends Dto
     {
         $operations = [];
 
-        foreach ($this->parts as $part) {
-            if ($part->contracts !== []) {
-                $operations[$part->node] = $part->contracts[0]->operation;
+        foreach ($this->segments as $segment) {
+            if ($segment->contracts !== []) {
+                $operations[$segment->node] = $segment->contracts[0]->operation;
             }
         }
 
@@ -113,13 +114,13 @@ final class Classification extends Dto
     }
 
     /**
-     * Whether a part is a test or check, which waits for the end of its plan phase.
+     * Whether a segment is a test or check, which waits for the end of its plan phase.
      */
     public function hasVerification(): bool
     {
         return array_any(
-            $this->parts,
-            fn (PartClassification $part) => $part->purpose === ShellType::Verification,
+            $this->segments,
+            fn (SegmentClassification $segment) => $segment->purpose === ShellType::Verification,
         );
     }
 
@@ -129,16 +130,16 @@ final class Classification extends Dto
     }
 
     /**
-     * Whether every part may run, known or as an unknown command its agent classifies afterwards.
+     * Whether every segment may run, known or as an unknown command its agent classifies afterwards.
      */
     public function isRunnable(): bool
     {
-        return array_all($this->parts, $this->isRunnablePart(...));
+        return array_all($this->segments, $this->isRunnableSegment(...));
     }
 
-    private function isRunnablePart(PartClassification $part): bool
+    private function isRunnableSegment(SegmentClassification $segment): bool
     {
-        return $part->isRunnable();
+        return $segment->isRunnable();
     }
 
     /**
@@ -146,7 +147,7 @@ final class Classification extends Dto
      */
     public function unresolved(): array
     {
-        return array_merge(...array_map(fn (PartClassification $part) => $part->unresolved, $this->parts));
+        return array_merge(...array_map(fn (SegmentClassification $segment) => $segment->unresolved, $this->segments));
     }
 
     /**
@@ -166,46 +167,46 @@ final class Classification extends Dto
         return ClassificationSummaryData::from([
             'isKnown' => $this->isKnown(),
             'classes' => $this->requiredClasses()->values(),
-            'parts' => array_map(fn (PartClassification $part) => $part->summary(), $this->parts),
+            'segments' => array_map(fn (SegmentClassification $segment) => $segment->summary(), $this->segments),
         ]);
     }
 
     /**
-     * The facts of one part: its own, and those of the syntax inside it, such as a redirect that writes a file.
+     * The facts of one segment: its own, and those of the syntax inside it, such as a redirect that writes a file.
      *
      * @return list<ClassFact>
      */
-    public function factsOf(PartClassification $part): array
+    public function factsOf(SegmentClassification $segment): array
     {
         $syntaxFacts = array_filter(
             $this->syntaxFacts,
-            fn (ClassFact $fact) => $this->isWithin($fact->node, $part->node),
+            fn (ClassFact $fact) => $this->isWithin($fact->node, $segment->node),
         );
 
         return [
-            ...$part->facts,
+            ...$segment->facts,
             ...array_values($syntaxFacts),
         ];
     }
 
     /**
-     * The classes one part needs, its syntax included.
+     * The classes one segment needs, its syntax included.
      */
-    public function classesOf(PartClassification $part): ShellClassSet
+    public function classesOf(SegmentClassification $segment): ShellClassSet
     {
-        $classes = array_map(fn (ClassFact $fact) => $fact->class, $this->factsOf($part));
+        $classes = array_map(fn (ClassFact $fact) => $fact->class, $this->factsOf($segment));
 
         return ShellClassSet::of(...$classes);
     }
 
     /**
-     * A part's words as an argv; a word only known when it runs is empty here.
+     * A segment's words as an argv; a word only known when it runs is empty here.
      *
      * @return list<string>
      */
-    public function argvOf(PartClassification $part): array
+    public function argvOf(SegmentClassification $segment): array
     {
-        return array_map(fn (Word $word) => (string) $word->literal(), $part->nodeIn($this->tree)->words);
+        return array_map(fn (Word $word) => (string) $word->literal(), $segment->nodeIn($this->tree)->words);
     }
 
     private function isWithin(int $nodeId, int $ancestorId): bool

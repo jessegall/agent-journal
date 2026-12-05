@@ -41,7 +41,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
-use App\Support\Concerns\TakesPartInMessages;
+use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectScope;
@@ -101,7 +101,7 @@ final class Agent extends JournalModel implements
     use Linkable;
     use OrdersByCreation;
     use OrdersById;
-    use TakesPartInMessages;
+    use ParticipatesInMessages;
 
     /**
      * The most subagents an agent's page lists.
@@ -192,10 +192,10 @@ final class Agent extends JournalModel implements
      * Works in this set of projects from its next start, as the assignment decided, its records owned by the main one;
      * an empty set leaves it in scratch.
      */
-    public function placeIn(AgentProjectSet $projects, string $earlierOwnerKey): void
+    public function workIn(AgentProjectSet $projects, string $earlierOwnerKey): void
     {
         $this->project_id = $projects->mainProjectId;
-        $this->savePlacement();
+        $this->saveProjectRevision();
 
         $projectIds = array_map(fn (AgentProjectChoice $choice) => $choice->projectId, $projects->projects);
         $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $earlierOwnerKey));
@@ -425,7 +425,7 @@ final class Agent extends JournalModel implements
         return $this->native_dispatch_override;
     }
 
-    private function savePlacement(): void
+    private function saveProjectRevision(): void
     {
         $this->project_revision++;
         $this->workspace_revision++;
@@ -459,7 +459,7 @@ final class Agent extends JournalModel implements
     /**
      * The agent of this id, locked until the transaction ends while its folder changes.
      */
-    public static function findLockedForPlacement(string $id): self
+    public static function findLockedForFolderChange(string $id): self
     {
         return self::query()->lockForUpdate()->findOrFail($id);
     }
@@ -488,7 +488,7 @@ final class Agent extends JournalModel implements
         $subagents = self::query()
             ->childrenOf([$id])
             ->notDeleted()
-            ->withListItemParts()
+            ->withListItemRelations()
             ->lastWorkedFirst()
             ->limit(self::SUBAGENT_LIST_MAXIMUM)
             ->get()
@@ -798,7 +798,7 @@ final class Agent extends JournalModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withListItemParts(Builder $query): void
+    protected function withListItemRelations(Builder $query): void
     {
         $query->with(['latestSession', 'project']);
     }

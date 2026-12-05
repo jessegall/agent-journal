@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Cards;
 
 use App\Processes\Enums\Tone;
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Enums\StateMark;
 
 /**
  * A short state word in its tone, such as Running or Failed.
  */
-final readonly class StateLabel implements DockPart
+final readonly class StateLabel implements DockElement
 {
     public function __construct(
         public string $key,
@@ -20,7 +20,7 @@ final readonly class StateLabel implements DockPart
         public Tone $tone,
         public StateMark|null $mark = null,
     ) {
-        PartKey::assertGiven($key, PartType::StateLabel);
+        ElementKey::assertGiven($key, ElementType::StateLabel);
     }
 
     public function key(): string
@@ -28,9 +28,9 @@ final readonly class StateLabel implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::StateLabel;
+        return ElementType::StateLabel;
     }
 
     public function children(): array

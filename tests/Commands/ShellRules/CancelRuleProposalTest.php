@@ -33,7 +33,7 @@ final class CancelRuleProposalTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_only_the_author_cancels_and_a_cancelled_proposal_takes_no_revision(): void

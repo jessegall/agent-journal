@@ -18,7 +18,7 @@ final readonly class ReplaceScriptEditorChatHandler extends ChatCommandHandler
      */
     public function handle(ReplaceScriptEditorChatCommand $command): Generator
     {
-        yield new RemoveScriptEditorChatCommand($command->profile, $command->placement);
+        yield new RemoveScriptEditorChatCommand($command->profile, $command->position);
 
         return yield new StartScriptEditorChatCommand($command->profile);
     }

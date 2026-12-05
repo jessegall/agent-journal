@@ -59,15 +59,19 @@ final class TableModelTest extends TestCase
     private function migratedTables(): array
     {
         $tables = [];
+        $renamedAway = [];
 
         foreach (DomainFiles::in([...(glob(app_path('*/Database/Migrations'), GLOB_ONLYDIR)
             ?: []), ...(glob(base_path('domain/*/database/migrations'), GLOB_ONLYDIR)
             ?: [])]) as $migration) {
-            preg_match_all("/Schema::create\\('([a-z_]+)'/", (string) file_get_contents($migration), $created);
-            array_push($tables, ...$created[1]);
+            $text = (string) file_get_contents($migration);
+            preg_match_all("/Schema::create\\('([a-z_]+)'/", $text, $created);
+            preg_match_all("/Schema::rename\\('([a-z_]+)', '([a-z_]+)'\\)/", $text, $renamed);
+            array_push($tables, ...$created[1], ...$renamed[2]);
+            array_push($renamedAway, ...$renamed[1]);
         }
 
-        return array_values(array_unique($tables));
+        return array_values(array_unique(array_diff($tables, $renamedAway)));
     }
 
     /**

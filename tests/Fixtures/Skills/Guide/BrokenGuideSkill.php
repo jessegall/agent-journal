@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills\Guide;
 
-use App\Skills\Support\Reads\Data\MarkdownPart;
+use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
@@ -39,7 +39,7 @@ final class BrokenGuideSkill implements Skill
     public function sections(): SkillSections
     {
         return SkillSections::listed(
-            SkillSection::markdown('missing', 'Missing', MarkdownPart::heading('guide.md', ['Guide', 'Nowhere'])),
+            SkillSection::markdown('missing', 'Missing', MarkdownExcerpt::heading('guide.md', ['Guide', 'Nowhere'])),
         );
     }
 }

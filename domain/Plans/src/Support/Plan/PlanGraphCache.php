@@ -65,8 +65,8 @@ final readonly class PlanGraphCache
         $this->cache->forget($this->key('undo', $planId, $actorId));
     }
 
-    private function key(string $part, string $planId, string $actorId): string
+    private function key(string $piece, string $planId, string $actorId): string
     {
-        return "plan-graph-{$part}:{$planId}:{$actorId}";
+        return "plan-graph-{$piece}:{$planId}:{$actorId}";
     }
 }

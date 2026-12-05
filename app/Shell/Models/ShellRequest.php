@@ -8,8 +8,8 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
@@ -207,7 +207,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
     }
 
     /**
-     * Whether the request's actor read the run's envelope and at least one range of every stream its parts wrote,
+     * Whether the request's actor read the run's envelope and at least one range of every stream its segments wrote,
      * as a reader must be proven only against evidence its author looked at (story 202).
      */
     public function hasReadEvidence(ProcessRun $run): bool
@@ -218,7 +218,9 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
             return false;
         }
 
-        return $run->parts()->limit(ProcessRun::PART_LIMIT)->get()->every(fn (PartRun $part) => $this->hasReadEvidenceFor($part, $reads));
+        $segments = $run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get();
+
+        return $segments->every(fn (SegmentRun $segment) => $this->hasReadEvidenceFor($segment, $reads));
     }
 
     /**
@@ -232,13 +234,13 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
         $runIds = $permits->map(fn (EvidencePermit $permit): string|null => $permit->process_run_id)->all();
         $runs = array_filter($runIds);
 
-        $statuses = PartRun::query()
+        $statuses = SegmentRun::query()
             ->ofRuns($runs)
             ->ofOperation($this->operation)
             ->limit(500)
             ->get()
-            ->filter(fn (PartRun $part): bool => $part->end->hasStatus())
-            ->map(fn (PartRun $part): int => $part->end_code)
+            ->filter(fn (SegmentRun $segment): bool => $segment->end->hasStatus())
+            ->map(fn (SegmentRun $segment): int => $segment->end_code)
             ->all();
 
         return $exits->branchesMissing(array_values($statuses));
@@ -408,21 +410,21 @@ final class ShellRequest extends JournalModel implements ProjectOwned, ReadableM
     /**
      * @param  Collection<int, EvidenceRead>  $reads
      */
-    private function hasReadEvidenceFor(PartRun $part, Collection $reads): bool
+    private function hasReadEvidenceFor(SegmentRun $segment, Collection $reads): bool
     {
         return array_all(
-            $part->recordedStreams(),
-            fn (OutputStream $stream) => $this->isStreamRead($stream, $reads, $part),
+            $segment->recordedStreams(),
+            fn (OutputStream $stream) => $this->isStreamRead($stream, $reads, $segment),
         );
     }
 
     /**
      * @param  Collection<int, EvidenceRead>  $reads
      */
-    private function isStreamRead(OutputStream $stream, Collection $reads, PartRun $part): bool
+    private function isStreamRead(OutputStream $stream, Collection $reads, SegmentRun $segment): bool
     {
         return $reads->contains(
-            fn (EvidenceRead $read) => $read->part_run_id === $part->id
+            fn (EvidenceRead $read) => $read->segment_run_id === $segment->id
                         && $read->source === EvidenceSource::of($stream),
         );
     }

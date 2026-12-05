@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property string $id
- * @property string $part_run_id
+ * @property string $segment_run_id
  * @property OutputStream $stream
  * @property int $offset
  * @property int $length
@@ -63,7 +63,7 @@ final class OutputChunk extends JournalModel implements ReadableModel
     public static function create(CapturedChunk $chunk, int $offset, string $storagePath): self
     {
         $outputChunk = new self();
-        $outputChunk->part_run_id = $chunk->part->id;
+        $outputChunk->segment_run_id = $chunk->segment->id;
         $outputChunk->stream = $chunk->stream;
         $outputChunk->offset = $offset;
         $outputChunk->length = strlen($chunk->bytes);
@@ -122,14 +122,14 @@ final class OutputChunk extends JournalModel implements ReadableModel
     }
 
     /**
-     * The rows of the given part run.
+     * The rows of the given segment run.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofPartRun(Builder $query, string $runId): void
+    protected function ofSegmentRun(Builder $query, string $runId): void
     {
-        $query->where('part_run_id', $runId);
+        $query->where('segment_run_id', $runId);
     }
 
     /**
@@ -144,15 +144,15 @@ final class OutputChunk extends JournalModel implements ReadableModel
     }
 
     /**
-     * The rows of any of the given part runs.
+     * The rows of any of the given segment runs.
      *
      * @param  Builder<self>  $query
      * @param  array<array-key, string>|Builder<covariant Model>|Closure  $ids
      */
     #[Scope]
-    protected function ofPartRuns(Builder $query, array|Builder|Closure $ids): void
+    protected function ofSegmentRuns(Builder $query, array|Builder|Closure $ids): void
     {
-        $query->whereIn('part_run_id', $ids);
+        $query->whereIn('segment_run_id', $ids);
     }
 
     /**

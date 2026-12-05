@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
-use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\SegmentEnd;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -27,8 +27,8 @@ final class ProofSample extends Dto
         return $this->proves !== 'refused';
     }
 
-    public function end(): PartEnd
+    public function end(): SegmentEnd
     {
-        return PartEnd::exited($this->exit);
+        return SegmentEnd::exited($this->exit);
     }
 }

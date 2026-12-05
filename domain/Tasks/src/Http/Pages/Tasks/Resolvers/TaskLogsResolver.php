@@ -204,9 +204,9 @@ final class TaskLogsResolver extends Resolver
             ];
         }
 
-        $parts = array_pad(explode(',', $before, 2), 2, 'n');
+        $pieces = array_pad(explode(',', $before, 2), 2, 'n');
 
-        [$first, $second] = array_map(self::positionOf(...), $parts);
+        [$first, $second] = array_map(self::positionOf(...), $pieces);
 
         return [
             $first,
@@ -219,13 +219,13 @@ final class TaskLogsResolver extends Resolver
      *
      * @return int<0, max>|null
      */
-    private static function positionOf(string $part): int|null
+    private static function positionOf(string $piece): int|null
     {
-        if ($part === 'n') {
+        if ($piece === 'n') {
             return null;
         }
 
-        return max(0, (int) $part);
+        return max(0, (int) $piece);
     }
 
     private function logPage(int|null $before, string $taskId): TaskLogPage

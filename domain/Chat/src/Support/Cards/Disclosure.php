@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Cards;
 
 use App\Processes\Enums\DisclosureStatus;
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * An expandable heading over a body, shut or open at first; the user's own fold wins over later refreshes.
  */
-final readonly class Disclosure implements DockPart
+final readonly class Disclosure implements DockElement
 {
     public function __construct(
         public string $key,
         public string $title,
         public DisclosureStatus $initial,
-        public DockPart $body,
+        public DockElement $body,
     ) {
-        PartKey::assertGiven($key, PartType::Disclosure);
+        ElementKey::assertGiven($key, ElementType::Disclosure);
 
         if (trim($title) === '' || ($body->type()->isContainer() && $body->children() === [])) {
             throw DockCardInvalid::emptyDisclosure($key);
@@ -32,9 +32,9 @@ final readonly class Disclosure implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::Disclosure;
+        return ElementType::Disclosure;
     }
 
     public function children(): array

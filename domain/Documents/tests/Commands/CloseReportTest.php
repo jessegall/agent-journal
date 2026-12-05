@@ -65,7 +65,7 @@ final class CloseReportTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
 
         $this->journal->actAsUserId(TestIds::of(1));
 
@@ -117,8 +117,8 @@ final class CloseReportTest extends TestCase
             ),
         );
 
-        foreach (str_split($results, TextUpload::CHUNK_BYTES) as $index => $part) {
-            $bus->run(new AppendUploadCommand($upload, $index, $part, hash('sha256', $part)));
+        foreach (str_split($results, TextUpload::CHUNK_BYTES) as $index => $piece) {
+            $bus->run(new AppendUploadCommand($upload, $index, $piece, hash('sha256', $piece)));
         }
 
         $bus->run(new CommitUploadCommand($upload));

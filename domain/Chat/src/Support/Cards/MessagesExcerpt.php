@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * A few messages of a conversation the viewer may read, in order, with the page that opens it.
  */
-final readonly class MessagesExcerpt implements DockPart
+final readonly class MessagesExcerpt implements DockElement
 {
     public const int MESSAGE_LIMIT = 5;
 
@@ -27,7 +27,7 @@ final readonly class MessagesExcerpt implements DockPart
      */
     public function __construct(string $key, array $messages, public DockDestination|null $open = null)
     {
-        PartKey::assertGiven($key, PartType::MessagesExcerpt);
+        ElementKey::assertGiven($key, ElementType::MessagesExcerpt);
 
         if (count($messages) > self::MESSAGE_LIMIT) {
             throw DockCardInvalid::tooMuchText($key, self::MESSAGE_LIMIT);
@@ -42,9 +42,9 @@ final readonly class MessagesExcerpt implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::MessagesExcerpt;
+        return ElementType::MessagesExcerpt;
     }
 
     public function children(): array

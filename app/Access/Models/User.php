@@ -15,7 +15,7 @@ use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\Concerns\TakesPartInMessages;
+use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
@@ -85,8 +85,8 @@ class User extends Authenticatable implements
     use InsertsAbsentRows;
     use Linkable;
     use Notifiable;
+    use ParticipatesInMessages;
     use PasskeyAuthenticatable;
-    use TakesPartInMessages;
     use TwoFactorAuthenticatable;
 
     /**

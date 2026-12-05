@@ -2,5 +2,5 @@
 export { offerBeside, useSidePanels } from "@/composables/sidePanels";
 export type { BesideHost, SidePanel } from "@/composables/sidePanels";
 export { provideSidePanel } from "@components/shell/sidePanelContext";
-export type { SidePanelPlace } from "@components/shell/sidePanelContext";
+export type { SidePanelPosition } from "@components/shell/sidePanelContext";
 export { useSidePanel } from "@components/shell/sidePanelContext";

@@ -28,9 +28,9 @@ final readonly class ResolverClassScan implements FileScan
         $found = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Namespace_::class) as $namespace) {
-            $parts = $namespace->name?->getParts() ?? [];
+            $pieces = $namespace->name?->getParts() ?? [];
 
-            if (in_array('Attributes', $parts, true)) {
+            if (in_array('Attributes', $pieces, true)) {
                 continue;
             }
 
@@ -43,7 +43,7 @@ final readonly class ResolverClassScan implements FileScan
                 $name = $type->name?->toString();
 
                 if ($name !== null && str_ends_with($name, 'Resolver')) {
-                    $found[] = ['line' => $type->getStartLine(), 'class' => implode('\\', $parts).'\\'.$name];
+                    $found[] = ['line' => $type->getStartLine(), 'class' => implode('\\', $pieces).'\\'.$name];
                 }
             }
         }

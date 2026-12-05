@@ -198,7 +198,7 @@ final readonly class ConditionTree
      */
     private function requirementOf(string $key, ConditionNode $node): AccessRequirement
     {
-        [$policy, $access] = $this->keyParts($key);
+        [$policy, $access] = $this->keyPieces($key);
 
         $accessType = AccessType::tryFrom($access);
 
@@ -372,7 +372,7 @@ final readonly class ConditionTree
     /**
      * @return non-empty-list<string>
      */
-    private function keyParts(string $key): array
+    private function keyPieces(string $key): array
     {
         if (! str_contains($key, ':')) {
             return [

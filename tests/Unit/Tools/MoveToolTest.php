@@ -66,7 +66,7 @@ final class MoveToolTest extends TestCase
         $this->assertFileExists($this->tree.'/app/Contracts/Stacks.php');
     }
 
-    public function test_a_rename_in_place_and_a_namespace_move_rewrite_every_reference(): void
+    public function test_a_rename_in_its_file_and_a_namespace_move_rewrite_every_reference(): void
     {
         $this->move('App\\Contracts\\Stacks', 'AgentStacks');
         [$exit] = $this->move('--namespace=App\\Contracts', 'App\\Contracts\\Agents');

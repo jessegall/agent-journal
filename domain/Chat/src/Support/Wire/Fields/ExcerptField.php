@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire\Fields;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Contracts\Docking\PartField;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Contracts\Docking\ElementField;
 use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field holding a messages excerpt's messages, in order.
  */
-final readonly class ExcerptField implements PartField
+final readonly class ExcerptField implements ElementField
 {
     public function __construct(private string $name) {}
 
@@ -30,8 +30,8 @@ final readonly class ExcerptField implements PartField
         return '{speaker: string; sentAt: string; preview: string}[]';
     }
 
-    public function encode(DockPart $part, DestinationEncoder $destinations): mixed
+    public function encode(DockElement $element, DestinationEncoder $destinations): mixed
     {
-        return $part->{$this->name};
+        return $element->{$this->name};
     }
 }

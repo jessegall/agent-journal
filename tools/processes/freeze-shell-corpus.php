@@ -37,7 +37,7 @@ foreach ($cases as $id => $case) {
         'evidence' => ORACLE_EVIDENCE,
         'outcome' => $reading['outcome'],
         'unsupported' => $reading['unsupported'] ?? null,
-        'parts' => $reading['parts'],
+        'segments' => $reading['segments'],
     ];
 
     if (isset($decisions[$id])) {

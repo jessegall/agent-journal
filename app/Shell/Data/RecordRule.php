@@ -74,11 +74,11 @@ final class RecordRule extends Data
      */
     private static function compile(string $pattern): string
     {
-        $parts = preg_split('/(\{[^{}]*\})/', $pattern, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        $segments = preg_split('/(\{[^{}]*\})/', $pattern, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [];
         $expression = '';
 
-        foreach ($parts as $index => $part) {
-            $expression .= self::patternPart($index, $part);
+        foreach ($segments as $index => $segment) {
+            $expression .= self::patternSegment($index, $segment);
         }
 
         return $expression;
@@ -96,12 +96,12 @@ final class RecordRule extends Data
         return "(?<{$match[1]}>".self::PLACEHOLDERS[$match[2]].')';
     }
 
-    private static function patternPart(int $index, string $part): string
+    private static function patternSegment(int $index, string $segment): string
     {
         if ($index % 2 === 0) {
-            return preg_quote($part, '/');
+            return preg_quote($segment, '/');
         }
 
-        return self::placeholder($part);
+        return self::placeholder($segment);
     }
 }

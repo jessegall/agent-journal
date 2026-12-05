@@ -20,7 +20,7 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Listeners\Marks\ProcessMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -38,7 +38,7 @@ final class ProcessMarkTest extends TestCase
         'agent_stacks',
         'chat_activity_marks',
         'chat_messages',
-        'dock_placements',
+        'dock_entries',
         'inbox_members',
         'message_handlings',
         'message_reads',
@@ -67,8 +67,8 @@ final class ProcessMarkTest extends TestCase
         $this->finishRun($run);
 
         $finished = ActivityMark::query()->sole();
-        $this->assertSame(1, DockPlacement::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->count());
-        $this->assertSame(0, DockPlacement::query()->where('inbox_id', $other)->count());
+        $this->assertSame(1, DockEntry::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->count());
+        $this->assertSame(0, DockEntry::query()->where('inbox_id', $other)->count());
         $this->assertSame(ChatMessageType::Event, $row->type);
         $this->assertSame(1, ChatMessage::query()->where('source_id', $run->id)->count());
         $this->assertSame(1, $running->version);
@@ -77,7 +77,7 @@ final class ProcessMarkTest extends TestCase
         $this->assertSame([Tone::Neutral, Tone::Neutral], [$running->shown->tone, $finished->shown->tone]);
     }
 
-    public function test_a_started_process_shows_starting_until_its_first_part_spawns_then_running(): void
+    public function test_a_started_process_shows_starting_until_its_first_segment_spawns_then_running(): void
     {
         config(['journal.processes.runner' => true]);
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
@@ -102,9 +102,9 @@ final class ProcessMarkTest extends TestCase
 
     private function spawnRun(ProcessRun $run): void
     {
-        $part = ['node' => 1, 'attempt' => 1, 'operation' => 'sleep'];
-        $queue = ['sequence' => 1, 'type' => RunEventType::PartQueued->value, 'part' => $part];
-        $start = ['sequence' => 2, 'type' => RunEventType::PartStartedInside->value, 'part' => $part, 'host' => 'container-1'];
+        $piece = ['node' => 1, 'attempt' => 1, 'operation' => 'sleep'];
+        $queue = ['sequence' => 1, 'type' => RunEventType::SegmentQueued->value, 'segment' => $piece];
+        $start = ['sequence' => 2, 'type' => RunEventType::SegmentStartedInside->value, 'segment' => $piece, 'host' => 'container-1'];
         $events = json_encode(['events' => [$queue, $start]], JSON_THROW_ON_ERROR);
 
         $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand($run->id, $events));

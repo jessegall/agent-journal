@@ -7,13 +7,13 @@ namespace App\Http\Pages\Share\Resolvers;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Resolver;
 use App\Http\Pages\Resolvers\ShareResolver;
-use App\Sharing\Data\ShareControlsPartData;
+use App\Sharing\Data\ShareControlsSectionData;
 use App\Sharing\Support\ShareLinkReader;
 
 /**
  * What the viewer may do with the share: reveal its link, retry it while it may, revoke it while it runs.
  *
- * @extends Resolver<ShareControlsPartData>
+ * @extends Resolver<ShareControlsSectionData>
  */
 final class ShareControlsResolver extends Resolver
 {
@@ -23,11 +23,11 @@ final class ShareControlsResolver extends Resolver
         private readonly CurrentActor $actors,
     ) {}
 
-    public function resolve(): ShareControlsPartData
+    public function resolve(): ShareControlsSectionData
     {
         $share = $this->share->resolve();
 
-        return ShareControlsPartData::from([
+        return ShareControlsSectionData::from([
             'id' => $share->id,
             'status' => $share->status,
             'canReveal' => $this->links->linkFor($this->actors->actor(), $share->id)->isDefined(),

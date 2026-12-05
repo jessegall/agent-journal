@@ -20,14 +20,14 @@ use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\ToolWorkRootState;
 use App\Support\Data\RecordIdentity;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
@@ -41,7 +41,7 @@ use Tests\TestCase;
 final class ReadSkillStateTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
@@ -113,7 +113,7 @@ final class ReadSkillStateTest extends TestCase
 
     public function test_a_handed_skill_the_driver_loaded_whole_is_recorded_and_comes_off_the_list(): void
     {
-        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->refreshSkills();
         $this->app->make(SessionSkillService::class)->hand($this->session);
 

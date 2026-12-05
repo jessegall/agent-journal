@@ -5,26 +5,26 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Processes\Contracts\Events\RunEvents;
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
-use App\Processes\Enums\PartEndType;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\RunEventType;
-use App\Processes\Exceptions\RunEventWithoutPart;
+use App\Processes\Enums\SegmentEndType;
+use App\Processes\Exceptions\RunEventWithoutSegment;
 use Spatie\LaravelData\Data;
 
 /**
  * One event of a run in the order the host saw it, with the facts its type carries; it is spooled as a line and sent
- * as part of a batch.
+ * as one event of a batch.
  */
 final class RunEvent extends Data
 {
     public function __construct(
         public readonly int $sequence,
         public readonly RunEventType $type,
-        public readonly RunPart|null $part = null,
+        public readonly RunSegment|null $segment = null,
         public readonly int|null $pid = null,
         public readonly string|null $host = null,
-        public readonly PartEndType|null $end = null,
+        public readonly SegmentEndType|null $end = null,
         public readonly int|null $code = null,
         public readonly string|null $reason = null,
         public readonly bool|null $drained = null,
@@ -32,19 +32,19 @@ final class RunEvent extends Data
     ) {}
 
     /**
-     * Applies the event to where the run's events go; a heartbeat carries no part change.
+     * Applies the event to where the run's events go; a heartbeat carries no segment change.
      */
     public function applyTo(RunEvents $events): void
     {
         match ($this->type) {
-            RunEventType::PartQueued => $events->queued($this->partKey()),
-            RunEventType::PartStarted => $events->started($this->partKey(), (int) $this->pid, (string) $this->host),
-            RunEventType::PartStartedInside => $events->startedInside($this->partKey(), (string) $this->host),
-            RunEventType::PartEnded => $events->ended($this->partKey(), $this->partEnd(), $this->drained === true),
-            RunEventType::PartSkipped => $events->skipped($this->partKey(), (string) $this->because),
-            RunEventType::PartStartFailed => $events->spawnFailed($this->partKey(), (string) $this->reason),
-            RunEventType::PartStopped => $events->stopped($this->partKey(), (string) $this->reason),
-            RunEventType::PartLost => $events->lost($this->partKey()),
+            RunEventType::SegmentQueued => $events->queued($this->segmentKey()),
+            RunEventType::SegmentStarted => $events->started($this->segmentKey(), (int) $this->pid, (string) $this->host),
+            RunEventType::SegmentStartedInside => $events->startedInside($this->segmentKey(), (string) $this->host),
+            RunEventType::SegmentEnded => $events->ended($this->segmentKey(), $this->segmentEnd(), $this->drained === true),
+            RunEventType::SegmentSkipped => $events->skipped($this->segmentKey(), (string) $this->because),
+            RunEventType::SegmentStartFailed => $events->spawnFailed($this->segmentKey(), (string) $this->reason),
+            RunEventType::SegmentStopped => $events->stopped($this->segmentKey(), (string) $this->reason),
+            RunEventType::SegmentLost => $events->lost($this->segmentKey()),
             RunEventType::RunStopped => $events->runStopped((string) $this->reason),
             RunEventType::RunFinished => $events->runFinished((int) $this->code),
             RunEventType::Heartbeat => null,
@@ -52,20 +52,20 @@ final class RunEvent extends Data
     }
 
     /**
-     * @throws RunEventWithoutPart
+     * @throws RunEventWithoutSegment
      */
-    private function partKey(): PartKey
+    private function segmentKey(): SegmentKey
     {
-        return $this->part?->key() ?? throw RunEventWithoutPart::of($this->type);
+        return $this->segment?->key() ?? throw RunEventWithoutSegment::of($this->type);
     }
 
-    private function partEnd(): PartEnd
+    private function segmentEnd(): SegmentEnd
     {
-        return match ($this->end ?? PartEndType::NotYet) {
-            PartEndType::Exited => PartEnd::exited((int) $this->code),
-            PartEndType::Signalled => PartEnd::signalled((int) $this->code),
-            PartEndType::Unavailable => PartEnd::unavailable((string) $this->reason),
-            PartEndType::NotYet => PartEnd::notYet(),
+        return match ($this->end ?? SegmentEndType::NotYet) {
+            SegmentEndType::Exited => SegmentEnd::exited((int) $this->code),
+            SegmentEndType::Signalled => SegmentEnd::signalled((int) $this->code),
+            SegmentEndType::Unavailable => SegmentEnd::unavailable((string) $this->reason),
+            SegmentEndType::NotYet => SegmentEnd::notYet(),
         };
     }
 }

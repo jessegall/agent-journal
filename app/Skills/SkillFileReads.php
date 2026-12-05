@@ -7,7 +7,7 @@ namespace App\Skills;
 use App\Processes\Dtos\ShellCommand;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 /**
  * Whether a shell line read one handed skill's SKILL.md whole: the line names the file under the skills folder and
@@ -33,7 +33,7 @@ final readonly class SkillFileReads
             return null;
         }
 
-        $file = FilePath::in(Place::SessionSkills, "{$sessionId}/{$skillKey}/SKILL.md");
+        $file = FilePath::in(RootFolder::SessionSkills, "{$sessionId}/{$skillKey}/SKILL.md");
 
         if (! $this->files->exists($file)) {
             return null;
@@ -54,8 +54,8 @@ final readonly class SkillFileReads
      */
     private function namedSkill(ShellCommand $command, string $skillsFolder): string|null
     {
-        foreach ($command->parts as $part) {
-            foreach ($part->arguments as $argument) {
+        foreach ($command->segments as $piece) {
+            foreach ($piece->arguments as $argument) {
                 $isSkillFile = str_starts_with($argument, "{$skillsFolder}/")
                     && preg_match(self::SKILL_FILE, $argument, $match) === 1;
 

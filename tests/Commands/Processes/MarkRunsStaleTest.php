@@ -6,7 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\MarkRunsStale\MarkRunsStaleCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -24,10 +24,10 @@ final class MarkRunsStaleTest extends TestCase
         $this->journal->owner()->project('Shop')->agent('Runner')->agent('Shopper', 'agent', 'Shop')
             ->actAs('Shopper')
             ->processRun('Elsewhere', 'cat composer.json')
-            ->runningPart('Elsewhere', new PartKey(1, 1, 'cat'));
+            ->runningSegment('Elsewhere', new SegmentKey(1, 1, 'cat'));
         $run = $this->journal->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
-            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Read', new SegmentKey(1, 1, 'cat'))
             ->processRunCalled('Read');
 
         $count = $this->app->make(CommandBus::class)->run(new MarkRunsStaleCommand($run->project_id, 'the rules changed'));

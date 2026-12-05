@@ -24,7 +24,7 @@ final class ClassifyShellCommandTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_the_program_is_classified_in_the_project_and_a_second_classification_moves_it(): void

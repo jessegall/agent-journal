@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Agents\Dtos\CommandPart;
+use App\Agents\Dtos\CommandSegment;
 use App\Processes\Dtos\ShellCommand;
-use App\Processes\Enums\PartJoin;
+use App\Processes\Enums\SegmentJoin;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\ShellEffect;
@@ -24,17 +24,17 @@ final class ShellCommandTest extends TestCase
      */
     public static function lines(): iterable
     {
-        yield 'a line read whole whose parts only read' => [
+        yield 'a line read whole whose segments only read' => [
             self::line(ParseOutcome::Complete, ShellEffect::ReadsOnly, ShellEffect::ReadsOnly),
             true,
         ];
 
-        yield 'a line with one part that changes files' => [
+        yield 'a line with one segment that changes files' => [
             self::line(ParseOutcome::Complete, ShellEffect::ReadsOnly, ShellEffect::ChangesFiles),
             false,
         ];
 
-        yield 'a line with a part whose effect is unknown' => [
+        yield 'a line with a segment whose effect is unknown' => [
             self::line(ParseOutcome::Complete, ShellEffect::Unknown),
             false,
         ];
@@ -52,7 +52,7 @@ final class ShellCommandTest extends TestCase
     private static function line(ParseOutcome $outcome, ShellEffect ...$effects): ShellCommand
     {
         return new ShellCommand('the line', ShellDialect::Bash, $outcome, array_map(
-            fn (ShellEffect $effect) => new CommandPart('driver', [], $effect, ShellType::Ordinary, false, PartJoin::End),
+            fn (ShellEffect $effect) => new CommandSegment('driver', [], $effect, ShellType::Ordinary, false, SegmentJoin::End),
             array_values($effects),
         ));
     }

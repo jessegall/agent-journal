@@ -90,8 +90,8 @@ function inspectedRuns(string $path): array
     $runs = [];
 
     foreach (is_file($path) ? (file($path, FILE_IGNORE_NEW_LINES) ?: []) : [] as $line) {
-        if (preg_match('/^(\S+) (\d+) (\S+)$/', trim($line), $parts) === 1) {
-            $runs[$parts[1]] = ['restarts' => (int) $parts[2], 'startedAt' => $parts[3]];
+        if (preg_match('/^(\S+) (\d+) (\S+)$/', trim($line), $fields) === 1) {
+            $runs[$fields[1]] = ['restarts' => (int) $fields[2], 'startedAt' => $fields[3]];
         }
     }
 

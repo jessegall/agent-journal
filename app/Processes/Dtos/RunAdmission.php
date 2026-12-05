@@ -42,7 +42,7 @@ final class RunAdmission extends Dto
         // The user a request made on an agent's behalf entitles to the run's outcome, when it names one.
         #[Ulid]
         public readonly string|null $outcomeUserId = null,
-        // The programs of the parts no rule knows that the project has not classified, which the agent then classifies.
+        // The programs of the segments no rule knows that the project has not classified, which the agent then classifies.
         public readonly array $unclassifiedPrograms = [],
         // The conversation the agent was working in when it asked for the run, where the run is shown.
         public readonly FactAddress|null $conversation = null,

@@ -10,7 +10,7 @@ use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 
 /**
- * A user, or the actor who runs it, stops a run: no further part starts, and what was captured stays readable.
+ * A user, or the actor who runs it, stops a run: no further segment starts, and what was captured stays readable.
  *
  * @extends Command<string>
  */

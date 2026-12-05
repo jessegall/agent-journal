@@ -15,13 +15,13 @@ use Spatie\LaravelData\Optional;
 final class ShellCorpusExpectation extends Data
 {
     /**
-     * @param  list<ShellCorpusSpan>  $parts
+     * @param  list<ShellCorpusSpan>  $segments
      * @param  array<string, mixed>|Optional  $classification
      */
     public function __construct(
         public readonly string $outcome,
         #[DataCollectionOf(ShellCorpusSpan::class)]
-        public readonly array $parts,
+        public readonly array $segments,
         public readonly array|Optional $classification = new Optional(),
     ) {}
 
@@ -35,11 +35,11 @@ final class ShellCorpusExpectation extends Data
      *
      * @return list<array{start: int, end: int}>
      */
-    public function sortedParts(): array
+    public function sortedSegments(): array
     {
-        $parts = $this->parts;
-        usort($parts, fn (ShellCorpusSpan $first, ShellCorpusSpan $second) => $first->compare($second));
+        $segments = $this->segments;
+        usort($segments, fn (ShellCorpusSpan $first, ShellCorpusSpan $second) => $first->compare($second));
 
-        return array_map(fn (ShellCorpusSpan $span) => ['start' => $span->start, 'end' => $span->end], $parts);
+        return array_map(fn (ShellCorpusSpan $span) => ['start' => $span->start, 'end' => $span->end], $segments);
     }
 }

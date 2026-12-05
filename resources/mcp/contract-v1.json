@@ -544,7 +544,7 @@
                             "maxLength": 26,
                             "type": "string"
                         },
-                        "placement_id": {
+                        "entry_id": {
                             "maxLength": 26,
                             "type": "string"
                         },
@@ -562,7 +562,7 @@
                         }
                     },
                     "required": [
-                        "placement_id",
+                        "entry_id",
                         "type",
                         "source_id",
                         "request_key"
@@ -3710,7 +3710,7 @@
                             "maxLength": 26,
                             "type": "string"
                         },
-                        "placement_id": {
+                        "entry_id": {
                             "maxLength": 26,
                             "type": "string"
                         },
@@ -3728,7 +3728,7 @@
                         }
                     },
                     "required": [
-                        "placement_id",
+                        "entry_id",
                         "type",
                         "source_id",
                         "request_key"
@@ -7123,7 +7123,7 @@
                             "maxLength": 26,
                             "type": "string"
                         },
-                        "placement_id": {
+                        "entry_id": {
                             "maxLength": 26,
                             "type": "string"
                         },
@@ -7141,7 +7141,7 @@
                         }
                     },
                     "required": [
-                        "placement_id",
+                        "entry_id",
                         "type",
                         "source_id",
                         "request_key"

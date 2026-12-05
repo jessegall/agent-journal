@@ -25,23 +25,23 @@ final readonly class CloseSimpleCommandNode implements Pipe
     public function handle(SimpleCommandDraft $command): NodeRead
     {
         $context = $command->toParse->context;
-        $parts = $command->parts;
+        $segments = $command->segments;
 
         if ($command->isArrayAssignment) {
-            $context->draft->undoExecutablePartCount();
-            $context->draft->remove($parts->node);
+            $context->draft->undoExecutableSegmentCount();
+            $context->draft->remove($segments->node);
 
             $node = $this->unsupported->skip($context, AgentText::of('core.shell.array_assignment_unsupported'), null);
 
             return new NodeRead($node);
         }
 
-        if ($parts->isEmpty() && ! $context->draft->hasChildren($parts->node)) {
-            throw ShellGrammarStopped::invalid(AgentText::of('core.shell.command_missing'), $parts->start);
+        if ($segments->isEmpty() && ! $context->draft->hasChildren($segments->node)) {
+            throw ShellGrammarStopped::invalid(AgentText::of('core.shell.command_missing'), $segments->start);
         }
 
-        $context->draft->finish($parts->node, $parts->range(), $parts->arguments, $parts->redirects);
+        $context->draft->finish($segments->node, $segments->range(), $segments->arguments, $segments->redirects);
 
-        return new NodeRead($parts->node);
+        return new NodeRead($segments->node);
     }
 }

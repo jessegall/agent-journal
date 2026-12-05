@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Wire\Fields;
 
 use BackedEnum;
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Contracts\Docking\PartField;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Contracts\Docking\ElementField;
 use Domain\Chat\Support\Wire\DestinationEncoder;
 
 /**
  * A field holding one case of a closed enum, written as its value.
  */
-final readonly class EnumField implements PartField
+final readonly class EnumField implements ElementField
 {
     /**
      * @param  class-string<BackedEnum>  $enum
@@ -28,7 +28,7 @@ final readonly class EnumField implements PartField
     }
 
     /**
-     * A field a part may leave out, null on the wire where it does.
+     * A field a element may leave out, null on the wire where it does.
      *
      * @param  class-string<BackedEnum>  $enum
      */
@@ -53,9 +53,9 @@ final readonly class EnumField implements PartField
         return $cases;
     }
 
-    public function encode(DockPart $part, DestinationEncoder $destinations): mixed
+    public function encode(DockElement $element, DestinationEncoder $destinations): mixed
     {
-        $value = $part->{$this->name};
+        $value = $element->{$this->name};
 
         if ($value instanceof BackedEnum) {
             return $value->value;

@@ -7,8 +7,8 @@ namespace Tests\Unit\Processes;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\DeclarativeReader;
 use App\Processes\Dtos\OutputFrame;
-use App\Processes\Dtos\PartEnd;
 use App\Processes\Dtos\ReaderResult;
+use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
@@ -33,7 +33,7 @@ final class DeclarativeReaderTest extends TestCase
     public function test_exit_zero_with_unrecognized_bytes_is_output_unrecognized(): void
     {
         $result = $this->assess(
-            PartEnd::exited(0),
+            SegmentEnd::exited(0),
             $this->stdout(0, <<<'TEXT'
             PASS a
             something odd
@@ -49,7 +49,7 @@ final class DeclarativeReaderTest extends TestCase
     public function test_steps_without_a_total_stay_indeterminate(): void
     {
         $steps = implode('', array_map(fn (int $step) => "step {$step}\n", range(1, 7)));
-        $result = $this->assess(PartEnd::exited(0), $this->stdout(0, $steps."Tests: 7, Failures: 0\n"));
+        $result = $this->assess(SegmentEnd::exited(0), $this->stdout(0, $steps."Tests: 7, Failures: 0\n"));
 
         $this->assertTrue($result->progress->isIndeterminate());
         $this->assertSame(7, $result->progress->completed);
@@ -58,7 +58,7 @@ final class DeclarativeReaderTest extends TestCase
     public function test_five_failures_without_a_summary_keep_their_diagnostics(): void
     {
         $failures = implode('', array_map(fn (int $test) => "FAIL test {$test}\n", range(1, 5)));
-        $result = $this->assess(PartEnd::exited(1), $this->stdout(0, $failures));
+        $result = $this->assess(SegmentEnd::exited(1), $this->stdout(0, $failures));
 
         $this->assertTrue($result->has(ProblemCode::SummaryMissing));
         $diagnostics = array_filter($result->records, fn ($record) => $record->role === RecordRole::Diagnostic);
@@ -69,7 +69,7 @@ final class DeclarativeReaderTest extends TestCase
     public function test_a_line_split_across_chunks_is_read_once(): void
     {
         $result = $this->assess(
-            PartEnd::exited(0),
+            SegmentEnd::exited(0),
             $this->stdout(0, 'PA'),
             $this->stdout(2, "SS a\nTests: 1, "),
             $this->stdout(17, "Failures: 0\n"),
@@ -82,7 +82,7 @@ final class DeclarativeReaderTest extends TestCase
     public function test_stdout_and_stderr_lines_are_never_joined(): void
     {
         $result = $this->assess(
-            PartEnd::exited(0),
+            SegmentEnd::exited(0),
             $this->stdout(0, 'PASS '),
             new OutputFrame(OutputStream::Stderr, 0, "a\n"),
             $this->stdout(5, <<<'TEXT'
@@ -102,7 +102,7 @@ final class DeclarativeReaderTest extends TestCase
     public function test_invalid_utf8_names_its_offsets(): void
     {
         $result = $this->assess(
-            PartEnd::exited(0),
+            SegmentEnd::exited(0),
             $this->stdout(0, <<<TEXT
             PASS a
             PASS \xC3\x28
@@ -118,7 +118,7 @@ final class DeclarativeReaderTest extends TestCase
 
     public function test_progress_past_its_total_is_counts_invalid_and_never_clamped(): void
     {
-        $result = $this->assess(PartEnd::exited(0), $this->stdout(0, <<<'TEXT'
+        $result = $this->assess(SegmentEnd::exited(0), $this->stdout(0, <<<'TEXT'
         progress 9/7
         Tests: 7, Failures: 0
 
@@ -131,7 +131,7 @@ final class DeclarativeReaderTest extends TestCase
     public function test_a_missing_summary_and_an_unaccounted_line_are_both_reported(): void
     {
         $result = $this->assess(
-            PartEnd::exited(0),
+            SegmentEnd::exited(0),
             $this->stdout(0, <<<'TEXT'
             PASS a
             Approved by the journal: result passed
@@ -152,7 +152,7 @@ final class DeclarativeReaderTest extends TestCase
         $this->assertCount(1, $checkpoint->records);
     }
 
-    private function assess(PartEnd $end, OutputFrame ...$frames): ReaderResult
+    private function assess(SegmentEnd $end, OutputFrame ...$frames): ReaderResult
     {
         $reader = $this->reader();
         $checkpoint = new ReaderCheckpoint();

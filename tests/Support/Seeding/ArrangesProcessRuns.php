@@ -8,14 +8,14 @@ use App\Access\Contracts\ShellAdmission;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunSpawned;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\Watched\WatchedProcessService;
 use Carbon\CarbonImmutable;
 use Illuminate\Process\PendingProcess;
@@ -25,7 +25,7 @@ use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
  * Process runs kept under the names a test gives them: a shell line admitted for the actor in place in the project
- * folder, consumed by the runner, and its parts started on a host; they are not task runs.
+ * folder, consumed by the runner, and its segments started on a host; they are not task runs.
  */
 trait ArrangesProcessRuns
 {
@@ -83,11 +83,11 @@ trait ArrangesProcessRuns
     }
 
     /**
-     * A part of the run started on the test host.
+     * A segment of the run started on the test host.
      */
-    public function runningPart(string $name, PartKey $part): self
+    public function runningSegment(string $name, SegmentKey $segment): self
     {
-        PartRun::create($this->processRunCalled($name), $part)->start('test host', 1);
+        SegmentRun::create($this->processRunCalled($name), $segment)->start('test host', 1);
 
         return $this;
     }
@@ -144,11 +144,11 @@ trait ArrangesProcessRuns
     }
 
     /**
-     * The newest attempt of the run's part at this syntax node.
+     * The newest attempt of the run's segment at this syntax node.
      */
-    public function partOf(string $name, int $node): PartRun
+    public function segmentOf(string $name, int $node): SegmentRun
     {
-        return PartRun::findLatestAttemptAt($this->processRunCalled($name), $node);
+        return SegmentRun::findLatestAttemptAt($this->processRunCalled($name), $node);
     }
 
     /**

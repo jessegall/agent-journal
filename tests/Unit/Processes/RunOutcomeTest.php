@@ -13,7 +13,7 @@ use Tests\TestCase;
  */
 final class RunOutcomeTest extends TestCase
 {
-    public function test_the_root_status_decides_the_result_whatever_a_part_did(): void
+    public function test_the_root_status_decides_the_result_whatever_a_child_did(): void
     {
         $this->assertSame(RunLogicalResult::Succeeded, RunLogicalResult::ofRootStatus(0));
         $this->assertSame(RunLogicalResult::Failed, RunLogicalResult::ofRootStatus(2));

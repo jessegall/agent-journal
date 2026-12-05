@@ -26,7 +26,7 @@ const emit = defineEmits<{ close: [] }>();
 </script>
 
 <template>
-    <DialogRoot :open="true" placement="top-64" @close="emit('close')">
+    <DialogRoot :open="true" entry="top-64" @close="emit('close')">
         <Scrim strength="light" @close="emit('close')" />
         <DialogPanel size="sm" :label="card.accessibleName" :header="false" class="mx-4" data-record-panel>
             <HeaderBar :title="card.header.title" density="card">
@@ -67,7 +67,7 @@ const emit = defineEmits<{ close: [] }>();
             <template v-if="card.header.details.length > 0 || card.open">
                 <footer class="flex items-center justify-end gap-3 border-t border-line px-4 py-2" data-record-footer>
                     <template v-if="card.header.details.length > 0">
-                        <HeaderDetails :header="card.header" :path="`${card.placementId}/header`" />
+                        <HeaderDetails :header="card.header" :path="`${card.entryId}/header`" />
                     </template>
                     <template v-if="card.open">
                         <Button variant="word" :href="card.open.href" data-record-inspect>

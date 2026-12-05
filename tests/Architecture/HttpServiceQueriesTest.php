@@ -25,12 +25,12 @@ final class HttpServiceQueriesTest extends TestCase
     public function test_a_used_query_is_listed_and_a_job_a_command_and_a_resolver_are_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/HttpServiceQueries')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
             'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:27',
             'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:32',
-        ], $places);
+        ], $locations);
     }
 
     /**

@@ -11,14 +11,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One owner-approved sample of the request: the exact line and effects approved, its capture limits, and, once run,
- * the run with each part's own end and capture state. Samples are evidence only.
+ * the run with each segment's own end and capture state. Samples are evidence only.
  */
 #[TypeScript]
 final class SampleData extends Data
 {
     /**
      * @param  list<string>  $approvedClasses
-     * @param  list<string>  $parts  each part's operation, end and capture state as one readable line
+     * @param  list<string>  $segments  each segment's operation, end and capture state as one readable line
      */
     public function __construct(
         #[Ulid]
@@ -29,13 +29,13 @@ final class SampleData extends Data
         public readonly int $secondsCap,
         #[Ulid]
         public readonly string $runId,
-        public readonly array $parts,
+        public readonly array $segments,
     ) {}
 
     /**
-     * @param  list<string>  $parts  each part's operation, end and capture state as one readable line
+     * @param  list<string>  $segments  each segment's operation, end and capture state as one readable line
      */
-    public static function fromPermit(EvidencePermit $permit, array $parts): self
+    public static function fromPermit(EvidencePermit $permit, array $segments): self
     {
         $permitResource = $permit->asResource();
 
@@ -46,7 +46,7 @@ final class SampleData extends Data
             $permitResource->byteCap,
             $permitResource->secondsCap,
             (string) $permitResource->processRunId,
-            $parts,
+            $segments,
         );
     }
 }

@@ -30,7 +30,7 @@ final class PostCommentControllerPostPostTest extends GuardedRouteEntryTestCase
         return DomainBoot::withRequirements(CommentsDomain::class, DocumentsDomain::class);
     }
 
-    public function test_a_mixed_or_partial_place_or_an_author_field_is_refused_and_nothing_is_sent(): void
+    public function test_a_mixed_or_partial_location_or_an_author_field_is_refused_and_nothing_is_sent(): void
     {
         $this->journal->owner();
 
@@ -57,12 +57,12 @@ final class PostCommentControllerPostPostTest extends GuardedRouteEntryTestCase
             [
                 'author_id' => 'someone',
             ],
-        ] as $place) {
+        ] as $location) {
             $this->journal->jsonRoute('POST', 'comments.post', payload: [
                 'target' => "doc {$document->number}",
                 'body' => 'Here.',
                 'submission_key' => (string) Str::uuid(),
-                ...$place,
+                ...$location,
             ])->assertUnprocessable();
         }
 

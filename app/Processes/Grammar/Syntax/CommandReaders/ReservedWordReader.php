@@ -16,7 +16,7 @@ use App\Support\Syntax\TokenCursor;
  */
 final readonly class ReservedWordReader implements CommandReader, Pipe
 {
-    private const array RESERVED_OUT_OF_PLACE = [
+    private const array RESERVED_OUT_OF_POSITION = [
         'then',
         'elif',
         'else',
@@ -29,7 +29,7 @@ final readonly class ReservedWordReader implements CommandReader, Pipe
 
     public static function reads(TokenCursor $cursor): bool
     {
-        return in_array($cursor->currentLiteral(), self::RESERVED_OUT_OF_PLACE, true);
+        return in_array($cursor->currentLiteral(), self::RESERVED_OUT_OF_POSITION, true);
     }
 
     /**

@@ -3,7 +3,7 @@ import { onMounted, useTemplateRef } from "vue";
 import PanelContent from "@components/reader/PanelContent.vue";
 import { useBesideHost } from "@/composables/sidePanels";
 import type { SidePanel } from "@/composables/sidePanels";
-import { provideSidePanel, type SidePanelPlace } from "./sidePanelContext";
+import { provideSidePanel, type SidePanelPosition } from "./sidePanelContext";
 
 /**
  * One opened panel as a full-height sheet from the right, showing its record's content over the backdrop beneath it;
@@ -20,7 +20,7 @@ provideSidePanel({
     backLabel: props.below?.label ?? null,
     back: () => emit("closeFrom", props.index),
     close: () => emit("closeFrom", props.index),
-    get move(): SidePanelPlace["move"] {
+    get move(): SidePanelPosition["move"] {
         const host = besideHost.value;
 
         return host === null

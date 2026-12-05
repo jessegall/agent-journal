@@ -11,14 +11,14 @@ use App\Processes\Dtos\OutputValidation;
 use App\Processes\Dtos\ReaderResult;
 use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Enums\LifecycleStatus;
-use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\RunMode;
+use App\Processes\Enums\SegmentEndType;
 use App\Processes\Exceptions\EvidenceRefused;
 use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Shell\Enums\Outcome;
 use App\Shell\Models\RuleRevision;
 
@@ -32,32 +32,32 @@ final readonly class EvidenceValidator
     public function __construct(private ManifestCheck $manifests) {}
 
     public function validate(
-        PartRun $part,
+        SegmentRun $segment,
         ReaderResult $read,
         ReaderCheckpoint $consumed,
         VerificationContract $contract,
     ): OutputValidation {
-        $run = ProcessRun::findForAnyActor($part->process_run_id);
+        $run = ProcessRun::findForAnyActor($segment->process_run_id);
 
         $problems = [
-            ...$this->runProblems($run, $part),
+            ...$this->runProblems($run, $segment),
             ...$read->problems,
         ];
 
-        if ($consumed->offsets != $part->stream_offsets) {
+        if ($consumed->offsets != $segment->stream_offsets) {
             $problems[] = $this->problem(ProblemCode::OutputIncomplete, 'The reader left captured bytes unread.');
         }
 
-        if ($part->end_type !== PartEndType::Exited) {
+        if ($segment->end_type !== SegmentEndType::Exited) {
             return new OutputValidation($problems, ResultOutcome::Unavailable);
         }
 
-        $outcome = $contract->exits->outcomeOf($part->end_code);
+        $outcome = $contract->exits->outcomeOf($segment->end_code);
 
         if ($outcome === Outcome::ExecutionError) {
-            $problems[] = $this->problem(ProblemCode::ExecutionError, "Exit {$part->end_code} is no declared branch.");
+            $problems[] = $this->problem(ProblemCode::ExecutionError, "Exit {$segment->end_code} is no declared branch.");
         } elseif (! $outcome->acceptsClaim($read->claimed)) {
-            $claim = "The output claims {$read->claimed->value} but exit {$part->end_code} means {$outcome->value}.";
+            $claim = "The output claims {$read->claimed->value} but exit {$segment->end_code} means {$outcome->value}.";
             $problems[] = $this->problem(ProblemCode::OutcomeConflict, $claim);
         }
 
@@ -75,29 +75,29 @@ final readonly class EvidenceValidator
     }
 
     /**
-     * The verified output of a stored valid assessment, after reading its part and run again.
+     * The verified output of a stored valid assessment, after reading its segment and run again.
      *
      * @throws EvidenceRefused
      */
     public function verify(OutputAssessment $result): VerifiedOutput
     {
-        $part = PartRun::query()->findOrFail($result->part_run_id);
-        $run = ProcessRun::findForAnyActor($part->process_run_id);
+        $segment = SegmentRun::query()->findOrFail($result->segment_run_id);
+        $run = ProcessRun::findForAnyActor($segment->process_run_id);
 
-        if (! $result->isValid() || $this->runProblems($run, $part) !== []) {
+        if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
             throw EvidenceRefused::notValid($result->id);
         }
 
         $declaration = RuleRevision::query()->findOrFail($result->rule_revision_id);
-        $manifest = hash('sha256', json_encode($part->manifestDigests(), JSON_THROW_ON_ERROR));
+        $manifest = hash('sha256', json_encode($segment->manifestDigests(), JSON_THROW_ON_ERROR));
 
-        return new VerifiedOutput($run, $part, $declaration, $result, $manifest);
+        return new VerifiedOutput($run, $segment, $declaration, $result, $manifest);
     }
 
     /**
      * @return list<OutputProblem>
      */
-    private function runProblems(ProcessRun $run, PartRun $part): array
+    private function runProblems(ProcessRun $run, SegmentRun $segment): array
     {
         $problems = [];
 
@@ -105,11 +105,11 @@ final readonly class EvidenceValidator
             $problems[] = $this->problem(ProblemCode::NotNormalRun, 'An evidence sample never gives a result.');
         }
 
-        if ($part->lifecycle !== LifecycleStatus::Ended || $part->end_type !== PartEndType::Exited) {
-            $problems[] = $this->problem(ProblemCode::ExitUnavailable, 'The part did not end with its own exit.');
+        if ($segment->lifecycle !== LifecycleStatus::Ended || $segment->end_type !== SegmentEndType::Exited) {
+            $problems[] = $this->problem(ProblemCode::ExitUnavailable, 'The segment did not end with its own exit.');
         }
 
-        if (! $this->manifests->isCaptureComplete($part)) {
+        if (! $this->manifests->isCaptureComplete($segment)) {
             $problems[] = $this->problem(ProblemCode::OutputIncomplete, 'The captured output is not complete.');
         }
 

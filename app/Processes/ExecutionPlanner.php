@@ -35,7 +35,7 @@ final readonly class ExecutionPlanner
             $tree,
             $this->syntax,
             [],
-            new PartNumberAllocator(count($tree->nodes)),
+            new SegmentNumberAllocator(count($tree->nodes)),
             $classification->verifiedOperations(),
         )->root();
 

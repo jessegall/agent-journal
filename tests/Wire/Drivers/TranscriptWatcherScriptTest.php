@@ -140,9 +140,9 @@ final class TranscriptWatcherScriptTest extends TestCase
                 continue;
             }
 
-            foreach ($record['message']['content'] ?? [] as $part) {
-                if (($part['type'] ?? null) === 'text') {
-                    $texts[] = (string) $part['text'];
+            foreach ($record['message']['content'] ?? [] as $piece) {
+                if (($piece['type'] ?? null) === 'text') {
+                    $texts[] = (string) $piece['text'];
                 }
             }
         }

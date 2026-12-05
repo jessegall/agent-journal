@@ -133,9 +133,9 @@ final readonly class StateEventEffects
         }
 
         // A state's effect is a part of the request of its own, so it never takes the receipt of the request's command.
-        $part = "state-{$origin->dispatch->id}-{$position}";
+        $piece = "state-{$origin->dispatch->id}-{$position}";
 
-        return $this->requestKey->forPart($part, fn () => $this->runGuarded($replied, $origin));
+        return $this->requestKey->forChild($piece, fn () => $this->runGuarded($replied, $origin));
     }
 
     /**

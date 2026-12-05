@@ -24,7 +24,7 @@ use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Container\Attributes\Config;
@@ -285,7 +285,7 @@ final readonly class AccountSignInService
         $config = $this->configFolder($attempt);
         $replies = $this->replyFolder($attempt);
         // Made exactly so even when an earlier version left it private, as the daemon passes through it to mount.
-        $this->files->makeFolder(FilePath::in(Place::Accounts, self::SIGN_INS), Permissions::PassThrough);
+        $this->files->makeFolder(FilePath::in(RootFolder::Accounts, self::SIGN_INS), Permissions::PassThrough);
         $this->files->makeFolder($config, Permissions::OwnerOnly);
         $this->files->changeOwner($config, $this->agentUser->onVolume());
         $this->files->makeFolder($replies, Permissions::Shared);
@@ -373,7 +373,7 @@ final readonly class AccountSignInService
             }
         }
 
-        $folder = FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}");
+        $folder = FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}");
         $this->files->deleteFolder($folder, Depth::levels(8));
     }
 
@@ -384,12 +384,12 @@ final readonly class AccountSignInService
 
     private function configFolder(SignInAttempt $attempt): FilePath
     {
-        return FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}/config");
+        return FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}/config");
     }
 
     private function replyFolder(SignInAttempt $attempt): FilePath
     {
-        return FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}/answer");
+        return FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}/answer");
     }
 
     /**

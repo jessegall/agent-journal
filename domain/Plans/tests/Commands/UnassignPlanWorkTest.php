@@ -66,9 +66,9 @@ final class UnassignPlanWorkTest extends TestCase
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Working')->withPhase('Working', fn (TestPhase $phase) => $phase
-                ->place($tasks->taskCalled('Open')->assignmentIdentity()))->addPhase('Over'))
+                ->withTasks($tasks->taskCalled('Open')->assignmentIdentity()))->addPhase('Over'))
             ->withPhase('Over', fn (TestPhase $phase) => $phase
-                ->place(
+                ->withTasks(
                     $tasks->taskCalled('Finished')->assignmentIdentity(),
                     $tasks->taskCalled('Cancelled')->assignmentIdentity(),
                 ))

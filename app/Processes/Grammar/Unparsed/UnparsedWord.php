@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Unparsed;
 
 use App\Processes\Data\Word;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
-use App\Shell\Enums\WordPlace;
+use App\Shell\Enums\WordRole;
 
 /**
  * One word of a simple command, read in order: it may start an array assignment, name an assignment or be an argument.
@@ -24,7 +24,7 @@ final readonly class UnparsedWord
         public int $command,
         public int $depth,
         public bool $isBeforeArguments,
-        public WordPlace $place,
+        public WordRole $role,
     ) {}
 
     public static function of(
@@ -34,12 +34,12 @@ final readonly class UnparsedWord
         int $depth,
         bool $isBeforeArguments,
     ): self {
-        return new self($context, $word, $command, $depth, $isBeforeArguments, WordPlace::Unread);
+        return new self($context, $word, $command, $depth, $isBeforeArguments, WordRole::Unread);
     }
 
-    public function placedAs(WordPlace $place): self
+    public function withRole(WordRole $role): self
     {
-        return clone ($this, ['place' => $place]);
+        return clone ($this, ['role' => $role]);
     }
 
     public function end(): int
@@ -49,7 +49,7 @@ final readonly class UnparsedWord
 
     public function isArrayAssignment(): bool
     {
-        return $this->place === WordPlace::ArrayAssignment;
+        return $this->role === WordRole::ArrayAssignment;
     }
 
     public function canContainSubstitution(): bool

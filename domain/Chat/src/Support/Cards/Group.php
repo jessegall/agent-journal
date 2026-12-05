@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 
 /**
- * Parts shown together under a label.
+ * Elements shown together under a label.
  */
-final readonly class Group implements DockPart
+final readonly class Group implements DockElement
 {
     /**
-     * @var list<DockPart>
+     * @var list<DockElement>
      */
     public array $children;
 
-    public function __construct(public string $key, public string $label, DockPart ...$children)
+    public function __construct(public string $key, public string $label, DockElement ...$children)
     {
-        PartKey::assertGiven($key, PartType::Group);
+        ElementKey::assertGiven($key, ElementType::Group);
 
         $this->children = array_values($children);
     }
@@ -29,9 +29,9 @@ final readonly class Group implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::Group;
+        return ElementType::Group;
     }
 
     public function children(): array

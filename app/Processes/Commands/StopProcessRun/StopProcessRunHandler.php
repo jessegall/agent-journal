@@ -13,7 +13,7 @@ use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomes;
 
 /**
- * Asks a claimed run to stop: it is stale for its supervisor, which starts no further part, stops its process group
+ * Asks a claimed run to stop: it is stale for its supervisor, which starts no further segment, stops its process group
  * and reports the stop; a run never claimed stops at once, with Stopped as the result the journal decided.
  */
 final readonly class StopProcessRunHandler implements CommandHandler

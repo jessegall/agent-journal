@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Processes\Commands\AssessPartOutput\AssessPartOutputCommand;
+use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use Domain\Plans\Commands\RecordPhaseCheck\RecordPhaseCheckCommand;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
@@ -46,7 +46,7 @@ final class RecordPhaseCheckTest extends TestCase
             ->plan('Checked phase')
             ->withPlan('Checked phase', fn (TestPlan $plan) => $plan
                 ->addPhase('Build')->withPhase('Build', fn (TestPhase $phase) => $phase
-                ->place($this->task->assignmentIdentity())))
+                ->withTasks($this->task->assignmentIdentity())))
             ->phaseCalled('Build');
 
         $this->openAcmeRequest();
@@ -69,17 +69,17 @@ final class RecordPhaseCheckTest extends TestCase
 
     public function test_a_run_without_a_result_and_a_superseded_receipt_are_refused(): void
     {
-        $part = $this->normalRun(0, self::PASSED_OUTPUT);
+        $segment = $this->normalRun(0, self::PASSED_OUTPUT);
 
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessPartOutputCommand($part->id));
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
 
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessPartOutputCommand($part->id));
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
 
         $superseded = new RecordPhaseCheckCommand($this->phase->id, $first);
 
@@ -117,7 +117,7 @@ final class RecordPhaseCheckTest extends TestCase
     {
         return $this->journal->runAsStart(
             $this->start,
-            new AssessPartOutputCommand($this->normalRun($status, $output)->id),
+            new AssessSegmentOutputCommand($this->normalRun($status, $output)->id),
         );
     }
 }

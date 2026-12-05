@@ -41,7 +41,7 @@ function open(): void {
         @undock="emit('undock')"
     >
         <template v-if="card.header.details.length > 0" #details>
-            <HeaderDetails :header="card.header" :path="`${card.placementId}/header`" />
+            <HeaderDetails :header="card.header" :path="`${card.entryId}/header`" />
         </template>
         <template v-if="card.header.state" #state>
             <IconStatusMark :status="iconStatusOf(card.header.state)" :label="card.header.state.text" />

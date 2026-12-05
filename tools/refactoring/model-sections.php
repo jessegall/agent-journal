@@ -128,8 +128,8 @@ function returnsBool(ClassMethod $method): bool
 function returnsScalar(ClassMethod $method): bool
 {
     $type = $method->returnType instanceof NullableType ? $method->returnType->type : $method->returnType;
-    $parts = $type instanceof UnionType ? $type->types : [$type];
-    $names = array_map(fn (mixed $part) => $part instanceof Identifier ? $part->toLowerString() : '', $parts);
+    $pieces = $type instanceof UnionType ? $type->types : [$type];
+    $names = array_map(fn (mixed $piece) => $piece instanceof Identifier ? $piece->toLowerString() : '', $pieces);
     $scalars = array_diff($names, ['null']);
 
     $isScalar = fn (string $name) => in_array($name, ['string', 'int', 'float'], true);
@@ -758,17 +758,17 @@ function sorted(string $source, Class_ $class): string
         $sections[placedSection($marked, $method, $body)][] = textOf($source, $method);
     }
 
-    $parts = $preamble;
+    $pieces = $preamble;
 
     foreach (array_filter($sections) as $name => $texts) {
-        $parts[] = "    // ----------[ {$name} ]----------\n\n".implode("\n\n", $texts);
+        $pieces[] = "    // ----------[ {$name} ]----------\n\n".implode("\n\n", $texts);
     }
 
     $first = startOf($methods[0]);
     $start = strrpos(substr($source, 0, $first), "\n") + 1;
     $end = end($methods)->getEndFilePos() + 1;
 
-    return substr($source, 0, $start).implode("\n\n", $parts).substr($source, $end);
+    return substr($source, 0, $start).implode("\n\n", $pieces).substr($source, $end);
 }
 
 /**

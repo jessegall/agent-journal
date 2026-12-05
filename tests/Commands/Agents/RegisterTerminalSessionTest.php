@@ -52,8 +52,8 @@ final class RegisterTerminalSessionTest extends TestCase
 
         $session = AgentSession::findById($sessionId);
         $agent = Agent::findWithId($session->agent_id)->get();
-        $placement = [$session->driver_key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
-        $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $placement);
+        $position = [$session->driver_key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
+        $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $position);
         $this->assertSame(SessionTokenService::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);
     }
 

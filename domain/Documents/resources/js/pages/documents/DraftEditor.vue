@@ -3,7 +3,7 @@ import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { DraftEditorPartData } from "@generated/types/documents";
+import type { DraftEditorSectionData } from "@generated/types/documents";
 import { useRecordProps } from "@shared/useRecordQuery";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
@@ -15,7 +15,7 @@ import CopyButton from "@components/button/CopyButton.vue";
  * offers to reload or copy it, never merging; a newer version shows as a conflict, and leaving with unsent text asks
  * first only when the editor would close.
  */
-const props = defineProps<DraftEditorPartData>();
+const props = defineProps<DraftEditorSectionData>();
 
 const form = useForm({
     token: props.draft.token,

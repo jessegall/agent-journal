@@ -26,7 +26,7 @@ final class ReplaceScriptEditorChatTest extends TestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_replacing_a_placement_retires_its_old_inbox(): void
+    public function test_replacing_a_dock_entry_retires_its_old_inbox(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');

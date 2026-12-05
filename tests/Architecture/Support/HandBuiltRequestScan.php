@@ -79,7 +79,7 @@ final readonly class HandBuiltRequestScan implements FileScan
         $text = match (true) {
             $node instanceof String_ => $node->value,
             $node instanceof InterpolatedString => implode('', array_map(
-                fn (Node $part) => $part instanceof Node\InterpolatedStringPart ? $part->value : 'x',
+                fn (Node $piece) => $piece instanceof Node\InterpolatedStringPart ? $piece->value : 'x',
                 $node->parts,
             )),
             default => '',

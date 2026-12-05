@@ -8,7 +8,7 @@ import ReviewRequestForm from "./ReviewRequestForm.vue";
 import RuleActions from "./RuleActions.vue";
 
 /**
- * One command request for its owner, a native part of the request's layout page: where it stands and the steps it still requires, every proposal revision with its effects
+ * One command request for its owner, a native segment of the request's layout page: where it stands and the steps it still requires, every proposal revision with its effects
  * against the active rule, the samples with their runs, the readers with their proofs, and the review actions.
  */
 const data = defineProps<RequestWindowData>();
@@ -103,7 +103,7 @@ const refusal = computed(() => page.props.errors.review ?? "");
                     <template v-else>
                         <p>
                             Run {{ sample.runId }}:
-                            {{ sample.parts.join("; ") }}
+                            {{ sample.segments.join("; ") }}
                         </p>
                     </template>
                 </article>

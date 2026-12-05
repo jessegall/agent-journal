@@ -115,7 +115,7 @@ final readonly class AgentReferences
         return match ($type->shape) {
             TypeShape::Named => [$type->name()],
             TypeShape::Union => array_map(
-                fn (DeclaredType $part) => $part->isNamed() ? $part->name() : '',
+                fn (DeclaredType $piece) => $piece->isNamed() ? $piece->name() : '',
                 $type->members,
             ),
             TypeShape::Intersection => [],

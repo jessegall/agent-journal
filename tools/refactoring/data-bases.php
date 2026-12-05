@@ -94,20 +94,20 @@ function withoutClashingNames(array $moves): array
  */
 function homeOf(string $class, string $needed, array $takenNames): string
 {
-    $parts = explode('\\', $class);
-    $folderAt = array_key_last(array_filter($parts, fn (string $part) => in_array($part, FOLDERS, true)));
+    $pieces = explode('\\', $class);
+    $folderAt = array_key_last(array_filter($pieces, fn (string $piece) => in_array($piece, FOLDERS, true)));
 
     if ($folderAt === null) {
         return $class;
     }
 
-    $parts[$folderAt] = FOLDERS[$needed];
-    $last = array_key_last($parts);
-    $shorter = substr($parts[$last], 0, -4);
-    $dropsSuffix = $needed === 'Dto' && str_ends_with($parts[$last], 'Data') && ! isset($takenNames[$shorter]);
-    $parts[$last] = $dropsSuffix ? $shorter : $parts[$last];
+    $pieces[$folderAt] = FOLDERS[$needed];
+    $last = array_key_last($pieces);
+    $shorter = substr($pieces[$last], 0, -4);
+    $dropsSuffix = $needed === 'Dto' && str_ends_with($pieces[$last], 'Data') && ! isset($takenNames[$shorter]);
+    $pieces[$last] = $dropsSuffix ? $shorter : $pieces[$last];
 
-    return implode('\\', $parts);
+    return implode('\\', $pieces);
 }
 
 /**
@@ -133,13 +133,13 @@ function takenNamesIn(array $folders): array
 
 function fileOf(string $class, string $root): string
 {
-    $parts = explode('\\', $class);
+    $pieces = explode('\\', $class);
 
-    if ($parts[0] === 'App') {
-        return "{$root}/app/".implode('/', array_slice($parts, 1)).'.php';
+    if ($pieces[0] === 'App') {
+        return "{$root}/app/".implode('/', array_slice($pieces, 1)).'.php';
     }
 
-    return "{$root}/domain/{$parts[1]}/src/".implode('/', array_slice($parts, 2)).'.php';
+    return "{$root}/domain/{$pieces[1]}/src/".implode('/', array_slice($pieces, 2)).'.php';
 }
 
 /**

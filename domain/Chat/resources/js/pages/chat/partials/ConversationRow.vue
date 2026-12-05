@@ -8,7 +8,7 @@ import ListRow from "@components/list/ListRow.vue";
 import { timeAgo } from "@shared/format";
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import { matchParts } from "../../../chatList";
+import { matchPieces } from "../../../chatList";
 import { agentStateOf } from "../../../sessionStyles";
 import { carriesRecord } from "../../../composables/useHandOver";
 
@@ -27,8 +27,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ choose: []; drop: [event: DragEvent] }>();
 
-const name = computed(() => matchParts(props.agent.name, props.search));
-const active = computed(() => matchParts(props.agent.status.label, props.search));
+const name = computed(() => matchPieces(props.agent.name, props.search));
+const active = computed(() => matchPieces(props.agent.status.label, props.search));
 </script>
 
 <template>

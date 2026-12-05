@@ -33,7 +33,7 @@ use Tests\Support\TestText;
 use Tests\TestCase;
 
 /**
- * The tree classifier gives every part its declared classes, every redirect and background job its own fact, and
+ * The tree classifier gives every segment its declared classes, every redirect and background job its own fact, and
  * reports what it cannot place.
  */
 final class TreeClassifierTest extends TestCase
@@ -49,7 +49,7 @@ final class TreeClassifierTest extends TestCase
     public function test_a_redirect_adds_its_write_on_the_command_that_holds_it(): void
     {
         $classification = $this->classify('cat a > b');
-        $cat = $classification->tree->executableParts()[0];
+        $cat = $classification->tree->executableSegments()[0];
 
         $this->assertSame([ShellClass::Read, ShellClass::Write], $classification->requiredClasses()->classes);
         $this->assertSame($cat->id, $classification->factsFor(ShellClass::Write)[0]->node);

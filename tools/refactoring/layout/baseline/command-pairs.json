@@ -1219,9 +1219,9 @@
     ],
     [
         "Processes",
-        "AssessPartOutput",
-        "App\\Processes\\Commands\\AssessPartOutput\\AssessPartOutputCommand",
-        "App\\Processes\\Commands\\AssessPartOutput\\AssessPartOutputHandler"
+        "AssessSegmentOutput",
+        "App\\Processes\\Commands\\AssessSegmentOutput\\AssessSegmentOutputCommand",
+        "App\\Processes\\Commands\\AssessSegmentOutput\\AssessSegmentOutputHandler"
     ],
     [
         "Processes",
@@ -1273,9 +1273,9 @@
     ],
     [
         "Processes",
-        "ReadPartLive",
-        "App\\Processes\\Commands\\ReadPartLive\\ReadPartLiveCommand",
-        "App\\Processes\\Commands\\ReadPartLive\\ReadPartLiveHandler"
+        "ReadSegmentLive",
+        "App\\Processes\\Commands\\ReadSegmentLive\\ReadSegmentLiveCommand",
+        "App\\Processes\\Commands\\ReadSegmentLive\\ReadSegmentLiveHandler"
     ],
     [
         "Processes",

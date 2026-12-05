@@ -12,7 +12,7 @@ use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Drivers\AgentContainerService;
 use App\Drivers\DriverService;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Models\ProcessRun;
@@ -98,8 +98,8 @@ final readonly class WatchedProcessService
         $run = ProcessRun::findForAnyActor($runId);
 
         $command = $run->plan->watchedCommand();
-        $part = new PartKey($command->node, 1, $command->operation);
-        $report = new WatchedRunReport($this->commands, $run->id, $part);
+        $segment = new SegmentKey($command->node, 1, $command->operation);
+        $report = new WatchedRunReport($this->commands, $run->id, $segment);
         $report->queued();
 
         if ($run->refresh()->isStopRequested()) {

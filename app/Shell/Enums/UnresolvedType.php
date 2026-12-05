@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Enums;
 
 /**
- * Why the classifier could not place part of a command; any such fact keeps the whole command unknown.
+ * Why the classifier could not place segment of a command; any such fact keeps the whole command unknown.
  */
 enum UnresolvedType: string
 {
@@ -20,7 +20,7 @@ enum UnresolvedType: string
     case PendingReview = 'pending_review';
 
     /**
-     * Whether a part held back for this reason may still run as an unknown command, to be classified afterwards: only
+     * Whether a segment held back for this reason may still run as an unknown command, to be classified afterwards: only
      * a word known at run time and syntax the parser cannot plan keep the journal from knowing what would run.
      */
     public function isRunnable(): bool

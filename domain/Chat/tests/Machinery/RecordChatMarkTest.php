@@ -20,7 +20,7 @@ use App\States\StartPayloads\InboxReading;
 use App\States\StartPayloads\SessionStart;
 use App\States\ToolWorkRootState;
 use App\Support\Data\RecordIdentity;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
@@ -31,7 +31,7 @@ use Domain\Chat\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
 
@@ -43,7 +43,7 @@ use Tests\Support\Seeding\StateHandle;
 final class RecordChatMarkTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     protected const array TABLES = [
         'agent_stacks',
@@ -126,7 +126,7 @@ final class RecordChatMarkTest extends TestCase
 
     private function readerWithSkills(): void
     {
-        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Reader')->agent('Planner')->refreshSkills();
         $this->app->make(SessionSkillService::class)->hand($this->journal->sessionCalled('Reader'));
     }

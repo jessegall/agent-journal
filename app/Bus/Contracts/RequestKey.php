@@ -44,5 +44,5 @@ interface RequestKey
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function forPart(string $part, Closure $work): mixed;
+    public function forChild(string $piece, Closure $work): mixed;
 }

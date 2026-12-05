@@ -21,7 +21,7 @@ function splitLiteral(string $literal, int $firstColumn, string $indent): string
 {
     $quote = $literal[0];
     $body = substr($literal, 1, -1);
-    $parts = [];
+    $pieces = [];
     $capacity = LIMIT - $firstColumn - 3;
 
     while (strlen($body) > $capacity) {
@@ -37,14 +37,14 @@ function splitLiteral(string $literal, int $firstColumn, string $indent): string
             break;
         }
 
-        $parts[] = $quote.$piece.$quote;
+        $pieces[] = $quote.$piece.$quote;
         $body = substr($body, $cut + 1);
         $capacity = LIMIT - strlen($indent) - 5;
     }
 
-    $parts[] = $quote.$body.$quote;
+    $pieces[] = $quote.$body.$quote;
 
-    return implode("\n".$indent.'.', $parts);
+    return implode("\n".$indent.'.', $pieces);
 }
 
 $changedFiles = 0;

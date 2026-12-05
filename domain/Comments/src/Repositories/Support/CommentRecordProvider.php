@@ -105,7 +105,7 @@ final readonly class CommentRecordProvider implements RecordProvider
             'id' => $commentResource->id,
             'number' => '',
             'label' => "comment on {$target->label}",
-            'title' => "{$commentResource->authorType} {$commentResource->authorId} · {$comment->place_label}",
+            'title' => "{$commentResource->authorType} {$commentResource->authorId} · {$comment->location_label}",
             'abstract' => Str::limit($commentResource->body, self::EXCERPT_CHARACTERS),
             'route' => $target->route,
         ]);

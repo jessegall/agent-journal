@@ -7,7 +7,7 @@ namespace App\States\Decisions;
 use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\Contracts\Reply;
-use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Contracts\ReplyPiece;
 use App\States\Decisions\Enums\SimpleReply;
 use App\States\Decisions\Exceptions\NoRefusalReason;
 use App\States\Decisions\Exceptions\NoReplacementLine;
@@ -16,7 +16,7 @@ use App\States\Decisions\Exceptions\NoReplacementLine;
  * A state's decision on one hook: a deny, a rewrite, or a delegate that hands the hook to the state below. The allow
  * is what its caller answers when no state decided.
  */
-final readonly class Decision implements ReplyPart
+final readonly class Decision implements ReplyPiece
 {
     private function __construct(public Reply $reply) {}
 

@@ -9,8 +9,8 @@ use App\Processes\Data\CleanPreview;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Exceptions\CleanRefused;
 use App\Processes\Models\OutputChunk;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Contracts\Filesystem\Factory;
 
@@ -34,17 +34,17 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
             }
         }
 
-        $parts = PartRun::query()->ofRuns($runs->modelKeys())->limit(5_000)->get();
-        $chunks = OutputChunk::query()->ofPartRuns($parts->modelKeys())->limit(100_000)->get();
+        $segments = SegmentRun::query()->ofRuns($runs->modelKeys())->limit(5_000)->get();
+        $chunks = OutputChunk::query()->ofSegmentRuns($segments->modelKeys())->limit(100_000)->get();
 
         $runIds = array_values($runs->modelKeys());
-        $partRunIds = array_values($parts->modelKeys());
+        $segmentRunIds = array_values($segments->modelKeys());
 
         $bytes = (int) $chunks->sum('length');
 
         $preview = new CleanPreview(
             $runIds,
-            $partRunIds,
+            $segmentRunIds,
             $bytes,
             ! $command->isPreview,
         );
@@ -59,8 +59,8 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
             $disk->delete($chunk->storage_path);
         }
 
-        foreach ($parts as $part) {
-            $part->markCapture(CaptureStatus::Removed);
+        foreach ($segments as $segment) {
+            $segment->markCapture(CaptureStatus::Removed);
         }
 
         return $preview;

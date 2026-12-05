@@ -7,8 +7,8 @@ namespace App\Processes\Grammar\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Pipelines\Support\Step;
 use App\Processes\Grammar\Pipes\ParseWordSubstitutions;
-use App\Processes\Grammar\Pipes\PlaceWord;
 use App\Processes\Grammar\Pipes\RefuseArrayAssignment;
+use App\Processes\Grammar\Pipes\SortWord;
 use App\Processes\Grammar\Unparsed\UnparsedWord;
 
 /**
@@ -26,7 +26,7 @@ final readonly class ReadWordPipeline implements PipelineDefinition
     {
         return [
             RefuseArrayAssignment::class,
-            PlaceWord::class,
+            SortWord::class,
             Step::conditional(
                 fn (UnparsedWord $word) => $word->canContainSubstitution(),
                 then: ParseWordSubstitutions::class,

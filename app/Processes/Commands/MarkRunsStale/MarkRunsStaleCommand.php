@@ -11,7 +11,7 @@ use App\Processes\Policies\ProcessPolicy;
 
 /**
  * Marks every unfinished run of a project stale after its active rules changed: an admission not yet started is
- * refused, a running run starts no further part.
+ * refused, a running run starts no further segment.
  *
  * @extends Command<int>
  */

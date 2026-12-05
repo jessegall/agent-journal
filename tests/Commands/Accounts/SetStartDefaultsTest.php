@@ -37,7 +37,7 @@ final class SetStartDefaultsTest extends TestCase
         $this->assertFalse($work->is_start_default);
     }
 
-    public function test_a_new_default_takes_the_place_of_the_old_one_which_keeps_its_settings(): void
+    public function test_a_new_default_replaces_the_old_one_which_keeps_its_settings(): void
     {
         $work = $this->journal->createAccount('Work');
         $home = $this->journal->createAccount('Home');

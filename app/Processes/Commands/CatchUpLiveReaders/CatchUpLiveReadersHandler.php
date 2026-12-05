@@ -6,39 +6,39 @@ namespace App\Processes\Commands\CatchUpLiveReaders;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\LiveReader;
-use App\Processes\Models\PartRun;
+use App\Processes\Models\SegmentRun;
 use Carbon\CarbonImmutable;
 
 final readonly class CatchUpLiveReadersHandler implements CommandHandler
 {
     /**
-     * The most parts one scan reads on.
+     * The most segments one scan reads on.
      */
-    public const int PART_LIMIT = 100;
+    public const int SEGMENT_LIMIT = 100;
 
     /**
-     * How far back the scan looks for written parts.
+     * How far back the scan looks for written segments.
      */
     public const int LOOKBACK_MINUTES = 10;
 
     public function __construct(private LiveReader $reader) {}
 
     /**
-     * Reads on each part written within the lookback, the newest first and each locked; a part already read to its
-     * end does nothing. Answers how many parts were looked at.
+     * Reads on each segment written within the lookback, the newest first and each locked; a segment already read to its
+     * end does nothing. Answers how many segments were looked at.
      */
     public function handle(CatchUpLiveReadersCommand $command): int
     {
-        $parts = PartRun::query()
+        $segments = SegmentRun::query()
             ->withOutputSince(CarbonImmutable::now()->subMinutes(self::LOOKBACK_MINUTES))
-            ->limit(self::PART_LIMIT)
+            ->limit(self::SEGMENT_LIMIT)
             ->lockForUpdate()
             ->get();
 
-        foreach ($parts as $part) {
-            $this->reader->read($part);
+        foreach ($segments as $segment) {
+            $this->reader->read($segment);
         }
 
-        return $parts->count();
+        return $segments->count();
     }
 }

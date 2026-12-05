@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Enums;
 
 /**
- * Where a run or one of its parts is in its life: queued, running, draining its
+ * Where a run or one of its segments is in its life: queued, running, draining its
  * streams after the process ended, or one of the ends.
  */
 enum LifecycleStatus: string
@@ -20,7 +20,7 @@ enum LifecycleStatus: string
     case Skipped = 'skipped';
 
     /**
-     * Whether a part in this state may move to the next one.
+     * Whether a segment in this state may move to the next one.
      */
     public function canMoveTo(self $next): bool
     {

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
  * Progress that counts done work against the known total, shown as 3 of 8.
  */
-final readonly class CountedProgress implements DockPart
+final readonly class CountedProgress implements DockElement
 {
     public function __construct(public string $key, public int $completed, public int $total)
     {
-        PartKey::assertGiven($key, PartType::CountedProgress);
+        ElementKey::assertGiven($key, ElementType::CountedProgress);
 
         if ($completed < 0 || $total <= 0 || $completed > $total) {
             throw DockCardInvalid::progressOutOfRange($key, $completed, $total);
@@ -27,9 +27,9 @@ final readonly class CountedProgress implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::CountedProgress;
+        return ElementType::CountedProgress;
     }
 
     public function children(): array

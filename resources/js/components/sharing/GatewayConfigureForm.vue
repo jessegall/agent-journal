@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Input from "@components/form/Input.vue";
 import { configureShareGateway } from "@generated/routes/sharing";
-import type { GatewayConfigurePartData } from "@generated/types/sharing";
+import type { GatewayConfigureSectionData } from "@generated/types/sharing";
 import { useForm } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
@@ -13,7 +13,7 @@ import Toggle from "@components/form/Toggle.vue";
  * password fields, as many as are needed, and never shown again; each save carries a new Idempotency-Key, and a
  * refused save keeps what was typed except the secret values.
  */
-const props = defineProps<GatewayConfigurePartData>();
+const props = defineProps<GatewayConfigureSectionData>();
 
 const form = useForm({
     gatewayKey: props.gatewayKeys[0] ?? "",

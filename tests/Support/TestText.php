@@ -37,9 +37,9 @@ final class TestText
      */
     public static function pattern(AgentText $text): string
     {
-        $parts = explode(self::ANY, self::words($text));
+        $pieces = explode(self::ANY, self::words($text));
 
-        return '/^'.implode('.+', array_map(fn (string $part) => preg_quote($part, '/'), $parts)).'$/s';
+        return '/^'.implode('.+', array_map(fn (string $piece) => preg_quote($piece, '/'), $pieces)).'$/s';
     }
 
     public static function renderer(): AgentTextRenderer

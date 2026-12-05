@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\DockProjectedSource;
+
+use App\Actors\ActorReference;
+use App\Bus\Command;
+use Domain\Chat\Support\Cards\DockIdentity;
+
+/**
+ * Docks a source in a chat a projection already admitted, attributed to the recipient its fact captured; only the
+ * mark projection runs it, never a viewer, so it checks no viewer's access.
+ *
+ * @extends Command<string>
+ */
+final readonly class DockProjectedSourceCommand extends Command
+{
+    public function __construct(
+        public string $chatId,
+        public DockIdentity $source,
+        public ActorReference $assignedBy,
+    ) {}
+}

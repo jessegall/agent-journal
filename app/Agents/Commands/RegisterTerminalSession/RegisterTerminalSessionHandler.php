@@ -64,7 +64,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
         $session = $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $command->effort);
-        $session->placeOnHostMachine($folder->id, $command->terminalName);
+        $session->runInHostFolder($folder->id, $command->terminalName);
         $this->tokens->issueDigest($session, $command->tokenDigest);
 
         $files = $this->skills->handToTerminal($session);

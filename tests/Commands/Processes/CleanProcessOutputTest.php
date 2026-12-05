@@ -8,8 +8,8 @@ use App\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Exceptions\CleanRefused;
 use App\Processes\Models\OutputChunk;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -27,42 +27,42 @@ final class CleanProcessOutputTest extends TestCase
     use RefreshHookDatabase;
     use RunsAcmeRequests;
 
-    private PartRun $part;
+    private SegmentRun $segment;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->openAcmeRequest();
-        $this->part = $this->normalRun(0, self::PASSED_OUTPUT);
+        $this->segment = $this->normalRun(0, self::PASSED_OUTPUT);
     }
 
     public function test_a_preview_lists_what_goes_and_a_clean_marks_the_output_removed(): void
     {
         $this->storedRun()->markStopped('done');
 
-        $preview = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->part->process_run_id], true));
-        $this->assertSame([$this->part->id], $preview->partRunIds);
+        $preview = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], true));
+        $this->assertSame([$this->segment->id], $preview->segmentRunIds);
         $this->assertSame(strlen(self::PASSED_OUTPUT), $preview->bytes);
-        $this->assertSame(CaptureStatus::Complete, $this->part->refresh()->capture_state);
+        $this->assertSame(CaptureStatus::Complete, $this->segment->refresh()->capture_state);
 
-        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->part->process_run_id], false));
+        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], false));
 
-        $this->assertSame(CaptureStatus::Removed, $this->part->refresh()->capture_state);
-        $chunk = OutputChunk::query()->where('part_run_id', $this->part->id)->sole();
+        $this->assertSame(CaptureStatus::Removed, $this->segment->refresh()->capture_state);
+        $chunk = OutputChunk::query()->where('segment_run_id', $this->segment->id)->sole();
         Storage::disk(OutputRecorder::DISK)->assertMissing($chunk->storage_path);
     }
 
     public function test_a_run_that_has_not_ended_keeps_its_output(): void
     {
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->part->process_run_id], false)),
+            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], false)),
             CleanRefused::class,
         );
     }
 
     private function storedRun(): ProcessRun
     {
-        return ProcessRun::query()->withoutGlobalScopes()->findOrFail($this->part->process_run_id);
+        return ProcessRun::query()->withoutGlobalScopes()->findOrFail($this->segment->process_run_id);
     }
 }

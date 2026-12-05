@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
- * A current result receipt as another domain reads it: the receipt and run ids, the part's operation, its outcome and
+ * A current result receipt as another domain reads it: the receipt and run ids, the segment's operation, its outcome and
  * when it was published.
  */
 final class PublishedResult extends Dto

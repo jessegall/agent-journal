@@ -8,11 +8,11 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\CapturedChunk;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
@@ -24,7 +24,7 @@ use Carbon\CarbonImmutable;
 use Generator;
 
 /**
- * Approves and starts the sample run, records the stored bytes as its one part, records its envelope and its whole
+ * Approves and starts the sample run, records the stored bytes as its one segment, records its envelope and its whole
  * stdout as read, and settles the request after it.
  */
 #[AtomicChildren('A shipped sample is recorded, read and settled together.')]
@@ -45,17 +45,17 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         $run = ProcessRun::findForAnyActor($runId);
         $bytes = $reader->outputOf($sample);
-        $part = PartRun::create($run, new PartKey(1, 1, $reader->invocation));
-        $part->start('shipped');
-        $this->recorder->append(new CapturedChunk($part, OutputStream::Stdout, $bytes, CarbonImmutable::now()));
-        $part->finishProcess($sample->end());
-        $part->finishDraining();
-        $this->recorder->finish($part, $sample->end());
+        $segment = SegmentRun::create($run, new SegmentKey(1, 1, $reader->invocation));
+        $segment->start('shipped');
+        $this->recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $bytes, CarbonImmutable::now()));
+        $segment->finishProcess($sample->end());
+        $segment->finishDraining();
+        $this->recorder->finish($segment, $sample->end());
 
-        $whole = EvidenceRange::whole($part->id, EvidenceSource::of(OutputStream::Stdout), $bytes);
+        $whole = EvidenceRange::whole($segment->id, EvidenceSource::of(OutputStream::Stdout), $bytes);
 
         $ranges = [
-            EvidenceRange::message($part->id),
+            EvidenceRange::message($segment->id),
             $whole,
         ];
 

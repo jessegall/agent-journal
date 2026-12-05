@@ -10,7 +10,7 @@ import LineCommentable from "./partials/LineCommentable.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuTrigger from "@components/menu/MenuTrigger.vue";
 import Button from "@components/button/Button.vue";
-import type { DocumentCommentsPartData } from "@generated/types/documents";
+import type { DocumentCommentsSectionData } from "@generated/types/documents";
 import { draftFor, sendLineComment } from "@shared/lineComments";
 
 /**
@@ -18,7 +18,7 @@ import { draftFor, sendLineComment } from "@shared/lineComments";
  * block, and the bar opens under it. A comment names the lines of the revision read, its draft is kept for those lines,
  * and a failed send offers Retry.
  */
-const props = defineProps<DocumentCommentsPartData>();
+const props = defineProps<DocumentCommentsSectionData>();
 const recordProps = useRecordProps();
 
 const state = ref<"idle" | "sending" | "failed">("idle");

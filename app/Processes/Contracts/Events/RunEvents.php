@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts\Events;
 
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 
 /**
@@ -16,49 +16,49 @@ use App\Processes\Enums\OutputStream;
 interface RunEvents
 {
     /**
-     * The part waits for its turn to start.
+     * The segment waits for its turn to start.
      */
-    public function queued(PartKey $part): void;
+    public function queued(SegmentKey $segment): void;
 
     /**
-     * The part's process started on the host under the process id.
+     * The segment's process started on the host under the process id.
      */
-    public function started(PartKey $part, int $pid, string $host): void;
+    public function started(SegmentKey $segment, int $pid, string $host): void;
 
     /**
-     * The part started inside a process that already runs on the host, so it has no process of its own.
+     * The segment started inside a process that already runs on the host, so it has no process of its own.
      */
-    public function startedInside(PartKey $part, string $host): void;
+    public function startedInside(SegmentKey $segment, string $host): void;
 
     /**
-     * The part wrote these bytes on the stream.
+     * The segment wrote these bytes on the stream.
      */
-    public function output(PartKey $part, OutputStream $stream, string $bytes): void;
+    public function output(SegmentKey $segment, OutputStream $stream, string $bytes): void;
 
     /**
-     * The part ended as the end says, with all its output read when drained.
+     * The segment ended as the end says, with all its output read when drained.
      */
-    public function ended(PartKey $part, PartEnd $end, bool $isDrained): void;
+    public function ended(SegmentKey $segment, SegmentEnd $end, bool $isDrained): void;
 
     /**
-     * The part never started, because the result of an earlier part decided against it.
+     * The segment never started, because the result of an earlier segment decided against it.
      */
-    public function skipped(PartKey $part, string $controllingResult): void;
+    public function skipped(SegmentKey $segment, string $controllingResult): void;
 
     /**
-     * The part's process could not be started, for the reason given.
+     * The segment's process could not be started, for the reason given.
      */
-    public function spawnFailed(PartKey $part, string $reason): void;
+    public function spawnFailed(SegmentKey $segment, string $reason): void;
 
     /**
-     * The part was stopped before it ended, for the reason given.
+     * The segment was stopped before it ended, for the reason given.
      */
-    public function stopped(PartKey $part, string $reason): void;
+    public function stopped(SegmentKey $segment, string $reason): void;
 
     /**
-     * The part's process was lost, so how it ended is unknown.
+     * The segment's process was lost, so how it ended is unknown.
      */
-    public function lost(PartKey $part): void;
+    public function lost(SegmentKey $segment): void;
 
     /**
      * The whole run was stopped, for the reason given.
@@ -66,13 +66,13 @@ interface RunEvents
     public function runStopped(string $reason): void;
 
     /**
-     * The run's root plan ended with this status: the attempt's one logical result, never one part's exit.
+     * The run's root plan ended with this status: the attempt's one logical result, never one segment's exit.
      */
     public function runFinished(int $rootStatus): void;
 
     /**
-     * Why the part may not start any more because a rule, binding or policy it was admitted under changed, or an
+     * Why the segment may not start any more because a rule, binding or policy it was admitted under changed, or an
      * empty text while its admission is still current.
      */
-    public function staleReason(PartKey $part): string;
+    public function staleReason(SegmentKey $segment): string;
 }

@@ -21,7 +21,7 @@ final class MorphAliasesTest extends TestCase
     /** What naming a core model's link type by hand looks like: a constant or a registration in a provider. */
     private const string HAND_WRITTEN = 'const string LINK_TYPE|\$links->register\(|Relation::morphMap\(\[';
 
-    public function test_an_alias_names_the_place_of_its_model(): void
+    public function test_an_alias_names_the_namespace_of_its_model(): void
     {
         $this->assertSame('core.messages.message', Message::linkType());
         $this->assertSame('core.mcp.retained-page', new RetainedPage()->getMorphClass());

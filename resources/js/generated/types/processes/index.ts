@@ -8,7 +8,7 @@ readonly version: string,
 readonly digest: string,
 readonly rules: string[],
 };
-export type BundleListPartData = {
+export type BundleListSectionData = {
 readonly items: BundleListItemData[],
 };
 export type CaptureStatus = 'recording' | 'complete' | 'incomplete' | 'corrupt' | 'removed';
@@ -25,7 +25,7 @@ export type ClassificationStatus = 'active' | 'retired';
 export type ClassificationSummaryData = {
 readonly isKnown: boolean,
 readonly classes: string[],
-readonly parts: PartSummaryData[],
+readonly segments: SegmentSummaryData[],
 };
 export type DeclarationData = {
 readonly revision: number,
@@ -66,15 +66,15 @@ export type ExplanationData = {
 readonly outcome: string,
 readonly diagnostic: string | null,
 readonly diagnosticPosition: number | null,
-readonly executableParts: number,
+readonly executableSegments: number,
 readonly nodes: ExplainedNodeData[],
 readonly requiredClasses: string[],
 readonly isKnown: boolean,
-readonly held: HeldPartData[],
+readonly held: HeldSegmentData[],
 readonly notice: string,
 };
 export type FramingType = 'lines' | 'json_lines' | 'json' | 'worker_framed';
-export type HeldPartData = {
+export type HeldSegmentData = {
 readonly node: number,
 readonly code: string,
 readonly operation: string,
@@ -92,38 +92,6 @@ export type OutputEncoding = 'utf8' | 'binary';
 export type OutputRequirement = 'full' | 'ordinary';
 export type OutputStream = 'stdout' | 'stderr' | 'merged';
 export type ParseOutcome = 'complete' | 'invalid' | 'unsupported' | 'limit_exceeded' | 'dynamic_expansion' | 'unparsed';
-export type PartEndType = 'not_yet' | 'exited' | 'signalled' | 'unavailable';
-export type PartJoin = 'pipe' | 'and' | 'or' | 'sequence' | 'end';
-export type PartOutputData = {
-readonly stream: string,
-readonly startsAt: number,
-readonly size: number,
-readonly text: string,
-};
-export type PartResultType = 'receipted' | 'evidence_only' | 'unavailable' | 'no_reader' | 'unread' | 'reading';
-export type PartSnapshotData = {
-readonly id: string,
-readonly operation: string,
-readonly lifecycle: string,
-readonly end: string,
-readonly capture: string,
-readonly isOutputLost: boolean,
-readonly elapsedSeconds: number,
-readonly bytes: Record<string, number>,
-readonly latestLine: string | null,
-readonly readerRevisionId: string | null,
-readonly reading: string,
-readonly resultId: string | null,
-readonly outcome: string | null,
-readonly problems: string[],
-readonly receiptId: string | null,
-};
-export type PartSummaryData = {
-readonly program: string | null,
-readonly purpose: string,
-readonly unresolved: string[],
-readonly tools: string[],
-};
 export type PositionPurpose = 'live' | 'replay';
 export type ProblemCode = 'output_unrecognized' | 'output_missing' | 'output_incomplete' | 'output_ambiguous' | 'output_encoding' | 'summary_missing' | 'summary_conflict' | 'counts_invalid' | 'progress_total_stale' | 'reader_failed' | 'record_limit' | 'reader_stale' | 'execution_error' | 'exit_unavailable' | 'outcome_conflict' | 'not_normal_run';
 export type ProblemData = {
@@ -184,7 +152,7 @@ readonly lineDigest: string,
 };
 export type ResultOutcome = 'unavailable' | 'passed' | 'findings' | 'allowed_empty';
 export type ReviewLimit = 1000 | 20 | 8000;
-export type RunEventType = 'part_queued' | 'part_started' | 'part_started_inside' | 'part_ended' | 'part_skipped' | 'part_start_failed' | 'part_stopped' | 'part_lost' | 'run_stopped' | 'run_finished' | 'heartbeat';
+export type RunEventType = 'segment_queued' | 'segment_started' | 'segment_started_inside' | 'segment_ended' | 'segment_skipped' | 'segment_start_failed' | 'segment_stopped' | 'segment_lost' | 'run_stopped' | 'run_finished' | 'heartbeat';
 export type RunListItemData = {
 readonly id: string,
 readonly mode: RunMode,
@@ -211,11 +179,11 @@ readonly sequence: number,
 readonly mode: string,
 readonly lifecycle: string,
 readonly isRunning: boolean,
-readonly parts: PartSnapshotData[],
+readonly segments: SegmentSnapshotData[],
 };
 export type RunWindowData = {
 readonly snapshot: RunSnapshotData,
-readonly outputs: Record<string, PartOutputData[]>,
+readonly outputs: Record<string, SegmentOutputData[]>,
 readonly problems: Record<string, ProblemData[]>,
 readonly stopReason: string | null,
 };
@@ -226,9 +194,41 @@ readonly approvedClasses: string[],
 readonly byteCap: number,
 readonly secondsCap: number,
 readonly runId: string,
-readonly parts: string[],
+readonly segments: string[],
 };
 export type ScopeType = 'core' | 'module' | 'project';
+export type SegmentEndType = 'not_yet' | 'exited' | 'signalled' | 'unavailable';
+export type SegmentJoin = 'pipe' | 'and' | 'or' | 'sequence' | 'end';
+export type SegmentOutputData = {
+readonly stream: string,
+readonly startsAt: number,
+readonly size: number,
+readonly text: string,
+};
+export type SegmentResultType = 'receipted' | 'evidence_only' | 'unavailable' | 'no_reader' | 'unread' | 'reading';
+export type SegmentSnapshotData = {
+readonly id: string,
+readonly operation: string,
+readonly lifecycle: string,
+readonly end: string,
+readonly capture: string,
+readonly isOutputLost: boolean,
+readonly elapsedSeconds: number,
+readonly bytes: Record<string, number>,
+readonly latestLine: string | null,
+readonly readerRevisionId: string | null,
+readonly reading: string,
+readonly resultId: string | null,
+readonly outcome: string | null,
+readonly problems: string[],
+readonly receiptId: string | null,
+};
+export type SegmentSummaryData = {
+readonly program: string | null,
+readonly purpose: string,
+readonly unresolved: string[],
+readonly tools: string[],
+};
 export type ShellClass = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'privilege_change' | 'version_control' | 'package_install' | 'verification' | 'build' | 'journal_operation';
 export type ShellDialect = 'bash' | 'zsh' | 'sh';
 export type ShellEffect = 'reads_only' | 'changes_files' | 'unknown';
@@ -240,5 +240,5 @@ export type TokenType = 'word' | 'newline' | 'semicolon' | 'background' | 'and_i
 export type ToolType = 'pest' | 'phpunit' | 'phpstan' | 'pint_check' | 'pint_fix' | 'commandments_judge' | 'vue_tsc' | 'tsc' | 'vite_build' | 'other';
 export type UnresolvedType = 'unknown_program' | 'unknown_option' | 'unknown_subcommand' | 'dynamic_word' | 'unresolved_executable' | 'interpreted_source' | 'unsupported_syntax' | 'unknown_wrapper_option' | 'pending_review';
 export type UnsupportedKeyword = 'if' | 'while' | 'until' | 'for' | 'select' | 'case' | 'coproc';
-export type WordPlace = 'unread' | 'argument' | 'assignment' | 'array_assignment';
+export type WordRole = 'unread' | 'argument' | 'assignment' | 'array_assignment';
 export type WordSegmentType = 'literal' | 'single_quoted' | 'double_quoted' | 'escaped' | 'expansion';

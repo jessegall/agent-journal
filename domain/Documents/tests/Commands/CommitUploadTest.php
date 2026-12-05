@@ -42,18 +42,18 @@ final class CommitUploadTest extends TestCase
     public function test_a_large_upload_seals_and_is_consumed_once_as_its_declared_type(): void
     {
         $this->journal->signedStart('Test agent')->startRequest($this->app);
-        $part = str_repeat('a', TextUpload::CHUNK_BYTES);
-        $text = str_repeat($part, 32);
+        $piece = str_repeat('a', TextUpload::CHUNK_BYTES);
+        $text = str_repeat($piece, 32);
         $id = $this->begin($text);
         $bus = $this->app->make(CommandBus::class);
 
-        $chunkDigest = hash('sha256', $part);
+        $chunkDigest = hash('sha256', $piece);
 
         for ($index = 0; $index < 32; $index++) {
-            $bus->run(new AppendUploadCommand($id, $index, $part, $chunkDigest));
+            $bus->run(new AppendUploadCommand($id, $index, $piece, $chunkDigest));
         }
 
-        $bus->run(new AppendUploadCommand($id, 0, $part, $chunkDigest));
+        $bus->run(new AppendUploadCommand($id, 0, $piece, $chunkDigest));
         $textUploadChunk = TextUploadChunk::query()->count();
         $this->assertSame(32, $textUploadChunk);
 

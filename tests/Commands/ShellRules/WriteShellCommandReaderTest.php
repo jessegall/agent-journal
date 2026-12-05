@@ -28,7 +28,7 @@ final class WriteShellCommandReaderTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_the_classified_program_keeps_the_reader_it_was_given(): void

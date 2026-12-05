@@ -38,8 +38,8 @@ use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Pages\AppContext\ShellData;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionsData;
-use App\Notifications\Data\ReadReceiptPartData;
-use App\Processes\Data\RecoveryRefusalPartData;
+use App\Notifications\Data\ReadReceiptSectionData;
+use App\Processes\Data\RecoveryRefusalSectionData;
 use App\Profiles\Data\StartReceiptData;
 use App\Profiles\Data\StartReceiptInput;
 use App\Records\Contracts\TypeProvider;
@@ -62,7 +62,7 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             AgentToolCallListItemData::class,
             AgentToolCallsData::class,
             AgentToolCallsInput::class,
-            ReadReceiptPartData::class,
+            ReadReceiptSectionData::class,
             AppContextData::class,
             ShellData::class,
             DraftRepliesInput::class,
@@ -80,7 +80,7 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             NavigationData::class,
             NavigationGroupData::class,
             NavigationItemData::class,
-            RecoveryRefusalPartData::class,
+            RecoveryRefusalSectionData::class,
             StartReceiptData::class,
             StartReceiptInput::class,
             ViewerData::class,

@@ -115,7 +115,7 @@ final class MessageRootStateTest extends TestCase
         $this->journal->assertEventCount(TurnWorkArrived::class, 0)->assertNoFrame($session, $other);
     }
 
-    public function test_open_recovery_places_reading_work_only_in_the_session_that_opened(): void
+    public function test_open_recovery_pushes_reading_work_only_in_the_session_that_opened(): void
     {
         $this->journal->owner()->idleAgent('Planner')->sharedInbox('Owner', 'Planner')
             ->startSession('Planner', 'First')->startSession('Planner', 'Second');

@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Pipelines\Support\Step;
-use App\Processes\Grammar\CompoundParts;
+use App\Processes\Grammar\CompoundProgress;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipes\AttachRedirectToCompound;
 use App\Processes\Grammar\Pipes\CloseCompoundNode;
@@ -34,7 +34,7 @@ final readonly class ReadCompoundPipeline implements PipelineDefinition
             SkipCompoundClosingToken::class,
             Step::repeated(
                 AttachRedirectToCompound::class,
-                while: fn (CompoundParts $parts) => $parts->isAtRedirect()
+                while: fn (CompoundProgress $segments) => $segments->isAtRedirect()
             ),
             CloseCompoundNode::class,
         ];

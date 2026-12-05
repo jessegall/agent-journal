@@ -33,7 +33,7 @@ final class RelativeWorkspacePathTest extends TestCase
         RelativeWorkspacePath::ofRegistration($path);
     }
 
-    public function test_an_id_that_is_not_one_plain_part_is_refused(): void
+    public function test_an_id_that_is_not_one_plain_word_is_refused(): void
     {
         $this->expectException(WorkspacePathRefused::class);
 

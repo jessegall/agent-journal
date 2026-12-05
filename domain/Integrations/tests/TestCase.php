@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests;
 
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\IntegrationsDomain;
 use Tests\Support\DomainBoot;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase as BaseTestCase;
 
 /**
@@ -16,13 +16,13 @@ use Tests\TestCase as BaseTestCase;
  */
 abstract class TestCase extends BaseTestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::IntegrationCredentials);
+        $this->useTemporaryFolderFor(RootFolder::IntegrationCredentials);
     }
 
     protected static function bootedDomains(): array

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills\Guide;
 
-use App\Skills\Support\Reads\Data\MarkdownPart;
+use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
@@ -49,7 +49,7 @@ final readonly class RenamedGuideSkill implements Skill
     {
         return SkillSections::listed(
             SkillSection::text('purpose', 'Purpose', "A guide to retrying.\r\n"),
-            SkillSection::markdown('retry', 'Retrying', MarkdownPart::heading($this->file, $this->headingPath)),
+            SkillSection::markdown('retry', 'Retrying', MarkdownExcerpt::heading($this->file, $this->headingPath)),
         );
     }
 }

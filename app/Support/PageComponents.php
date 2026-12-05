@@ -6,7 +6,7 @@ namespace App\Support;
 
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
@@ -44,7 +44,7 @@ final readonly class PageComponents
             $file = "{$owner->scriptFolder}/pages/{$component}.vue";
             $isOwners = str_starts_with($component, "{$owner->key}/");
 
-            if ($isOwners && $this->files->exists(FilePath::in(Place::Project, Str::after($file, "{$this->root}/")))) {
+            if ($isOwners && $this->files->exists(FilePath::in(RootFolder::Project, Str::after($file, "{$this->root}/")))) {
                 return $file;
             }
         }

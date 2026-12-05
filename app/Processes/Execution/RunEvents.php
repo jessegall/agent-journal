@@ -7,29 +7,29 @@ namespace App\Processes\Execution;
 use App\Processes\Contracts\Events\RunEvents as RunEventsContract;
 use App\Processes\Data\ProcessEventFacts;
 use App\Processes\Dtos\CapturedChunk;
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessEvent;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\RunOutcomes;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use Carbon\CarbonImmutable;
 
 /**
- * Applies a run's events on the server: each one is kept as a numbered process event and moves its part's record
+ * Applies a run's events on the server: each one is kept as a numbered process event and moves its segment's record
  * through its legal lifecycle; output goes to the recorder.
  */
 final class RunEvents implements RunEventsContract
 {
     /**
-     * @var array<string, PartRun>
+     * @var array<string, SegmentRun>
      */
-    private array $parts = [];
+    private array $segments = [];
 
     private int $sequence = 0;
 
@@ -39,38 +39,38 @@ final class RunEvents implements RunEventsContract
         private readonly RunOutcomes $outcomes = new RunOutcomes(),
     ) {}
 
-    public function queued(PartKey $part): void
+    public function queued(SegmentKey $segment): void
     {
-        if (! $this->note(ProcessEventFacts::partQueued($part))) {
+        if (! $this->note(ProcessEventFacts::segmentQueued($segment))) {
             return;
         }
 
-        $this->parts[$part->name()] = PartRun::create($this->run, $part);
+        $this->segments[$segment->name()] = SegmentRun::create($this->run, $segment);
     }
 
-    public function started(PartKey $part, int $pid, string $host): void
+    public function started(SegmentKey $segment, int $pid, string $host): void
     {
-        $this->recordStart(ProcessEventFacts::partStarted($part, $pid), $part, $host, $pid);
+        $this->recordStart(ProcessEventFacts::segmentStarted($segment, $pid), $segment, $host, $pid);
     }
 
-    public function startedInside(PartKey $part, string $host): void
+    public function startedInside(SegmentKey $segment, string $host): void
     {
-        $this->recordStart(ProcessEventFacts::partStartedInside($part), $part, $host, null);
+        $this->recordStart(ProcessEventFacts::segmentStartedInside($segment), $segment, $host, null);
     }
 
-    public function output(PartKey $part, OutputStream $stream, string $bytes): void
+    public function output(SegmentKey $segment, OutputStream $stream, string $bytes): void
     {
-        $record = $this->part($part);
+        $record = $this->segment($segment);
         $this->recorder->append(new CapturedChunk($record, $stream, $bytes, CarbonImmutable::now()));
     }
 
-    public function ended(PartKey $part, PartEnd $end, bool $isDrained): void
+    public function ended(SegmentKey $segment, SegmentEnd $end, bool $isDrained): void
     {
-        if (! $this->note(ProcessEventFacts::partEnded($part, $end))) {
+        if (! $this->note(ProcessEventFacts::segmentEnded($segment, $end))) {
             return;
         }
 
-        $record = $this->part($part);
+        $record = $this->segment($segment);
         $record->finishProcess($end);
         $record->finishDraining();
         $this->recorder->finish($record, $end);
@@ -80,47 +80,47 @@ final class RunEvents implements RunEventsContract
         }
     }
 
-    public function skipped(PartKey $part, string $controllingResult): void
+    public function skipped(SegmentKey $segment, string $controllingResult): void
     {
-        if (! $this->note(ProcessEventFacts::partSkipped($part, $controllingResult))) {
+        if (! $this->note(ProcessEventFacts::segmentSkipped($segment, $controllingResult))) {
             return;
         }
 
-        $record = $this->part($part);
+        $record = $this->segment($segment);
         $record->skip($controllingResult);
     }
 
-    public function spawnFailed(PartKey $part, string $reason): void
+    public function spawnFailed(SegmentKey $segment, string $reason): void
     {
-        if (! $this->note(ProcessEventFacts::partStartFailed($part, $reason))) {
+        if (! $this->note(ProcessEventFacts::segmentStartFailed($segment, $reason))) {
             return;
         }
 
-        $record = $this->part($part);
+        $record = $this->segment($segment);
         $record->failToSpawn($reason);
     }
 
-    public function stopped(PartKey $part, string $reason): void
+    public function stopped(SegmentKey $segment, string $reason): void
     {
-        if (! $this->note(ProcessEventFacts::partStopped($part, $reason))) {
+        if (! $this->note(ProcessEventFacts::segmentStopped($segment, $reason))) {
             return;
         }
 
-        $record = $this->part($part);
+        $record = $this->segment($segment);
         $record->stop($reason);
     }
 
-    public function lost(PartKey $part): void
+    public function lost(SegmentKey $segment): void
     {
-        if (! $this->note(ProcessEventFacts::partLost($part))) {
+        if (! $this->note(ProcessEventFacts::segmentLost($segment))) {
             return;
         }
 
-        $record = $this->part($part);
+        $record = $this->segment($segment);
         $record->lose();
     }
 
-    public function staleReason(PartKey $part): string
+    public function staleReason(SegmentKey $segment): string
     {
         return $this->run->refresh()->stale_reason;
     }
@@ -168,32 +168,32 @@ final class RunEvents implements RunEventsContract
     }
 
     /**
-     * How many bytes of a part's stream are stored already.
+     * How many bytes of a segment's stream are stored already.
      */
-    public function outputOffset(PartKey $part, OutputStream $stream): int
+    public function outputOffset(SegmentKey $segment, OutputStream $stream): int
     {
-        return $this->part($part)->stream_offsets[$stream->value] ?? 0;
+        return $this->segment($segment)->stream_offsets[$stream->value] ?? 0;
     }
 
-    private function part(PartKey $part): PartRun
+    private function segment(SegmentKey $segment): SegmentRun
     {
-        return $this->parts[$part->name()] ??= PartRun::query()
+        return $this->segments[$segment->name()] ??= SegmentRun::query()
             ->ofProcessRun($this->run->id)
-            ->atNode($part->node)
-            ->withAttempt($part->attempt)
+            ->atNode($segment->node)
+            ->withAttempt($segment->attempt)
             ->firstOrFail();
     }
 
     /**
-     * Records a part's start once: a process with its pid, or one started inside another with none of its own.
+     * Records a segment's start once: a process with its pid, or one started inside another with none of its own.
      */
-    private function recordStart(ProcessEventFacts $facts, PartKey $part, string $host, int|null $pid): void
+    private function recordStart(ProcessEventFacts $facts, SegmentKey $segment, string $host, int|null $pid): void
     {
         if (! $this->note($facts)) {
             return;
         }
 
-        $record = $this->part($part);
+        $record = $this->segment($segment);
         $record->start($host, $pid);
         $this->run->recordSpawn();
     }

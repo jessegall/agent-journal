@@ -173,10 +173,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6c24dddf177d14fa32f5ac26570e195f4f83fe1c",
-        "old_path": "domain/Sequences/src/Data/SequenceEditorPartData.php",
-        "old_class": "Domain\\Sequences\\Data\\SequenceEditorPartData",
-        "final_path": "domain/Sequences/src/Data/SequenceEditorPartData.php",
-        "final_class": "Domain\\Sequences\\Data\\SequenceEditorPartData",
+        "old_path": "domain/Sequences/src/Data/SequenceEditorSectionData.php",
+        "old_class": "Domain\\Sequences\\Data\\SequenceEditorSectionData",
+        "final_path": "domain/Sequences/src/Data/SequenceEditorSectionData.php",
+        "final_class": "Domain\\Sequences\\Data\\SequenceEditorSectionData",
         "status": "stay",
         "kind": "class",
         "generator": {

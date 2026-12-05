@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Enums;
 
-use App\Processes\Enums\PartJoin;
+use App\Processes\Enums\SegmentJoin;
 
 /**
  * What one node of a shell syntax tree is.
@@ -39,13 +39,13 @@ enum NodeType: string
     /**
      * How a list of this type joins one of its commands to the next; a node that only wraps commands joins none.
      */
-    public function partJoin(): PartJoin|null
+    public function segmentJoin(): SegmentJoin|null
     {
         return match ($this) {
-            self::Pipeline => PartJoin::Pipe,
-            self::AndList => PartJoin::And,
-            self::OrList => PartJoin::Or,
-            self::Sequence, self::Background => PartJoin::Sequence,
+            self::Pipeline => SegmentJoin::Pipe,
+            self::AndList => SegmentJoin::And,
+            self::OrList => SegmentJoin::Or,
+            self::Sequence, self::Background => SegmentJoin::Sequence,
             self::SimpleCommand, self::Negation, self::Group, self::Subshell, self::CommandSubstitution,
             self::ProcessSubstitution, self::Redirect, self::Assignment, self::HereDocument, self::Comment,
             self::Unsupported => null,

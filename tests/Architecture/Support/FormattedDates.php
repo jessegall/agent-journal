@@ -22,10 +22,10 @@ final class FormattedDates
     public static function in(array $folders): array
     {
         $findings = ScanCache::findings(new FormattedDateArguments(), DomainFiles::in($folders));
-        $places = array_values(array_map(self::placeOf(...), array_filter($findings, self::buildsValue(...))));
-        sort($places);
+        $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::buildsValue(...))));
+        sort($locations);
 
-        return $places;
+        return $locations;
     }
 
     private static function buildsValue(string $finding): bool
@@ -35,7 +35,7 @@ final class FormattedDates
         return class_exists($class) && is_subclass_of($class, BaseData::class);
     }
 
-    private static function placeOf(string $finding): string
+    private static function locationOf(string $finding): string
     {
         return explode('|', $finding, 2)[1];
     }

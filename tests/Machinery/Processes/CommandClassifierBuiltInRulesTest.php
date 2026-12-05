@@ -173,11 +173,11 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     public function test_checks_are_tests_and_checks_with_their_whole_output(string $line): void
     {
         $classification = $this->classify($line);
-        $parts = $classification->parts;
+        $segments = $classification->segments;
 
         $this->assertTrue($classification->requiredClasses()->contains(ShellClass::Verification), $line);
-        $this->assertSame(ShellType::Verification, $parts[0]->purpose, $line);
-        $this->assertSame(OutputRequirement::Full, $parts[0]->outputRequirement(), $line);
+        $this->assertSame(ShellType::Verification, $segments[0]->purpose, $line);
+        $this->assertSame(OutputRequirement::Full, $segments[0]->outputRequirement(), $line);
     }
 
     /**
@@ -201,7 +201,7 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
     #[DataProvider('runnersBuildsAndChecks')]
     public function test_a_test_runner_or_a_build_is_notified_apart_from_a_check(string $line, bool $isTestOrBuild): void
     {
-        $this->assertSame($isTestOrBuild, $this->classify($line)->parts[0]->isTestOrBuild(), $line);
+        $this->assertSame($isTestOrBuild, $this->classify($line)->segments[0]->isTestOrBuild(), $line);
     }
 
     public function test_an_unknown_option_on_a_check_never_runs_it_as_ordinary(): void

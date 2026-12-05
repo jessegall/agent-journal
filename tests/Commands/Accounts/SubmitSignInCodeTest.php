@@ -15,9 +15,9 @@ use App\Accounts\Models\SignInAttempt;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -29,13 +29,13 @@ use Tests\TestCase;
 final class SubmitSignInCodeTest extends TestCase
 {
     use RefreshHookDatabase;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::Accounts);
+        $this->useTemporaryFolderFor(RootFolder::Accounts);
         $this->journal->owner();
     }
 
@@ -78,7 +78,7 @@ final class SubmitSignInCodeTest extends TestCase
     {
         $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
 
-        $folder = FilePath::in(Place::Accounts, $account->login_folder);
+        $folder = FilePath::in(RootFolder::Accounts, $account->login_folder);
 
         return $this->app->make(Files::class)->exists($folder->child($file));
     }

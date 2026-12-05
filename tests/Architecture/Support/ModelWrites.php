@@ -78,7 +78,7 @@ final readonly class ModelWrites
             }
         }
 
-        usort($writes, fn (ModelWrite $first, ModelWrite $second) => $first->place() <=> $second->place());
+        usort($writes, fn (ModelWrite $first, ModelWrite $second) => $first->location() <=> $second->location());
 
         return new self($projectRoot, $writes);
     }

@@ -40,7 +40,7 @@ function projectNames(array $paths): array
 {
     $files = projectFiles($paths);
     $listed = array_filter([...frontendNames($paths), ...shellNames($paths)], fn (DeclaredName $declared) => in_array(
-        (string) preg_replace('/:\d+$/', '', $declared->place),
+        (string) preg_replace('/:\d+$/', '', $declared->location),
         $files,
         true,
     ));
@@ -86,12 +86,12 @@ function frontendNames(array $paths): array
     $lines = commandLines(['node', '--experimental-strip-types', __DIR__.'/list-frontend-names.ts', ...$sources]);
 
     return array_map(function (string $line): DeclaredName {
-        [$declarationType, $name, $place] = explode("\t", $line) + [
+        [$declarationType, $name, $location] = explode("\t", $line) + [
             1 => '',
             2 => '',
         ];
 
-        return new DeclaredName($declarationType, $name, $place);
+        return new DeclaredName($declarationType, $name, $location);
     }, $lines);
 }
 
@@ -106,12 +106,12 @@ function shellNames(array $paths): array
     $lines = commandLines([PHP_BINARY, __DIR__.'/shell-scripts.php', 'names', ...$paths]);
 
     return array_map(function (string $line): DeclaredName {
-        [$declarationType, $name, $place] = explode("\t", $line) + [
+        [$declarationType, $name, $location] = explode("\t", $line) + [
             1 => '',
             2 => '',
         ];
 
-        return new DeclaredName($declarationType, $name, $place, $declarationType === 'function' ? 'action' : 'thing');
+        return new DeclaredName($declarationType, $name, $location, $declarationType === 'function' ? 'action' : 'thing');
     }, $lines);
 }
 

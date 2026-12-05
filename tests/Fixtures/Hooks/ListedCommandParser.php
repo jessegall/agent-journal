@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Agents\Dtos\CommandPart;
+use App\Agents\Dtos\CommandSegment;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Dtos\ShellCommand;
-use App\Processes\Enums\PartJoin;
+use App\Processes\Enums\SegmentJoin;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\ShellEffect;
@@ -20,15 +20,15 @@ final class ListedCommandParser implements ShellCommandParser
 {
     public function parse(string $line, ShellDialect $dialect): ShellCommand
     {
-        $gitStatus = new CommandPart(
+        $gitStatus = new CommandSegment(
             'git',
             ['status'],
             ShellEffect::ReadsOnly,
             ShellType::Ordinary,
             false,
-            PartJoin::And,
+            SegmentJoin::And,
         );
-        $artisanTest = new CommandPart(
+        $artisanTest = new CommandSegment(
             'php',
             ['artisan', 'test'],
             ShellEffect::ReadsOnly,
@@ -37,7 +37,7 @@ final class ListedCommandParser implements ShellCommandParser
         );
 
         return match ($line) {
-            'composer test' => self::known($line, $dialect, new CommandPart(
+            'composer test' => self::known($line, $dialect, new CommandSegment(
                 'composer',
                 ['test'],
                 ShellEffect::ChangesFiles,
@@ -47,30 +47,30 @@ final class ListedCommandParser implements ShellCommandParser
             'git status' => self::known(
                 $line,
                 $dialect,
-                new CommandPart('git', ['status'], ShellEffect::ReadsOnly, ShellType::Ordinary, false),
+                new CommandSegment('git', ['status'], ShellEffect::ReadsOnly, ShellType::Ordinary, false),
             ),
             'php artisan test' => self::known($line, $dialect, $artisanTest),
             'npm run build' => self::known(
                 $line,
                 $dialect,
-                new CommandPart('npm', ['run', 'build'], ShellEffect::ChangesFiles, ShellType::Build, true),
+                new CommandSegment('npm', ['run', 'build'], ShellEffect::ChangesFiles, ShellType::Build, true),
             ),
             'phpstan analyse' => self::known(
                 $line,
                 $dialect,
-                new CommandPart('phpstan', ['analyse'], ShellEffect::ReadsOnly, ShellType::Verification, false),
+                new CommandSegment('phpstan', ['analyse'], ShellEffect::ReadsOnly, ShellType::Verification, false),
             ),
             'git status && php artisan test' => self::known($line, $dialect, $gitStatus, $artisanTest),
             'mystery-tool && php artisan test' => self::known(
                 $line,
                 $dialect,
-                new CommandPart(
+                new CommandSegment(
                     'mystery-tool',
                     [],
                     ShellEffect::ChangesFiles,
                     ShellType::Unknown,
                     false,
-                    PartJoin::And,
+                    SegmentJoin::And,
                 ),
                 $artisanTest,
             ),
@@ -78,8 +78,8 @@ final class ListedCommandParser implements ShellCommandParser
         };
     }
 
-    private static function known(string $line, ShellDialect $dialect, CommandPart ...$parts): ShellCommand
+    private static function known(string $line, ShellDialect $dialect, CommandSegment ...$segments): ShellCommand
     {
-        return new ShellCommand($line, $dialect, ParseOutcome::Complete, array_values($parts));
+        return new ShellCommand($line, $dialect, ParseOutcome::Complete, array_values($segments));
     }
 }

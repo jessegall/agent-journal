@@ -39,7 +39,7 @@ final class FileFunctionScanTest extends TestCase
         );
     }
 
-    public function test_a_site_in_a_method_marked_outside_the_places_carries_its_exemption(): void
+    public function test_a_site_in_a_method_marked_outside_the_root_folders_carries_its_exemption(): void
     {
         $results = FileFunctionScan::of(ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/FileAccess/DirectFileAccess.php'));
         $exemptions = array_column($results, 'exemption', 'line');

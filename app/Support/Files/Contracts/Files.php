@@ -9,30 +9,30 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FileStat;
 use App\Support\Files\Dtos\FolderEntries;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Closure;
 use PhpOption\Option;
 
 /**
- * The one way code reads the files of its places: inside the place, never through a link out or a closed folder,
+ * The one way code reads the files of its root folders: inside the root folder, never through a link out or a closed folder,
  * an unchanged file read once per process, and no read started inside another.
  */
 interface Files
 {
     /**
-     * The file path of an absolute path given from outside, such as a command's --file, in the open place that
-     * holds it; FileOutsidePlaces when no open place does, FolderClosed when a private place does.
+     * The file path of an absolute path given from outside, such as a command's --file, in the open root folder that
+     * holds it; FileOutsideRootFolders when no open root folder does, FolderClosed when a private root folder does.
      */
     public function filePathOf(string $absolutePath): FilePath;
 
     /**
-     * The file path of an absolute path in the place the caller names, a private place included, as the owner of an
-     * account folder hands it over; FileOutsidePlaces when the path does not lie in that place.
+     * The file path of an absolute path in the root folder the caller names, a private root folder included, as the owner of an
+     * account folder hands it over; FileOutsideRootFolders when the path does not lie in that root folder.
      */
-    public function pathIn(Place $place, string $absolutePath): FilePath;
+    public function pathIn(RootFolder $rootFolder, string $absolutePath): FilePath;
 
     /**
-     * The real path of a file or folder inside its place; a link out of the place or a closed folder is refused.
+     * The real path of a file or folder inside its root folder; a link out of the root folder or a closed folder is refused.
      */
     public function realPath(FilePath $path): string;
 
@@ -49,8 +49,8 @@ interface Files
     public function readWhenPresent(FilePath $file): Option;
 
     /**
-     * A file the user names on the command line: read through its place when an open place holds it, refused with
-     * FolderClosed when a private place does, and read as named when it lies outside every place.
+     * A file the user names on the command line: read through its root folder when an open root folder holds it, refused with
+     * FolderClosed when a private root folder does, and read as named when it lies outside every root folder.
      */
     public function readNamed(string $path): string;
 
@@ -99,7 +99,7 @@ interface Files
     public function isLink(FilePath $path): bool;
 
     /**
-     * Where a link points, in the link's own place; a target outside it is refused without being named.
+     * Where a link points, in the link's own root folder; a target outside it is refused without being named.
      */
     public function linkTarget(FilePath $link): FilePath;
 
@@ -131,7 +131,7 @@ interface Files
     public function codeFile(FilePath $file): string;
 
     /**
-     * Replaces the whole file atomically, making missing folders with the place's mode; a reader sees the old file
+     * Replaces the whole file atomically, making missing folders with the root folder's mode; a reader sees the old file
      * or the new, and a read after the write sees the new.
      */
     public function write(FilePath $file, string $bytes, Permissions $permissions = Permissions::Shared): void;
@@ -142,7 +142,7 @@ interface Files
     public function create(FilePath $file, string $bytes, Permissions $permissions = Permissions::Shared): void;
 
     /**
-     * Adds a line at the end of the file under an exclusive lock; a new file is its owner's in a private place.
+     * Adds a line at the end of the file under an exclusive lock; a new file is its owner's in a private root folder.
      */
     public function append(FilePath $file, string $line): void;
 
@@ -170,12 +170,12 @@ interface Files
     public function deleteFolder(FilePath $folder, Depth $depth): void;
 
     /**
-     * Makes a link to a target in the link's own place; a target in another place is refused.
+     * Makes a link to a target in the link's own root folder; a target in another root folder is refused.
      */
     public function link(FilePath $link, FilePath $target): void;
 
     /**
-     * Renames an entry within its place, replacing what is at the new path in one step.
+     * Renames an entry within its root folder, replacing what is at the new path in one step.
      */
     public function move(FilePath $from, FilePath $to): void;
 
@@ -199,7 +199,7 @@ interface Files
     public function sharedLocked(FilePath $lock, Closure $work): mixed;
 
     /**
-     * Runs the work with a new file path in the temporary place, ending in the extension, such as '.php' for a tool
+     * Runs the work with a new file path in the temporary root folder, ending in the extension, such as '.php' for a tool
      * that formats only PHP files; the file is removed when the work ends or throws.
      *
      * @template T
@@ -210,7 +210,7 @@ interface Files
     public function scratch(Closure $work, string $extension = ''): mixed;
 
     /**
-     * Runs the work with a new folder in the temporary place, removed with everything in it when the work ends or
+     * Runs the work with a new folder in the temporary root folder, removed with everything in it when the work ends or
      * throws.
      *
      * @template T
@@ -231,9 +231,9 @@ interface Files
     public function writtenFor(FilePath $file, string $bytes, Permissions $permissions, Closure $work): mixed;
 
     /**
-     * The bytes free on the disk that holds the place's root.
+     * The bytes free on the disk that holds the root folder's root.
      */
-    public function freeSpace(Place $place): int;
+    public function freeSpace(RootFolder $rootFolder): int;
 
     /**
      * How often this process opened the file to read it.

@@ -6,7 +6,7 @@ namespace Tests\Unit\Files;
 
 use App\Support\Exceptions\CodeReadOutsideProject;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\ProjectCode;
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
@@ -39,21 +39,21 @@ final class ProjectCodeReadTest extends TestCase
     public function test_a_folder_is_listed_once_and_the_same_listing_given_again(): void
     {
         $code = ProjectCode::over($this->folder);
-        $pattern = FilePath::in(Place::Project, 'app/*/Console/*.php');
+        $pattern = FilePath::in(RootFolder::Project, 'app/*/Console/*.php');
 
         $first = $code->folder($pattern);
         file_put_contents("{$this->folder}/app/Tasks/Console/Open.php", '<?php // open');
         $second = $code->folder($pattern);
 
         $this->assertSame($first, $second);
-        $this->assertEquals([FilePath::in(Place::Project, 'app/Tasks/Console/Close.php')], $second->paths());
+        $this->assertEquals([FilePath::in(RootFolder::Project, 'app/Tasks/Console/Close.php')], $second->paths());
         $this->assertSame(1, $code->readCount($pattern));
     }
 
     public function test_a_code_file_is_read_once(): void
     {
         $code = ProjectCode::over($this->folder);
-        $file = FilePath::in(Place::Project, 'app/Tasks/Console/Close.php');
+        $file = FilePath::in(RootFolder::Project, 'app/Tasks/Console/Close.php');
 
         $first = $code->file($file);
         file_put_contents("{$this->folder}/app/Tasks/Console/Close.php", '<?php // changed');
@@ -63,10 +63,10 @@ final class ProjectCodeReadTest extends TestCase
         $this->assertSame(1, $code->readCount($file));
     }
 
-    public function test_a_code_read_of_another_place_is_refused(): void
+    public function test_a_code_read_of_another_root_folder_is_refused(): void
     {
-        $this->expectExceptionObject(CodeReadOutsideProject::for(Place::Accounts));
+        $this->expectExceptionObject(CodeReadOutsideProject::for(RootFolder::Accounts));
 
-        ProjectCode::over($this->folder)->folder(FilePath::in(Place::Accounts, '*'));
+        ProjectCode::over($this->folder)->folder(FilePath::in(RootFolder::Accounts, '*'));
     }
 }

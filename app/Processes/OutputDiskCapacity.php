@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Enums\Place;
-use App\Support\Files\Exceptions\PlaceUnavailable;
+use App\Support\Files\Enums\RootFolder;
+use App\Support\Files\Exceptions\RootFolderUnavailable;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -25,7 +25,7 @@ final readonly class OutputDiskCapacity
     ) {}
 
     /**
-     * Whether the disk of the process-output place has the room the settings ask for; a disk whose room cannot be
+     * Whether the disk of the process-output root folder has the room the settings ask for; a disk whose room cannot be
      * read does not stop a run.
      */
     public function hasCapacity(): bool
@@ -43,13 +43,13 @@ final readonly class OutputDiskCapacity
     }
 
     /**
-     * @return Option<int> the free bytes of the process-output place, or none when the disk cannot say
+     * @return Option<int> the free bytes of the process-output root folder, or none when the disk cannot say
      */
     private function freeBytes(): Option
     {
         try {
-            return Some::create($this->files->freeSpace(Place::ProcessOutput));
-        } catch (PlaceUnavailable) {
+            return Some::create($this->files->freeSpace(RootFolder::ProcessOutput));
+        } catch (RootFolderUnavailable) {
             return None::create();
         }
     }

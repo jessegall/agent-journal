@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Pages\Documents\Data;
 use App\Http\Navigation\Layout\Data\LayoutMenuData;
 use App\Http\Pages\ChildPages\Data\ChildPageTabData;
 use App\Http\Pages\ReaderPage\ReaderPage;
-use Domain\Documents\Data\DocumentFeedbackPartData;
+use Domain\Documents\Data\DocumentFeedbackSectionData;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\DraftState;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -28,7 +28,7 @@ final class DocumentPageTargetData extends Data
         public readonly DocumentView $document,
         public readonly DraftState $editing,
         public readonly LayoutMenuData $actions,
-        public readonly DocumentFeedbackPartData $feedback,
+        public readonly DocumentFeedbackSectionData $feedback,
         public readonly ReaderPage $page,
         #[DataCollectionOf(ChildPageTabData::class)]
         public readonly array $tabs,

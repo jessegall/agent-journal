@@ -10,15 +10,6 @@ use App\Processes\Enums\RunPresentation;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Events\OutputReadAcknowledged;
-use App\Processes\Events\PartRunCaptured;
-use App\Processes\Events\PartRunCaptureMarked;
-use App\Processes\Events\PartRunDrained;
-use App\Processes\Events\PartRunLost;
-use App\Processes\Events\PartRunProcessFinished;
-use App\Processes\Events\PartRunSkipped;
-use App\Processes\Events\PartRunSpawnFailed;
-use App\Processes\Events\PartRunStarted;
-use App\Processes\Events\PartRunStopped;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Events\ProcessRunConsumed;
@@ -40,6 +31,15 @@ use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Events\RunChanged;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Events\RunPresentationChanged;
+use App\Processes\Events\SegmentRunCaptured;
+use App\Processes\Events\SegmentRunCaptureMarked;
+use App\Processes\Events\SegmentRunDrained;
+use App\Processes\Events\SegmentRunLost;
+use App\Processes\Events\SegmentRunProcessFinished;
+use App\Processes\Events\SegmentRunSkipped;
+use App\Processes\Events\SegmentRunSpawnFailed;
+use App\Processes\Events\SegmentRunStarted;
+use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Models\ProcessRun;
 use App\Shell\Enums\ShellCommandGroup;
@@ -87,7 +87,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Processes/PartAssessments.php',
+            'app/Processes/SegmentAssessments.php',
         ],
     ],
     OutputChunkCommitted::class => [
@@ -324,68 +324,68 @@ return [
         'builders' => [],
         'sample' => fn () => new RuleProposalAdopted('proposal'),
     ],
-    PartRunStarted::class => [
+    SegmentRunStarted::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::start',
+        'owner' => 'SegmentRun::start',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunStarted('part', 'host'),
+        'sample' => fn () => new SegmentRunStarted('segment', 'host'),
     ],
-    PartRunProcessFinished::class => [
+    SegmentRunProcessFinished::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::finishProcess',
+        'owner' => 'SegmentRun::finishProcess',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunProcessFinished('part'),
+        'sample' => fn () => new SegmentRunProcessFinished('segment'),
     ],
-    PartRunDrained::class => [
+    SegmentRunDrained::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::finishDraining',
+        'owner' => 'SegmentRun::finishDraining',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunDrained('part'),
+        'sample' => fn () => new SegmentRunDrained('segment'),
     ],
-    PartRunCaptured::class => [
+    SegmentRunCaptured::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::captureUpTo',
+        'owner' => 'SegmentRun::captureUpTo',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunCaptured('part'),
+        'sample' => fn () => new SegmentRunCaptured('segment'),
     ],
-    PartRunCaptureMarked::class => [
+    SegmentRunCaptureMarked::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::markCapture',
+        'owner' => 'SegmentRun::markCapture',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunCaptureMarked('part', CaptureStatus::cases()[0]),
+        'sample' => fn () => new SegmentRunCaptureMarked('segment', CaptureStatus::cases()[0]),
     ],
-    PartRunStopped::class => [
+    SegmentRunStopped::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::stop',
+        'owner' => 'SegmentRun::stop',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunStopped('part', 'reason'),
+        'sample' => fn () => new SegmentRunStopped('segment', 'reason'),
     ],
-    PartRunLost::class => [
+    SegmentRunLost::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::lose',
+        'owner' => 'SegmentRun::lose',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunLost('part'),
+        'sample' => fn () => new SegmentRunLost('segment'),
     ],
-    PartRunSpawnFailed::class => [
+    SegmentRunSpawnFailed::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::failToSpawn',
+        'owner' => 'SegmentRun::failToSpawn',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunSpawnFailed('part', 'reason'),
+        'sample' => fn () => new SegmentRunSpawnFailed('segment', 'reason'),
     ],
-    PartRunSkipped::class => [
+    SegmentRunSkipped::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PartRun::skip',
+        'owner' => 'SegmentRun::skip',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new PartRunSkipped('part'),
+        'sample' => fn () => new SegmentRunSkipped('segment'),
     ],
     ClassificationRuleActivated::class => [
         'role' => EventRole::RowFact,

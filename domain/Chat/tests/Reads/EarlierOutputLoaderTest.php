@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Reads;
 
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Data\EarlierOutputData;
@@ -63,7 +63,7 @@ final class EarlierOutputLoaderTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Builder')->actAs('Builder')
             ->processRun('Count', 'seq 150')
-            ->runningPart('Count', new PartKey(1, 1, 'seq'))
+            ->runningSegment('Count', new SegmentKey(1, 1, 'seq'))
             ->processRunCalled('Count');
 
         foreach ($printed as $stream => $numbers) {

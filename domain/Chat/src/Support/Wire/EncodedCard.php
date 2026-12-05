@@ -10,8 +10,8 @@ use Domain\Chat\Support\Cards\DockLink;
 use JsonSerializable;
 
 /**
- * One placement's card as the browser receives it: the wire version, the placement and the source, its header, the
- * page it opens and its root part. A card past its budget, or one whose parts cannot be written, carries only its
+ * One entry's card as the browser receives it: the wire version, the entry and the source, its header, the
+ * page it opens and its root element. A card past its budget, or one whose elements cannot be written, carries only its
  * header.
  */
 final readonly class EncodedCard implements JsonSerializable
@@ -31,7 +31,7 @@ final readonly class EncodedCard implements JsonSerializable
      * @param  array<string, mixed>|null  $root
      */
     public function __construct(
-        public string $placementId,
+        public string $entryId,
         public DockIdentity $source,
         public array $header,
         public DockLink|null $open,
@@ -41,9 +41,9 @@ final readonly class EncodedCard implements JsonSerializable
     }
 
     /**
-     * A card whose parts could not be written: its header alone, without a state or details.
+     * A card whose elements could not be written: its header alone, without a state or details.
      */
-    public static function headerOnly(string $placementId, DockIdentity $source, DockHeader $header): self
+    public static function headerOnly(string $entryId, DockIdentity $source, DockHeader $header): self
     {
         $plainHeader = [
             'title' => $header->title,
@@ -54,14 +54,14 @@ final readonly class EncodedCard implements JsonSerializable
             'width' => $header->width->value,
         ];
 
-        return new self($placementId, $source, $plainHeader, null, null);
+        return new self($entryId, $source, $plainHeader, null, null);
     }
 
     public function jsonSerialize(): mixed
     {
         return [
             'version' => self::VERSION,
-            'placementId' => $this->placementId,
+            'entryId' => $this->entryId,
             'source' => [
                 'type' => $this->source->type,
                 'id' => $this->source->id,

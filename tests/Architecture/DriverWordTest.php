@@ -11,7 +11,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * Claude Code, Codex and the like are drivers, so no name or text calls one a program. Program keeps its own meaning
  * only where it is an operating-system executable: the command classifier (Processes and Shell) and its classifications
- * of unknown programs, the sharing gateways' binaries, a shell part's program and the sign-in executable.
+ * of unknown programs, the sharing gateways' binaries, a shell segment's program and the sign-in executable.
  */
 #[TimeLimit(seconds: 15, reason: 'It reads every line of the code it judges.')]
 final class DriverWordTest extends TestCase
@@ -20,7 +20,7 @@ final class DriverWordTest extends TestCase
 
     /**
      * The files where program means an operating-system executable: the command classifier and its rules, the shell, the
-     * sharing gateways' binaries, a shell part's program, the sign-in executable, and the programs the host protocol
+     * sharing gateways' binaries, a shell segment's program, the sign-in executable, and the programs the host protocol
      * ships and declares the command lines of.
      */
     private const array EXECUTABLE_SENSE = [
@@ -33,11 +33,11 @@ final class DriverWordTest extends TestCase
         'app/Sharing/Contracts/ShareGateway.php',
         'app/Profiles/Data/Pages/DeclarationData.php',
         'app/Processes/Data/ExplainedNodeData.php',
-        'app/Shell/Data/PartSummaryData.php',
+        'app/Shell/Data/SegmentSummaryData.php',
         'app/Shell/Declarations/RuleDeclarations.php',
         'app/Sharing/Enums/GatewayAddressCheck.php',
         'app/Sharing/Enums/GatewayOutcome.php',
-        'app/Support/Files/Enums/PlaceExemption.php',
+        'app/Support/Files/Enums/RootFolderExemption.php',
         'app/Shell/Enums/StepType.php',
         'app/Shell/Enums/UnresolvedType.php',
         'app/Shell/Exceptions/ShellRuleConflict.php',
@@ -110,14 +110,14 @@ final class DriverWordTest extends TestCase
         'app/Shell/Data/ArgumentGrammar.php',
         'app/Shell/Dtos/Classification.php',
         'app/Shell/Dtos/ShellOperation.php',
-        'app/Agents/Dtos/CommandPart.php',
+        'app/Agents/Dtos/CommandSegment.php',
         'app/Shell/Data/ShellPattern.php',
         'app/Shell/Data/ShellRule.php',
         'app/Processes/Dtos/CommandShape.php',
         'app/Processes/Data/ExecutableBinding.php',
         'app/Processes/Dtos/ExecutableVerdict.php',
         'app/Processes/Dtos/ExecutionContext.php',
-        'app/Shell/Dtos/PartClassification.php',
+        'app/Shell/Dtos/SegmentClassification.php',
         'app/Processes/Dtos/ProgramIdentity.php',
         'app/Shell/Data/ProgramSpellings.php',
         'app/Bus/Dtos/WrapperRule.php',

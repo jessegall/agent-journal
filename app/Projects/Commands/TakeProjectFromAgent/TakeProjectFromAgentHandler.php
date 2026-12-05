@@ -22,7 +22,7 @@ final readonly class TakeProjectFromAgentHandler implements CommandHandler
      */
     public function handle(TakeProjectFromAgentCommand $command): Generator
     {
-        $agent = Agent::findLockedForPlacement($command->agentId);
+        $agent = Agent::findLockedForFolderChange($command->agentId);
 
         if ($this->assignment->take($agent, $command->projectId)) {
             yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);

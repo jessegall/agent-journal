@@ -7,9 +7,9 @@ namespace App\Processes;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Declarations\Data\VerificationContract;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
+use App\Processes\Models\SegmentRun;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
@@ -50,15 +50,15 @@ final readonly class ReaderProofCheck
                 continue;
             }
 
-            $part = $this->samplePart($request, $run);
-            $runFailures = $this->runFailures($request, $run, $part);
+            $segment = $this->sampleSegment($request, $run);
+            $runFailures = $this->runFailures($request, $run, $segment);
 
             if ($runFailures === []) {
-                $runFailures = $this->replayFailures($reader, $contract, $part);
+                $runFailures = $this->replayFailures($reader, $contract, $segment);
             }
 
             if ($runFailures === []) {
-                $proven[] = $this->branchOf($contract, $part);
+                $proven[] = $this->branchOf($contract, $segment);
             }
 
             foreach ($runFailures as $failure) {
@@ -75,25 +75,25 @@ final readonly class ReaderProofCheck
         return $proven;
     }
 
-    private function samplePart(ShellRequest $request, ProcessRun $run): PartRun|null
+    private function sampleSegment(ShellRequest $request, ProcessRun $run): SegmentRun|null
     {
-        return $run->parts()->ofOperation($request->operation)->lastAttemptFirst()->first();
+        return $run->segments()->ofOperation($request->operation)->lastAttemptFirst()->first();
     }
 
     /**
      * @return list<string>
      */
-    private function runFailures(ShellRequest $request, ProcessRun $run, PartRun|null $part): array
+    private function runFailures(ShellRequest $request, ProcessRun $run, SegmentRun|null $segment): array
     {
-        if ($part === null) {
-            return ["no part of the run is {$request->operation}"];
+        if ($segment === null) {
+            return ["no segment of the run is {$request->operation}"];
         }
 
-        if (! $run->hasEnded() || ! $part->end->hasStatus()) {
+        if (! $run->hasEnded() || ! $segment->end->hasStatus()) {
             return ['the run has not ended with its own exit status'];
         }
 
-        if (! $this->manifests->isCaptureComplete($part)) {
+        if (! $this->manifests->isCaptureComplete($segment)) {
             return ['its captured output is not complete'];
         }
 
@@ -107,9 +107,9 @@ final readonly class ReaderProofCheck
     /**
      * @return list<string>
      */
-    private function replayFailures(ReaderRevision $reader, VerificationContract $contract, PartRun $part): array
+    private function replayFailures(ReaderRevision $reader, VerificationContract $contract, SegmentRun $segment): array
     {
-        $result = $this->replays->replay($reader, $contract, $part)->result;
+        $result = $this->replays->replay($reader, $contract, $segment)->result;
 
         $failures = array_map(
             fn (OutputProblem $problem) => sprintf(
@@ -123,11 +123,11 @@ final readonly class ReaderProofCheck
             $result->problems,
         );
 
-        $outcome = $contract->exits->outcomeOf($part->end_code);
+        $outcome = $contract->exits->outcomeOf($segment->end_code);
 
         if (! $outcome->acceptsClaim($result->claimed)) {
             $claimed = $result->claimed->value;
-            $failures[] = "the reader claims {$claimed} for exit {$part->end_code}, which means {$outcome->value}";
+            $failures[] = "the reader claims {$claimed} for exit {$segment->end_code}, which means {$outcome->value}";
         }
 
         if ($result->records === [] && $contract->output->isEmptyRefused()) {
@@ -137,18 +137,18 @@ final readonly class ReaderProofCheck
         return $failures;
     }
 
-    private function branchOf(VerificationContract $contract, PartRun $part): ProvenBranch
+    private function branchOf(VerificationContract $contract, SegmentRun $segment): ProvenBranch
     {
-        $partResource = $part->asResource();
+        $segmentResource = $segment->asResource();
 
-        $outcome = $contract->exits->outcomeOf($partResource->endCode);
+        $outcome = $contract->exits->outcomeOf($segmentResource->endCode);
 
         return new ProvenBranch(
-            $partResource->endCode,
+            $segmentResource->endCode,
             $outcome,
-            $partResource->processRunId,
-            $partResource->id,
-            $part->manifestDigests(),
+            $segmentResource->processRunId,
+            $segmentResource->id,
+            $segment->manifestDigests(),
         );
     }
 

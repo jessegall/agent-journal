@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Machinery;
 
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Support\IntegrationCredentialStore;
@@ -29,7 +29,7 @@ final class IntegrationCredentialStoreTest extends TestCase
         $reference = $store->seal($owner, IntegrationProvider::Github, self::TOKEN);
 
         $this->assertSame(self::TOKEN, $store->open($reference, $owner, IntegrationProvider::Github));
-        $file = $this->journal->service(Files::class)->read(FilePath::in(Place::IntegrationCredentials, $reference));
+        $file = $this->journal->service(Files::class)->read(FilePath::in(RootFolder::IntegrationCredentials, $reference));
         $this->assertStringNotContainsString(self::TOKEN, $file);
     }
 

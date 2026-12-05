@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Data\OutputTail;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
@@ -19,7 +19,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An agent reads an output by the number it was given: the command of the run that started last, with no part to
+ * An agent reads an output by the number it was given: the command of the run that started last, with no segment to
  * name; a number no run of its holds is refused by name.
  */
 #[TestsCommand(ReadNumberedOutputCommand::class)]
@@ -31,8 +31,8 @@ final class ReadNumberedOutputTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'cat composer.json && cat composer.lock')
-            ->runningPart('Build', new PartKey(1, 1, 'cat'))
-            ->runningPart('Build', new PartKey(2, 1, 'cat'))
+            ->runningSegment('Build', new SegmentKey(1, 1, 'cat'))
+            ->runningSegment('Build', new SegmentKey(2, 1, 'cat'))
             ->outputNumbered('Build')
             ->processRunCalled('Build');
         $bus = $this->app->make(CommandBus::class);
@@ -41,10 +41,10 @@ final class ReadNumberedOutputTest extends TestCase
 
         $read = $bus->run(new ReadNumberedOutputCommand((int) $number, OutputStream::Stdout, 5));
 
-        $this->assertSame([$run->id, 'second', 2], [$read->run, $read->tail->text, count($read->parts)]);
+        $this->assertSame([$run->id, 'second', 2], [$read->run, $read->tail->text, count($read->segments)]);
     }
 
-    public function test_a_run_that_ran_no_part_reads_as_its_explicit_empty_output(): void
+    public function test_a_run_that_ran_no_segment_reads_as_its_explicit_empty_output(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'cat composer.json')
@@ -54,14 +54,14 @@ final class ReadNumberedOutputTest extends TestCase
 
         $read = $this->app->make(CommandBus::class)->run(new ReadNumberedOutputCommand($number, OutputStream::Stdout, 5));
 
-        $this->assertEquals([[], OutputTail::ofNoPart(OutputStream::Stdout)], [$read->parts, $read->tail]);
+        $this->assertEquals([[], OutputTail::ofNoSegment(OutputStream::Stdout)], [$read->segments, $read->tail]);
     }
 
-    public function test_a_read_records_the_message_of_every_part_and_the_stream_it_showed(): void
+    public function test_a_read_records_the_message_of_every_segment_and_the_stream_it_showed(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'cat composer.json')
-            ->runningPart('Build', new PartKey(1, 1, 'cat'))
+            ->runningSegment('Build', new SegmentKey(1, 1, 'cat'))
             ->outputNumbered('Build')
             ->processRunCalled('Build');
         $bus = $this->app->make(CommandBus::class);

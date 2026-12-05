@@ -68,16 +68,16 @@ final class TreeParserShellCorpusTest extends TestCase
             $actual = ['outcome' => $tree->outcome->value];
 
             if ($tree->outcome === ParseOutcome::Complete) {
-                $actual['parts'] = array_map(
+                $actual['segments'] = array_map(
                     fn (ShellNode $node) => ['start' => $node->range->start, 'end' => $node->range->end],
-                    $this->sortedParts($tree->executableParts()),
+                    $this->sortedSegments($tree->executableSegments()),
                 );
             }
 
             $wanted = ['outcome' => $expected->outcome];
 
             if ($expected->isComplete()) {
-                $wanted['parts'] = $expected->sortedParts();
+                $wanted['segments'] = $expected->sortedSegments();
             }
 
             if ($actual !== $wanted) {
@@ -127,20 +127,20 @@ final class TreeParserShellCorpusTest extends TestCase
     }
 
     /**
-     * @param  list<ShellNode>  $parts
+     * @param  list<ShellNode>  $segments
      * @return list<ShellNode>
      */
-    private function sortedParts(array $parts): array
+    private function sortedSegments(array $segments): array
     {
         usort(
-            $parts,
+            $segments,
             fn (ShellNode $first, ShellNode $second) => [$first->range->start, $first->range->end] <=> [
                 $second->range->start,
                 $second->range->end,
             ],
         );
 
-        return $parts;
+        return $segments;
     }
 
     private function manifest(): ShellCorpusManifest

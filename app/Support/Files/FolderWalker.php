@@ -22,7 +22,7 @@ use App\Support\Files\Exceptions\FolderLoop;
 final readonly class FolderWalker
 {
     public function __construct(
-        private PlaceRoots $roots,
+        private RootFolderPaths $roots,
         private ClosedFolders $closed,
         private PathConfinement $confinement,
     ) {}
@@ -32,7 +32,7 @@ final readonly class FolderWalker
      */
     public function walk(FilePath $folder, Depth $depth, string $pattern): FolderEntries
     {
-        $closed = $this->closed->closedIn($folder->place);
+        $closed = $this->closed->closedIn($folder->rootFolder);
         $waiting = [new WalkStep($folder, $this->confinement->resolvedFolder($folder), $depth->levels)];
         $entered = [];
         $entries = [];
@@ -73,9 +73,9 @@ final readonly class FolderWalker
             throw FilePathInvalid::recursivePattern($pattern->relative);
         }
 
-        $closed = $this->closed->closedIn($pattern->place);
-        $place = FilePath::in($pattern->place, '');
-        $found = [new WalkStep($place, $this->roots->root($pattern->place), count($names))];
+        $closed = $this->closed->closedIn($pattern->rootFolder);
+        $rootFolder = FilePath::in($pattern->rootFolder, '');
+        $found = [new WalkStep($rootFolder, $this->roots->root($pattern->rootFolder), count($names))];
 
         foreach ($names as $segment) {
             $next = [];

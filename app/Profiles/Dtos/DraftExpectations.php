@@ -23,9 +23,9 @@ final class DraftExpectations extends Dto
         $revisions = [];
 
         foreach ($options as $option) {
-            $parts = explode('=', $option, 2);
-            $key = ProfileKey::fromString($parts[0]);
-            $revision = $parts[1] ?? '';
+            $pieces = explode('=', $option, 2);
+            $key = ProfileKey::fromString($pieces[0]);
+            $revision = $pieces[1] ?? '';
 
             if (! ctype_digit($revision) || array_key_exists($key->key, $revisions)) {
                 throw ProfileDraftRefused::invalidExpectation($option);

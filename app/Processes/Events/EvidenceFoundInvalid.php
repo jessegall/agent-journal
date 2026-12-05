@@ -23,7 +23,7 @@ final readonly class EvidenceFoundInvalid implements ProcessEvent
      */
     public function __construct(
         public string $resultId,
-        public string $partRunId,
+        public string $segmentRunId,
         ActorIdentity $actor,
         public array $codes,
     ) {

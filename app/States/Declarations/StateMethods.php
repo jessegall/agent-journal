@@ -9,9 +9,9 @@ use App\Bus\Contracts\Command;
 use App\Scripts\Contracts\ScriptedMoments;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Contracts\ReplyPiece;
 use App\States\Decisions\RecoveryOffers;
-use App\States\Decisions\WorkPlacement;
+use App\States\Decisions\WorkPush;
 use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Engine\Enums\StackMoment;
 use App\States\Exceptions\InvalidStateClass;
@@ -40,7 +40,7 @@ final class StateMethods
      * The types a hook method returns, and so the only ones an event method may return besides void.
      */
     private const array HOOK_REPLY_TYPES = [
-        ReplyPart::class,
+        ReplyPiece::class,
         Command::class,
         Event::class,
         AgentState::class,
@@ -148,7 +148,7 @@ final class StateMethods
         }
 
         $returnsStackWork = $method->returnType()
-            ->map(fn (DeclaredType $type) => $type->isNamedAs(WorkPlacement::class)
+            ->map(fn (DeclaredType $type) => $type->isNamedAs(WorkPush::class)
                 || $type->isNamedAs(RecoveryOffers::class))
             ->getOrElse(false);
 
@@ -160,7 +160,7 @@ final class StateMethods
     }
 
     /**
-     * Whether the method declares void or never, or only the types a hook method returns: ReplyPart, Command, Event,
+     * Whether the method declares void or never, or only the types a hook method returns: ReplyPiece, Command, Event,
      * AgentState and iterable.
      */
     private function repliesAsHooksDo(ReflectedMethod $method): bool

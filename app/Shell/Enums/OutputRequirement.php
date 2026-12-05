@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Enums;
 
 /**
- * How much of a part's output the journal must keep and read: tests, checks and builds need it whole.
+ * How much of a segment's output the journal must keep and read: tests, checks and builds need it whole.
  */
 enum OutputRequirement: string
 {

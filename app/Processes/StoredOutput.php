@@ -8,12 +8,12 @@ use App\Processes\Contracts\StoredOutput as StoredOutputContract;
 use App\Processes\Dtos\OutputFrame;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\OutputChunk;
-use App\Processes\Models\PartRun;
+use App\Processes\Models\SegmentRun;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
 
 /**
- * Reads a part's stored output afterwards, without ever running its command again:
+ * Reads a segment's stored output afterwards, without ever running its command again:
  * the raw bytes of a stream, its last lines, the offsets of a search, and a bounded preview that escapes control and
  * invalid bytes.
  */
@@ -32,14 +32,14 @@ final readonly class StoredOutput implements StoredOutputContract
      * The bytes of the stream from the first byte, at most this many, read from the chunks that meet the range only,
      * never by putting the whole stream together.
      */
-    public function range(PartRun $part, OutputStream $stream, int $firstByte, int $length): string
+    public function range(SegmentRun $segment, OutputStream $stream, int $firstByte, int $length): string
     {
         $disk = $this->disks->disk(OutputRecorder::DISK);
         $endByte = $firstByte + $length;
         $bytes = '';
 
         OutputChunk::query()
-            ->ofPartRun($part->id)
+            ->ofSegmentRun($segment->id)
             ->withStream($stream)
             ->meetingRange($firstByte, $endByte)
             ->chunkById(200, function (Collection $chunks) use ($disk, &$bytes, $firstByte, $endByte): void {
@@ -53,13 +53,13 @@ final readonly class StoredOutput implements StoredOutputContract
         return $bytes;
     }
 
-    public function bytes(PartRun $part, OutputStream $stream): string
+    public function bytes(SegmentRun $segment, OutputStream $stream): string
     {
         $disk = $this->disks->disk(OutputRecorder::DISK);
         $bytes = '';
 
         OutputChunk::query()
-            ->ofPartRun($part->id)
+            ->ofSegmentRun($segment->id)
             ->withStream($stream)
             ->chunkById(200, function (Collection $chunks) use ($disk, &$bytes): void {
                 foreach ($chunks as $chunk) {
@@ -71,18 +71,18 @@ final readonly class StoredOutput implements StoredOutputContract
     }
 
     /**
-     * The committed chunks of a part from an offset on, in order, as frames a reader takes; it never sees anything
+     * The committed chunks of a segment from an offset on, in order, as frames a reader takes; it never sees anything
      * but committed bytes.
      *
      * @return list<OutputFrame>
      */
-    public function frames(PartRun $part, OutputStream $stream, int $fromOffset): array
+    public function frames(SegmentRun $segment, OutputStream $stream, int $fromOffset): array
     {
         $disk = $this->disks->disk(OutputRecorder::DISK);
         $frames = [];
 
         OutputChunk::query()
-            ->ofPartRun($part->id)
+            ->ofSegmentRun($segment->id)
             ->withStream($stream)
             ->fromOffset($fromOffset)
             ->chunkById(200, function (Collection $chunks) use ($disk, $stream, &$frames): void {
@@ -99,9 +99,9 @@ final readonly class StoredOutput implements StoredOutputContract
      *
      * @return array{text: string, before: int, end: int}
      */
-    public function tail(PartRun $part, OutputStream $stream, int $lines): array
+    public function tail(SegmentRun $segment, OutputStream $stream, int $lines): array
     {
-        return $this->linesBefore($part, $stream, $part->committedLengthOf($stream), $lines);
+        return $this->linesBefore($segment, $stream, $segment->committedLengthOf($stream), $lines);
     }
 
     /**
@@ -111,10 +111,10 @@ final readonly class StoredOutput implements StoredOutputContract
      *
      * @return array{text: string, before: int, end: int}
      */
-    public function linesBefore(PartRun $part, OutputStream $stream, int $endByte, int $lines): array
+    public function linesBefore(SegmentRun $segment, OutputStream $stream, int $endByte, int $lines): array
     {
         $windowStart = max(0, $endByte - self::TAIL_BYTE_LIMIT);
-        $window = rtrim($this->range($part, $stream, $windowStart, $endByte - $windowStart), "\n");
+        $window = rtrim($this->range($segment, $stream, $windowStart, $endByte - $windowStart), "\n");
         $cutLineEnd = $this->cutLineEnd($window, $windowStart);
         $wholeLines = substr($window, $cutLineEnd);
         $text = $this->shortFirstLine(implode("\n", array_slice(explode("\n", $wholeLines), -$lines)));
@@ -134,11 +134,11 @@ final readonly class StoredOutput implements StoredOutputContract
      *
      * @return array{text: string, isLastLineOpen: bool, next: int}
      */
-    public function linesFrom(PartRun $part, OutputStream $stream, int $startByte): array
+    public function linesFrom(SegmentRun $segment, OutputStream $stream, int $startByte): array
     {
-        $committedEnd = $part->committedLengthOf($stream);
+        $committedEnd = $segment->committedLengthOf($stream);
         $windowEnd = min($committedEnd, $startByte + self::TAIL_BYTE_LIMIT);
-        $window = $this->range($part, $stream, $startByte, max(0, $windowEnd - $startByte));
+        $window = $this->range($segment, $stream, $startByte, max(0, $windowEnd - $startByte));
         $text = $this->wholeLinesOf($window, $windowEnd < $committedEnd);
         $isLastLineOpen = $text !== '' && ! str_ends_with($text, "\n");
 
@@ -153,15 +153,15 @@ final readonly class StoredOutput implements StoredOutputContract
      * Where the last line of a stream starts while it has no newline yet, else the stream's end: the place a later read
      * of the stream starts, so that line is read again whole.
      */
-    public function openLineStart(PartRun $part, OutputStream $stream): int
+    public function openLineStart(SegmentRun $segment, OutputStream $stream): int
     {
-        $end = $part->committedLengthOf($stream);
+        $end = $segment->committedLengthOf($stream);
 
-        if ($end === 0 || $this->range($part, $stream, $end - 1, 1) === "\n") {
+        if ($end === 0 || $this->range($segment, $stream, $end - 1, 1) === "\n") {
             return $end;
         }
 
-        return $this->linesBefore($part, $stream, $end, 1)['before'];
+        return $this->linesBefore($segment, $stream, $end, 1)['before'];
     }
 
     /**
@@ -169,9 +169,9 @@ final readonly class StoredOutput implements StoredOutputContract
      *
      * @return list<int>
      */
-    public function search(PartRun $part, OutputStream $stream, string $needle): array
+    public function search(SegmentRun $segment, OutputStream $stream, string $needle): array
     {
-        preg_match_all('/'.preg_quote($needle, '/').'/', $this->bytes($part, $stream), $matches, PREG_OFFSET_CAPTURE);
+        preg_match_all('/'.preg_quote($needle, '/').'/', $this->bytes($segment, $stream), $matches, PREG_OFFSET_CAPTURE);
 
         return array_slice(array_column($matches[0], 1), 0, 1_000);
     }

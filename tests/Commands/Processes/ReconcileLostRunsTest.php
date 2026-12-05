@@ -7,14 +7,14 @@ namespace Tests\Commands\Processes;
 use App\Access\Contracts\ShellAdmission;
 use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
 use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
-use App\Processes\Enums\PartEndType;
+use App\Processes\Enums\SegmentEndType;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ResultReceipt;
+use App\Processes\Models\SegmentRun;
 use App\Processes\RunReconciler;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -33,7 +33,7 @@ final class ReconcileLostRunsTest extends TestCase
 
     private ProcessRun $run;
 
-    private PartRun $part;
+    private SegmentRun $segment;
 
     protected function setUp(): void
     {
@@ -47,8 +47,8 @@ final class ReconcileLostRunsTest extends TestCase
         $admission = $admissions->admit('cat composer.json', ShellDialect::Bash, $context, 'key-1');
         $this->run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($admission->runId());
         $this->run->consumeFor('test-key', (string) config('app.key'));
-        $this->part = PartRun::create($this->run, new PartKey(1, 1, 'cat'));
-        $this->part->start('host', 1);
+        $this->segment = SegmentRun::create($this->run, new SegmentKey(1, 1, 'cat'));
+        $this->segment->start('host', 1);
     }
 
     public function test_a_silent_run_is_lost_with_no_status_and_incomplete_capture(): void
@@ -57,11 +57,11 @@ final class ReconcileLostRunsTest extends TestCase
 
         $this->artisan('process:reconcile')->expectsOutputToContain('1 runs marked lost')->assertExitCode(0);
 
-        $part = $this->part->refresh();
-        $this->assertSame(LifecycleStatus::Lost, $part->lifecycle);
-        $this->assertSame(PartEndType::Unavailable, $part->end_type);
-        $this->assertFalse($part->end->hasStatus());
-        $this->assertSame(CaptureStatus::Incomplete, $part->capture_state);
+        $segment = $this->segment->refresh();
+        $this->assertSame(LifecycleStatus::Lost, $segment->lifecycle);
+        $this->assertSame(SegmentEndType::Unavailable, $segment->end_type);
+        $this->assertFalse($segment->end->hasStatus());
+        $this->assertSame(CaptureStatus::Incomplete, $segment->capture_state);
         $this->assertSame(LifecycleStatus::Lost, $this->run->refresh()->lifecycle);
         $this->assertSame(0, ResultReceipt::query()->count());
     }
@@ -72,7 +72,7 @@ final class ReconcileLostRunsTest extends TestCase
 
         $this->artisan('process:reconcile')->expectsOutputToContain('0 runs marked lost');
 
-        $this->assertSame(LifecycleStatus::Running, $this->part->refresh()->lifecycle);
+        $this->assertSame(LifecycleStatus::Running, $this->segment->refresh()->lifecycle);
     }
 
     public function test_a_run_that_beats_now_is_lost_once_its_silence_window_has_passed(): void

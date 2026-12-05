@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Cards;
 
 use App\Http\Navigation\Enums\Icon;
-use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Enums\CardWidth;
 use Domain\Chat\Exceptions\DockCardInvalid;
 
 /**
- * The bar every docked card shows above its parts: the icon of its kind, its title, which is also its accessible
+ * The bar every docked card shows above its elements: the icon of its kind, its title, which is also its accessible
  * name, where it stands when it has a state, small facts on a line under the title, such as how long it ran, and how
  * wide its line runs in the chat.
  */
 final readonly class DockHeader
 {
     /**
-     * @param  list<DockPart>  $details
+     * @param  list<DockElement>  $details
      *
      * @throws DockCardInvalid
      */
@@ -33,7 +33,7 @@ final readonly class DockHeader
             throw DockCardInvalid::blankName();
         }
 
-        $keys = array_map(fn (DockPart $detail) => $detail->key(), $details);
+        $keys = array_map(fn (DockElement $detail) => $detail->key(), $details);
 
         foreach (array_diff_assoc($keys, array_unique($keys)) as $repeated) {
             throw DockCardInvalid::repeatedKey($repeated);

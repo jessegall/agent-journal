@@ -65,7 +65,7 @@ final class CommentOnDocumentTest extends TestCase
         'text_upload_chunks',
     ];
 
-    private const string THIRD_PART = 'Third part.';
+    private const string THIRD_EXCERPT = 'Third part.';
 
     protected function setUp(): void
     {
@@ -166,30 +166,30 @@ final class CommentOnDocumentTest extends TestCase
         $draft = $this->bus()->run(new OpenDocumentCommand('2'));
 
         $draft = $this->bus()->run(
-            new ReplaceDocumentTextCommand($draft->target(), self::THIRD_PART, 'A rewritten third part.'),
+            new ReplaceDocumentTextCommand($draft->target(), self::THIRD_EXCERPT, 'A rewritten third part.'),
         );
 
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
 
-        $sectionPlace = $this->comments()->location($this->documentNumbered(2), $section);
-        $linesPlace = $this->comments()->location($this->documentNumbered(2), $lines);
+        $sectionLocation = $this->comments()->location($this->documentNumbered(2), $section);
+        $linesLocation = $this->comments()->location($this->documentNumbered(2), $lines);
 
-        $this->assertInstanceOf(TextCommentLocation::class, $sectionPlace);
+        $this->assertInstanceOf(TextCommentLocation::class, $sectionLocation);
 
         $this->assertSame(
             ['1', 3, 7, 10],
             [
-                $sectionPlace->anchor->versionId,
-                $sectionPlace->anchor->sectionNumber,
-                $sectionPlace->part->firstLine,
-                $sectionPlace->part->lastLine,
+                $sectionLocation->anchor->versionId,
+                $sectionLocation->anchor->sectionNumber,
+                $sectionLocation->piece->firstLine,
+                $sectionLocation->piece->lastLine,
             ],
         );
 
-        $this->assertStringContainsString(self::THIRD_PART, $sectionPlace->part->text);
-        $this->assertInstanceOf(TextCommentLocation::class, $linesPlace);
+        $this->assertStringContainsString(self::THIRD_EXCERPT, $sectionLocation->piece->text);
+        $this->assertInstanceOf(TextCommentLocation::class, $linesLocation);
 
-        $this->assertSame([2, 5], [$linesPlace->part->firstLine, $linesPlace->part->lastLine]);
+        $this->assertSame([2, 5], [$linesLocation->piece->firstLine, $linesLocation->piece->lastLine]);
     }
 
     public function test_a_quote_that_is_not_the_revision_text_is_refused_and_nothing_is_stored(): void

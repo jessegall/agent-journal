@@ -6,16 +6,16 @@ namespace App\Processes;
 
 use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Data\OutputProblem;
-use App\Processes\Dtos\PartSummary;
+use App\Processes\Dtos\SegmentSummary;
 use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Run\PartResult;
+use App\Processes\Models\SegmentRun;
+use App\Processes\Run\SegmentResult;
 use App\Shell\ActiveRules;
 use App\Shell\Models\ShellRequest;
 
 /**
- * Describes each part of a run: how it ended and its result as the one receipt gate answers it, never a pass read
+ * Describes each segment of a run: how it ended and its result as the one receipt gate answers it, never a pass read
  * from the exit.
  */
 final readonly class OutputSummaries
@@ -23,60 +23,60 @@ final readonly class OutputSummaries
     public function __construct(
         private ResultReceipts $receipts,
         private ActiveRules $rules,
-        private PartAssessments $assessments,
+        private SegmentAssessments $assessments,
     ) {}
 
     /**
-     * How one part of the run ended and its result, without recording it as read.
+     * How one segment of the run ended and its result, without recording it as read.
      */
-    public function partOf(ProcessRun $run, PartRun $part): PartSummary
+    public function segmentOf(ProcessRun $run, SegmentRun $segment): SegmentSummary
     {
-        return PartSummary::from([
-            'node' => $part->syntax_node,
-            'attempt' => $part->attempt,
-            'operation' => $part->operation,
-            'lifecycle' => $part->lifecycle,
-            'end' => $part->end_type,
-            'code' => $part->end->hasStatus() ? $part->end_code : null,
-            'capture' => $part->capture_state,
-            'bytes' => $part->stream_offsets,
-            'result' => $this->resultOf($run, $part),
+        return SegmentSummary::from([
+            'node' => $segment->syntax_node,
+            'attempt' => $segment->attempt,
+            'operation' => $segment->operation,
+            'lifecycle' => $segment->lifecycle,
+            'end' => $segment->end_type,
+            'code' => $segment->end->hasStatus() ? $segment->end_code : null,
+            'capture' => $segment->capture_state,
+            'bytes' => $segment->stream_offsets,
+            'result' => $this->resultOf($run, $segment),
         ]);
     }
 
     /**
-     * The part's result as the one receipt gate answers it, or why there is none.
+     * The segment's result as the one receipt gate answers it, or why there is none.
      */
-    private function resultOf(ProcessRun $run, PartRun $part): PartResult
+    private function resultOf(ProcessRun $run, SegmentRun $segment): SegmentResult
     {
         if (! $run->canReply()) {
-            return PartResult::evidenceOnly();
+            return SegmentResult::evidenceOnly();
         }
 
-        $receipt = $this->receipts->forPart($part->id);
+        $receipt = $this->receipts->forSegment($segment->id);
 
         if ($receipt->isDefined()) {
-            return PartResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
+            return SegmentResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
-        $result = OutputAssessment::findLatestOf($part);
+        $result = OutputAssessment::findLatestOf($segment);
 
         if ($result === null) {
-            if ($this->assessments->pairOf($part) !== []) {
-                return PartResult::reading();
+            if ($this->assessments->pairOf($segment) !== []) {
+                return SegmentResult::reading();
             }
 
-            $request = ShellRequest::findOpenOfOperation($part->operation);
+            $request = ShellRequest::findOpenOfOperation($segment->operation);
 
-            if ($this->rules->registry()->needsReader($part->operation) && $request !== null) {
-                return PartResult::noReader($request->id);
+            if ($this->rules->registry()->needsReader($segment->operation) && $request !== null) {
+                return SegmentResult::noReader($request->id);
             }
 
-            return PartResult::unread();
+            return SegmentResult::unread();
         }
 
         $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $result->problems->items());
 
-        return PartResult::unavailable($codes);
+        return SegmentResult::unavailable($codes);
     }
 }

@@ -43,13 +43,13 @@ final readonly class DockedRestart implements Dockable
         $title = "Changed {$changed}";
         $state = $this->stateLabel();
         $header = new DockHeader($title, $this->icon(), $state, [], CardWidth::Fitted, $value);
-        $parts = [new Subtitle('status', $state->text)];
+        $pieces = [new Subtitle('status', $state->text)];
 
         if ($this->restart->failure !== null) {
-            $parts[] = new Subtitle('failure', $this->restart->failure);
+            $pieces[] = new Subtitle('failure', $this->restart->failure);
         }
 
-        return DockCard::ofParts($header, ...$parts);
+        return DockCard::ofElements($header, ...$pieces);
     }
 
     /**

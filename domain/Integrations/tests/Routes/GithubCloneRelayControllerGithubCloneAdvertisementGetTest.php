@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Routes;
 
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
@@ -16,13 +16,13 @@ use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Entries\RouteEntryTestCase;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('GET', 'integrations.github-clone-advertisement')]
 final class GithubCloneRelayControllerGithubCloneAdvertisementGetTest extends RouteEntryTestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private const string CREDENTIAL = 'one-clone-credential';
 
@@ -30,7 +30,7 @@ final class GithubCloneRelayControllerGithubCloneAdvertisementGetTest extends Ro
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::IntegrationCredentials);
+        $this->useTemporaryFolderFor(RootFolder::IntegrationCredentials);
         Queue::fake();
     }
 

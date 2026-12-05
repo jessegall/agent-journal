@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Support;
 
 use App\Agents\Models\Agent;
 use App\Sessions\Contracts\AgentCatalogue;
-use Domain\Documents\Data\DocumentFeedbackPartData;
+use Domain\Documents\Data\DocumentFeedbackSectionData;
 use Domain\Documents\Data\DocumentRecipientData;
 
 /**
@@ -21,13 +21,13 @@ final readonly class DocumentFeedbackOffer
 
     public function __construct(private AgentCatalogue $agents) {}
 
-    public function of(int $number): DocumentFeedbackPartData
+    public function of(int $number): DocumentFeedbackSectionData
     {
         $agents = $this->agents->visibleQuery()->byCreatedAt()->limit(self::AGENTS_READ_LIMIT)->get()->all();
         $recipients = array_map($this->recipientOf(...), $agents);
         $address = route('documents.request-feedback', ['document' => $number], false);
 
-        return DocumentFeedbackPartData::from(['recipients' => $recipients, 'address' => $address]);
+        return DocumentFeedbackSectionData::from(['recipients' => $recipients, 'address' => $address]);
     }
 
     private function recipientOf(Agent $agent): DocumentRecipientData

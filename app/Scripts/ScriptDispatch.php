@@ -39,13 +39,13 @@ final readonly class ScriptDispatch
 
     public function parse(ScriptLine $line): DispatchOperand
     {
-        if (preg_match('/^([A-Za-z_][\w.]*)\((.*)\)$/D', $line->operand, $parts) !== 1) {
+        if (preg_match('/^([A-Za-z_][\w.]*)\((.*)\)$/D', $line->operand, $pieces) !== 1) {
             throw self::invalid($line->operandSource);
         }
 
         $arguments = [];
         $cursor = 0;
-        $body = $parts[2];
+        $body = $pieces[2];
 
         while ($cursor < strlen($body)) {
             if (preg_match(self::ARGUMENT, $body, $match, PREG_UNMATCHED_AS_NULL, $cursor) !== 1) {
@@ -71,7 +71,7 @@ final readonly class ScriptDispatch
             $arguments[$name] = new DispatchArgument($name, $path, $literal);
         }
 
-        return new DispatchOperand($parts[1], array_values($arguments));
+        return new DispatchOperand($pieces[1], array_values($arguments));
     }
 
     private static function decodeLiteral(string $json, ScriptRange $range): mixed

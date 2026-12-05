@@ -29,7 +29,7 @@ final readonly class AttachRedirectToSimpleCommand extends PipelineAdapter
 
     protected function into(object $input): UnparsedRedirect
     {
-        return $input->toParse->redirect($input->parts->node);
+        return $input->toParse->redirect($input->segments->node);
     }
 
     protected function back(object $parsedRedirect, object $input): SimpleCommandDraft

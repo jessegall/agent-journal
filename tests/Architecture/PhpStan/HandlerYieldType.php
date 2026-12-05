@@ -23,17 +23,17 @@ final class HandlerYieldType implements ExpressionTypeResolverExtension
             return null;
         }
 
-        if (HandlerReplyParts::declaredResult($scope) === null) {
+        if (HandlerReplyPieces::declaredResult($scope) === null) {
             return null;
         }
 
-        $part = $scope->getType($expression->value);
-        $childResult = HandlerReplyParts::resultOf($part);
+        $piece = $scope->getType($expression->value);
+        $childResult = HandlerReplyPieces::resultOf($piece);
 
         if ($childResult !== null) {
             return $childResult;
         }
 
-        return HandlerReplyParts::repliesNull($part) ? new NullType() : null;
+        return HandlerReplyPieces::repliesNull($piece) ? new NullType() : null;
     }
 }

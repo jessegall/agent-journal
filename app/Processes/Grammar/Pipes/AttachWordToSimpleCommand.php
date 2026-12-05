@@ -32,7 +32,7 @@ final readonly class AttachWordToSimpleCommand extends PipelineAdapter
     {
         $word = $input->toParse->cursor()->word(AgentText::of('core.shell.word_missing'));
 
-        return $input->toParse->word($word, $input->parts->node, ! $input->parts->hasArguments());
+        return $input->toParse->word($word, $input->segments->node, ! $input->segments->hasArguments());
     }
 
     protected function back(object $parsedWord, object $input): SimpleCommandDraft

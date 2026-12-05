@@ -128,7 +128,7 @@ final class CancelPlanTest extends TestCase
 
         return $this->plans->startedPlan('Release')->withPlan('Release', fn (TestPlan $plan) => $plan
             ->addPhase('Work'))->withPhase('Work', fn (TestPhase $phase) => $phase
-            ->place(...$tasks))->planCalled('Release');
+            ->withTasks(...$tasks))->planCalled('Release');
     }
 
     private function taskIn(TaskStatus $status): Task

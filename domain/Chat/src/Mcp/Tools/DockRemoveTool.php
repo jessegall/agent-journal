@@ -22,13 +22,13 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsDestructive(true)]
 #[Name('dock_remove')]
 #[Dispatches(UndockSourceCommand::class)]
-#[Description('Undock a placement from your conversation, named with the type and source id dock_list gave it; the record itself stays. Answers removed, or unavailable when nothing was there.')]
+#[Description('Undock a entry from your conversation, named with the type and source id dock_list gave it; the record itself stays. Answers removed, or unavailable when nothing was there.')]
 final class DockRemoveTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
-            'placement_id' => $this->recordIdArgument($schema),
+            'entry_id' => $this->recordIdArgument($schema),
             'type' => $schema->string()->max(64)->required(),
             'source_id' => $schema->string()->max(255)->required(),
             'chat' => $this->optionalRecordIdArgument($schema),
@@ -38,11 +38,11 @@ final class DockRemoveTool extends JournalWriteTool
     protected function command(ToolArguments $arguments): UndockSourceCommand
     {
         $chat = $arguments->optionalString('chat');
-        $placementId = $arguments->ulid('placement_id');
+        $entryId = $arguments->ulid('entry_id');
         $type = $arguments->text('type');
         $sourceId = $arguments->text('source_id');
 
-        return new UndockSourceCommand($chat, $placementId, new DockIdentity($type, $sourceId));
+        return new UndockSourceCommand($chat, $entryId, new DockIdentity($type, $sourceId));
     }
 
     /**

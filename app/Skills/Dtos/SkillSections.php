@@ -6,7 +6,7 @@ namespace App\Skills\Dtos;
 
 use App\Skills\Data\SkillSection;
 use App\Skills\Exceptions\SkillSourceInvalid;
-use App\Skills\Support\Reads\Contracts\MarkdownPartReader;
+use App\Skills\Support\Reads\Contracts\MarkdownExcerptReader;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -36,10 +36,10 @@ final class SkillSections extends Dto
      *
      * @throws SkillSourceInvalid
      */
-    public function resolve(MarkdownPartReader $parts, SkillOwner $owner, string $name): array
+    public function resolve(MarkdownExcerptReader $pieces, SkillOwner $owner, string $name): array
     {
         if (is_string($this->source)) {
-            return $parts->sectionsOf($this->source, $owner, $name);
+            return $pieces->sectionsOf($this->source, $owner, $name);
         }
 
         return $this->source;

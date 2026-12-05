@@ -10,15 +10,15 @@ use App\Docker\Dtos\ExecState;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Data\RunEventBatch;
-use App\Processes\Data\RunPart;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Data\RunSegment;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\RunEventType;
+use App\Processes\Enums\SegmentEndType;
 
 /**
  * Reports to the journal what a watched run's supervisor sees, through the same commands a host reports a host run
- * with: its one part queued, started and ended, its output at each stream's offset, and that it still lives.
+ * with: its one segment queued, started and ended, its output at each stream's offset, and that it still lives.
  */
 final class WatchedRunReport
 {
@@ -49,20 +49,20 @@ final class WatchedRunReport
     public function __construct(
         private readonly JournalCommands $commands,
         private readonly string $runId,
-        private readonly PartKey $part,
+        private readonly SegmentKey $segment,
     ) {}
 
     public function queued(): void
     {
-        $this->send([$this->event(RunEventType::PartQueued)]);
+        $this->send([$this->event(RunEventType::SegmentQueued)]);
     }
 
     /**
-     * The part's command started inside the container named.
+     * The segment's command started inside the container named.
      */
     public function started(string $containerId): void
     {
-        $this->send([$this->event(RunEventType::PartStartedInside, ['host' => $containerId])]);
+        $this->send([$this->event(RunEventType::SegmentStartedInside, ['host' => $containerId])]);
     }
 
     public function output(OutputStream $stream, string $bytes): void
@@ -74,9 +74,9 @@ final class WatchedRunReport
             self::ENTRY,
             new RecordRunChunkCommand(
                 $this->runId,
-                $this->part->node,
-                $this->part->attempt,
-                $this->part->operation,
+                $this->segment->node,
+                $this->segment->attempt,
+                $this->segment->operation,
                 $stream,
                 $this->offsets[$stream->value] ?? 0,
                 $chunk,
@@ -90,7 +90,7 @@ final class WatchedRunReport
     }
 
     /**
-     * The part ended as Docker reports its exec, and the run with it; an exec Docker gives no exit code for ended
+     * The segment ended as Docker reports its exec, and the run with it; an exec Docker gives no exit code for ended
      * without one.
      */
     public function ended(ExecState $state, bool $isDrained): void
@@ -99,18 +99,18 @@ final class WatchedRunReport
 
         $end = $hasExited
             ? [
-                'end' => PartEndType::Exited,
+                'end' => SegmentEndType::Exited,
                 'code' => $state->exitCode,
             ]
             : [
-                'end' => PartEndType::Unavailable,
+                'end' => SegmentEndType::Unavailable,
                 'reason' => self::NO_EXIT_CODE,
             ];
 
         $runStatus = $hasExited ? $state->exitCode : self::UNKNOWN_STATUS;
 
         $this->send([
-            $this->event(RunEventType::PartEnded, [...$end, 'drained' => $isDrained]),
+            $this->event(RunEventType::SegmentEnded, [...$end, 'drained' => $isDrained]),
             $this->runEvent(RunEventType::RunFinished, ['code' => $runStatus]),
         ]);
     }
@@ -121,7 +121,7 @@ final class WatchedRunReport
     public function stoppedBeforeStart(string $reason): void
     {
         $this->send([
-            $this->event(RunEventType::PartStopped, ['reason' => $reason]),
+            $this->event(RunEventType::SegmentStopped, ['reason' => $reason]),
             $this->runEvent(RunEventType::RunStopped, ['reason' => $reason]),
         ]);
     }
@@ -132,7 +132,7 @@ final class WatchedRunReport
     public function failedToStart(string $reason): void
     {
         $this->send([
-            $this->event(RunEventType::PartStartFailed, ['reason' => $reason]),
+            $this->event(RunEventType::SegmentStartFailed, ['reason' => $reason]),
             $this->runEvent(RunEventType::RunFinished, ['code' => self::NOT_STARTED_STATUS]),
         ]);
     }
@@ -143,7 +143,7 @@ final class WatchedRunReport
      */
     private function event(RunEventType $type, array $facts = []): array
     {
-        return $this->runEvent($type, ['part' => RunPart::of($this->part), ...$facts]);
+        return $this->runEvent($type, ['segment' => RunSegment::of($this->segment), ...$facts]);
     }
 
     /**

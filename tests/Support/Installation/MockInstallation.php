@@ -33,8 +33,8 @@ final readonly class MockInstallation
         $token = getenv('TEST_TOKEN') ?: 'alone';
         $installation = new self(sys_get_temp_dir()."/installation-{$token}-".bin2hex(random_bytes(6)));
 
-        foreach (['repository', 'installation/images', 'installation/secrets', 'state', 'mock'] as $part) {
-            File::makeDirectory("{$installation->folder}/{$part}", 0o755, true);
+        foreach (['repository', 'installation/images', 'installation/secrets', 'state', 'mock'] as $piece) {
+            File::makeDirectory("{$installation->folder}/{$piece}", 0o755, true);
         }
 
         File::copyDirectory(__DIR__.'/repository', $installation->repository());
@@ -212,11 +212,11 @@ final readonly class MockInstallation
     /**
      * Whether a download was asked for whose address holds the part.
      */
-    public function wasFetched(string $part): bool
+    public function wasFetched(string $piece): bool
     {
         $log = "{$this->folder}/mock/requests.log";
 
-        return File::exists($log) && str_contains(File::get($log), $part);
+        return File::exists($log) && str_contains(File::get($log), $piece);
     }
 
     /**

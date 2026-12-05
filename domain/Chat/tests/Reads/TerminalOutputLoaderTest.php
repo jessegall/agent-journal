@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Reads;
 
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use Domain\Chat\Data\RunInput;
 use Domain\Chat\Data\TerminalOutputData;
@@ -27,7 +27,7 @@ final class TerminalOutputLoaderTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Builder')->actAs('Builder')
             ->processRun('Count', 'seq 2')
-            ->runningPart('Count', new PartKey(1, 1, 'seq'))
+            ->runningSegment('Count', new SegmentKey(1, 1, 'seq'))
             ->processRunCalled('Count');
         $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'seq', OutputStream::Stdout, 0, base64_encode("1\n2\n")));
         $this->journal->actAs('Owner');
@@ -42,7 +42,7 @@ final class TerminalOutputLoaderTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Builder')->actAs('Builder')
             ->processRun('Python', 'python count.py')
-            ->runningPart('Python', new PartKey(1, 1, 'python'))
+            ->runningSegment('Python', new SegmentKey(1, 1, 'python'))
             ->processRunCalled('Python');
         $missing = base64_encode("sh: python: not found\n");
         $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'python', OutputStream::Stderr, 0, $missing));
@@ -58,7 +58,7 @@ final class TerminalOutputLoaderTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Builder')->actAs('Builder')
             ->processRun('Build', 'make')
-            ->runningPart('Build', new PartKey(1, 1, 'make'))
+            ->runningSegment('Build', new SegmentKey(1, 1, 'make'))
             ->processRunCalled('Build');
         $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'make', OutputStream::Stdout, 0, base64_encode("built\n")));
         $this->journal->run(new RecordRunChunkCommand($run->id, 1, 1, 'make', OutputStream::Stderr, 0, base64_encode("warned\n")));

@@ -8,7 +8,7 @@ use App\Projects\Dtos\ProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -120,7 +120,7 @@ final readonly class ProjectExportCatalogue
             }
         }
 
-        $this->files->append(FilePath::in(Place::Project, $this->requested), "{$id} {$hostPath}\n");
+        $this->files->append(FilePath::in(RootFolder::Project, $this->requested), "{$id} {$hostPath}\n");
     }
 
     /**
@@ -130,7 +130,7 @@ final readonly class ProjectExportCatalogue
      */
     private function managedIds(): array
     {
-        $file = FilePath::in(Place::Project, $this->managed);
+        $file = FilePath::in(RootFolder::Project, $this->managed);
         $lines = explode("\n", $this->files->readWhenPresent($file)->getOrElse(''));
 
         return array_values(array_filter($lines, fn (string $line) => $line !== ''));
@@ -146,7 +146,7 @@ final readonly class ProjectExportCatalogue
             return;
         }
 
-        $this->files->append(FilePath::in(Place::Project, $this->managed), "{$id}\n");
+        $this->files->append(FilePath::in(RootFolder::Project, $this->managed), "{$id}\n");
     }
 
     /**
@@ -162,7 +162,7 @@ final readonly class ProjectExportCatalogue
      */
     private function exportsIn(string $path): array
     {
-        $list = FilePath::in(Place::Project, $path);
+        $list = FilePath::in(RootFolder::Project, $path);
 
         if (! $this->files->exists($list)) {
             return [];
@@ -172,8 +172,8 @@ final readonly class ProjectExportCatalogue
         $exports = [];
 
         foreach ($lines as $line) {
-            if (preg_match('/^([a-z0-9][a-z0-9-]*) (\/.*)$/', trim($line), $parts) === 1) {
-                $exports[] = new ProjectExport($parts[1], $parts[2], "{$this->daemonRoot}/{$parts[1]}");
+            if (preg_match('/^([a-z0-9][a-z0-9-]*) (\/.*)$/', trim($line), $pieces) === 1) {
+                $exports[] = new ProjectExport($pieces[1], $pieces[2], "{$this->daemonRoot}/{$pieces[1]}");
             }
         }
 

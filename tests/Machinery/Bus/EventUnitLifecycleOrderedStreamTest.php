@@ -92,7 +92,7 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
         $this->assertSame(['M one', 'L middle', 'M two'], $this->released);
     }
 
-    public function test_a_transaction_listeners_staged_occurrence_releases_after_the_commit_in_its_place(): void
+    public function test_a_transaction_listeners_staged_occurrence_releases_after_the_commit_in_its_location(): void
     {
         $this->useRequired([RowRenamed::class => [StagesProgress::class.'@handle']]);
         [$first, $second] = [$this->row(), $this->row()];

@@ -6,7 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\MoveOutput\MoveOutputCommand;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
@@ -41,7 +41,7 @@ final class MoveOutputTest extends TestCase
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Tests', 'php artisan test')
-            ->runningPart('Tests', new PartKey(1, 1, 'php'))
+            ->runningSegment('Tests', new SegmentKey(1, 1, 'php'))
             ->processRunCalled('Tests');
         $run->recordSpawn();
         $number = ProcessOutput::create($run)->number;

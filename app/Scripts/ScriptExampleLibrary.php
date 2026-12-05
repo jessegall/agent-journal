@@ -8,7 +8,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Data\ScriptExample;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 final readonly class ScriptExampleLibrary
 {
@@ -19,7 +19,7 @@ final readonly class ScriptExampleLibrary
      */
     public function all(): array
     {
-        $path = FilePath::in(Place::Project, 'resources/scripts/examples.json');
+        $path = FilePath::in(RootFolder::Project, 'resources/scripts/examples.json');
         $entries = $this->files->readJson($path);
 
         return array_values(ScriptExample::collect($entries));

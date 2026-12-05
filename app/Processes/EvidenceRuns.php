@@ -86,7 +86,7 @@ final readonly class EvidenceRuns
 
     /**
      * The evidence run of a permit, started once: the same request id returns the run it already made; a fresh start
-     * checks the runner's current permissions on every classified part first, so a permit issued before the runner's
+     * checks the runner's current permissions on every classified segment first, so a permit issued before the runner's
      * authority narrowed starts nothing.
      *
      * @throws EvidencePermitRefused
@@ -168,8 +168,8 @@ final readonly class EvidenceRuns
 
         $permissions = $this->permissions->forActor($runner);
 
-        foreach ($classification->parts as $part) {
-            if (! $permissions->admits($classification->requiredClasses(), $classification->argvOf($part))) {
+        foreach ($classification->segments as $segment) {
+            if (! $permissions->admits($classification->requiredClasses(), $classification->argvOf($segment))) {
                 throw EvidencePermitRefused::beyondRole();
             }
         }

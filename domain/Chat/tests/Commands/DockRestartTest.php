@@ -11,7 +11,7 @@ use Domain\Chat\Commands\DockRestart\DockRestartCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -24,7 +24,7 @@ final class DockRestartTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['dock_placements', 'chat_messages', 'agent_restarts', 'agent_stacks', 'shell_receipts'];
+    private const array TABLES = ['dock_entries', 'chat_messages', 'agent_restarts', 'agent_stacks', 'shell_receipts'];
 
     public function test_the_restart_docks_with_one_chat_mark(): void
     {
@@ -36,7 +36,7 @@ final class DockRestartTest extends TestCase
 
         $this->journal->asOwner(new DockRestartCommand($restartId));
 
-        $docked = DockPlacement::query()->where('inbox_id', $chat)->where('dockable_id', $restartId)->sole();
+        $docked = DockEntry::query()->where('inbox_id', $chat)->where('dockable_id', $restartId)->sole();
         $mark = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $restartId)->sole();
         $this->assertSame(AgentRestart::linkType(), $docked->dockable_type);
         $this->assertSame(ChatMessageType::Event, $mark->type);

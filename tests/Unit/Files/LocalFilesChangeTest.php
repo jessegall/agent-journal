@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FolderTooDeep;
 use RuntimeException;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**
- * The funnel removes files and bounded folder trees without following links, links and moves within a place, holds a
+ * The funnel removes files and bounded folder trees without following links, links and moves within a root folder, holds a
  * lock for the length of a closure, and removes a scratch file however its work ends.
  */
 final class LocalFilesChangeTest extends TestCase
 {
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     private string $project;
 
@@ -30,8 +30,8 @@ final class LocalFilesChangeTest extends TestCase
     {
         parent::setUp();
 
-        $this->project = $this->placeInTemporaryFolder(Place::Project);
-        $this->temporary = $this->placeInTemporaryFolder(Place::Temporary);
+        $this->project = $this->useTemporaryFolderFor(RootFolder::Project);
+        $this->temporary = $this->useTemporaryFolderFor(RootFolder::Temporary);
     }
 
     public function test_deleting_a_missing_file_is_no_failure(): void
@@ -80,13 +80,13 @@ final class LocalFilesChangeTest extends TestCase
         $this->assertSame('kept', file_get_contents("{$this->project}/elsewhere/keep.md"));
     }
 
-    public function test_a_link_to_another_place_is_refused(): void
+    public function test_a_link_to_another_root_folder_is_refused(): void
     {
         file_put_contents("{$this->temporary}/x.txt", 'x');
 
-        $this->expectExceptionObject(LinkLeavesPlace::from($this->path('pointer')->label()));
+        $this->expectExceptionObject(LinkLeavesRootFolder::from($this->path('pointer')->label()));
 
-        $this->files()->link($this->path('pointer'), FilePath::in(Place::Temporary, 'x.txt'));
+        $this->files()->link($this->path('pointer'), FilePath::in(RootFolder::Temporary, 'x.txt'));
     }
 
     public function test_a_link_then_a_move_swaps_the_active_link_in_one_step(): void
@@ -154,7 +154,7 @@ final class LocalFilesChangeTest extends TestCase
         }, RuntimeException::class);
 
         $this->assertInstanceOf(FilePath::class, $scratch);
-        $this->assertSame(Place::Temporary, $scratch->place);
+        $this->assertSame(RootFolder::Temporary, $scratch->rootFolder);
         $this->assertFileDoesNotExist("{$this->temporary}/{$scratch->relative}");
     }
 
@@ -165,6 +165,6 @@ final class LocalFilesChangeTest extends TestCase
 
     private function path(string $relative): FilePath
     {
-        return FilePath::in(Place::Project, $relative);
+        return FilePath::in(RootFolder::Project, $relative);
     }
 }

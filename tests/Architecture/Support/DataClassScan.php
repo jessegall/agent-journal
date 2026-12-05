@@ -32,10 +32,10 @@ final readonly class DataClassScan implements FileScan
         $found = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Namespace_::class) as $namespace) {
-            $parts = $namespace->name?->getParts() ?? [];
-            $folder = array_values(array_intersect($parts, self::FOLDERS));
+            $pieces = $namespace->name?->getParts() ?? [];
+            $folder = array_values(array_intersect($pieces, self::FOLDERS));
 
-            if ($folder === [] || self::isSupportFolder($parts)) {
+            if ($folder === [] || self::isSupportFolder($pieces)) {
                 continue;
             }
 
@@ -48,7 +48,7 @@ final readonly class DataClassScan implements FileScan
 
                 $found[] = [
                     'line' => $class->getStartLine(),
-                    'class' => implode('\\', $parts).'\\'.$class->name->toString(),
+                    'class' => implode('\\', $pieces).'\\'.$class->name->toString(),
                     'folder' => $folder[0],
                 ];
             }
@@ -60,12 +60,12 @@ final readonly class DataClassScan implements FileScan
     /**
      * Whether the namespace is a Data folder's support folder, such as App\\Data\\Casts.
      *
-     * @param  list<string>  $parts
+     * @param  list<string>  $pieces
      */
-    private static function isSupportFolder(array $parts): bool
+    private static function isSupportFolder(array $pieces): bool
     {
-        $dataAt = array_search('Data', $parts, true);
-        $next = $dataAt === false ? null : ($parts[$dataAt + 1] ?? null);
+        $dataAt = array_search('Data', $pieces, true);
+        $next = $dataAt === false ? null : ($pieces[$dataAt + 1] ?? null);
 
         return in_array($next, self::SUPPORT_FOLDERS, true);
     }

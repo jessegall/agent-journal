@@ -5,7 +5,7 @@ readonly name: string,
 readonly summary: string,
 readonly steps: SequenceStepData[],
 };
-export type SequenceEditorPartData = {
+export type SequenceEditorSectionData = {
 readonly name: string,
 readonly steps: SequenceStepData[],
 readonly saveAddress: string,
@@ -57,6 +57,6 @@ readonly doneWhen: string,
 };
 export type SequencesPage = {
 readonly chosen?: SequenceDetail,
-readonly editor?: SequenceEditorPartData,
+readonly editor?: SequenceEditorSectionData,
 layout: ListPageLayoutData,
 };

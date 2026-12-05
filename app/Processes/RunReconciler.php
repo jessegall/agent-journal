@@ -6,12 +6,12 @@ namespace App\Processes;
 
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use Carbon\CarbonImmutable;
 
 /**
- * Settles runs whose supervisor fell silent: after a minute without a heartbeat every part not yet ended is lost with
+ * Settles runs whose supervisor fell silent: after a minute without a heartbeat every segment not yet ended is lost with
  * an incomplete capture, never inferred a success. A lost attempt records Unknown provisionally, so a late signed
  * result may still correct it.
  */
@@ -40,11 +40,11 @@ final readonly class RunReconciler
                 continue;
             }
 
-            $parts = $run->parts()->limit(ProcessRun::PART_LIMIT)->get();
-            $open = $parts->reject(fn (PartRun $part) => $part->lifecycle->isFinal());
+            $segments = $run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get();
+            $open = $segments->reject(fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
 
-            foreach ($open as $part) {
-                $part->lose();
+            foreach ($open as $segment) {
+                $segment->lose();
             }
 
             $run->markLost();

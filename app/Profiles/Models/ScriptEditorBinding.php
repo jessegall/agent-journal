@@ -235,9 +235,9 @@ final class ScriptEditorBinding extends JournalModel implements ReadableModel
         return self::query()->ofInbox($inbox)->exists();
     }
 
-    public static function hasCurrentInbox(string $placement, string $owner, string $inbox): bool
+    public static function hasCurrentInbox(string $position, string $owner, string $inbox): bool
     {
-        return self::query()->whereKey($placement)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
+        return self::query()->whereKey($position)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
     }
 
     /**

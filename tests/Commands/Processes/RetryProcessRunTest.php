@@ -12,12 +12,12 @@ use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
 use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
 use App\Processes\Dtos\ExecutionContext;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\RetryRefused;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -36,7 +36,7 @@ final class RetryProcessRunTest extends TestCase
 
     private ProcessRun $run;
 
-    private PartRun $part;
+    private SegmentRun $segment;
 
     protected function setUp(): void
     {
@@ -50,8 +50,8 @@ final class RetryProcessRunTest extends TestCase
         $admission = $admissions->admit('cat composer.json', ShellDialect::Bash, $context, 'key-1');
         $this->run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($admission->runId());
         $this->run->consumeFor('test-key', (string) config('app.key'));
-        $this->part = PartRun::create($this->run, new PartKey(1, 1, 'cat'));
-        $this->part->start('host', 1);
+        $this->segment = SegmentRun::create($this->run, new SegmentKey(1, 1, 'cat'));
+        $this->segment->start('host', 1);
     }
 
     public function test_a_retry_admits_the_same_line_as_a_new_run_and_the_lost_one_stays_lost(): void

@@ -79,22 +79,22 @@ final class ShellTree extends Data
      *
      * @return list<ShellNode>
      */
-    public function executableParts(): array
+    public function executableSegments(): array
     {
-        $parts = [];
+        $segments = [];
         $pending = [$this->root];
 
         while ($pending !== []) {
             $node = $this->node(array_shift($pending));
 
             if ($node->type->isExecutable()) {
-                $parts[] = $node;
+                $segments[] = $node;
             }
 
             array_unshift($pending, ...$node->children);
         }
 
-        return $parts;
+        return $segments;
     }
 
     /**

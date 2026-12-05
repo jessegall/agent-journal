@@ -12,7 +12,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses application and domain code.')]
 final class StatePushesTest extends TestCase
 {
-    public function test_states_and_stack_machinery_state_placement(): void
+    public function test_states_and_stack_machinery_state_location(): void
     {
         $findings = [];
 

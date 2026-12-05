@@ -34,13 +34,13 @@ function sectionFaults(string $source, Class_ $class, array $order, Closure $met
     for ($line = $class->getStartLine(); $line <= $class->getEndLine(); $line++) {
         if (preg_match(MARKER, $lines[$line - 1], $match) === 1) {
             $name = $match[1];
-            $place = array_search($name, $order, true);
+            $location = array_search($name, $order, true);
 
-            if ($place === false) {
+            if ($location === false) {
                 $faults[] = "{$line}\tunknown section {$name}";
             } elseif (in_array($name, $seen, true)) {
                 $faults[] = "{$line}\tsection {$name} written twice";
-            } elseif ($seen !== [] && $place < array_search(end($seen), $order, true)) {
+            } elseif ($seen !== [] && $location < array_search(end($seen), $order, true)) {
                 $faults[] = "{$line}\tsection {$name} comes before ".end($seen);
             }
 

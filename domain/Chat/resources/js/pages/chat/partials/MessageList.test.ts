@@ -113,7 +113,7 @@ function markEntry(id: string, header: DockHeader): ChatEntryData {
         createdAt: "2026-11-22T13:04:00Z",
         event: {
             version: 1,
-            placementId: `p-${id}`,
+            entryId: `p-${id}`,
             source: { type: "chat.activity-mark", id },
             accessibleName: header.title,
             header,

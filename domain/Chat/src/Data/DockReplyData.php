@@ -10,7 +10,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A dock's answer as the browser reads it: its outcome and the placement, when there is one.
+ * A dock's answer as the browser reads it: its outcome and the entry, when there is one.
  */
 #[TypeScript]
 final class DockReplyData extends Data
@@ -18,6 +18,6 @@ final class DockReplyData extends Data
     public function __construct(
         public readonly DockOutcome $outcome,
         #[Ulid]
-        public readonly string|null $placementId,
+        public readonly string|null $entryId,
     ) {}
 }

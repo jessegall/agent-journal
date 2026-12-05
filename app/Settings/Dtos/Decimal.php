@@ -43,7 +43,7 @@ final class Decimal extends Dto
         try {
             return new self($this->number()->toScale($scale)->toString());
         } catch (RoundingNecessaryException $cause) {
-            throw DecimalInvalid::tooManyPlaces($scale, previous: $cause);
+            throw DecimalInvalid::tooManyDecimals($scale, previous: $cause);
         }
     }
 

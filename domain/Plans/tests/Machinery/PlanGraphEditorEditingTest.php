@@ -59,9 +59,9 @@ final class PlanGraphEditorEditingTest extends TestCase
             ->plan('Ship', title: 'Ship the graph')
             ->withPlan('Ship', fn (TestPlan $plan) => $plan
                 ->addPhase('Design')->withPhase('Design', fn (TestPhase $phase) => $phase
-                ->place($this->tasks['design']->assignmentIdentity()))->addPhase('Build'))
+                ->withTasks($this->tasks['design']->assignmentIdentity()))->addPhase('Build'))
             ->withPhase('Build', fn (TestPhase $phase) => $phase
-                ->place($this->tasks['build']->assignmentIdentity(), $this->tasks['ship']->assignmentIdentity()))
+                ->withTasks($this->tasks['build']->assignmentIdentity(), $this->tasks['ship']->assignmentIdentity()))
             ->planCalled('Ship');
 
         $this->wait('ship', 'design');

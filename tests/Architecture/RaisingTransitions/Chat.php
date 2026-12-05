@@ -7,7 +7,7 @@ declare(strict_types=1);
  * model (ModelRaiseCallerTest).
  */
 return [
-    'DockPlacement::create',
-    'DockPlacement::remove',
+    'DockEntry::create',
+    'DockEntry::remove',
     'ActivityMark::show',
 ];

@@ -12,7 +12,7 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
-use Domain\Chat\Contracts\Docking\DockPart;
+use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Support\Cards\Button;
 use Domain\Chat\Support\Cards\CountedProgress;
@@ -44,29 +44,29 @@ final readonly class SummaryDockable implements Dockable
     public function composeDockCard(CardContext $context): DockCard
     {
         $header = new DockHeader($this->summary->title, $this->icon, $this->state(), $this->details());
-        $parts = [];
+        $elements = [];
 
         foreach ($this->summary->lines as $line) {
-            $parts[] = self::line($line);
+            $elements[] = self::line($line);
         }
 
         $progress = $this->summary->progress;
 
         if ($progress !== null) {
-            $parts[] = new CountedProgress('progress', $progress->finished, $progress->total);
+            $elements[] = new CountedProgress('progress', $progress->finished, $progress->total);
         }
 
         foreach ($this->openPage($context) as $permitted) {
-            $parts[] = new Button('open', 'Open', Emphasis::Primary, $permitted);
+            $elements[] = new Button('open', 'Open', Emphasis::Primary, $permitted);
         }
 
-        return DockCard::ofParts($header, ...$parts);
+        return DockCard::ofElements($header, ...$elements);
     }
 
     /**
      * How long the record ran, when it has a period.
      *
-     * @return list<DockPart>
+     * @return list<DockElement>
      */
     private function details(): array
     {
@@ -112,7 +112,7 @@ final readonly class SummaryDockable implements Dockable
     /**
      * A line alone, or beside where it stands when it is a step.
      */
-    private static function line(SummaryLine $line): DockPart
+    private static function line(SummaryLine $line): DockElement
     {
         if ($line->standing === null) {
             return new Subtitle($line->key, $line->text);

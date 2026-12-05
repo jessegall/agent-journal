@@ -130,10 +130,10 @@ final class DockDefinitionsTest extends TestCase
 
         $this->assertSame(Icon::Plan, $card->header->icon);
         $this->assertSame('Working', $card->header->state?->text);
-        $this->assertSame(['duration'], array_map(fn ($part) => $part->key(), $card->header->details));
+        $this->assertSame(['duration'], array_map(fn ($piece) => $piece->key(), $card->header->details));
         $this->assertSame(
             ['holder', 'step-0', 'progress', 'open'],
-            array_map(fn ($part) => $part->key(), $card->root->children()),
+            array_map(fn ($piece) => $piece->key(), $card->root->children()),
         );
     }
 

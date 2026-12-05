@@ -21,7 +21,7 @@ use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Comments\Data\CommentDetails;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentLocation;
-use Domain\Comments\Data\RecordCommentsPartData;
+use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Data\RecordReadsData;
 use Domain\Comments\Data\TextCommentLocation;
@@ -77,7 +77,7 @@ final class CommentsDomain extends Domain implements
                 CommentType::class,
                 CommentPolicy::class,
                 RecordReadsData::class,
-                RecordCommentsPartData::class,
+                RecordCommentsSectionData::class,
             )
             ->build();
     }

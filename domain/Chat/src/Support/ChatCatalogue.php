@@ -95,11 +95,11 @@ final readonly class ChatCatalogue
         $this->inboxes->assertCanEdit($inboxId);
     }
 
-    public function assertEditorAccess(string $inbox, string $placement): void
+    public function assertEditorAccess(string $inbox, string $position): void
     {
         $viewer = $this->actors->actor();
 
-        if (! $viewer->isUser() || ! ScriptEditorBinding::hasCurrentInbox($placement, $viewer->id, $inbox)
+        if (! $viewer->isUser() || ! ScriptEditorBinding::hasCurrentInbox($position, $viewer->id, $inbox)
             || ! InboxMember::isAttached($inbox, $viewer)) {
             throw ChatUnavailable::notAttached($inbox);
         }

@@ -12,7 +12,7 @@ use App\Drivers\Inputs\Dtos\StopDetails;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
-use App\States\Decisions\Contracts\ReplyPart;
+use App\States\Decisions\Contracts\ReplyPiece;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\HookIdentity;
@@ -43,9 +43,9 @@ final readonly class StopRequested implements HookInput
     }
 
     /**
-     * @return ReplyPart|Command<mixed>|Event|AgentState|Generator<int, ReplyPart|Command<mixed>|Event|AgentState>|null
+     * @return ReplyPiece|Command<mixed>|Event|AgentState|Generator<int, ReplyPiece|Command<mixed>|Event|AgentState>|null
      */
-    public function replyBy(HookHandler $state): ReplyPart|Command|Event|AgentState|Generator|null
+    public function replyBy(HookHandler $state): ReplyPiece|Command|Event|AgentState|Generator|null
     {
         return $state->onStopRequested($this);
     }

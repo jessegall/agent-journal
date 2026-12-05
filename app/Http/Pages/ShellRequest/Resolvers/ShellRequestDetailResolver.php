@@ -10,9 +10,9 @@ use App\Processes\Data\ProvenBranch;
 use App\Processes\Data\ReaderProofData;
 use App\Processes\Data\RequestListItemData;
 use App\Processes\Data\SampleData;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
+use App\Processes\Models\SegmentRun;
 use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Shell\Data\ShellClassSet;
@@ -35,7 +35,7 @@ final class ShellRequestDetailResolver extends Resolver
 
     private const int SAMPLES = 20;
 
-    private const int PARTS = 50;
+    private const int SEGMENTS = 50;
 
     private const int READERS = 20;
 
@@ -140,21 +140,21 @@ final class ShellRequestDetailResolver extends Resolver
 
     private function sampleOf(EvidencePermit $permit): SampleData
     {
-        $parts = $this->parts($permit);
+        $segments = $this->segments($permit);
 
-        return SampleData::fromPermit($permit, $parts);
+        return SampleData::fromPermit($permit, $segments);
     }
 
     /**
      * @return list<string>
      */
-    private function partsOf(string $runId): array
+    private function segmentsOf(string $runId): array
     {
-        $parts = PartRun::query()->ofProcessRun($runId)->limit(self::PARTS)->get();
+        $segments = SegmentRun::query()->ofProcessRun($runId)->limit(self::SEGMENTS)->get();
 
-        $lines = $parts->map(
-            fn (PartRun $part) => "{$part->operation}: {$part->lifecycle->value}, end {$part->end_type->value}"
-                .($part->end->hasStatus() ? " {$part->end_code}" : '').", capture {$part->capture_state->value}",
+        $lines = $segments->map(
+            fn (SegmentRun $segment) => "{$segment->operation}: {$segment->lifecycle->value}, end {$segment->end_type->value}"
+                .($segment->end->hasStatus() ? " {$segment->end_code}" : '').", capture {$segment->capture_state->value}",
         );
 
         return array_values($lines->all());
@@ -212,12 +212,12 @@ final class ShellRequestDetailResolver extends Resolver
     /**
      * @return list<string>
      */
-    private function parts(EvidencePermit $permit): array
+    private function segments(EvidencePermit $permit): array
     {
         if ($permit->process_run_id === null) {
             return [];
         }
 
-        return $this->partsOf($permit->process_run_id);
+        return $this->segmentsOf($permit->process_run_id);
     }
 }

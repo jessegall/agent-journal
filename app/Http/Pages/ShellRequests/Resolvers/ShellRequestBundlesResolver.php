@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Processes\Data\BundleListPartData;
+use App\Processes\Data\BundleListSectionData;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ProjectRules;
 use App\Shell\ShellRuleRegistry;
 
 /**
- * @extends Resolver<BundleListPartData>
+ * @extends Resolver<BundleListSectionData>
  */
 final class ShellRequestBundlesResolver extends Resolver
 {
@@ -21,7 +21,7 @@ final class ShellRequestBundlesResolver extends Resolver
         private readonly ProjectRules $approved,
     ) {}
 
-    public function resolve(): BundleListPartData
+    public function resolve(): BundleListSectionData
     {
         $activated = $this->approved->approvedBundles();
 
@@ -30,7 +30,7 @@ final class ShellRequestBundlesResolver extends Resolver
             fn (RuleBundle $bundle) => $this->isUnapproved($bundle, $activated),
         );
 
-        return BundleListPartData::from(['items' => array_values($waiting)]);
+        return BundleListSectionData::from(['items' => array_values($waiting)]);
     }
 
     /**

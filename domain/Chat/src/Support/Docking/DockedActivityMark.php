@@ -34,9 +34,9 @@ final readonly class DockedActivityMark implements Dockable
         $state = new StateLabel('state', $shown->status, $shown->tone, $shown->state);
         $header = new DockHeader($shown->line, $shown->icon, $state, [], $shown->width, $shown->value);
 
-        $parts = $this->contents->partsOf($shown);
+        $pieces = $this->contents->elementsOf($shown);
         $inspected = $this->contents->destinationOf($shown);
 
-        return DockCard::named($header, Stack::root(...$parts), $inspected);
+        return DockCard::named($header, Stack::root(...$pieces), $inspected);
     }
 }

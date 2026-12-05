@@ -166,7 +166,7 @@ readonly component: PageComponentData,
 export type ChatRowsInput = {
 readonly inboxId: string,
 readonly beforeId: string | null,
-readonly editorPlacement: string | null,
+readonly editorPosition: string | null,
 };
 export type ChatRowsPageData = {
 readonly entries: ChatEntryData[],
@@ -214,19 +214,7 @@ readonly title: string,
 readonly userIds: string[],
 };
 export type DeliveryStatus = 'sent' | 'arrived' | 'read' | 'failed';
-export type DockInput = {
-readonly inboxId: string,
-readonly type: string,
-readonly id: string,
-readonly presentation: string,
-};
-export type DockOutcome = 'added' | 'present' | 'removed' | 'unavailable';
-export type DockPageData = {
-readonly cards: DockCardEnvelope[],
-readonly more: string,
-readonly hasMore: boolean,
-};
-export type DockPlacementResource = {
+export type DockEntryResource = {
 readonly id: string,
 readonly projectId: string | null,
 readonly inboxId: string,
@@ -239,26 +227,39 @@ readonly assignedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type DockInput = {
+readonly inboxId: string,
+readonly type: string,
+readonly id: string,
+readonly presentation: string,
+};
+export type DockOutcome = 'added' | 'present' | 'removed' | 'unavailable';
+export type DockPageData = {
+readonly cards: DockCardEnvelope[],
+readonly more: string,
+readonly hasMore: boolean,
+};
 export type DockReplyData = {
 readonly outcome: DockOutcome,
-readonly placementId: string | null,
+readonly entryId: string | null,
 };
 export type DockedStatus = 'shown' | 'unavailable';
 export type EarlierOutputData = {
 readonly runId: string,
-readonly partId: string,
+readonly segmentId: string,
 readonly streams: OutputStream[],
 readonly before: number,
 };
+export type ElementType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button' | 'rich-text';
 export type FoldedChatsInput = {
 readonly agentIds: string[],
 };
 export type LaterOutputData = {
 readonly runId: string,
-readonly partId: string,
+readonly segmentId: string,
 readonly starts: StreamPositionData[],
 };
-export type MarkPlacement = 'line' | 'docked';
+export type MarkPosition = 'line' | 'docked';
 export type MarkSubjectType = 'skill';
 export type MessageEntryData = {
 readonly id: string,
@@ -304,7 +305,6 @@ readonly stream: OutputStream,
 readonly lines: string[],
 readonly isLastLineOpen: boolean,
 };
-export type PartType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button' | 'rich-text';
 export type ParticipantData = {
 readonly actor: string,
 readonly label: string,
@@ -342,7 +342,7 @@ readonly replaceAddress: string | null,
 readonly removeAddress: string | null,
 readonly isStopped: boolean,
 readonly chat?: ChatData,
-readonly placement: string | null,
+readonly position: string | null,
 };
 export type StartPairInput = {
 readonly agentId: string,
@@ -388,7 +388,7 @@ readonly later: LaterOutputData | null,
 };
 export type UndockInput = {
 readonly inboxId: string,
-readonly placementId: string,
+readonly entryId: string,
 readonly type: string,
 readonly id: string,
 };

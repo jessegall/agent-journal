@@ -125,14 +125,14 @@ final class EventPayloads
             EvidenceFoundInvalid::class => [
                 'fields' => [
                     'resultId' => 'string',
-                    'partRunId' => 'string',
+                    'segmentRunId' => 'string',
                     'actor' => ActorIdentity::class,
                     'codes' => 'array',
                 ],
             ],
             OutputChunkCommitted::class => [
                 'fields' => [
-                    'partRunId' => 'string',
+                    'segmentRunId' => 'string',
                     'stream' => 'string',
                     'offset' => 'int',
                     'length' => 'int',

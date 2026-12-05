@@ -48,7 +48,7 @@ use App\Setups\WelcomeSetup;
 use App\States\Data\StackTarget;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -70,7 +70,7 @@ use Tests\Support\TestProjects;
 /**
  * The start position of a test, written as the journal it needs: its owner, other users and agents, each with the
  * default inbox the journal gives it, and who acts; each call makes its rows at once, and run() sends a command as
- * the actor in place, under a request key of its own.
+ * the actor set for it, under a request key of its own.
  */
 final class TestJournal
 {
@@ -442,7 +442,7 @@ final class TestJournal
     {
         $account = $this->accountCalled($label);
         $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
-        $this->app->make(Files::class)->write(FilePath::in(Place::Accounts, "{$account->id}/{$file}"), '{}');
+        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Accounts, "{$account->id}/{$file}"), '{}');
 
         return $this;
     }
@@ -510,7 +510,7 @@ final class TestJournal
     {
         $list = 'storage/framework/testing/asked-exports-'.Str::lower(Str::random(8)).'.list';
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}\n", array_keys($folders), $folders);
-        $this->app->make(Files::class)->write(FilePath::in(Place::Project, $list), implode('', $lines));
+        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $list), implode('', $lines));
         $this->app['config']->set('project-exports.asked', $list);
 
         return $this;
@@ -581,7 +581,7 @@ final class TestJournal
         $search->start($name, '');
         $requestId = $search->current()?->id;
         $result = ['id' => $requestId, 'paths' => $paths, 'failedRoots' => [], 'shouldNarrow' => false];
-        $resultPath = FilePath::in(Place::Project, $folder.'/folder-search.result.json');
+        $resultPath = FilePath::in(RootFolder::Project, $folder.'/folder-search.result.json');
         $this->app->make(Files::class)->write($resultPath, json_encode($result, JSON_THROW_ON_ERROR));
 
         return $search->current() ?? throw new LogicException('The folder search has no request.');
@@ -605,7 +605,7 @@ final class TestJournal
     public function refuseRequestedFolders(string $reason): self
     {
         $refusal = 'storage/framework/testing/export-refusal-'.Str::lower(Str::random(8)).'.txt';
-        $this->app->make(Files::class)->write(FilePath::in(Place::Project, $refusal), "{$reason}\n");
+        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $refusal), "{$reason}\n");
         $this->app['config']->set('project-exports.refusal', $refusal);
 
         return $this;
@@ -620,7 +620,7 @@ final class TestJournal
     {
         $list = 'storage/framework/testing/project-exports-'.Str::lower(Str::random(8)).'.list';
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}", array_keys($folders), $folders);
-        $this->app->make(Files::class)->write(FilePath::in(Place::Project, $list), implode("\n", $lines)."\n");
+        $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $list), implode("\n", $lines)."\n");
         $this->app['config']->set('project-exports.list', $list);
 
         return $this;
@@ -758,7 +758,7 @@ final class TestJournal
     }
 
     /**
-     * Acts as no one: no user signed in and no actor in place.
+     * Acts as no one: no user signed in and no actor set.
      */
     public function asGuest(): self
     {
@@ -796,7 +796,7 @@ final class TestJournal
     }
 
     /**
-     * Puts back the actor the journal had in place, as after one of the journal's own requests; a request a test sends
+     * Puts back the actor the journal had set, as after one of the journal's own requests; a request a test sends
      * itself ends this way too.
      */
     public function reselect(): self
@@ -809,7 +809,7 @@ final class TestJournal
     /**
      * Agents known only by their id, with no agent row, work in the local project from here on.
      */
-    public function placeBareAgentsInLocalProject(): self
+    public function putBareAgentsInLocalProject(): self
     {
         $this->app->instance(AgentProjects::class, new LocalAgentProjects());
 
@@ -863,7 +863,7 @@ final class TestJournal
     }
 
     /**
-     * Moves the server clock useServerClockAt() put in place; Carbon stays where it is.
+     * Moves the server clock useServerClockAt() set; Carbon stays where it is.
      */
     public function moveServerClockTo(CarbonImmutable $later): self
     {

@@ -68,12 +68,12 @@ trait PublicationArguments
 
     private function source(string $reference): RecordIdentity
     {
-        $parts = explode(':', $reference, 2);
+        $pieces = explode(':', $reference, 2);
 
-        if (count($parts) !== 2) {
+        if (count($pieces) !== 2) {
             throw ToolArgumentInvalid::for('source_references', 'a list of record aliases and ids joined by a colon');
         }
 
-        return RecordIdentity::read($parts[0], strtolower($parts[1]));
+        return RecordIdentity::read($pieces[0], strtolower($pieces[1]));
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Text;
 
-use App\Support\Data\TextPart;
+use App\Support\Data\TextExcerpt;
 use App\Support\MarkdownText;
 use PHPUnit\Framework\TestCase;
 
@@ -43,9 +43,9 @@ final class SourceLineMarksTest extends TestCase
         $this->assertStringContainsString($this->opening('code', 9, 11), $html);
     }
 
-    public function test_a_part_keeps_the_line_numbers_of_the_whole_text(): void
+    public function test_an_excerpt_keeps_the_line_numbers_of_the_whole_text(): void
     {
-        $html = new TextPart(<<<'TEXT'
+        $html = new TextExcerpt(<<<'TEXT'
         ## Later
 
         Text.

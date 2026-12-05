@@ -7,7 +7,7 @@ namespace App\Support;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Skills\Exceptions\MarkdownInvalid;
-use App\Support\Data\TextPart;
+use App\Support\Data\TextExcerpt;
 use App\Support\Data\TextSelection;
 use App\Support\Exceptions\TextLineTooLong;
 use App\Support\Exceptions\TextMatchInvalid;
@@ -204,12 +204,12 @@ final readonly class MarkdownText
     }
 
     /**
-     * The selected lines, cut at TextPart's bound unless the whole is asked for; bullets and word matches keep their
+     * The selected lines, cut at TextExcerpt's bound unless the whole is asked for; bullets and word matches keep their
      * line numbers.
      *
      * @throws SectionMissing
      */
-    public function part(TextSelection $selection): TextPart
+    public function excerpt(TextSelection $selection): TextExcerpt
     {
         $lines = explode("\n", $this->text);
         $section = $this->selectedSection($selection);
@@ -234,28 +234,28 @@ final readonly class MarkdownText
     /**
      * @param  array<int, string>  $numbered
      */
-    private static function bounded(array $numbered, int $first, int $last, bool $isWholeText): TextPart
+    private static function bounded(array $numbered, int $first, int $last, bool $isWholeText): TextExcerpt
     {
         $taken = [];
         $bytes = 0;
 
         foreach ($numbered as $number => $line) {
             $full = ! $isWholeText
-                && (count($taken) >= TextPart::LINES || $bytes + strlen($line) + 1 > TextPart::BYTES);
+                && (count($taken) >= TextExcerpt::LINES || $bytes + strlen($line) + 1 > TextExcerpt::BYTES);
 
             if ($full && $taken === []) {
-                throw TextLineTooLong::at($number, TextPart::BYTES);
+                throw TextLineTooLong::at($number, TextExcerpt::BYTES);
             }
 
             if ($full) {
-                return new TextPart(implode("\n", $taken), $first, $number - 1, $number);
+                return new TextExcerpt(implode("\n", $taken), $first, $number - 1, $number);
             }
 
             $taken[] = $line;
             $bytes += strlen($line) + 1;
         }
 
-        return new TextPart(implode("\n", $taken), $first, $last, null);
+        return new TextExcerpt(implode("\n", $taken), $first, $last, null);
     }
 
     /**

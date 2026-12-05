@@ -432,10 +432,10 @@ abstract class ListPage extends PageObject implements ChildPageProvider
      */
     private function owner(): string|null
     {
-        $parts = explode('\\', static::class);
+        $pieces = explode('\\', static::class);
 
-        if ($parts[0] === 'Domain') {
-            return $parts[1];
+        if ($pieces[0] === 'Domain') {
+            return $pieces[1];
         }
 
         return null;

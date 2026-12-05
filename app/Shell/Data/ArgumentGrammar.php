@@ -203,7 +203,7 @@ final class ArgumentGrammar extends Data
 
     /**
      * The options a word holds: one option by name, a numeric count, a short option with its value attached (-n10), or
-     * a cluster of short flags (-la) where only the last may take the next word as its value. None when any part of
+     * a cluster of short flags (-la) where only the last may take the next word as its value. None when any segment of
      * the word is undeclared.
      *
      * @return list<OptionGrammar>

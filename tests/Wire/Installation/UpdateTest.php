@@ -202,11 +202,11 @@ final class UpdateTest extends TestCase
         );
     }
 
-    private function lastCallHolding(string $part): int
+    private function lastCallHolding(string $piece): int
     {
         $calls = $this->installation->docker->calls();
 
-        return array_key_last(array_filter($calls, fn (string $call): bool => str_contains($call, $part)));
+        return array_key_last(array_filter($calls, fn (string $call): bool => str_contains($call, $piece)));
     }
 
     public function test_an_install_prunes_unused_volumes_and_keeps_the_database(): void

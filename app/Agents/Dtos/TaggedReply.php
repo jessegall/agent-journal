@@ -50,10 +50,10 @@ final class TaggedReply extends Dto
      */
     public static function readFrom(string $words): self
     {
-        if (preg_match(self::TAG, trim($words), $parts) !== 1) {
+        if (preg_match(self::TAG, trim($words), $pieces) !== 1) {
             throw ReplyTagMissing::in($words);
         }
 
-        return new self($parts['inbox'], (int) $parts['number'], trim($parts['body']));
+        return new self($pieces['inbox'], (int) $pieces['number'], trim($pieces['body']));
     }
 }

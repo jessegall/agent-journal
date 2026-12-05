@@ -30,7 +30,7 @@ final class ImportRuleProposalsTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->placeBareAgentsInLocalProject();
+        $this->journal->putBareAgentsInLocalProject();
     }
 
     public function test_importing_a_declaration_file_creates_only_proposals(): void

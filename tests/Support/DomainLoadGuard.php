@@ -53,9 +53,9 @@ final class DomainLoadGuard
             return;
         }
 
-        [, $domain, $part] = [...explode('\\', $class), '', ''];
+        [, $domain, $piece] = [...explode('\\', $class), '', ''];
 
-        if ($part !== 'Tests' && ! in_array($domain, self::$booted, true)) {
+        if ($piece !== 'Tests' && ! in_array($domain, self::$booted, true)) {
             throw DomainNotBooted::for($class, $domain);
         }
     }

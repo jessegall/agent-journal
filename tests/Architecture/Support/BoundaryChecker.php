@@ -23,7 +23,7 @@ final readonly class BoundaryChecker
         'Database\\Factories\\',
     ];
 
-    private const string SHARED_PLACE = 'the core or the domain foundation';
+    private const string SHARED_LOCATION = 'the core or the domain foundation';
 
     /**
      * @param  list<DomainEntry>  $entries
@@ -65,7 +65,7 @@ final readonly class BoundaryChecker
     private function violationsOf(NameUse $use, bool $isStateListenerUse): array
     {
         $user = $this->domainHolding($use->file);
-        $userName = $user->name ?? self::SHARED_PLACE;
+        $userName = $user->name ?? self::SHARED_LOCATION;
 
         if (! $this->isDomainName($use->name)) {
             if ($user !== null
@@ -151,7 +151,7 @@ final readonly class BoundaryChecker
                 $use->file,
                 $use->line,
                 $name,
-                self::SHARED_PLACE,
+                self::SHARED_LOCATION,
                 $owner,
                 ViolationType::CompositionMisuse,
             );
@@ -171,7 +171,7 @@ final readonly class BoundaryChecker
         $violations = [];
 
         foreach ($calls as $call) {
-            $userName = $this->domainHolding($call->file)->name ?? self::SHARED_PLACE;
+            $userName = $this->domainHolding($call->file)->name ?? self::SHARED_LOCATION;
 
             if ($call->isEventNamedByString()) {
                 $violations[] = new Violation(
@@ -237,7 +237,7 @@ final readonly class BoundaryChecker
      */
     private function raisesCoreEventAgain(EventCall $call, string $userName): bool
     {
-        return $userName !== self::SHARED_PLACE && $call->raisesClassEvent() && $this->isCoreEvent($call->event);
+        return $userName !== self::SHARED_LOCATION && $call->raisesClassEvent() && $this->isCoreEvent($call->event);
     }
 
     /**
@@ -260,7 +260,7 @@ final readonly class BoundaryChecker
                 $use->file,
                 $use->line,
                 $use->name,
-                $user->name ?? self::SHARED_PLACE,
+                $user->name ?? self::SHARED_LOCATION,
                 $owner->name,
                 ViolationType::EventOutsideListener,
             ),

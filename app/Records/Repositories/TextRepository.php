@@ -12,7 +12,7 @@ use App\Records\Exceptions\TextSelectionRefused;
 use App\Records\Reads\Contracts\TextContent;
 use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
 use App\Support\Data\RecordIdentity;
-use App\Support\Data\TextPart;
+use App\Support\Data\TextExcerpt;
 use App\Support\Data\TextSelection;
 use App\Support\MarkdownText;
 use App\Support\Reads\Dtos\PageSize;
@@ -59,7 +59,7 @@ final readonly class TextRepository implements TextResolverContract
         );
     }
 
-    public function read(RecordIdentity $target, string $version, TextSelection $selection): TextPart
+    public function read(RecordIdentity $target, string $version, TextSelection $selection): TextExcerpt
     {
         if ($selection->isWholeText) {
             throw TextSelectionRefused::unbounded();
@@ -69,7 +69,7 @@ final readonly class TextRepository implements TextResolverContract
             throw TextSelectionRefused::filtered();
         }
 
-        return MarkdownText::body($this->textVersion($target, $version)->text)->part($selection);
+        return MarkdownText::body($this->textVersion($target, $version)->text)->excerpt($selection);
     }
 
     private function textVersion(RecordIdentity $target, string|null $version): TextVersion

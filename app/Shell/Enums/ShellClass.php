@@ -7,8 +7,8 @@ namespace App\Shell\Enums;
 use App\Agents\Enums\AccessType;
 
 /**
- * What one executable part may do. A part can hold several classes, and none implies
- * another: edit never implies write. An unknown part has no class of its own; it carries an unresolved fact instead.
+ * What one executable segment may do. A segment can hold several classes, and none implies
+ * another: edit never implies write. An unknown segment has no class of its own; it carries an unresolved fact instead.
  */
 enum ShellClass: string
 {

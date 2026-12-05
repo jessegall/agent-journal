@@ -9,7 +9,7 @@ use App\Http\Pages\Gateways\Resolvers\GatewayConfigureResolver;
 use App\Http\Pages\Gateways\Resolvers\GatewayRevisionsResolver;
 use App\Http\Pages\Gateways\Resolvers\SharingRunningResolver;
 use App\Http\Pages\PageObject;
-use App\Sharing\Data\GatewayConfigurePartData;
+use App\Sharing\Data\GatewayConfigureSectionData;
 use App\Sharing\Data\GatewayRevisionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -32,7 +32,7 @@ final class GatewaysPage extends PageObject
         #[DataCollectionOf(GatewayRevisionData::class), Resolver(GatewayRevisionsResolver::class)]
         public readonly array $revisions,
         #[Resolver(GatewayConfigureResolver::class)]
-        public readonly GatewayConfigurePartData $configure,
+        public readonly GatewayConfigureSectionData $configure,
     ) {}
 
     public function title(): string

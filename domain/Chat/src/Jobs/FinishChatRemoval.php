@@ -14,7 +14,7 @@ use App\Messages\Models\Upload;
 use App\Records\LinkRemoval;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,7 +74,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
     private function deleteUploads(Collection $uploads, LinkRemoval $links, Files $files): void
     {
         foreach ($uploads as $upload) {
-            $file = FilePath::in(Place::Uploads, $upload->stored_path);
+            $file = FilePath::in(RootFolder::Uploads, $upload->stored_path);
 
             $files->delete($file);
             $links->forgetModels([$upload]);

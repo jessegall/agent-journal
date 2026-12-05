@@ -9,13 +9,13 @@ use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Models\Agent;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Dtos\CapturedChunk;
-use App\Processes\Dtos\PartEnd;
-use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\SegmentEnd;
+use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
-use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Records\Enums\RecordRole;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
@@ -109,16 +109,16 @@ trait RunsAcmeRequests
             $this->start,
             new StartSampleCommand($this->requestId, $permit, "sample-{$status}"),
         );
-        $part = PartRun::create(
+        $segment = SegmentRun::create(
             ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId),
-            new PartKey(1, 1, 'acme verify'),
+            new SegmentKey(1, 1, 'acme verify'),
         );
-        $part->start('host', 1);
+        $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
-        $recorder->append(new CapturedChunk($part, OutputStream::Stdout, $output, CarbonImmutable::now()));
-        $part->finishProcess(PartEnd::exited($status));
-        $part->finishDraining();
-        $recorder->finish($part, PartEnd::exited($status));
+        $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $output, CarbonImmutable::now()));
+        $segment->finishProcess(SegmentEnd::exited($status));
+        $segment->finishDraining();
+        $recorder->finish($segment, SegmentEnd::exited($status));
 
         if ($isRead) {
             $this->readAsAuthor($runId);
@@ -138,8 +138,8 @@ trait RunsAcmeRequests
     private function readAsAuthor(string $runId): void
     {
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
-        $parts = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->parts()->pluck('id');
-        $envelopes = array_values($parts->map(EvidenceRange::message(...))->all());
+        $segments = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->segments()->pluck('id');
+        $envelopes = array_values($segments->map(EvidenceRange::message(...))->all());
         $shown = RunOutcome::resolveVersionOf($runId);
         $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, $envelopes, $shown));
         $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
@@ -164,18 +164,18 @@ trait RunsAcmeRequests
         $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval));
     }
 
-    private function normalRun(int $status, string $output, RunMode $mode = RunMode::Normal): PartRun
+    private function normalRun(int $status, string $output, RunMode $mode = RunMode::Normal): SegmentRun
     {
         $actor = ActorReference::ofClass(Agent::class, $this->start->agent->id);
         $run = ProcessRun::create($actor, TestRunAdmissions::of(mode: $mode));
-        $part = PartRun::create($run, new PartKey(1, 1, 'acme verify'));
-        $part->start('host', 1);
+        $segment = SegmentRun::create($run, new SegmentKey(1, 1, 'acme verify'));
+        $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);
-        $recorder->append(new CapturedChunk($part, OutputStream::Stdout, $output, CarbonImmutable::now()));
-        $part->finishProcess(PartEnd::exited($status));
-        $part->finishDraining();
-        $recorder->finish($part, PartEnd::exited($status));
+        $recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $output, CarbonImmutable::now()));
+        $segment->finishProcess(SegmentEnd::exited($status));
+        $segment->finishDraining();
+        $recorder->finish($segment, SegmentEnd::exited($status));
 
-        return $part->refresh();
+        return $segment->refresh();
     }
 }

@@ -99,7 +99,7 @@ foreach (phpFiles(array_slice($argv, 1)) as $file) {
                 $close++;
             }
 
-            $inner = implode('', array_map(fn (PhpToken $part) => $part->text, array_slice($tokens, $index + 1, $close - $index - 1)));
+            $inner = implode('', array_map(fn (PhpToken $piece) => $piece->text, array_slice($tokens, $index + 1, $close - $index - 1)));
 
             if (substr_count($inner, '\\n') >= LEAST_LINE_BREAKS && ! str_contains($inner, "\n")) {
                 $output .= rewritten($inner, $indent[0]);

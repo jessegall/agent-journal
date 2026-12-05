@@ -25,13 +25,13 @@ final class OptionalInputReadsTest extends TestCase
     public function test_a_presence_guard_and_an_empty_input_check_are_listed_and_a_default_and_a_plain_value_are_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/OptionalInputReads')]);
-        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
-        sort($places);
+        $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+        sort($locations);
 
         $this->assertSame([
             'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:20',
             'tests/Fixtures/OptionalInputReads/Http/Requests/NoteRequest.php:9',
-        ], $places);
+        ], $locations);
     }
 
     /**

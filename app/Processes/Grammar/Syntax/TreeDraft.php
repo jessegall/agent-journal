@@ -18,7 +18,7 @@ use App\Shell\Enums\ParseOutcome;
 
 /**
  * The tree of one analysis while it is built: every line read for it, the whole line and each substitution inside it,
- * adds its nodes here. It counts the executable parts, keeps the first unsupported construct and the time budget, and
+ * adds its nodes here. It counts the executable segments, keeps the first unsupported construct and the time budget, and
  * becomes the finished ShellTree. A new draft is made for every analysis, so nothing of one line reaches the next.
  */
 final class TreeDraft
@@ -30,7 +30,7 @@ final class TreeDraft
 
     private int $nextId = 0;
 
-    private int $executableParts = 0;
+    private int $executableSegments = 0;
 
     private AgentText|null $unsupportedReason = null;
 
@@ -119,28 +119,28 @@ final class TreeDraft
 
     /**
      * Turns a simple command the grammar does not support, such as set or shopt, into an Unsupported node that stays
-     * in the tree and does not count as an executable part.
+     * in the tree and does not count as an executable segment.
      */
     public function markStatementUnsupported(int $node, AgentText $reason): void
     {
         $this->nodes[$node]->type = NodeType::Unsupported;
-        $this->executableParts--;
+        $this->executableSegments--;
         $this->markUnsupported($reason, $this->nodes[$node]->range->start);
     }
 
     /**
      * @throws ShellGrammarStopped
      */
-    public function countExecutablePart(int $position): void
+    public function countExecutableSegment(int $position): void
     {
-        if (AnalysisLimit::ExecutableParts->isPassedBy(++$this->executableParts)) {
-            throw ShellGrammarStopped::pastLimit(AnalysisLimit::ExecutableParts, $position);
+        if (AnalysisLimit::ExecutableSegments->isPassedBy(++$this->executableSegments)) {
+            throw ShellGrammarStopped::pastLimit(AnalysisLimit::ExecutableSegments, $position);
         }
     }
 
-    public function undoExecutablePartCount(): void
+    public function undoExecutableSegmentCount(): void
     {
-        $this->executableParts--;
+        $this->executableSegments--;
     }
 
     /**

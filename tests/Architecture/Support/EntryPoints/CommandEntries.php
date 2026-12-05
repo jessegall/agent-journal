@@ -27,10 +27,10 @@ final readonly class CommandEntries
 
     private static function testFileOf(string $command): string
     {
-        $parts = explode('\\', $command);
-        $name = substr(end($parts), 0, -strlen('Command'));
+        $pieces = explode('\\', $command);
+        $name = substr(end($pieces), 0, -strlen('Command'));
         $folder = EntryPoint::folderOf($command, EntryType::Command);
 
-        return $parts[0] === 'Domain' ? "{$folder}/{$name}Test.php" : "{$folder}/{$parts[1]}/{$name}Test.php";
+        return $pieces[0] === 'Domain' ? "{$folder}/{$name}Test.php" : "{$folder}/{$pieces[1]}/{$name}Test.php";
     }
 }

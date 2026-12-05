@@ -27,7 +27,7 @@ use Spatie\LaravelData\DataCollection;
 /**
  * @property string $id
  * @property string|null $project_id
- * @property string $part_run_id
+ * @property string $segment_run_id
  * @property string $reader_revision_id
  * @property string $rule_revision_id
  * @property InterpretationStatus $interpretation
@@ -73,22 +73,22 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
     // ----------[ Constructors ]----------
 
     /**
-     * The next assessment of a part: what the approved reader made of it and what the validator found, linked to the
+     * The next assessment of a segment: what the approved reader made of it and what the validator found, linked to the
      * assessment it replaces.
      */
     public static function create(
         ProcessRun $run,
-        PartRun $part,
+        SegmentRun $segment,
         RuleRevision $declaration,
         ReaderRevision $reader,
         ReplayedOutput $replayed,
         OutputValidation $validation,
     ): self {
-        $previous = self::findLatestOf($part);
+        $previous = self::findLatestOf($segment);
 
         $outputAssessment = new self();
         $outputAssessment->project_id = $run->project_id;
-        $outputAssessment->part_run_id = $part->id;
+        $outputAssessment->segment_run_id = $segment->id;
         $outputAssessment->reader_revision_id = $reader->id;
         $outputAssessment->rule_revision_id = $declaration->id;
         $outputAssessment->interpretation = self::interpretationOf($validation->problems);
@@ -152,23 +152,23 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
     // ----------[ Queries ]----------
 
     /**
-     * The newest assessment of that part's output; none before its first.
+     * The newest assessment of that segment's output; none before its first.
      */
-    public static function findLatestOf(PartRun $part): self|null
+    public static function findLatestOf(SegmentRun $segment): self|null
     {
-        return self::query()->ofPart($part)->first();
+        return self::query()->ofSegment($segment)->first();
     }
 
     // ----------[ Scopes ]----------
 
     /**
-     * The part's assessments.
+     * The segment's assessments.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofPart(Builder $query, PartRun $part): void
+    protected function ofSegment(Builder $query, SegmentRun $segment): void
     {
-        $query->where('part_run_id', $part->id);
+        $query->where('segment_run_id', $segment->id);
     }
 }

@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support\Cards;
+
+use Domain\Chat\Enums\ElementType;
+use Domain\Chat\Exceptions\DockCardInvalid;
+
+/**
+ * The check every element makes of its key: present, since siblings are told apart by it.
+ */
+final class ElementKey
+{
+    public static function assertGiven(string $key, ElementType $type): void
+    {
+        if (trim($key) === '') {
+            throw DockCardInvalid::blankKey($type->value);
+        }
+    }
+}

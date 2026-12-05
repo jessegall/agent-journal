@@ -12,7 +12,7 @@ import Splitter from "./partials/Splitter.vue";
 import { provideHostProp } from "@shared/hostProp";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
 import { useChatSplit } from "../../composables/useChatSplit";
-import ChatPart from "./ChatPart.vue";
+import ChatSection from "./ChatSection.vue";
 import ChosenAgent from "./ChosenAgent.vue";
 
 /**
@@ -79,7 +79,7 @@ function closePanel(): void {
                 :style="isSplit ? { flexBasis: `${share * 100}%`, flexGrow: 0, flexShrink: 0 } : undefined"
                 :class="isSplit ? '' : 'flex-1'"
             >
-                <ChatPart v-bind="chat" />
+                <ChatSection v-bind="chat" />
             </div>
             <template v-if="panel && panelView">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" aria-label="Width of the chat" />

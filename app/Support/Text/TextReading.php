@@ -21,14 +21,14 @@ final class TextReading
      */
     public static function read(MarkdownText $text, TextSelection $selection, int $version): array
     {
-        $part = $text->part($selection);
+        $piece = $text->excerpt($selection);
 
         $read = [
-            'text' => $part->text,
-            'lines' => "{$part->firstLine}-{$part->lastLine}",
+            'text' => $piece->text,
+            'lines' => "{$piece->firstLine}-{$piece->lastLine}",
         ];
 
-        if ($part->nextLine === null) {
+        if ($piece->nextLine === null) {
             return $read;
         }
 
@@ -36,7 +36,7 @@ final class TextReading
 
         return [
             ...$read,
-            'continuation' => "--lines {$part->nextLine}-{$end} --at-revision {$version}".($selection->bullets
+            'continuation' => "--lines {$piece->nextLine}-{$end} --at-revision {$version}".($selection->bullets
                 ? ' --bullets'
                 : '').($selection->words !== null
                 ? " --grep \"{$selection->words}\"" : ''),

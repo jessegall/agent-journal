@@ -257,7 +257,7 @@ final class AgentSession extends JournalModel implements ReadableModel
     /**
      * The session runs in its own terminal in the linked folder, under the name its launcher picked.
      */
-    public function placeOnHostMachine(string $folderId, string $terminalName): void
+    public function runInHostFolder(string $folderId, string $terminalName): void
     {
         $this->host_machine_folder_id = $folderId;
         $this->terminal_name = $terminalName;

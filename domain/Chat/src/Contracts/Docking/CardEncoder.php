@@ -14,7 +14,7 @@ use Domain\Chat\Support\Wire\EncodedCard;
 interface CardEncoder
 {
     /**
-     * The card as the frontend receives it, for the placement and source, with its safe summary.
+     * The card as the frontend receives it, for the entry and source, with its safe summary.
      */
-    public function encode(DockCard $card, string $placementId, DockIdentity $source): EncodedCard;
+    public function encode(DockCard $card, string $entryId, DockIdentity $source): EncodedCard;
 }

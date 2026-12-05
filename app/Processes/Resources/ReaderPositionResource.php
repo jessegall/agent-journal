@@ -21,7 +21,7 @@ final class ReaderPositionResource extends Resource
         #[Ulid]
         public readonly string $id,
         #[Ulid]
-        public readonly string $partRunId,
+        public readonly string $segmentRunId,
         #[Ulid]
         public readonly string $readerRevisionId,
         public readonly PositionPurpose $purpose,

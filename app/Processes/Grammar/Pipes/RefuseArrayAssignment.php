@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\Unparsed\UnparsedWord;
 use App\Shell\Enums\TokenType;
-use App\Shell\Enums\WordPlace;
+use App\Shell\Enums\WordRole;
 
 /**
  * A word ending in = with a ( after it starts an array assignment, which makes its command unsupported.
@@ -19,7 +19,7 @@ final readonly class RefuseArrayAssignment implements Pipe
         $isArray = $toParse->cursor()->isNext(1, TokenType::OpenParenthesis) && $toParse->word->isArrayName();
 
         if ($isArray) {
-            return $toParse->placedAs(WordPlace::ArrayAssignment);
+            return $toParse->withRole(WordRole::ArrayAssignment);
         }
 
         return $toParse;

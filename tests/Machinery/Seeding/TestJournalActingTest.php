@@ -67,7 +67,7 @@ final class TestJournalActingTest extends TestCase
 
     public function test_an_agent_known_only_by_id_works_in_the_local_project_once_bare_agents_are_placed_there(): void
     {
-        $this->journal->placeBareAgentsInLocalProject()->actAsAgentId('agent-1');
+        $this->journal->putBareAgentsInLocalProject()->actAsAgentId('agent-1');
 
         $this->assertEquals(
             ProjectSelection::of(TestProjects::local()->id),
@@ -77,7 +77,7 @@ final class TestJournalActingTest extends TestCase
 
     public function test_an_agent_with_a_row_keeps_its_project_when_bare_agents_are_placed_locally(): void
     {
-        $this->journal->placeBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')
+        $this->journal->putBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')
             ->actAs('Cy');
 
         $this->assertEquals(
@@ -98,7 +98,7 @@ final class TestJournalActingTest extends TestCase
         $this->assertEquals(ProjectSelection::all(), $this->app->make(CurrentProject::class)->selection());
     }
 
-    public function test_the_actor_in_place_comes_back_after_a_request_the_test_sends_itself(): void
+    public function test_the_acting_actor_comes_back_after_a_request_the_test_sends_itself(): void
     {
         $this->journal->owner();
 
@@ -107,7 +107,7 @@ final class TestJournalActingTest extends TestCase
         $this->assertActor(ActorReference::of($this->journal->ownerUser()));
     }
 
-    public function test_reselecting_puts_back_the_actor_the_journal_had_in_place(): void
+    public function test_reselecting_puts_back_the_actor_the_journal_had_before(): void
     {
         $this->journal->owner();
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('stranger'), new OwnerAuthority('test'));
@@ -117,7 +117,7 @@ final class TestJournalActingTest extends TestCase
         $this->assertActor(ActorReference::of($this->journal->ownerUser()));
     }
 
-    public function test_a_command_run_as_a_named_actor_is_sent_by_them_and_the_actor_in_place_comes_back(): void
+    public function test_a_command_run_as_a_named_actor_is_sent_by_them_and_the_acting_actor_comes_back(): void
     {
         $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->actAs('Owner');
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');

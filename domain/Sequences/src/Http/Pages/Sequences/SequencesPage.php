@@ -12,7 +12,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
-use Domain\Sequences\Data\SequenceEditorPartData;
+use Domain\Sequences\Data\SequenceEditorSectionData;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanDraftResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanReadRunsResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDetailResolver;
@@ -46,7 +46,7 @@ final class SequencesPage extends ListPage
         #[Resolver(SequenceDetailResolver::class)]
         public readonly SequenceDetail|Optional $chosen,
         #[Resolver(SequenceEditorResolver::class)]
-        public readonly SequenceEditorPartData|Optional $editor,
+        public readonly SequenceEditorSectionData|Optional $editor,
         #[Hidden, Resolver(SequenceCanDraftResolver::class)]
         public readonly bool $canDraft,
         #[Hidden, Resolver(SequenceCanReadRunsResolver::class)]

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Enums\PartType;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\ElementType;
 
 /**
  * Secondary text under a heading.
  */
-final readonly class Subtitle implements DockPart
+final readonly class Subtitle implements DockElement
 {
     public function __construct(public string $key, public string $text)
     {
-        PartKey::assertGiven($key, PartType::Subtitle);
+        ElementKey::assertGiven($key, ElementType::Subtitle);
     }
 
     public function key(): string
@@ -22,9 +22,9 @@ final readonly class Subtitle implements DockPart
         return $this->key;
     }
 
-    public function type(): PartType
+    public function type(): ElementType
     {
-        return PartType::Subtitle;
+        return ElementType::Subtitle;
     }
 
     public function children(): array

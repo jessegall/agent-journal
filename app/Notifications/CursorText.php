@@ -10,11 +10,11 @@ namespace App\Notifications;
 final readonly class CursorText
 {
     /**
-     * @param  list<string|int>  $parts
+     * @param  list<string|int>  $pieces
      */
-    public static function of(array $parts): string
+    public static function of(array $pieces): string
     {
-        $encoded = base64_encode(implode('.', $parts));
+        $encoded = base64_encode(implode('.', $pieces));
 
         return rtrim(strtr($encoded, '+/', '-_'), '=');
     }
@@ -24,7 +24,7 @@ final readonly class CursorText
      *
      * @return list<string>
      */
-    public static function partsOf(string $text): array
+    public static function piecesOf(string $text): array
     {
         $decoded = base64_decode(strtr($text, '-_', '+/'), true);
 

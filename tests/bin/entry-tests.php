@@ -14,7 +14,7 @@ use App\Mcp\Support\McpCatalogue;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Router;
 use Tests\Architecture\Support\EntryPoints\EntryAttributes;
@@ -52,7 +52,7 @@ $orphans = array_filter(
 );
 
 foreach ($missing as $file) {
-    $path = FilePath::in(Place::Project, $file->path);
+    $path = FilePath::in(RootFolder::Project, $file->path);
 
     if ($mode !== '--write') {
         echo "missing {$file->entry}: {$file->path}\n";
@@ -69,7 +69,7 @@ foreach ($missing as $file) {
 }
 
 foreach ($orphans as $entry) {
-    $path = FilePath::in(Place::Project, $entry->file);
+    $path = FilePath::in(RootFolder::Project, $entry->file);
     $isGenerated = str_contains($files->read($path), '#[Generated]');
 
     if ($mode === '--prune' && $isGenerated) {

@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Records\Contracts\RecordDeleted;
-use Domain\Chat\Models\DockPlacement;
+use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Cards\DockIdentity;
 
 /**
@@ -20,8 +20,8 @@ final readonly class RemoveDeletedSource implements Listener
     {
         $source = new DockIdentity($fact->recordType(), $fact->recordId());
 
-        foreach (DockPlacement::query()->ofSource($source)->lockForUpdate()->get() as $placement) {
-            $placement->remove();
+        foreach (DockEntry::query()->ofSource($source)->lockForUpdate()->get() as $entry) {
+            $entry->remove();
         }
     }
 }

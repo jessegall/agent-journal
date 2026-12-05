@@ -10,7 +10,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MarkSnapshot;
-use Domain\Chat\Enums\MarkPlacement;
+use Domain\Chat\Enums\MarkPosition;
 use Domain\Chat\Models\ActivityMark;
 use Spatie\LaravelData\Dto;
 
@@ -32,7 +32,7 @@ final class MarkChange extends Dto
         public readonly int $version,
         public readonly string $firstVisibleAt,
         public readonly MarkSnapshot $snapshot,
-        public readonly MarkPlacement $placement,
+        public readonly MarkPosition $position,
     ) {}
 
     /**
@@ -42,7 +42,7 @@ final class MarkChange extends Dto
     {
         $source = new RecordIdentity(self::OCCURRENCE_TYPE, $origin->occurrenceId);
 
-        return new self($origin, $address, $source, 1, $origin->at, $snapshot, MarkPlacement::Line);
+        return new self($origin, $address, $source, 1, $origin->at, $snapshot, MarkPosition::Line);
     }
 
     /**
@@ -58,13 +58,13 @@ final class MarkChange extends Dto
     ): self {
         $shownAt = $firstVisibleAt->toIso8601ZuluString('microsecond');
 
-        return new self($origin, $address, $source, $revision, $shownAt, $view, MarkPlacement::Docked);
+        return new self($origin, $address, $source, $revision, $shownAt, $view, MarkPosition::Docked);
     }
 
     /**
      * What the transcript places: the docked record itself, or the mark for a line of its own.
      */
-    public function placementSource(ActivityMark $mark): Identifiable
+    public function positionSource(ActivityMark $mark): Identifiable
     {
         if ($this->docksSource()) {
             return $this->source;
@@ -75,6 +75,6 @@ final class MarkChange extends Dto
 
     public function docksSource(): bool
     {
-        return $this->placement === MarkPlacement::Docked;
+        return $this->position === MarkPosition::Docked;
     }
 }

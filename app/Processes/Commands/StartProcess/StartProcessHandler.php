@@ -66,8 +66,8 @@ final readonly class StartProcessHandler implements CommandHandler
             yield new ClassifyShellCommandCommand($program, $command->group);
         }
 
-        if ($command->reader !== null && $parsed->parts !== []) {
-            $program = $parsed->parts[0]->program;
+        if ($command->reader !== null && $parsed->segments !== []) {
+            $program = $parsed->segments[0]->program;
 
             yield new ClassifyShellCommandCommand($program, $command->group);
 

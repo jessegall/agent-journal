@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $actor_type
  * @property string $actor_id
  * @property string $process_run_id
- * @property string $part_run_id
+ * @property string $segment_run_id
  * @property EvidenceSource $source
  * @property int $first_byte
  * @property int $end_byte
@@ -74,7 +74,7 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
             $read->actor_type = $reader->type;
             $read->actor_id = $reader->id;
             $read->process_run_id = $run->id;
-            $read->part_run_id = $range->partRunId;
+            $read->segment_run_id = $range->segmentRunId;
             $read->source = $range->source;
             $read->first_byte = $range->firstByte;
             $read->end_byte = $range->endByte;

@@ -34,7 +34,7 @@ use App\Sessions\Data\ExecutionPolicy;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Dtos\Classification;
-use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Dtos\ShellPermissions;
 use App\Shell\Enums\AdmissionRefusalCode;
 use App\Shell\Enums\OutputRequirement;
@@ -133,7 +133,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The first reason any part of the line may not run, in the order the design checks them, or none.
+     * The first reason any segment of the line may not run, in the order the design checks them, or none.
      */
     private function firstRefusal(
         ShellTree $tree,
@@ -194,17 +194,17 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The refusal of a part whose full output an agent in scratch would keep, which needs a project, or none: a part
+     * The refusal of a segment whose full output an agent in scratch would keep, which needs a project, or none: a segment
      * no rule knows runs, as an unknown command its agent classifies afterwards.
      */
     private function unknownRefusal(ShellTree $tree, Classification $classification): AdmissionRefusal|null
     {
-        foreach ($classification->parts as $part) {
-            if ($part->outputRequirement() === OutputRequirement::Full
+        foreach ($classification->segments as $segment) {
+            if ($segment->outputRequirement() === OutputRequirement::Full
                 && $this->currentProject->selection()->isForUnassignedAgent()) {
                 $reason = AgentText::of('core.shell.output_needs_project');
 
-                return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $part, $reason);
+                return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $segment, $reason);
             }
         }
 
@@ -212,7 +212,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The refusal of the first part the actor's permissions do not admit, or of a verification outside its phase's
+     * The refusal of the first segment the actor's permissions do not admit, or of a verification outside its phase's
      * time, or none.
      */
     private function refusedOrMistimed(
@@ -222,8 +222,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     ): AdmissionRefusal|null {
         $permissions = $this->permissions->forActor($actor);
 
-        foreach ($classification->parts as $part) {
-            $refusal = $this->permissionRefusal($permissions, $tree, $classification, $part);
+        foreach ($classification->segments as $segment) {
+            $refusal = $this->permissionRefusal($permissions, $tree, $classification, $segment);
 
             if ($refusal !== null) {
                 return $refusal;
@@ -246,25 +246,25 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The refusal of a part an agent with no project cannot run, with the reason the project is needed.
+     * The refusal of a segment an agent with no project cannot run, with the reason the project is needed.
      */
     private function needsProject(
         AdmissionRefusalCode $code,
         ShellTree $tree,
-        PartClassification $part,
+        SegmentClassification $segment,
         AgentText $reason,
     ): AdmissionRefusal {
-        return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.choose_project'));
+        return $this->segmentRefusal($code, $tree, $segment, $reason, AgentText::of('core.shell.choose_project'));
     }
 
     private function permissionRefusal(
         ShellPermissions $permissions,
         ShellTree $tree,
         Classification $classification,
-        PartClassification $part,
+        SegmentClassification $segment,
     ): AdmissionRefusal|null {
-        $argv = $classification->argvOf($part);
-        $classes = $classification->classesOf($part);
+        $argv = $classification->argvOf($segment);
+        $classes = $classification->classesOf($segment);
 
         if ($permissions->admits($classes, $argv)) {
             return null;
@@ -278,7 +278,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $reason = AgentText::of('core.shell.not_permitted', ['classes' => $classes]);
 
-        return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.ask_owner'));
+        return $this->segmentRefusal($code, $tree, $segment, $reason, AgentText::of('core.shell.ask_owner'));
     }
 
     /**
@@ -290,12 +290,12 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         Classification $classification,
         ExecutionContext $context,
     ): void {
-        foreach ($classification->parts as $part) {
-            if ($part->outputRequirement() !== OutputRequirement::Full || $this->hasApprovedReader($part)) {
+        foreach ($classification->segments as $segment) {
+            if ($segment->outputRequirement() !== OutputRequirement::Full || $this->hasApprovedReader($segment)) {
                 continue;
             }
 
-            $operation = $part->contracts[0]->operation;
+            $operation = $segment->contracts[0]->operation;
 
             $bindingDigest = hash('sha256', $operation);
 
@@ -309,9 +309,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
     }
 
-    private function hasApprovedReader(PartClassification $part): bool
+    private function hasApprovedReader(SegmentClassification $segment): bool
     {
-        return $part->contracts !== [] && array_all($part->contracts, $this->hasApprovedRevision(...));
+        return $segment->contracts !== [] && array_all($segment->contracts, $this->hasApprovedRevision(...));
     }
 
     private function hasApprovedRevision(VerificationContract $contract): bool
@@ -365,7 +365,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The programs of the parts no rule knows that the agent's project has not classified yet; an agent with no
+     * The programs of the segments no rule knows that the agent's project has not classified yet; an agent with no
      * project classifies nothing.
      *
      * @return list<string>
@@ -376,20 +376,20 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return [];
         }
 
-        $unknown = array_filter($classification->parts, $this->isUnknownProgram(...));
+        $unknown = array_filter($classification->segments, $this->isUnknownProgram(...));
         $programs = array_values(array_unique(array_map($this->programOf(...), $unknown)));
 
         return array_values(array_diff($programs, ShellCommandClassification::resolveClassifiedAmong($programs)));
     }
 
-    private function isUnknownProgram(PartClassification $part): bool
+    private function isUnknownProgram(SegmentClassification $segment): bool
     {
-        return ! $part->isKnown() && $part->program !== null;
+        return ! $segment->isKnown() && $segment->program !== null;
     }
 
-    private function programOf(PartClassification $part): string
+    private function programOf(SegmentClassification $segment): string
     {
-        return $part->program->family ?? '';
+        return $segment->program->family ?? '';
     }
 
     private function admitted(
@@ -500,16 +500,16 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return AdmissionRefusal::of($code, $tree->root, $tree->source, $reason, $correction);
     }
 
-    private function partRefusal(
+    private function segmentRefusal(
         AdmissionRefusalCode $code,
         ShellTree $tree,
-        PartClassification $part,
+        SegmentClassification $segment,
         AgentText $reason,
         AgentText $correction,
     ): AdmissionRefusal {
-        $source = $tree->textOf($part->nodeIn($tree)->range);
+        $source = $tree->textOf($segment->nodeIn($tree)->range);
 
-        return AdmissionRefusal::of($code, $part->node, $source, $reason, $correction);
+        return AdmissionRefusal::of($code, $segment->node, $source, $reason, $correction);
     }
 
     private function refused(

@@ -152,7 +152,7 @@ final class PlanFixtures
     /**
      * The tasks placed at the end of the named phase, in this order, as the Plans command places them.
      */
-    public function placeIn(string $phase, RecordIdentity ...$tasks): self
+    public function addTasksToPhase(string $phase, RecordIdentity ...$tasks): self
     {
         self::assertTasks($tasks);
         $placed = $this->phaseCalled($phase);

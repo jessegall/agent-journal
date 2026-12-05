@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
 use App\Http\Pages\Resolver;
-use Domain\Sequences\Data\SequenceEditorPartData;
+use Domain\Sequences\Data\SequenceEditorSectionData;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Domain\Sequences\Models\Sequence;
@@ -15,13 +15,13 @@ use Spatie\LaravelData\Optional;
 /**
  * The editor the Sequences page opens: of a new sequence, from what the request asks it to hold, or of the named one's steps; none while no editor is open.
  *
- * @extends Resolver<SequenceEditorPartData|Optional>
+ * @extends Resolver<SequenceEditorSectionData|Optional>
  */
 final class SequenceEditorResolver extends Resolver
 {
     public function __construct(private readonly NamedSequenceResolver $named, private readonly NewSequenceRequest $request) {}
 
-    public function resolve(): SequenceEditorPartData|Optional
+    public function resolve(): SequenceEditorSectionData|Optional
     {
         if (! $this->request->isEditing()) {
             return Optional::create();
@@ -36,9 +36,9 @@ final class SequenceEditorResolver extends Resolver
         return $this->stepsEditor($sequence);
     }
 
-    private function newEditor(): SequenceEditorPartData
+    private function newEditor(): SequenceEditorSectionData
     {
-        return SequenceEditorPartData::from([
+        return SequenceEditorSectionData::from([
             'name' => $this->request->name(),
             'steps' => array_map(fn (string $title) => SequenceStepData::from([
                 'id' => strtolower((string) Str::ulid()),
@@ -53,11 +53,11 @@ final class SequenceEditorResolver extends Resolver
         ]);
     }
 
-    private function stepsEditor(Sequence $sequence): SequenceEditorPartData
+    private function stepsEditor(Sequence $sequence): SequenceEditorSectionData
     {
         $sequenceResource = $sequence->asResource();
 
-        return SequenceEditorPartData::from([
+        return SequenceEditorSectionData::from([
             'name' => $sequenceResource->name,
             'steps' => $sequence->stepList(),
             'saveAddress' => route('sequences.change-sequence', ['sequence' => $sequenceResource->id], false),

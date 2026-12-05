@@ -40,11 +40,11 @@ final class AgentTerminalResolver extends Resolver
 
     private function commandOf(ProcessRun $run): TerminalCommandData
     {
-        $parts = $run->parts->sortBy(['syntax_node', 'attempt']);
-        $last = $parts->last();
-        $isEnded = $run->areLoadedPartsFinal();
+        $pieces = $run->segments->sortBy(['syntax_node', 'attempt']);
+        $last = $pieces->last();
+        $isEnded = $run->areLoadedSegmentsFinal();
         $exitCode = $isEnded ? $last?->end_code : null;
-        $startedAt = $parts->first()?->started_at?->toIso8601String();
+        $startedAt = $pieces->first()?->started_at?->toIso8601String();
 
         return new TerminalCommandData($run->id, $run->command_line, ! $isEnded, $exitCode, $startedAt);
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Dtos\CommandPart;
+use App\Agents\Dtos\CommandSegment;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Dtos\FileChange;
 use App\Agents\Inputs\Dtos\FileChanges;
@@ -96,7 +96,7 @@ final class HookInputs
                     'composer test',
                     ShellDialect::Bash,
                     ParseOutcome::Complete,
-                    [new CommandPart('composer', ['test'], ShellEffect::ChangesFiles, ShellType::Verification, false)],
+                    [new CommandSegment('composer', ['test'], ShellEffect::ChangesFiles, ShellType::Verification, false)],
                 ),
                 '/',
             ),

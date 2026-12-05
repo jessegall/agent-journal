@@ -9,34 +9,34 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
- * What one output read showed of one part: its envelope, or the bytes from the first byte up to the end byte of one
+ * What one output read showed of one segment: its envelope, or the bytes from the first byte up to the end byte of one
  * stream.
  */
 final class EvidenceRange extends Dto
 {
     private function __construct(
         #[Ulid]
-        public readonly string $partRunId,
+        public readonly string $segmentRunId,
         public readonly EvidenceSource $source,
         public readonly int $firstByte,
         public readonly int $endByte,
     ) {}
 
-    public static function message(string $partRunId): self
+    public static function message(string $segmentRunId): self
     {
-        return new self($partRunId, EvidenceSource::Message, 0, 0);
+        return new self($segmentRunId, EvidenceSource::Message, 0, 0);
     }
 
     /**
      * The range of every byte the source printed.
      */
-    public static function whole(string $partRunId, EvidenceSource $source, string $bytes): self
+    public static function whole(string $segmentRunId, EvidenceSource $source, string $bytes): self
     {
-        return new self($partRunId, $source, 0, strlen($bytes));
+        return new self($segmentRunId, $source, 0, strlen($bytes));
     }
 
-    public static function bytes(string $partRunId, EvidenceSource $source, int $firstByte, int $endByte): self
+    public static function bytes(string $segmentRunId, EvidenceSource $source, int $firstByte, int $endByte): self
     {
-        return new self($partRunId, $source, $firstByte, $endByte);
+        return new self($segmentRunId, $source, $firstByte, $endByte);
     }
 }

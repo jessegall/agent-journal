@@ -9,9 +9,9 @@ use App\Records\Contracts\RecordRepository;
 use App\Sharing\Contracts\ShareStatusQuery;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentRepository;
-use Domain\Comments\Data\RecordCommentsPartData;
+use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
-use Domain\Documents\Data\DocumentCommentsPartData;
+use Domain\Documents\Data\DocumentCommentsSectionData;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
@@ -46,7 +46,7 @@ final class DocumentTextTabResolver extends Resolver
         $comments = $this->comments->list($identity, $this->page->commentsPage());
         $feedback = $this->feedback->of($number);
 
-        $lines = DocumentCommentsPartData::of(
+        $lines = DocumentCommentsSectionData::of(
             $document->revision,
             $label,
             $this->comments->commentAddress(),
@@ -56,7 +56,7 @@ final class DocumentTextTabResolver extends Resolver
             $feedback->address,
         );
 
-        $recordComments = RecordCommentsPartData::from([
+        $recordComments = RecordCommentsSectionData::from([
             'comments' => $comments,
             'target' => $label,
             'reads' => $this->reads->resolve(),

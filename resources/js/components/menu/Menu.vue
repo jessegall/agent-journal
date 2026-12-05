@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onUpdated, ref, useId, useTemplateRef } from "vue";
-import { placeNearAnchor } from "@/composables/fixedPlacement";
+import { positionNearAnchor } from "@/composables/fixedPosition";
 import { useDropdown } from "@/composables/useDropdown";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "@components/icon/Icon.vue";
@@ -37,11 +37,11 @@ const trigger = useTemplateRef<HTMLButtonElement>("trigger");
 const panel = useTemplateRef<HTMLElement>("panel");
 const panelId = useId();
 const { items, focusAt, onKeydown } = useMenuKeys(panel);
-const place = ref({ left: 0, top: 0 });
+const coordinates = ref({ left: 0, top: 0 });
 const point = ref<DOMRect | null>(null);
 let invoker: HTMLElement | null = null;
 
-function placePanel(): void {
+function locationPanel(): void {
     const box = point.value ?? trigger.value?.getBoundingClientRect();
     const element = panel.value;
 
@@ -49,7 +49,7 @@ function placePanel(): void {
         return;
     }
 
-    place.value = placeNearAnchor(box, element.offsetWidth, element.offsetHeight, props.align);
+    coordinates.value = positionNearAnchor(box, element.offsetWidth, element.offsetHeight, props.align);
 }
 
 async function openAt(position: "first" | "last"): Promise<void> {
@@ -59,7 +59,7 @@ async function openAt(position: "first" | "last"): Promise<void> {
     }
 
     await nextTick();
-    placePanel();
+    locationPanel();
     focusAt(position);
 }
 
@@ -158,7 +158,7 @@ defineExpose({ open: () => openAt("first"), openAtPoint, close: closeToButton })
                 role="menu"
                 :aria-label="label"
                 class="fixed z-(--z-menu) flex max-h-[min(24rem,calc(100vh-2rem))] max-w-82.5 min-w-55 flex-col overflow-y-auto rounded-menu border border-border-2 bg-raised p-1.5 shadow-(--shadow-pop)"
-                :style="{ left: `${place.left}px`, top: `${place.top}px` }"
+                :style="{ left: `${coordinates.left}px`, top: `${coordinates.top}px` }"
                 @keydown="onKeydown"
                 @keydown.tab="close"
                 @keydown.escape.stop="closeToButton"

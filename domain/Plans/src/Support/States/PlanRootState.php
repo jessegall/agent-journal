@@ -8,8 +8,8 @@ use App\Actors\ActorReference;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateBuilder;
-use App\States\Decisions\WorkPlacement;
-use App\States\Enums\PlacementMode;
+use App\States\Decisions\WorkPush;
+use App\States\Enums\PushMode;
 use App\States\SessionRootState;
 use App\States\StartPayloads\SessionStart;
 use Domain\Plans\Events\PlanReviewRequested;
@@ -36,11 +36,11 @@ final class PlanRootState extends SessionRootState
         }
     }
 
-    public function onPlanWorkAccepted(PlanWorkAccepted $event): WorkPlacement
+    public function onPlanWorkAccepted(PlanWorkAccepted $event): WorkPush
     {
         $start = new PlanWorkStart($event->planId);
         $work = $this->states->makeAs(WorkOnPlansState::class, $start);
 
-        return new WorkPlacement($work, PlacementMode::Activate);
+        return new WorkPush($work, PushMode::Activate);
     }
 }

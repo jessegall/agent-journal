@@ -7,7 +7,7 @@ namespace App\Drivers\Hooks;
 use App\Access\Contracts\FileAccessPolicy;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Data\AgentText;
-use App\Agents\Dtos\CommandPart;
+use App\Agents\Dtos\CommandSegment;
 use App\Drivers\Contracts\DriverCall;
 use App\Processes\Dtos\ShellCommand;
 use App\Support\Files\Enums\FileAccess;
@@ -38,8 +38,8 @@ final readonly class GuardedFiles
     }
 
     /**
-     * A shell line's every argument, judged as a write in a part that may change files and as a read in any other. A
-     * line the parser could not read fully has no trusted parts, so each word of its text is judged as a write.
+     * A shell line's every argument, judged as a write in a segment that may change files and as a read in any other. A
+     * line the parser could not read fully has no trusted segments, so each word of its text is judged as a write.
      *
      * @param  Closure(): DriverCall  $call
      */
@@ -49,8 +49,8 @@ final readonly class GuardedFiles
             return $this->callUnlessRefused($hook, FileAccess::Write, self::wordsOf($command->source), $call);
         }
 
-        foreach ($command->parts as $part) {
-            $refusal = $this->firstRefusal($hook, $this->accessOf($part), $part->arguments);
+        foreach ($command->segments as $segment) {
+            $refusal = $this->firstRefusal($hook, $this->accessOf($segment), $segment->arguments);
 
             if ($refusal->isDefined()) {
                 return new UnguardedCall(DriverReplies::denyTool($this->texts->render($refusal->get()), []));
@@ -93,9 +93,9 @@ final readonly class GuardedFiles
         return $words;
     }
 
-    private function accessOf(CommandPart $part): FileAccess
+    private function accessOf(CommandSegment $segment): FileAccess
     {
-        if ($part->effect->changesFiles()) {
+        if ($segment->effect->changesFiles()) {
             return FileAccess::Write;
         }
 

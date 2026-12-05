@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import { ANCHOR_GAP, placeNearAnchor, WINDOW_EDGE } from "@/composables/fixedPlacement";
+import { ANCHOR_GAP, positionNearAnchor, WINDOW_EDGE } from "@/composables/fixedPosition";
 
 /**
  * A labelled, non-modal dialog anchored below or above its anchor, kept inside the window with its own scroll, so
@@ -14,7 +14,7 @@ const props = withDefaults(
         point?: { x: number; y: number };
         align?: "left" | "right";
         width?: number;
-        placement?: "below" | "above";
+        side?: "below" | "above";
         keepsFocus?: boolean;
     }>(),
     {
@@ -22,14 +22,14 @@ const props = withDefaults(
         point: undefined,
         align: "left",
         width: undefined,
-        placement: "below",
+        side: "below",
         keepsFocus: false,
     },
 );
 const open = defineModel<boolean>("open", { default: false });
 
 const panel = useTemplateRef<HTMLElement>("panel");
-const place = ref({ left: 0, top: 0 });
+const coordinates = ref({ left: 0, top: 0 });
 // Above its anchor the panel is fixed to the window, with the room above the anchor as its most height.
 const above = ref({ left: 0, bottom: 0, maxHeight: 0 });
 
@@ -59,7 +59,7 @@ async function position(): Promise<void> {
 
     const anchorBox = props.anchor?.getBoundingClientRect();
 
-    if (props.placement === "above" && anchorBox) {
+    if (props.side === "above" && anchorBox) {
         positionAbove(element, anchorBox);
         takeFocus(element);
 
@@ -71,7 +71,7 @@ async function position(): Promise<void> {
 
     // Tied to an anchor the panel is fixed to the window, so a short bar it opens from never clips or flips it.
     if (anchorBox) {
-        place.value = placeNearAnchor(anchorBox, width, height, props.align);
+        coordinates.value = positionNearAnchor(anchorBox, width, height, props.align);
         takeFocus(element);
 
         return;
@@ -81,7 +81,7 @@ async function position(): Promise<void> {
     const left = props.point?.x ?? 0;
     const top = props.point?.y ?? 0;
 
-    place.value = {
+    coordinates.value = {
         left: Math.max(WINDOW_EDGE, Math.min(left, frame.width - width - WINDOW_EDGE)),
         top: Math.max(WINDOW_EDGE, Math.min(top, frame.height - height - WINDOW_EDGE)),
     };
@@ -133,7 +133,7 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", pressOutside, tr
 
 <template>
     <template v-if="open">
-        <template v-if="placement === 'above'">
+        <template v-if="side === 'above'">
             <div
                 ref="panel"
                 :role="keepsFocus ? undefined : 'dialog'"
@@ -161,8 +161,8 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", pressOutside, tr
                 class="z-(--z-menu) overflow-hidden rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
                 :class="anchor ? 'fixed' : 'absolute'"
                 :style="{
-                    left: `${place.left}px`,
-                    top: `${place.top}px`,
+                    left: `${coordinates.left}px`,
+                    top: `${coordinates.top}px`,
                     width: width ? `${width}px` : undefined,
                 }"
                 @keydown="escape"

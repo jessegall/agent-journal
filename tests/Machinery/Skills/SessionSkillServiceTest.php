@@ -12,10 +12,10 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 /**
@@ -27,7 +27,7 @@ use Tests\TestCase;
 final class SessionSkillServiceTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
+    use UsesTemporaryRootFolders;
 
     /**
      * The skill and refresh commands commit for real, so these tables are emptied around each test.
@@ -40,7 +40,7 @@ final class SessionSkillServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->useTemporaryFolderFor(RootFolder::SessionSkills);
         $this->journal->owner()->agent('Writer');
     }
 
@@ -106,7 +106,7 @@ final class SessionSkillServiceTest extends TestCase
         $folder = $this->service()->hand($session);
 
         $this->assertNull(AgentSession::findById($session->id)->skill_generation_id);
-        $this->assertEquals(FilePath::in(Place::SessionSkills, $session->id), $folder);
+        $this->assertEquals(FilePath::in(RootFolder::SessionSkills, $session->id), $folder);
         $this->assertTrue($this->app->make(Files::class)->isFolder($folder));
     }
 

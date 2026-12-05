@@ -29,11 +29,11 @@ final readonly class ResultReceipts implements ResultReceiptsContract
         return Some::create($receipt->published());
     }
 
-    public function forPart(string $runId): Option
+    public function forSegment(string $runId): Option
     {
         $receipt = ResultReceipt::query()
             ->current()
-            ->ofPartRun($runId)
+            ->ofSegmentRun($runId)
             ->first();
 
         if ($receipt === null) {

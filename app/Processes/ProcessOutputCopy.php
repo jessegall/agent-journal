@@ -8,7 +8,7 @@ use App\Processes\Models\OutputChunk;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 
 /**
  * Brings every recorded chunk into the output disk's root and checks it there against its record, for a move of the
@@ -48,7 +48,7 @@ final readonly class ProcessOutputCopy
 
     private function bring(OutputChunk $chunk, FilePath $oldRoot): string
     {
-        $target = FilePath::in(Place::ProcessOutput, $chunk->storage_path);
+        $target = FilePath::in(RootFolder::ProcessOutput, $chunk->storage_path);
 
         if (! $this->files->exists($target)) {
             $source = $oldRoot->child($chunk->storage_path);

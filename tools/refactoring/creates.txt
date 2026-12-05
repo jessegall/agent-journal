@@ -21,7 +21,7 @@ App\Mcp\Models\RetainedPage keep create
 App\Processes\Models\CommandRequest open create
 App\Processes\Models\EvidenceRead record create
 App\Processes\Models\OutputChunk record create
-App\Processes\Models\PartRun queue create
+App\Processes\Models\SegmentRun queue create
 App\Processes\Models\PermissionRevocation revoke create
 App\Processes\Models\ProcessRun admit create
 App\Processes\Models\ReaderProof record create

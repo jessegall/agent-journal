@@ -27,11 +27,11 @@ final class MarkContentsTest extends TestCase
         $shown = ActivityMarkType::SkillRead->snapshotOf($skill->key->key);
         $contents = $this->app->make(MarkContents::class);
 
-        $parts = $contents->partsOf($shown);
+        $pieces = $contents->elementsOf($shown);
         $inspected = $contents->destinationOf($shown);
 
         $argument = $inspected?->arguments[0];
-        $this->assertSame([RichText::class], array_map(get_class(...), $parts));
+        $this->assertSame([RichText::class], array_map(get_class(...), $pieces));
         $this->assertSame(['skill', $skill->key->key], [$argument?->name, $argument?->value]);
     }
 
@@ -39,8 +39,8 @@ final class MarkContentsTest extends TestCase
     {
         $contents = $this->app->make(MarkContents::class);
 
-        $gone = $contents->partsOf(ActivityMarkType::SkillRead->snapshotOf('no-such-skill'));
-        $memory = $contents->partsOf(ActivityMarkType::MemorySaved->snapshotOf('12'));
+        $gone = $contents->elementsOf(ActivityMarkType::SkillRead->snapshotOf('no-such-skill'));
+        $memory = $contents->elementsOf(ActivityMarkType::MemorySaved->snapshotOf('12'));
 
         $this->assertSame([[], []], [$gone, $memory]);
         $this->assertNull($contents->destinationOf(ActivityMarkType::MemorySaved->snapshotOf('12')));

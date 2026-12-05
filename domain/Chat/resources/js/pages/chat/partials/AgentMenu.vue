@@ -208,7 +208,7 @@ function endSession(): void {
             :label="`${agent.name}'s menu`"
             :anchor="anchor"
             :width="300"
-            placement="above"
+            side="above"
             align="right"
         >
             <div ref="controls" class="flex flex-col" data-agent-menu @keydown="move">

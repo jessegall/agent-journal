@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * Why a reader could not vouch for part of a check's output: the stable code, the stream and byte range, the reader
+ * Why a reader could not vouch for segment of a check's output: the stable code, the stream and byte range, the reader
  * revision, a safe explanation and the next action.
  */
 #[MapName(SnakeCaseMapper::class)]

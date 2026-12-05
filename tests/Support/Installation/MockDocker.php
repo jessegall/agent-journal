@@ -23,9 +23,9 @@ final readonly class MockDocker
     /**
      * Makes every later Docker call that holds the part fail.
      */
-    public function failCallsHolding(string $part): void
+    public function failCallsHolding(string $piece): void
     {
-        File::append("{$this->folder}/failing", $part."\n");
+        File::append("{$this->folder}/failing", $piece."\n");
     }
 
     /**
@@ -39,9 +39,9 @@ final readonly class MockDocker
     /**
      * Makes the next Docker call that holds the part fail once as Docker itself fails, with exit code 125.
      */
-    public function failOnceAsDocker(string $part): void
+    public function failOnceAsDocker(string $piece): void
     {
-        File::append("{$this->folder}/docker-errors", $part."\n");
+        File::append("{$this->folder}/docker-errors", $piece."\n");
     }
 
     /**
@@ -139,11 +139,11 @@ final readonly class MockDocker
     /**
      * Whether Docker was asked for something that holds every part given, in one call.
      */
-    public function wasRequested(string ...$parts): bool
+    public function wasRequested(string ...$pieces): bool
     {
         return array_any(
             $this->calls(),
-            fn (string $call): bool => array_all($parts, fn (string $part): bool => str_contains($call, $part)),
+            fn (string $call): bool => array_all($pieces, fn (string $piece): bool => str_contains($call, $piece)),
         );
     }
 
@@ -152,9 +152,9 @@ final readonly class MockDocker
      *
      * @return list<string>
      */
-    public function callsHolding(string $part): array
+    public function callsHolding(string $piece): array
     {
-        return array_values(array_filter($this->calls(), fn (string $call): bool => str_contains($call, $part)));
+        return array_values(array_filter($this->calls(), fn (string $call): bool => str_contains($call, $piece)));
     }
 
     /**

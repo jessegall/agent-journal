@@ -33,23 +33,23 @@ record_call() {
 }
 
 fail_when_listed() {
-    local part
+    local fragment
     [ -f "$STAND_IN/failing" ] || return 0
-    while IFS= read -r part; do
-        case "$*" in *"$part"*) echo "mock docker: told to fail a call that holds: $part" >&2; exit 1 ;; esac
+    while IFS= read -r fragment; do
+        case "$*" in *"$fragment"*) echo "mock docker: told to fail a call that holds: $fragment" >&2; exit 1 ;; esac
     done < "$STAND_IN/failing"
 }
 
 # A call that holds a line of $STAND_IN/docker-errors fails once as Docker itself fails, and the line goes.
 fail_once_as_docker() {
-    local part
+    local fragment
     [ -f "$STAND_IN/docker-errors" ] || return 0
-    while IFS= read -r part; do
+    while IFS= read -r fragment; do
         case "$*" in
-            *"$part"*)
-                grep -vxF "$part" "$STAND_IN/docker-errors" > "$STAND_IN/docker-errors.next" || true
+            *"$fragment"*)
+                grep -vxF "$fragment" "$STAND_IN/docker-errors" > "$STAND_IN/docker-errors.next" || true
                 mv "$STAND_IN/docker-errors.next" "$STAND_IN/docker-errors"
-                echo "mock docker: a passing daemon error on a call that holds: $part" >&2
+                echo "mock docker: a passing daemon error on a call that holds: $fragment" >&2
                 exit 125 ;;
         esac
     done < "$STAND_IN/docker-errors"

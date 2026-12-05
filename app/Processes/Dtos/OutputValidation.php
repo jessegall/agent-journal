@@ -9,7 +9,7 @@ use App\Processes\Enums\ResultOutcome;
 use Spatie\LaravelData\Dto;
 
 /**
- * What the validator found in one part's output: every problem with its code, and the outcome, which is unavailable
+ * What the validator found in one segment's output: every problem with its code, and the outcome, which is unavailable
  * whenever a problem was found.
  */
 final class OutputValidation extends Dto

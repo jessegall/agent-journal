@@ -9,9 +9,9 @@ use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FolderEntry;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileReadReentered;
-use App\Support\Files\Exceptions\PlaceUnavailable;
+use App\Support\Files\Exceptions\RootFolderUnavailable;
 use App\Support\Files\Files;
 use App\Support\Reflection\Reflector;
 use Illuminate\Filesystem\Filesystem;
@@ -19,7 +19,7 @@ use Tests\TestCase;
 
 /**
  * Files lists one level unless more is asked, matches a pattern one name per '*', refuses a closed folder named
- * directly and a list inside a read, and reports the free space of a place.
+ * directly and a list inside a read, and reports the free space of a root folder.
  */
 final class LocalFilesListTest extends TestCase
 {
@@ -37,7 +37,7 @@ final class LocalFilesListTest extends TestCase
         file_put_contents("{$this->folder}/app/Tasks/Console/Close.php", 'x');
         file_put_contents("{$this->folder}/app/Tasks/Task.php", 'x');
         file_put_contents("{$this->folder}/app/readme.md", 'x');
-        config(['journal.files.places.project' => $this->folder, 'filesystems.disks.process-output.root' => null]);
+        config(['journal.files.root_folders.project' => $this->folder, 'filesystems.disks.process-output.root' => null]);
         $this->files = $this->app->make(Files::class);
     }
 
@@ -94,17 +94,17 @@ final class LocalFilesListTest extends TestCase
         );
     }
 
-    public function test_free_space_is_reported_for_a_place_and_refused_for_one_without_a_root(): void
+    public function test_free_space_is_reported_for_a_root_folder_and_refused_for_one_without_a_root(): void
     {
-        $this->assertGreaterThan(0, $this->files->freeSpace(Place::Project));
-        $this->expectExceptionObject(PlaceUnavailable::for(Place::ProcessOutput));
+        $this->assertGreaterThan(0, $this->files->freeSpace(RootFolder::Project));
+        $this->expectExceptionObject(RootFolderUnavailable::for(RootFolder::ProcessOutput));
 
-        $this->files->freeSpace(Place::ProcessOutput);
+        $this->files->freeSpace(RootFolder::ProcessOutput);
     }
 
     private function path(string $relative): FilePath
     {
-        return FilePath::in(Place::Project, $relative);
+        return FilePath::in(RootFolder::Project, $relative);
     }
 
     /**

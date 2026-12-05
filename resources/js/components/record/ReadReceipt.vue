@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ReadReceiptPartData } from "@shared/CoreTypes";
+import type { ReadReceiptSectionData } from "@shared/CoreTypes";
 import { useNotifications } from "@shared/notifications";
 import { watch } from "vue";
 
@@ -7,7 +7,7 @@ import { watch } from "vue";
  * A page's receipt part: while the page shows a target, the reader's own receipt of it, if any, becomes read, also
  * when the page moves on to another target. It draws nothing.
  */
-const props = defineProps<ReadReceiptPartData>();
+const props = defineProps<ReadReceiptSectionData>();
 const notifications = useNotifications();
 
 watch(

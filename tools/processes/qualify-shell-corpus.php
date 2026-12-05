@@ -93,11 +93,11 @@ foreach ($chunks as $number => $chunk) {
     foreach ($chunk as $record) {
         $want = comparable($expected[$record['id']] ?? [
             'outcome' => 'missing',
-            'parts' => [],
+            'segments' => [],
         ]);
         $got = comparable($actual[$record['id']] ?? [
             'outcome' => 'missing',
-            'parts' => [],
+            'segments' => [],
         ]);
         hash_update($readings, $record['id'].json_encode($got, JSON_THROW_ON_ERROR)."\n");
         $classification = $actual[$record['id']]['classification'] ?? null;
@@ -389,12 +389,12 @@ function comparable(array $reading): array
     $result = ['outcome' => $reading['outcome']];
 
     if ($reading['outcome'] === 'complete') {
-        $parts = array_map(fn (array $span) => [
+        $pieces = array_map(fn (array $span) => [
             $span['start'],
             $span['end'],
-        ], $reading['parts']);
-        sort($parts);
-        $result['parts'] = $parts;
+        ], $reading['segments']);
+        sort($pieces);
+        $result['segments'] = $pieces;
     }
 
     return $result;

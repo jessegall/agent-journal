@@ -15,7 +15,7 @@ use Illuminate\Routing\Redirector;
 final readonly class UndockController
 {
     /**
-     * Undocks the placement from the chat the inbox names; the source itself stays as it is.
+     * Undocks the entry from the chat the inbox names; the source itself stays as it is.
      */
     #[Dispatches(UndockSourceCommand::class)]
     public function __invoke(
@@ -24,7 +24,7 @@ final readonly class UndockController
         Redirector $redirect,
     ): RedirectResponse {
         $source = new DockIdentity($input->type, $input->id);
-        $commands->run(new UndockSourceCommand($input->inboxId, $input->placementId, $source));
+        $commands->run(new UndockSourceCommand($input->inboxId, $input->entryId, $source));
 
         $home = $redirect->getUrlGenerator()->route('home', absolute: false);
 

@@ -2,7 +2,7 @@
 import type { ProblemData } from "@generated/types/processes";
 
 /**
- * Every problem of a part's output: its stable code, where in which stream, the reader revision, what it means and
+ * Every problem of a segment's output: its stable code, where in which stream, the reader revision, what it means and
  * what to do next.
  */
 defineProps<{ problems: ProblemData[] }>();

@@ -30,7 +30,7 @@ final readonly class CommandGrammar
     /**
      * The results of a handler that answers nothing or answers in parts, each of which the answer frame checks.
      */
-    private const array REPLIED_IN_PARTS = [
+    private const array REPLIED_IN_PIECES = [
         'void',
         Generator::class,
         HandlerResult::class,
@@ -120,7 +120,7 @@ final readonly class CommandGrammar
     {
         $type = $handle->returnType();
 
-        foreach (self::REPLIED_IN_PARTS as $name) {
+        foreach (self::REPLIED_IN_PIECES as $name) {
             if ($type->isDefined() && $type->get()->isNamedAs($name)) {
                 return null;
             }

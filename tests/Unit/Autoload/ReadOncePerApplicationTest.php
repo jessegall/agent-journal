@@ -7,7 +7,7 @@ namespace Tests\Unit\Autoload;
 use App\Providers\FilesServiceProvider;
 use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\ProjectCode;
 use Illuminate\Console\Command;
 use Illuminate\Container\Container;
@@ -58,7 +58,7 @@ final class ReadOncePerApplicationTest extends TestCase
 
         $this->assertNotSame([], $first);
         $this->assertSame($first, ProjectCode::in($folder, Command::class));
-        $this->assertSame(1, ProjectCode::current()->readCount(FilePath::in(Place::Project, 'app/*/Console/*.php')));
+        $this->assertSame(1, ProjectCode::current()->readCount(FilePath::in(RootFolder::Project, 'app/*/Console/*.php')));
     }
 
     private function application(): Application

@@ -94,9 +94,9 @@ final readonly class SignedCall
      */
     public static function targetOf(string $url): string
     {
-        $parts = parse_url($url);
-        $path = $parts['path'] ?? '/';
-        $query = $parts['query'] ?? null;
+        $pieces = parse_url($url);
+        $path = $pieces['path'] ?? '/';
+        $query = $pieces['query'] ?? null;
 
         if ($query !== null) {
             return "{$path}?{$query}";

@@ -309,7 +309,7 @@ function main(array $arguments): void
         $cases->add($source, DIALECT, [
             'type' => 'splitter-line',
             'index' => $index,
-        ], ['splitter_parts' => $line['parts'] ?? null]);
+        ], ['splitter_segments' => $line['segments'] ?? null]);
     }
 
     $corrections = readJson($sources['splitter_corrections.json']);
@@ -320,7 +320,7 @@ function main(array $arguments): void
             'type' => 'splitter-correction',
             'index' => $index,
         ], [
-            'corrected_parts' => $correction['parts'] ?? null,
+            'corrected_segments' => $correction['segments'] ?? null,
             'reason' => $correction['reason'] ?? null,
         ]);
     }
@@ -354,10 +354,10 @@ function main(array $arguments): void
     $chainRows = [];
 
     foreach ($chains as $index => $chain) {
-        $parts = listOf($chain, "chain {$index}");
+        $pieces = listOf($chain, "chain {$index}");
         $chainRows[] = [
-            'id' => 'chain-'.substr(hash('sha256', implode(' ', $parts)), 0, 12),
-            'parts' => $parts,
+            'id' => 'chain-'.substr(hash('sha256', implode(' ', $pieces)), 0, 12),
+            'segments' => $pieces,
         ];
     }
 

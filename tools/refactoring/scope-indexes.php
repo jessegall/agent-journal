@@ -554,8 +554,8 @@ function scopeIndexReport(array $codeFolders, array $migrationFolders): array
                 }
 
                 $key = implode(', ', $index);
-                $place = str_replace(getcwd().'/', '', $file).':'.$call->getStartLine();
-                $wanted[$model->table][$key][] = $place.' '.class_basename($modelClass).'::query()->'.implode('()->', $names).'()';
+                $location = str_replace(getcwd().'/', '', $file).':'.$call->getStartLine();
+                $wanted[$model->table][$key][] = $location.' '.class_basename($modelClass).'::query()->'.implode('()->', $names).'()';
             }
         }
     }
@@ -566,11 +566,11 @@ function scopeIndexReport(array $codeFolders, array $migrationFolders): array
     foreach ($wanted as $table => $suggested) {
         $lines[] = "{$table}:";
 
-        foreach ($suggested as $columns => $places) {
-            $lines[] = "  index ({$columns}) for ".count($places).' '.Str::plural('query', count($places)).':';
+        foreach ($suggested as $columns => $locations) {
+            $lines[] = "  index ({$columns}) for ".count($locations).' '.Str::plural('query', count($locations)).':';
 
-            foreach (array_unique($places) as $place) {
-                $lines[] = "    {$place}";
+            foreach (array_unique($locations) as $location) {
+                $lines[] = "    {$location}";
             }
         }
     }

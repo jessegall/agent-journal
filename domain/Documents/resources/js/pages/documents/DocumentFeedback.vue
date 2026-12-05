@@ -3,13 +3,13 @@ import { router } from "@inertiajs/vue3";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import type { DocumentFeedbackPartData } from "@generated/types/documents";
+import type { DocumentFeedbackSectionData } from "@generated/types/documents";
 
 /**
  * Ask for feedback on the whole document: a menu of the agents the reader may see; choosing one sends that agent a
  * chat message asking for feedback on it.
  */
-const props = defineProps<DocumentFeedbackPartData>();
+const props = defineProps<DocumentFeedbackSectionData>();
 
 function request(agentId: string): void {
     router.post(props.address, { agent: agentId }, { preserveScroll: true });
