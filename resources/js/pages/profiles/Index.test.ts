@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { visit: () => undefined, on: () => () => undefined },
 }));
 
-const start = { icon: "agents", title: "Profiles", text: "Choose one to read it." } as const;
+const start = { icon: "profiles", title: "Profiles", text: "Choose one to read it." } as const;
 const layout = listPageLayout({
     items: [{ key: "agent", label: "Agent", line: "Talks with you", href: "/accounts/profiles/agent", icon: null, mark: null, markLabel: null }],
     start,
