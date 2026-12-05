@@ -102,16 +102,9 @@ final class ProfileRun extends JournalModel implements ReadableModel
         }
 
         $run = new self();
-        $run->work = $work->key;
-        $run->profile_key = $profileKey;
-        $run->profile_revision = $revision;
-        $run->definition_digest = $definitionDigest;
-        $run->trigger_reference = $reference;
-        $run->status = ProfileRunStatus::Running;
-        $run->unchanged_returns = 0;
+        $run->setOpening($work, $profileKey, $revision, $definitionDigest, $reference);
         $run->sequence = (int) (clone $runs)->max('sequence') + 1;
-        $run->belongTo($actor);
-        $run->save();
+        $run->storeFor($actor);
 
         return $run;
     }
@@ -230,6 +223,28 @@ final class ProfileRun extends JournalModel implements ReadableModel
     private function recordedResult(string $reference): ProfileStepResult|null
     {
         return $this->results()->forStep($reference)->first();
+    }
+
+    private function setOpening(
+        WorkReference $work,
+        string $profileKey,
+        int $revision,
+        string $definitionDigest,
+        string $reference,
+    ): void {
+        $this->work = $work->key;
+        $this->profile_key = $profileKey;
+        $this->profile_revision = $revision;
+        $this->definition_digest = $definitionDigest;
+        $this->trigger_reference = $reference;
+        $this->status = ProfileRunStatus::Running;
+        $this->unchanged_returns = 0;
+    }
+
+    private function storeFor(ActorReference $actor): void
+    {
+        $this->belongTo($actor);
+        $this->save();
     }
 
     // ----------[ Queries ]----------

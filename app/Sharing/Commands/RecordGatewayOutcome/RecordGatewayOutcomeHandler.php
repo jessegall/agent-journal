@@ -45,33 +45,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         $shares = $this->shares($opens, $configuration);
         $operation = ShareGatewayOperation::findLockedById($command->operationId);
 
-        if (! $operation->isHeldBy($command->runId, $command->endpointVersion, $command->leaseToken)) {
-            throw GatewayLeaseRefused::forOperation($command->operationId);
-        }
-
-        if ($operation->hasOutcome()) {
-            return;
-        }
-
-        if (! $operation->leaseIsLive()) {
-            throw GatewayLeaseRefused::forOperation($command->operationId);
-        }
-
-        $operation->finish($command->outcome);
-
-        if (! $opens) {
-            $endpoint->moveTo(GatewayEndpointStatus::Closed);
-
-            return;
-        }
-
-        if ($command->outcome === GatewayOutcome::Succeeded) {
-            $this->opened($endpoint, $configuration, $shares);
-
-            return;
-        }
-
-        $this->failed($endpoint, $shares);
+        $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
     }
 
     /**
@@ -129,5 +103,43 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         }
 
         return Share::findLockedAwaitingGatewayOf($configuration->id);
+    }
+
+    /** @param list<Share> $shares */
+    private function applyOutcome(
+        RecordGatewayOutcomeCommand $command,
+        ShareGatewayOperation $operation,
+        ShareGatewayEndpoint $endpoint,
+        ShareGatewayConfiguration $configuration,
+        array $shares,
+        bool $opens,
+    ): void {
+        if (! $operation->isHeldBy($command->runId, $command->endpointVersion, $command->leaseToken)) {
+            throw GatewayLeaseRefused::forOperation($command->operationId);
+        }
+
+        if ($operation->hasOutcome()) {
+            return;
+        }
+
+        if (! $operation->leaseIsLive()) {
+            throw GatewayLeaseRefused::forOperation($command->operationId);
+        }
+
+        $operation->finish($command->outcome);
+
+        if (! $opens) {
+            $endpoint->moveTo(GatewayEndpointStatus::Closed);
+
+            return;
+        }
+
+        if ($command->outcome === GatewayOutcome::Succeeded) {
+            $this->opened($endpoint, $configuration, $shares);
+
+            return;
+        }
+
+        $this->failed($endpoint, $shares);
     }
 }

@@ -28,6 +28,12 @@ final readonly class WatchTurnHandler implements CommandHandler
         }
 
         $session = AgentSession::findById($turn->session_id);
+
+        return $this->watch($turn, $session);
+    }
+
+    private function watch(SessionTurn $turn, AgentSession $session): bool
+    {
         $exit = $this->drivers->get($session->driver_key)->exitOf($turn);
 
         if ($exit->isEmpty()) {

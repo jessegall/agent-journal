@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\DisableShareGateway;
 
 use App\Access\Contracts\SharePolicy;
+use App\Actors\ActorReference;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
@@ -37,18 +38,12 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         ShareInstallation::create();
         $configuration = ShareGatewayConfiguration::findLockedById($command->configurationId);
 
-        $actor = $owner;
-        $this->endings->revokeAll(Share::findLockedOpenOf($configuration->id), $actor);
-        $this->cancelOpensOf($configuration);
-
-        if (ShareGatewayEndpoint::hasAnyRunningOf($configuration)) {
-            ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
-        }
+        $this->closeAffected($configuration, $owner);
 
         $configuration->disable();
-        ShareAudit::create(null, ShareAuditType::GatewayChanged, $actor, 'disabled');
+        ShareAudit::create(null, ShareAuditType::GatewayChanged, $owner, 'disabled');
 
-        return $configuration->toConfiguration;
+        return $configuration->to_configuration;
     }
 
     /**
@@ -61,5 +56,15 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
             ->ofConfiguration($configuration->id)
             ->ofType(GatewayOperationType::Open)
             ->update(['outcome_code' => GatewayOutcome::Failed->value]);
+    }
+
+    private function closeAffected(ShareGatewayConfiguration $configuration, ActorReference $actor): void
+    {
+        $this->endings->revokeAll(Share::findLockedOpenOf($configuration->id), $actor);
+        $this->cancelOpensOf($configuration);
+
+        if (ShareGatewayEndpoint::hasAnyRunningOf($configuration)) {
+            ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
+        }
     }
 }

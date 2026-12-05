@@ -15,8 +15,10 @@ enum AttributeMatch: string
 
     public function selects(string $attribute, string $type): bool
     {
+        $typeName = ltrim($type, '\\');
+
         return match ($this) {
-            self::Exact => strcasecmp($attribute, ltrim($type, '\\')) === 0,
+            self::Exact => strcasecmp($attribute, $typeName) === 0,
             self::Implementing => is_a($attribute, $type, true),
         };
     }

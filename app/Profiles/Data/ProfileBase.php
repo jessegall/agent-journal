@@ -59,8 +59,8 @@ final class ProfileBase extends Data
             'Main agent',
             'Reads, changes and runs anything in its project, and talks with you.',
             ModelTier::Inventive,
-            [...self::looking(), ...self::changing(), AccessType::Delegate, ...self::running()],
-            [HostAccess::root('.', [...self::looking(), ...self::changing(), ...self::running()])],
+            self::agentAccess(),
+            [self::workspaceHostAccess()],
             ExecutionModeType::ProtectedHost,
             false,
             [],
@@ -103,8 +103,8 @@ final class ProfileBase extends Data
             'Writing subagent',
             'Changes the project\'s files for one bounded job, in a container of its own.',
             ModelTier::General,
-            [...self::journalWork(), ...self::running()],
-            [HostAccess::root('.', [...self::looking(), ...self::changing(), ...self::running()])],
+            self::workerAccess(),
+            [self::workspaceHostAccess()],
             ExecutionModeType::RequiredContainer,
             true,
             [],
@@ -259,7 +259,7 @@ final class ProfileBase extends Data
             return AccessPolicy::forPaths([], ProcessGrants::none());
         }
 
-        $processes = $this->canChangeWorkspaceFiles() ? ProcessGrants::everything() : ProcessGrants::readingOnly();
+        $processes = $this->processGrants();
 
         return AccessPolicy::forPaths($this->paths, $processes);
     }
@@ -348,5 +348,45 @@ final class ProfileBase extends Data
             AccessType::Create,
             AccessType::Edit,
         ];
+    }
+
+    /** @return list<AccessType> */
+    private static function agentAccess(): array
+    {
+        return [
+            ...self::looking(),
+            ...self::changing(),
+            AccessType::Delegate,
+            ...self::running(),
+        ];
+    }
+
+    /** @return list<AccessType> */
+    private static function workerAccess(): array
+    {
+        return [
+            ...self::journalWork(),
+            ...self::running(),
+        ];
+    }
+
+    private static function workspaceHostAccess(): HostAccess
+    {
+        $access = [
+            ...self::looking(),
+            ...self::changing(),
+            ...self::running(),
+        ];
+
+        return HostAccess::root('.', $access);
+    }
+
+    private function processGrants(): ProcessGrants
+    {
+        if ($this->canChangeWorkspaceFiles()) {
+            return ProcessGrants::everything();
+        }
+
+        return ProcessGrants::readingOnly();
     }
 }

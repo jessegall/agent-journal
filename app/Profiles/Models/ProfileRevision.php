@@ -94,20 +94,7 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         CompiledScript|null $compiled,
     ): self {
         $profileRevision = new self();
-        $profileRevision->profile_id = $profile->id;
-        $profileRevision->revision = self::resolveNextRevision($profile);
-        $profileRevision->base = $definition->base;
-        $profileRevision->driver_defaults = $definition->driverDefaults;
-        $profileRevision->label = $definition->label;
-        $profileRevision->description = $definition->description;
-        $profileRevision->instructions = $definition->instructions;
-        $profileRevision->preferred_tier = $definition->preferredTier;
-        $profileRevision->start_policy = $definition->start;
-        $profileRevision->authorization = $definition->authorization;
-        $profileRevision->script_source = $source;
-        $profileRevision->compiled_script = $compiled;
-        $profileRevision->author_type = $author->type;
-        $profileRevision->author_id = $author->id;
+        $profileRevision->setRevision($profile, $definition, $author, $source, $compiled);
         $profileRevision->save();
 
         return $profileRevision;
@@ -144,6 +131,31 @@ final class ProfileRevision extends JournalModel implements ReadableModel
 
             return new ProfileScript($this->script_source, $this->compiled_script);
         });
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setRevision(
+        Profile $profile,
+        ProfileDefinition $definition,
+        ActorReference $author,
+        ScriptSource $source,
+        CompiledScript|null $compiled,
+    ): void {
+        $this->profile_id = $profile->id;
+        $this->revision = self::resolveNextRevision($profile);
+        $this->base = $definition->base;
+        $this->driver_defaults = $definition->driverDefaults;
+        $this->label = $definition->label;
+        $this->description = $definition->description;
+        $this->instructions = $definition->instructions;
+        $this->preferred_tier = $definition->preferredTier;
+        $this->start_policy = $definition->start;
+        $this->authorization = $definition->authorization;
+        $this->script_source = $source;
+        $this->compiled_script = $compiled;
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
     }
 
     // ----------[ Queries ]----------

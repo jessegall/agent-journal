@@ -29,6 +29,14 @@ final readonly class DraftHistory
             return $change;
         }
 
+        $edits = $this->editsSince($draft, $change);
+
+        return $this->rebase($change, $source, $edits);
+    }
+
+    /** @return list<DraftReplacement> */
+    private function editsSince(ProfileDraft $draft, DraftReplacement $change): array
+    {
         $records = ProfileDraftEdit::findAfter($draft, $change->version, self::EDIT_LIMIT);
         $edits = $records->all();
         $versions = array_map(fn (ProfileDraftEdit $edit) => $edit->version, $edits);
@@ -37,10 +45,15 @@ final readonly class DraftHistory
             throw ProfileDraftRefused::changedText();
         }
 
-        $edits = array_map(fn (ProfileDraftEdit $edit) => $edit->replacement, $edits);
+        return array_map(fn (ProfileDraftEdit $edit) => $edit->replacement, $edits);
+    }
 
+    /** @param list<DraftReplacement> $edits */
+    private function rebase(DraftReplacement $change, string $source, array $edits): DraftReplacement
+    {
         foreach (array_reverse($edits) as $edit) {
-            $source = substr_replace($source, $edit->before, $edit->start, strlen($edit->after));
+            $length = strlen($edit->after);
+            $source = substr_replace($source, $edit->before, $edit->start, $length);
         }
 
         $rebased = $change;
@@ -56,7 +69,8 @@ final readonly class DraftHistory
                 throw ProfileDraftRefused::changedText();
             }
 
-            $source = substr_replace($source, $edit->after, $edit->start, strlen($edit->before));
+            $length = strlen($edit->before);
+            $source = substr_replace($source, $edit->after, $edit->start, $length);
         }
 
         $rebased->assertMatches($source);

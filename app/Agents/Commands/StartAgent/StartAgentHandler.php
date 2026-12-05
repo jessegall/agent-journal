@@ -8,6 +8,7 @@ use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Agents\AgentProjectAssignment;
+use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -18,6 +19,7 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileRepository;
 use Generator;
@@ -42,25 +44,11 @@ final readonly class StartAgentHandler implements CommandHandler
     public function handle(StartAgentCommand $command): Generator
     {
         $start = $command->start;
-        $driver = $this->drivers->get($start->driver);
-        $driver->assertStartableByJournal();
+        $driver = $this->startableDriver($start);
         $starter = $command->dispatchedBy();
-        $this->assertAccountFits($starter, $start->accountId, $driver);
-        $this->assertDispatchNotSetOff($starter);
+        $profile = $this->startableProfile($start, $starter, $driver);
 
-        $profile = $this->profiles->snapshotFor(ProfileKey::fromString($start->profileKey));
-
-        // The owner starts only a profile meant to be talked to; an agent may start any profile as its child.
-        if (! $starter->isAgent() && ! $profile->isAttachable()) {
-            throw StartRefused::profileOnlyForSubagents($start->profileKey);
-        }
-
-        $projects = $start->projectSet();
-        $agent = $this->agentStartedBy($starter, $start->name, $profile->key->key);
-
-        if ($projects->projects !== []) {
-            $this->projects->change($agent, $projects);
-        }
+        $agent = $this->startInProjects($start, $starter, $profile);
 
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
         $this->sessions->start($agent, $driver->key(), $start->accountId, $start->model, $start->effort);
@@ -123,5 +111,40 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         return Agent::create($name, $profileKey);
+    }
+
+    private function startableDriver(AgentStart $start): AgentDriver
+    {
+        $driver = $this->drivers->get($start->driver);
+        $driver->assertStartableByJournal();
+
+        return $driver;
+    }
+
+    private function startableProfile(AgentStart $start, ActorReference $starter, AgentDriver $driver): ProfileSnapshot
+    {
+        $this->assertAccountFits($starter, $start->accountId, $driver);
+        $this->assertDispatchNotSetOff($starter);
+
+        $profile = $this->profiles->snapshotFor(ProfileKey::fromString($start->profileKey));
+
+        // The owner starts only a profile meant to be talked to; an agent may start any profile as its child.
+        if (! $starter->isAgent() && ! $profile->isAttachable()) {
+            throw StartRefused::profileOnlyForSubagents($start->profileKey);
+        }
+
+        return $profile;
+    }
+
+    private function startInProjects(AgentStart $start, ActorReference $starter, ProfileSnapshot $profile): Agent
+    {
+        $projects = $start->projectSet();
+        $agent = $this->agentStartedBy($starter, $start->name, $profile->key->key);
+
+        if ($projects->projects !== []) {
+            $this->projects->change($agent, $projects);
+        }
+
+        return $agent;
     }
 }

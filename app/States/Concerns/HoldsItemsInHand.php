@@ -62,7 +62,10 @@ trait HoldsItemsInHand
      */
     public function focusedOn(string $id): static
     {
-        return static::of(...[...$this->allBut($id), ...$this->itemsWith($id)]);
+        $others = $this->allBut($id);
+        $focused = $this->itemsWith($id);
+
+        return static::of(...[...$others, ...$focused]);
     }
 
     /**

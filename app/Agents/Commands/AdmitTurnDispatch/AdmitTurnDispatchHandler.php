@@ -47,6 +47,11 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
 
         $admission = yield new PrepareAgentTurnCommand($dispatch->request);
 
+        return $this->applyAdmission($dispatch, $admission);
+    }
+
+    private function applyAdmission(TurnDispatch $dispatch, TurnAdmission $admission): bool
+    {
         if ($admission === TurnAdmission::Busy) {
             $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEHIND_LIVE_TURN));
 

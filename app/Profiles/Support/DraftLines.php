@@ -17,7 +17,8 @@ final readonly class DraftLines
         $start = $previousBreak === false ? 0 : $previousBreak + 1;
 
         if ($change->before === '' && $change->start > 0 && $source[$change->start - 1] === "\n") {
-            $previousBreak = strrpos(substr($before, 0, -1), "\n");
+            $earlier = substr($before, 0, -1);
+            $previousBreak = strrpos($earlier, "\n");
             $start = $previousBreak === false ? 0 : $previousBreak + 1;
         }
 

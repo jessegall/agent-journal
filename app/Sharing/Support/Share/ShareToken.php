@@ -21,7 +21,9 @@ final readonly class ShareToken
 
     public static function generate(): self
     {
-        $token = rtrim(strtr(base64_encode(random_bytes(self::RANDOM_BYTES)), '+/', '-_'), '=');
+        $encoded = base64_encode(random_bytes(self::RANDOM_BYTES));
+        $urlToken = strtr($encoded, '+/', '-_');
+        $token = rtrim($urlToken, '=');
 
         return new self($token, self::digestOf($token));
     }

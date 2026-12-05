@@ -63,7 +63,8 @@ final readonly class ProfileProposal
         try {
             $written = ProfileConfiguration::from($configuration);
 
-            $keys = array_map(strval(...), array_keys($written->profiles));
+            $profileKeys = array_keys($written->profiles);
+            $keys = array_map(strval(...), $profileKeys);
             $profiles = array_map(fn (string $key) => self::profile($key, $written->profiles[$key]), $keys);
 
             return new self($written->revision, $written->toBaseOverrides(), $profiles);

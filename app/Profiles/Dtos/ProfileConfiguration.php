@@ -36,7 +36,8 @@ final class ProfileConfiguration extends Dto
      */
     public function toBaseOverrides(): array
     {
-        $bases = array_map(strval(...), array_keys($this->baseOverrides));
+        $baseKeys = array_keys($this->baseOverrides);
+        $bases = array_map(strval(...), $baseKeys);
 
         return array_map(fn (string $base) => $this->baseOverrideOf($base), $bases);
     }

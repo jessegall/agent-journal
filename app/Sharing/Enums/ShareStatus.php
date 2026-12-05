@@ -34,7 +34,9 @@ enum ShareStatus: string
      */
     public static function liveStates(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $status) => $status->isLive()));
+        $live = array_filter(self::cases(), fn (self $status) => $status->isLive());
+
+        return array_values($live);
     }
 
     /**

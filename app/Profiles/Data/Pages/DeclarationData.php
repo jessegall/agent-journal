@@ -8,7 +8,9 @@ use App\Processes\Declarations\Data\VerificationContract;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Models\RuleProposalRevision;
+use App\Shell\Resources\RuleProposalRevisionResource;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -55,15 +57,47 @@ final class DeclarationData extends Data
         $rule = $revision->payload;
         $replaces = array_map(fn (RuleReference $replaced) => $replaced->label(), $rule->replaces);
 
+        $contract = self::contractDescriptions($rule);
+
+        $examples = array_map(fn (RuleExample $example) => $example->label(), $revision->examples->items());
+
+        return self::describeRule(
+            $rule,
+            $active,
+            $revisionResource,
+            $replaces,
+            $contract,
+            $examples,
+            $revision->proposed_rule->missingFields(),
+        );
+    }
+
+    /** @return list<string> */
+    private static function contractDescriptions(ShellRule $rule): array
+    {
         $descriptions = array_map(
             fn (VerificationContract $contract) => $contract->description(),
             $rule->contracts,
         );
 
-        $contract = array_merge([], ...$descriptions);
+        return array_merge([], ...$descriptions);
+    }
 
-        $examples = array_map(fn (RuleExample $example) => $example->label(), $revision->examples->items());
-
+    /**
+     * @param  list<string>  $replaces
+     * @param  list<string>  $contract
+     * @param  list<string>  $examples
+     * @param  list<string>  $missingFields
+     */
+    private static function describeRule(
+        ShellRule $rule,
+        ShellClassSet $active,
+        RuleProposalRevisionResource $revisionResource,
+        array $replaces,
+        array $contract,
+        array $examples,
+        array $missingFields,
+    ): self {
         $operation = $rule->operation();
         $owner = $rule->scope->name();
         $purpose = $rule->purpose->label();
@@ -87,7 +121,7 @@ final class DeclarationData extends Data
             $contract,
             $examples,
             $revisionResource->evidence,
-            $revision->proposed_rule->missingFields(),
+            $missingFields,
         );
     }
 }

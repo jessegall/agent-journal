@@ -71,21 +71,7 @@ final readonly class TunlerGateway implements ShareGateway
             $problems[] = self::otherVersion($configuration->settings->executableVersion);
         }
 
-        try {
-            $status = TunlerStatus::fromOutput($this->run(['status', '--json']));
-        } catch (TunlerStatusUnreadable) {
-            return new GatewaySetupCheck([...$problems, 'Tunler did not report its login status.']);
-        }
-
-        if (! $status->isLoggedIn) {
-            $problems[] = self::NOT_LOGGED_IN;
-        }
-
-        if ($status->host !== $configuration->settings->providerHost) {
-            $problems[] = self::otherHost($configuration->settings->providerHost);
-        }
-
-        return new GatewaySetupCheck($problems);
+        return $this->checkLogin($configuration, $problems);
     }
 
     /**
@@ -217,5 +203,25 @@ final readonly class TunlerGateway implements ShareGateway
     private function hasSubdomain(): bool
     {
         return $this->subdomain !== null && $this->subdomain !== '';
+    }
+
+    /** @param list<string> $problems */
+    private function checkLogin(GatewayConfiguration $configuration, array $problems): GatewaySetupCheck
+    {
+        try {
+            $status = TunlerStatus::fromOutput($this->run(['status', '--json']));
+        } catch (TunlerStatusUnreadable) {
+            return new GatewaySetupCheck([...$problems, 'Tunler did not report its login status.']);
+        }
+
+        if (! $status->isLoggedIn) {
+            $problems[] = self::NOT_LOGGED_IN;
+        }
+
+        if ($status->host !== $configuration->settings->providerHost) {
+            $problems[] = self::otherHost($configuration->settings->providerHost);
+        }
+
+        return new GatewaySetupCheck($problems);
     }
 }

@@ -49,13 +49,7 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
     public static function create(ProfileDraft $draft, DraftReplacement $change, ActorReference $author): self
     {
         $edit = new self();
-        $edit->draft_id = $draft->id;
-        $edit->version = $draft->working_version;
-        $edit->byte_start = $change->start;
-        $edit->before = $change->before;
-        $edit->after = $change->after;
-        $edit->author_type = $author->type;
-        $edit->author_id = $author->id;
+        $edit->setChange($draft, $change, $author);
         $edit->saveAndAssert();
 
         return $edit;
@@ -81,6 +75,19 @@ final class ProfileDraftEdit extends JournalModel implements ReadableModel
             $this->before,
             $this->after,
         ));
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setChange(ProfileDraft $draft, DraftReplacement $change, ActorReference $author): void
+    {
+        $this->draft_id = $draft->id;
+        $this->version = $draft->working_version;
+        $this->byte_start = $change->start;
+        $this->before = $change->before;
+        $this->after = $change->after;
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
     }
 
     // ----------[ Queries ]----------

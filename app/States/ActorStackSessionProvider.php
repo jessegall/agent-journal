@@ -37,6 +37,8 @@ final readonly class ActorStackSessionProvider implements ActorStackSessionProvi
             ->limit(self::RUNNING_SESSIONS_READ)
             ->pluck('id')->all();
 
-        return array_values(array_map(strval(...), $sessions));
+        $ids = array_map(strval(...), $sessions);
+
+        return array_values($ids);
     }
 }

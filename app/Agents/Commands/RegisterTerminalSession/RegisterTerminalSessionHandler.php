@@ -48,14 +48,11 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
      */
     public function handle(RegisterTerminalSessionCommand $command): Generator
     {
-        $linked = HostMachineFolder::findLinkedWithId($command->hostMachineFolderId);
-        $folder = $linked->getOrThrow(ProjectFolderRefused::folderUnlinked());
+        $folder = $this->linkedFolder($command->hostMachineFolderId);
 
-        $driver = $this->drivers->terminalOfHostCommand($command->hostCommand);
-        $this->assertOffered($driver, $command);
+        $driver = $this->offeredDriver($command);
         $account = Account::createForTerminal($driver, $folder->host_machine_name);
-        $project = Project::findForId($folder->project_id);
-        $agent = Agent::create($command->agentName, ProfileBase::agent()->key, $project);
+        $agent = $this->agentForFolder($command->agentName, $folder);
 
         $agentActor = ActorReference::of($agent);
 
@@ -63,13 +60,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
-        $session = $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $command->effort);
-        $session->runInHostFolder($folder->id, $command->terminalName);
-        $this->tokens->issueDigest($session, $command->tokenDigest);
-
-        $files = $this->skills->handToTerminal($session);
-
-        return new TerminalRegistration($session->id, $files->files);
+        return $this->register($command, $agent, $driver, $account, $folder);
     }
 
     /**
@@ -84,5 +75,43 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         if (! in_array($command->effort, $driver->efforts(), true)) {
             throw SessionSettingRefused::notOffered('effort', $command->effort, $driver->label());
         }
+    }
+
+    private function linkedFolder(string $id): HostMachineFolder
+    {
+        $linked = HostMachineFolder::findLinkedWithId($id);
+
+        return $linked->getOrThrow(ProjectFolderRefused::folderUnlinked());
+    }
+
+    private function offeredDriver(RegisterTerminalSessionCommand $command): TerminalDriver
+    {
+        $driver = $this->drivers->terminalOfHostCommand($command->hostCommand);
+        $this->assertOffered($driver, $command);
+
+        return $driver;
+    }
+
+    private function agentForFolder(string $name, HostMachineFolder $folder): Agent
+    {
+        $project = Project::findForId($folder->project_id);
+
+        return Agent::create($name, ProfileBase::agent()->key, $project);
+    }
+
+    private function register(
+        RegisterTerminalSessionCommand $command,
+        Agent $agent,
+        TerminalDriver $driver,
+        Account $account,
+        HostMachineFolder $folder,
+    ): TerminalRegistration {
+        $session = $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $command->effort);
+        $session->runInHostFolder($folder->id, $command->terminalName);
+        $this->tokens->issueDigest($session, $command->tokenDigest);
+
+        $files = $this->skills->handToTerminal($session);
+
+        return new TerminalRegistration($session->id, $files->files);
     }
 }

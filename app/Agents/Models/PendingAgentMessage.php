@@ -150,7 +150,10 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
             return null;
         }
 
-        return self::query()->whereKey(substr($receiptKey, strlen(self::RECEIPT_PREFIX)))->lockForUpdate()->first();
+        $prefixLength = strlen(self::RECEIPT_PREFIX);
+        $id = substr($receiptKey, $prefixLength);
+
+        return self::query()->whereKey($id)->lockForUpdate()->first();
     }
 
     public static function countFor(ActorReference $agent): int

@@ -128,7 +128,10 @@ final readonly class HookReply
             }
         }
 
-        return array_map(strval(...), array_keys(array_diff_key($held, $missed)));
+        $retained = array_diff_key($held, $missed);
+        $keys = array_keys($retained);
+
+        return array_map(strval(...), $keys);
     }
 
     /**
@@ -148,7 +151,10 @@ final readonly class HookReply
     {
         $reason = $this->reason($texts);
 
-        return array_values(array_diff(array_unique($this->context), $reason));
+        $unique = array_unique($this->context);
+        $context = array_diff($unique, $reason);
+
+        return array_values($context);
     }
 
     /**

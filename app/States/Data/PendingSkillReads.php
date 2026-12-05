@@ -55,7 +55,9 @@ final class PendingSkillReads extends Data
             fn (PendingSkillRead $read) => $read->isRepliedBy($skillKey, $atMicroseconds),
         );
 
-        return array_values(array_map(fn (PendingSkillRead $read) => $read->request, $replied));
+        $requests = array_map(fn (PendingSkillRead $read) => $read->request, $replied);
+
+        return array_values($requests);
     }
 
     /**
@@ -65,6 +67,9 @@ final class PendingSkillReads extends Data
      */
     public function skills(): array
     {
-        return array_values(array_unique(array_map(fn (PendingSkillRead $read) => $read->skill, $this->reads)));
+        $skills = array_map(fn (PendingSkillRead $read) => $read->skill, $this->reads);
+        $unique = array_unique($skills);
+
+        return array_values($unique);
     }
 }

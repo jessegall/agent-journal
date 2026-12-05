@@ -33,6 +33,13 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
             return false;
         }
 
+        $this->claim($session, $locked);
+
+        return true;
+    }
+
+    private function claim(AgentSession $session, SessionTurn $locked): void
+    {
         $this->drivers->get($session->driver_key)->assertStartableByJournal();
 
         if (ProfileRevisionRetirement::isRetired($session->profile_key, $session->profile_revision)) {
@@ -42,7 +49,5 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         $this->skills->hand($session);
         $account = Account::query()->findOrFail($session->account_id);
         $locked->claimStart($account->login_folder);
-
-        return true;
     }
 }

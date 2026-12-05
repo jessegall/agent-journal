@@ -108,11 +108,7 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
     ): GatewayOperation {
         $leaseToken = bin2hex(random_bytes(self::LEASE_TOKEN_BYTES));
         $leaseEndsAt = CarbonImmutable::now()->addSeconds(self::LEASE_SECONDS);
-        $this->run_id = $runId;
-        $this->share_gateway_endpoint_id = $endpoint->id;
-        $this->endpoint_version = $endpoint->endpoint_version;
-        $this->lease_token = $leaseToken;
-        $this->lease_ends_at = $leaseEndsAt;
+        $this->setLease($runId, $endpoint, $leaseToken, $leaseEndsAt);
         $this->saveAndAssert();
         $this->raise(new ShareGatewayOperationClaimed($this->id, $runId));
 
@@ -193,6 +189,19 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
         return $operation;
     }
 
+    private function setLease(
+        string $runId,
+        ShareGatewayEndpoint $endpoint,
+        string $token,
+        CarbonImmutable $endsAt,
+    ): void {
+        $this->run_id = $runId;
+        $this->share_gateway_endpoint_id = $endpoint->id;
+        $this->endpoint_version = $endpoint->endpoint_version;
+        $this->lease_token = $token;
+        $this->lease_ends_at = $endsAt;
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -223,7 +232,9 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
             ->pluck('share_gateway_configuration_id')
             ->all();
 
-        return array_values(array_unique($configurationIds));
+        $unique = array_unique($configurationIds);
+
+        return array_values($unique);
     }
 
     /**

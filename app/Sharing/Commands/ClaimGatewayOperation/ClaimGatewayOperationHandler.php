@@ -13,6 +13,7 @@ use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Sharing\Support\GatewayRuns;
+use PhpOption\Option;
 
 /**
  * Claims a gateway operation for the run, which takes the installation over from older runs. An open reuses the run's
@@ -40,6 +41,16 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         $running = ShareGatewayEndpoint::findLockedRunningOf($configuration, $command->runId);
         $operation = ShareGatewayOperation::findLockedById($operationId);
 
+        return $this->claim($operation, $running, $configuration, $command->runId);
+    }
+
+    /** @param Option<ShareGatewayEndpoint> $running */
+    private function claim(
+        ShareGatewayOperation $operation,
+        Option $running,
+        ShareGatewayConfiguration $configuration,
+        string $runId,
+    ): ClaimedGatewayOperation|null {
         if (! $operation->isClaimable()) {
             return null;
         }
@@ -51,14 +62,14 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         }
 
         $endpoint = $running->getOrCall(
-            fn () => ShareGatewayEndpoint::createForConfiguration($configuration, $command->runId),
+            fn () => ShareGatewayEndpoint::createForConfiguration($configuration, $runId),
         );
 
         if ($operation->type === GatewayOperationType::Close) {
             $endpoint->moveTo(GatewayEndpointStatus::Closing);
         }
 
-        $claim = $operation->claimFor($command->runId, $endpoint, $configuration->toConfiguration);
+        $claim = $operation->claimFor($runId, $endpoint, $configuration->to_configuration);
 
         return new ClaimedGatewayOperation(
             $operation->type,

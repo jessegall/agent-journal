@@ -65,7 +65,9 @@ final class InspectedFrame extends Data
         $list = $this->values[$name] ?? [];
 
         if (is_array($list)) {
-            return array_values(array_filter($list, is_string(...)));
+            $texts = array_filter($list, is_string(...));
+
+            return array_values($texts);
         }
 
         return [];

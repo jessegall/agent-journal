@@ -55,7 +55,8 @@ final class ScanProgress extends Dto
      */
     public function resumeAt(TickCandidate $candidate): self
     {
-        $delivered = array_values(array_diff($this->delivered, [$candidate->frameId]));
+        $otherFrames = array_diff($this->delivered, [$candidate->frameId]);
+        $delivered = array_values($otherFrames);
 
         return new self(
             $candidate->stackId,

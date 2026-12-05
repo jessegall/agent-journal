@@ -54,37 +54,7 @@ final readonly class PolicyQuery
         $project = $proposal->overrideFor($profile->base);
         $this->assertKnownOperations($profile, $project);
 
-        $access = $this->access($profile, $project);
-        $stopConditions = $this->stopConditions($profile);
-        $execution = $this->execution($profile);
-
-        $provenance = ProfileProvenance::from([
-            'configuration_digest' => $configurationDigest,
-            'origins' => [
-                ['field' => 'preferredDriver', 'origin' => PolicyOriginType::Profile],
-                ['field' => 'access', 'origin' => self::originOf($project, $profile->override)],
-                [
-                    'field' => 'stopConditions',
-                    'origin' => $profile->stopConditions === []
-                    ? PolicyOriginType::GlobalDefault
-                    : PolicyOriginType::Profile,
-                ],
-                [
-                    'field' => 'execution',
-                    'origin' => $profile->container === null
-                    ? PolicyOriginType::GlobalDefault
-                    : PolicyOriginType::Profile,
-                ],
-            ],
-        ]);
-
-        $start = new ProfileStartPolicy(
-            $profile->preferredDriver,
-            $access,
-            $stopConditions,
-            $execution,
-            $provenance,
-        );
+        $start = $this->startPolicy($profile, $project, $configurationDigest);
 
         $authorization = BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
             ->without($profile->refusedGrants)
@@ -278,5 +248,43 @@ final readonly class PolicyQuery
          * @var list<class-string<Command<mixed>>> $commands
          */
         return $commands;
+    }
+
+    private function startPolicy(
+        ProposedProfile $profile,
+        PolicyOverride $project,
+        string $configurationDigest,
+    ): ProfileStartPolicy {
+        $access = $this->access($profile, $project);
+        $stopConditions = $this->stopConditions($profile);
+        $execution = $this->execution($profile);
+
+        $provenance = ProfileProvenance::from([
+            'configuration_digest' => $configurationDigest,
+            'origins' => [
+                ['field' => 'preferredDriver', 'origin' => PolicyOriginType::Profile],
+                ['field' => 'access', 'origin' => self::originOf($project, $profile->override)],
+                [
+                    'field' => 'stopConditions',
+                    'origin' => $profile->stopConditions === []
+                    ? PolicyOriginType::GlobalDefault
+                    : PolicyOriginType::Profile,
+                ],
+                [
+                    'field' => 'execution',
+                    'origin' => $profile->container === null
+                    ? PolicyOriginType::GlobalDefault
+                    : PolicyOriginType::Profile,
+                ],
+            ],
+        ]);
+
+        return new ProfileStartPolicy(
+            $profile->preferredDriver,
+            $access,
+            $stopConditions,
+            $execution,
+            $provenance,
+        );
     }
 }

@@ -65,23 +65,7 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
         ActorReference $revoker,
     ): self {
         $permissionRevocation = new self();
-        $permissionRevocation->permission_source = $source;
-
-        $permissionRevocation->revoked_classes = array_map(
-            fn (ShellClass $class) => $class->value,
-            $classes->classes,
-        );
-
-        $revokedPatterns = array_map(
-            fn (ShellPattern $pattern) => new RevokedPatternData($pattern->words),
-            $patterns->patterns,
-        );
-
-        $permissionRevocation->revoked_patterns = RevokedPatternData::collect($revokedPatterns, DataCollection::class);
-
-        $permissionRevocation->revoked_by_type = $revoker->type;
-        $permissionRevocation->revoked_by_id = $revoker->id;
-        $permissionRevocation->revoked_at = CarbonImmutable::now();
+        $permissionRevocation->setRevocation($source, $classes, $patterns, $revoker);
         $permissionRevocation->save();
 
         return $permissionRevocation;
@@ -95,6 +79,33 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
     public function asResource(): PermissionRevocationResource
     {
         return PermissionRevocationResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setRevocation(
+        string $source,
+        ShellClassSet $classes,
+        ShellPatternSet $patterns,
+        ActorReference $revoker,
+    ): void {
+        $this->permission_source = $source;
+
+        $this->revoked_classes = array_map(
+            fn (ShellClass $class) => $class->value,
+            $classes->classes,
+        );
+
+        $revokedPatterns = array_map(
+            fn (ShellPattern $pattern) => new RevokedPatternData($pattern->words),
+            $patterns->patterns,
+        );
+
+        $this->revoked_patterns = RevokedPatternData::collect($revokedPatterns, DataCollection::class);
+
+        $this->revoked_by_type = $revoker->type;
+        $this->revoked_by_id = $revoker->id;
+        $this->revoked_at = CarbonImmutable::now();
     }
 
     // ----------[ Queries ]----------

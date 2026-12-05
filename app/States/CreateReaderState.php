@@ -106,7 +106,8 @@ final class CreateReaderState extends AgentState implements FinishingState, Subj
      */
     public function onShellCommandReaderWritten(ShellCommandReaderWritten $event): void
     {
-        $this->programs = array_values(array_diff($this->programs, [$event->program]));
+        $remaining = array_diff($this->programs, [$event->program]);
+        $this->programs = array_values($remaining);
     }
 
     // ----------[ Internals ]----------

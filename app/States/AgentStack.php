@@ -71,94 +71,7 @@ final readonly class AgentStack implements HookResponder
 
         $selected = $this->selector->forHook($this, $input);
 
-        $before = $this->snapshot();
-        $steps = [];
-        $context = [];
-        $messages = [];
-        $effects = [];
-        $receipts = [];
-        $optional = [];
-        $stack = $this;
-        $highest = null;
-
-        foreach ($selected as $handlers) {
-            $winner = null;
-            $rewrite = null;
-
-            foreach ($handlers as $handler) {
-                $returned = $handler->replyHook($input, $observation);
-
-                $replied = HookReplyOrigin::replying(
-                    $returned,
-                    $handler->receiver,
-                    $input->methodName(),
-                    $this->target,
-                );
-
-                $decision = $replied->decision()->getOrCall(Decision::delegate(...));
-                $type = $decision->replyType();
-
-                if (! $input->accepts($type)) {
-                    throw InvalidHookReply::for($input->methodName(), $type->value);
-                }
-
-                $steps[] = $handler->walkStep($decision, count($replied->lines()), $texts);
-
-                $effects = [
-                    ...$effects,
-                    ...$replied->effects(),
-                ];
-
-                foreach ($replied->pushes() as $push) {
-                    $stack = $stack->withStateOnTop($push);
-                }
-
-                foreach ($replied->lines() as $line) {
-                    $words = $texts->render($line->text);
-
-                    if ($line instanceof ContextLine && $line->isOptional) {
-                        $optional[] = $words;
-
-                        continue;
-                    }
-
-                    $context[] = $words;
-
-                    if ($line instanceof MessageLine) {
-                        $messages[] = $words;
-                    }
-
-                    if ($line instanceof ContextLine && $line->receiptKey !== null) {
-                        $receipts[] = new ContextReceipt($words, $line->receiptKey);
-                    }
-                }
-
-                if ($type->endsFrameWalk()) {
-                    $winner ??= $decision;
-                }
-
-                if ($type === ReplyType::Rewrite) {
-                    $rewrite ??= $decision;
-                }
-            }
-
-            if ($winner === null) {
-                $highest ??= $rewrite;
-
-                continue;
-            }
-
-            if ($winner->replyType() === ReplyType::Deny) {
-                $highest = $winner;
-            }
-
-            break;
-        }
-
-        return new HookReply($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
-            ...$effects,
-            ...$stack->lifecycleEffectsSince($before),
-        ], $receipts, $optional);
+        return $this->replyFrom($selected, $input, $texts, $observation);
     }
 
     /**
@@ -423,9 +336,9 @@ final readonly class AgentStack implements HookResponder
     {
         $held = array_flip($other->frameIds());
 
-        return array_values(
-            array_filter($this->frames, fn (Frame $frame) => ! $frame->isBottom() && ! isset($held[$frame->id])),
-        );
+        $missing = array_filter($this->frames, fn (Frame $frame) => ! $frame->isBottom() && ! isset($held[$frame->id]));
+
+        return array_values($missing);
     }
 
     /**
@@ -475,5 +388,102 @@ final readonly class AgentStack implements HookResponder
     public function records(): FrameRecords
     {
         return new FrameRecords(array_map(fn (Frame $frame) => $frame->record(), $this->frames));
+    }
+
+    /** @param iterable<list<SelectedStateMethod>> $selected */
+    private function replyFrom(
+        iterable $selected,
+        HookInput $input,
+        AgentTextRenderer $texts,
+        NativeHookObservation|null $observation,
+    ): HookReply {
+        $before = $this->snapshot();
+        $steps = [];
+        $context = [];
+        $messages = [];
+        $effects = [];
+        $receipts = [];
+        $optional = [];
+        $stack = $this;
+        $highest = null;
+
+        foreach ($selected as $handlers) {
+            $winner = null;
+            $rewrite = null;
+
+            foreach ($handlers as $handler) {
+                $returned = $handler->replyHook($input, $observation);
+
+                $replied = HookReplyOrigin::replying(
+                    $returned,
+                    $handler->receiver,
+                    $input->methodName(),
+                    $this->target,
+                );
+
+                $decision = $replied->decision()->getOrCall(Decision::delegate(...));
+                $type = $decision->replyType();
+
+                if (! $input->accepts($type)) {
+                    throw InvalidHookReply::for($input->methodName(), $type->value);
+                }
+
+                $steps[] = $handler->walkStep($decision, count($replied->lines()), $texts);
+
+                $effects = [
+                    ...$effects,
+                    ...$replied->effects(),
+                ];
+
+                foreach ($replied->pushes() as $push) {
+                    $stack = $stack->withStateOnTop($push);
+                }
+
+                foreach ($replied->lines() as $line) {
+                    $words = $texts->render($line->text);
+
+                    if ($line instanceof ContextLine && $line->isOptional) {
+                        $optional[] = $words;
+
+                        continue;
+                    }
+
+                    $context[] = $words;
+
+                    if ($line instanceof MessageLine) {
+                        $messages[] = $words;
+                    }
+
+                    if ($line instanceof ContextLine && $line->receiptKey !== null) {
+                        $receipts[] = new ContextReceipt($words, $line->receiptKey);
+                    }
+                }
+
+                if ($type->endsFrameWalk()) {
+                    $winner ??= $decision;
+                }
+
+                if ($type === ReplyType::Rewrite) {
+                    $rewrite ??= $decision;
+                }
+            }
+
+            if ($winner === null) {
+                $highest ??= $rewrite;
+
+                continue;
+            }
+
+            if ($winner->replyType() === ReplyType::Deny) {
+                $highest = $winner;
+            }
+
+            break;
+        }
+
+        return new HookReply($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
+            ...$effects,
+            ...$stack->lifecycleEffectsSince($before),
+        ], $receipts, $optional);
     }
 }

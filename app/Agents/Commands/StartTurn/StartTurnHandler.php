@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Projects\Project\ProjectService;
+use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
@@ -34,6 +35,11 @@ final readonly class StartTurnHandler implements CommandHandler
             return TurnAdmission::Closed;
         }
 
+        return $this->reserveTurn($request, $session);
+    }
+
+    private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
+    {
         $earlier = SessionTurn::findOfRequest($request->id);
         $turn = $earlier ?? SessionTurn::create($request);
 

@@ -77,14 +77,7 @@ final class SharePreview extends JournalModel implements ReadableModel
         ShareGatewayConfiguration $configuration,
     ): self {
         $preview = new self();
-        $preview->owner_user_id = $ownerUserId;
-        $preview->root_type = $root->type;
-        $preview->root_id = $root->id;
-        $preview->selection = ShareSelectedTarget::collect($selection, DataCollection::class);
-        $preview->share_gateway_configuration_id = $configuration->id;
-        $preview->configuration_version = $configuration->configuration_version;
-        $preview->checksum = self::digestOf($ownerUserId, $root, $selection, $configuration);
-        $preview->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTES_VALID);
+        $preview->setPreview($ownerUserId, $root, $selection, $configuration);
         $preview->save();
 
         return $preview;
@@ -202,6 +195,25 @@ final class SharePreview extends JournalModel implements ReadableModel
         );
 
         return hash('sha256', $fields);
+    }
+
+    /**
+     * @param  list<ShareSelectedTarget>  $selection
+     */
+    private function setPreview(
+        string $ownerUserId,
+        RecordIdentity $root,
+        array $selection,
+        ShareGatewayConfiguration $configuration,
+    ): void {
+        $this->owner_user_id = $ownerUserId;
+        $this->root_type = $root->type;
+        $this->root_id = $root->id;
+        $this->selection = ShareSelectedTarget::collect($selection, DataCollection::class);
+        $this->share_gateway_configuration_id = $configuration->id;
+        $this->configuration_version = $configuration->configuration_version;
+        $this->checksum = self::digestOf($ownerUserId, $root, $selection, $configuration);
+        $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTES_VALID);
     }
 
     // ----------[ Queries ]----------

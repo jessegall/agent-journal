@@ -125,7 +125,9 @@ final class ShareMember extends JournalModel implements ReadableModel
     {
         $linkIds = self::query()->ofScope($share)->stillApproved()->pluck('link_id')->all();
 
-        return array_values(array_map(strval(...), $linkIds));
+        $approvedIds = array_map(strval(...), $linkIds);
+
+        return array_values($approvedIds);
     }
 
     /**
@@ -137,7 +139,10 @@ final class ShareMember extends JournalModel implements ReadableModel
             ['share_id', 'scope_version'],
         );
 
-        $scopeOfShare = Share::resolveLiveScopeVersions(array_values(array_unique($members->pluck('share_id')->all())));
+        $shareIds = $members->pluck('share_id')->all();
+        $unique = array_unique($shareIds);
+        $ids = array_values($unique);
+        $scopeOfShare = Share::resolveLiveScopeVersions($ids);
 
         return $members->contains(
             fn (self $member) => ($scopeOfShare[$member->share_id] ?? null) === $member->scope_version,

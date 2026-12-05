@@ -27,7 +27,8 @@ final readonly class StateMethodSelector
      */
     public function forHook(AgentStack $stack, HookInput $input): Generator
     {
-        $frames = array_filter(array_reverse($stack->frames()), static fn ($frame) => $frame->isLive());
+        $reversed = array_reverse($stack->frames());
+        $frames = array_filter($reversed, static fn ($frame) => $frame->isLive());
 
         foreach ($frames as $frame) {
             $selected = [];
