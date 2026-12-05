@@ -247,6 +247,24 @@ final readonly class MockInstallation
     }
 
     /**
+     * The value the credential service's own settings file gives the setting.
+     */
+    public function credentialsSetting(string $name): string
+    {
+        $path = $this->root().'/.credentials.env';
+
+        return File::exists($path) ? (Dotenv::parse(File::get($path))[$name] ?? '') : '';
+    }
+
+    /**
+     * The permission bits of a file of the installation, such as 0600.
+     */
+    public function modeOf(string $path): int
+    {
+        return fileperms("{$this->root()}/{$path}") & 0777;
+    }
+
+    /**
      * The version file the app services mount: the commit, its branch and its tag, one per line.
      */
     public function installedVersion(): string

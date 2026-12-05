@@ -132,3 +132,19 @@ FROM app AS share
 
 CMD ["php", "artisan", "sharing:supervise"]
 
+# The credential service: the journal's PHP code and packages without the frontend, run as its own user, the only
+# container that holds the credentials key and the sealed credentials. It answers the credential operations on a Unix
+# socket and publishes no port; a change to the frontend alone never rebuilds it.
+FROM runtime AS credentials
+
+RUN useradd --uid 10020 --no-create-home --shell /usr/sbin/nologin journal-credentials \
+    && mkdir -p /srv/journal/credentials /run/journal-credentials \
+    && chown -R journal-credentials /srv/journal/credentials /run/journal-credentials storage bootstrap \
+    && chmod 0700 /srv/journal/credentials
+
+COPY --from=vendor /app/vendor ./vendor
+COPY --chown=journal-credentials --exclude=resources/js --exclude=tests . .
+
+USER journal-credentials
+
+CMD ["frankenphp", "run", "--config", ".docker/credentials/Caddyfile"]

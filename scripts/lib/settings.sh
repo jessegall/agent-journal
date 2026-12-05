@@ -52,8 +52,22 @@ list_default_compose_files() {
     if [ -f compose.override.yaml ]; then echo compose.yaml:compose.override.yaml; else echo compose.yaml; fi
 }
 
-# Writes a new random key of 32 bytes, base64, into a setting that has none yet; a key already set is kept.
-keep_random_key() {
-    [ -n "$(read_setting "$1")" ] && return 0
-    set_setting "$1" "$(openssl rand -base64 32)"
+# Keeps the credential service's key in .credentials.env, owner-only, the one file only that service reads: a key an
+# older install wrote into .env moves there, a missing one is made, and one already there is kept.
+keep_credentials_key() {
+    local key
+    if ! has_credentials_key; then
+        key=$(read_setting INTEGRATION_CREDENTIALS_KEY)
+        [ -n "$key" ] || key=$(openssl rand -base64 32)
+        write_credentials_key "$key"
+    fi
+    remove_setting INTEGRATION_CREDENTIALS_KEY
+}
+
+has_credentials_key() {
+    [ -f .credentials.env ] && grep -q '^INTEGRATION_CREDENTIALS_KEY=.' .credentials.env
+}
+
+write_credentials_key() {
+    (umask 077 && printf 'INTEGRATION_CREDENTIALS_KEY=%s\n' "$1" > .credentials.env)
 }

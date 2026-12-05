@@ -601,13 +601,29 @@ return [
         |--------------------------------------------------------------------------
         |
         | Where the sealed credentials of connected accounts such as GitHub live:
-        | a private folder beside the driver accounts on the accounts volume,
-        | never mounted into an agent, each file encrypted with a key kept off
-        | the volume and out of the database.
+        | the credential service's own volume, which no other container mounts,
+        | each file encrypted with a key only that service holds.
         |
         */
 
-        'credentials_dir' => env('INTEGRATION_CREDENTIALS_DIR', env('ACCOUNTS_ROOT', '/srv/journal/accounts').'/.integrations'),
+        'credentials_dir' => env('INTEGRATION_CREDENTIALS_DIR', '/srv/journal/credentials'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Credential Service
+        |--------------------------------------------------------------------------
+        |
+        | The one service that holds the sealed credentials and their key. The
+        | app reaches it on a Unix socket in a volume only the app containers
+        | share; 'serves' is on only in that service, which then answers the
+        | credential operations and nothing else asks it for a token.
+        |
+        */
+
+        'credential_service' => [
+            'socket' => env('INTEGRATION_CREDENTIAL_SOCKET', '/run/journal-credentials/credentials.sock'),
+            'serves' => (bool) env('INTEGRATION_CREDENTIAL_SERVICE', false),
+        ],
 
         /*
         |--------------------------------------------------------------------------

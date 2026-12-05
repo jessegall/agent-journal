@@ -9,8 +9,8 @@ use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GitRelayRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Support\GithubRepositories;
+use Domain\Integrations\Support\GitResponseStream;
 use Illuminate\Http\Request;
-use Psr\Http\Message\StreamInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -23,11 +23,6 @@ final readonly class GithubCloneRelay
      * The most a clone's request body may hold.
      */
     private const int BODY_LIMIT = 8 * 1024 * 1024;
-
-    /**
-     * How much of GitHub's answer is passed on at a time.
-     */
-    private const int CHUNK_BYTES = 65536;
 
     public function __construct(private GithubRepositories $repositories) {}
 
@@ -75,14 +70,7 @@ final readonly class GithubCloneRelay
             throw GitRelayRefused::upstreamFailed();
         }
 
-        $stream = $upstream->toPsrResponse()->getBody();
-
-        $headers = [
-            'Content-Type' => $read->accepts(),
-            'Cache-Control' => 'no-store',
-        ];
-
-        return new StreamedResponse(fn () => $this->pass($stream), 200, $headers);
+        return GitResponseStream::of($upstream, $read);
     }
 
     /**
@@ -98,13 +86,5 @@ final readonly class GithubCloneRelay
         }
 
         return $import;
-    }
-
-    private function pass(StreamInterface $body): void
-    {
-        while (! $body->eof()) {
-            echo $body->read(self::CHUNK_BYTES);
-            flush();
-        }
     }
 }

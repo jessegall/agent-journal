@@ -58,7 +58,8 @@ final class InstallTest extends TestCase
         $this->assertSame('contained', $this->setting('AGENTS_ARRANGEMENT'));
         $this->assertSame('compose.yaml', $this->setting('COMPOSE_FILE'));
         $this->assertStringStartsWith('base64:', $this->setting('APP_KEY'));
-        $this->assertSame(32, strlen((string) base64_decode($this->setting('INTEGRATION_CREDENTIALS_KEY'), true)));
+        $this->assertSame(32, strlen((string) base64_decode($this->credentialsKey(), true)));
+        $this->assertSame('', $this->setting('INTEGRATION_CREDENTIALS_KEY'));
         $this->assertSame($this->setting('REVERB_APP_KEY'), $this->setting('VITE_REVERB_APP_KEY'));
         $this->assertNotSame('', $this->setting('REVERB_APP_ID'));
         $this->assertStringContainsString(self::UPDATER_START, $this->calls());
@@ -231,6 +232,17 @@ final class InstallTest extends TestCase
     private function folder(): string
     {
         return "{$this->scratch}/journal";
+    }
+
+    /**
+     * The key the installer wrote into the credential service's own settings file.
+     */
+    private function credentialsKey(): string
+    {
+        $settings = (string) file_get_contents("{$this->folder()}/.credentials.env");
+        preg_match('/^INTEGRATION_CREDENTIALS_KEY=(.*)$/m', $settings, $match);
+
+        return $match[1] ?? '';
     }
 
     private function setting(string $name): string

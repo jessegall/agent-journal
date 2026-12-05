@@ -51,6 +51,8 @@ services:
             # Every file a user attached in the chat, one private volume the web app and the workers share
             # (journal.files.places.uploads).
             - uploads-data:/app/storage/app/uploads
+            # The credential service's socket: GitHub reads run there, with a token this container never sees.
+            - credentials-socket:/run/journal-credentials
         depends_on:
             postgres:
                 condition: service_healthy
@@ -120,6 +122,8 @@ services:
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
             - uploads-data:/app/storage/app/uploads
+            # The credential service's socket: GitHub reads run there, with a token this container never sees.
+            - credentials-socket:/run/journal-credentials
         # A worker listens on no port; the image's web server check does not apply.
         healthcheck:
             disable: true
@@ -241,6 +245,40 @@ services:
             redis:
                 condition: service_healthy
 
+    # The one holder of GitHub credentials (doc 245): only it gets the credentials key (.credentials.env) and the sealed
+    # credentials' volume. The app and queue reach it on its Unix socket and never see a token.
+    credentials:
+        labels:
+            journal.role: Credential service
+        restart: unless-stopped
+        env_file:
+            - path: .env
+              required: false
+            - path: .credentials.env
+              required: false
+        image: ${COMPOSE_PROJECT_NAME}-credentials
+        build:
+            context: .
+            dockerfile: .docker/app/Dockerfile
+            target: credentials
+        environment:
+            <<: *journal-environment
+            INTEGRATION_CREDENTIAL_SERVICE: "1"
+        volumes:
+            - credentials-data:/srv/journal/credentials
+            - credentials-socket:/run/journal-credentials
+        healthcheck:
+            test: ["CMD", "test", "-S", "/run/journal-credentials/credentials.sock"]
+            interval: 5s
+            timeout: 3s
+            retries: 3
+            start_period: 30s
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
     postgres:
         labels:
             journal.role: Database
@@ -354,6 +392,8 @@ volumes:
     session-skills-data:
     process-output-data:
     uploads-data:
+    credentials-data:
+    credentials-socket:
     # The agent daemon's socket folder, in memory and owned by the daemon's rootless user (1000): a plain named volume
     # starts root-owned, where the rootless daemon cannot make its socket. Its clients join group 1000 to reach it.
     agent-docker-socket:

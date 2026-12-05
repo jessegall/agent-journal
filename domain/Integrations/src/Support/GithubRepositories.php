@@ -6,6 +6,8 @@ namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
 use App\Projects\Data\RepositoryPageData;
+use Domain\Integrations\Contracts\GithubCredentialClient;
+use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Dtos\GithubRepository;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GithubTokenUse;
@@ -16,7 +18,6 @@ use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\Client\Response;
-use SensitiveParameter;
 
 /**
  * The repositories the owner's connected GitHub account can read, a page at a time, narrowed to those whose name holds
@@ -39,7 +40,7 @@ final readonly class GithubRepositories
      */
     private const int SEARCHED_PAGE_LIMIT = 10;
 
-    public function __construct(private GithubApi $github, private IntegrationCredentialStore $credentials) {}
+    public function __construct(private GithubCredentialClient $credentials) {}
 
     /**
      * A page of the repositories the owner's account reads; with words, those of its repositories whose names hold
@@ -51,15 +52,15 @@ final readonly class GithubRepositories
      */
     public function page(ActorReference $owner, int $page, string $words): RepositoryPageData
     {
-        $token = $this->tokenOf($owner);
+        $held = $this->heldOf($owner);
 
         if (trim($words) === '') {
-            $listed = $this->github->repositoriesPage($token, $page, self::PAGE_SIZE);
+            $listed = $this->credentials->repositories($held, $page, self::PAGE_SIZE);
 
             return $this->pageOf($listed->repositories, $page, $words, $listed->hasNextPage);
         }
 
-        return $this->searchedPage($token, $words);
+        return $this->searchedPage($held, $words);
     }
 
     /**
@@ -72,7 +73,7 @@ final readonly class GithubRepositories
      */
     public function picked(ActorReference $owner, string $repositoryId, string $fullName): GithubRepository
     {
-        $repository = $this->github->repository($this->tokenOf($owner), $fullName);
+        $repository = $this->credentials->verifyRepository($this->heldOf($owner), $fullName);
 
         if ($repository->id !== $repositoryId) {
             throw GithubTokenUse::Kept->refused();
@@ -82,7 +83,7 @@ final readonly class GithubRepositories
     }
 
     /**
-     * One Git read of the repository for the owner's clone, with the owner's token opened only for it.
+     * One Git read of the repository for the owner's clone, run by the credential service with the owner's token.
      *
      * @throws IntegrationNotConnected
      * @throws CredentialUnreadable
@@ -94,11 +95,11 @@ final readonly class GithubRepositories
         string $body,
         GitBodyEncoding $encoding,
     ): Response {
-        $token = $this->tokenOf($owner);
+        $held = $this->heldOf($owner);
 
         return match ($read) {
-            GitRead::Advertisement => $this->github->gitAdvertisement($token, $fullName),
-            GitRead::Pack => $this->github->gitPack($token, $fullName, $body, $encoding),
+            GitRead::Advertisement => $this->credentials->advertisement($held, $fullName),
+            GitRead::Pack => $this->credentials->uploadPack($held, $fullName, $body, $encoding),
         };
     }
 
@@ -106,12 +107,12 @@ final readonly class GithubRepositories
      * The first page of the repositories whose names hold the words, read from GitHub's pages until enough match or
      * the pages end.
      */
-    private function searchedPage(#[SensitiveParameter] string $token, string $words): RepositoryPageData
+    private function searchedPage(HeldCredentialData $held, string $words): RepositoryPageData
     {
         $matching = [];
 
         for ($githubPage = 1; $githubPage <= self::SEARCHED_PAGE_LIMIT; $githubPage++) {
-            $listed = $this->github->repositoriesPage($token, $githubPage, self::GITHUB_PAGE_LIMIT);
+            $listed = $this->credentials->repositories($held, $githubPage, self::GITHUB_PAGE_LIMIT);
             $named = array_filter($listed->repositories, fn (GithubRepository $one) => $one->isNamedBy($words));
 
             $matching = [
@@ -168,10 +169,8 @@ final readonly class GithubRepositories
         return IntegrationAccount::findGithubOf($owner) ?? throw IntegrationNotConnected::of(IntegrationProvider::Github);
     }
 
-    private function tokenOf(ActorReference $owner): string
+    private function heldOf(ActorReference $owner): HeldCredentialData
     {
-        $account = $this->connectedAccountOf($owner);
-
-        return $this->credentials->open($account->credential_ref, $owner, IntegrationProvider::Github);
+        return HeldCredentialData::ofAccount($this->connectedAccountOf($owner));
     }
 }

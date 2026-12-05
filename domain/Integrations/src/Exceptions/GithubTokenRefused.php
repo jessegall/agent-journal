@@ -17,21 +17,33 @@ use Throwable;
  */
 final class GithubTokenRefused extends RuntimeException implements FieldRefusal
 {
-    private function __construct(string $message, private readonly string $formField, Throwable|null $cause = null)
-    {
+    private function __construct(
+        string $message,
+        private readonly string $formField,
+        private readonly bool $isBadToken,
+        Throwable|null $cause = null,
+    ) {
         parent::__construct($message, 0, $cause);
     }
 
     public static function badCredentials(string $formField): self
     {
-        return new self('GitHub did not accept this token. Check that it is whole and has not expired.', $formField);
+        return new self('GitHub did not accept this token. Check that it is whole and has not expired.', $formField, true);
     }
 
     public static function unanswered(string $formField, Throwable|null $cause = null): self
     {
         $message = 'GitHub did not answer, so the token could not be checked. Try again in a moment.';
 
-        return new self($message, $formField, $cause);
+        return new self($message, $formField, false, $cause);
+    }
+
+    /**
+     * Whether GitHub refused the token itself, rather than not answering.
+     */
+    public function isBadCredentials(): bool
+    {
+        return $this->isBadToken;
     }
 
     public function field(): string

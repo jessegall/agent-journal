@@ -10,6 +10,7 @@ use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
 use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Domain\Integrations\Tests\TestCase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
@@ -52,7 +53,12 @@ final class GithubRepositoriesLoaderTest extends TestCase
 
         $this->assertSame(['octo-org/handbook', 'octo-org/handbook'], $this->namesOf($page->repositories));
         $this->assertFalse($page->hasNextPage);
-        Http::assertSentCount(2);
+        $this->assertCount(2, Http::recorded(self::isGithubRead(...)));
+    }
+
+    private static function isGithubRead(Request $sent): bool
+    {
+        return str_starts_with($sent->url(), 'https://api.github.com/');
     }
 
     private function read(int $page, string $words): RepositoryPageData

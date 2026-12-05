@@ -17,7 +17,9 @@ use App\Projects\Models\Project;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\RootFolder;
 use Database\Seeders\DatabaseSeeder;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -26,6 +28,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
+use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -36,6 +40,7 @@ use Illuminate\Translation\Translator;
 use Laravel\Fortify\Features;
 use PDO;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Tests\Support\Bus\RecordedListenerFailures;
 use Tests\Support\Bus\RefusingCommandBus;
 use Tests\Support\Console\PendingAppCommand;
@@ -93,10 +98,37 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Http::preventStrayRequests();
+        $this->serveCredentialServiceHere();
         $this->withoutVite();
         $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());
         $this->keepRootFoldersApart();
+    }
+
+    /**
+     * The credential service runs in this same application in a test: each request the app sends to its socket is
+     * answered by the service's own route, so its real operations seal, open and read GitHub's recordings.
+     */
+    private function serveCredentialServiceHere(): void
+    {
+        Http::fake(['credentials/credentials/*' => $this->credentialServiceResponse(...)]);
+    }
+
+    private function credentialServiceResponse(ClientRequest $sent): PromiseInterface
+    {
+        $path = (string) parse_url($sent->url(), PHP_URL_PATH);
+        $request = Request::create($path, 'POST', $sent->data(), server: ['HTTP_ACCEPT' => 'application/json']);
+        $response = $this->app->make(HttpKernel::class)->handle($request);
+
+        return Http::response($this->bodyOf($response), $response->getStatusCode(), $response->headers->all());
+    }
+
+    private function bodyOf(SymfonyResponse $response): string
+    {
+        ob_start();
+        $response->sendContent();
+
+        return (string) ob_get_clean();
     }
 
     /**

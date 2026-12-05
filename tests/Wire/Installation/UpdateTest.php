@@ -83,17 +83,45 @@ final class UpdateTest extends TestCase
         $this->assertSame([$pushed, 'done'], [$this->installation->updateState()['commit'], $this->installation->updateState()['step']]);
     }
 
-    public function test_an_install_without_a_credentials_key_gets_one_and_keeps_it_after(): void
+    public function test_an_install_without_a_credentials_key_gets_one_in_the_credentials_settings_file_and_keeps_it_after(): void
     {
         $this->installation->push(['README.md' => 'first']);
 
         $this->installation->update();
-        $key = $this->installation->setting('INTEGRATION_CREDENTIALS_KEY');
+        $key = $this->installation->credentialsSetting('INTEGRATION_CREDENTIALS_KEY');
         $this->installation->push(['README.md' => 'second']);
         $this->installation->update();
 
         $this->assertSame(32, strlen((string) base64_decode($key, true)));
-        $this->assertSame($key, $this->installation->setting('INTEGRATION_CREDENTIALS_KEY'));
+        $this->assertSame($key, $this->installation->credentialsSetting('INTEGRATION_CREDENTIALS_KEY'));
+        $this->assertSame('', $this->installation->setting('INTEGRATION_CREDENTIALS_KEY'));
+        $this->assertSame(0600, $this->installation->modeOf('.credentials.env'));
+    }
+
+    public function test_a_credentials_key_an_older_install_kept_in_its_settings_moves_to_the_credentials_settings_file(): void
+    {
+        $key = base64_encode(str_repeat('k', 32));
+        $this->installation->useSetting('INTEGRATION_CREDENTIALS_KEY', $key);
+        $this->installation->push(['README.md' => 'first']);
+
+        $this->installation->update();
+
+        $this->assertSame($key, $this->installation->credentialsSetting('INTEGRATION_CREDENTIALS_KEY'));
+        $this->assertSame('', $this->installation->setting('INTEGRATION_CREDENTIALS_KEY'));
+    }
+
+    public function test_sealed_credentials_on_the_accounts_volume_move_once_into_the_credential_services_volume(): void
+    {
+        $this->installation->push(['README.md' => 'first']);
+
+        $this->installation->update();
+        $this->installation->push(['README.md' => 'second']);
+        $this->installation->update();
+
+        $this->assertCount(1, $this->installation->docker->callsHolding('take-sealed-credentials.sh'));
+        $this->assertTrue($this->installation->docker->wasRequested('_accounts-data:/srv/journal/accounts', ' credentials '));
+        $this->assertTrue($this->installation->holdsFile('storage/installation/credentials-moved'));
+        $this->assertTrue($this->installation->docker->wasRequested('build app share credentials web'));
     }
 
     public function test_an_install_forgets_an_owner_password_an_older_installer_kept_and_never_sets_one(): void

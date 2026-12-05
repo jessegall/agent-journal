@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Support;
 
 use App\Actors\ActorReference;
+use Domain\Integrations\Contracts\GithubCredentialClient;
+use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
-use Domain\Integrations\Support\GithubApi;
-use Domain\Integrations\Support\IntegrationCredentialStore;
 use SensitiveParameter;
 use Throwable;
 
@@ -21,7 +20,7 @@ use Throwable;
  */
 final readonly class GithubCredentialService
 {
-    public function __construct(private GithubApi $github, private IntegrationCredentialStore $credentials) {}
+    public function __construct(private GithubCredentialClient $credentials) {}
 
     /**
      * @param  callable(VerifiedCredential): mixed  $connect
@@ -35,14 +34,13 @@ final readonly class GithubCredentialService
         CredentialSource $source,
         callable $connect,
     ): VerifiedCredential {
-        $identity = $this->github->identityOf($token);
-        $reference = $this->credentials->seal($owner, IntegrationProvider::Github, $token);
-        $credential = new VerifiedCredential($identity->remoteId, $identity->login, $source, $reference);
+        $sealed = $this->credentials->seal($token, $owner);
+        $credential = new VerifiedCredential($sealed->remoteId, $sealed->login, $source, $sealed->reference);
 
         try {
             $connect($credential);
         } catch (Throwable $unconnected) {
-            $this->credentials->erase($reference);
+            $this->credentials->erase(new HeldCredentialData($sealed->reference, $owner->text()));
 
             throw $unconnected;
         }
