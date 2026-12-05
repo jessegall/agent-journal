@@ -21,7 +21,7 @@ final class ProblemShellPropsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_console_is_read_only_when_asked_and_comes_as_a_scrolled_list(): void
+    public function test_the_console_is_read_only_on_request_and_comes_as_a_scrolled_list(): void
     {
         $owner = $this->journal->owner()->installProfiles()->ownerUser();
         $error = new BrowserError('TypeError: x is undefined', 'resources/js/app.ts:12');

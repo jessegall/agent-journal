@@ -169,7 +169,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                             manual
                             only-next
                             preserve-url
-                            :params="problems.scrollParams()"
+                            :params="problems.scrollRequest()"
                         >
                             <template v-for="problem in open.items" :key="problem.id">
                                 <div :data-problem-id="problem.id">
@@ -209,7 +209,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                                 :history="history"
                                                 :view="openHistory"
                                                 :busy="busy"
-                                                :scroll-params="problems.scrollParams()"
+                                                :scroll-request="problems.scrollRequest()"
                                                 @act="problems.act"
                                                 @read="problems.readHistory"
                                             />

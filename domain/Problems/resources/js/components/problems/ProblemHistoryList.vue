@@ -13,7 +13,7 @@ defineProps<{
     history: ProblemConsoleData;
     view: ProblemHistory;
     busy: boolean;
-    scrollParams: { data: Record<string, string | number | boolean>; preserveErrors: boolean };
+    scrollRequest: { data: Record<string, string | number | boolean>; preserveErrors: boolean };
 }>();
 
 const emit = defineEmits<{ act: [action: ProblemAction, problem?: ProblemListItemData]; read: [view: ProblemHistory] }>();
@@ -23,7 +23,7 @@ const emit = defineEmits<{ act: [action: ProblemAction, problem?: ProblemListIte
     <template v-if="view.section === 'fixed'">
         <p class="m-0 text-meta text-text-3">{{ view.older ? "Earlier" : "Today" }}</p>
     </template>
-    <InfiniteScroll data="problemHistory" manual only-next preserve-url :params="scrollParams">
+    <InfiniteScroll data="problemHistory" manual only-next preserve-url :params="scrollRequest">
         <template v-for="problem in history.items" :key="problem.id">
             <div :data-problem-id="problem.id">
                 <ProblemItem

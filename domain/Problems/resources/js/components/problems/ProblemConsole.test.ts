@@ -25,7 +25,7 @@ const state = {
     closePicker: vi.fn(),
     readPicker: vi.fn(),
     act: vi.fn(),
-    scrollParams: () => ({ data: {}, preserveErrors: true }),
+    scrollRequest: () => ({ data: {}, preserveErrors: true }),
     setAuto: vi.fn(),
     ask: vi.fn(),
 };

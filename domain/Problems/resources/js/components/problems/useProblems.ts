@@ -192,7 +192,7 @@ export function useProblems() {
 
         cancel?.();
         latestRead += 1;
-        const thisRead = latestRead;
+        const startedRead = latestRead;
         const requestedGeneration = generation;
         const owner = allowed.ownerId;
         let untrack: (() => void) | undefined;
@@ -209,7 +209,7 @@ export function useProblems() {
                 untrack = trackProtectedRead(token);
             },
             onSuccess: (visit) => {
-                const isCurrent = latestRead === thisRead && requestedGeneration === protectedViewGeneration.value;
+                const isCurrent = latestRead === startedRead && requestedGeneration === protectedViewGeneration.value;
                 const reply = visit.props as Replies;
 
                 if (
@@ -381,13 +381,13 @@ export function useProblems() {
     /**
      * The filters a further page of a scrolled list is read under, so it continues the list on screen.
      */
-    function scrollParams(): { data: Record<string, string | number | boolean>; preserveErrors: boolean } {
+    function scrollRequest(): { data: Record<string, string | number | boolean>; preserveErrors: boolean } {
         return { data: query(transitionSequence ?? 0), preserveErrors: true };
     }
 
     return {
         summary,
-        scrollParams,
+        scrollRequest,
         console,
         history,
         candidates,
