@@ -64,11 +64,7 @@ final class MessageReadEntry extends JournalModel implements ReadableModel
     public static function create(Message $message, MessageSender&MessageReceiver $reader, CarbonImmutable $at): bool
     {
         $entry = new self();
-        $entry->message_id = $message->id;
-        $entry->reader_type = $reader->participantType();
-        $entry->reader_id = $reader->participantId();
-        $entry->read_at = $at;
-        $entry->last_read_at = $at;
+        $entry->prepare($message, $reader, $at);
 
         if (! $entry->insertIfAbsent()) {
             return false;
@@ -109,6 +105,17 @@ final class MessageReadEntry extends JournalModel implements ReadableModel
     public function message(): BelongsTo
     {
         return $this->belongsTo(Message::class);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(Message $message, MessageSender&MessageReceiver $reader, CarbonImmutable $at): void
+    {
+        $this->message_id = $message->id;
+        $this->reader_type = $reader->participantType();
+        $this->reader_id = $reader->participantId();
+        $this->read_at = $at;
+        $this->last_read_at = $at;
     }
 
     // ----------[ Queries ]----------

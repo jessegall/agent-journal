@@ -12,7 +12,7 @@ use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Policies\TaskPolicy;
 
 /**
  * Takes up an unfinished run whose task the actor no longer held, such as after a seat change, keeping its number and
@@ -22,7 +22,7 @@ use Domain\Tasks\Policies\TaskRunPolicy;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(TaskRunPolicy::class, AccessType::Create)]
+#[Authorize(TaskPolicy::class, AccessType::StartTaskRun)]
 final readonly class ResumeTaskRunCommand extends Command implements RecordCommand
 {
     public function __construct(public string $runId) {}

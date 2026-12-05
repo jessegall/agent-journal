@@ -18,6 +18,7 @@ use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Exceptions\DispatchSettingRefused;
+use App\Agents\Policies\AgentPolicy;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Dtos\InboxMembers;
@@ -50,6 +51,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -85,6 +87,7 @@ use PhpOption\Some;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(AgentPolicy::class)]
 final class Agent extends JournalModel implements
     Assignee,
     DefaultInboxHolder,

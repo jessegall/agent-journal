@@ -90,8 +90,10 @@ final class PlanStep extends Data
      */
     public function flatten(): array
     {
+        $childSteps = array_map(fn (self $child) => $child->flatten(), $this->children);
+
         return [
-            ...array_merge(...array_map(fn (self $child) => $child->flatten(), $this->children)),
+            ...array_merge(...$childSteps),
             $this,
         ];
     }

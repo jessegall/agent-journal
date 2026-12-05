@@ -59,14 +59,7 @@ final class RetainedDraft extends JournalModel implements ReadableModel
     public static function create(DocumentDraft $draft, string $reason): self
     {
         $kept = new self();
-        $kept->document_id = $draft->document_id;
-        $kept->base_revision_number = $draft->base_revision_number;
-        $kept->title = $draft->title;
-        $kept->abstract = $draft->abstract;
-        $kept->body = $draft->body;
-        $kept->reason = $reason;
-        $kept->author_type = $draft->author_type;
-        $kept->author_id = $draft->author_id;
+        $kept->setDraft($draft, $reason);
 
         $kept->saveAndAssert();
         $kept->raise(new DraftKept($draft->id, $kept->document_id, $kept->id));
@@ -120,6 +113,20 @@ final class RetainedDraft extends JournalModel implements ReadableModel
     private function assertUnedited(): never
     {
         throw RecordImmutable::for('retained draft');
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setDraft(DocumentDraft $draft, string $reason): void
+    {
+        $this->document_id = $draft->document_id;
+        $this->base_revision_number = $draft->base_revision_number;
+        $this->title = $draft->title;
+        $this->abstract = $draft->abstract;
+        $this->body = $draft->body;
+        $this->reason = $reason;
+        $this->author_type = $draft->author_type;
+        $this->author_id = $draft->author_id;
     }
 
     // ----------[ Queries ]----------

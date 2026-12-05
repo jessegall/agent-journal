@@ -43,7 +43,8 @@ final class AgentRouteOwnerCommandsTest extends TestCase
             foreach (DeclaredCommands::ofRoute($route) as $command) {
                 $authorize = $registry->authorizeOf($command);
 
-                if ($authorize !== null && Reflector::factory()->is($authorize->policy, OwnerPolicy::class)) {
+                if ($authorize !== null
+                    && ($authorize->access->isOwnerOnly() || Reflector::factory()->is($authorize->policy, OwnerPolicy::class))) {
                     $found[] = "{$route->getName()} sends {$command}";
                 }
             }

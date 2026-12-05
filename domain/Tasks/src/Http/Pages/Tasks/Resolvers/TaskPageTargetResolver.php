@@ -22,7 +22,6 @@ use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Data\TaskPageTargetData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskRunPolicy;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -77,14 +76,8 @@ final class TaskPageTargetResolver extends Resolver
     {
         $task = Task::findForId($taskId);
 
-        $allowed = $this->authorizer->filterActions(
-            TaskRunPolicy::class,
-            $task,
-            [AccessType::Create, AccessType::Edit],
-        );
-
-        $canCreate = in_array(AccessType::Create, $allowed, true);
-        $canEditRun = in_array(AccessType::Edit, $allowed, true);
+        $canCreate = $this->authorizer->isAuthorized($task, AccessType::StartTaskRun);
+        $canEditRun = $this->authorizer->isAuthorized($task, AccessType::ChangeTaskRun);
         $isWaiting = $this->waits->readyAmong([$task->id]) === [];
 
         $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;

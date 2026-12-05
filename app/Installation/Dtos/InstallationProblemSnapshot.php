@@ -100,7 +100,9 @@ final class InstallationProblemSnapshot extends Dto
      */
     public function givenUp(): array
     {
-        return array_values(array_filter($this->services, fn (InstallationService $service) => $service->isGivenUp()));
+        $failed = array_filter($this->services, fn (InstallationService $service) => $service->isGivenUp());
+
+        return array_values($failed);
     }
 
     /**

@@ -25,9 +25,12 @@ final class RefreshShareScopeRequest extends FormRequest
      */
     public function rules(): array
     {
+        $confirmedPreviewRules = $this->confirmedPreviewRules();
+        $idempotencyKeyRules = $this->idempotencyKeyRules();
+
         return [
-            ...$this->confirmedPreviewRules(),
-            ...$this->idempotencyKeyRules(),
+            ...$confirmedPreviewRules,
+            ...$idempotencyKeyRules,
         ];
     }
 

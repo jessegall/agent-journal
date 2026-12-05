@@ -37,7 +37,10 @@ final readonly class StateEvents
     {
         $before = array_map(array_values(...), $this->byEvent);
 
-        return new self([...array_merge([], ...array_values($before)), ...$declarations]);
+        $events = array_values($before);
+        $existing = array_merge([], ...$events);
+
+        return new self([...$existing, ...$declarations]);
     }
 
     public function contains(Event $event, string $stateType, StateMethod $method): bool

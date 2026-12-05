@@ -14,6 +14,13 @@ use App\Agents\Enums\AccessType;
  */
 interface TargetAuthorizer
 {
+    public function isAuthorized(ActorReference $target, object $subject, AccessType $access): bool;
+
+    /** @param class-string $model */
+    public function isAuthorizedForModel(ActorReference $target, string $model, AccessType $access): bool;
+
+    public function assertStoredAuthority(ActorReference $target): void;
+
     /**
      * @param  class-string<Policy>  $policy
      * @param  object|class-string  $subject

@@ -10,6 +10,7 @@ use App\Http\View\Processes\RequestList;
 use App\Processes\Data\RequestListItemData;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ShellRequest;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @extends Resolver<RequestList>
@@ -22,19 +23,7 @@ final class ShellRequestsResolver extends Resolver
 
     public function resolve(): RequestList
     {
-        $search = $this->request->search();
-        $status = $this->request->status();
-        $matching = ShellRequest::query();
-
-        if ($search !== null) {
-            $matching->withOperation($search);
-        }
-
-        if ($status !== null) {
-            $matching->withStatus($status);
-        }
-
-        $matching = $this->request->sort()->apply($matching);
+        $matching = $this->matchingRequests();
         $total = (clone $matching)->count();
         $lastPage = min(ShellRequestsRequest::LAST_PAGE, max(1, (int) ceil($total / self::PAGE_SIZE)));
         $page = min($this->request->page(), $lastPage);
@@ -60,5 +49,23 @@ final class ShellRequestsResolver extends Resolver
         $address = route('processes.shell-request', ['request' => $request->id], false);
 
         return RequestListItemData::fromRequest($request, $address);
+    }
+
+    /** @return Builder<ShellRequest> */
+    private function matchingRequests(): Builder
+    {
+        $search = $this->request->search();
+        $status = $this->request->status();
+        $matching = ShellRequest::query();
+
+        if ($search !== null) {
+            $matching->withOperation($search);
+        }
+
+        if ($status !== null) {
+            $matching->withStatus($status);
+        }
+
+        return $this->request->sort()->apply($matching);
     }
 }

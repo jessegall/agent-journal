@@ -74,13 +74,7 @@ final class SessionProject extends JournalModel implements ReadableModel
     public static function create(AgentSession $session, ProjectWorkspace $workspace, bool $isMain): self
     {
         $record = new self();
-        $record->session_id = $session->id;
-        $record->project_id = $workspace->projectId;
-        $record->folder_id = $workspace->folderId;
-        $record->mode = $workspace->mode;
-        $record->is_main = $isMain;
-        $record->revision = 0;
-        $record->worktree = self::worktreeOf($workspace, $session->agent_id);
+        $record->prepare($session, $workspace, $isMain);
         $record->saveAndAssert();
 
         return $record;
@@ -194,6 +188,17 @@ final class SessionProject extends JournalModel implements ReadableModel
         }
 
         return RelativeWorkspacePath::agentWorktree($workspace->projectId, $agentId)->path;
+    }
+
+    private function prepare(AgentSession $session, ProjectWorkspace $workspace, bool $isMain): void
+    {
+        $this->session_id = $session->id;
+        $this->project_id = $workspace->projectId;
+        $this->folder_id = $workspace->folderId;
+        $this->mode = $workspace->mode;
+        $this->is_main = $isMain;
+        $this->revision = 0;
+        $this->worktree = self::worktreeOf($workspace, $session->agent_id);
     }
 
     // ----------[ Queries ]----------

@@ -81,16 +81,7 @@ final readonly class ShareGrants
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
         }
 
-        $actorId = $owner->actorId();
-        $generate = ShareToken::generate();
-        $deadlineFrom = $duration->deadlineFrom(CarbonImmutable::now());
-
-        $proposal->approveAs(
-            $actorId,
-            $consumed->configuration,
-            $generate,
-            $deadlineFrom,
-        );
+        $this->attachGrant($proposal, $owner, $consumed, $duration);
 
         ShareGatewayOperation::create($consumed->configuration, GatewayOperationType::Open);
 
@@ -168,5 +159,19 @@ final readonly class ShareGrants
     private function forgetAllOf(Share $share): void
     {
         ShareMember::query()->ofShare($share)->delete();
+    }
+
+    private function attachGrant(Share $proposal, Actor $owner, ConsumedPreview $consumed, ShareDuration $duration): void
+    {
+        $actorId = $owner->actorId();
+        $generate = ShareToken::generate();
+        $deadlineFrom = $duration->deadlineFrom(CarbonImmutable::now());
+
+        $proposal->approveAs(
+            $actorId,
+            $consumed->configuration,
+            $generate,
+            $deadlineFrom,
+        );
     }
 }

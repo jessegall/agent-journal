@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Access\Contracts\Policy;
+use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Casts\PolicyNameCast;
 use App\Profiles\Transformers\PolicyNameTransformer;
@@ -31,6 +32,15 @@ final class PolicyGrant extends Data
         public readonly string $policy,
         public readonly AccessType $access,
     ) {}
+
+    /**
+     * @param  array<string, mixed>  $properties
+     * @return array<string, mixed>
+     */
+    public static function prepareForPipeline(array $properties): array
+    {
+        return StoredPolicyGrant::fields($properties);
+    }
 
     /**
      * @param  class-string<Policy>  $policy

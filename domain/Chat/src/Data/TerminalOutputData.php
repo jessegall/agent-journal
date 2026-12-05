@@ -38,7 +38,9 @@ final class TerminalOutputData extends Data
      */
     public function lines(): array
     {
-        return array_merge(...array_map(self::linesOf(...), $this->blocks));
+        $blocks = array_map(self::linesOf(...), $this->blocks);
+
+        return array_merge(...$blocks);
     }
 
     /**

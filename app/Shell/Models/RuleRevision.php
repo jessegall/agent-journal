@@ -102,19 +102,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned, ReadableM
         $approved = $rule->ownedBy($rule->scope, self::resolveNextRevision($project, $rule));
 
         $ruleRevision = new self();
-        $ruleRevision->project_id = $project->id;
-        $ruleRevision->scope = $approved->scope;
-        $ruleRevision->rule_id = $approved->id;
-        $ruleRevision->revision = $approved->revision;
-        $ruleRevision->rule_proposal_revision_id = $proposed->id;
-        $ruleRevision->payload = $approved;
-        $ruleRevision->script_bindings = ScriptBinding::collect($scripts, DataCollection::class);
-        $ruleRevision->reader_approvals = ReaderApproval::collect($readers, DataCollection::class);
-        $ruleRevision->digest = $approved->digest();
-        $ruleRevision->author_type = $proposed->author_type;
-        $ruleRevision->author_id = $proposed->author_id;
-        $ruleRevision->approver_type = $approver->type;
-        $ruleRevision->approver_id = $approver->id;
+        $ruleRevision->setApproval($proposed, $project, $approver, $approved, $readers, $scripts);
         $ruleRevision->save();
 
         return $ruleRevision;
@@ -170,6 +158,35 @@ final class RuleRevision extends JournalModel implements ProjectOwned, ReadableM
     private function assertUnedited(): never
     {
         throw RevisionImmutable::rule($this->id);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @param  list<ReaderApproval>  $readers  one for a rule with a verification contract, none otherwise
+     * @param  list<ScriptBinding>  $scripts
+     */
+    private function setApproval(
+        RuleProposalRevision $proposed,
+        Project $project,
+        ActorReference $approver,
+        ShellRule $approved,
+        array $readers,
+        array $scripts,
+    ): void {
+        $this->project_id = $project->id;
+        $this->scope = $approved->scope;
+        $this->rule_id = $approved->id;
+        $this->revision = $approved->revision;
+        $this->rule_proposal_revision_id = $proposed->id;
+        $this->payload = $approved;
+        $this->script_bindings = ScriptBinding::collect($scripts, DataCollection::class);
+        $this->reader_approvals = ReaderApproval::collect($readers, DataCollection::class);
+        $this->digest = $approved->digest();
+        $this->author_type = $proposed->author_type;
+        $this->author_id = $proposed->author_id;
+        $this->approver_type = $approver->type;
+        $this->approver_id = $approver->id;
     }
 
     // ----------[ Queries ]----------

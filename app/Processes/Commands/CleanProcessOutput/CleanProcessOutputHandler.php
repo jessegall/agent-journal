@@ -13,6 +13,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Contracts\Filesystem\Factory;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Previews or removes the stored output of ended runs; any run that has not ended refuses the whole clean.
@@ -28,31 +29,58 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
     {
         $runs = ProcessRun::query()->acrossActors()->whereKey($command->runIds)->limit(100)->get();
 
-        foreach ($runs as $run) {
-            if (! $run->lifecycle->isFinal()) {
-                throw CleanRefused::notEnded($run->id);
-            }
-        }
+        $this->assertRunsEnded($runs);
 
         $segments = SegmentRun::query()->ofRuns($runs->modelKeys())->limit(5_000)->get();
         $chunks = OutputChunk::query()->ofSegmentRuns($segments->modelKeys())->limit(100_000)->get();
 
-        $runIds = array_values($runs->modelKeys());
-        $segmentRunIds = array_values($segments->modelKeys());
-
-        $bytes = (int) $chunks->sum('length');
-
-        $preview = new CleanPreview(
-            $runIds,
-            $segmentRunIds,
-            $bytes,
-            ! $command->isPreview,
-        );
+        $preview = $this->preview($runs, $segments, $chunks, ! $command->isPreview);
 
         if ($command->isPreview) {
             return $preview;
         }
 
+        $this->removeCapture($segments, $chunks);
+
+        return $preview;
+    }
+
+    /** @param Collection<int, ProcessRun> $runs */
+    private function assertRunsEnded(Collection $runs): void
+    {
+        foreach ($runs as $run) {
+            if (! $run->lifecycle->isFinal()) {
+                throw CleanRefused::notEnded($run->id);
+            }
+        }
+    }
+
+    /**
+     * @param  Collection<int, ProcessRun>  $runs
+     * @param  Collection<int, SegmentRun>  $segments
+     * @param  Collection<int, OutputChunk>  $chunks
+     */
+    private function preview(Collection $runs, Collection $segments, Collection $chunks, bool $isRemoved): CleanPreview
+    {
+        $runIds = array_values($runs->modelKeys());
+        $segmentRunIds = array_values($segments->modelKeys());
+
+        $bytes = (int) $chunks->sum('length');
+
+        return new CleanPreview(
+            $runIds,
+            $segmentRunIds,
+            $bytes,
+            $isRemoved,
+        );
+    }
+
+    /**
+     * @param  Collection<int, SegmentRun>  $segments
+     * @param  Collection<int, OutputChunk>  $chunks
+     */
+    private function removeCapture(Collection $segments, Collection $chunks): void
+    {
         $disk = $this->disks->disk(OutputRecorder::DISK);
 
         foreach ($chunks as $chunk) {
@@ -62,7 +90,5 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         foreach ($segments as $segment) {
             $segment->markCapture(CaptureStatus::Removed);
         }
-
-        return $preview;
     }
 }

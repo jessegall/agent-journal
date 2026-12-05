@@ -103,9 +103,12 @@ final class Files implements FilesContract
 
     public function readJsonLines(FilePath $file): array
     {
-        $lines = array_values(array_filter(explode("\n", $this->read($file)), fn (string $line) => $line !== ''));
+        $contents = $this->read($file);
+        $lines = explode("\n", $contents);
+        $nonEmpty = array_filter($lines, fn (string $line) => $line !== '');
+        $lineTexts = array_values($nonEmpty);
 
-        return array_map(fn (string $line) => $this->decoded($file, $line), $lines);
+        return array_map(fn (string $line) => $this->decoded($file, $line), $lineTexts);
     }
 
     public function readJson(FilePath $file): array

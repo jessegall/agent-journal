@@ -30,8 +30,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         $session = AgentSession::findLockedForUpdate($turn->session_id);
         $turn = SessionTurn::findLockedById($turn->id);
 
-        if ($turn->status !== SessionTurnStatus::Reserved || $turn->container_start_digest !== null
-            || ! $session->isActive() || $session->departure_requested_at !== null) {
+        if (! $this->canReserve($turn, $session)) {
             return;
         }
 
@@ -41,6 +40,19 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
             return;
         }
 
+        $this->reserve($driver, $session, $turn);
+    }
+
+    private function canReserve(SessionTurn $turn, AgentSession $session): bool
+    {
+        return $turn->status === SessionTurnStatus::Reserved
+            && $turn->container_start_digest === null
+            && $session->isActive()
+            && $session->departure_requested_at === null;
+    }
+
+    private function reserve(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): void
+    {
         $digest = $this->containers->startDigest($driver, $session, $turn);
         $turn->reserveContainerStart($digest);
         $this->tokens->admitTurn($session, $turn);

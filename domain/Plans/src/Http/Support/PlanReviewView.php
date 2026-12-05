@@ -17,7 +17,6 @@ use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
-use Domain\Plans\Policies\PlanPolicy;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -38,9 +37,8 @@ final readonly class PlanReviewView
     {
         $plan = Plan::query()->whereKey($planId)->sole();
 
-        $allowed = $this->authorizer->filterActions(PlanPolicy::class, $plan, [AccessType::Edit, AccessType::Admin]);
-
-        $canEdit = in_array(AccessType::Edit, $allowed, true);
+        $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
+        $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);
         $requested = PlanReviewEdition::findRequestedOf($plan->id);
         $latest = PlanReviewEdition::findLatestOf($plan->id);
         $approval = PlanReviewEdition::findLatestApprovalOf($plan->id);
@@ -48,7 +46,7 @@ final readonly class PlanReviewView
         return PlanReviewData::from([
             'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,
             'canCancelReview' => $canEdit && $plan->status === PlanStatus::Reviewing,
-            'canDecide' => in_array(AccessType::Admin, $allowed, true) && $plan->status === PlanStatus::Reviewing,
+            'canDecide' => $canDecide && $plan->status === PlanStatus::Reviewing,
             'canCancel' => $canEdit && ! $plan->status->hasEnded(),
             'canFinish' => $canEdit && $plan->status === PlanStatus::Started && $plan->progress->unfinished() === 0,
             'revision' => $plan->revision,

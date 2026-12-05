@@ -38,7 +38,9 @@ final class RebuildSessionStacksCommand extends Command
                 $stops->finish($target->sessionId);
             }
 
-            $this->line(sprintf('Ended %d sessions; each agent starts on the profile state next time.', count($targets)));
+            $count = count($targets);
+            $summary = sprintf('Ended %d sessions; each agent starts on the profile state next time.', $count);
+            $this->line($summary);
 
             return self::SUCCESS;
         });

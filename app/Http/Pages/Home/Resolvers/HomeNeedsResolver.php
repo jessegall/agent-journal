@@ -22,7 +22,8 @@ final class HomeNeedsResolver extends Resolver
 
     public function resolve(): array
     {
-        $needs = array_merge(...array_map($this->needsOf(...), $this->sources->all()));
+        $sourceNeeds = array_map($this->needsOf(...), $this->sources->all());
+        $needs = array_merge(...$sourceNeeds);
 
         return array_slice($needs, 0, self::NEEDS_SHOWN_LIMIT);
     }

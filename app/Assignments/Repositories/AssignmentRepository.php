@@ -46,22 +46,17 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             throw InvalidAssignmentPage::forRecordCount(count($records));
         }
 
-        $visibleIdsByType = [];
-
-        foreach (RecordIdentity::groupedByType($records) as $type => $ofType) {
-            $visible = $this->visibleAmong($type, $ofType);
-            $visibleIdsByType[$type] = array_map(fn (RecordIdentity $record) => $record->id, $visible);
-        }
-
-        $visibleIdsByType = array_filter($visibleIdsByType);
+        $visibleIdsByType = $this->visibleIdsByType($records);
 
         if ($visibleIdsByType === []) {
             return new AssignmentSet([]);
         }
 
+        $limit = $this->assignmentLimit($visibleIdsByType);
+
         $assignments = AssignmentRecord::query()
             ->ofAnyRecords($visibleIdsByType)
-            ->limit(array_sum(array_map(count(...), $visibleIdsByType)))
+            ->limit($limit)
             ->oldestFirst()
             ->get();
 
@@ -92,7 +87,8 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
                 return new RecordIds($ids, null);
             }
 
-            $records = array_values(array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates));
+            $identities = array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates);
+            $records = array_values($identities);
 
             $visibleAmong = $this->visibleAmong(
                 $type,
@@ -177,5 +173,29 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             $replied,
             fn (RecordIdentity $reply) => $reply->isSameAs($record),
         );
+    }
+
+    /**
+     * @param  list<RecordIdentity>  $records
+     * @return array<string, list<string>>
+     */
+    private function visibleIdsByType(array $records): array
+    {
+        $visibleIdsByType = [];
+
+        foreach (RecordIdentity::groupedByType($records) as $type => $ofType) {
+            $visible = $this->visibleAmong($type, $ofType);
+            $visibleIdsByType[$type] = array_map(fn (RecordIdentity $record) => $record->id, $visible);
+        }
+
+        return array_filter($visibleIdsByType);
+    }
+
+    /** @param array<string, list<string>> $idsByType */
+    private function assignmentLimit(array $idsByType): int
+    {
+        $counts = array_map(count(...), $idsByType);
+
+        return array_sum($counts);
     }
 }

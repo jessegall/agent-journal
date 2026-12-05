@@ -25,6 +25,18 @@ final readonly class SaveCall implements Pipe
     {
         $hookReply = $rendered->hookReply;
 
+        $this->acknowledgeReceipts($rendered);
+
+        $rendered->record->saveFrames($hookReply->stack->records(), $this->types->ticking());
+        $this->recordCall($rendered);
+
+        return $rendered->reply;
+    }
+
+    private function acknowledgeReceipts(RenderedCall $rendered): void
+    {
+        $hookReply = $rendered->hookReply;
+
         // Only a line the reply really holds is acknowledged, on this same stack before it is saved, and a waiting
         // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
         foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
@@ -35,8 +47,11 @@ final readonly class SaveCall implements Pipe
                 $waiting->consume();
             }
         }
+    }
 
-        $rendered->record->saveFrames($hookReply->stack->records(), $this->types->ticking());
+    private function recordCall(RenderedCall $rendered): void
+    {
+        $hookReply = $rendered->hookReply;
         $call = new HookCall();
 
         $recordedAs = $rendered->reply->recordedAs($hookReply->decision->replyType());
@@ -49,7 +64,5 @@ final readonly class SaveCall implements Pipe
         );
 
         Link::createForModels($rendered->record, $call);
-
-        return $rendered->reply;
     }
 }

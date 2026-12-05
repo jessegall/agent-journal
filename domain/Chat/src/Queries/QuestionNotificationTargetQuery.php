@@ -32,9 +32,9 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     {
         $questions = $this->questions->byIds($ids);
 
-        $inboxIds = array_values(
-            array_unique(array_map(fn (QuestionSummary $question) => $question->inboxId, $questions)),
-        );
+        $questionInboxes = array_map(fn (QuestionSummary $question) => $question->inboxId, $questions);
+        $unique = array_unique($questionInboxes);
+        $inboxIds = array_values($unique);
 
         $attached = InboxMember::query()
             ->active()

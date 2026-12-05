@@ -43,26 +43,7 @@ final readonly class ObjectReflection
             throw ScriptDefinitionRefused::invalidObject($class);
         }
 
-        $members = [];
-
-        foreach ($declaration->properties() as $property) {
-            $marks = $property->attributes(ScriptMember::class);
-
-            if (count($marks) === 0) {
-                continue;
-            }
-
-            if (count($marks) !== 1) {
-                throw ScriptDefinitionRefused::invalidMember($class, $property->name());
-            }
-
-            $member = $this->member($class, $property, $marks->first()->get());
-            $members[$member->name] = $member;
-        }
-
-        if ($members === []) {
-            throw ScriptDefinitionRefused::invalidObject($class);
-        }
+        $members = $this->membersOf($class, $declaration);
 
         return new ObjectDefinition($key, $class, $owner, $this->contextParameter($declaration), $members);
     }
@@ -113,5 +94,32 @@ final readonly class ObjectReflection
         }
 
         return $contexts[0];
+    }
+
+    /** @return array<string, ObjectMember> */
+    private function membersOf(string $class, Reflector $declaration): array
+    {
+        $members = [];
+
+        foreach ($declaration->properties() as $property) {
+            $marks = $property->attributes(ScriptMember::class);
+
+            if (count($marks) === 0) {
+                continue;
+            }
+
+            if (count($marks) !== 1) {
+                throw ScriptDefinitionRefused::invalidMember($class, $property->name());
+            }
+
+            $member = $this->member($class, $property, $marks->first()->get());
+            $members[$member->name] = $member;
+        }
+
+        if ($members === []) {
+            throw ScriptDefinitionRefused::invalidObject($class);
+        }
+
+        return $members;
     }
 }

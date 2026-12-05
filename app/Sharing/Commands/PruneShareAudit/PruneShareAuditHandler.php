@@ -31,19 +31,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
             return new AuditPruning(0, false);
         }
 
-        $recordsOfShare = [];
-
-        foreach ($batch as $audit) {
-            $recordsOfShare[(string) $audit->share_id][] = $audit->type;
-        }
-
-        ksort($recordsOfShare);
-
-        foreach ($recordsOfShare as $shareId => $types) {
-            $allowed = count(array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadAllowed));
-            $refused = count(array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadRefused));
-            Share::ownedForUpdate($shareId)->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
-        }
+        $this->recordPrunedCounts($batch, $now);
 
         $this->removeAll(array_map(fn (ShareAudit $audit) => $audit->id, $batch));
         ShareAudit::create(null, ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
@@ -59,5 +47,25 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
     private function removeAll(array $ids): void
     {
         ShareAudit::query()->whereKey($ids)->delete();
+    }
+
+    /** @param list<ShareAudit> $batch */
+    private function recordPrunedCounts(array $batch, CarbonImmutable $now): void
+    {
+        $recordsOfShare = [];
+
+        foreach ($batch as $audit) {
+            $recordsOfShare[(string) $audit->share_id][] = $audit->type;
+        }
+
+        ksort($recordsOfShare);
+
+        foreach ($recordsOfShare as $shareId => $types) {
+            $allowedReads = array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadAllowed);
+            $refusedReads = array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadRefused);
+            $allowed = count($allowedReads);
+            $refused = count($refusedReads);
+            Share::ownedForUpdate($shareId)->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
+        }
     }
 }

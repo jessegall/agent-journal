@@ -87,7 +87,6 @@ use Domain\Tasks\Http\Loaders\AgentTasksLoader;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
 use Domain\Tasks\Repositories\Support\TaskAssignmentProvider;
 use Domain\Tasks\Repositories\Support\TaskRecords;
@@ -221,11 +220,14 @@ final class TasksDomain extends Domain implements
         return [
             new PolicyDefinition(
                 TaskPolicy::class,
-                [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Admin],
-            ),
-            new PolicyDefinition(
-                TaskRunPolicy::class,
-                [AccessType::Create, AccessType::Edit],
+                [
+                    AccessType::Read,
+                    AccessType::Create,
+                    AccessType::Edit,
+                    AccessType::Admin,
+                    AccessType::StartTaskRun,
+                    AccessType::ChangeTaskRun,
+                ],
             ),
             new PolicyDefinition(TaskStartWaitPolicy::class, [AccessType::Edit]),
         ];

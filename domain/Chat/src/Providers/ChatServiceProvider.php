@@ -68,14 +68,7 @@ final class ChatServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(DockedSourceQueryContract::class, DockedSourceQuery::class);
-        $this->app->bind(DockRegistrationContract::class, DockRegistry::class);
-        $this->app->bind(DestinationGateContract::class, DestinationGate::class);
-        $this->app->bind(CardEncoderContract::class, CardEncoder::class);
-        $this->app->bind(FallbackDockFinderContract::class, FallbackDockFinder::class);
-        $this->app->singleton(ElementMap::class, ElementMap::standard(...));
-        $this->app->singleton(ChatMarkRegistry::class);
-        $this->app->make(TypeScriptProviders::class)->add(DockNodeTypes::class);
+        $this->registerDocking();
         $this->app->bind(HelpConversation::class, ChatHelpConversation::class);
         $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);
         $this->app->bind(AgentConversationOpening::class, ChatOfAgent::class);
@@ -93,21 +86,51 @@ final class ChatServiceProvider extends ServiceProvider
     ): void {
         RecordChatMark::registerMarks($marks);
         $homeSources->add(ChatHomeSource::class);
+        $this->registerDockSources($docks);
+        $this->registerMembership($members, $memberRoutes, $notificationTargets);
+
+        $reads->declare('dock_list', ReadEntitlement::resolver());
+        $this->registerChildPages();
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+        $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
+    }
+
+    private function registerDocking(): void
+    {
+        $this->app->bind(DockedSourceQueryContract::class, DockedSourceQuery::class);
+        $this->app->bind(DockRegistrationContract::class, DockRegistry::class);
+        $this->app->bind(DestinationGateContract::class, DestinationGate::class);
+        $this->app->bind(CardEncoderContract::class, CardEncoder::class);
+        $this->app->bind(FallbackDockFinderContract::class, FallbackDockFinder::class);
+        $this->app->singleton(ElementMap::class, ElementMap::standard(...));
+        $this->app->singleton(ChatMarkRegistry::class);
+        $this->app->make(TypeScriptProviders::class)->add(DockNodeTypes::class);
+    }
+
+    private function registerDockSources(DockRegistrationContract $docks): void
+    {
         $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);
         $docks->register(AgentRestart::linkType(), DockedRestart::class, RestartDockableProvider::class);
         $docks->register(ActivityMark::linkType(), DockedActivityMark::class, ActivityMarkDockableProvider::class);
         $docks->register(OutputDockableProvider::DOCK_TYPE, DockedOutput::class, OutputDockableProvider::class);
-        $members->allow(MessagePinPolicy::class);
-        $memberRoutes->open('chat.');
-        $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
+    }
 
-        $reads->declare('dock_list', ReadEntitlement::resolver());
+    private function registerMembership(
+        InboxMemberPolicyRegistryContract $members,
+        InboxMemberRoutes $routes,
+        NotificationTargetRegistryContract $notificationTargets,
+    ): void {
+        $members->allow(MessagePinPolicy::class);
+        $routes->open('chat.');
+        $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
+    }
+
+    private function registerChildPages(): void
+    {
         AgentShowPageLayout::registerChild(AgentChatsPage::class);
         ChatPage::registerChild(ChatTerminalPage::class);
         ChatPage::registerChild(ChatActivityPage::class);
         AgentSheetPageLayout::registerChild(AgentTerminalSheetPage::class);
         AgentSheetPageLayout::registerChild(AgentActivitySheetPage::class);
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 }

@@ -27,7 +27,8 @@ final readonly class AgentRepository implements ActorLabelProvider, AgentReposit
     public function labelsFor(array $ids): array
     {
         $actor = $this->actors->actor();
-        $unique = array_values(array_unique($ids));
+        $distinct = array_unique($ids);
+        $unique = array_values($distinct);
         $visible = $this->visible($unique, $actor);
 
         if ($visible === []) {

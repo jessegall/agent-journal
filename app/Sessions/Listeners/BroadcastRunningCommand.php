@@ -29,7 +29,8 @@ final readonly class BroadcastRunningCommand implements Listener
             ->pluck('inbox_id')
             ->all();
 
-        $inboxIds = array_values(array_map(strval(...), $attachedInboxIds));
+        $ids = array_map(strval(...), $attachedInboxIds);
+        $inboxIds = array_values($ids);
 
         $resolveAttachedTo = InboxMember::resolveAttachedTo($inboxIds, User::class);
 

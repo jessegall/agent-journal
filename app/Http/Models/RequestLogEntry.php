@@ -73,21 +73,7 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
     public static function create(RecordedRequest $request): self
     {
         $entry = new self();
-        $entry->method = $request->method;
-        $entry->path = $request->path;
-        $entry->route_name = $request->routeName;
-        $entry->status = $request->status;
-        $entry->duration_ms = $request->durationMs;
-        $entry->queries_run = $request->reads->queriesRun;
-        $entry->models_loaded = $request->reads->modelsLoaded;
-        $entry->actor_type = $request->actor?->type;
-        $entry->actor_id = $request->actor?->id;
-        $entry->request_headers = RequestHeaderData::collect($request->requestHeaders, DataCollection::class);
-        $entry->request_body = $request->requestBody?->text;
-        $entry->is_request_body_cut = $request->requestBody !== null && $request->requestBody->isCut;
-        $entry->response_content_type = $request->responseContentType;
-        $entry->response_body = $request->responseBody?->text;
-        $entry->is_response_body_cut = $request->responseBody !== null && $request->responseBody->isCut;
+        $entry->setRecordedRequest($request);
         $entry->saveAndAssert();
 
         return $entry;
@@ -101,6 +87,27 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
     public function asResource(): RequestLogEntryResource
     {
         return RequestLogEntryResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setRecordedRequest(RecordedRequest $request): void
+    {
+        $this->method = $request->method;
+        $this->path = $request->path;
+        $this->route_name = $request->routeName;
+        $this->status = $request->status;
+        $this->duration_ms = $request->durationMs;
+        $this->queries_run = $request->reads->queriesRun;
+        $this->models_loaded = $request->reads->modelsLoaded;
+        $this->actor_type = $request->actor?->type;
+        $this->actor_id = $request->actor?->id;
+        $this->request_headers = RequestHeaderData::collect($request->requestHeaders, DataCollection::class);
+        $this->request_body = $request->requestBody?->text;
+        $this->is_request_body_cut = $request->requestBody !== null && $request->requestBody->isCut;
+        $this->response_content_type = $request->responseContentType;
+        $this->response_body = $request->responseBody?->text;
+        $this->is_response_body_cut = $request->responseBody !== null && $request->responseBody->isCut;
     }
 
     // ----------[ Queries ]----------

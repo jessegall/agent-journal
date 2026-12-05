@@ -115,6 +115,26 @@ final class PlanPhasePageTargetDataFields
 
     public function finish(): PlanPhasePageTargetData
     {
+        $this->assertNamed();
+        $this->assertProgressKnown();
+
+        return new PlanPhasePageTargetData(
+            planNumber: $this->planNumber,
+            planTitle: $this->planTitle,
+            number: $this->number,
+            title: $this->title,
+            finishedTasks: $this->finishedTasks,
+            cancelledTasks: $this->cancelledTasks,
+            totalTasks: $this->totalTasks,
+            isCurrent: $this->isCurrent,
+            canRunChecks: $this->canRunChecks,
+            tasks: $this->tasks,
+            checkReceipt: $this->checkReceipt,
+        );
+    }
+
+    private function assertNamed(): void
+    {
         if (! isset($this->planNumber)) {
             throw MissingFields::forType(PlanPhasePageTargetData::class, 'planNumber');
         }
@@ -130,7 +150,10 @@ final class PlanPhasePageTargetDataFields
         if (! isset($this->title)) {
             throw MissingFields::forType(PlanPhasePageTargetData::class, 'title');
         }
+    }
 
+    private function assertProgressKnown(): void
+    {
         if (! isset($this->finishedTasks)) {
             throw MissingFields::forType(PlanPhasePageTargetData::class, 'finishedTasks');
         }
@@ -154,19 +177,5 @@ final class PlanPhasePageTargetDataFields
         if (! isset($this->tasks)) {
             throw MissingFields::forType(PlanPhasePageTargetData::class, 'tasks');
         }
-
-        return new PlanPhasePageTargetData(
-            planNumber: $this->planNumber,
-            planTitle: $this->planTitle,
-            number: $this->number,
-            title: $this->title,
-            finishedTasks: $this->finishedTasks,
-            cancelledTasks: $this->cancelledTasks,
-            totalTasks: $this->totalTasks,
-            isCurrent: $this->isCurrent,
-            canRunChecks: $this->canRunChecks,
-            tasks: $this->tasks,
-            checkReceipt: $this->checkReceipt,
-        );
     }
 }

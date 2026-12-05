@@ -85,13 +85,7 @@ final class StopCheck extends JournalModel implements ReadableModel
     public static function create(StopIdentity $stop, StartPolicy $policy): self
     {
         $attempt = new self();
-        $attempt->agent_id = $stop->agentId;
-        $attempt->session_id = $stop->sessionId;
-        $attempt->stop_id = $stop->stopId;
-        $attempt->policy_digest = $policy->digest();
-        $attempt->workspace_generation = self::FIRST_GENERATION;
-        $attempt->condition_hashes = $policy->stopConditions->definitionHashes();
-        $attempt->status = StopCheckStatus::Pending;
+        $attempt->prepare($stop, $policy);
 
         if ($attempt->insertIfAbsent()) {
             $attempt->raise(new StopCheckOpened($attempt->id, $attempt->session_id));
@@ -186,6 +180,19 @@ final class StopCheck extends JournalModel implements ReadableModel
     public function results(): HasMany
     {
         return $this->hasMany(StopConditionResult::class);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(StopIdentity $stop, StartPolicy $policy): void
+    {
+        $this->agent_id = $stop->agentId;
+        $this->session_id = $stop->sessionId;
+        $this->stop_id = $stop->stopId;
+        $this->policy_digest = $policy->digest();
+        $this->workspace_generation = self::FIRST_GENERATION;
+        $this->condition_hashes = $policy->stopConditions->definitionHashes();
+        $this->status = StopCheckStatus::Pending;
     }
 
     // ----------[ Queries ]----------

@@ -9,10 +9,12 @@ use App\Agents\AgentStopService;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
+use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Sessions\AgentSessions;
 use App\Sessions\Models\SessionSwitch;
@@ -44,18 +46,9 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $this->sessions->holdChangeLock($agent->id);
         $driver = $this->drivers->get($command->driver);
         $driver->assertStartableByJournal();
-        $account = Account::query()->findOrFail($command->accountId);
+        $account = $this->accountFor($command, $driver);
 
-        if ($account->driver !== $driver->key()) {
-            throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
-        }
-
-        if (! in_array($command->model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
-        }
-
-        $session = AgentSession::findLiveOf($agent->id);
-        $this->assertChangeable($session);
+        $session = $this->changeableSession($agent);
 
         if ($session !== null && ! $session->isDeparting()
             && $session->driver_key === $driver->key() && $session->account_id === $account->id) {
@@ -64,17 +57,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
             return;
         }
 
-        $effort = $session->effort ?? $driver->defaultEffort();
-
-        if ($session !== null) {
-            $departing = AgentSession::findLockedForUpdate($session->id);
-            SessionSwitch::remember($departing, $driver->key(), $account->id, $command->model, $effort);
-            $this->stops->stop($departing);
-
-            return;
-        }
-
-        $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $effort);
+        $this->switchSession($command, $agent, $driver, $account, $session);
     }
 
     /**
@@ -89,5 +72,48 @@ final readonly class SwitchAgentHandler implements CommandHandler
         }
 
         $this->drivers->get($session->driver_key)->assertChangeableByJournal();
+    }
+
+    private function accountFor(SwitchAgentCommand $command, AgentDriver $driver): Account
+    {
+        $account = Account::query()->findOrFail($command->accountId);
+
+        if ($account->driver !== $driver->key()) {
+            throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
+        }
+
+        if (! in_array($command->model, $driver->models(), true)) {
+            throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
+        }
+
+        return $account;
+    }
+
+    private function switchSession(
+        SwitchAgentCommand $command,
+        Agent $agent,
+        AgentDriver $driver,
+        Account $account,
+        AgentSession|null $session,
+    ): void {
+        $effort = $session->effort ?? $driver->defaultEffort();
+
+        if ($session !== null) {
+            $departing = AgentSession::findLockedForUpdate($session->id);
+            SessionSwitch::remember($departing, $driver->key(), $account->id, $command->model, $effort);
+            $this->stops->stop($departing);
+
+            return;
+        }
+
+        $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $effort);
+    }
+
+    private function changeableSession(Agent $agent): AgentSession|null
+    {
+        $session = AgentSession::findLiveOf($agent->id);
+        $this->assertChangeable($session);
+
+        return $session;
     }
 }

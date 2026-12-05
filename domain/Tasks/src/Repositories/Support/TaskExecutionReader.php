@@ -45,17 +45,9 @@ final readonly class TaskExecutionReader
             array_values($tasks->map(fn (Task $task) => $task->focusIdentity())->all()),
         );
 
-        $labels = $this->labels->labelsFor([...array_values($runners), ...array_values($focusingAgents)]);
+        $labels = $this->labelsOf($runners, $focusingAgents);
 
-        $executions = [];
-
-        foreach ($tasks as $task) {
-            $runner = $runners[$task->id] ?? null;
-
-            $executions[$task->id] = $this->execution($runner, $task, $labels, $holders, $focusingAgents);
-        }
-
-        return $executions;
+        return $this->executionsFor($tasks, $labels, $holders, $runners, $focusingAgents);
     }
 
     /**
@@ -89,5 +81,44 @@ final readonly class TaskExecutionReader
         }
 
         return self::executionOf($task, $runner, $labels, isset($holders[$task->id]), $focusingAgents);
+    }
+
+    /**
+     * @param  array<string, ActorReference>  $runners
+     * @param  array<string, ActorReference>  $focusingAgents
+     */
+    private function labelsOf(array $runners, array $focusingAgents): ActorNames
+    {
+        $actors = [
+            ...array_values($runners),
+            ...array_values($focusingAgents),
+        ];
+
+        return $this->labels->labelsFor($actors);
+    }
+
+    /**
+     * @param  Collection<int, Task>  $tasks
+     * @param  array<string, ActorReference>  $holders
+     * @param  array<string, ActorReference>  $runners
+     * @param  array<string, ActorReference>  $focusingAgents
+     * @return array<string, TaskExecution|null>
+     */
+    private function executionsFor(
+        Collection $tasks,
+        ActorNames $labels,
+        array $holders,
+        array $runners,
+        array $focusingAgents,
+    ): array {
+        $executions = [];
+
+        foreach ($tasks as $task) {
+            $runner = $runners[$task->id] ?? null;
+
+            $executions[$task->id] = $this->execution($runner, $task, $labels, $holders, $focusingAgents);
+        }
+
+        return $executions;
     }
 }

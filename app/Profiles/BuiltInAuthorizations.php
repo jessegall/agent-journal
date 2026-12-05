@@ -17,8 +17,7 @@ use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ScopedRead;
 use App\Profiles\Enums\AuthorizationType;
-use App\Profiles\Policies\ProfileCheckPolicy;
-use App\Profiles\Policies\ProfileDraftPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 
 /**
  * The grants of each built-in kind of profile: every pair a registered policy accepts, its definition's owner,
@@ -83,8 +82,8 @@ final class BuiltInAuthorizations
         ];
 
         foreach ($definitions as $definition) {
-            if ($definition->policy === ProfileDraftPolicy::class || $definition->policy === ProfileCheckPolicy::class) {
-                foreach ($definition->accesses as $access) {
+            if ($definition->policy === ProfilePolicy::class) {
+                foreach (ProfilePolicy::EDITOR_ACCESSES as $access) {
                     $grants[] = new PolicyGrant($definition->policy, $access);
                 }
             }

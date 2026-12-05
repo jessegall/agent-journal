@@ -8,14 +8,14 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Skills\Data\SkillRevisionResult;
-use App\Skills\Policies\SkillAuthoringPolicy;
+use App\Skills\Policies\SkillPolicy;
 
 /**
  * A user restores an earlier revision's content as a new revision, checked against today's rules; history stays.
  *
  * @extends Command<SkillRevisionResult>
  */
-#[Authorize(SkillAuthoringPolicy::class, AccessType::Edit)]
+#[Authorize(SkillPolicy::class, AccessType::EditSkills)]
 final readonly class RestoreSkillCommand extends Command
 {
     public function __construct(

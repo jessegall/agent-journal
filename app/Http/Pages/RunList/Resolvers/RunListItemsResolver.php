@@ -33,7 +33,10 @@ final class RunListItemsResolver extends Resolver
         $items = $runs->map(function (ProcessRun $run) use ($operations): RunListItemData {
             $runOperations = $operations->get($run->id, new Collection())->pluck('operation')->all();
 
-            return RunListItemData::fromRun($run, array_values(array_unique($runOperations)));
+            $unique = array_unique($runOperations);
+            $operations = array_values($unique);
+
+            return RunListItemData::fromRun($run, $operations);
         });
 
         return array_values($items->all());

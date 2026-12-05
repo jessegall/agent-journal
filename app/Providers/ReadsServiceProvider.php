@@ -69,43 +69,11 @@ final class ReadsServiceProvider extends ServiceProvider
             }
         });
 
-        foreach ($databases->getConnections() as $connection) {
-            $this->countQueriesOn($connection);
-        }
+        $this->listenForQueryActivity($databases, $events);
 
-        $events->listen(
-            ConnectionEstablished::class,
-            fn (ConnectionEstablished $event) => $this->countQueriesOn($event->connection),
-        );
+        $this->listenForCommandReads($events, $selfMeasured);
 
-        $events->listen(
-            QueryExecuted::class,
-            static fn () => ReadMeter::ofCurrentScope()->recordCompletedQuery(),
-        );
-
-        $events->listen(
-            CommandStarting::class,
-            static fn (
-                CommandStarting $starting,
-            ) => $selfMeasured->has($starting->command) ? null : ReadMeter::ofCurrentScope()->begin(),
-        );
-
-        $events->listen(
-            CommandFinished::class,
-            static fn (CommandFinished $finished) => self::endCommandEntry($selfMeasured, $finished),
-        );
-
-        $events->listen(JobProcessing::class, static fn () => ReadMeter::ofCurrentScope()->begin());
-
-        $events->listen(
-            JobProcessed::class,
-            static fn (JobProcessed $read) => self::endEntry("job {$read->job->resolveName()}"),
-        );
-
-        $events->listen(
-            JobFailed::class,
-            static fn (JobFailed $failed) => self::endEntry("job {$failed->job->resolveName()}"),
-        );
+        $this->listenForJobReads($events);
 
         $events->listen(
             'eloquent.retrieved: *',
@@ -165,5 +133,52 @@ final class ReadsServiceProvider extends ServiceProvider
         }
 
         self::endEntry("artisan {$finished->command}");
+    }
+
+    private function listenForQueryActivity(DatabaseManager $databases, Dispatcher $events): void
+    {
+        foreach ($databases->getConnections() as $connection) {
+            $this->countQueriesOn($connection);
+        }
+
+        $events->listen(
+            ConnectionEstablished::class,
+            fn (ConnectionEstablished $event) => $this->countQueriesOn($event->connection),
+        );
+
+        $events->listen(
+            QueryExecuted::class,
+            static fn () => ReadMeter::ofCurrentScope()->recordCompletedQuery(),
+        );
+    }
+
+    private function listenForCommandReads(Dispatcher $events, SelfMeasuredCommands $selfMeasured): void
+    {
+        $events->listen(
+            CommandStarting::class,
+            static fn (
+                CommandStarting $starting,
+            ) => $selfMeasured->has($starting->command) ? null : ReadMeter::ofCurrentScope()->begin(),
+        );
+
+        $events->listen(
+            CommandFinished::class,
+            static fn (CommandFinished $finished) => self::endCommandEntry($selfMeasured, $finished),
+        );
+    }
+
+    private function listenForJobReads(Dispatcher $events): void
+    {
+        $events->listen(JobProcessing::class, static fn () => ReadMeter::ofCurrentScope()->begin());
+
+        $events->listen(
+            JobProcessed::class,
+            static fn (JobProcessed $read) => self::endEntry("job {$read->job->resolveName()}"),
+        );
+
+        $events->listen(
+            JobFailed::class,
+            static fn (JobFailed $failed) => self::endEntry("job {$failed->job->resolveName()}"),
+        );
     }
 }

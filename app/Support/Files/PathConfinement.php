@@ -80,19 +80,7 @@ final readonly class PathConfinement
             $existing = dirname($existing);
         }
 
-        $real = realpath($existing);
-
-        if ($real === false) {
-            throw LinkLeavesRootFolder::from($file->label());
-        }
-
-        $confined = $this->confined($file, $root, $real);
-
-        if ($missing === []) {
-            return $confined;
-        }
-
-        return $this->confined($file, $root, $confined.'/'.implode('/', $missing));
+        return $this->confinedWritePath($file, $root, $existing, $missing);
     }
 
     /**
@@ -116,20 +104,7 @@ final readonly class PathConfinement
      */
     public function opened(FilePath $file, #[SensitiveParameter] string $real, string $mode)
     {
-        clearstatcache(true, $real);
-        $checked = @lstat($real);
-
-        if ($checked === false) {
-            throw FileMissing::at($file->label());
-        }
-
-        if (is_link($real)) {
-            throw LinkLeavesRootFolder::from($file->label());
-        }
-
-        if (! is_file($real)) {
-            throw FileUnreadable::at($file->label());
-        }
+        $checked = $this->checkedFileIdentity($file, $real);
 
         $handle = @fopen($real, $mode);
 
@@ -254,5 +229,50 @@ final readonly class PathConfinement
         }
 
         return dirname($current);
+    }
+
+    /** @param list<string> $missing */
+    private function confinedWritePath(
+        FilePath $file,
+        #[SensitiveParameter]
+        string $root,
+        #[SensitiveParameter]
+        string $existing,
+        array $missing,
+    ): string {
+        $real = realpath($existing);
+
+        if ($real === false) {
+            throw LinkLeavesRootFolder::from($file->label());
+        }
+
+        $confined = $this->confined($file, $root, $real);
+
+        if ($missing === []) {
+            return $confined;
+        }
+
+        return $this->confined($file, $root, $confined.'/'.implode('/', $missing));
+    }
+
+    /** @return array{ino: int, dev: int} */
+    private function checkedFileIdentity(FilePath $file, #[SensitiveParameter] string $real): array
+    {
+        clearstatcache(true, $real);
+        $checked = @lstat($real);
+
+        if ($checked === false) {
+            throw FileMissing::at($file->label());
+        }
+
+        if (is_link($real)) {
+            throw LinkLeavesRootFolder::from($file->label());
+        }
+
+        if (! is_file($real)) {
+            throw FileUnreadable::at($file->label());
+        }
+
+        return $checked;
     }
 }

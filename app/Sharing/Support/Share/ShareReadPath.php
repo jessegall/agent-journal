@@ -48,24 +48,7 @@ final readonly class ShareReadPath
             throw ShareReadRefused::tooDeep(self::MOST_HOPS);
         }
 
-        $hops = [];
-        $visited = [$root];
-        $from = $root;
-
-        foreach ($steps as [$relation, $alias, $id]) {
-            $records->relation($from->type, $relation);
-            $target = self::identity($alias, $id);
-
-            foreach ($visited as $seen) {
-                if ($seen->isSameAs($target)) {
-                    throw ShareReadRefused::circular();
-                }
-            }
-
-            $hops[] = new ShareReadHop($relation, $target);
-            $visited[] = $target;
-            $from = $target;
-        }
+        $hops = self::hopsFor($steps, $root, $records);
 
         return new self(implode('/', $segments), $hops);
     }
@@ -104,5 +87,33 @@ final readonly class ShareReadPath
         }
 
         return explode('/', trim($text, '/'));
+    }
+
+    /**
+     * @param  list<list<string>>  $steps
+     * @return list<ShareReadHop>
+     */
+    private static function hopsFor(array $steps, RecordIdentity $root, ShareRecordRegistry $records): array
+    {
+        $hops = [];
+        $visited = [$root];
+        $from = $root;
+
+        foreach ($steps as [$relation, $alias, $id]) {
+            $records->relation($from->type, $relation);
+            $target = self::identity($alias, $id);
+
+            foreach ($visited as $seen) {
+                if ($seen->isSameAs($target)) {
+                    throw ShareReadRefused::circular();
+                }
+            }
+
+            $hops[] = new ShareReadHop($relation, $target);
+            $visited[] = $target;
+            $from = $target;
+        }
+
+        return $hops;
     }
 }

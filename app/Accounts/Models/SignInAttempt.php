@@ -74,11 +74,7 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
     public static function create(string $driver, SignInMethod $method, string|null $accountId): self
     {
         $attempt = new self();
-        $attempt->driver = $driver;
-        $attempt->method = $method;
-        $attempt->account_id = $accountId;
-        $attempt->status = $method->isSecret() ? SignInStatus::Waiting : SignInStatus::Starting;
-        $attempt->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
+        $attempt->prepare($driver, $method, $accountId);
         $attempt->saveAndAssert();
         $attempt->raise(new SignInAttemptChanged($attempt->id, $attempt->driver, $attempt->status));
 
@@ -206,6 +202,17 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         if ($this->status !== SignInStatus::Waiting) {
             throw SignInRefused::notWaiting($this->id);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(string $driver, SignInMethod $method, string|null $accountId): void
+    {
+        $this->driver = $driver;
+        $this->method = $method;
+        $this->account_id = $accountId;
+        $this->status = $method->isSecret() ? SignInStatus::Waiting : SignInStatus::Starting;
+        $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
     }
 
     // ----------[ Queries ]----------

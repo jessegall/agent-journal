@@ -11,7 +11,7 @@ use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupComman
 use App\Assignments\Contracts\AssigneeLocks;
 use App\Assignments\Contracts\AssignmentDestinationQuery;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Assignments\Policies\AssignmentRecipientPolicy;
+use App\Assignments\Policies\AssignmentPolicy;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
@@ -37,8 +37,8 @@ final readonly class AssignmentAdmissionService
     {
         $this->providers->assertRegistered($record->type);
         $caller = AssigneeIdentity::of($this->actors->actor());
-        $access = AssignmentRecipientPolicy::accessFor($caller, $requested);
-        $this->authorizer->authorize(AssignmentRecipientPolicy::class, AssignmentRecipientPolicy::model(), $access);
+        $access = AssignmentPolicy::accessFor($caller, $requested);
+        $this->authorizer->authorize(AssignmentPolicy::class, AssignmentPolicy::model(), $access);
 
         return $this->resolve($record, $requested);
     }

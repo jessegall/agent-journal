@@ -69,7 +69,8 @@ final readonly class GithubApi
 
         $response = $this->get($token, GithubTokenUse::Kept, self::REPOSITORIES_ADDRESS, $query);
         $listed = $response->json();
-        $repositories = array_values(array_map($this->repositoryOf(...), is_array($listed) ? $listed : []));
+        $mapped = array_map($this->repositoryOf(...), is_array($listed) ? $listed : []);
+        $repositories = array_values($mapped);
         $hasNextPage = str_contains($response->header('Link'), 'rel="next"');
 
         return new GithubRepositoryPage($repositories, $hasNextPage);

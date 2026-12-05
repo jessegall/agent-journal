@@ -85,15 +85,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
         self::assertPolicyFrozen($request->sessionId);
 
         $turn = new self();
-        $turn->id = $request->id;
-        $turn->session_id = $request->sessionId;
-        $turn->runtime_generation = $request->runtimeGeneration;
-        $turn->folder_generation = $request->folderGeneration;
-        $turn->container_name = $request->containerName();
-        $turn->live_session_claim = $request->sessionId;
-        $turn->status = SessionTurnStatus::Reserved;
-        $turn->prompt = $request->prompt;
-        $turn->prompt_digest = self::digestOf($request->prompt);
+        $turn->prepare($request);
 
         if ($turn->insertIfAbsent()) {
             $turn->raise(new SessionTurnRecorded($turn->id, $turn->session_id, SessionTurnStatus::Reserved));
@@ -255,6 +247,19 @@ final class SessionTurn extends JournalModel implements ReadableModel
         $this->raise(new SessionTurnRecorded($this->id, $this->session_id, $status));
     }
 
+    private function prepare(TurnRequest $request): void
+    {
+        $this->id = $request->id;
+        $this->session_id = $request->sessionId;
+        $this->runtime_generation = $request->runtimeGeneration;
+        $this->folder_generation = $request->folderGeneration;
+        $this->container_name = $request->containerName();
+        $this->live_session_claim = $request->sessionId;
+        $this->status = SessionTurnStatus::Reserved;
+        $this->prompt = $request->prompt;
+        $this->prompt_digest = self::digestOf($request->prompt);
+    }
+
     // ----------[ Queries ]----------
 
     public static function findById(string $turnId): self
@@ -316,7 +321,9 @@ final class SessionTurn extends JournalModel implements ReadableModel
     {
         $ids = self::query()->inLiveSessions()->pluck('session_id')->map(strval(...))->all();
 
-        return array_values(array_unique($ids));
+        $uniqueIds = array_unique($ids);
+
+        return array_values($uniqueIds);
     }
 
     /**

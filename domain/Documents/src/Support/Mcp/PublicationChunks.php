@@ -26,13 +26,7 @@ final readonly class PublicationChunks
         $lastLine = $arguments->optionalWholeNumber('line_end');
         $offset = $arguments->optionalWholeNumber('character_offset');
 
-        if ($section !== null && ($firstLine !== null || $lastLine !== null || $offset !== null)) {
-            throw ToolArgumentInvalid::for('section', 'a section without line or character arguments');
-        }
-
-        if ($offset !== null && ($firstLine === null || ($lastLine !== null && $lastLine !== $firstLine))) {
-            throw ToolArgumentInvalid::for('character_offset', 'a character offset on one explicitly selected line');
-        }
+        $this->assertRangeAvailable($section, $firstLine, $lastLine, $offset);
 
         if ($offset !== null) {
             $lastLine = $firstLine;
@@ -125,5 +119,16 @@ final readonly class PublicationChunks
         }
 
         return implode("\n", array_slice($lines, 0, $lastLine));
+    }
+
+    private function assertRangeAvailable(string|null $section, int|null $firstLine, int|null $lastLine, int|null $offset): void
+    {
+        if ($section !== null && ($firstLine !== null || $lastLine !== null || $offset !== null)) {
+            throw ToolArgumentInvalid::for('section', 'a section without line or character arguments');
+        }
+
+        if ($offset !== null && ($firstLine === null || ($lastLine !== null && $lastLine !== $firstLine))) {
+            throw ToolArgumentInvalid::for('character_offset', 'a character offset on one explicitly selected line');
+        }
     }
 }

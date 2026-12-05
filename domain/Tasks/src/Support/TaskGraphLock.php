@@ -48,14 +48,16 @@ final readonly class TaskGraphLock
      */
     public function lockAll(array $ids): array
     {
-        $unique = array_values(array_unique($ids));
+        $distinct = array_unique($ids);
+        $unique = array_values($distinct);
 
         $projectOf = Task::query()->whereKey($unique)->pluck('project_id', 'id')->all();
-        $graphs = array_values(array_unique(array_map($this->graphOf(...), $projectOf)));
+        $graphs = $this->graphKeys($projectOf);
         sort($graphs);
 
         return $this->advisoryLock->lockAll($graphs, function () use ($projectOf): array {
-            $sorted = array_map(strval(...), array_keys($projectOf));
+            $taskIds = array_keys($projectOf);
+            $sorted = array_map(strval(...), $taskIds);
             sort($sorted);
             $locked = [];
 
@@ -73,5 +75,17 @@ final readonly class TaskGraphLock
     private function graphOf(string|null $projectId): string
     {
         return 'task-waits:project:'.($projectId ?? 'none');
+    }
+
+    /**
+     * @param  array<string, string|null>  $projectOf
+     * @return list<string>
+     */
+    private function graphKeys(array $projectOf): array
+    {
+        $graphs = array_map($this->graphOf(...), $projectOf);
+        $unique = array_unique($graphs);
+
+        return array_values($unique);
     }
 }

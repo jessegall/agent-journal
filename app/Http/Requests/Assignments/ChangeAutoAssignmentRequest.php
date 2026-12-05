@@ -23,10 +23,14 @@ final class ChangeAutoAssignmentRequest extends FormRequest
      */
     public function rules(ActorTypes $actorTypes): array
     {
+        $keyRules = $this->keyRules($actorTypes);
+        $candidatesRules = $this->candidatesRules();
+        $revisionRules = $this->revisionRules();
+
         return [
-            ...$this->keyRules($actorTypes),
-            ...$this->candidatesRules(),
-            ...$this->revisionRules(),
+            ...$keyRules,
+            ...$candidatesRules,
+            ...$revisionRules,
         ];
     }
 

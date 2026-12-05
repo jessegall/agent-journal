@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Policies\TaskPolicy;
 
 /**
  * Keeps an agent's wait to start a task after its start was refused on unfinished prerequisites; it needs the same
@@ -17,7 +17,7 @@ use Domain\Tasks\Policies\TaskRunPolicy;
  *
  * @extends Command<null>
  */
-#[Authorize(TaskRunPolicy::class, AccessType::Create)]
+#[Authorize(TaskPolicy::class, AccessType::StartTaskRun)]
 final readonly class RecordTaskStartWaitCommand extends Command implements RecordCommand
 {
     public function __construct(public string $taskId) {}

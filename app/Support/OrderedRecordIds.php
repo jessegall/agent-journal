@@ -26,7 +26,9 @@ final readonly class OrderedRecordIds
             throw InvalidRecordIds::tooMany(count($ids), self::LARGEST);
         }
 
-        if (count(array_unique($ids)) !== count($ids)) {
+        $unique = array_unique($ids);
+
+        if (count($unique) !== count($ids)) {
             throw InvalidRecordIds::repeated();
         }
 

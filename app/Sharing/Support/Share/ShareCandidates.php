@@ -33,7 +33,9 @@ final readonly class ShareCandidates
     {
         $chosen = array_filter($this->linked, fn (ShareLinkedCandidate $candidate) => $candidate->isAmong($recordIds));
 
-        return array_values(array_map(fn (ShareLinkedCandidate $candidate) => $candidate->toSelectedTarget(), $chosen));
+        $targets = array_map(fn (ShareLinkedCandidate $candidate) => $candidate->toSelectedTarget(), $chosen);
+
+        return array_values($targets);
     }
 
     /**

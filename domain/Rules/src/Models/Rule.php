@@ -93,14 +93,7 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
         ProjectOwner $owner,
     ): self {
         $rule = new self();
-        $rule->assignOwner($owner);
-        $rule->text = $text;
-        $rule->reason = $reason;
-        $rule->replaces_rule_id = $replacesRuleId;
-        $rule->proposer_type = $proposer->type;
-        $rule->proposer_id = $proposer->id;
-
-        $rule->status = RuleStatus::Proposed;
+        $rule->setProposal($text, $reason, $replacesRuleId, $proposer, $owner);
         $rule->save();
 
         return $rule;
@@ -241,6 +234,23 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
 
         $this->status = $outcome;
         $this->saveAndAssert();
+    }
+
+    private function setProposal(
+        string $text,
+        string $reason,
+        string|null $replacesRuleId,
+        ActorReference $proposer,
+        ProjectOwner $owner,
+    ): void {
+        $this->assignOwner($owner);
+        $this->text = $text;
+        $this->reason = $reason;
+        $this->replaces_rule_id = $replacesRuleId;
+        $this->proposer_type = $proposer->type;
+        $this->proposer_id = $proposer->id;
+
+        $this->status = RuleStatus::Proposed;
     }
 
     // ----------[ Queries ]----------

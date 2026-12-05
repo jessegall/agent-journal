@@ -184,27 +184,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public static function create(ActorReference $actor, RunAdmission $admission): self
     {
         $run = new self();
-        $run->admission_id = $admission->admissionId;
-        $run->mode = $admission->mode;
-        $run->project_id = $admission->projectId;
-        $run->source_digest = $admission->sourceDigest;
-        $run->dialect = $admission->dialect;
-        $run->plan_digest = $admission->plan->canonicalDigest();
-        $run->registry_revision = $admission->registryRevision;
-        $run->policy_revision = $admission->policyRevision;
-        $run->working_folder = $admission->workingFolder;
-        $run->plan = $admission->plan;
-        $run->wait_policy = $admission->wait->policy;
-        $run->wait_veto_node = $admission->wait->vetoNode;
-        $run->wait_veto_reason = $admission->wait->vetoReason;
-        $run->foreground_seconds = $admission->foregroundSeconds;
-        $run->request_intent = $admission->intent;
-        $run->responsible_type = $admission->intent->isRequested() ? $actor->type : null;
-        $run->responsible_id = $admission->intent->isRequested() ? $actor->id : null;
-        $run->outcome_user_id = $admission->outcomeUserId;
-        $run->attempt_id = $run->newUniqueId();
-        $run->conversation_inbox_id = $admission->conversation?->inbox->id;
-        $run->belongTo($actor);
+        $run->setAdmission($admission, $actor);
         $run->save();
 
         if ($admission->unclassifiedPrograms !== []) {
@@ -258,10 +238,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
             return null;
         }
 
-        $this->consuming_key_hash = $keyDigest;
-        $this->event_key_hash = hash('sha256', $eventKey);
-        $this->consumed_at = CarbonImmutable::now();
-        $this->lifecycle = LifecycleStatus::Running;
+        $this->beginConsumption($keyDigest, $eventKey);
         $this->save();
         $this->raise(new ProcessRunConsumed($this->id));
 
@@ -760,6 +737,39 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     private static function areAllSegmentsFinal(Collection $segments): bool
     {
         return $segments->isNotEmpty() && self::isEverySegmentFinal($segments);
+    }
+
+    private function setAdmission(RunAdmission $admission, ActorReference $actor): void
+    {
+        $this->admission_id = $admission->admissionId;
+        $this->mode = $admission->mode;
+        $this->project_id = $admission->projectId;
+        $this->source_digest = $admission->sourceDigest;
+        $this->dialect = $admission->dialect;
+        $this->plan_digest = $admission->plan->canonicalDigest();
+        $this->registry_revision = $admission->registryRevision;
+        $this->policy_revision = $admission->policyRevision;
+        $this->working_folder = $admission->workingFolder;
+        $this->plan = $admission->plan;
+        $this->wait_policy = $admission->wait->policy;
+        $this->wait_veto_node = $admission->wait->vetoNode;
+        $this->wait_veto_reason = $admission->wait->vetoReason;
+        $this->foreground_seconds = $admission->foregroundSeconds;
+        $this->request_intent = $admission->intent;
+        $this->responsible_type = $admission->intent->isRequested() ? $actor->type : null;
+        $this->responsible_id = $admission->intent->isRequested() ? $actor->id : null;
+        $this->outcome_user_id = $admission->outcomeUserId;
+        $this->attempt_id = $this->newUniqueId();
+        $this->conversation_inbox_id = $admission->conversation?->inbox->id;
+        $this->belongTo($actor);
+    }
+
+    private function beginConsumption(string $keyDigest, string $eventKey): void
+    {
+        $this->consuming_key_hash = $keyDigest;
+        $this->event_key_hash = hash('sha256', $eventKey);
+        $this->consumed_at = CarbonImmutable::now();
+        $this->lifecycle = LifecycleStatus::Running;
     }
 
     // ----------[ Queries ]----------

@@ -13,6 +13,7 @@ use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Contracts\TaskGraphQuery;
+use Domain\Tasks\Data\TaskGraphSuggestion;
 use Generator;
 
 /**
@@ -38,6 +39,12 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         $plan = Plan::findLockedStructure($command->planId);
         $actorId = $command->dispatchedBy()->id;
         $suggestion = $this->changes->suggestion($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
+
+        return yield from $this->applySuggestion($plan, $actorId, $suggestion);
+    }
+
+    private function applySuggestion(Plan $plan, string $actorId, TaskGraphSuggestion $suggestion): Generator
+    {
         $ids = $plan->taskIds();
         $now = $this->graphs->graphOf($plan->id, $ids, '', '')->edges;
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);

@@ -20,7 +20,8 @@ final readonly class DistinctListRule implements ValidationRule
             return;
         }
 
-        $compared = array_map($this->comparedValueOf(...), array_values($value));
+        $values = array_values($value);
+        $compared = array_map($this->comparedValueOf(...), $values);
 
         foreach ($compared as $index => $item) {
             $earlier = array_slice($compared, 0, $index);

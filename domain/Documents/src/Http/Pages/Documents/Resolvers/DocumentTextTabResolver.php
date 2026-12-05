@@ -7,11 +7,14 @@ namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Records\Contracts\RecordRepository;
 use App\Sharing\Contracts\ShareStatusQuery;
+use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\DocumentCommentsSectionData;
+use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
@@ -40,13 +43,32 @@ final class DocumentTextTabResolver extends Resolver
     {
         $number = $this->request->targetNumber();
         $document = $this->documents->show($number);
-        $reference = RecordReference::of('doc', $number);
-        $identity = $this->records->identify($reference);
+        $identity = $this->documentIdentity($number);
         $label = "doc {$number}";
         $comments = $this->comments->list($identity, $this->page->commentsPage());
+        $lines = $this->commentLines($document, $number, $label, $comments);
+
+        $recordComments = $this->recordComments($comments, $label, $document);
+
+        return new DocumentTextTabData($this->shares->isPubliclyShared($identity), $lines, $recordComments);
+    }
+
+    private function documentIdentity(int $number): RecordIdentity
+    {
+        $reference = RecordReference::of('doc', $number);
+
+        return $this->records->identify($reference);
+    }
+
+    private function commentLines(
+        DocumentView $document,
+        int $number,
+        string $label,
+        CommentList $comments,
+    ): DocumentCommentsSectionData {
         $feedback = $this->feedback->of($number);
 
-        $lines = DocumentCommentsSectionData::of(
+        return DocumentCommentsSectionData::of(
             $document->revision,
             $label,
             $this->comments->commentAddress(),
@@ -55,10 +77,15 @@ final class DocumentTextTabResolver extends Resolver
             $feedback->recipients,
             $feedback->address,
         );
+    }
 
+    private function recordComments(
+        CommentList $comments,
+        string $label,
+        DocumentView $document,
+    ): RecordCommentsSectionData {
         $reads = $this->reads->resolve();
-        $recordComments = RecordCommentsSectionData::ofVersion($comments, $label, $reads, $document->revision);
 
-        return new DocumentTextTabData($this->shares->isPubliclyShared($identity), $lines, $recordComments);
+        return RecordCommentsSectionData::ofVersion($comments, $label, $reads, $document->revision);
     }
 }

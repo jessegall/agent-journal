@@ -62,7 +62,9 @@ final readonly class AgentAssignees implements AssigneeProvider
     public function names(array $actors): array
     {
         $this->actors->actor();
-        $ids = array_values(array_unique(array_map(fn (AssigneeIdentity $actor) => $actor->id, $actors)));
+        $actorIds = array_map(fn (AssigneeIdentity $actor) => $actor->id, $actors);
+        $unique = array_unique($actorIds);
+        $ids = array_values($unique);
 
         $agents = Agent::query()->whereKey($ids)->oldestFirst()->get();
 

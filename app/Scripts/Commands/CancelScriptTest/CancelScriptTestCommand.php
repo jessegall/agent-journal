@@ -9,13 +9,13 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Policies\ProfileAdministrationPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 
 /**
  * @extends Command<null>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfileAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class CancelScriptTestCommand extends Command
 {
     public function __construct(public ProfileKey $profile, public string $runId) {}

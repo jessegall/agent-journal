@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Policies\SkillAuthoringPolicy;
+use App\Skills\Policies\SkillPolicy;
 
 /**
  * A user stores a new skill under a user- key; its first revision is the draft. A retry under the same request id
@@ -17,7 +17,7 @@ use App\Skills\Policies\SkillAuthoringPolicy;
  *
  * @extends Command<SkillRevisionResult>
  */
-#[Authorize(SkillAuthoringPolicy::class, AccessType::Create)]
+#[Authorize(SkillPolicy::class, AccessType::CreateSkills)]
 final readonly class CreateSkillCommand extends Command
 {
     public function __construct(

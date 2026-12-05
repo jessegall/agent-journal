@@ -53,7 +53,9 @@ final class ExecutionPlan extends Data
 
         $commands = array_filter($this->steps(), self::isSimpleCommand(...));
 
-        return implode(' ; ', array_map(self::wordsOf(...), $commands));
+        $words = array_map(self::wordsOf(...), $commands);
+
+        return implode(' ; ', $words);
     }
 
     /**

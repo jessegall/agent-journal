@@ -40,17 +40,7 @@ final readonly class ParseRedirectTarget implements Pipe
             return new RedirectProgress($redirect, $toParse->nothingToRead($operatorRange));
         }
 
-        $start = $operatorRange->start;
-        $target = $this->target($cursor, $start);
-        $range = new SourceRange($start, $target->range->end);
-
-        if ($type === RedirectType::HereDocument) {
-            return $this->hereDocument($toParse, $operator->descriptor, $range);
-        }
-
-        $redirect = new Redirect($operator->descriptor, $type, $target, $range);
-
-        return new RedirectProgress($redirect, $toParse->substitutions($target, $toParse->owner));
+        return $this->readTarget($toParse, $type, $operator->descriptor, $operatorRange);
     }
 
     /**
@@ -96,5 +86,25 @@ final readonly class ParseRedirectTarget implements Pipe
         }
 
         return new RedirectProgress($redirect, $toParse->substitutions($body->word->shiftedBy($offset), $node));
+    }
+
+    private function readTarget(
+        UnparsedRedirect $toParse,
+        RedirectType $type,
+        int $descriptor,
+        SourceRange $operatorRange,
+    ): RedirectProgress {
+        $cursor = $toParse->cursor();
+        $start = $operatorRange->start;
+        $target = $this->target($cursor, $start);
+        $range = new SourceRange($start, $target->range->end);
+
+        if ($type === RedirectType::HereDocument) {
+            return $this->hereDocument($toParse, $descriptor, $range);
+        }
+
+        $redirect = new Redirect($descriptor, $type, $target, $range);
+
+        return new RedirectProgress($redirect, $toParse->substitutions($target, $toParse->owner));
     }
 }

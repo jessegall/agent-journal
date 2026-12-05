@@ -30,7 +30,9 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
     {
         $states = $this->statesOf($ids);
 
-        return array_map(fn (string $taskId) => new RecordIdentity(Task::linkType(), $taskId), array_keys($states));
+        $taskIds = array_keys($states);
+
+        return array_map(fn (string $taskId) => new RecordIdentity(Task::linkType(), $taskId), $taskIds);
     }
 
     /**
@@ -41,7 +43,9 @@ final readonly class TaskAssignmentRepository implements TaskAssignmentResolverC
      */
     public function completionOf(array $groups): array
     {
-        $states = $this->statesOf(array_merge(...array_values($groups)));
+        $idGroups = array_values($groups);
+        $ids = array_merge(...$idGroups);
+        $states = $this->statesOf($ids);
 
         return array_map(fn (array $taskIds) => self::completionOfTasks($taskIds, $states), $groups);
     }

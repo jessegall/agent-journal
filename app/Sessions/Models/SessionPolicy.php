@@ -70,14 +70,7 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     public static function create(AgentSession $session, StartPolicy $snapshot): self
     {
         $frozen = new self();
-        $frozen->session_id = $session->id;
-        $frozen->profile_key = $snapshot->profileKey;
-        $frozen->profile_revision = $snapshot->profileRevision;
-        $frozen->configuration_hash = $snapshot->configurationDigest;
-        $frozen->access_policy = $snapshot->access;
-        $frozen->stop_conditions = $snapshot->stopConditions;
-        $frozen->execution_policy = $snapshot->execution;
-        $frozen->policy_digest = $snapshot->digest();
+        $frozen->prepare($session, $snapshot);
         $frozen->save();
 
         return $frozen;
@@ -120,6 +113,20 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     private function assertUnedited(): never
     {
         throw SessionPolicyFrozen::forSession($this->session_id);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(AgentSession $session, StartPolicy $snapshot): void
+    {
+        $this->session_id = $session->id;
+        $this->profile_key = $snapshot->profileKey;
+        $this->profile_revision = $snapshot->profileRevision;
+        $this->configuration_hash = $snapshot->configurationDigest;
+        $this->access_policy = $snapshot->access;
+        $this->stop_conditions = $snapshot->stopConditions;
+        $this->execution_policy = $snapshot->execution;
+        $this->policy_digest = $snapshot->digest();
     }
 
     // ----------[ Queries ]----------

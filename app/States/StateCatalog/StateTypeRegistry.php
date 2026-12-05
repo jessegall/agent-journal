@@ -94,7 +94,9 @@ final class StateTypeRegistry implements StateRegistrationContract
      */
     public function tickingTypeKeys(): array
     {
-        return array_keys(array_filter($this->types->all(), fn (RegisteredStateType $type) => $type->isTicking()));
+        $ticking = array_filter($this->types->all(), fn (RegisteredStateType $type) => $type->isTicking());
+
+        return array_keys($ticking);
     }
 
     public function freeze(): void

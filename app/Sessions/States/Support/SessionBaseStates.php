@@ -76,20 +76,7 @@ final readonly class SessionBaseStates
         $rooted = $this->rootedRecords($records, $start);
 
         $stored = $rooted->all();
-        $bases = [];
-
-        foreach ($this->baseStateClasses() as $position => $class) {
-            $key = StateTypes::keyOf($class);
-            $base = array_find($stored, fn (FrameRecord $record) => $record->typeKey === $key);
-            $bases[$key] = $base ?? $this->baseFrameOfClass($class, $start, $position === 0);
-        }
-
-        $work = array_filter($stored, fn (FrameRecord $record) => ! isset($bases[$record->typeKey]));
-
-        $ordered = [
-            ...array_values($bases),
-            ...array_values($work),
-        ];
+        $ordered = $this->orderedFrames($stored, $start);
 
         if ($ordered === $stored) {
             return $rooted;
@@ -181,5 +168,30 @@ final readonly class SessionBaseStates
         }
 
         return $records->withRootBelow($this->baseFrameOf($this->states->makeAs(RootState::class, $start), true));
+    }
+
+    /**
+     * @param  list<FrameRecord>  $stored
+     * @return list<FrameRecord>
+     */
+    private function orderedFrames(array $stored, SessionStart $start): array
+    {
+        $bases = [];
+
+        foreach ($this->baseStateClasses() as $position => $class) {
+            $key = StateTypes::keyOf($class);
+            $base = array_find($stored, fn (FrameRecord $record) => $record->typeKey === $key);
+            $bases[$key] = $base ?? $this->baseFrameOfClass($class, $start, $position === 0);
+        }
+
+        $work = array_filter($stored, fn (FrameRecord $record) => ! isset($bases[$record->typeKey]));
+
+        $baseFrames = array_values($bases);
+        $workFrames = array_values($work);
+
+        return [
+            ...$baseFrames,
+            ...$workFrames,
+        ];
     }
 }

@@ -39,11 +39,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TraitRequirements::class);
-        $this->app->singleton(ChildPageRegistry::class);
-        $this->app->singleton(HomeSourceRegistry::class);
-        $this->app->singleton(ShellPropsRegistry::class);
-        $this->app->singleton(SetupProviderRegistry::class);
-        $this->app->scoped(HomeSources::class);
+        $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
 
@@ -136,5 +132,14 @@ class AppServiceProvider extends ServiceProvider
         }
 
         return Password::min(12)->mixedCase()->letters()->numbers()->symbols()->uncompromised();
+    }
+
+    private function bindPageRegistries(): void
+    {
+        $this->app->singleton(ChildPageRegistry::class);
+        $this->app->singleton(HomeSourceRegistry::class);
+        $this->app->singleton(ShellPropsRegistry::class);
+        $this->app->singleton(SetupProviderRegistry::class);
+        $this->app->scoped(HomeSources::class);
     }
 }

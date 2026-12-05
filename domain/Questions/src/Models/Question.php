@@ -85,15 +85,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         array $options,
     ): self {
         $question = new self();
-        $question->project_id = $owner->projectId();
-        $question->inbox_id = $inboxId;
-        $question->sender_type = $sender->type;
-        $question->sender_id = $sender->id;
-        $question->target_type = $target->type;
-        $question->target_id = $target->id;
-        $question->text = $text;
-        $question->type = $type;
-        $question->options = $options;
+        $question->setRequest($owner, $inboxId, $sender, $target, $text, $type, $options);
         $question->saveAndAssert();
 
         $question->raise(new QuestionRequested($question->id, $inboxId, $sender, $target));
@@ -220,6 +212,31 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         if ($this->type === QuestionType::Choice && ! in_array($answer, $this->options, true)) {
             throw QuestionRefused::notAnOption($this->id);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @param  list<string>  $options
+     */
+    private function setRequest(
+        ProjectOwner $owner,
+        string $inboxId,
+        ActorReference $sender,
+        ActorReference $target,
+        string $text,
+        QuestionType $type,
+        array $options,
+    ): void {
+        $this->project_id = $owner->projectId();
+        $this->inbox_id = $inboxId;
+        $this->sender_type = $sender->type;
+        $this->sender_id = $sender->id;
+        $this->target_type = $target->type;
+        $this->target_id = $target->id;
+        $this->text = $text;
+        $this->type = $type;
+        $this->options = $options;
     }
 
     // ----------[ Queries ]----------

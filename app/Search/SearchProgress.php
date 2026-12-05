@@ -88,7 +88,9 @@ final class SearchProgress
      */
     public function failedSourceKeys(): array
     {
-        return array_keys(array_filter($this->sources, fn (SourceProgress $source) => $source->hasFailed));
+        $failed = array_filter($this->sources, fn (SourceProgress $source) => $source->hasFailed);
+
+        return array_keys($failed);
     }
 
     /**

@@ -7,14 +7,14 @@ namespace App\Shell\Commands\ApproveRuleBundle;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Shell\Policies\ProcessAdministrationPolicy;
+use App\Processes\Policies\ProcessPolicy;
 
 /**
  * A project owner activates one installed module's rule bundle at the exact version and digest they reviewed.
  *
  * @extends Command<string>
  */
-#[Authorize(ProcessAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class ApproveRuleBundleCommand extends Command
 {
     public function __construct(public string $module, public string $version, public string $digest) {}

@@ -26,6 +26,7 @@ use App\Sharing\Exceptions\ShareEndInvalid;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
+use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Resources\ShareResource;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
@@ -44,6 +45,7 @@ use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use PhpOption\None;
@@ -80,6 +82,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(SharingPolicy::class)]
 #[Hidden(['token_digest', 'token_ciphertext'])]
 final class Share extends JournalModel implements Numbered, ProjectOwned, ReadableModel
 {
@@ -154,12 +157,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
         }
 
         $share = self::forRoot($root, $rootOwner, ShareStatus::Pending, $expiresAt);
-        $share->owner_user_id = $origin->ownerUserId;
-        $share->scope_version = self::FIRST_SCOPE_VERSION;
-        $share->share_gateway_configuration_id = $origin->configurationId;
-        $share->configuration_version = $origin->configurationVersion;
-        $share->token_digest = $origin->token->digest;
-        $share->token_ciphertext = $origin->token->token;
+        $share->setGrant($origin->ownerUserId, $origin->configurationId, $origin->configurationVersion, $origin->token);
         $share->saveAndAssert();
         $share->raise(new ShareCreated($share->fact));
 
@@ -179,13 +177,8 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
         CarbonImmutable $expiresAt,
     ): void {
         $this->status = ShareStatus::Pending;
-        $this->owner_user_id = $ownerUserId;
-        $this->scope_version = self::FIRST_SCOPE_VERSION;
         $this->expires_at = $expiresAt;
-        $this->share_gateway_configuration_id = $configuration->id;
-        $this->configuration_version = $configuration->configuration_version;
-        $this->token_digest = $token->digest;
-        $this->token_ciphertext = $token->token;
+        $this->setGrant($ownerUserId, $configuration->id, $configuration->configuration_version, $token);
         $this->saveAndAssert();
         $this->raise(new ShareCreated($this->fact));
     }
@@ -205,9 +198,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
         }
 
         $endedAt = CarbonImmutable::now();
-        $this->status = $terminal;
-        $this->terminal_at = $endedAt;
-        $this->token_ciphertext = null;
+        $this->setTerminalAt($terminal, $endedAt);
         $this->saveAndAssert();
 
         if ($terminal === ShareStatus::Revoked) {
@@ -478,6 +469,27 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
         return $share;
     }
 
+    private function setGrant(
+        string $ownerUserId,
+        string $configurationId,
+        int $configurationVersion,
+        ShareToken $token,
+    ): void {
+        $this->owner_user_id = $ownerUserId;
+        $this->scope_version = self::FIRST_SCOPE_VERSION;
+        $this->share_gateway_configuration_id = $configurationId;
+        $this->configuration_version = $configurationVersion;
+        $this->token_digest = $token->digest;
+        $this->token_ciphertext = $token->token;
+    }
+
+    private function setTerminalAt(ShareStatus $terminal, CarbonImmutable $endedAt): void
+    {
+        $this->status = $terminal;
+        $this->terminal_at = $endedAt;
+        $this->token_ciphertext = null;
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -526,7 +538,10 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
             ->pluck('share_gateway_configuration_id')
             ->all();
 
-        return array_values(array_unique(array_map(strval(...), $configurationIds)));
+        $ids = array_map(strval(...), $configurationIds);
+        $unique = array_unique($ids);
+
+        return array_values($unique);
     }
 
     /**

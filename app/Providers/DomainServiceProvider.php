@@ -54,52 +54,11 @@ class DomainServiceProvider extends ServiceProvider
 
         $this->keepMigrationsOfUnbootedDomains($registry);
 
-        $this->app->singleton(
-            CommandRegistry::class,
-            fn (Application $app) => $this->commandRegistry($registry, $app),
-        );
+        $this->bindDomainDeclarations($registry);
 
-        $this->app->singleton(
-            McpCatalogue::class,
-            fn (Application $app) => $this->mcpCatalogue($registry, $app->make(CommandRegistry::class)),
-        );
+        $this->bindDomainSettings($registry);
 
-        $this->app->singleton(
-            ShellRuleRegistry::class,
-            fn () => $registry->commandRules(new BuiltInShellRules()->rules()),
-        );
-
-        $this->app->singleton(
-            SkillRegistry::class,
-            fn () => SkillRegistry::of($registry->skillDeclarations(CoreSkills::owner())),
-        );
-
-        $this->app->singleton(
-            ConditionRegistry::class,
-            fn () => ConditionRegistry::of($registry->skillConditionDeclarations()),
-        );
-
-        $this->app->singleton(
-            DomainSwitches::class,
-            fn () => $registry->domainSwitches($this->app->make(Files::class)),
-        );
-
-        $this->app->singleton(
-            SettingRegistry::class,
-            fn () => $this->settingRegistry($registry, $this->app->make(DomainSwitches::class)),
-        );
-
-        $this->app->scoped(DomainAvailabilityContract::class, DomainAvailability::class);
-
-        $this->app->singleton(
-            SearchSourceRegistry::class,
-            fn () => SearchSourceRegistry::publishing($registry->searchableDeclarations()),
-        );
-
-        $this->app->bind(
-            SearchDiagnostics::class,
-            fn (Application $app) => new SearchDiagnostics($app->make('log')->channel('search')),
-        );
+        $this->bindDomainSearch($registry);
 
         DiscoverEvents::guessClassNamesUsing(
             static fn (SplFileInfo $file) => Container::getInstance()
@@ -208,5 +167,61 @@ class DomainServiceProvider extends ServiceProvider
     private function commandRegistry(DomainRegistry $registry, Application $app): CommandRegistry
     {
         return $registry->commandDeclarations(CoreCommands::owner(), $app->make(PipelineRunner::class));
+    }
+
+    private function bindDomainDeclarations(DomainRegistry $registry): void
+    {
+        $this->app->singleton(
+            CommandRegistry::class,
+            fn (Application $app) => $this->commandRegistry($registry, $app),
+        );
+
+        $this->app->singleton(
+            McpCatalogue::class,
+            fn (Application $app) => $this->mcpCatalogue($registry, $app->make(CommandRegistry::class)),
+        );
+
+        $this->app->singleton(
+            ShellRuleRegistry::class,
+            fn () => $registry->commandRules(new BuiltInShellRules()->rules()),
+        );
+
+        $this->app->singleton(
+            SkillRegistry::class,
+            fn () => SkillRegistry::of($registry->skillDeclarations(CoreSkills::owner())),
+        );
+
+        $this->app->singleton(
+            ConditionRegistry::class,
+            fn () => ConditionRegistry::of($registry->skillConditionDeclarations()),
+        );
+    }
+
+    private function bindDomainSettings(DomainRegistry $registry): void
+    {
+        $this->app->singleton(
+            DomainSwitches::class,
+            fn () => $registry->domainSwitches($this->app->make(Files::class)),
+        );
+
+        $this->app->singleton(
+            SettingRegistry::class,
+            fn () => $this->settingRegistry($registry, $this->app->make(DomainSwitches::class)),
+        );
+
+        $this->app->scoped(DomainAvailabilityContract::class, DomainAvailability::class);
+    }
+
+    private function bindDomainSearch(DomainRegistry $registry): void
+    {
+        $this->app->singleton(
+            SearchSourceRegistry::class,
+            fn () => SearchSourceRegistry::publishing($registry->searchableDeclarations()),
+        );
+
+        $this->app->bind(
+            SearchDiagnostics::class,
+            fn (Application $app) => new SearchDiagnostics($app->make('log')->channel('search')),
+        );
     }
 }

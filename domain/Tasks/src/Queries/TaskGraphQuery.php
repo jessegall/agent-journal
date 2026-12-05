@@ -37,7 +37,8 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
 
         $edges = array_map(fn (TaskWait $wait) => self::edgeOf($wait, $tasks), $waits);
 
-        $nodes = array_values(array_map(fn (Task $task) => $this->nodeOf($task), $tasks));
+        $taskNodes = array_map(fn (Task $task) => $this->nodeOf($task), $tasks);
+        $nodes = array_values($taskNodes);
 
         return TaskGraph::from(
             [

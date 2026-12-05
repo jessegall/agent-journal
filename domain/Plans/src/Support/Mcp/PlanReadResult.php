@@ -40,18 +40,7 @@ final readonly class PlanReadResult
 
         $position = $this->position($cursor, $planId, $arguments);
 
-        $view = ReadView::from($position->filters['view']);
-        $isTextContinuation = isset($position->filters['text_digest']);
-        $plan = $this->plans->plan($planId, $view, $isTextContinuation ? 0 : $position->offset);
-        $position->assertCurrentRevision($plan->revision);
-
-        $text = $this->text($plan);
-
-        if ($isTextContinuation) {
-            return $this->fields->page($this->summary($plan), $text, $position, 'plan_id');
-        }
-
-        return $this->phases($plan, $position, $text);
+        return $this->readFrom($planId, $position);
     }
 
     private function first(string $planId, ReadView $view): Continuation
@@ -210,5 +199,21 @@ final readonly class PlanReadResult
         }
 
         return $this->continuations->open($cursor, self::TOOL, $planId);
+    }
+
+    private function readFrom(string $planId, Continuation $position): ToolResult
+    {
+        $view = ReadView::from($position->filters['view']);
+        $isTextContinuation = isset($position->filters['text_digest']);
+        $plan = $this->plans->plan($planId, $view, $isTextContinuation ? 0 : $position->offset);
+        $position->assertCurrentRevision($plan->revision);
+
+        $text = $this->text($plan);
+
+        if ($isTextContinuation) {
+            return $this->fields->page($this->summary($plan), $text, $position, 'plan_id');
+        }
+
+        return $this->phases($plan, $position, $text);
     }
 }

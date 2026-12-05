@@ -9,14 +9,14 @@ use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Shell\Policies\ProcessAdministrationPolicy;
+use App\Processes\Policies\ProcessPolicy;
 
 /**
  * A project owner lets one actor run one exact, fully known command line once, as an evidence-only sample.
  *
  * @extends Command<string>
  */
-#[Authorize(ProcessAdministrationPolicy::class, AccessType::Create)]
+#[Authorize(ProcessPolicy::class, AccessType::ConfigureProcesses)]
 final readonly class IssueEvidencePermitCommand extends Command
 {
     public ActorReference $runner;

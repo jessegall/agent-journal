@@ -6,11 +6,14 @@ namespace App\Access;
 
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\Policy;
+use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
 /**
  * The authorizer an actor's profile gives it, from the provider its actor type registered, and the one evaluation
@@ -19,7 +22,11 @@ use Illuminate\Auth\Access\Response;
  */
 final readonly class ActorAuthorizers
 {
-    public function __construct(private AuthorizerProviderRegistry $providers) {}
+    public function __construct(
+        private AuthorizerProviderRegistry $providers,
+        private PolicyCatalogue $policies,
+        private ReflectorFactory $reflectors,
+    ) {}
 
     public function forActor(Actor $actor): Authorizer
     {
@@ -52,6 +59,28 @@ final readonly class ActorAuthorizers
         } catch (AuthorizationException $denial) {
             throw ActorNotAllowed::fromDenial($denial, $access, class_basename($policy::model()));
         }
+    }
+
+    public function isAuthorized(Authorizer $authorizer, Actor $actor, object $subject, AccessType $access): bool
+    {
+        $policies = $this->reflectors->make($subject)->attributes(UsePolicy::class);
+        $declared = $policies->first();
+
+        if ($declared->isEmpty()) {
+            return false;
+        }
+
+        $policy = $declared->get()->class;
+
+        return $this->evaluate($authorizer, $policy, $actor, $subject, $access)->allowed();
+    }
+
+    /** @param class-string $model */
+    public function isAuthorizedForModel(Authorizer $authorizer, Actor $actor, string $model, AccessType $access): bool
+    {
+        $policy = $this->policies->policyOfModel($model);
+
+        return $this->evaluate($authorizer, $policy, $actor, $model, $access)->allowed();
     }
 
     /**

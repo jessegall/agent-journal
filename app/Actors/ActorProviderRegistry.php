@@ -98,7 +98,9 @@ final class ActorProviderRegistry implements
 
     public function types(): array
     {
-        return array_map(strval(...), array_keys($this->actorClasses));
+        $types = array_keys($this->actorClasses);
+
+        return array_map(strval(...), $types);
     }
 
     public function requestTypes(): array

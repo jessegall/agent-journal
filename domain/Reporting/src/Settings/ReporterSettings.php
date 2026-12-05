@@ -65,7 +65,7 @@ final class ReporterSettings implements SettingsDefinition
 
     public function __construct()
     {
-        $intervals = array_map(Choice::make(...), array_keys(self::INTERVALS), self::INTERVALS);
+        $intervals = self::choicesFor(self::INTERVALS);
 
         $this->intervalHours = ChoiceSetting::make(
             'interval_hours',
@@ -75,7 +75,7 @@ final class ReporterSettings implements SettingsDefinition
             'How long the reporter waits after one report before it reads what changed again.',
         );
 
-        $providers = array_map(Choice::make(...), array_keys(self::PROVIDERS), self::PROVIDERS);
+        $providers = self::choicesFor(self::PROVIDERS);
         $this->provider = ChoiceSetting::make('provider', 'Provider', self::PREFERRED_PROVIDER, $providers);
         $models = [];
 
@@ -103,5 +103,16 @@ final class ReporterSettings implements SettingsDefinition
     public function groups(): array
     {
         return [$this->reporter];
+    }
+
+    /**
+     * @param  array<int|string, string>  $labels
+     * @return list<Choice>
+     */
+    private static function choicesFor(array $labels): array
+    {
+        $keys = array_keys($labels);
+
+        return array_map(Choice::make(...), $keys, $labels);
     }
 }

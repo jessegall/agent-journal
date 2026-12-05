@@ -29,7 +29,6 @@ use App\Assignments\Contracts\AutoAssignmentRepository as AutoAssignmentReposito
 use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\DenyAllAutoAssignmentAccess;
 use App\Assignments\Policies\AssignmentPolicy;
-use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Assignments\Queries\AssignedWorkQuery;
 use App\Assignments\Repositories\AssignmentRepository;
 use App\Assignments\Repositories\AutoAssignmentRepository;
@@ -52,23 +51,9 @@ final class AssignmentsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(AssignmentRegistry::class);
-        $this->app->bindIf(AutoAssignmentAccess::class, DenyAllAutoAssignmentAccess::class);
-        $this->app->bind(AssignmentRegistration::class, AssignmentRegistry::class);
-        $this->app->bind(AssignmentProviders::class, AssignmentRegistry::class);
-        $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
-        $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
-        $this->app->scoped(AssignmentWriter::class, StoredAssignmentWriter::class);
-        $this->app->scoped(CleanupAssignmentWriter::class, StoredAssignmentWriter::class);
-        $this->app->scoped(AssigneeLocksContract::class, AssigneeLocks::class);
-        $this->app->scoped(AssignmentAdmissionService::class);
-        $this->app->scoped(AssignmentResolverContract::class, AssignmentRepository::class);
-        $this->app->scoped(AssigneeResolverContract::class, ActorNameReader::class);
-        $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
-        $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkQuery::class);
-        $this->app->scoped(AutoAssignmentRepositoryContract::class, AutoAssignmentRepository::class);
-        $this->app->scoped(AssignmentCapacity::class);
-        $this->app->scoped(AutoAssignmentRepository::class);
+        $this->bindRegistration();
+        $this->bindAssignmentWrites();
+        $this->bindAssignmentReads();
     }
 
     public function boot(PolicyCatalogue $policies, ReadEntitlements $reads): void
@@ -80,12 +65,14 @@ final class AssignmentsServiceProvider extends ServiceProvider
 
         $policies->register('Core', new PolicyDefinition(
             AssignmentPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(
-            AssignmentRecipientPolicy::class,
-            [AccessType::Create, AccessType::Delegate, AccessType::Delete],
+            [
+                AccessType::Read,
+                AccessType::Create,
+                AccessType::Edit,
+                AccessType::TakeAssignment,
+                AccessType::Delegate,
+                AccessType::Delete,
+            ],
         ));
 
         $this->loadCoreRoutes('assignments/assignments.php');
@@ -95,5 +82,34 @@ final class AssignmentsServiceProvider extends ServiceProvider
             $registry->checkRecordModels($this->app->make(LinkTypeRegistry::class));
             $registry->assertCandidates();
         });
+    }
+
+    private function bindRegistration(): void
+    {
+        $this->app->singleton(AssignmentRegistry::class);
+        $this->app->bindIf(AutoAssignmentAccess::class, DenyAllAutoAssignmentAccess::class);
+        $this->app->bind(AssignmentRegistration::class, AssignmentRegistry::class);
+        $this->app->bind(AssignmentProviders::class, AssignmentRegistry::class);
+    }
+
+    private function bindAssignmentWrites(): void
+    {
+        $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
+        $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
+        $this->app->scoped(AssignmentWriter::class, StoredAssignmentWriter::class);
+        $this->app->scoped(CleanupAssignmentWriter::class, StoredAssignmentWriter::class);
+        $this->app->scoped(AssigneeLocksContract::class, AssigneeLocks::class);
+        $this->app->scoped(AssignmentAdmissionService::class);
+    }
+
+    private function bindAssignmentReads(): void
+    {
+        $this->app->scoped(AssignmentResolverContract::class, AssignmentRepository::class);
+        $this->app->scoped(AssigneeResolverContract::class, ActorNameReader::class);
+        $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
+        $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkQuery::class);
+        $this->app->scoped(AutoAssignmentRepositoryContract::class, AutoAssignmentRepository::class);
+        $this->app->scoped(AssignmentCapacity::class);
+        $this->app->scoped(AutoAssignmentRepository::class);
     }
 }

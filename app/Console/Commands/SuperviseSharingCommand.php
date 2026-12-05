@@ -52,9 +52,7 @@ final class SuperviseSharingCommand extends Command
             return self::FAILURE;
         }
 
-        pcntl_async_signals(true);
-        pcntl_signal(SIGTERM, fn () => $this->isStopping = true);
-        pcntl_signal(SIGINT, fn () => $this->isStopping = true);
+        $this->listenForStop();
         $supervisor->begin();
         $this->info("Sharing supervisor run {$supervisor->runId} on {$host}:{$port}.");
 
@@ -64,27 +62,9 @@ final class SuperviseSharingCommand extends Command
             new SupervisorTimer($auditPruneSeconds, $supervisor->pruneAudit(...)),
         ];
 
-        $healthy = true;
+        $healthy = $this->serve($listener, $supervisor, $timers);
 
-        while (! $this->isStopping && $healthy) {
-            $healthy = ! $listener->hasEnded() && $this->workAll($supervisor);
-            $now = time();
-
-            foreach ($timers as $timer) {
-                $timer->runIfDue($now);
-            }
-
-            sleep(1);
-        }
-
-        $supervisor->stopAll();
-        $stopped = $listener->stopGroup(self::LISTENER_GRACE_SECONDS);
-
-        if ($healthy && $stopped) {
-            return self::SUCCESS;
-        }
-
-        return self::FAILURE;
+        return $this->finish($listener, $supervisor, $healthy);
     }
 
     /**
@@ -113,5 +93,43 @@ final class SuperviseSharingCommand extends Command
     private function listenerEnvironment(): array
     {
         return getenv();
+    }
+
+    private function listenForStop(): void
+    {
+        pcntl_async_signals(true);
+        pcntl_signal(SIGTERM, fn () => $this->isStopping = true);
+        pcntl_signal(SIGINT, fn () => $this->isStopping = true);
+    }
+
+    /** @param list<SupervisorTimer> $timers */
+    private function serve(SpawnedProcess $listener, SharingSupervisor $supervisor, array $timers): bool
+    {
+        $healthy = true;
+
+        while (! $this->isStopping && $healthy) {
+            $healthy = ! $listener->hasEnded() && $this->workAll($supervisor);
+            $now = time();
+
+            foreach ($timers as $timer) {
+                $timer->runIfDue($now);
+            }
+
+            sleep(1);
+        }
+
+        return $healthy;
+    }
+
+    private function finish(SpawnedProcess $listener, SharingSupervisor $supervisor, bool $isHealthy): int
+    {
+        $supervisor->stopAll();
+        $stopped = $listener->stopGroup(self::LISTENER_GRACE_SECONDS);
+
+        if ($isHealthy && $stopped) {
+            return self::SUCCESS;
+        }
+
+        return self::FAILURE;
     }
 }

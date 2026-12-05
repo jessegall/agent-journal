@@ -14,9 +14,11 @@ final readonly class CursorText
      */
     public static function of(array $pieces): string
     {
-        $encoded = base64_encode(implode('.', $pieces));
+        $joined = implode('.', $pieces);
+        $encoded = base64_encode($joined);
+        $urlSafe = strtr($encoded, '+/', '-_');
 
-        return rtrim(strtr($encoded, '+/', '-_'), '=');
+        return rtrim($urlSafe, '=');
     }
 
     /**

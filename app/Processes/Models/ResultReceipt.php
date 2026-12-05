@@ -67,17 +67,7 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     public static function create(VerifiedOutput $verified, string $exitPolicyDigest): self
     {
         $resultReceipt = new self();
-        $resultReceipt->project_id = $verified->run->project_id;
-        $resultReceipt->process_run_id = $verified->run->id;
-        $resultReceipt->segment_run_id = $verified->segment->id;
-        $resultReceipt->attempt = $verified->segment->attempt;
-        $resultReceipt->work_fingerprint = $verified->run->plan_digest;
-        $resultReceipt->rule_revision_id = $verified->declaration->id;
-        $resultReceipt->reader_revision_id = $verified->result->reader_revision_id;
-        $resultReceipt->exit_policy_digest = $exitPolicyDigest;
-        $resultReceipt->manifest_digest = $verified->manifestDigest;
-        $resultReceipt->output_assessment_id = $verified->result->id;
-        $resultReceipt->outcome = $verified->result->outcome;
+        $resultReceipt->setVerifiedOutput($verified, $exitPolicyDigest);
         $resultReceipt->saveAndAssert();
 
         return $resultReceipt;
@@ -130,6 +120,23 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     public function operation(): string
     {
         return SegmentRun::query()->whereKey($this->segment_run_id)->value('operation');
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setVerifiedOutput(VerifiedOutput $verified, string $exitPolicyDigest): void
+    {
+        $this->project_id = $verified->run->project_id;
+        $this->process_run_id = $verified->run->id;
+        $this->segment_run_id = $verified->segment->id;
+        $this->attempt = $verified->segment->attempt;
+        $this->work_fingerprint = $verified->run->plan_digest;
+        $this->rule_revision_id = $verified->declaration->id;
+        $this->reader_revision_id = $verified->result->reader_revision_id;
+        $this->exit_policy_digest = $exitPolicyDigest;
+        $this->manifest_digest = $verified->manifestDigest;
+        $this->output_assessment_id = $verified->result->id;
+        $this->outcome = $verified->result->outcome;
     }
 
     // ----------[ Scopes ]----------

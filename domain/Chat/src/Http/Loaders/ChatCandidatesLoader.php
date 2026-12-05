@@ -31,17 +31,7 @@ final readonly class ChatCandidatesLoader
     {
         $this->chats->assertEdits($input->inboxId);
 
-        $resolveAttachedTo = InboxMember::resolveAttachedTo([$input->inboxId], User::class);
-
-        $members = array_map(
-            fn (ActorReference $member) => $member->id,
-            $resolveAttachedTo,
-        );
-
-        $canBeInvited = $this->eligibility->userIdsThatCanBeInvited(self::CANDIDATE_LIMIT);
-        $outsiders = array_diff($canBeInvited, $members);
-        $users = array_map(fn (string $userId) => ActorReference::ofClass(User::class, $userId), $outsiders);
-        $candidates = array_values($users);
+        $candidates = $this->candidatesFor($input->inboxId);
 
         $names = $this->labels->labelsFor($candidates);
 
@@ -50,5 +40,22 @@ final readonly class ChatCandidatesLoader
             'label' => $names->nameOf($candidate) ?? $candidate->id,
             'driver' => null,
         ], $candidates)]);
+    }
+
+    /** @return list<ActorReference> */
+    private function candidatesFor(string $inboxId): array
+    {
+        $attached = InboxMember::resolveAttachedTo([$inboxId], User::class);
+
+        $members = array_map(
+            fn (ActorReference $member) => $member->id,
+            $attached,
+        );
+
+        $canBeInvited = $this->eligibility->userIdsThatCanBeInvited(self::CANDIDATE_LIMIT);
+        $outsiders = array_diff($canBeInvited, $members);
+        $users = array_map(fn (string $userId) => ActorReference::ofClass(User::class, $userId), $outsiders);
+
+        return array_values($users);
     }
 }

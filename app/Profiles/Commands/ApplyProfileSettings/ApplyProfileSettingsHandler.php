@@ -8,6 +8,8 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Data\ProfileActivation;
+use App\Profiles\Data\ProfileSettingsData;
+use App\Profiles\Data\ProfileSkillChange;
 use App\Profiles\Dtos\ProfileSettingsAmendment;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
@@ -39,13 +41,19 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
 
         yield new ActivateProfilesCommand($proposal);
 
-        $skills = $settings->skills;
-        usort($skills, fn ($left, $right) => $left->skill <=> $right->skill);
-
-        foreach ($skills as $change) {
+        foreach ($this->orderedSkillChanges($settings) as $change) {
             yield new SetProfileSkillAccessCommand($command->profile->key, $change->skill, $change->access);
         }
 
         return $draft->finishSettings();
+    }
+
+    /** @return list<ProfileSkillChange> */
+    private function orderedSkillChanges(ProfileSettingsData $settings): array
+    {
+        $skills = $settings->skills;
+        usort($skills, fn ($left, $right) => $left->skill <=> $right->skill);
+
+        return $skills;
     }
 }

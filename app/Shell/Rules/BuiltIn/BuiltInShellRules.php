@@ -30,11 +30,30 @@ final readonly class BuiltInShellRules
      */
     public function rules(): array
     {
+        $foundation = $this->foundationRules();
+        $applications = $this->applicationRules();
+
+        return [
+            ...$foundation,
+            ...$applications,
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function foundationRules(): array
+    {
         return [
             ...$this->reading->rules(),
             ...$this->files->rules(),
             ...$this->network->rules(),
             ...$this->processes->rules(),
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function applicationRules(): array
+    {
+        return [
             ...$this->packages->rules(),
             ...$this->checks->rules(),
             ...$this->builds->rules(),

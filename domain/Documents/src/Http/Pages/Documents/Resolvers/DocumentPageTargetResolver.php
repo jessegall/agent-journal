@@ -39,9 +39,17 @@ final class DocumentPageTargetResolver extends Resolver
         $actions = $this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number);
         $feedback = $this->feedback->of($number);
         $page = ReaderPage::forRecord($document->title, $document->abstract);
-        $routeValues = ['document' => $number];
-        $tabs = ChildPageTabData::tabsOf(DocumentShowPageLayout::childPages(), $routeValues, (string) $number);
+        $tabs = $this->tabsFor($number);
 
         return new DocumentPageTargetData($document, $editing, $actions, $feedback, $page, $tabs);
+    }
+
+    /** @return list<ChildPageTabData> */
+    private function tabsFor(int $number): array
+    {
+        $routeValues = ['document' => $number];
+        $pages = DocumentShowPageLayout::childPages();
+
+        return ChildPageTabData::tabsOf($pages, $routeValues, (string) $number);
     }
 }

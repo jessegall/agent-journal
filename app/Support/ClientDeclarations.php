@@ -69,46 +69,9 @@ final readonly class ClientDeclarations
             }
         }
 
-        $navigation = [];
+        $navigation = self::navigationOf($domains, $sidebarGroups);
 
-        foreach ($domains as $owner) {
-            $roots = array_map(
-                fn (NavigationItem $navigationItem) => RegisteredNavigation::of($owner, $navigationItem),
-                $owner->navigation,
-            );
-
-            $navigationKeys = array_merge([], ...array_map(fn (RegisteredNavigation $root) => $root->keys(), $roots));
-            self::assertUniqueKeys($owner, 'navigation', $navigationKeys);
-
-            foreach ($roots as $root) {
-                $group = $root->navigationItem->group;
-
-                if ($group !== null && ! array_key_exists($group, $sidebarGroups)) {
-                    throw InvalidNavigationDeclaration::groupMissing($root->key, $group);
-                }
-            }
-
-            $navigation = [
-                ...$navigation,
-                ...$roots,
-            ];
-        }
-
-        $menuItems = self::menuItemsOf($domains, $menus);
-        $loaders = self::loadersOf($domains);
-
-        $declarations = new self(
-            $navigation,
-            $domains,
-            $sidebarGroups,
-            $menus,
-            $menuItems,
-            $loaders,
-        );
-
-        $declarations->refuseRepeatedReplyKeys();
-
-        return $declarations;
+        return self::assemble($domains, $navigation, $sidebarGroups, $menus);
     }
 
     /**
@@ -295,5 +258,66 @@ final readonly class ClientDeclarations
 
             $seen[$loader->replyKey] = $loader->key;
         }
+    }
+
+    /**
+     * @param  list<DomainClient>  $domains
+     * @param  array<string, RegisteredSidebarGroup>  $sidebarGroups
+     * @return list<RegisteredNavigation>
+     */
+    private static function navigationOf(array $domains, array $sidebarGroups): array
+    {
+        $navigation = [];
+
+        foreach ($domains as $owner) {
+            $roots = array_map(
+                fn (NavigationItem $navigationItem) => RegisteredNavigation::of($owner, $navigationItem),
+                $owner->navigation,
+            );
+
+            $rootKeys = array_map(fn (RegisteredNavigation $root) => $root->keys(), $roots);
+            $navigationKeys = array_merge([], ...$rootKeys);
+            self::assertUniqueKeys($owner, 'navigation', $navigationKeys);
+
+            foreach ($roots as $root) {
+                $group = $root->navigationItem->group;
+
+                if ($group !== null && ! array_key_exists($group, $sidebarGroups)) {
+                    throw InvalidNavigationDeclaration::groupMissing($root->key, $group);
+                }
+            }
+
+            $navigation = [
+                ...$navigation,
+                ...$roots,
+            ];
+        }
+
+        return $navigation;
+    }
+
+    /**
+     * @param  list<DomainClient>  $domains
+     * @param  list<RegisteredNavigation>  $navigation
+     * @param  array<string, RegisteredSidebarGroup>  $sidebarGroups
+     * @param  array<string, RegisteredMenu>  $menus
+     */
+    private static function assemble(array $domains, array $navigation, array $sidebarGroups, array $menus): self
+    {
+        $menuItems = self::menuItemsOf($domains, $menus);
+        $loaders = self::loadersOf($domains);
+
+        $declarations = new self(
+            $navigation,
+            $domains,
+            $sidebarGroups,
+            $menus,
+            $menuItems,
+            $loaders,
+        );
+
+        $declarations->refuseRepeatedReplyKeys();
+
+        return $declarations;
     }
 }

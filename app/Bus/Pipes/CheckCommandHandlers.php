@@ -109,7 +109,9 @@ final readonly class CheckCommandHandlers implements Pipe
             throw CommandAuthorizationInvalid::grantUnsupported($command, $unsupported);
         }
 
-        $isRecordPolicy = $this->reflectors->make($policy)->isSubclassOf(RecordPolicy::class);
+        $isRecordPolicy = $this->reflectors->make($policy)->isSubclassOf(RecordPolicy::class)
+            && $policy::requiresRecord($authorize->access);
+
         $isRecordCommand = $this->reflectors->make($command)->isSubclassOf(RecordCommand::class);
 
         if ($isRecordPolicy && ! $isRecordCommand) {

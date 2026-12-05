@@ -37,11 +37,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
      */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
-        $profile = Profile::findLockedByKey($command->profile);
-
-        if ($profile->isRetired()) {
-            throw ProfileDraftRefused::scriptEditorNotBound();
-        }
+        $this->assertProfileActive($command->profile);
 
         $owner = $command->dispatchedBy();
         $current = ScriptEditorBinding::findLockedCurrentFor($command->profile, $owner->id);
@@ -52,11 +48,8 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
         $agent = yield new StartAgentCommand($this->startFor($command->profile));
         $inbox = yield new StartChatCommand([$owner, ActorReference::forAgent($agent)]);
-        $binding = ScriptEditorBinding::create($command->profile, $owner, $agent, $inbox, $this->clock->now());
 
-        $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
-
-        return $binding->id;
+        return $this->bindEditor($command->profile, $owner, $agent, $inbox);
     }
 
     private function startFor(ProfileKey $profile): AgentStart
@@ -83,5 +76,23 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         }
 
         throw ProfileDraftRefused::noScriptEditorAccount();
+    }
+
+    private function assertProfileActive(ProfileKey $key): void
+    {
+        $profile = Profile::findLockedByKey($key);
+
+        if ($profile->isRetired()) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+    }
+
+    private function bindEditor(ProfileKey $profile, ActorReference $owner, string $agent, string $inbox): string
+    {
+        $binding = ScriptEditorBinding::create($profile, $owner, $agent, $inbox, $this->clock->now());
+
+        $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+
+        return $binding->id;
     }
 }

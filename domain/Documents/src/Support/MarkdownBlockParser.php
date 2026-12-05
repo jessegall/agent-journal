@@ -31,7 +31,9 @@ final readonly class MarkdownBlockParser
 
             if (str_starts_with($line, self::FENCE)) {
                 $end = self::fenceEnd($lines, $index);
-                $code = implode("\n", array_slice($lines, $index + 1, max(0, $end - $index - 1)));
+                $length = max(0, $end - $index - 1);
+                $codeLines = array_slice($lines, $index + 1, $length);
+                $code = implode("\n", $codeLines);
                 $blocks[] = new DocumentBlockData(DocumentBlockType::Code, $code, e($code), $index + 1, $end + 1);
                 $index = $end + 1;
 

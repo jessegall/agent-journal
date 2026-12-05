@@ -42,7 +42,9 @@ final readonly class RootFolderPaths
      */
     public function available(): array
     {
-        return array_values(array_filter(RootFolder::cases(), $this->hasExistingRoot(...)));
+        $existing = array_filter(RootFolder::cases(), $this->hasExistingRoot(...));
+
+        return array_values($existing);
     }
 
     /**
@@ -58,7 +60,7 @@ final readonly class RootFolderPaths
             throw FileOutsideRootFolders::given();
         }
 
-        return FilePath::in($folder, ltrim(substr($real, strlen($root)), '/'));
+        return $this->relativePathOf($folder, $real, $root);
     }
 
     /**
@@ -78,7 +80,9 @@ final readonly class RootFolderPaths
             throw FolderClosed::privateRootFolder($rootFolder);
         }
 
-        return FilePath::in($rootFolder, ltrim(substr($real, strlen($this->root($rootFolder))), '/'));
+        $root = $this->root($rootFolder);
+
+        return $this->relativePathOf($rootFolder, $real, $root);
     }
 
     /**
@@ -89,6 +93,18 @@ final readonly class RootFolderPaths
         $root = $this->root($folder);
 
         return $real === $root || str_starts_with($real, rtrim($root, '/').'/');
+    }
+
+    private function relativePathOf(
+        RootFolder $folder,
+        #[SensitiveParameter]
+        string $real,
+        #[SensitiveParameter]
+        string $root,
+    ): FilePath {
+        $suffix = substr($real, strlen($root));
+
+        return FilePath::in($folder, ltrim($suffix, '/'));
     }
 
     /**

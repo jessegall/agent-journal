@@ -261,7 +261,8 @@ final class SegmentRun extends JournalModel implements ReadableModel
      */
     public function recordedStreams(): array
     {
-        $written = array_keys(array_filter($this->stream_offsets, fn (int $end) => $end > 0));
+        $writtenOffsets = array_filter($this->stream_offsets, fn (int $end) => $end > 0);
+        $written = array_keys($writtenOffsets);
 
         return array_map(fn (string $stream) => OutputStream::from($stream), $written);
     }

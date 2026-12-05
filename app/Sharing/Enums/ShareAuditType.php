@@ -41,6 +41,8 @@ enum ShareAuditType: string
      */
     public static function readTypes(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $type) => $type->isRead()));
+        $reads = array_filter(self::cases(), fn (self $type) => $type->isRead());
+
+        return array_values($reads);
     }
 }

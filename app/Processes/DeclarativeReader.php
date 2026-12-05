@@ -71,6 +71,11 @@ final readonly class DeclarativeReader
             );
         }
 
+        return $this->finishedResult($builder);
+    }
+
+    private function finishedResult(CheckpointBuilder $builder): ReaderResult
+    {
         $checkpoint = $builder->build();
         $summaries = $checkpoint->recordsOf(RecordRole::Summary);
         $this->checkSummaries($builder, $summaries);

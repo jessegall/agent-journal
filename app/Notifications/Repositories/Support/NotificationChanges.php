@@ -14,6 +14,7 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationChangeCursor;
 use App\Notifications\NotificationScopes;
+use App\Notifications\Resources\NotificationScopeResource;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -44,25 +45,9 @@ final readonly class NotificationChanges
             return $this->reset($scope);
         }
 
-        $examined = NotificationChange::findBetween(
-            $scope->id,
-            $read->afterVersion,
-            $upper,
-            NotificationChangePage::SIZE,
-        );
+        $resource = $scope->asResource();
 
-        $last = $this->last($examined, $upper);
-        $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;
-        $after = $isDone ? $upper : $last;
-
-        return NotificationChangePage::from([
-            'isReset' => false,
-            'version' => (string) $scope->mutation_version,
-            'unread' => $scope->unread_count,
-            'nextCursor' => $this->nextCursor($isDone, $scope, $after, $upper),
-            'cursor' => NotificationChangeCursor::at($scope->id, $after, $isDone ? $after : $upper)->text(),
-            'changes' => $this->itemsOf($examined),
-        ]);
+        return $this->readPage($resource, $read, $upper);
     }
 
     /**
@@ -135,12 +120,38 @@ final readonly class NotificationChanges
         return end($examined)->version;
     }
 
-    private function nextCursor(bool $isDone, NotificationScope $scope, int $after, int $upper): string|null
+    private function nextCursor(bool $isDone, NotificationScopeResource $scope, int $after, int $upper): string|null
     {
         if ($isDone) {
             return null;
         }
 
         return NotificationChangeCursor::at($scope->id, $after, $upper)->text();
+    }
+
+    private function readPage(
+        NotificationScopeResource $scope,
+        NotificationChangeCursor $read,
+        int $upper,
+    ): NotificationChangePage {
+        $examined = NotificationChange::findBetween(
+            $scope->id,
+            $read->afterVersion,
+            $upper,
+            NotificationChangePage::SIZE,
+        );
+
+        $last = $this->last($examined, $upper);
+        $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;
+        $after = $isDone ? $upper : $last;
+
+        return NotificationChangePage::from([
+            'isReset' => false,
+            'version' => (string) $scope->mutationVersion,
+            'unread' => $scope->unreadCount,
+            'nextCursor' => $this->nextCursor($isDone, $scope, $after, $upper),
+            'cursor' => NotificationChangeCursor::at($scope->id, $after, $isDone ? $after : $upper)->text(),
+            'changes' => $this->itemsOf($examined),
+        ]);
     }
 }

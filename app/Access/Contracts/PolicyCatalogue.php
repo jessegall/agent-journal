@@ -38,6 +38,12 @@ interface PolicyCatalogue
     public function assertGrantable(string $policy, AccessType $access): void;
 
     /**
+     * @param  class-string  $model
+     * @return class-string<Policy>
+     */
+    public function policyOfModel(string $model): string;
+
+    /**
      * The registered policy of this name, the class name without its namespace that a stored grant keeps.
      *
      * @return class-string<Policy>

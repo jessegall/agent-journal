@@ -25,9 +25,9 @@ final class PolicyDefinitionConflict extends RuntimeException
         return new self("{$first} and {$second} share the name {$name}, which stored grants keep; rename one.");
     }
 
-    public static function forRecordPolicy(string $model, string $first, string $second): self
+    public static function forModelPolicy(string $model, string $first, string $second): self
     {
-        return new self("{$first} and {$second} are both record policies for {$model}; one model has one.");
+        return new self("{$first} and {$second} both guard {$model}; one model has one policy.");
     }
 
     public static function forGate(string $model, string $policy, string $resolved): self

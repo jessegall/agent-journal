@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Policies\ProfileCheckPolicy;
+use App\Profiles\Policies\ProfilePolicy;
 use App\Scripts\Data\ScriptScenario;
 use App\Scripts\Data\ScriptTestRunReceipt;
 
@@ -17,7 +17,7 @@ use App\Scripts\Data\ScriptTestRunReceipt;
  * @extends Command<ScriptTestRunReceipt>
  */
 #[RetainedActorRequestKey]
-#[Authorize(ProfileCheckPolicy::class, AccessType::Test)]
+#[Authorize(ProfilePolicy::class, AccessType::Test)]
 final readonly class RunScriptTestCommand extends Command
 {
     public function __construct(

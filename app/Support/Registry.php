@@ -110,7 +110,9 @@ final class Registry
      */
     public function keys(): array
     {
-        return array_map(strval(...), array_keys($this->registrations));
+        $keys = array_keys($this->registrations);
+
+        return array_map(strval(...), $keys);
     }
 
     public function remove(string $key): void

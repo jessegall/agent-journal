@@ -56,9 +56,7 @@ final readonly class PlanRepository implements PlanResolverContract
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
-        $plans = $this->listed($filters)->listOrder($focused)->forPage($page, $size)->get();
-
-        $cards = $this->cardsOf($plans, $focused);
+        $cards = $this->listedCards($filters, $focused, $page, $size);
         $selection = $this->selection($filters, $focused);
 
         return new PlanList(
@@ -246,5 +244,16 @@ final readonly class PlanRepository implements PlanResolverContract
         }
 
         return Plan::query()->withNumber($filters->selectedPlanNumber)->first();
+    }
+
+    /**
+     * @param  Option<string>  $focused
+     * @return list<PlanCard>
+     */
+    private function listedCards(PlanFilters $filters, Option $focused, int $page, int $size): array
+    {
+        $plans = $this->listed($filters)->listOrder($focused)->forPage($page, $size)->get();
+
+        return $this->cardsOf($plans, $focused);
     }
 }

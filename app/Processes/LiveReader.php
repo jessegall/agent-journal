@@ -6,6 +6,7 @@ namespace App\Processes;
 
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Dtos\OutputFrame;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ReaderPosition;
@@ -54,36 +55,7 @@ final readonly class LiveReader
             return $position->interpretation->value;
         }
 
-        $definition = $pairs[0]->reader->definition;
-        $reader = new DeclarativeReader($definition, $pairs[0]->contract->output, $position->reader_revision_id);
-        $checkpoint = $position->checkpoint;
-
-        if ($this->isCaughtUp($segment, $checkpoint)) {
-            return $position->interpretation->value;
-        }
-
-        try {
-            $checkpoint = $this->readSlices($segment, $reader, $checkpoint);
-        } catch (Throwable $failure) {
-            $this->log->error(
-                "The live reader of segment run {$segment->id} failed: "
-                    .$failure::class.": {$failure->getMessage()}",
-                ['segment_run' => $segment->id, 'exception' => $failure],
-            );
-
-            $position->markFailed();
-
-            return $position->interpretation->value;
-        }
-
-        $position->advance($checkpoint);
-        $this->updates->progressed($segment);
-
-        if (array_any($checkpoint->problems, fn (OutputProblem $problem) => $problem->code->isReaderFailure())) {
-            $position->markFailed();
-        }
-
-        return $position->interpretation->value;
+        return $this->advanceReader($segment, $pairs[0], $position);
     }
 
     /**
@@ -120,5 +92,39 @@ final readonly class LiveReader
             $segment->recordedStreams(),
             fn (OutputStream $stream) => $checkpoint->offsetOf($stream) >= $segment->committedLengthOf($stream),
         );
+    }
+
+    private function advanceReader(SegmentRun $segment, ApprovedPair $pair, ReaderPosition $position): string
+    {
+        $definition = $pair->reader->definition;
+        $reader = new DeclarativeReader($definition, $pair->contract->output, $position->reader_revision_id);
+        $checkpoint = $position->checkpoint;
+
+        if ($this->isCaughtUp($segment, $checkpoint)) {
+            return $position->interpretation->value;
+        }
+
+        try {
+            $checkpoint = $this->readSlices($segment, $reader, $checkpoint);
+        } catch (Throwable $failure) {
+            $this->log->error(
+                "The live reader of segment run {$segment->id} failed: "
+                    .$failure::class.": {$failure->getMessage()}",
+                ['segment_run' => $segment->id, 'exception' => $failure],
+            );
+
+            $position->markFailed();
+
+            return $position->interpretation->value;
+        }
+
+        $position->advance($checkpoint);
+        $this->updates->progressed($segment);
+
+        if (array_any($checkpoint->problems, fn (OutputProblem $problem) => $problem->code->isReaderFailure())) {
+            $position->markFailed();
+        }
+
+        return $position->interpretation->value;
     }
 }

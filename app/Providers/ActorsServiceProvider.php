@@ -56,30 +56,10 @@ final class ActorsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(SystemEntryPolicies::class);
-        $this->app->singleton(InboxMemberPolicyRegistry::class);
-        $this->app->alias(InboxMemberPolicyRegistry::class, InboxMemberPolicyRegistryContract::class);
-        $this->app->alias(SystemEntryPolicies::class, SystemEntryPoliciesContract::class);
-        $this->app->bind(CurrentActor::class, ActorStore::class);
-        $this->app->bind(CurrentActorSetter::class, ActorStore::class);
-        $this->app->bind(ActorRunner::class, ActorStore::class);
-        $this->app->singleton(PolicyCatalogueContract::class, PolicyCatalogue::class);
-        $this->app->singleton(ReadEntitlementsContract::class, ReadEntitlements::class);
-        $this->app->bind(ActorReference::class, fn (Application $app) => $app->make(CurrentActor::class)->actor());
+        $this->bindActorAccess();
 
-        $this->app->singleton(PresenceWindow::class, $this->presenceWindow(...));
-
-        $this->app->bind(ServerClockContract::class, ServerClock::class);
-        $this->app->singleton(ActiveActorCounterRegistry::class);
-        $this->app->bind(ActiveActorCounterRegistryContract::class, ActiveActorCounterRegistry::class);
-        $this->app->bind(UserPresencesContract::class, UserPresences::class);
-        $this->app->singleton(ActorProviderRegistry::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorRepository::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorProviderRegistration::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorLabels::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorStackSessions::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorTypes::class);
+        $this->bindPresence();
+        $this->bindActorProviders();
         $this->app->singleton(AuthorizerProviderRegistry::class);
         $this->app->alias(AuthorizerProviderRegistry::class, AuthorizerProviderRegistryContract::class);
         $this->app->scoped(CurrentAuthorizerContract::class, CurrentAuthorizer::class);
@@ -106,5 +86,40 @@ final class ActorsServiceProvider extends ServiceProvider
         $signedCallRefreshSeconds = $config->integer('journal.actors.signed_call_refresh_seconds');
 
         return new PresenceWindow($presenceSeconds, $heartbeatSeconds, $signedCallRefreshSeconds);
+    }
+
+    private function bindActorAccess(): void
+    {
+        $this->app->singleton(SystemEntryPolicies::class);
+        $this->app->singleton(InboxMemberPolicyRegistry::class);
+        $this->app->alias(InboxMemberPolicyRegistry::class, InboxMemberPolicyRegistryContract::class);
+        $this->app->alias(SystemEntryPolicies::class, SystemEntryPoliciesContract::class);
+        $this->app->bind(CurrentActor::class, ActorStore::class);
+        $this->app->bind(CurrentActorSetter::class, ActorStore::class);
+        $this->app->bind(ActorRunner::class, ActorStore::class);
+        $this->app->singleton(PolicyCatalogueContract::class, PolicyCatalogue::class);
+        $this->app->singleton(ReadEntitlementsContract::class, ReadEntitlements::class);
+        $this->app->bind(ActorReference::class, fn (Application $app) => $app->make(CurrentActor::class)->actor());
+    }
+
+    private function bindPresence(): void
+    {
+        $this->app->singleton(PresenceWindow::class, $this->presenceWindow(...));
+
+        $this->app->bind(ServerClockContract::class, ServerClock::class);
+        $this->app->singleton(ActiveActorCounterRegistry::class);
+        $this->app->bind(ActiveActorCounterRegistryContract::class, ActiveActorCounterRegistry::class);
+        $this->app->bind(UserPresencesContract::class, UserPresences::class);
+    }
+
+    private function bindActorProviders(): void
+    {
+        $this->app->singleton(ActorProviderRegistry::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorRepository::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorProviderRegistration::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorLabels::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorStackSessions::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorTypes::class);
     }
 }

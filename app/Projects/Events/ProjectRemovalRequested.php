@@ -67,6 +67,8 @@ final class ProjectRemovalRequested implements ConnectionEvent, RepliedAtOnce
      */
     public function repliedSessionIds(): array
     {
-        return array_map(strval(...), array_keys($this->repliedSessions));
+        $ids = array_keys($this->repliedSessions);
+
+        return array_map(strval(...), $ids);
     }
 }

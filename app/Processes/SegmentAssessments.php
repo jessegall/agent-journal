@@ -6,7 +6,9 @@ namespace App\Processes;
 
 use App\Bus\Results\ResultFrames;
 use App\Processes\Data\OutputProblem;
+use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Dtos\ApprovedPair;
+use App\Processes\Dtos\OutputValidation;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
@@ -57,24 +59,38 @@ final readonly class SegmentAssessments
     public function assess(SegmentRun $segment, ApprovedPair $pair): string
     {
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
-        $readerPosition = ReaderPosition::findReplayOf($segment, $pair->reader, $replayed->consumed);
-        $readerPosition->rewindTo($replayed->consumed);
+        $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
         $run = ProcessRun::findForAnyActor($segment->process_run_id);
         $result = OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation);
         $this->updates->settled($segment);
 
         if (! $validation->isValid()) {
-            $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $validation->problems);
-
-            $actor = $run->author();
-
-            $invalid = new EvidenceFoundInvalid($result->id, $segment->id, $actor, $codes);
-            $this->replies->afterCommit($invalid);
+            $this->notifyInvalid($run, $segment, $result, $validation);
 
             return '';
         }
 
         return $this->publisher->publish($this->validator->verify($result))->id;
+    }
+
+    private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
+    {
+        $readerPosition = ReaderPosition::findReplayOf($segment, $pair->reader, $checkpoint);
+        $readerPosition->rewindTo($checkpoint);
+    }
+
+    private function notifyInvalid(
+        ProcessRun $run,
+        SegmentRun $segment,
+        OutputAssessment $result,
+        OutputValidation $validation,
+    ): void {
+        $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $validation->problems);
+
+        $actor = $run->author();
+
+        $invalid = new EvidenceFoundInvalid($result->id, $segment->id, $actor, $codes);
+        $this->replies->afterCommit($invalid);
     }
 }

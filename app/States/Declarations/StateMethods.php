@@ -127,36 +127,7 @@ final class StateMethods
             return null;
         }
 
-        if ($parameterClass === null
-            || ! $takesEvent
-            || $parameterClass === Event::class
-            || ! $this->hasRequiredArgument($method)
-            || ! $this->isPublicInstanceMethod($method)) {
-            throw InvalidStateMethod::for($method, 'must be a public instance method with one required Event.');
-        }
-
-        $event = Reflector::of($parameterClass);
-
-        if ($event->isEnum() || $parameterClass === StateTypesRequested::class) {
-            throw InvalidStateMethod::for($method, 'must receive an application event available to live states.');
-        }
-
-        $expected = 'on'.$event->shortName();
-
-        if ($name !== $expected) {
-            throw InvalidStateMethod::for($method, "must be named {$expected}.");
-        }
-
-        $returnsStackWork = $method->returnType()
-            ->map(fn (DeclaredType $type) => $type->isNamedAs(WorkPush::class)
-                || $type->isNamedAs(RecoveryOffers::class))
-            ->getOrElse(false);
-
-        if (! $returnsStackWork && ! $this->repliesAsHooksDo($method)) {
-            throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
-        }
-
-        return $event->name();
+        return $this->listenerEvent($method, $parameterClass, $takesEvent);
     }
 
     /**
@@ -327,5 +298,41 @@ final class StateMethods
     private function isPublicInstanceMethod(ReflectedMethod $method): bool
     {
         return $method->isPublic() && ! $method->isStatic() && ! $method->isAbstract();
+    }
+
+    private function listenerEvent(ReflectedMethod $method, string|null $parameterClass, bool $takesEvent): string
+    {
+        $name = $method->name();
+
+        if ($parameterClass === null
+            || ! $takesEvent
+            || $parameterClass === Event::class
+            || ! $this->hasRequiredArgument($method)
+            || ! $this->isPublicInstanceMethod($method)) {
+            throw InvalidStateMethod::for($method, 'must be a public instance method with one required Event.');
+        }
+
+        $event = Reflector::of($parameterClass);
+
+        if ($event->isEnum() || $parameterClass === StateTypesRequested::class) {
+            throw InvalidStateMethod::for($method, 'must receive an application event available to live states.');
+        }
+
+        $expected = 'on'.$event->shortName();
+
+        if ($name !== $expected) {
+            throw InvalidStateMethod::for($method, "must be named {$expected}.");
+        }
+
+        $returnsStackWork = $method->returnType()
+            ->map(fn (DeclaredType $type) => $type->isNamedAs(WorkPush::class)
+                || $type->isNamedAs(RecoveryOffers::class))
+            ->getOrElse(false);
+
+        if (! $returnsStackWork && ! $this->repliesAsHooksDo($method)) {
+            throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
+        }
+
+        return $event->name();
     }
 }

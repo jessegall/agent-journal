@@ -61,7 +61,9 @@ final class Classification extends Dto
      */
     public function factsFor(ShellClass $class): array
     {
-        return array_values(array_filter($this->facts(), fn (ClassFact $fact) => $fact->class === $class));
+        $matching = array_filter($this->facts(), fn (ClassFact $fact) => $fact->class === $class);
+
+        return array_values($matching);
     }
 
     /**
@@ -147,7 +149,9 @@ final class Classification extends Dto
      */
     public function unresolved(): array
     {
-        return array_merge(...array_map(fn (SegmentClassification $segment) => $segment->unresolved, $this->segments));
+        $unresolved = array_map(fn (SegmentClassification $segment) => $segment->unresolved, $this->segments);
+
+        return array_merge(...$unresolved);
     }
 
     /**

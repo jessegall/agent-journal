@@ -49,9 +49,11 @@ use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartRefused;
+use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -91,6 +93,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(PlanPolicy::class)]
 #[UseFactory(PlanFactory::class)]
 final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, ReadableModel, Shareable
 {
@@ -166,12 +169,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         ProjectOwner $owner,
     ): self {
         $plan = new self();
-        $plan->project_id = $owner->projectId();
-        $plan->title = $title;
-        $plan->brief = $brief;
-        $plan->type = $type;
-        $plan->creator_type = $creator->actorType();
-        $plan->creator_id = $creator->actorId();
+        $plan->setDraft($title, $brief, $type, $creator, $owner);
         $plan->saveAndAssert();
 
         return $plan;
@@ -333,7 +331,9 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
             ->pluck('phase_tasks.task_id')
             ->all();
 
-        return array_map(strval(...), array_values($taskIds));
+        $ids = array_values($taskIds);
+
+        return array_map(strval(...), $ids);
     }
 
     /**
@@ -357,7 +357,9 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
 
         $this->assertCandidatesFits($taskIds);
 
-        return array_map(strval(...), array_values($taskIds));
+        $ids = array_values($taskIds);
+
+        return array_map(strval(...), $ids);
     }
 
     /**
@@ -549,6 +551,18 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         if ($this->status === PlanStatus::Reviewing) {
             throw PlanUnderReview::forPlan($this->number);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setDraft(string $title, string $brief, PlanType $type, Actor $creator, ProjectOwner $owner): void
+    {
+        $this->project_id = $owner->projectId();
+        $this->title = $title;
+        $this->brief = $brief;
+        $this->type = $type;
+        $this->creator_type = $creator->actorType();
+        $this->creator_id = $creator->actorId();
     }
 
     // ----------[ Queries ]----------

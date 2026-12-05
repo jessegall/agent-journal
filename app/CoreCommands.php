@@ -24,9 +24,12 @@ final class CoreCommands
     public static function commands(): array
     {
         // Each subject keeps its commands in its own Commands folder, one or two levels down (app/Agents/Drivers).
+        $direct = ProjectCode::in(__DIR__.'/*/Commands/*', Command::class);
+        $nested = ProjectCode::in(__DIR__.'/*/*/Commands/*', Command::class);
+
         return [
-            ...ProjectCode::in(__DIR__.'/*/Commands/*', Command::class),
-            ...ProjectCode::in(__DIR__.'/*/*/Commands/*', Command::class),
+            ...$direct,
+            ...$nested,
         ];
     }
 

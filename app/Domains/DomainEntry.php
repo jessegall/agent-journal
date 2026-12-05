@@ -107,28 +107,8 @@ final readonly class DomainEntry
 
         $file = $class->fileName()->get();
         $domain = $class->newInstance();
-        $name = self::nameOf($className);
-        $namespace = $class->namespaceName();
 
-        $folder = dirname($file);
-        $requires = self::checkedRequirements($name, $className, $domain->requires());
-        $exports = ExportsCheck::check($name, $namespace, $domain->exports());
-        $settings = $domain instanceof SettingsProvider ? $domain->settings() : new EmptySettingsDefinition();
-        $skills = self::providedSkills($domain, $name, $namespace);
-
-        $skillConditions = self::providedSkillConditions($domain, $name);
-
-        return new self(
-            name: $name,
-            namespace: $namespace,
-            folder: $folder,
-            domain: $domain,
-            requires: $requires,
-            exports: $exports,
-            settings: $settings,
-            skills: $skills,
-            skillConditions: $skillConditions,
-        );
+        return self::fromDefinition($className, $class, $file, $domain);
     }
 
     /**
@@ -149,7 +129,9 @@ final readonly class DomainEntry
      */
     public function ownsName(string $name): bool
     {
-        return stripos(ltrim($name, '\\'), $this->namespace.'\\') === 0;
+        $qualified = ltrim($name, '\\');
+
+        return stripos($qualified, $this->namespace.'\\') === 0;
     }
 
     /**
@@ -763,5 +745,40 @@ final readonly class DomainEntry
             fn (ShellRule $rule) => $rule->ownedBy($scope, $rule->revision),
             $domain->commandRules(),
         );
+    }
+
+    private static function fromDefinition(string $className, Reflector $class, string $file, Domain $domain): self
+    {
+        $name = self::nameOf($className);
+        $namespace = $class->namespaceName();
+
+        $folder = dirname($file);
+        $requires = self::checkedRequirements($name, $className, $domain->requires());
+        $exports = ExportsCheck::check($name, $namespace, $domain->exports());
+        $settings = self::settingsOf($domain);
+        $skills = self::providedSkills($domain, $name, $namespace);
+
+        $skillConditions = self::providedSkillConditions($domain, $name);
+
+        return new self(
+            name: $name,
+            namespace: $namespace,
+            folder: $folder,
+            domain: $domain,
+            requires: $requires,
+            exports: $exports,
+            settings: $settings,
+            skills: $skills,
+            skillConditions: $skillConditions,
+        );
+    }
+
+    private static function settingsOf(Domain $domain): SettingsDefinition
+    {
+        if ($domain instanceof SettingsProvider) {
+            return $domain->settings();
+        }
+
+        return new EmptySettingsDefinition();
     }
 }

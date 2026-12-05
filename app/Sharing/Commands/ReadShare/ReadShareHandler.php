@@ -83,10 +83,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             return $this->deny($share, 'path');
         }
 
-        $page = $this->read($share, $path->target($root), $path, $command);
-        ShareAudit::create($share, ShareAuditType::ReadAllowed, ActorReference::system(), null);
-
-        return $page;
+        return $this->readAndAudit($share, $root, $path, $command);
     }
 
     /**
@@ -253,5 +250,17 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         return $this->cursors->write(
             new ShareCursor($location, $page->continuation),
         );
+    }
+
+    private function readAndAudit(
+        Share $share,
+        RecordIdentity $root,
+        ShareReadPath $path,
+        ReadShareCommand $command,
+    ): SharedPage {
+        $page = $this->read($share, $path->target($root), $path, $command);
+        ShareAudit::create($share, ShareAuditType::ReadAllowed, ActorReference::system(), null);
+
+        return $page;
     }
 }

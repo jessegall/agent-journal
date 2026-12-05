@@ -25,15 +25,7 @@ final readonly class TranslatorAgentTextRenderer implements AgentTextRenderer
         $text = AgentText::ofKeyOrText($keyOrText);
         $registered = $this->registered($text->key);
 
-        preg_match_all(self::PLACEHOLDER, $registered, $placeholders);
-        $declared = array_values(array_unique($placeholders[1]));
-        $given = array_keys($text->values);
-        sort($declared);
-        sort($given);
-
-        if ($declared !== $given) {
-            throw AgentTextValuesMismatch::forKey($text->key, $declared, $given);
-        }
+        $this->assertValuesMatch($text, $registered);
 
         $replacements = [];
 
@@ -67,5 +59,18 @@ final readonly class TranslatorAgentTextRenderer implements AgentTextRenderer
         }
 
         return $this->render($value);
+    }
+
+    private function assertValuesMatch(AgentText $text, string $registered): void
+    {
+        preg_match_all(self::PLACEHOLDER, $registered, $placeholders);
+        $declared = array_values(array_unique($placeholders[1]));
+        $given = array_keys($text->values);
+        sort($declared);
+        sort($given);
+
+        if ($declared !== $given) {
+            throw AgentTextValuesMismatch::forKey($text->key, $declared, $given);
+        }
     }
 }

@@ -6,6 +6,7 @@ namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Contracts\PipelineContext;
 use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use PhpOption\None;
 use PhpOption\Option;
@@ -35,7 +36,7 @@ final readonly class PipeSignature
     {
         $handle = Reflector::of($pipe)->method('handle');
         $parameters = $handle->parameters();
-        $first = $parameters === [] ? None::create() : $parameters[0]->type();
+        $first = self::firstParameterType($parameters);
         $takesContext = $first->filter(self::namesContext(...))->isDefined();
 
         $takes = $takesContext ? None::create() : $first;
@@ -54,5 +55,18 @@ final readonly class PipeSignature
         return $type->namesClass()
             && Reflector::exists($type->name())
             && Reflector::of($type->name())->is(PipelineContext::class);
+    }
+
+    /**
+     * @param  list<ReflectedParameter>  $parameters
+     * @return Option<DeclaredType>
+     */
+    private static function firstParameterType(array $parameters): Option
+    {
+        if ($parameters === []) {
+            return None::create();
+        }
+
+        return $parameters[0]->type();
     }
 }

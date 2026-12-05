@@ -27,9 +27,12 @@ final class PlanRequest extends TargetFormRequest
      */
     public function rules(): array
     {
+        $outline = $this->outlinePageRules();
+        $filters = $this->planFilterRules();
+
         return [
-            ...$this->outlinePageRules(),
-            ...$this->planFilterRules(),
+            ...$outline,
+            ...$filters,
         ];
     }
 

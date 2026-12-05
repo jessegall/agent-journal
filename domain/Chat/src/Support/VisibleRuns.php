@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Dtos\Support\ChatAgent;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The process runs the viewer may see in a chat: its own, and those of the agents it can see, whose chats show what
@@ -25,7 +26,7 @@ final readonly class VisibleRuns
     {
         $runs = ProcessRun::query()->acrossActors()->withAllSegments()->whereKey($ids)->limit(count($ids))->get();
         $ownedRunIds = ProcessRun::query()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
-        $agentIds = array_values(array_unique(array_filter($runs->pluck('actor_id')->all())));
+        $agentIds = $this->agentIds($runs);
         $seenAgentIds = array_map(fn (ChatAgent $agent) => $agent->agentId, $this->agents->visibleAmong($agentIds));
         $visible = [];
 
@@ -36,5 +37,17 @@ final readonly class VisibleRuns
         }
 
         return $visible;
+    }
+
+    /**
+     * @param  Collection<int, ProcessRun>  $runs
+     * @return list<string>
+     */
+    private function agentIds(Collection $runs): array
+    {
+        $assigned = array_filter($runs->pluck('actor_id')->all());
+        $unique = array_unique($assigned);
+
+        return array_values($unique);
     }
 }

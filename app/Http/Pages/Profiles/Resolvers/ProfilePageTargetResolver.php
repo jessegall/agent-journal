@@ -31,9 +31,16 @@ final class ProfilePageTargetResolver extends Resolver
         $profile = Profile::findByKey($key);
 
         if ($profile->isRetired()) {
-            return ProfilePageTargetData::retired($profile->key, $profile->label, $profile->description);
+            $resource = $profile->asResource();
+
+            return ProfilePageTargetData::retired($resource->key, $resource->label, $resource->description);
         }
 
+        return $this->activeTarget($profile, $key);
+    }
+
+    private function activeTarget(Profile $profile, string $key): ProfilePageTargetData
+    {
         $snapshot = $this->profiles->snapshotFor($key);
         $script = ProfileRevision::findCurrentOf($profile)->script_source;
 
@@ -41,10 +48,12 @@ final class ProfilePageTargetResolver extends Resolver
         $tierDescription = $snapshot->preferredTier->description();
         $rules = $this->rules->of($key);
 
+        $resource = $profile->asResource();
+
         return new ProfilePageTargetData(
-            key: $profile->key,
-            label: $profile->label,
-            description: $profile->description,
+            key: $resource->key,
+            label: $resource->label,
+            description: $resource->description,
             isRetired: false,
             type: $snapshot->base->label,
             tier: $tier,

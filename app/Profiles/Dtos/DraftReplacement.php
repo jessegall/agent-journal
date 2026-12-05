@@ -29,13 +29,7 @@ final class DraftReplacement extends Dto
 
     public function assertMatches(string $source): void
     {
-        $end = $this->start + strlen($this->before);
-
-        if ($this->start < 0 || $end > strlen($source)
-            || substr($source, $this->start, strlen($this->before)) !== $this->before
-            || ! mb_check_encoding($this->after, 'UTF-8')
-            || ! mb_check_encoding(substr($source, 0, $this->start), 'UTF-8')
-            || ! mb_check_encoding(substr($source, $end), 'UTF-8')) {
+        if (! $this->matches($source)) {
             throw ProfileDraftRefused::changedText();
         }
     }
@@ -48,5 +42,18 @@ final class DraftReplacement extends Dto
     public function end(): int
     {
         return $this->start + strlen($this->before);
+    }
+
+    private function matches(string $source): bool
+    {
+        $length = strlen($this->before);
+        $end = $this->start + $length;
+
+        return $this->start >= 0
+            && $end <= strlen($source)
+            && substr($source, $this->start, $length) === $this->before
+            && mb_check_encoding($this->after, 'UTF-8')
+            && mb_check_encoding(substr($source, 0, $this->start), 'UTF-8')
+            && mb_check_encoding(substr($source, $end), 'UTF-8');
     }
 }

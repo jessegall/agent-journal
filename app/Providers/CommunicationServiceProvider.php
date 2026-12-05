@@ -39,7 +39,6 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\MessageChanges;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
-use App\Messages\Policies\MessageAdministrationPolicy;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\ReaderWorkProfiles;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
@@ -70,19 +69,8 @@ final class CommunicationServiceProvider extends ServiceProvider
     {
         $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
-        $this->app->scoped(MessageParticipants::class);
-        $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
-        $this->app->scoped(DefaultInboxProvisionerContract::class, DefaultInboxProvisioner::class);
-        $this->app->scoped(ActorInboxResolverContract::class, ActorInboxQuery::class);
-        $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);
-        $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
-        $this->app->scoped(ReaderWorkProfiles::class);
-        $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
-        $this->app->singleton(DestinationRegistry::class);
-        $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationQuery::class);
-        $this->app->singleton(NotificationTargetRegistry::class);
-        $this->app->singleton(NotificationTargetRegistryContract::class, NotificationTargetRegistry::class);
-        $this->app->bind(NotificationServiceContract::class, NotificationService::class);
+        $this->bindInboxAccess();
+        $this->bindDestinationsAndNotifications();
 
         $this->app->singleton(ReplyBudget::class, fn () => new ReplyBudget(
             $this->app->make('config')->integer('journal.hooks.answer_budget'),
@@ -102,11 +90,63 @@ final class CommunicationServiceProvider extends ServiceProvider
         SystemEntryPolicies $systemEntries,
         ChangeFeed $changes,
     ): void {
-        $memberRoutes->open('communication.');
+        $this->registerInboxEntry($systemEntries, $inboxMembers, $memberRoutes, $changes);
+        $this->declareMessageReads($reads);
+
+        $this->registerMessagePolicies($policies);
+
+        $this->commands([InstallInboxesCommand::class]);
+        $this->registerDestinations($destinations, $actorTypes);
+
+        $assignments->registerAssignees(new AssigneeDefinition(Inbox::ASSIGNEE_TYPE, InboxAssignees::class));
+
+        $this->callAfterResolving(Schedule::class, $this->scheduleNotificationMaintenance(...));
+
+        $this->registerInboxRoutesAndRecords($records);
+    }
+
+    private function scheduleNotificationMaintenance(Schedule $schedule): void
+    {
+        $schedule->call(fn (NotificationReceiptService $receipts) => $receipts->queuePendingMarkAll())->everyMinute();
+        $schedule->call(fn (NotificationChangeRetention $pruning) => $pruning->prune(CarbonImmutable::now()))->hourly();
+    }
+
+    private function bindInboxAccess(): void
+    {
+        $this->app->scoped(MessageParticipants::class);
+        $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
+        $this->app->scoped(DefaultInboxProvisionerContract::class, DefaultInboxProvisioner::class);
+        $this->app->scoped(ActorInboxResolverContract::class, ActorInboxQuery::class);
+        $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);
+        $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
+        $this->app->scoped(ReaderWorkProfiles::class);
+        $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
+    }
+
+    private function bindDestinationsAndNotifications(): void
+    {
+        $this->app->singleton(DestinationRegistry::class);
+        $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationQuery::class);
+        $this->app->singleton(NotificationTargetRegistry::class);
+        $this->app->singleton(NotificationTargetRegistryContract::class, NotificationTargetRegistry::class);
+        $this->app->bind(NotificationServiceContract::class, NotificationService::class);
+    }
+
+    private function registerInboxEntry(
+        SystemEntryPolicies $entries,
+        InboxMemberPolicyRegistryContract $members,
+        InboxMemberRoutes $routes,
+        ChangeFeed $changes,
+    ): void {
+        $routes->open('communication.');
         $changes->register(MessageChanges::class);
-        $inboxMembers->allow(MessagePolicy::class);
-        $systemEntries->allow('driver switch', MessagePolicy::class);
-        $systemEntries->allow('child stopped', MessagePolicy::class);
+        $members->allowAccesses(MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $entries->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+        $entries->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
+    }
+
+    private function declareMessageReads(ReadEntitlements $reads): void
+    {
         $readGrant = ReadEntitlement::grant(MessagePolicy::class);
 
         $reads->declare('messages_read', $readGrant);
@@ -114,18 +154,19 @@ final class CommunicationServiceProvider extends ServiceProvider
         $reads->declare('questions_read', $readGrant);
         $reads->declare('inbox_history', $readGrant);
         $reads->declare('attachments_read', $readGrant);
+    }
 
+    private function registerMessagePolicies(PolicyCatalogue $policies): void
+    {
         $policies->register('Core', new PolicyDefinition(
             MessagePolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit],
+            [...MessagePolicy::MEMBER_ACCESSES, AccessType::ReadAllMessages, AccessType::AdministerMessages],
         ));
 
-        $policies->register('Core', new PolicyDefinition(
-            MessageAdministrationPolicy::class,
-            [AccessType::Read, AccessType::Edit],
-        ));
+    }
 
-        $this->commands([InstallInboxesCommand::class]);
+    private function registerDestinations(DestinationRegistry $destinations, ActorTypes $actorTypes): void
+    {
         $destinations->register(Inbox::ASSIGNEE_TYPE, InboxDestinationProvider::class);
 
         $this->app->booted(function () use ($destinations, $actorTypes): void {
@@ -133,18 +174,11 @@ final class CommunicationServiceProvider extends ServiceProvider
                 $destinations->register($actorType, ActorDestinationProvider::class);
             }
         });
-
-        $assignments->registerAssignees(new AssigneeDefinition(Inbox::ASSIGNEE_TYPE, InboxAssignees::class));
-
-        $this->callAfterResolving(Schedule::class, $this->scheduleNotificationMaintenance(...));
-
-        $this->loadCoreRoutes('communication/communication.php');
-        $records->register(Message::linkType(), MessageLinkRecords::class);
     }
 
-    private function scheduleNotificationMaintenance(Schedule $schedule): void
+    private function registerInboxRoutesAndRecords(RecordProviderRegistration $records): void
     {
-        $schedule->call(fn (NotificationReceiptService $receipts) => $receipts->queuePendingMarkAll())->everyMinute();
-        $schedule->call(fn (NotificationChangeRetention $pruning) => $pruning->prune(CarbonImmutable::now()))->hourly();
+        $this->loadCoreRoutes('communication/communication.php');
+        $records->register(Message::linkType(), MessageLinkRecords::class);
     }
 }

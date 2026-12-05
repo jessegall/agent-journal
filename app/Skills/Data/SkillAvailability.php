@@ -75,7 +75,9 @@ final class SkillAvailability extends Data
 
         $mandatory = array_keys($accesses);
 
-        return array_values(array_diff($mandatory, $this->disabledKeys));
+        $enabled = array_diff($mandatory, $this->disabledKeys);
+
+        return array_values($enabled);
     }
 
     private function accessOf(string $key): SkillAccess

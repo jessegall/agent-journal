@@ -63,6 +63,11 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->loadCoreRoutes('scripts/web.php');
 
         $objects->register(WorkspaceScriptObject::class);
+        $this->registerScriptKeywords($keywords);
+    }
+
+    private function registerScriptKeywords(ScriptKeywordRegistry $keywords): void
+    {
         $keywords->register(ScriptKeywordDefinition::structure('ON', SyntaxForm::Handler, 'Open a trigger handler.'));
 
         $keywords->register(

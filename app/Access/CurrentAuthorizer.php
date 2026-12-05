@@ -22,6 +22,22 @@ final readonly class CurrentAuthorizer implements CurrentAuthorizerContract
         $this->authorizers->assertAllowed($this->authorizers->forActor($actor), $policy, $actor, $subject, $access);
     }
 
+    public function isAuthorized(object $subject, AccessType $access): bool
+    {
+        $actor = $this->actors->actor();
+        $authorizer = $this->authorizers->forActor($actor);
+
+        return $this->authorizers->isAuthorized($authorizer, $actor, $subject, $access);
+    }
+
+    public function isAuthorizedForModel(string $model, AccessType $access): bool
+    {
+        $actor = $this->actors->actor();
+        $authorizer = $this->authorizers->forActor($actor);
+
+        return $this->authorizers->isAuthorizedForModel($authorizer, $actor, $model, $access);
+    }
+
     public function filterActions(string $policy, object|string $subject, array $accesses): array
     {
         $actor = $this->actors->actor();

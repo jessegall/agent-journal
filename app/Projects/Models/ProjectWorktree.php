@@ -77,13 +77,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     {
         $projectId = $folder->project_id;
         $tree = new self();
-        $tree->project_id = $projectId;
-        $tree->agent_id = $agentId;
-        $tree->folder_generation = $folder->generation;
-        $tree->branch = "journal/{$projectId}/{$agentId}";
-        $tree->relative_path = RelativeWorkspacePath::agentWorktree($projectId, $agentId)->path;
-        $tree->status = ProjectWorktreeStatus::Preparing;
-        $tree->operation_id = strtolower((string) Str::ulid());
+        $tree->prepare($folder, $agentId, $projectId);
         $tree->insertIfAbsent();
 
         return self::findOfAgentIn($projectId, $agentId);
@@ -233,6 +227,19 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         if ($this->status === ProjectWorktreeStatus::Removing) {
             throw ProjectFolderRefused::worktreeRemovalPending($this->id);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(ProjectFolder $folder, string $agentId, string $projectId): void
+    {
+        $this->project_id = $projectId;
+        $this->agent_id = $agentId;
+        $this->folder_generation = $folder->generation;
+        $this->branch = "journal/{$projectId}/{$agentId}";
+        $this->relative_path = RelativeWorkspacePath::agentWorktree($projectId, $agentId)->path;
+        $this->status = ProjectWorktreeStatus::Preparing;
+        $this->operation_id = strtolower((string) Str::ulid());
     }
 
     // ----------[ Queries ]----------

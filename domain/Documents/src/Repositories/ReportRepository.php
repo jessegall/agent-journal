@@ -20,6 +20,7 @@ use Domain\Documents\Models\Report;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -33,7 +34,6 @@ final readonly class ReportRepository implements ReportResolverContract
     public function list(DocumentFilters $filters): PublicationList
     {
         $size = $filters->pageSize()->records;
-        $words = $filters->searchWords();
 
         $matches = $this->matching($filters);
 
@@ -47,16 +47,7 @@ final readonly class ReportRepository implements ReportResolverContract
             ->limit($size + 1)
             ->get();
 
-        $page = $reports->take($size);
-
-        $founds = $this->recordsOf($page, $filters);
-
-        $listed = array_values($founds->all());
-        $lastId = $page->last()?->id;
-        $fetchedCount = $reports->count();
-        $total = $matches->count();
-
-        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
+        return $this->publicationPage($reports, $matches, $filters, $size);
     }
 
     /**
@@ -154,5 +145,27 @@ final readonly class ReportRepository implements ReportResolverContract
         $words = $filters->searchWords()->get();
 
         return $page->map(fn (Report $report) => $report->searchResult($words));
+    }
+
+    /**
+     * @param  ModelCollection<int, Report>  $reports
+     * @param  Builder<Report>  $matches
+     */
+    private function publicationPage(
+        ModelCollection $reports,
+        Builder $matches,
+        DocumentFilters $filters,
+        int $size,
+    ): PublicationList {
+        $page = $reports->take($size);
+
+        $founds = $this->recordsOf($page, $filters);
+
+        $listed = array_values($founds->all());
+        $lastId = $page->last()?->id;
+        $fetchedCount = $reports->count();
+        $total = $matches->count();
+
+        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
     }
 }

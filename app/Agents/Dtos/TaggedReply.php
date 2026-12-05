@@ -28,7 +28,9 @@ final class TaggedReply extends Dto
      */
     public static function isWrittenIn(string $words): bool
     {
-        return preg_match(self::TAG, trim($words)) === 1;
+        $trimmed = trim($words);
+
+        return preg_match(self::TAG, $trimmed) === 1;
     }
 
     /**
@@ -50,7 +52,9 @@ final class TaggedReply extends Dto
      */
     public static function readFrom(string $words): self
     {
-        if (preg_match(self::TAG, trim($words), $pieces) !== 1) {
+        $trimmed = trim($words);
+
+        if (preg_match(self::TAG, $trimmed, $pieces) !== 1) {
             throw ReplyTagMissing::in($words);
         }
 

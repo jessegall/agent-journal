@@ -150,11 +150,10 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $work = $this->promptFor($offered);
         $turn = $this->observedTurnOf($work, $offered);
         $this->pending = [];
-        $originKeys = array_keys($offered);
 
         yield $turn;
 
-        yield new OfferTurnWorkCommand($this->agentId, $this->sessionId, $turn->request->id, $originKeys);
+        yield $this->offerWorkFor($turn->request->id, $offered);
 
         yield Decision::deny(AgentText::of('core.messages.terminal_wake', ['work' => $work]));
     }
@@ -192,13 +191,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         $offered = $this->pending;
 
-        $this->claimed = $this->claimed->offering($offered);
-
-        $this->pending = [];
-        $this->isClosingShared = false;
-        $originKeys = array_keys($offered);
-
-        yield new OfferTurnWorkCommand($this->agentId, $this->sessionId, $this->claimed->turnId(), $originKeys);
+        yield $this->continueWith($this->claimed, $offered);
         $work = $this->promptFor($offered);
 
         yield Decision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));
@@ -394,5 +387,23 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             $this->retries[$originKey] = $tries + 1;
             $this->pending[$originKey] = $text;
         }
+    }
+
+    /** @param array<string, string> $offered */
+    private function continueWith(ClaimedTurn $claimed, array $offered): OfferTurnWorkCommand
+    {
+        $this->claimed = $claimed->offering($offered);
+        $this->pending = [];
+        $this->isClosingShared = false;
+
+        return $this->offerWorkFor($this->claimed->turnId(), $offered);
+    }
+
+    /** @param array<string, string> $offered */
+    private function offerWorkFor(string $turnId, array $offered): OfferTurnWorkCommand
+    {
+        $originKeys = array_keys($offered);
+
+        return new OfferTurnWorkCommand($this->agentId, $this->sessionId, $turnId, $originKeys);
     }
 }

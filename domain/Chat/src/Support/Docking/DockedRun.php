@@ -9,6 +9,7 @@ use App\Processes\Enums\SegmentEndType;
 use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Data\TerminalOutputData;
@@ -48,25 +49,9 @@ final readonly class DockedRun implements Dockable
         $startedAt = $segments->first()?->started_at;
 
         $state = $this->stateOf($hasEnded, $startedAt === null, $last);
-        $details = [];
+        $header = $this->runHeader($description, $state, $startedAt, $hasEnded, $last);
 
-        if ($startedAt !== null) {
-            $details[] = new Duration('duration', $startedAt, $hasEnded ? $last?->ended_at : null);
-        }
-
-        if ($hasEnded && $last !== null) {
-            $exit = $last->end_type === SegmentEndType::Exited ? "Exit {$last->end_code}" : 'Did not exit';
-            $details[] = new Subtitle('exit', $exit);
-        }
-
-        $header = new DockHeader(self::TITLE, Icon::Terminal, $state, $details, CardWidth::Fitted, $description);
-        $cardSegments = [];
-
-        if ($this->printed->lines() !== [] || ! $hasEnded) {
-            $cardSegments[] = new ConsoleOutput('output', $this->printed);
-        }
-
-        return DockCard::ofElements($header, ...$cardSegments);
+        return $this->cardWithOutput($header, $hasEnded);
     }
 
     /**
@@ -104,5 +89,37 @@ final readonly class DockedRun implements Dockable
         }
 
         return "Run of {$operation}";
+    }
+
+    private function runHeader(
+        string $description,
+        StateLabel $state,
+        CarbonImmutable|null $startedAt,
+        bool $hasEnded,
+        SegmentRun|null $last,
+    ): DockHeader {
+        $details = [];
+
+        if ($startedAt !== null) {
+            $details[] = new Duration('duration', $startedAt, $hasEnded ? $last?->ended_at : null);
+        }
+
+        if ($hasEnded && $last !== null) {
+            $exit = $last->end_type === SegmentEndType::Exited ? "Exit {$last->end_code}" : 'Did not exit';
+            $details[] = new Subtitle('exit', $exit);
+        }
+
+        return new DockHeader(self::TITLE, Icon::Terminal, $state, $details, CardWidth::Fitted, $description);
+    }
+
+    private function cardWithOutput(DockHeader $header, bool $hasEnded): DockCard
+    {
+        $cardSegments = [];
+
+        if ($this->printed->lines() !== [] || ! $hasEnded) {
+            $cardSegments[] = new ConsoleOutput('output', $this->printed);
+        }
+
+        return DockCard::ofElements($header, ...$cardSegments);
     }
 }

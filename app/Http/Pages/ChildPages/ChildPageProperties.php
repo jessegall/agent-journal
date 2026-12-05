@@ -44,10 +44,12 @@ final readonly class ChildPageProperties
     public function sentBy(string $page): array
     {
         $childClasses = array_filter($this->reflectors->make($page)->lineage(), $this->isChildPage(...));
-        $declared = array_merge(...array_map($this->declaredPropertiesOf(...), $childClasses));
+        $childProperties = array_map($this->declaredPropertiesOf(...), $childClasses);
+        $declared = array_merge(...$childProperties);
         $sent = array_filter($declared, $this->isSent(...));
+        $names = array_map($this->nameOf(...), $sent);
 
-        return array_values(array_map($this->nameOf(...), $sent));
+        return array_values($names);
     }
 
     /**
@@ -60,7 +62,9 @@ final readonly class ChildPageProperties
     {
         $loaded = array_filter($this->reflectors->make($page)->properties(), $this->isLoadedLazily(...));
 
-        return array_values(array_map($this->nameOf(...), $loaded));
+        $names = array_map($this->nameOf(...), $loaded);
+
+        return array_values($names);
     }
 
     /**

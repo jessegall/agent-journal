@@ -116,13 +116,7 @@ final class Report extends JournalModel implements
         ProjectOwner $owner,
     ): self {
         $report = new self();
-        $report->project_id = $owner->projectId();
-        $report->title = trim($title);
-        $report->abstract = trim($abstract);
-        $report->body = $body->text;
-        $report->creator_type = $author->actorType();
-        $report->creator_id = $author->actorId();
-        $report->filed_at = CarbonImmutable::now();
+        $report->setPublication($title, $abstract, $body, $author, $owner);
 
         $report->saveAndAssert();
         $report->raise(new ReportFiled($report->id, $report->number, ActorReference::of($author)));
@@ -188,6 +182,24 @@ final class Report extends JournalModel implements
         if (array_diff(array_keys($this->getDirty()), ['attention', 'updated_at']) !== []) {
             throw RecordImmutable::for('report');
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setPublication(
+        string $title,
+        string $abstract,
+        MarkdownText $body,
+        Actor $author,
+        ProjectOwner $owner,
+    ): void {
+        $this->project_id = $owner->projectId();
+        $this->title = trim($title);
+        $this->abstract = trim($abstract);
+        $this->body = $body->text;
+        $this->creator_type = $author->actorType();
+        $this->creator_id = $author->actorId();
+        $this->filed_at = CarbonImmutable::now();
     }
 
     // ----------[ Queries ]----------

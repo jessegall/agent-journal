@@ -75,22 +75,12 @@ final class DocumentsServiceProvider extends ServiceProvider
         NotificationTargetRegistryContract $notificationTargets,
         ChangeFeed $changes,
     ): void {
-        $changes->register(DocumentChanges::class);
-        $changes->register(ReportChanges::class);
+        $this->registerChangeFeeds($changes);
 
-        $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
-        $summaries->register(Document::linkType(), DocumentSummaries::class);
-        $summaries->register(Report::linkType(), ReportSummaries::class);
+        $this->registerRecordReaders($notificationTargets, $summaries);
         $reads->declare('docs_drafts_read', ReadEntitlement::grant(DocumentPolicy::class, AccessType::Edit));
 
-        TextUpload::addGlobalScope(
-            TextUpload::SESSION_SCOPE,
-            fn (Builder $uploads) => $this->app->make(SessionProvenance::class)->limitToCurrentSession($uploads),
-        );
-
-        TextUploadChunk::addGlobalScope(TextUpload::SESSION_SCOPE, fn (Builder $chunks) => $chunks->whereHas('upload'));
-        TextUpload::deleting(fn (TextUpload $upload) => $this->app->make(SessionProvenance::class)->forget($upload));
-        RetainedDraft::addGlobalScope(RetainedDraft::DRAFT_SCOPE, $this->limitDrafts(...));
+        $this->registerUploadScopes();
 
         $this->callAfterResolving(
             Schedule::class,
@@ -98,13 +88,7 @@ final class DocumentsServiceProvider extends ServiceProvider
         );
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        DocumentShowPageLayout::registerChild(DocumentTextPage::class);
-        DocumentShowPageLayout::registerChild(DocumentHistoryPage::class);
-        DocumentShowPageLayout::registerChild(DocumentLinksPage::class);
-        DocumentShowPageLayout::registerChild(DocumentDetailsPage::class);
-        ReportShowPageLayout::registerChild(ReportTextPage::class);
-        ReportShowPageLayout::registerChild(ReportLinksPage::class);
-        ReportShowPageLayout::registerChild(ReportDetailsPage::class);
+        $this->registerChildPages();
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 
@@ -129,5 +113,43 @@ final class DocumentsServiceProvider extends ServiceProvider
     private function pruneUploadsDaily(Schedule $schedule): CallbackEvent
     {
         return $schedule->call(fn (UploadStore $uploads) => $uploads->pruneExpired())->daily();
+    }
+
+    private function registerChangeFeeds(ChangeFeed $changes): void
+    {
+        $changes->register(DocumentChanges::class);
+        $changes->register(ReportChanges::class);
+    }
+
+    private function registerRecordReaders(
+        NotificationTargetRegistryContract $notificationTargets,
+        RecordSummaryRegistryContract $summaries,
+    ): void {
+        $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
+        $summaries->register(Document::linkType(), DocumentSummaries::class);
+        $summaries->register(Report::linkType(), ReportSummaries::class);
+    }
+
+    private function registerUploadScopes(): void
+    {
+        TextUpload::addGlobalScope(
+            TextUpload::SESSION_SCOPE,
+            fn (Builder $uploads) => $this->app->make(SessionProvenance::class)->limitToCurrentSession($uploads),
+        );
+
+        TextUploadChunk::addGlobalScope(TextUpload::SESSION_SCOPE, fn (Builder $chunks) => $chunks->whereHas('upload'));
+        TextUpload::deleting(fn (TextUpload $upload) => $this->app->make(SessionProvenance::class)->forget($upload));
+        RetainedDraft::addGlobalScope(RetainedDraft::DRAFT_SCOPE, $this->limitDrafts(...));
+    }
+
+    private function registerChildPages(): void
+    {
+        DocumentShowPageLayout::registerChild(DocumentTextPage::class);
+        DocumentShowPageLayout::registerChild(DocumentHistoryPage::class);
+        DocumentShowPageLayout::registerChild(DocumentLinksPage::class);
+        DocumentShowPageLayout::registerChild(DocumentDetailsPage::class);
+        ReportShowPageLayout::registerChild(ReportTextPage::class);
+        ReportShowPageLayout::registerChild(ReportLinksPage::class);
+        ReportShowPageLayout::registerChild(ReportDetailsPage::class);
     }
 }

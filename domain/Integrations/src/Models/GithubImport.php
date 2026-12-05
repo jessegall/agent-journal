@@ -63,11 +63,7 @@ final class GithubImport extends JournalModel implements ReadableModel
         string $exportId,
     ): self {
         $import = new self();
-        $import->belongTo($owner);
-        $import->repository_id = $repositoryId;
-        $import->full_name = $fullName;
-        $import->export_id = $exportId;
-        $import->status = GithubImportStatus::Waiting;
+        $import->setRepository($owner, $repositoryId, $fullName, $exportId);
         $import->saveAndAssert();
         $import->raise(new GithubImportChanged($import->id, $import->status));
 
@@ -179,6 +175,21 @@ final class GithubImport extends JournalModel implements ReadableModel
         }
     }
 
+    // ----------[ Internals ]----------
+
+    private function setRepository(
+        ActorReference $owner,
+        string $repositoryId,
+        string $fullName,
+        string $exportId,
+    ): void {
+        $this->belongTo($owner);
+        $this->repository_id = $repositoryId;
+        $this->full_name = $fullName;
+        $this->export_id = $exportId;
+        $this->status = GithubImportStatus::Waiting;
+    }
+
     // ----------[ Queries ]----------
 
     public static function findLatestOf(ActorReference $owner): self|null
@@ -199,7 +210,9 @@ final class GithubImport extends JournalModel implements ReadableModel
     {
         $exports = self::query()->ownedBy($owner)->pendingExports($ids)->pluck('export_id')->all();
 
-        return array_values(array_unique($exports));
+        $unique = array_unique($exports);
+
+        return array_values($unique);
     }
 
     public static function findLockedOf(ActorReference $owner, string $importId): self

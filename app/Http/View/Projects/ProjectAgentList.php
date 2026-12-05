@@ -46,7 +46,8 @@ final class ProjectAgentList extends Data
      */
     public static function outsideProject(LengthAwarePaginator $page): self
     {
-        $items = array_map(ProjectAgentItem::outsideProject(...), array_values($page->items()));
+        $agents = array_values($page->items());
+        $items = array_map(ProjectAgentItem::outsideProject(...), $agents);
 
         return new self($items, $page->currentPage(), $page->lastPage());
     }

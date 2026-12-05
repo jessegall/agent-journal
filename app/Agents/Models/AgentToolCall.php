@@ -72,12 +72,7 @@ final class AgentToolCall extends JournalModel implements ReadableModel
     public static function create(ActorReference $agent, RecordedToolCall $call): self
     {
         $record = new self();
-        $record->tool = $call->tool;
-        $record->arguments = $call->arguments;
-        $record->answer = $call->reply;
-        $record->outcome = $call->outcome;
-        $record->milliseconds = $call->milliseconds;
-        $record->belongTo($agent);
+        $record->setCall($agent, $call);
         $record->save();
 
         return $record;
@@ -109,6 +104,18 @@ final class AgentToolCall extends JournalModel implements ReadableModel
     public function asResource(): AgentToolCallResource
     {
         return AgentToolCallResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setCall(ActorReference $agent, RecordedToolCall $call): void
+    {
+        $this->tool = $call->tool;
+        $this->arguments = $call->arguments;
+        $this->answer = $call->reply;
+        $this->outcome = $call->outcome;
+        $this->milliseconds = $call->milliseconds;
+        $this->belongTo($agent);
     }
 
     // ----------[ Queries ]----------

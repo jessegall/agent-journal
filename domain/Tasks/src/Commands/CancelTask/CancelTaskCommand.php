@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Policies\TaskPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends Command<null>
  */
-#[Authorize(TaskRunPolicy::class, AccessType::Edit)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
 final readonly class CancelTaskCommand extends Command implements RecordCommand
 {
     public function __construct(

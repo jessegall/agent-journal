@@ -90,7 +90,8 @@ final readonly class ShellRuleRegistry
     public function withApprovedBundles(RuleBundle ...$bundles): self
     {
         $active = $this->activeRules();
-        $approved = array_merge([], ...array_map(fn (RuleBundle $bundle) => $bundle->rules, $bundles));
+        $rulesByBundle = array_map(fn (RuleBundle $bundle) => $bundle->rules, $bundles);
+        $approved = array_merge([], ...$rulesByBundle);
 
         return self::from([...$active, ...$this->held], [...$active, ...$approved]);
     }
@@ -201,7 +202,9 @@ final readonly class ShellRuleRegistry
      */
     public function spellings(): array
     {
-        return array_values(array_map(fn (array $rules): ProgramSpellings => $rules[0]->program, $this->active));
+        $spellings = array_map(fn (array $rules): ProgramSpellings => $rules[0]->program, $this->active);
+
+        return array_values($spellings);
     }
 
     /**

@@ -27,7 +27,10 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 {
     public function __construct(private readonly SourceNodeAttributes $attributes)
     {
-        parent::__construct(customLazyTypes: array_values(array_diff(Resolver::VALUE_TYPES, [LiveProp::class])));
+        $valueTypes = array_diff(Resolver::VALUE_TYPES, [LiveProp::class]);
+        $lazyTypes = array_values($valueTypes);
+
+        parent::__construct(customLazyTypes: $lazyTypes);
     }
 
     protected function classPropertyProcessors(): array

@@ -18,18 +18,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
     public function handle(SaveProfileDraftCommand $command): int
     {
         $draft = ProfileDraft::findLockedForProfile($command->profile);
-        $saved = $draft->sourceAt($command->expectedRevision);
-        $working = $draft->workingSource();
-
-        if ($command->expectedWorkingVersion !== null) {
-            $draft->assertWorkingVersion($command->expectedWorkingVersion);
-
-            if ($command->source->toArray() !== $working->toArray()) {
-                throw ProfileDraftRefused::changedText();
-            }
-        } elseif ($saved->toArray() !== $working->toArray()) {
-            throw ProfileDraftRefused::changedText();
-        }
+        $this->assertUnchanged($draft, $command);
 
         $author = $command->dispatchedBy();
 
@@ -45,5 +34,21 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $draft->keepRevision($revision);
 
         return $revision->revision;
+    }
+
+    private function assertUnchanged(ProfileDraft $draft, SaveProfileDraftCommand $command): void
+    {
+        $saved = $draft->sourceAt($command->expectedRevision);
+        $working = $draft->workingSource();
+
+        if ($command->expectedWorkingVersion !== null) {
+            $draft->assertWorkingVersion($command->expectedWorkingVersion);
+
+            if ($command->source->toArray() !== $working->toArray()) {
+                throw ProfileDraftRefused::changedText();
+            }
+        } elseif ($saved->toArray() !== $working->toArray()) {
+            throw ProfileDraftRefused::changedText();
+        }
     }
 }

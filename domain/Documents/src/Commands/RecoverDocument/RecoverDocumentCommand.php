@@ -10,7 +10,7 @@ use App\Bus\Command;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Policies\DocumentAdministrationPolicy;
+use Domain\Documents\Policies\DocumentPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
@@ -20,7 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends Command<CloseResult>
  */
-#[Authorize(DocumentAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(DocumentPolicy::class, AccessType::AdministerDocuments)]
 final readonly class RecoverDocumentCommand extends Command
 {
     public function __construct(

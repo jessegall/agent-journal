@@ -88,19 +88,7 @@ final class SkillRevision extends JournalModel implements ReadableModel
         string|null $sourceDigest,
     ): self {
         $skillRevision = new self();
-        $skillRevision->skill_id = $skill->id;
-        $skillRevision->revision = self::resolveNextRevision($skill);
-        $skillRevision->name = $draft->name;
-        $skillRevision->description = $draft->description;
-        $sections = array_map(fn (SectionDraft $section) => $section->toSection(), $draft->sections);
-        $skillRevision->sections = SkillSection::collect($sections, DataCollection::class);
-        $skillRevision->condition = StoredConditionData::from($condition->toArray());
-        $skillRevision->condition_version = self::CONDITION_VERSION;
-        $skillRevision->author_type = $author->type;
-        $skillRevision->author_id = $author->id;
-        $skillRevision->source_key = $sourceKey;
-        $skillRevision->source_digest = $sourceDigest;
-        $skillRevision->input_digest = $draft->digest();
+        $skillRevision->prepare($skill, $draft, $condition, $author, $sourceKey, $sourceDigest);
         $skillRevision->save();
 
         return $skillRevision;
@@ -160,6 +148,29 @@ final class SkillRevision extends JournalModel implements ReadableModel
         return new SkillDraft($this->name, $this->description, $sections, $this->condition->toJson());
     }
 
+    private function prepare(
+        Skill $skill,
+        SkillDraft $draft,
+        SkillCondition $condition,
+        ActorReference $author,
+        string|null $sourceKey,
+        string|null $sourceDigest,
+    ): void {
+        $this->skill_id = $skill->id;
+        $this->revision = self::resolveNextRevision($skill);
+        $this->name = $draft->name;
+        $this->description = $draft->description;
+        $sections = array_map(fn (SectionDraft $section) => $section->toSection(), $draft->sections);
+        $this->sections = SkillSection::collect($sections, DataCollection::class);
+        $this->condition = StoredConditionData::from($condition->toArray());
+        $this->condition_version = self::CONDITION_VERSION;
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
+        $this->source_key = $sourceKey;
+        $this->source_digest = $sourceDigest;
+        $this->input_digest = $draft->digest();
+    }
+
     // ----------[ Queries ]----------
 
     public static function findCurrentOf(Skill $skill): self
@@ -175,7 +186,9 @@ final class SkillRevision extends JournalModel implements ReadableModel
      */
     public static function findCurrentOfEach(array $skills): array
     {
-        $ids = array_values(array_filter(array_map(fn (Skill $skill) => $skill->current_revision_id, $skills)));
+        $revisionIds = array_map(fn (Skill $skill) => $skill->current_revision_id, $skills);
+        $currentIds = array_filter($revisionIds);
+        $ids = array_values($currentIds);
 
         if ($ids === []) {
             return [];

@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Processes\Data\CleanPreview;
-use App\Shell\Policies\ProcessAdministrationPolicy;
+use App\Processes\Policies\ProcessPolicy;
 
 /**
  * A user removes the stored output of ended runs, after seeing a preview of what goes; their segments say the output
@@ -16,7 +16,7 @@ use App\Shell\Policies\ProcessAdministrationPolicy;
  *
  * @extends Command<CleanPreview>
  */
-#[Authorize(ProcessAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class CleanProcessOutputCommand extends Command
 {
     /**

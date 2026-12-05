@@ -36,16 +36,11 @@ final readonly class CommentWriter
         string $submissionKey,
         ActorReference $actor,
     ): string {
-        $target = $this->records->requireReadable($targetIdentity);
-
-        if (! $target instanceof Commentable) {
-            throw TargetNotCommentable::for($targetIdentity->type);
-        }
+        $target = $this->commentable($targetIdentity);
 
         $body = MarkdownText::comment($text);
-        $author = $actor;
         $digest = self::digestOf($targetIdentity, $subject, $body);
-        $earlier = Comment::query()->submittedAs($author, $submissionKey)->first();
+        $earlier = Comment::query()->submittedAs($actor, $submissionKey)->first();
 
         if ($earlier !== null) {
             if ($earlier->submission_hash === $digest) {
@@ -55,14 +50,37 @@ final readonly class CommentWriter
             throw SubmissionKeyConflict::for($submissionKey);
         }
 
-        $comment = Comment::create($target, $author, $body, $submissionKey, $digest);
+        $comment = Comment::create($target, $actor, $body, $submissionKey, $digest);
 
-        if ($subject instanceof TextRange) {
-            $version = self::textOf($target, $targetIdentity)->textVersion($subject->version);
-            $comment->setRelation('anchor', CommentAnchor::create($comment, $subject->anchorIn($version)));
-        }
+        $this->attachAnchor($comment, $target, $targetIdentity, $subject);
 
         return $comment->id;
+    }
+
+    private function commentable(RecordIdentity $targetIdentity): Model&Commentable
+    {
+        $target = $this->records->requireReadable($targetIdentity);
+
+        if (! $target instanceof Commentable) {
+            throw TargetNotCommentable::for($targetIdentity->type);
+        }
+
+        return $target;
+    }
+
+    private function attachAnchor(
+        Comment $comment,
+        Model $target,
+        RecordIdentity $targetIdentity,
+        WholeRecord|TextRange $subject,
+    ): void {
+        if ($subject instanceof TextRange) {
+            $content = self::textOf($target, $targetIdentity);
+            $version = $content->textVersion($subject->version);
+            $location = $subject->anchorIn($version);
+            $anchor = CommentAnchor::create($comment, $location);
+            $comment->setRelation('anchor', $anchor);
+        }
     }
 
     private static function textOf(Model $target, RecordIdentity $targetIdentity): TextContent

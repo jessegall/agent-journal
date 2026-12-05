@@ -74,7 +74,8 @@ final readonly class AccountList
 
         $signedInAccounts = array_values($signedIn);
 
-        $defaults = array_values(array_filter($signedInAccounts, fn (Account $account) => $account->is_start_default));
+        $defaultAccounts = array_filter($signedInAccounts, fn (Account $account) => $account->is_start_default);
+        $defaults = array_values($defaultAccounts);
 
         return $defaults[0] ?? $signedInAccounts[0] ?? null;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CreateDocument;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Sessions\Contracts\SessionProvenance;
@@ -38,6 +39,24 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
         $document = Document::create($actor, $command->owner());
 
+        $this->publishInitialRevision($document, $command, $actor, $body);
+
+        $this->recordProvenance($document);
+        $source = new RecordIdentity($document->getMorphClass(), $document->id);
+
+        foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {
+            yield new LinkRecordsCommand($source, $target);
+        }
+
+        return new CreatedRecord($document->id, $document->number, 'doc');
+    }
+
+    private function publishInitialRevision(
+        Document $document,
+        CreateDocumentCommand $command,
+        ActorReference $actor,
+        string $body,
+    ): void {
         $title = trim($command->title);
         $abstract = trim($command->abstract);
 
@@ -53,15 +72,12 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
         );
 
         $document->startWith($documentRevision);
+    }
 
+    private function recordProvenance(Document $document): void
+    {
         $this->provenance->record($document);
-        $this->provenance->record(DocumentRevision::findCurrentOf($document));
-        $source = new RecordIdentity($document->getMorphClass(), $document->id);
-
-        foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {
-            yield new LinkRecordsCommand($source, $target);
-        }
-
-        return new CreatedRecord($document->id, $document->number, 'doc');
+        $revision = DocumentRevision::findCurrentOf($document);
+        $this->provenance->record($revision);
     }
 }

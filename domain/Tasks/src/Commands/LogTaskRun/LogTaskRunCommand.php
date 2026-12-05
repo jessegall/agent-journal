@@ -10,7 +10,7 @@ use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use App\Scripts\Contracts\ScriptAvailable;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Policies\TaskPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -18,7 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  *
  * @extends Command<string>
  */
-#[Authorize(TaskRunPolicy::class, AccessType::Edit)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
 final readonly class LogTaskRunCommand extends Command implements RecordCommand, ScriptAvailable
 {
     public function __construct(

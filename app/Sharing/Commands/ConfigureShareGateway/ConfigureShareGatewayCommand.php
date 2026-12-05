@@ -18,8 +18,8 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
  *
  * @extends Command<GatewayConfiguration>
  */
-#[Authorize(SharingPolicy::class, AccessType::Create)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
+#[Authorize(SharingPolicy::class, AccessType::CreateShares)]
 final readonly class ConfigureShareGatewayCommand extends Command
 {
     /**

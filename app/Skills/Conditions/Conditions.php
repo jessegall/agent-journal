@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Agents\Enums\AccessType;
-use App\Assignments\Policies\AssignmentRecipientPolicy;
+use App\Assignments\Policies\AssignmentPolicy;
 use App\Drivers\Data\DriverKey;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
@@ -35,7 +35,7 @@ final class Conditions
      */
     public static function dispatchesWork(): Grants
     {
-        return self::granted(new AccessRequirement(AssignmentRecipientPolicy::class, AccessType::Delegate));
+        return self::granted(new AccessRequirement(AssignmentPolicy::class, AccessType::Delegate));
     }
 
     public static function profiles(ProfileKey ...$keys): Profiles

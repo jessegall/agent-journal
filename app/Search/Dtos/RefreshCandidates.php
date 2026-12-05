@@ -71,6 +71,8 @@ final class RefreshCandidates extends Dto
     {
         $ids = array_map(fn (HitIdentity $candidate) => $candidate->recordId, $this->candidates);
 
-        return array_values(array_unique($ids));
+        $unique = array_unique($ids);
+
+        return array_values($unique);
     }
 }

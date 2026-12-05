@@ -67,13 +67,7 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
         string $digest,
     ): self {
         $comment = new self();
-        $comment->body = $body;
-        $comment->submission_key = $key;
-        $comment->submission_hash = $digest;
-        $comment->target_type = $target->getMorphClass();
-        $comment->target_id = (string) $target->getKey();
-        $comment->author_type = $author->type;
-        $comment->author_id = $author->id;
+        $comment->setSubmission($target, $author, $body, $key, $digest);
 
         $comment->saveAndAssert();
         $comment->raise(new CommentPosted($comment->id, $comment->target));
@@ -156,6 +150,24 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
     private function assertUnedited(): never
     {
         throw CommentImmutable::for($this->id);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setSubmission(
+        Model&Commentable $target,
+        ActorReference $author,
+        string $body,
+        string $key,
+        string $digest,
+    ): void {
+        $this->body = $body;
+        $this->submission_key = $key;
+        $this->submission_hash = $digest;
+        $this->target_type = $target->getMorphClass();
+        $this->target_id = (string) $target->getKey();
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
     }
 
     // ----------[ Queries ]----------

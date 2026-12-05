@@ -30,7 +30,9 @@ final class ExitPolicy extends Data
     {
         $statuses = array_map(fn (ExitBranch $branch) => $branch->status, $branches);
 
-        if (count($statuses) !== count(array_unique($statuses))) {
+        $unique = array_unique($statuses);
+
+        if (count($statuses) !== count($unique)) {
             throw VerificationContractInvalid::field('exits', 'each exit status is listed once');
         }
 

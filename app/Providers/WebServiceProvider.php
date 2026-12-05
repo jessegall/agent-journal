@@ -83,32 +83,11 @@ final class WebServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AgentConversationOpening::class, NoAgentConversationOpening::class);
-        $this->app->bind(NavigationRecordsContract::class, NavigationRecords::class);
-        $this->app->bind(RecordMenusContract::class, RecordMenus::class);
-        $this->app->singleton(DraftBuilders::class);
-        $this->app->alias(DraftBuilders::class, DraftProducersContract::class);
-        $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
-        $this->app->bind(ProtectedViewsContract::class, ProtectedViews::class);
-        $this->app->bind(LivePagePropsContract::class, LivePageProps::class);
+        $this->bindPageReads();
 
-        $this->app->bind(InstallationFaults::class, $this->installationFaults(...));
+        $this->bindPageAccess();
 
-        $this->app->bind(ClientOwnerAvailabilityContract::class, ClientOwnerAvailability::class);
-        $this->app->bind(SettingsAccessPolicy::class, OwnerSettingsAccess::class);
-        $this->app->bind(AutoAssignmentAccess::class, OwnerAutoAssignmentAccess::class);
-
-        $this->app->singleton(
-            ClientDeclarations::class,
-            fn ($app) => ClientDeclarations::check(
-                $app->make(DomainRegistry::class)->clientOwners(...CorePages::declarations()),
-            ),
-        );
-
-        $this->app->bind(DeclaredPagesContract::class, DeclaredPages::class);
-        $this->app->bind(AddressRoutesContract::class, AddressRoutes::class);
-
-        // Inertia's page check reads the declared components, and the guest layout through its usual finder.
-        $this->app->bind('inertia.view-finder', $this->pageComponents(...));
+        $this->bindPageDeclarations();
     }
 
     public function boot(
@@ -130,27 +109,11 @@ final class WebServiceProvider extends ServiceProvider
         $this->renderRefusals($exceptions);
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));
 
-        $this->loadCoreRoutes('web/web.php');
-
-        foreach ([
-            'web',
-            'connections',
-            'processes',
-            'profiles',
-            'scripts',
-            'settings',
-            'setups',
-            'sharing',
-        ] as $area) {
-            $this->loadCoreRoutes("{$area}/pages.php");
-        }
+        $this->loadWebPages();
 
         $this->commands([GenerateClientManifest::class]);
 
-        // The channel sign-in runs behind the same session, sign-in and user checks as every page.
-        $broadcast->routes(['middleware' => ['web', 'auth', 'journal.user']]);
-
-        $broadcast->channel(UserChannel::PATTERN, UserChannel::class);
+        $this->registerPresenceBroadcast($broadcast);
 
         $events->listen(JobProcessing::class, [PageChangeBroadcastLog::class, 'record']);
     }
@@ -298,5 +261,67 @@ final class WebServiceProvider extends ServiceProvider
         $fields = array_map(fn (array $messages) => (string) reset($messages), $refused->errors());
 
         return $this->refusalReply('invalid-input', $refused->getMessage(), $fields, 422);
+    }
+
+    private function bindPageReads(): void
+    {
+        $this->app->bind(NavigationRecordsContract::class, NavigationRecords::class);
+        $this->app->bind(RecordMenusContract::class, RecordMenus::class);
+        $this->app->singleton(DraftBuilders::class);
+        $this->app->alias(DraftBuilders::class, DraftProducersContract::class);
+        $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
+        $this->app->bind(ProtectedViewsContract::class, ProtectedViews::class);
+        $this->app->bind(LivePagePropsContract::class, LivePageProps::class);
+    }
+
+    private function bindPageAccess(): void
+    {
+        $this->app->bind(InstallationFaults::class, $this->installationFaults(...));
+
+        $this->app->bind(ClientOwnerAvailabilityContract::class, ClientOwnerAvailability::class);
+        $this->app->bind(SettingsAccessPolicy::class, OwnerSettingsAccess::class);
+        $this->app->bind(AutoAssignmentAccess::class, OwnerAutoAssignmentAccess::class);
+    }
+
+    private function bindPageDeclarations(): void
+    {
+        $this->app->singleton(
+            ClientDeclarations::class,
+            fn ($app) => ClientDeclarations::check(
+                $app->make(DomainRegistry::class)->clientOwners(...CorePages::declarations()),
+            ),
+        );
+
+        $this->app->bind(DeclaredPagesContract::class, DeclaredPages::class);
+        $this->app->bind(AddressRoutesContract::class, AddressRoutes::class);
+
+        // Inertia's page check reads the declared components, and the guest layout through its usual finder.
+        $this->app->bind('inertia.view-finder', $this->pageComponents(...));
+    }
+
+    private function loadWebPages(): void
+    {
+        $this->loadCoreRoutes('web/web.php');
+
+        foreach ([
+            'web',
+            'connections',
+            'processes',
+            'profiles',
+            'scripts',
+            'settings',
+            'setups',
+            'sharing',
+        ] as $area) {
+            $this->loadCoreRoutes("{$area}/pages.php");
+        }
+    }
+
+    private function registerPresenceBroadcast(BroadcastManager $broadcast): void
+    {
+        // The channel sign-in runs behind the same session, sign-in and user checks as every page.
+        $broadcast->routes(['middleware' => ['web', 'auth', 'journal.user']]);
+
+        $broadcast->channel(UserChannel::PATTERN, UserChannel::class);
     }
 }

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Policies;
+
+use App\Access\Contracts\Policy;
+use App\Agents\Enums\AccessType;
+use App\Profiles\Models\Profile;
+
+/** Grants for profile drafts, checks and administration. */
+final readonly class ProfilePolicy implements Policy
+{
+    public const array EDITOR_ACCESSES = [
+        AccessType::Read,
+        AccessType::Edit,
+        AccessType::Create,
+        AccessType::Execute,
+        AccessType::Test,
+    ];
+
+    public const array OWNER_ACCESSES = [
+        AccessType::ConfigureAgentStart,
+        AccessType::AdministerProfiles,
+    ];
+
+    public static function model(): string
+    {
+        return Profile::class;
+    }
+}

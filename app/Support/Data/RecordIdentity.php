@@ -93,7 +93,9 @@ final class RecordIdentity extends Data implements Identifiable
      */
     public static function among(array $records, array $found): array
     {
-        return array_values(array_filter($records, fn (self $record) => in_array($record->id, $found, true)));
+        $matching = array_filter($records, fn (self $record) => in_array($record->id, $found, true));
+
+        return array_values($matching);
     }
 
     /**

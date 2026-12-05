@@ -88,19 +88,7 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
         array $candidateRules,
     ): self {
         $permit = new self();
-        $permit->project_id = $project->id;
-        $permit->working_folder = $line->workingFolder;
-        $permit->source_line = $line->line;
-        $permit->source_digest = hash('sha256', $line->line);
-        $permit->classification_digest = $line->classificationDigest;
-        $permit->approved_classes = $line->approvedClasses;
-        $permit->runner_type = $runner->type;
-        $permit->runner_id = $runner->id;
-        $permit->byte_cap = $limits->byteCap;
-        $permit->seconds_cap = $limits->secondsCap;
-        $permit->expires_at = CarbonImmutable::now()->addMinutes($limits->minutesValid);
-        $permit->shell_request_id = $request?->id;
-        $permit->candidate_rules = ShellRule::collect($candidateRules, DataCollection::class);
+        $permit->setPermit($project, $line, $runner, $limits, $request, $candidateRules);
         $permit->save();
 
         return $permit;
@@ -183,6 +171,32 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
     protected function sampling(Builder $query, ShellRequest $request): void
     {
         $query->where('shell_request_id', $request->id)->whereNotNull('process_run_id');
+    }
+
+    /**
+     * @param  list<ShellRule>  $candidateRules
+     */
+    private function setPermit(
+        Project $project,
+        PermittedLine $line,
+        ActorReference $runner,
+        PermitLimits $limits,
+        ShellRequest|null $request,
+        array $candidateRules,
+    ): void {
+        $this->project_id = $project->id;
+        $this->working_folder = $line->workingFolder;
+        $this->source_line = $line->line;
+        $this->source_digest = hash('sha256', $line->line);
+        $this->classification_digest = $line->classificationDigest;
+        $this->approved_classes = $line->approvedClasses;
+        $this->runner_type = $runner->type;
+        $this->runner_id = $runner->id;
+        $this->byte_cap = $limits->byteCap;
+        $this->seconds_cap = $limits->secondsCap;
+        $this->expires_at = CarbonImmutable::now()->addMinutes($limits->minutesValid);
+        $this->shell_request_id = $request?->id;
+        $this->candidate_rules = ShellRule::collect($candidateRules, DataCollection::class);
     }
 
     // ----------[ Scopes ]----------

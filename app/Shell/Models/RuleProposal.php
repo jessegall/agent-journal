@@ -103,18 +103,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
         }
 
         $proposal = new self();
-        $proposal->project_id = $project->id;
-        $proposal->scope = $proposed->rule->scope;
-        $proposal->shell_request_id = $replies?->id;
-        $proposal->program = $proposed->rule->programFamily();
-        $proposal->operation = $proposed->rule->operation();
-        $proposal->status = ProposalStatus::Draft;
-        $proposal->author_type = $author->type;
-        $proposal->author_id = $author->id;
-        $proposal->request_id = $requestId;
-        $proposal->payload_digest = $proposed->digest();
-        $proposal->replaces = RuleReference::collect($proposed->rule->replaces, DataCollection::class);
-        $proposal->current_revision = 0;
+        $proposal->setDraft($project, $author, $requestId, $proposed, $replies);
         $proposal->saveAndAssert();
 
         return $proposal;
@@ -284,6 +273,27 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
 
         $this->status = $status;
         $this->save();
+    }
+
+    private function setDraft(
+        Project $project,
+        ActorReference $author,
+        string $requestId,
+        ProposedRule $proposed,
+        ShellRequest|null $replies,
+    ): void {
+        $this->project_id = $project->id;
+        $this->scope = $proposed->rule->scope;
+        $this->shell_request_id = $replies?->id;
+        $this->program = $proposed->rule->programFamily();
+        $this->operation = $proposed->rule->operation();
+        $this->status = ProposalStatus::Draft;
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
+        $this->request_id = $requestId;
+        $this->payload_digest = $proposed->digest();
+        $this->replaces = RuleReference::collect($proposed->rule->replaces, DataCollection::class);
+        $this->current_revision = 0;
     }
 
     // ----------[ Queries ]----------

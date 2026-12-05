@@ -26,7 +26,9 @@ final readonly class ShellValueSources
     {
         $sources = array_map($this->make(...), $this->registry->sources());
 
-        return array_merge([], ...array_map($this->propsOf(...), $sources));
+        $props = array_map($this->propsOf(...), $sources);
+
+        return array_merge([], ...$props);
     }
 
     /**

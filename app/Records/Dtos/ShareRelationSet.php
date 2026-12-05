@@ -80,6 +80,9 @@ final class ShareRelationSet extends Dto
             fn (ShareRelation $relation) => $relation->type === ShareRelationType::Linked,
         );
 
-        return array_values(array_unique(array_map(fn (ShareRelation $relation) => $relation->capability, $linked)));
+        $capabilities = array_map(fn (ShareRelation $relation) => $relation->capability, $linked);
+        $unique = array_unique($capabilities);
+
+        return array_values($unique);
     }
 }

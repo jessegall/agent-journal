@@ -7,14 +7,14 @@ namespace App\Shell\Commands\RetireShellRule;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Shell\Policies\ProcessAdministrationPolicy;
+use App\Processes\Policies\ProcessPolicy;
 
 /**
  * A project owner retires an active rule at the revision they expect; processes already started are untouched.
  *
  * @extends Command<string>
  */
-#[Authorize(ProcessAdministrationPolicy::class, AccessType::Edit)]
+#[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
 final readonly class RetireShellRuleCommand extends Command
 {
     public function __construct(

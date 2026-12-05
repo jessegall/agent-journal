@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ConfigureShareGateway;
 
 use App\Access\Contracts\SharePolicy;
+use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
@@ -40,17 +41,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
     public function handle(ConfigureShareGatewayCommand $command): Generator
     {
         $owner = $command->dispatchedBy();
-        $this->policy->assertEditor($owner);
-
-        if (! $this->gateways->has($command->gatewayKey)) {
-            throw UnknownShareGateway::forKey($command->gatewayKey);
-        }
-
-        foreach ($command->secretReferences as $reference) {
-            if (! $this->secrets->has($reference)) {
-                throw GatewaySecretRefused::missing($reference);
-            }
-        }
+        $this->assertConfigurable($command, $owner);
 
         $settings = new GatewaySettings(
             $command->gatewayKey,
@@ -71,6 +62,21 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
         yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'configured');
 
-        return $configuration->toConfiguration;
+        return $configuration->to_configuration;
+    }
+
+    private function assertConfigurable(ConfigureShareGatewayCommand $command, ActorReference $owner): void
+    {
+        $this->policy->assertEditor($owner);
+
+        if (! $this->gateways->has($command->gatewayKey)) {
+            throw UnknownShareGateway::forKey($command->gatewayKey);
+        }
+
+        foreach ($command->secretReferences as $reference) {
+            if (! $this->secrets->has($reference)) {
+                throw GatewaySecretRefused::missing($reference);
+            }
+        }
     }
 }

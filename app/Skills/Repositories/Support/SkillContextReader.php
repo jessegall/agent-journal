@@ -66,7 +66,9 @@ final readonly class SkillContextReader
     {
         $labels = $this->agents->labelsFor(array_map(fn (Agent $agent) => $agent->id, $agents));
 
-        return array_values(array_filter($agents, fn (Agent $agent) => isset($labels[$agent->id])));
+        $visible = array_filter($agents, fn (Agent $agent) => isset($labels[$agent->id]));
+
+        return array_values($visible);
     }
 
     /**

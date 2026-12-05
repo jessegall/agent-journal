@@ -46,7 +46,7 @@ use Domain\Tasks\Exceptions\CandidateLimitInvalid;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
-use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskDetailsFactory;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
@@ -83,8 +83,8 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(TaskPolicy::class)]
 #[UseFactory(TaskFactory::class)]
-#[UsePolicy(TaskRunPolicy::class)]
 final class Task extends JournalModel implements
     Assignable,
     Commentable,
@@ -464,7 +464,8 @@ final class Task extends JournalModel implements
             return [];
         }
 
-        $unique = array_values(array_unique($ids));
+        $distinct = array_unique($ids);
+        $unique = array_values($distinct);
 
         // Whole rows, as each one is read through its Resource.
         return self::query()->whereKey($unique)->get()->keyBy('id')->all();

@@ -42,7 +42,8 @@ final class TimingVerdict extends Dto
 
     public function reason(): AgentText
     {
-        $tasks = implode(', ', array_map(fn (int $task) => "task {$task}", $this->unfinishedTasks));
+        $taskNames = array_map(fn (int $task) => "task {$task}", $this->unfinishedTasks);
+        $tasks = implode(', ', $taskNames);
 
         return AgentText::of(
             'core.shell.phase_timing',

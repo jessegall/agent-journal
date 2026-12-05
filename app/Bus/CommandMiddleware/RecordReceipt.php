@@ -48,6 +48,20 @@ final readonly class RecordReceipt implements CommandMiddleware
             $this->key->markReceiptTaken();
         }
 
+        return $this->runWithReceipt($call, $key, $next);
+    }
+
+    private function key(ReceiptPartition|null $partition, CommandCall $call): string|null
+    {
+        if ($partition === null) {
+            return $this->key->keyOfCurrentCommand();
+        }
+
+        return $this->key->partitionKeyFor($partition->of($call->command()));
+    }
+
+    private function runWithReceipt(CommandCall $call, string $key, Closure $next): mixed
+    {
         $caller = $this->callers->forCommand($call->name(), $call->actor());
         $receipt = ShellReceipt::findLockedFor($caller, $call->name(), $key);
 
@@ -65,14 +79,5 @@ final readonly class RecordReceipt implements CommandMiddleware
         $receipt->complete($commandReply);
 
         return $commandReply;
-    }
-
-    private function key(ReceiptPartition|null $partition, CommandCall $call): string|null
-    {
-        if ($partition === null) {
-            return $this->key->keyOfCurrentCommand();
-        }
-
-        return $this->key->partitionKeyFor($partition->of($call->command()));
     }
 }

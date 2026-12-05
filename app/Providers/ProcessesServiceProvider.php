@@ -35,7 +35,6 @@ use App\Processes\Support\RunPresentationCodec;
 use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRules;
-use App\Shell\Policies\ProcessAdministrationPolicy;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProjectRules;
 use App\Shell\ShellRuleRegistry;
@@ -58,22 +57,9 @@ final class ProcessesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(StoredOutputContract::class, StoredOutput::class);
-        $this->app->scoped(ShellCommandParserContract::class, ShellCommandParser::class);
-        $this->app->singleton(TreeParser::class);
-        $this->app->scoped(CommandClassifierContract::class, CommandClassifier::class);
-        $this->app->scoped(ProjectRules::class);
-        $this->app->scoped(ActiveRules::class);
-        $this->app->scoped(ShellAdmissionContract::class, ShellAdmission::class);
+        $this->bindShellAdmission();
 
-        // A Closure parameter is built by its type, so the binding names Closure, not the parameter.
-        $this->app->when(ShellAdmission::class)
-            ->needs(Closure::class)
-            ->give(self::classifierResolver(...));
-
-        $this->app->scoped(VerificationTiming::class, OpenTiming::class);
-        $this->app->scoped(ReceiptPublisher::class);
-        $this->app->scoped(ResultReceiptsContract::class, ResultReceipts::class);
-        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunRepository::class);
+        $this->bindProcessReads();
 
         $this->app->when(CommandClassifier::class)
             ->needs(ShellRuleRegistry::class)
@@ -97,29 +83,11 @@ final class ProcessesServiceProvider extends ServiceProvider
         $deadline->seconds();
         $notificationTargets->register(RunNotificationTargetQuery::KEY, RunNotificationTargetQuery::class);
 
-        $policies->register('Core', new PolicyDefinition(
-            ProcessPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Execute, AccessType::Test],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(
-            ProcessAdministrationPolicy::class,
-            [AccessType::Create, AccessType::Edit, AccessType::Test],
-        ));
-
-        $systemEntries->allow(WatchedRunReport::ENTRY, ProcessPolicy::class);
+        $this->registerProcessPolicies($policies, $systemEntries);
 
         RequiredServices::assertBound($this->app);
 
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('process:reconcile')->everyMinute(),
-        );
-
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('process:catch-up-readers')->everyMinute(),
-        );
+        $this->scheduleProcessMaintenance();
 
         $this->loadCoreRoutes('processes/processes.php');
 
@@ -132,5 +100,56 @@ final class ProcessesServiceProvider extends ServiceProvider
     private static function classifierResolver(Application $app): Closure
     {
         return fn () => $app->make(CommandClassifierContract::class);
+    }
+
+    private function bindShellAdmission(): void
+    {
+        $this->app->scoped(ShellCommandParserContract::class, ShellCommandParser::class);
+        $this->app->singleton(TreeParser::class);
+        $this->app->scoped(CommandClassifierContract::class, CommandClassifier::class);
+        $this->app->scoped(ProjectRules::class);
+        $this->app->scoped(ActiveRules::class);
+        $this->app->scoped(ShellAdmissionContract::class, ShellAdmission::class);
+
+        // A Closure parameter is built by its type, so the binding names Closure, not the parameter.
+        $this->app->when(ShellAdmission::class)
+            ->needs(Closure::class)
+            ->give(self::classifierResolver(...));
+    }
+
+    private function bindProcessReads(): void
+    {
+        $this->app->scoped(VerificationTiming::class, OpenTiming::class);
+        $this->app->scoped(ReceiptPublisher::class);
+        $this->app->scoped(ResultReceiptsContract::class, ResultReceipts::class);
+        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunRepository::class);
+    }
+
+    private function registerProcessPolicies(PolicyCatalogue $policies, SystemEntryPolicies $entries): void
+    {
+        $policies->register('Core', new PolicyDefinition(
+            ProcessPolicy::class,
+            [
+                ...ProcessPolicy::RUN_ACCESSES,
+                AccessType::ConfigureProcesses,
+                AccessType::AdministerProcesses,
+                AccessType::VerifyRestoredOutput,
+            ],
+        ));
+
+        $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
+    }
+
+    private function scheduleProcessMaintenance(): void
+    {
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule->command('process:reconcile')->everyMinute(),
+        );
+
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule->command('process:catch-up-readers')->everyMinute(),
+        );
     }
 }

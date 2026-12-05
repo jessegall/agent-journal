@@ -17,6 +17,9 @@ final readonly class SkillSearch implements ItemSearch
     {
         $text = "{$item->key} {$item->description}";
 
-        return str_contains(mb_strtolower($text), mb_strtolower($words));
+        $lowerText = mb_strtolower($text);
+        $lowerWords = mb_strtolower($words);
+
+        return str_contains($lowerText, $lowerWords);
     }
 }

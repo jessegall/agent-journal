@@ -62,13 +62,7 @@ final class RecordSettlement extends JournalModel implements ReadableModel
         int|null $revisionNumber,
     ): self {
         $recordSettlement = new self();
-        $recordSettlement->parent_type = $parentType;
-        $recordSettlement->parent_id = $parentId;
-        $recordSettlement->actor_type = $actor->actorType();
-        $recordSettlement->actor_id = $actor->actorId();
-        $recordSettlement->reason = $reason;
-        $recordSettlement->revision_number = $revisionNumber;
-        $recordSettlement->settled_at = CarbonImmutable::now();
+        $recordSettlement->setSettlement($parentType, $parentId, $actor, $reason, $revisionNumber);
         $recordSettlement->save();
 
         return $recordSettlement;
@@ -104,6 +98,24 @@ final class RecordSettlement extends JournalModel implements ReadableModel
     private function assertUnedited(): never
     {
         throw RecordImmutable::for('settlement');
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setSettlement(
+        string $parentType,
+        string $parentId,
+        Actor $actor,
+        string $reason,
+        int|null $revisionNumber,
+    ): void {
+        $this->parent_type = $parentType;
+        $this->parent_id = $parentId;
+        $this->actor_type = $actor->actorType();
+        $this->actor_id = $actor->actorId();
+        $this->reason = $reason;
+        $this->revision_number = $revisionNumber;
+        $this->settled_at = CarbonImmutable::now();
     }
 
     // ----------[ Scopes ]----------

@@ -11,7 +11,6 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
-use Domain\Tasks\Policies\TaskPolicy;
 
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
@@ -28,9 +27,9 @@ final readonly class TaskWaitGuard
      */
     public function canChange(Task $task): bool
     {
-        $allowed = $this->authorizer->filterActions(TaskPolicy::class, $task, [AccessType::Edit]);
+        $canEdit = $this->authorizer->isAuthorized($task, AccessType::Edit);
 
-        return ! $task->status->hasEnded() && in_array(AccessType::Edit, $allowed, true);
+        return $canEdit && ! $task->status->hasEnded();
     }
 
     /**
@@ -94,21 +93,45 @@ final readonly class TaskWaitGuard
 
         while ($lastShown !== []) {
             $prerequisiteIds = TaskWait::resolvePrerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED);
-            $next = array_values(array_filter($prerequisiteIds, fn (string $id) => ! isset($seen[$id])));
+            $next = $this->notSeenYet($prerequisiteIds, $seen);
 
-            if (in_array($dependent->id, $next, true)) {
-                throw TaskWaitRefused::wouldCycle($dependent->number, $prerequisite->number);
-            }
+            $this->assertNotCycling($dependent, $prerequisite, $next);
 
             foreach ($next as $id) {
                 $seen[$id] = true;
             }
 
-            if (count($seen) > self::MOST_TASKS_WALKED) {
-                throw TaskWaitRefused::tooDeep($dependent->number);
-            }
+            $this->assertNotTooDeep($dependent, $seen);
 
             $lastShown = $next;
+        }
+    }
+
+    /**
+     * @param  list<string>  $prerequisiteIds
+     * @param  array<string, true>  $seen
+     * @return list<string>
+     */
+    private function notSeenYet(array $prerequisiteIds, array $seen): array
+    {
+        $unseen = array_filter($prerequisiteIds, fn (string $id) => ! isset($seen[$id]));
+
+        return array_values($unseen);
+    }
+
+    /** @param list<string> $next */
+    private function assertNotCycling(Task $dependent, Task $prerequisite, array $next): void
+    {
+        if (in_array($dependent->id, $next, true)) {
+            throw TaskWaitRefused::wouldCycle($dependent->number, $prerequisite->number);
+        }
+    }
+
+    /** @param array<string, true> $seen */
+    private function assertNotTooDeep(Task $dependent, array $seen): void
+    {
+        if (count($seen) > self::MOST_TASKS_WALKED) {
+            throw TaskWaitRefused::tooDeep($dependent->number);
         }
     }
 }

@@ -35,9 +35,9 @@ final readonly class RedirectFacts
      */
     public function factsOf(ShellNode $node): array
     {
-        return array_merge(
-            ...array_map(fn (Redirect $redirect) => $this->factsOfRedirect($node, $redirect), $node->redirects),
-        );
+        $redirectFacts = array_map(fn (Redirect $redirect) => $this->factsOfRedirect($node, $redirect), $node->redirects);
+
+        return array_merge(...$redirectFacts);
     }
 
     /**

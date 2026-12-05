@@ -69,7 +69,9 @@ final class PublicationLocation extends Dto
     {
         $lines = explode("\n", $text);
 
-        return implode("\n", array_slice($lines, $this->line - 1, self::EXCERPT_LINES));
+        $excerpt = array_slice($lines, $this->line - 1, self::EXCERPT_LINES);
+
+        return implode("\n", $excerpt);
     }
 
     /**

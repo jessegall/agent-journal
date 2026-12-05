@@ -70,14 +70,7 @@ final class ProfileDraft extends JournalModel implements ReadableModel
         }
 
         $draft = new self();
-        $draft->profile_key = $profile->key;
-        $draft->revision = 0;
-        $draft->working_version = 0;
-        $draft->settings_version = 0;
-        $draft->base_active_revision = null;
-        $draft->settings_draft = null;
-        // A draft never saved has no revision yet, so its source is read as none without a query.
-        $draft->setRelation('currentRevision', null);
+        $draft->setEmptyDraft($profile);
 
         return $draft;
     }
@@ -154,7 +147,8 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     {
         $source = $this->workingSource();
         $change->assertMatches($source->text);
-        $text = substr_replace($source->text, $change->after, $change->start, strlen($change->before));
+        $replacedLength = strlen($change->before);
+        $text = substr_replace($source->text, $change->after, $change->start, $replacedLength);
         $changed = $source->withText($text);
         $this->replaceWorkingSource($changed);
     }
@@ -176,11 +170,7 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     public function keepRevision(ProfileDraftRevision $revision): void
     {
         $source = $revision->script_source;
-        $working = $this->workingSource();
-
-        if ($source->toArray() !== $working->toArray()) {
-            $this->working_version++;
-        }
+        $this->countWorkingChange($source);
 
         $this->revision = $revision->revision;
         $this->current_revision_id = $revision->id;
@@ -262,6 +252,29 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     {
         if ($expected !== $this->revision) {
             throw ProfileDraftRefused::stale(ProfileKey::fromString($this->profile_key), $expected, $this->revision);
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setEmptyDraft(ProfileKey $profile): void
+    {
+        $this->profile_key = $profile->key;
+        $this->revision = 0;
+        $this->working_version = 0;
+        $this->settings_version = 0;
+        $this->base_active_revision = null;
+        $this->settings_draft = null;
+        // A draft never saved has no revision yet, so its source is read as none without a query.
+        $this->setRelation('currentRevision', null);
+    }
+
+    private function countWorkingChange(ScriptSource $source): void
+    {
+        $working = $this->workingSource();
+
+        if ($source->toArray() !== $working->toArray()) {
+            $this->working_version++;
         }
     }
 

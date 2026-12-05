@@ -50,22 +50,15 @@ final readonly class RetireAgentHandler implements CommandHandler
         // The exclusive lifecycle lock comes first, so a start of the same agent waits or is retried as a whole.
         $target = $this->lifecycle->lockExclusive($command->agentId);
         $caller = $command->dispatchedBy();
-        $this->assertRetirable($caller, $target);
 
-        if ($target->isRetired()) {
+        if (! $this->retireIfActive($target, $caller)) {
             return new AssignmentResult([], []);
         }
-
-        $this->sessions->holdChangeLock($target->id);
-        $target->retireAt(CarbonImmutable::now());
-        $this->endSessionsOf($target);
 
         // Under the lifecycle lock an enrollment of this agent either committed before and ends here, or is refused.
         yield new EndActorInboxParticipationCommand(ActorReference::of($target));
 
-        $assignee = AssigneeIdentity::of($target);
-
-        $released = $this->store->releaseAll($assignee);
+        $released = $this->releaseAssignments($target);
 
         if ($released->hasChanges()) {
             yield AssignmentsChanged::forChange($caller, AssignmentReason::Retired, $released)->afterCommit();
@@ -100,5 +93,27 @@ final readonly class RetireAgentHandler implements CommandHandler
             $locked = AgentSession::findLockedForUpdate($session->id);
             $this->stops->stop($locked);
         }
+    }
+
+    private function retireIfActive(Agent $target, ActorReference $caller): bool
+    {
+        $this->assertRetirable($caller, $target);
+
+        if ($target->isRetired()) {
+            return false;
+        }
+
+        $this->sessions->holdChangeLock($target->id);
+        $target->retireAt(CarbonImmutable::now());
+        $this->endSessionsOf($target);
+
+        return true;
+    }
+
+    private function releaseAssignments(Agent $target): AssignmentResult
+    {
+        $assignee = AssigneeIdentity::of($target);
+
+        return $this->store->releaseAll($assignee);
     }
 }

@@ -35,10 +35,7 @@ use App\Agents\Contracts\RunningTools as RunningToolsContract;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\ActivityPolicy;
-use App\Agents\Policies\AgentCleanupPolicy;
-use App\Agents\Policies\AgentDispatchSettingsPolicy;
 use App\Agents\Policies\AgentPolicy;
-use App\Agents\Policies\AgentTerminalControlPolicy;
 use App\Agents\Repositories\AgentRepository;
 use App\Agents\RequestSession;
 use App\Agents\RunningTools;
@@ -83,34 +80,16 @@ final class AgentsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
-        $this->app->bind(ActivityLogContract::class, ActivityLog::class);
-        $this->app->bind(AgentDriversContract::class, AgentDrivers::class);
-        $this->app->bind(ReadGrantContract::class, ReadGrant::class);
-        $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
-        $this->app->bind(RunningToolsContract::class, RunningTools::class);
+        $this->bindAgentReads();
 
-        $this->app->scoped(RequestSession::class, self::requestSession(...));
-
-        $this->app->alias(RequestSession::class, CurrentSession::class);
-        $this->app->alias(RequestSession::class, AgentCallContext::class);
-        $this->app->bindIf(DepartingInboxes::class, KeptInboxParticipation::class);
+        $this->bindSessionContext();
 
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
         $this->app->scoped(AgentAssignees::class);
         $this->app->bind(AgentAuthorityContract::class, AgentAuthority::class);
 
-        $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
-        $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
-
-        $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));
-        $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
-
-        $this->app->bind(
-            AgentClientSettings::class,
-            fn ($app) => $app->make(SessionTokenSourceContract::class)->forCurrentStart(),
-        );
+        $this->bindSessionAdmission();
 
     }
 
@@ -125,35 +104,13 @@ final class AgentsServiceProvider extends ServiceProvider
     ): void {
         $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
 
-        $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
+        $this->registerAgentPolicies($policies);
 
-        $policies->register('Core', new PolicyDefinition(
-            AgentPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete, AccessType::Admin],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(
-            AgentCleanupPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Execute],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(AgentTerminalControlPolicy::class, [AccessType::Edit]));
-        $policies->register('Core', new PolicyDefinition(AgentDispatchSettingsPolicy::class, [AccessType::Edit]));
-
-        $systemEntries->allow('account reconciliation', AgentCleanupPolicy::class);
-        $systemEntries->allow('driver switch', AgentPolicy::class);
-        $systemEntries->allow('terminal registration', AgentPolicy::class);
-        $systemEntries->allow(TurnStartService::CLAIM_ENTRY, AccountPolicy::class);
-        $actors->register(Agent::class, AgentActors::class);
-        $actors->registerLabels(Agent::class, AgentRepository::class);
-        $actors->registerVisibility(Agent::class, AgentVisibility::class);
+        $this->allowSystemEntries($systemEntries);
+        $this->registerAgentActors($actors);
         $this->loadCoreRoutes('agents/agents.php');
 
-        $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssignees::class));
-
-        $assignments->registerOwner(self::OWNER, []);
-
-        $assignments->registerActivity(new ActivityDefinition(Agent::storedType(), AgentActivity::class));
+        $this->registerAgentAssignments($assignments);
         $presentActors->register(AgentSessionCounter::class);
     }
 
@@ -202,5 +159,78 @@ final class AgentsServiceProvider extends ServiceProvider
         $schedule->call(fn (TurnStartService $turns) => $turns->queueUnwatched())->everyMinute();
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
+    }
+
+    private function bindAgentReads(): void
+    {
+        $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
+        $this->app->bind(ActivityLogContract::class, ActivityLog::class);
+        $this->app->bind(AgentDriversContract::class, AgentDrivers::class);
+        $this->app->bind(ReadGrantContract::class, ReadGrant::class);
+        $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
+        $this->app->bind(RunningToolsContract::class, RunningTools::class);
+    }
+
+    private function bindSessionContext(): void
+    {
+        $this->app->scoped(RequestSession::class, self::requestSession(...));
+
+        $this->app->alias(RequestSession::class, CurrentSession::class);
+        $this->app->alias(RequestSession::class, AgentCallContext::class);
+        $this->app->bindIf(DepartingInboxes::class, KeptInboxParticipation::class);
+    }
+
+    private function bindSessionAdmission(): void
+    {
+        $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
+        $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
+
+        $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));
+        $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
+
+        $this->app->bind(
+            AgentClientSettings::class,
+            fn ($app) => $app->make(SessionTokenSourceContract::class)->forCurrentStart(),
+        );
+    }
+
+    private function registerAgentPolicies(PolicyCatalogue $policies): void
+    {
+        $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
+
+        $policies->register('Core', new PolicyDefinition(
+            AgentPolicy::class,
+            [
+                ...AgentPolicy::AGENT_ACCESSES,
+                ...AgentPolicy::CLEANUP_ACCESSES,
+                AccessType::ControlAgentTerminal,
+                AccessType::ConfigureAgentDispatch,
+            ],
+        ));
+
+    }
+
+    private function allowSystemEntries(SystemEntryPolicies $entries): void
+    {
+        $entries->allowAccesses('account reconciliation', AgentPolicy::class, AgentPolicy::CLEANUP_ACCESSES);
+        $entries->allowAccesses('driver switch', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
+        $entries->allowAccesses('terminal registration', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
+        $entries->allow(TurnStartService::CLAIM_ENTRY, AccountPolicy::class);
+    }
+
+    private function registerAgentActors(ActorProviderRegistration $actors): void
+    {
+        $actors->register(Agent::class, AgentActors::class);
+        $actors->registerLabels(Agent::class, AgentRepository::class);
+        $actors->registerVisibility(Agent::class, AgentVisibility::class);
+    }
+
+    private function registerAgentAssignments(AssignmentRegistration $assignments): void
+    {
+        $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssignees::class));
+
+        $assignments->registerOwner(self::OWNER, []);
+
+        $assignments->registerActivity(new ActivityDefinition(Agent::storedType(), AgentActivity::class));
     }
 }

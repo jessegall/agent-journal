@@ -47,15 +47,7 @@ final readonly class InboxAddresses
             return $existing;
         }
 
-        $inbox = Inbox::create($title ?? $this->labelOf($members));
-
-        foreach ($members->actors as $actor) {
-            InboxMember::create($inbox->id, $actor, $this->clock->now());
-        }
-
-        InboxMemberSet::create($key, $inbox);
-
-        return $inbox;
+        return $this->createInbox($members, $title, $key);
     }
 
     /**
@@ -94,5 +86,18 @@ final readonly class InboxAddresses
         );
 
         return implode(', ', $labels);
+    }
+
+    private function createInbox(InboxMembers $members, string|null $title, string $key): Inbox
+    {
+        $inbox = Inbox::create($title ?? $this->labelOf($members));
+
+        foreach ($members->actors as $actor) {
+            InboxMember::create($inbox->id, $actor, $this->clock->now());
+        }
+
+        InboxMemberSet::create($key, $inbox);
+
+        return $inbox;
     }
 }

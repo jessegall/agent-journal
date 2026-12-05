@@ -45,29 +45,7 @@ final readonly class ClientManifest
         $folders = $this->domainFolders($root);
         $digest = substr(sha1((string) json_encode($folders)), 0, 12);
 
-        $artifacts = [
-            'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
-            'vite.domains.ts' => $this->render('vite.domains.ts', [
-                'hash' => $digest,
-                'aliases' => $this->aliases($folders),
-                'vendorRoots' => array_values(
-                    array_filter($folders, fn (string $path) => str_starts_with($path, 'vendor/')),
-                ),
-            ]),
-            'resources/css/generated/domain-sources.css' => $this->render('domain-sources.css', [
-                'hash' => $digest,
-                'sources' => array_map(fn (string $path) => '../../../'.$path, array_values($folders)),
-            ]),
-            'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
-                'hash' => $digest,
-                'imports' => $this->loaderTypes->imports(),
-                'loaders' => $this->loaderTypes->descriptors(),
-            ]),
-            'resources/js/generated/domain-roots.json' => json_encode(
-                ['hash' => $digest, 'owners' => $folders],
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
-            )."\n",
-        ];
+        $artifacts = $this->artifacts($digest, $folders);
 
         foreach ($artifacts as $path => $content) {
             if (trim($content) === '' || ! str_contains($content, $digest)) {
@@ -259,5 +237,37 @@ final readonly class ClientManifest
         }
 
         return implode('/', [...array_fill(0, count($from) - $shared, '..'), ...array_slice($to, $shared)]);
+    }
+
+    /**
+     * @param  array<string, string>  $folders
+     * @return array<string, string>
+     */
+    private function artifacts(string $digest, array $folders): array
+    {
+        $vendorFolders = array_filter($folders, fn (string $path) => str_starts_with($path, 'vendor/'));
+        $paths = array_values($folders);
+
+        return [
+            'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
+            'vite.domains.ts' => $this->render('vite.domains.ts', [
+                'hash' => $digest,
+                'aliases' => $this->aliases($folders),
+                'vendorRoots' => array_values($vendorFolders),
+            ]),
+            'resources/css/generated/domain-sources.css' => $this->render('domain-sources.css', [
+                'hash' => $digest,
+                'sources' => array_map(fn (string $path) => '../../../'.$path, $paths),
+            ]),
+            'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
+                'hash' => $digest,
+                'imports' => $this->loaderTypes->imports(),
+                'loaders' => $this->loaderTypes->descriptors(),
+            ]),
+            'resources/js/generated/domain-roots.json' => json_encode(
+                ['hash' => $digest, 'owners' => $folders],
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+            )."\n",
+        ];
     }
 }

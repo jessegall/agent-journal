@@ -28,6 +28,13 @@ final class GithubRepository extends Dto
      */
     public function isNamedBy(string $words): bool
     {
-        return $words === '' || str_contains(mb_strtolower($this->fullName), mb_strtolower($words));
+        if ($words === '') {
+            return true;
+        }
+
+        $name = mb_strtolower($this->fullName);
+        $term = mb_strtolower($words);
+
+        return str_contains($name, $term);
     }
 }

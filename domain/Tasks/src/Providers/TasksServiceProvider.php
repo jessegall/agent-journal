@@ -69,17 +69,27 @@ final class TasksServiceProvider extends ServiceProvider
         $readGrant = ReadEntitlement::grant(TaskPolicy::class);
 
         $summaries->register(Task::linkType(), TaskSummaries::class);
-        $reads->declare('tasks_read', $readGrant);
-        $reads->declare('tasks_list', $readGrant);
-        $reads->declare('tasks_assigned', $readGrant);
-        $systemEntries->allow(BindTaskCheckResults::ENTRY, TaskPolicy::class);
+        $this->declareReads($reads, $readGrant);
+        $systemEntries->allowAccesses(BindTaskCheckResults::ENTRY, TaskPolicy::class, TaskPolicy::AUTHOR_ACCESSES);
         $homeSources->add(TasksHomeSource::class);
+        $this->registerChildPages();
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+    }
+
+    private function declareReads(ReadEntitlements $reads, ReadEntitlement $grant): void
+    {
+        $reads->declare('tasks_read', $grant);
+        $reads->declare('tasks_list', $grant);
+        $reads->declare('tasks_assigned', $grant);
+    }
+
+    private function registerChildPages(): void
+    {
         AgentShowPageLayout::registerChild(AgentTasksPage::class);
         TaskShowPageLayout::registerChild(TaskWaitsPage::class);
         TaskShowPageLayout::registerChild(TaskLogsPage::class);
         TaskShowPageLayout::registerChild(TaskProofsPage::class);
         TaskShowPageLayout::registerChild(TaskCommentsPage::class);
         TaskShowPageLayout::registerChild(TaskBriefPage::class);
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
     }
 }

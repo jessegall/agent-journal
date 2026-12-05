@@ -727,10 +727,9 @@ final class Reflector implements ReflectorContract
      */
     public function typeNames(): array
     {
-        return [
-            ...array_map(fn (self $type) => $type->name(), $this->lineage()),
-            ...array_map(fn (self $type) => $type->name(), $this->interfaces()),
-        ];
+        $types = $this->classAndInterfaceTypes();
+
+        return array_map(fn (self $type) => $type->name(), $types);
     }
 
     /**
@@ -940,5 +939,14 @@ final class Reflector implements ReflectorContract
             $class->traits(),
             fn (self $used) => strcasecmp($used->name(), $trait) === 0 || $used->uses($trait),
         );
+    }
+
+    /** @return list<Reflector<object>> */
+    private function classAndInterfaceTypes(): array
+    {
+        return [
+            ...$this->lineage(),
+            ...$this->interfaces(),
+        ];
     }
 }

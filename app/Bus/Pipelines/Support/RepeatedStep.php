@@ -27,7 +27,9 @@ final readonly class RepeatedStep extends Step
 
     public function carriesOn(array $carried, Closure $follow): array
     {
-        return array_values(array_unique([...$carried, ...$follow($this->steps, $carried)]));
+        $unique = array_unique([...$carried, ...$follow($this->steps, $carried)]);
+
+        return array_values($unique);
     }
 
     /**

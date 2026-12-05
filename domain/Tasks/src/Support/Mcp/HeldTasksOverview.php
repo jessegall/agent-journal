@@ -25,9 +25,7 @@ final readonly class HeldTasksOverview implements OverviewContribution
 
     public function read(): OverviewSection
     {
-        $states = array_values(
-            array_filter(TaskStatus::cases(), fn (TaskStatus $status) => ! $status->hasEnded()),
-        );
+        $states = TaskStatus::unfinished();
 
         $held = $this->tasks->assignedToCaller(new TaskFilters(states: $states, page: new NumberedPage(1, 1)))->total;
         $stateNames = array_map(fn (TaskStatus $status) => $status->value, $states);

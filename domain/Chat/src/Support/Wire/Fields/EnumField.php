@@ -44,7 +44,8 @@ final readonly class EnumField implements ElementField
 
     public function typeScript(): string
     {
-        $cases = implode(' | ', array_map(fn (BackedEnum $case) => "'{$case->value}'", $this->enum::cases()));
+        $literals = array_map(fn (BackedEnum $case) => "'{$case->value}'", $this->enum::cases());
+        $cases = implode(' | ', $literals);
 
         if ($this->isOptional) {
             return "{$cases} | null";

@@ -36,7 +36,7 @@ final readonly class LoaderTypes
 
         ksort($imports);
 
-        return array_map(fn (array $names) => array_values(array_unique($names)), $imports);
+        return array_map(self::uniqueNames(...), $imports);
     }
 
     /**
@@ -53,5 +53,16 @@ final readonly class LoaderTypes
             'input' => class_basename($loader->inputClass),
             'answer' => class_basename($loader->outputClass),
         ], $this->declarations->loaders());
+    }
+
+    /**
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    private static function uniqueNames(array $names): array
+    {
+        $unique = array_unique($names);
+
+        return array_values($unique);
     }
 }

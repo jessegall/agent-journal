@@ -22,7 +22,8 @@ final class HomeFiguresResolver extends Resolver
 
     public function resolve(): array
     {
-        $figures = array_merge(...array_map($this->figuresOf(...), $this->sources->all()));
+        $sourceFigures = array_map($this->figuresOf(...), $this->sources->all());
+        $figures = array_merge(...$sourceFigures);
 
         return array_slice($figures, 0, self::FIGURES_SHOWN_LIMIT);
     }

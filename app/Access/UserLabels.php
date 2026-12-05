@@ -22,7 +22,8 @@ final readonly class UserLabels implements ActorLabelProvider
     public function namesOf(array $actorIds): array
     {
         $this->actors->actor();
-        $ids = array_values(array_unique($actorIds));
+        $uniqueIds = array_unique($actorIds);
+        $ids = array_values($uniqueIds);
 
         return User::query()->whereKey($ids)->get()
             ->mapWithKeys(fn (User $user) => [$user->id => $user->name])

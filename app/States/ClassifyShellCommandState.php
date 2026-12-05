@@ -159,7 +159,8 @@ final class ClassifyShellCommandState extends AgentState implements FinishingSta
      */
     public function onShellCommandClassified(ShellCommandClassified $event): CreateReaderState
     {
-        $this->programs = array_values(array_diff($this->programs, [$event->program]));
+        $remaining = array_diff($this->programs, [$event->program]);
+        $this->programs = array_values($remaining);
 
         return new CreateReaderState(new ReaderStart($this->agentId, [$event->program]));
     }

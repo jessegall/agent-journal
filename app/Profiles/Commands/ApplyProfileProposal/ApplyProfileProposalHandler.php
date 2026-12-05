@@ -54,59 +54,15 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         }
 
         $actor = $command->dispatchedBy();
-        $expected = $command->drafts;
 
         $digest = hash('sha256', json_encode($proposal, JSON_THROW_ON_ERROR));
-        $keys = array_map(fn (ProposedProfile $profile) => $profile->key->key, $proposal->profiles);
+        $keys = self::profileKeys($proposal);
 
-        foreach (array_diff_assoc($keys, array_unique($keys)) as $index => $repeated) {
-            throw ProfilePolicyRefused::repeatedKey($proposal->profiles[$index]->key);
-        }
+        $sources = self::draftSources($proposal, $command->drafts, $keys);
 
-        $sources = self::draftSources($proposal, $expected, $keys);
+        $definitions = $this->grantableDefinitions($proposal, $digest);
 
-        $definitions = array_map(
-            fn (ProposedProfile $profile) => $this->resolver->resolve($proposal, $profile, $digest),
-            $proposal->profiles,
-        );
-
-        foreach ($definitions as $definition) {
-            $definition->authorization->assertGrantableIn($this->catalogue);
-        }
-
-        $changes = array_map($this->changeOf(...), $definitions);
-        $author = $actor;
-        $current = ProfileRevision::resolveCurrentSources($keys);
-
-        $compiled = array_map(
-            fn (
-                ProfileDefinition $definition,
-                ScriptSource $source,
-            ) => $this->scripts->compileForProfile($source, $definition),
-            $definitions,
-            $sources,
-        );
-
-        $profiles = array_map(
-            fn (
-                ProfileDefinition $definition,
-                ProfileChangeType $change,
-                ScriptSource $source,
-                CompiledScript $script,
-            ) => $this->publish(
-                $definition,
-                $author,
-                $change,
-                new ScriptDiff($current[$definition->key->key] ?? ScriptSource::none(), $source),
-                $script,
-            ),
-            $definitions,
-            $changes,
-            $sources,
-            $compiled,
-        );
-
-        return new ProfileActivation($profiles, $digest);
+        return $this->activateDefinitions($definitions, $sources, $keys, $actor, $digest);
     }
 
     private function amend(ProfileSettingsAmendment $amendment, ActorReference $author): ProfileActivation
@@ -214,5 +170,82 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $profile->useRevision($revision);
 
         return $revision;
+    }
+
+    /** @return list<string> */
+    private static function profileKeys(ProfileProposal $proposal): array
+    {
+        $keys = array_map(fn (ProposedProfile $profile) => $profile->key->key, $proposal->profiles);
+
+        $unique = array_unique($keys);
+        $repeatedKeys = array_diff_assoc($keys, $unique);
+
+        foreach ($repeatedKeys as $index => $repeated) {
+            throw ProfilePolicyRefused::repeatedKey($proposal->profiles[$index]->key);
+        }
+
+        return $keys;
+    }
+
+    /** @return list<ProfileDefinition> */
+    private function grantableDefinitions(ProfileProposal $proposal, string $digest): array
+    {
+        $definitions = array_map(
+            fn (ProposedProfile $profile) => $this->resolver->resolve($proposal, $profile, $digest),
+            $proposal->profiles,
+        );
+
+        foreach ($definitions as $definition) {
+            $definition->authorization->assertGrantableIn($this->catalogue);
+        }
+
+        return $definitions;
+    }
+
+    /**
+     * @param  list<ProfileDefinition>  $definitions
+     * @param  list<ScriptSource>  $sources
+     * @param  list<string>  $keys
+     */
+    private function activateDefinitions(
+        array $definitions,
+        array $sources,
+        array $keys,
+        ActorReference $actor,
+        string $digest,
+    ): ProfileActivation {
+        $changes = array_map($this->changeOf(...), $definitions);
+        $author = $actor;
+        $current = ProfileRevision::resolveCurrentSources($keys);
+
+        $compiled = array_map(
+            fn (
+                ProfileDefinition $definition,
+                ScriptSource $source,
+            ) => $this->scripts->compileForProfile($source, $definition),
+            $definitions,
+            $sources,
+        );
+
+        $profiles = array_map(
+            fn (
+                ProfileDefinition $definition,
+                ProfileChangeType $change,
+                ScriptSource $source,
+                CompiledScript $script,
+            ) => $this->publish(
+                $definition,
+                $author,
+                $change,
+                new ScriptDiff($current[$definition->key->key] ?? ScriptSource::none(), $source),
+                $script,
+            ),
+            $definitions,
+            $changes,
+            $sources,
+            $compiled,
+        );
+
+        return new ProfileActivation($profiles, $digest);
     }
 }

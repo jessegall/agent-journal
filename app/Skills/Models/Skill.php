@@ -14,6 +14,7 @@ use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
+use App\Skills\Policies\SkillPolicy;
 use App\Skills\Repositories\Support\SkillContextReader;
 use App\Skills\Resources\SkillResource;
 use App\Support\Eloquent\Accessor;
@@ -21,6 +22,7 @@ use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
@@ -40,6 +42,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(SkillPolicy::class)]
 final class Skill extends JournalModel implements Numbered, ReadableModel
 {
     use BoundedReads;

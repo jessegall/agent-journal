@@ -31,12 +31,9 @@ final class ProblemHistoryView extends Dto
 
     public static function fromRequest(Request $request, ActorReference $viewer): self
     {
-        $section = ProblemSection::tryFrom($request->string('historySection')->toString());
-        $section = $section === null || $section === ProblemSection::Open ? ProblemSection::Cleared : $section;
+        $section = self::sectionOf($request);
         $isOlder = $section === ProblemSection::Fixed && $request->boolean('historyOlder');
-        $zoneName = $request->string('historyZone')->limit(self::ZONE_MAXIMUM, '')->toString();
-        $isKnownZone = in_array($zoneName, DateTimeZone::listIdentifiers(), true);
-        $zone = new DateTimeZone($isKnownZone ? $zoneName : 'UTC');
+        $zone = self::zoneOf($request);
         $list = $section->value.($isOlder ? ':older' : ':today');
 
         $page = ProblemPage::fromCursor($list, $request->string('historyCursor')->toString(), $viewer);
@@ -57,5 +54,24 @@ final class ProblemHistoryView extends Dto
     public function startOfToday(CarbonImmutable $now): CarbonImmutable
     {
         return $now->setTimezone($this->zone)->startOfDay()->utc();
+    }
+
+    private static function sectionOf(Request $request): ProblemSection
+    {
+        $section = ProblemSection::tryFrom($request->string('historySection')->toString());
+
+        if ($section === null || $section === ProblemSection::Open) {
+            return ProblemSection::Cleared;
+        }
+
+        return $section;
+    }
+
+    private static function zoneOf(Request $request): DateTimeZone
+    {
+        $zoneName = $request->string('historyZone')->limit(self::ZONE_MAXIMUM, '')->toString();
+        $isKnownZone = in_array($zoneName, DateTimeZone::listIdentifiers(), true);
+
+        return new DateTimeZone($isKnownZone ? $zoneName : 'UTC');
     }
 }

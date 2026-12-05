@@ -35,8 +35,13 @@ final readonly class PolicyAuthorizer implements Authorizer
             return Response::deny("The profile does not grant {$access->value} on {$policy}.");
         }
 
-        if (! $this->reflectors->isSubclassOf($policy, RecordPolicy::class)) {
+        if (! $this->reflectors->isSubclassOf($policy, RecordPolicy::class)
+            || ! $policy::requiresRecord($access)) {
             return Response::allow();
+        }
+
+        if (! is_object($subject)) {
+            return Response::deny('This access requires a record.');
         }
 
         return $this->gate->forUser($actor)->inspect('permits', [$subject, $access]);

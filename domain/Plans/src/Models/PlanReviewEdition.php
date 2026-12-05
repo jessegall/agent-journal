@@ -65,12 +65,7 @@ final class PlanReviewEdition extends JournalModel implements ReadableModel
     public static function create(Plan $plan, ActorReference $actor): self
     {
         $planReviewEdition = new self();
-        $planReviewEdition->plan_id = $plan->id;
-        $planReviewEdition->number = self::resolveNextNumber($plan);
-        $planReviewEdition->requested_by_type = $actor->type;
-        $planReviewEdition->requested_by_id = $actor->id;
-        $planReviewEdition->plan_revision = $plan->revision;
-        $planReviewEdition->status = PlanReviewStatus::Requested;
+        $planReviewEdition->setRequest($plan, $actor);
         $planReviewEdition->saveAndAssert();
 
         return $planReviewEdition;
@@ -144,6 +139,16 @@ final class PlanReviewEdition extends JournalModel implements ReadableModel
         $this->decision_request_key = $requestKey;
         $this->decision_reason = $reason;
         $this->save();
+    }
+
+    private function setRequest(Plan $plan, ActorReference $actor): void
+    {
+        $this->plan_id = $plan->id;
+        $this->number = self::resolveNextNumber($plan);
+        $this->requested_by_type = $actor->type;
+        $this->requested_by_id = $actor->id;
+        $this->plan_revision = $plan->revision;
+        $this->status = PlanReviewStatus::Requested;
     }
 
     // ----------[ Queries ]----------

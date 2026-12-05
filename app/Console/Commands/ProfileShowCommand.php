@@ -26,13 +26,8 @@ final class ProfileShowCommand extends Command
 
         $revision = $this->revision($profile);
 
-        $this->line("Profile {$profile->key}: {$profile->label}".($profile->isRetired() ? ' (retired)' : ''));
-        $this->line("Revision: {$revision->revision}");
-        $this->line("Starts from: {$revision->base->label}");
-        $this->line("Model: {$revision->preferred_tier->label()}");
-        $accesses = ProfileSkill::resolveAccessesOf($profile->id);
-        $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
-        $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
+        $this->printDetails($profile, $revision);
+        $this->printSkills($profile);
 
         $this->line('Instructions:');
         $this->line($revision->instructions);
@@ -66,5 +61,20 @@ final class ProfileShowCommand extends Command
             $profile,
             (int) $this->option('revision'),
         );
+    }
+
+    private function printDetails(Profile $profile, ProfileRevision $revision): void
+    {
+        $this->line("Profile {$profile->key}: {$profile->label}".($profile->isRetired() ? ' (retired)' : ''));
+        $this->line("Revision: {$revision->revision}");
+        $this->line("Starts from: {$revision->base->label}");
+        $this->line("Model: {$revision->preferred_tier->label()}");
+    }
+
+    private function printSkills(Profile $profile): void
+    {
+        $accesses = ProfileSkill::resolveAccessesOf($profile->id);
+        $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
+        $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
     }
 }

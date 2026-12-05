@@ -25,20 +25,84 @@ final readonly class GitShellRules
     public function rules(): array
     {
         $pathOperands = ArgumentGrammar::operands(OperandType::Path);
+        $local = $this->localRules($pathOperands);
+        $worktree = $this->worktreeRules($pathOperands);
+        $remote = $this->remoteRules($pathOperands);
 
+        return [
+            ...$local,
+            ...$worktree,
+            ...$remote,
+        ];
+    }
+
+    /**
+     * @param  list<string>  $subcommands
+     */
+    private function rule(array $subcommands, ArgumentGrammar $arguments, ShellClassSet $classes): ShellRule
+    {
+        return $this->namedRule(implode('-', $subcommands), $subcommands, $arguments, $classes);
+    }
+
+    /**
+     * A rule whose id names what the git command does, for subcommands that do several jobs by option.
+     *
+     * @param  list<string>  $subcommands
+     */
+    private function namedRule(
+        string $name,
+        array $subcommands,
+        ArgumentGrammar $arguments,
+        ShellClassSet $classes,
+    ): ShellRule {
+        return ShellRule::forProgram(
+            "core.git.{$name}",
+            new ProgramSpellings('git'),
+            $subcommands,
+            $arguments,
+            $classes,
+        );
+    }
+
+    private function classes(ShellClass ...$classes): ShellClassSet
+    {
+        return ShellClassSet::of(ShellClass::VersionControl, ...$classes);
+    }
+
+    /**
+     * @return list<OptionGrammar>
+     */
+    private function flags(string ...$names): array
+    {
+        return array_values(array_map(fn (string $name) => OptionGrammar::flag($name), $names));
+    }
+
+    /**
+     * @return list<OptionGrammar>
+     */
+    private function valued(string ...$names): array
+    {
+        return array_values(array_map(fn (string $name) => OptionGrammar::valued(OperandType::Text, $name), $names));
+    }
+
+    /**
+     * The grammar of revision operands, repeating, ending options at --, taking numeric options and these flags.
+     */
+    private function revisionOperands(string ...$flags): ArgumentGrammar
+    {
+        return ArgumentGrammar::operands(OperandType::Revision)
+            ->repeating()
+            ->endingOptionsAtDoubleDash()
+            ->acceptingNumericOptions()
+            ->withOptions(...$this->flags(...$flags));
+    }
+
+    /** @return list<ShellRule> */
+    private function localRules(ArgumentGrammar $pathOperands): array
+    {
         $read = $this->classes(ShellClass::Read);
         $write = $this->classes(ShellClass::Read, ShellClass::Write);
         $delete = $this->classes(ShellClass::Read, ShellClass::Delete);
-        $change = $this->classes(ShellClass::Read, ShellClass::Write, ShellClass::Edit, ShellClass::Delete);
-        $remote = $this->classes(ShellClass::Network, ShellClass::Read, ShellClass::Write);
-
-        $remoteChange = $this->classes(
-            ShellClass::Network,
-            ShellClass::Read,
-            ShellClass::Write,
-            ShellClass::Edit,
-            ShellClass::Delete,
-        );
 
         $withOptions = $this->revisionOperands(
             '-s',
@@ -294,6 +358,16 @@ final readonly class GitShellRules
                 ),
                 $write,
             ),
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function worktreeRules(ArgumentGrammar $pathOperands): array
+    {
+        $delete = $this->classes(ShellClass::Read, ShellClass::Delete);
+        $change = $this->classes(ShellClass::Read, ShellClass::Write, ShellClass::Edit, ShellClass::Delete);
+
+        return [
             ...array_map(
                 fn (string $subcommand) => $this->rule(
                     [$subcommand],
@@ -377,6 +451,23 @@ final readonly class GitShellRules
                 ),
                 $this->classes(ShellClass::Read, ShellClass::Write, ShellClass::Delete),
             ),
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function remoteRules(ArgumentGrammar $pathOperands): array
+    {
+        $remote = $this->classes(ShellClass::Network, ShellClass::Read, ShellClass::Write);
+
+        $remoteChange = $this->classes(
+            ShellClass::Network,
+            ShellClass::Read,
+            ShellClass::Write,
+            ShellClass::Edit,
+            ShellClass::Delete,
+        );
+
+        return [
             $this->rule(
                 ['fetch'],
                 $this->revisionOperands(
@@ -449,66 +540,5 @@ final readonly class GitShellRules
                 $this->classes(ShellClass::Network, ShellClass::Read),
             ),
         ];
-    }
-
-    /**
-     * @param  list<string>  $subcommands
-     */
-    private function rule(array $subcommands, ArgumentGrammar $arguments, ShellClassSet $classes): ShellRule
-    {
-        return $this->namedRule(implode('-', $subcommands), $subcommands, $arguments, $classes);
-    }
-
-    /**
-     * A rule whose id names what the git command does, for subcommands that do several jobs by option.
-     *
-     * @param  list<string>  $subcommands
-     */
-    private function namedRule(
-        string $name,
-        array $subcommands,
-        ArgumentGrammar $arguments,
-        ShellClassSet $classes,
-    ): ShellRule {
-        return ShellRule::forProgram(
-            "core.git.{$name}",
-            new ProgramSpellings('git'),
-            $subcommands,
-            $arguments,
-            $classes,
-        );
-    }
-
-    private function classes(ShellClass ...$classes): ShellClassSet
-    {
-        return ShellClassSet::of(ShellClass::VersionControl, ...$classes);
-    }
-
-    /**
-     * @return list<OptionGrammar>
-     */
-    private function flags(string ...$names): array
-    {
-        return array_values(array_map(fn (string $name) => OptionGrammar::flag($name), $names));
-    }
-
-    /**
-     * @return list<OptionGrammar>
-     */
-    private function valued(string ...$names): array
-    {
-        return array_values(array_map(fn (string $name) => OptionGrammar::valued(OperandType::Text, $name), $names));
-    }
-
-    /**
-     * The grammar of revision operands, repeating, ending options at --, taking numeric options and these flags.
-     */
-    private function revisionOperands(string ...$flags): ArgumentGrammar
-    {
-        return ArgumentGrammar::operands(OperandType::Revision)
-            ->repeating()
-            ->endingOptionsAtDoubleDash()
-            ->acceptingNumericOptions()
-            ->withOptions(...$this->flags(...$flags));
     }
 }

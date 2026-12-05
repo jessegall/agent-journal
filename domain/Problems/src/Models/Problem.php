@@ -79,11 +79,7 @@ final class Problem extends JournalModel implements ReadableModel
     public static function create(ProblemObservation $observation): self
     {
         $problem = new self();
-        $problem->active_key = $observation->subject->key();
-        $problem->record($observation);
-        $problem->since = $observation->since;
-        $problem->status = ProblemStatus::Open;
-        $problem->version = 1;
+        $problem->setOpening($observation);
 
         if (! $problem->insertIfAbsent()) {
             return self::query()->activeFor($observation->subject)->lockForUpdate()->firstOrFail();
@@ -222,6 +218,15 @@ final class Problem extends JournalModel implements ReadableModel
         $this->version++;
         $this->saveAndAssert();
         $this->raise(new ProblemChanged($this->id, $transition, $this->observation->title));
+    }
+
+    private function setOpening(ProblemObservation $observation): void
+    {
+        $this->active_key = $observation->subject->key();
+        $this->record($observation);
+        $this->since = $observation->since;
+        $this->status = ProblemStatus::Open;
+        $this->version = 1;
     }
 
     // ----------[ Queries ]----------

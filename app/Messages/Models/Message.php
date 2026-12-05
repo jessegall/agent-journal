@@ -16,6 +16,7 @@ use App\Messages\Enums\MessagePurpose;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
+use App\Messages\Policies\MessagePolicy;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
@@ -24,6 +25,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -56,6 +58,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(MessagePolicy::class)]
 final class Message extends JournalModel implements AuthoredModel, ReadableModel
 {
     use BoundedReads;
@@ -89,14 +92,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         MessagePurpose $purpose,
     ): self {
         $message = new self();
-        $message->inbox_id = $inbox->id;
-        $message->number = $number;
-        $message->sender_type = $from->type;
-        $message->sender_id = $from->id;
-        $message->driver_key = self::driverKeyOf($from);
-        $message->body = $body;
-        $message->target_message_id = $target?->id;
-        $message->purpose = $purpose;
+        $message->prepare($inbox, $number, $from, $body, $target, $purpose);
         $message->saveAndAssert();
 
         $message->raise(
@@ -259,6 +255,26 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class)->acrossActors()->oldest('created_at');
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(
+        Inbox $inbox,
+        int $number,
+        ActorReference $from,
+        string $body,
+        self|null $target,
+        MessagePurpose $purpose,
+    ): void {
+        $this->inbox_id = $inbox->id;
+        $this->number = $number;
+        $this->sender_type = $from->type;
+        $this->sender_id = $from->id;
+        $this->driver_key = self::driverKeyOf($from);
+        $this->body = $body;
+        $this->target_message_id = $target?->id;
+        $this->purpose = $purpose;
     }
 
     // ----------[ Queries ]----------

@@ -22,6 +22,7 @@ use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Support\Repositories\TextRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Support\Collection;
 
@@ -60,16 +61,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
             ->limit($size + 1)
             ->get();
 
-        $page = $documents->take($size);
-
-        $founds = $this->recordsOf($page, $filters, $searched);
-
-        $listed = array_values($founds->all());
-        $lastId = $page->last()?->id;
-        $fetchedCount = $documents->count();
-        $total = $matches->count();
-
-        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
+        return $this->publicationPage($documents, $matches, $filters, $size, $searched);
     }
 
     /**
@@ -250,5 +242,28 @@ final readonly class DocumentRepository implements DocumentResolverContract
     private static function whereRevisionMatches(Builder $documents, string $words): void
     {
         $documents->whereHas('revisions', fn (Builder $revisions) => self::closedMatching($revisions, $words));
+    }
+
+    /**
+     * @param  ModelCollection<int, Document>  $documents
+     * @param  Builder<Document>  $matches
+     */
+    private function publicationPage(
+        ModelCollection $documents,
+        Builder $matches,
+        DocumentFilters $filters,
+        int $size,
+        string $searched,
+    ): PublicationList {
+        $page = $documents->take($size);
+
+        $founds = $this->recordsOf($page, $filters, $searched);
+
+        $listed = array_values($founds->all());
+        $lastId = $page->last()?->id;
+        $fetchedCount = $documents->count();
+        $total = $matches->count();
+
+        return PublicationList::ofPage($listed, $filters->page, $fetchedCount, $size, $lastId, $total);
     }
 }

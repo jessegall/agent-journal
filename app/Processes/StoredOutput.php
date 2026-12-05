@@ -117,7 +117,7 @@ final readonly class StoredOutput implements StoredOutputContract
         $window = rtrim($this->range($segment, $stream, $windowStart, $endByte - $windowStart), "\n");
         $cutLineEnd = $this->cutLineEnd($window, $windowStart);
         $wholeLines = substr($window, $cutLineEnd);
-        $text = $this->shortFirstLine(implode("\n", array_slice(explode("\n", $wholeLines), -$lines)));
+        $text = $this->lastLinesOf($wholeLines, $lines);
         $end = $windowStart + strlen($window);
 
         return [
@@ -173,7 +173,9 @@ final readonly class StoredOutput implements StoredOutputContract
     {
         preg_match_all('/'.preg_quote($needle, '/').'/', $this->bytes($segment, $stream), $matches, PREG_OFFSET_CAPTURE);
 
-        return array_slice(array_column($matches[0], 1), 0, 1_000);
+        $offsets = array_column($matches[0], 1);
+
+        return array_slice($offsets, 0, 1_000);
     }
 
     /**
@@ -211,6 +213,15 @@ final readonly class StoredOutput implements StoredOutputContract
      * A text whose first line keeps only its last bytes when it is longer than a preview, so one long line never fills
      * a read; the lines after it stay whole.
      */
+    private function lastLinesOf(string $text, int $count): string
+    {
+        $lines = explode("\n", $text);
+        $tail = array_slice($lines, -$count);
+        $selected = implode("\n", $tail);
+
+        return $this->shortFirstLine($selected);
+    }
+
     private function shortFirstLine(string $text): string
     {
         $firstLineLength = strcspn($text, "\n");

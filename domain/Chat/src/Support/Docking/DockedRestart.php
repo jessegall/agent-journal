@@ -37,10 +37,8 @@ final readonly class DockedRestart implements Dockable
 
     public function composeDockCard(CardContext $context): DockCard
     {
-        $labels = $this->restart->settings->map(fn (RestartSetting $setting) => $setting->label())->sort();
-        $changed = $labels->join(', ', ' and ');
+        $title = $this->changeTitle();
         $value = $this->newValues();
-        $title = "Changed {$changed}";
         $state = $this->stateLabel();
         $header = new DockHeader($title, $this->icon(), $state, [], CardWidth::Fitted, $value);
         $pieces = [new Subtitle('status', $state->text)];
@@ -117,5 +115,13 @@ final readonly class DockedRestart implements Dockable
         };
 
         return new StateLabel('state', $text, $tone, $mark);
+    }
+
+    private function changeTitle(): string
+    {
+        $labels = $this->restart->settings->map(fn (RestartSetting $setting) => $setting->label())->sort();
+        $changed = $labels->join(', ', ' and ');
+
+        return "Changed {$changed}";
     }
 }

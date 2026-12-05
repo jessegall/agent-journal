@@ -69,11 +69,7 @@ final class ShellCommandClassification extends JournalModel implements EventSour
         ActorReference $classifier,
     ): self {
         $classification = new self();
-        $classification->project_id = $project?->id;
-        $classification->program = $program;
-        $classification->group = $group;
-        $classification->actor_type = $classifier->actorType();
-        $classification->actor_id = $classifier->actorId();
+        $classification->setClassification($project, $program, $group, $classifier);
         $classification->saveAndAssert();
         $classification->raise(new ShellCommandClassified($project?->id, $program, $group, $classifier));
 
@@ -120,6 +116,19 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     protected static function showsGlobalRecords(): bool
     {
         return true;
+    }
+
+    private function setClassification(
+        Project|null $project,
+        string $program,
+        ShellCommandGroup $group,
+        ActorReference $classifier,
+    ): void {
+        $this->project_id = $project?->id;
+        $this->program = $program;
+        $this->group = $group;
+        $this->actor_type = $classifier->actorType();
+        $this->actor_id = $classifier->actorId();
     }
 
     // ----------[ Queries ]----------

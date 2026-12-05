@@ -80,13 +80,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     public static function create(AgentSession $session, SessionTurn|null $turn, RestartSetting ...$settings): self
     {
         $restart = new self();
-        $restart->agent_id = $session->agent_id;
-        $restart->session_id = $session->id;
-        $restart->turn_id = $turn?->id;
-        $restart->settings = collect($settings)->unique()->values();
-        $restart->stage = RestartStage::Waiting;
-        $restart->requested_at = CarbonImmutable::now();
-        $restart->kill_due_at = $restart->requested_at->addSeconds(self::KILL_SECOND_LIMIT);
+        $restart->setRequest($session, $turn, ...$settings);
         $restart->saveAndAssert();
 
         $requested = new AgentRestartRequested(
@@ -147,6 +141,19 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
         $this->settled_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new AgentRestartFailed($this->id, $this->agent_id, $this->session_id));
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setRequest(AgentSession $session, SessionTurn|null $turn, RestartSetting ...$settings): void
+    {
+        $this->agent_id = $session->agent_id;
+        $this->session_id = $session->id;
+        $this->turn_id = $turn?->id;
+        $this->settings = collect($settings)->unique()->values();
+        $this->stage = RestartStage::Waiting;
+        $this->requested_at = CarbonImmutable::now();
+        $this->kill_due_at = $this->requested_at->addSeconds(self::KILL_SECOND_LIMIT);
     }
 
     // ----------[ Queries ]----------

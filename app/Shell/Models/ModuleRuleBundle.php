@@ -55,12 +55,7 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned, Reada
     public static function create(Project $project, RuleBundle $bundle, ActorReference $approver): self
     {
         $approval = new self();
-        $approval->project_id = $project->id;
-        $approval->module = $bundle->module;
-        $approval->version = $bundle->version;
-        $approval->digest = $bundle->digest();
-        $approval->approver_type = $approver->type;
-        $approval->approver_id = $approver->id;
+        $approval->setApproval($project, $bundle, $approver);
         $approval->insertIfAbsent();
 
         return self::findOfBundle($project, $bundle);
@@ -83,6 +78,18 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned, Reada
     public function asResource(): ModuleRuleBundleResource
     {
         return ModuleRuleBundleResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setApproval(Project $project, RuleBundle $bundle, ActorReference $approver): void
+    {
+        $this->project_id = $project->id;
+        $this->module = $bundle->module;
+        $this->version = $bundle->version;
+        $this->digest = $bundle->digest();
+        $this->approver_type = $approver->type;
+        $this->approver_id = $approver->id;
     }
 
     // ----------[ Queries ]----------

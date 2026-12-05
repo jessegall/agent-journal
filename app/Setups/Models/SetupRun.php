@@ -159,14 +159,7 @@ final class SetupRun extends JournalModel implements ReadableModel
      */
     public function restart(string $firstStep): void
     {
-        $this->status = SetupStatus::Open;
-        $this->step_key = $firstStep;
-        $this->wait_id = null;
-        $this->generation++;
-        $this->restarted_at = CarbonImmutable::now();
-        $this->dismissed_at = null;
-        $this->last_active_at = $this->restarted_at;
-        $this->revision++;
+        $this->resetForRestart($firstStep);
         $this->saveAndAssert();
         $this->raise(new SetupChanged($this->id, $this->revision));
     }
@@ -264,6 +257,20 @@ final class SetupRun extends JournalModel implements ReadableModel
         if ($this->status !== SetupStatus::Open) {
             throw SetupRefused::notOpen();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function resetForRestart(string $firstStep): void
+    {
+        $this->status = SetupStatus::Open;
+        $this->step_key = $firstStep;
+        $this->wait_id = null;
+        $this->generation++;
+        $this->restarted_at = CarbonImmutable::now();
+        $this->dismissed_at = null;
+        $this->last_active_at = $this->restarted_at;
+        $this->revision++;
     }
 
     // ----------[ Queries ]----------

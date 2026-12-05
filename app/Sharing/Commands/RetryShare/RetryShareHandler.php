@@ -31,12 +31,17 @@ final readonly class RetryShareHandler extends SharingCommandHandler
         $share = Share::ownedForUpdate($command->shareId);
         $share->retryOpening();
 
+        $this->queueOpen($share);
+        ShareAudit::create($share, ShareAuditType::Retried, $owner, null);
+
+        return $share->summary;
+    }
+
+    private function queueOpen(Share $share): void
+    {
         $configurationId = $share->gatewayConfigurationId();
         $configuration = ShareGatewayConfiguration::findUsable($configurationId);
 
         ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
-        ShareAudit::create($share, ShareAuditType::Retried, $owner, null);
-
-        return $share->summary;
     }
 }

@@ -32,6 +32,6 @@ final class AccessRequirement extends Dto
      */
     public function isGrantedToCaller(CurrentAuthorizer $authorizer): bool
     {
-        return $authorizer->filterActions($this->policy, $this->policy::model(), [$this->access]) !== [];
+        return $authorizer->isAuthorizedForModel($this->policy::model(), $this->access);
     }
 }

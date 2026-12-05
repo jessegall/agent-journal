@@ -54,7 +54,10 @@ final readonly class StateEventStacks
             }
         }
 
-        return AgentStackRecord::targetsHolding(array_values(array_unique($typeKeys)));
+        $unique = array_unique($typeKeys);
+        $keys = array_values($unique);
+
+        return AgentStackRecord::targetsHolding($keys);
     }
 
     public function assertOpen(StackTarget $target): void

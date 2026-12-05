@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Policies\TaskPolicy;
 
 /**
  * Puts one of the caller's started tasks in its focus, the task it works on now, taking the focus from any other, and
@@ -17,7 +17,7 @@ use Domain\Tasks\Policies\TaskRunPolicy;
  *
  * @extends Command<null>
  */
-#[Authorize(TaskRunPolicy::class, AccessType::Edit)]
+#[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
 final readonly class FocusTaskCommand extends Command implements RecordCommand
 {
     public function __construct(public string $taskId) {}

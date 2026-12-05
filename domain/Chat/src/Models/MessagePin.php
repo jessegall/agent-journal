@@ -62,11 +62,7 @@ final class MessagePin extends JournalModel implements ReadableModel
         }
 
         $pin = new self();
-        $pin->inbox_id = $inboxId;
-        $pin->message_id = $messageId;
-        $pin->pinned_at = CarbonImmutable::now();
-
-        $pin->belongTo($owner);
+        $pin->setMessage($owner, $inboxId, $messageId);
         $pin->save();
 
         return $pin;
@@ -80,6 +76,17 @@ final class MessagePin extends JournalModel implements ReadableModel
     public function asResource(): MessagePinResource
     {
         return MessagePinResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setMessage(ActorReference $owner, string $inboxId, string $messageId): void
+    {
+        $this->inbox_id = $inboxId;
+        $this->message_id = $messageId;
+        $this->pinned_at = CarbonImmutable::now();
+
+        $this->belongTo($owner);
     }
 
     // ----------[ Queries ]----------

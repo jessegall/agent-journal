@@ -28,7 +28,7 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
 
     public function linksFor(array $ids): array
     {
-        $numbers = array_map(intval(...), array_values(array_filter($ids, ctype_digit(...))));
+        $numbers = self::reportNumbers($ids);
         $reports = Report::query()->sharedPublished()->withAnyNumber($numbers)->get();
 
         $creators = $reports->map(
@@ -61,5 +61,17 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
     public function disclosesMissing(): bool
     {
         return false;
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return list<int>
+     */
+    private static function reportNumbers(array $ids): array
+    {
+        $numberStrings = array_filter($ids, ctype_digit(...));
+        $selected = array_values($numberStrings);
+
+        return array_map(intval(...), $selected);
     }
 }

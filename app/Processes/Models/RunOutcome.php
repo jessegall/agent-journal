@@ -60,13 +60,7 @@ final class RunOutcome extends JournalModel implements ReadableModel
         RunResultSource $source,
     ): self {
         $outcome = new self();
-        $outcome->run_id = $run->id;
-        $outcome->attempt_id = $attemptId;
-        $outcome->result = $result;
-        $outcome->source = $source;
-        $outcome->version = 1;
-
-        $outcome->id = $outcome->newUniqueId();
+        $outcome->setOutcome($run, $attemptId, $result, $source);
 
         if ($outcome->insertIfAbsent()) {
             $outcome->raise(new RunOutcomeRecorded($run->id, $attemptId, $result, false, $outcome->version));
@@ -109,6 +103,23 @@ final class RunOutcome extends JournalModel implements ReadableModel
     public function asResource(): RunOutcomeResource
     {
         return RunOutcomeResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setOutcome(
+        ProcessRun $run,
+        string $attemptId,
+        RunLogicalResult $result,
+        RunResultSource $source,
+    ): void {
+        $this->run_id = $run->id;
+        $this->attempt_id = $attemptId;
+        $this->result = $result;
+        $this->source = $source;
+        $this->version = 1;
+
+        $this->id = $this->newUniqueId();
     }
 
     // ----------[ Queries ]----------

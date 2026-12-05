@@ -10,11 +10,13 @@ use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
+use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\Resources\ProfileResource;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -30,6 +32,7 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(ProfilePolicy::class)]
 final class Profile extends JournalModel implements ReadableModel
 {
     use BoundedReads;

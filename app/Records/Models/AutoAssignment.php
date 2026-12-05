@@ -71,16 +71,8 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      */
     public static function create(AutoAssignmentInput $input): self
     {
-        $key = $input->key;
-
         $record = new self();
-        $record->actor_type = $key->actor->type;
-        $record->actor_id = $key->actor->id;
-        $record->assignable_type = $key->assignableType;
-        $record->enabled = true;
-        $record->pool = $input->candidates;
-        $record->size = $input->size;
-        $record->configuration_revision = 1;
+        $record->prepare($input);
 
         $record->insertIfAbsent();
 
@@ -169,6 +161,19 @@ final class AutoAssignment extends JournalModel implements ReadableModel
         $hasMore = $records->count() > $page->limit;
 
         return new CursorPage($facts, $hasMore ? $shown->last()?->id : null);
+    }
+
+    private function prepare(AutoAssignmentInput $input): void
+    {
+        $key = $input->key;
+
+        $this->actor_type = $key->actor->type;
+        $this->actor_id = $key->actor->id;
+        $this->assignable_type = $key->assignableType;
+        $this->enabled = true;
+        $this->pool = $input->candidates;
+        $this->size = $input->size;
+        $this->configuration_revision = 1;
     }
 
     // ----------[ Queries ]----------

@@ -16,7 +16,6 @@ use App\Http\Pages\Share\ShareDetailsPage;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Sharing\Contracts\ShareStatusQuery as ShareStatusResolverContract;
-use App\Sharing\Policies\ShareRequestPolicy;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Queries\ShareStatusQuery;
 use App\Sharing\Support\Gateways\NgrokGateway;
@@ -49,22 +48,15 @@ final class SharingServiceProvider extends ServiceProvider
 
     public function boot(ShareGatewayRegistry $gateways, DomainRegistry $domains, PolicyCatalogue $policies): void
     {
-        $policies->register('Core', new PolicyDefinition(SharingPolicy::class, [AccessType::Create, AccessType::Edit]));
-        $policies->register('Core', new PolicyDefinition(ShareRequestPolicy::class, [AccessType::Create]));
-        $gateways->register(TunlerGateway::KEY, TunlerGateway::class);
-        $gateways->register(NgrokGateway::KEY, NgrokGateway::class);
-        SharePageLayout::registerChild(ShareDetailsPage::class);
-        SharePageLayout::registerChild(ShareAuditPage::class);
+        $policies->register('Core', new PolicyDefinition(
+            SharingPolicy::class,
+            [AccessType::CreateShares, AccessType::EditShares, AccessType::RequestShare],
+        ));
 
-        foreach ($domains->all() as $entry) {
-            $offered = $entry->provided(ShareGatewayProvider::class)
-                ->map(fn (ShareGatewayProvider $domain) => $domain->shareGateways())
-                ->getOrElse([]);
+        $this->registerCoreGateways($gateways);
+        $this->registerSharePages();
 
-            foreach ($offered as $key => $gatewayClass) {
-                $gateways->register($key, $gatewayClass);
-            }
-        }
+        $this->registerDomainGateways($domains, $gateways);
 
         // Every domain booted first, so the morph map names the link types the share records give.
         $this->app->booted(function () use ($domains): void {
@@ -81,5 +73,30 @@ final class SharingServiceProvider extends ServiceProvider
 
         $this->commands(ProjectCode::in(ProjectCode::consoleCommandFolder(dirname(__DIR__)).'/Sharing', Command::class));
         $this->loadCoreRoutes('sharing/sharing.php');
+    }
+
+    private function registerCoreGateways(ShareGatewayRegistry $gateways): void
+    {
+        $gateways->register(TunlerGateway::KEY, TunlerGateway::class);
+        $gateways->register(NgrokGateway::KEY, NgrokGateway::class);
+    }
+
+    private function registerSharePages(): void
+    {
+        SharePageLayout::registerChild(ShareDetailsPage::class);
+        SharePageLayout::registerChild(ShareAuditPage::class);
+    }
+
+    private function registerDomainGateways(DomainRegistry $domains, ShareGatewayRegistry $gateways): void
+    {
+        foreach ($domains->all() as $entry) {
+            $offered = $entry->provided(ShareGatewayProvider::class)
+                ->map(fn (ShareGatewayProvider $domain) => $domain->shareGateways())
+                ->getOrElse([]);
+
+            foreach ($offered as $key => $gatewayClass) {
+                $gateways->register($key, $gatewayClass);
+            }
+        }
     }
 }

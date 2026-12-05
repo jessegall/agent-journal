@@ -32,8 +32,11 @@ final class ToolVersions extends Dto
             $versions["composer.lock: {$package->name}"] = ltrim($package->version, 'v');
         }
 
+        $packageNameStart = strlen('node_modules/');
+
         foreach (self::lockOf("{$root}/package-lock.json")->packages as $path => $package) {
-            $versions['package-lock.json: '.substr((string) $path, strlen('node_modules/'))] = $package->version;
+            $name = substr((string) $path, $packageNameStart);
+            $versions['package-lock.json: '.$name] = $package->version;
         }
 
         $goModule = self::goModuleOf("{$root}/go.mod");

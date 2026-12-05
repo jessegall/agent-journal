@@ -29,7 +29,9 @@ final class ConfigureShareGatewayCommand extends Command
         $requestKey = $this->optionalOption('request-key');
 
         return $owner->withinKeyed($requestKey, function (string $key) use ($secrets, $commands): int {
-            $references = array_values(array_map(strval(...), (array) $this->option('secret')));
+            $secretsOption = (array) $this->option('secret');
+            $names = array_map(strval(...), $secretsOption);
+            $references = array_values($names);
 
             foreach ($references as $reference) {
                 $secrets->store($reference, (string) $this->secret("Enter the secret {$reference}"));

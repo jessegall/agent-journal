@@ -177,15 +177,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         StartProfilePin $pin,
     ): self {
         $session = new self();
-        $session->agent_id = $agent->id;
-        $session->driver_key = $driver;
-        $session->account_id = $accountId;
-        $session->model = $model;
-        $session->effort = $effort;
-        $session->profile_key = $pin->key;
-        $session->profile_revision = $pin->revision;
-        $session->status = SessionStatus::Active;
-        $session->turn_status = TurnStatus::Idle;
+        $session->setOpening($agent, $driver, $accountId, $model, $effort, $pin);
 
         $session->saveAndAssert();
         $session->raise(new SessionOpened($agent->id, $session->id));
@@ -353,7 +345,9 @@ final class AgentSession extends JournalModel implements ReadableModel
      */
     public function requiredSkillKeys(StartProfile $profile): array
     {
-        return array_values(array_filter($profile->requiredSkills(), $this->hasSkill(...)));
+        $skills = array_filter($profile->requiredSkills(), $this->hasSkill(...));
+
+        return array_values($skills);
     }
 
     // ----------[ Accessors ]----------
@@ -382,6 +376,27 @@ final class AgentSession extends JournalModel implements ReadableModel
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setOpening(
+        Agent $agent,
+        string $driver,
+        string $accountId,
+        string $model,
+        string $effort,
+        StartProfilePin $pin,
+    ): void {
+        $this->agent_id = $agent->id;
+        $this->driver_key = $driver;
+        $this->account_id = $accountId;
+        $this->model = $model;
+        $this->effort = $effort;
+        $this->profile_key = $pin->key;
+        $this->profile_revision = $pin->revision;
+        $this->status = SessionStatus::Active;
+        $this->turn_status = TurnStatus::Idle;
     }
 
     // ----------[ Queries ]----------
@@ -558,7 +573,9 @@ final class AgentSession extends JournalModel implements ReadableModel
             ->limit($limit)
             ->pluck('id');
 
-        return array_values(array_map(strval(...), $ids->all()));
+        $sessionIds = array_map(strval(...), $ids->all());
+
+        return array_values($sessionIds);
     }
 
     /**

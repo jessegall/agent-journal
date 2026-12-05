@@ -68,7 +68,9 @@ final readonly class UserAssignees implements AssigneeProvider
     public function names(array $actors): array
     {
         $this->actors->actor();
-        $ids = array_values(array_unique(array_map(fn (AssigneeIdentity $actor) => $actor->id, $actors)));
+        $userIds = array_map(fn (AssigneeIdentity $actor) => $actor->id, $actors);
+        $uniqueIds = array_unique($userIds);
+        $ids = array_values($uniqueIds);
 
         $users = User::query()->whereKey($ids)->byId()->get();
 

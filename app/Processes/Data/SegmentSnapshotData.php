@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Processes\Dtos\SegmentActivity;
+use App\Processes\Enums\SegmentEndType;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
@@ -58,15 +59,12 @@ final class SegmentSnapshotData extends Data
     ): self {
         $segmentResource = $segment->asResource();
 
-        $endType = $segmentResource->endType;
-        $end = $endType->hasStatus() ? "{$endType->value} {$segmentResource->endCode}" : $endType->value;
-        $problems = $result === null ? [] : $result->problems->items();
-
+        $end = self::endOf($segmentResource->endType, $segmentResource->endCode);
         $readerRevisionId = $position?->reader_revision_id;
         $reading = $position === null ? 'no reader' : $position->interpretation->value;
         $resultId = $result?->id;
         $outcome = $result?->outcome->value;
-        $problemCodes = array_map(fn (OutputProblem $problem) => $problem->code->value, $problems);
+        $problemCodes = self::problemCodes($result);
 
         return new self(
             $segmentResource->id,
@@ -85,5 +83,22 @@ final class SegmentSnapshotData extends Data
             $problemCodes,
             $receiptId,
         );
+    }
+
+    /** @return list<string> */
+    private static function problemCodes(OutputAssessment|null $result): array
+    {
+        $problems = $result === null ? [] : $result->problems->items();
+
+        return array_map(fn (OutputProblem $problem) => $problem->code->value, $problems);
+    }
+
+    private static function endOf(SegmentEndType $type, int $code): string
+    {
+        if ($type->hasStatus()) {
+            return "{$type->value} {$code}";
+        }
+
+        return $type->value;
     }
 }

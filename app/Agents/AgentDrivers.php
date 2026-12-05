@@ -20,7 +20,8 @@ final readonly class AgentDrivers implements AgentDriversContract
     public function driversOf(array $actors): array
     {
         $agentActors = array_filter($actors, fn (ActorReference $actor) => $actor->isAgent());
-        $agentIds = array_values(array_map(fn (ActorReference $actor) => $actor->id, $agentActors));
+        $ids = array_map(fn (ActorReference $actor) => $actor->id, $agentActors);
+        $agentIds = array_values($ids);
 
         $drivers = [];
 

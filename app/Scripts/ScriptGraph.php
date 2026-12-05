@@ -40,30 +40,11 @@ final class ScriptGraph
      */
     public function add(Instruction $instruction, array $ports): string
     {
-        $actual = array_keys($instruction->successors);
+        $this->assertPorts($instruction, $ports);
 
-        if (array_diff($ports, $actual) !== [] || array_diff($actual, $ports) !== []) {
-            throw ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $instruction->source, 'Invalid flow ports.');
-        }
+        $seconds = $this->secondsWithinBudget($instruction);
 
-        $times = array_map($this->remainingSeconds(...), array_values($instruction->successors));
-
-        $seconds = $instruction->seconds() + max([0, ...$times]);
-
-        if ($seconds > self::EXECUTION_BUDGET) {
-            throw ScriptSyntaxError::at(
-                DiagnosticCode::ExecutionBudget,
-                $instruction->source,
-                'This branch exceeds the 900-second execution budget.',
-            );
-        }
-
-        $counts = array_map(fn (string $successor): int => $this->dispatchCounts[$successor], $instruction->successors);
-        $dispatches = ($instruction->operand instanceof DispatchOperand ? 1 : 0) + max([0, ...array_values($counts)]);
-
-        if ($dispatches > ScriptMomentExecution::DISPATCH_LIMIT) {
-            throw ScriptSyntaxError::at(DiagnosticCode::ExecutionBudget, $instruction->source, 'Too many dispatches.');
-        }
+        $dispatches = $this->dispatchesWithinBudget($instruction);
 
         $id = 'line-'.$instruction->source->line;
         $this->instructions[$id] = $instruction;
@@ -103,5 +84,46 @@ final class ScriptGraph
     private function remainingSeconds(string $successor): int
     {
         return $this->seconds[$successor];
+    }
+
+    /** @param list<string> $ports */
+    private function assertPorts(Instruction $instruction, array $ports): void
+    {
+        $actual = array_keys($instruction->successors);
+
+        if (array_diff($ports, $actual) !== [] || array_diff($actual, $ports) !== []) {
+            throw ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $instruction->source, 'Invalid flow ports.');
+        }
+    }
+
+    private function secondsWithinBudget(Instruction $instruction): int
+    {
+        $successors = array_values($instruction->successors);
+        $times = array_map($this->remainingSeconds(...), $successors);
+
+        $seconds = $instruction->seconds() + max([0, ...$times]);
+
+        if ($seconds > self::EXECUTION_BUDGET) {
+            throw ScriptSyntaxError::at(
+                DiagnosticCode::ExecutionBudget,
+                $instruction->source,
+                'This branch exceeds the 900-second execution budget.',
+            );
+        }
+
+        return $seconds;
+    }
+
+    private function dispatchesWithinBudget(Instruction $instruction): int
+    {
+        $counts = array_map(fn (string $successor): int => $this->dispatchCounts[$successor], $instruction->successors);
+        $branchCounts = array_values($counts);
+        $dispatches = ($instruction->operand instanceof DispatchOperand ? 1 : 0) + max([0, ...$branchCounts]);
+
+        if ($dispatches > ScriptMomentExecution::DISPATCH_LIMIT) {
+            throw ScriptSyntaxError::at(DiagnosticCode::ExecutionBudget, $instruction->source, 'Too many dispatches.');
+        }
+
+        return $dispatches;
     }
 }

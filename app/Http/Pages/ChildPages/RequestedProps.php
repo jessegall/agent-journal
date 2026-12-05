@@ -43,7 +43,8 @@ final readonly class RequestedProps
      */
     public function fillPlaceholderWith(array $childProperties): void
     {
-        $props = array_values(array_unique([...$this->namedProps(), ...$childProperties]));
+        $unique = array_unique([...$this->namedProps(), ...$childProperties]);
+        $props = array_values($unique);
 
         if ($props === []) {
             $this->request->headers->remove(Header::PARTIAL_ONLY);

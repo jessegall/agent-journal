@@ -33,7 +33,9 @@ final class AgentTerminalResolver extends Resolver
         $agentId = $this->request->targetId();
         $agent = $this->agents->visibleAgent($agentId);
         $runs = ProcessRun::findNewestOfActor($agentId, self::COMMAND_LIMIT);
-        $commands = array_values(array_map($this->commandOf(...), array_reverse($runs->all())));
+        $oldestFirst = array_reverse($runs->all());
+        $displayed = array_map($this->commandOf(...), $oldestFirst);
+        $commands = array_values($displayed);
 
         return new AgentTerminalData($agent->name, $commands);
     }

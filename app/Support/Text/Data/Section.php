@@ -35,6 +35,8 @@ final class Section extends Data
      */
     public function isNamed(string $heading): bool
     {
-        return $this->heading !== null && strcasecmp($this->heading, trim($heading)) === 0;
+        $name = trim($heading);
+
+        return $this->heading !== null && strcasecmp($this->heading, $name) === 0;
     }
 }

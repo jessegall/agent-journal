@@ -22,7 +22,9 @@ final readonly class TasksHomeSource implements HomeSource
     {
         $blocked = Task::query()->blockedLongestFirst()->limit(self::BLOCKED_SHOWN_LIMIT)->get()->all();
 
-        return array_map($this->needOf(...), array_values($blocked));
+        $tasks = array_values($blocked);
+
+        return array_map($this->needOf(...), $tasks);
     }
 
     public function figures(): array

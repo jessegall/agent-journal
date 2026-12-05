@@ -69,6 +69,8 @@ enum TaskStatus: string
      */
     public static function unfinished(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $status) => ! $status->hasEnded()));
+        $unfinished = array_filter(self::cases(), fn (self $status) => ! $status->hasEnded());
+
+        return array_values($unfinished);
     }
 }

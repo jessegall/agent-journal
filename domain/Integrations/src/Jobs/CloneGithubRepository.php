@@ -16,6 +16,7 @@ use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
 use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;
 use Domain\Integrations\Commands\StartGithubClone\StartGithubCloneCommand;
+use Domain\Integrations\Dtos\GithubRepository;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubImportRefused;
@@ -76,7 +77,17 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
             return;
         }
 
-        $credential = bin2hex(random_bytes(32));
+        $this->cloneRepository($import, $repository, $checkouts, $commands);
+    }
+
+    private function cloneRepository(
+        GithubImport $import,
+        GithubRepository $repository,
+        ProjectCheckouts $checkouts,
+        JournalCommands $commands,
+    ): void {
+        $random = random_bytes(32);
+        $credential = bin2hex($random);
         $digest = hash('sha256', $credential);
 
         if (! $this->settle($commands, new StartGithubCloneCommand($import->id, $digest))) {

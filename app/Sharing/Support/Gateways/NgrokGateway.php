@@ -76,11 +76,7 @@ final readonly class NgrokGateway implements ShareGateway
             $problems[] = "The journal's ngrok configuration folder does not exist.";
         }
 
-        $version = $this->processes->newPendingProcess()->timeout(self::VERSION_SECONDS)->env(
-            ['HOME' => $this->configFolder],
-        )->run([$this->binary, 'version'])->output();
-
-        if (! str_contains($version, $settings->executableVersion)) {
+        if (! $this->isExpectedVersion($settings->executableVersion)) {
             $problems[] = "The ngrok program is not version {$settings->executableVersion}.";
         }
 
@@ -209,5 +205,14 @@ final readonly class NgrokGateway implements ShareGateway
         }
 
         return null;
+    }
+
+    private function isExpectedVersion(string $expected): bool
+    {
+        $version = $this->processes->newPendingProcess()->timeout(self::VERSION_SECONDS)->env(
+            ['HOME' => $this->configFolder],
+        )->run([$this->binary, 'version'])->output();
+
+        return str_contains($version, $expected);
     }
 }

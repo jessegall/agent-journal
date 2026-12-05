@@ -7,7 +7,6 @@ namespace App\Http\Accounts;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Contracts\VisibilityCheck;
 use App\Accounts\Models\Account;
-use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 
@@ -20,6 +19,6 @@ final readonly class AccountOwnerCheck implements VisibilityCheck
 
     public function allows(Actor $actor): bool
     {
-        return $this->authorizer->filterActions(AccountPolicy::class, Account::class, [AccessType::Read]) !== [];
+        return $this->authorizer->isAuthorizedForModel(Account::class, AccessType::Read);
     }
 }

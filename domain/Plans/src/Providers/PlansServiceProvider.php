@@ -53,10 +53,7 @@ final class PlansServiceProvider extends ServiceProvider
         $readGrant = ReadEntitlement::grant(PlanPolicy::class);
 
         $summaries->register(Plan::linkType(), PlanSummaries::class);
-        $reads->declare('plans_read', $readGrant);
-        $reads->declare('plans_list', $readGrant);
-        $reads->declare('plans_assigned', $readGrant);
-        $reads->declare('phases_read', $readGrant);
+        $this->declareReads($reads, $readGrant);
 
         // A missing plan is not found; a refused start is a form error on the start button.
         if ($exceptions instanceof Handler) {
@@ -72,6 +69,19 @@ final class PlansServiceProvider extends ServiceProvider
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
+        $this->registerChildPages();
+    }
+
+    private function declareReads(ReadEntitlements $reads, ReadEntitlement $grant): void
+    {
+        $reads->declare('plans_read', $grant);
+        $reads->declare('plans_list', $grant);
+        $reads->declare('plans_assigned', $grant);
+        $reads->declare('phases_read', $grant);
+    }
+
+    private function registerChildPages(): void
+    {
         PlanShowPageLayout::registerChild(PlanTasksPage::class);
         PlanShowPageLayout::registerChild(PlanGraphPage::class);
     }

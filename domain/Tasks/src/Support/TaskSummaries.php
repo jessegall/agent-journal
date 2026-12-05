@@ -16,7 +16,6 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\AssignmentHolders;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Policies\TaskPolicy;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -53,13 +52,7 @@ final readonly class TaskSummaries implements SummaryProvider
         $readable = Task::query()
             ->whereKey($ids)
             ->get()
-            ->filter(
-                fn (Task $task) => $this->authorizer->filterActions(
-                    TaskPolicy::class,
-                    $task,
-                    [AccessType::Read],
-                ) !== [],
-            );
+            ->filter(fn (Task $task) => $this->authorizer->isAuthorized($task, AccessType::Read));
 
         return $this->summaries($readable);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Contracts\Docking\CardContext;
@@ -63,8 +64,7 @@ final readonly class DockPageReader
         int $limit = self::CARD_LIMIT,
     ): DockPageData {
         $actor = $this->actors->actor();
-        $identity = $actor;
-        $viewer = "{$identity->type}:{$identity->id}";
+        $viewer = "{$actor->type}:{$actor->id}";
         $inboxKey = $inbox === null ? self::UNOPENED_CHAT : $inbox->id;
         $first = DockCursor::start($viewer, $inboxKey);
         $end = DockCursor::end($viewer, $inboxKey);
@@ -75,50 +75,7 @@ final readonly class DockPageReader
             return new DockPageData([], $end->token($this->encrypter), false);
         }
 
-        $context = $this->gate->contextFor($actor);
-        $cards = [];
-        $bytes = 0;
-        $scanned = 0;
-        $location = $start;
-        $wanted = max(1, min($limit, self::LARGEST_CARD_LIMIT));
-
-        while ($scanned < self::SCAN_LIMIT) {
-            $batch = $this->batchAfter($inbox, $location);
-            $composed = $this->composed($batch, $context);
-
-            foreach ($batch as $entry) {
-                $scanned++;
-                $card = $composed->find($entry->source);
-                $next = DockCursor::after($viewer, $inboxKey, $entry->assigned_at, $entry->id);
-
-                if ($card->isEmpty()) {
-                    $location = $next;
-
-                    continue;
-                }
-
-                $encoded = $this->encoded($card->get(), $entry);
-                $size = strlen((string) json_encode($encoded));
-
-                if ($bytes + $size > self::BYTE_LIMIT) {
-                    return new DockPageData($cards, $location->token($this->encrypter), true);
-                }
-
-                $cards[] = $encoded;
-                $bytes += $size;
-                $location = $next;
-
-                if (count($cards) === $wanted) {
-                    return new DockPageData($cards, $location->token($this->encrypter), true);
-                }
-            }
-
-            if ($batch->count() < self::BATCH_LIMIT) {
-                return new DockPageData($cards, $end->token($this->encrypter), false);
-            }
-        }
-
-        return new DockPageData($cards, $location->token($this->encrypter), true);
+        return $this->readFrom($inbox, $start, $end, $actor, $limit);
     }
 
     /**
@@ -253,5 +210,58 @@ final readonly class DockPageReader
         }
 
         return DockCursor::read($this->encrypter, $token, $viewer, $inboxKey)->getOrElse($first);
+    }
+
+    private function readFrom(
+        Inbox $inbox,
+        DockCursor $start,
+        DockCursor $end,
+        ActorReference $actor,
+        int $limit,
+    ): DockPageData {
+        $context = $this->gate->contextFor($actor);
+        $cards = [];
+        $bytes = 0;
+        $scanned = 0;
+        $location = $start;
+        $wanted = max(1, min($limit, self::LARGEST_CARD_LIMIT));
+
+        while ($scanned < self::SCAN_LIMIT) {
+            $batch = $this->batchAfter($inbox, $location);
+            $composed = $this->composed($batch, $context);
+
+            foreach ($batch as $entry) {
+                $scanned++;
+                $card = $composed->find($entry->source);
+                $next = DockCursor::after($start->viewer, $start->conversation, $entry->assigned_at, $entry->id);
+
+                if ($card->isEmpty()) {
+                    $location = $next;
+
+                    continue;
+                }
+
+                $encoded = $this->encoded($card->get(), $entry);
+                $size = strlen((string) json_encode($encoded));
+
+                if ($bytes + $size > self::BYTE_LIMIT) {
+                    return new DockPageData($cards, $location->token($this->encrypter), true);
+                }
+
+                $cards[] = $encoded;
+                $bytes += $size;
+                $location = $next;
+
+                if (count($cards) === $wanted) {
+                    return new DockPageData($cards, $location->token($this->encrypter), true);
+                }
+            }
+
+            if ($batch->count() < self::BATCH_LIMIT) {
+                return new DockPageData($cards, $end->token($this->encrypter), false);
+            }
+        }
+
+        return new DockPageData($cards, $location->token($this->encrypter), true);
     }
 }

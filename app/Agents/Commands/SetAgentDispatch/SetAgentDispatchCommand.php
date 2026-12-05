@@ -6,7 +6,7 @@ namespace App\Agents\Commands\SetAgentDispatch;
 
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\DispatchSetting;
-use App\Agents\Policies\AgentDispatchSettingsPolicy;
+use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 
@@ -15,7 +15,7 @@ use App\Bus\Command;
  *
  * @extends Command<null>
  */
-#[Authorize(AgentDispatchSettingsPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::ConfigureAgentDispatch)]
 final readonly class SetAgentDispatchCommand extends Command
 {
     public function __construct(

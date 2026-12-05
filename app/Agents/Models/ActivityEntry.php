@@ -101,16 +101,7 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         array $found = [],
     ): self {
         $entry = new self();
-        $entry->actor_type = $actor->type;
-        $entry->actor_id = $actor->id;
-        $entry->assignOwner($owner);
-        $entry->level = $type->defaultLevel();
-        $entry->type = $type;
-        $entry->subject = mb_substr($subject, 0, self::SUBJECT_CHARACTER_LIMIT);
-
-        $entry->found = self::foundSummary($found);
-
-        $entry->occurred_at = CarbonImmutable::now();
+        $entry->setActivity($actor, $type, $subject, $owner, $found);
         $entry->save();
 
         return $entry;
@@ -137,6 +128,28 @@ final class ActivityEntry extends JournalModel implements ProjectOwned, Readable
         $kept = array_slice($found, 0, self::FOUND_COUNT_LIMIT);
 
         return array_map(fn (string $each) => mb_substr($each, 0, self::FOUND_CHARACTER_LIMIT), $kept);
+    }
+
+    /**
+     * @param  list<string>  $found
+     */
+    private function setActivity(
+        ActorReference $actor,
+        ActivityType $type,
+        string $subject,
+        ProjectOwner $owner,
+        array $found,
+    ): void {
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->assignOwner($owner);
+        $this->level = $type->defaultLevel();
+        $this->type = $type;
+        $this->subject = mb_substr($subject, 0, self::SUBJECT_CHARACTER_LIMIT);
+
+        $this->found = self::foundSummary($found);
+
+        $this->occurred_at = CarbonImmutable::now();
     }
 
     // ----------[ Scopes ]----------

@@ -52,14 +52,7 @@ final readonly class SendMessageHandler implements CommandHandler
             return $messageId;
         }
 
-        $recipients = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
-        $running = AgentSession::resolveRunningAgentIds(array_column($recipients, 'id'));
-
-        foreach ($recipients as $agent) {
-            if (! $sender->isSameAs($agent) && ! in_array($agent->id, $running, true)) {
-                yield new RequestMessageAttentionCommand($agent, $messageId)->afterCommit();
-            }
-        }
+        yield from $this->attentionRequests($inbox, $sender, $messageId);
 
         return $messageId;
     }
@@ -107,5 +100,19 @@ final readonly class SendMessageHandler implements CommandHandler
         }
 
         return Message::query()->inInbox($inbox->id)->withNumber($command->targetMessageNumber)->firstOrFail();
+    }
+
+    /** @return Generator<int, AfterCommit, null, void> */
+    private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
+    {
+        $recipients = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+        $agentIds = array_column($recipients, 'id');
+        $running = AgentSession::resolveRunningAgentIds($agentIds);
+
+        foreach ($recipients as $agent) {
+            if (! $sender->isSameAs($agent) && ! in_array($agent->id, $running, true)) {
+                yield new RequestMessageAttentionCommand($agent, $messageId)->afterCommit();
+            }
+        }
     }
 }

@@ -24,6 +24,8 @@ final readonly class DockedSourceQuery implements DockedSourceQueryContract
     {
         $inboxIds = DockEntry::query()->ofSource($source)->limit(self::INBOX_LIMIT)->pluck('inbox_id')->all();
 
-        return array_values(array_map(strval(...), $inboxIds));
+        $ids = array_map(strval(...), $inboxIds);
+
+        return array_values($ids);
     }
 }

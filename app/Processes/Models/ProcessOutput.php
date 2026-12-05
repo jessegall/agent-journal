@@ -64,11 +64,7 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     public static function create(ProcessRun $run): self
     {
         $output = new self();
-        $output->number = (int) self::query()->getConnection()->scalar("select nextval('process_output_numbers')");
-        $output->project_id = $run->project_id;
-        $output->process_run_id = $run->id;
-        $output->actor_type = $run->actor_type;
-        $output->actor_id = $run->actor_id;
+        $output->setRun($run);
         $output->saveAndAssert();
         $output->raise(new ProcessOutputNumbered($run->id, $output->number, $run->owningActor()));
 
@@ -107,6 +103,17 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     public function asResource(): ProcessOutputResource
     {
         return ProcessOutputResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setRun(ProcessRun $run): void
+    {
+        $this->number = (int) self::query()->getConnection()->scalar("select nextval('process_output_numbers')");
+        $this->project_id = $run->project_id;
+        $this->process_run_id = $run->id;
+        $this->actor_type = $run->actor_type;
+        $this->actor_id = $run->actor_id;
     }
 
     // ----------[ Queries ]----------

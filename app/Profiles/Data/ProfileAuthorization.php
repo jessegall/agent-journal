@@ -101,7 +101,8 @@ final class ProfileAuthorization extends Data
      */
     public function denying(array $commands): self
     {
-        $refused = array_values(array_unique([...$this->refusedCommands, ...$commands]));
+        $unique = array_unique([...$this->refusedCommands, ...$commands]);
+        $refused = array_values($unique);
 
         return clone ($this, ['refusedCommands' => $refused]);
     }

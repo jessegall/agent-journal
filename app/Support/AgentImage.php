@@ -39,6 +39,9 @@ final readonly class AgentImage
             return $this->reference;
         }
 
-        return self::BUILD_BASE_REPOSITORY.':'.substr($this->reference, strlen(self::BARE_ID_PREFIX));
+        $prefixLength = strlen(self::BARE_ID_PREFIX);
+        $imageId = substr($this->reference, $prefixLength);
+
+        return self::BUILD_BASE_REPOSITORY.':'.$imageId;
     }
 }

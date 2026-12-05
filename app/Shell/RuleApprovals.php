@@ -24,6 +24,7 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
+use App\Shell\Models\ShellRequest;
 
 /**
  * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds
@@ -47,25 +48,13 @@ final readonly class RuleApprovals
      */
     public function approve(RuleProposal $proposal, OwnerApproval $approval, ActorReference $approver): ApprovalReceipt
     {
-        $proposal->assertReviewable($approval->expectedRevision);
-        $proposal->loadMissing('project');
-        $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
-        $rule = $declaration->payload;
-        $this->checkConflicts($rule);
-        $this->assertReaders($rule, $declaration, $approval->readers);
-        $classification = ClassificationRule::create($proposal->project, $rule);
-        $classification->assertExpectedRevision($approval->expectedActiveRevision);
+        $declaration = $this->reviewableDeclaration($proposal, $approval);
+        $classification = $this->classificationFor($proposal, $declaration, $approval);
         $request = $proposal->shellRequest()->lockForUpdate()->first();
 
         $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, []);
-        $classification->activate($approved, $approval->expectedActiveRevision);
-        $proposal->approve();
-
-        if ($request !== null && $rule->hasContract()) {
-            $request->approve();
-        } elseif ($request !== null) {
-            $request->approveOrdinary();
-        }
+        $this->activateProposal($proposal, $classification, $approved, $approval);
+        $this->approveRequest($request, $declaration->payload);
 
         $this->replies->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
 
@@ -140,5 +129,53 @@ final readonly class RuleApprovals
         $proven = RuleProposalRevision::query()->whereKey($proof->rule_proposal_revision_id)->sole();
 
         return $proven->payload->digest() === $declaration->payload->digest();
+    }
+
+    private function reviewableDeclaration(RuleProposal $proposal, OwnerApproval $approval): RuleProposalRevision
+    {
+        $proposal->assertReviewable($approval->expectedRevision);
+        $proposal->loadMissing('project');
+        $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
+        $rule = $declaration->payload;
+        $this->checkConflicts($rule);
+        $this->assertReaders($rule, $declaration, $approval->readers);
+
+        return $declaration;
+    }
+
+    private function activateProposal(
+        RuleProposal $proposal,
+        ClassificationRule $classification,
+        RuleRevision $approved,
+        OwnerApproval $approval,
+    ): void {
+        $classification->activate($approved, $approval->expectedActiveRevision);
+        $proposal->approve();
+    }
+
+    private function approveRequest(ShellRequest|null $request, ShellRule $rule): void
+    {
+        if ($request === null) {
+            return;
+        }
+
+        if ($rule->hasContract()) {
+            $request->approve();
+
+            return;
+        }
+
+        $request->approveOrdinary();
+    }
+
+    private function classificationFor(
+        RuleProposal $proposal,
+        RuleProposalRevision $declaration,
+        OwnerApproval $approval,
+    ): ClassificationRule {
+        $classification = ClassificationRule::create($proposal->project, $declaration->payload);
+        $classification->assertExpectedRevision($approval->expectedActiveRevision);
+
+        return $classification;
     }
 }

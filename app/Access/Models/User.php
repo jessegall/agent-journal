@@ -261,7 +261,9 @@ class User extends Authenticatable implements
             ->pluck('id')
             ->all();
 
-        return array_values(array_map(strval(...), $userIds));
+        $ids = array_map(strval(...), $userIds);
+
+        return array_values($ids);
     }
 
     /**

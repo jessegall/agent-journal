@@ -12,6 +12,7 @@ use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
+use App\States\Engine\Dtos\TickBatch;
 use App\States\Engine\Dtos\TickCandidate;
 use App\States\Engine\Dtos\WorkLockSet;
 use App\States\Engine\Engine\EngineAccess;
@@ -61,46 +62,7 @@ final readonly class TickDelivery
             return;
         }
 
-        $passNow = $this->serverClock->now();
-        $passClockNanoseconds = $this->clock->nanoseconds();
-
-        $checkpoints = EngineFrameTime::resolveSettledAtFor(
-            array_map(fn (TickCandidate $candidate) => $candidate->frameId, $batch->candidates),
-        );
-
-        $anyTicked = false;
-        $settled = [];
-
-        foreach ($batch->candidates as $candidate) {
-            // Once a tick's commands ran, any stack may have changed, so every later candidate is read again.
-            $current = $this->current($anyTicked, $candidate);
-
-            if ($this->isBudgetSpent($passStartNanoseconds)) {
-                $this->candidates->startNextPassAt($current->getOrElse($candidate));
-                $this->log->info('Engine pass deferred ticks', ['frame' => $candidate->frameId]);
-
-                break;
-            }
-
-            if ($current->isEmpty()) {
-                continue;
-            }
-
-            $start = $this->clock->nanoseconds();
-            $elapsedMicroseconds = intdiv($start - $passClockNanoseconds, self::NANOSECONDS_PER_MICROSECOND);
-            $now = $passNow->addMicroseconds($elapsedMicroseconds);
-
-            if ($this->tick($current->get(), $now, $this->deltaFor($current->get(), $start, $now, $checkpoints))) {
-                $settled[] = [
-                    $current->get(),
-                    $now,
-                    $start,
-                ];
-            }
-
-            $anyTicked = true;
-        }
-
+        $settled = $this->tickCandidates($batch, $passStartNanoseconds);
         $this->settle($settled);
     }
 
@@ -238,5 +200,51 @@ final readonly class TickDelivery
     private function runAsApplication(Command $command): mixed
     {
         return $this->entrance->through(CommandEntry::Application, fn () => $this->commands->run($command));
+    }
+
+    /** @return list<array{TickCandidate, CarbonImmutable, int}> */
+    private function tickCandidates(TickBatch $batch, int $passStartNanoseconds): array
+    {
+        $passNow = $this->serverClock->now();
+        $passClockNanoseconds = $this->clock->nanoseconds();
+
+        $checkpoints = EngineFrameTime::resolveSettledAtFor(
+            array_map(fn (TickCandidate $candidate) => $candidate->frameId, $batch->candidates),
+        );
+
+        $anyTicked = false;
+        $settled = [];
+
+        foreach ($batch->candidates as $candidate) {
+            // Once a tick's commands ran, any stack may have changed, so every later candidate is read again.
+            $current = $this->current($anyTicked, $candidate);
+
+            if ($this->isBudgetSpent($passStartNanoseconds)) {
+                $this->candidates->startNextPassAt($current->getOrElse($candidate));
+                $this->log->info('Engine pass deferred ticks', ['frame' => $candidate->frameId]);
+
+                break;
+            }
+
+            if ($current->isEmpty()) {
+                continue;
+            }
+
+            $start = $this->clock->nanoseconds();
+            $elapsedMicroseconds = intdiv($start - $passClockNanoseconds, self::NANOSECONDS_PER_MICROSECOND);
+            $now = $passNow->addMicroseconds($elapsedMicroseconds);
+
+            if ($this->tick($current->get(), $now, $this->deltaFor($current->get(), $start, $now, $checkpoints))) {
+                $settled[] = [
+                    $current->get(),
+                    $now,
+                    $start,
+                ];
+            }
+
+            $anyTicked = true;
+        }
+
+        return $settled;
     }
 }

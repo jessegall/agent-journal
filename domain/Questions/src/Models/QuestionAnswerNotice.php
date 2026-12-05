@@ -61,9 +61,7 @@ final class QuestionAnswerNotice extends JournalModel implements ReadableModel
         }
 
         $notice = new self();
-        $notice->question_id = $question->id;
-        $notice->recipient_type = $recipient->type;
-        $notice->recipient_id = $recipient->id;
+        $notice->setQuestion($question, $recipient);
         $notice->saveAndAssert();
         $notice->raise(new QuestionAnswerNoticeWritten($notice->id, $question->id, $recipient));
 
@@ -127,6 +125,15 @@ final class QuestionAnswerNotice extends JournalModel implements ReadableModel
     public function question(): BelongsTo
     {
         return $this->belongsTo(Question::class);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setQuestion(Question $question, ActorReference $recipient): void
+    {
+        $this->question_id = $question->id;
+        $this->recipient_type = $recipient->type;
+        $this->recipient_id = $recipient->id;
     }
 
     // ----------[ Queries ]----------

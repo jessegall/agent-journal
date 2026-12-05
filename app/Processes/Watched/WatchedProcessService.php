@@ -12,6 +12,7 @@ use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Drivers\AgentContainerService;
 use App\Drivers\DriverService;
+use App\Processes\Data\PlanStep;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\WatchedStartFailed;
@@ -76,7 +77,8 @@ final readonly class WatchedProcessService
             $runId,
         ];
 
-        $supervisor = implode(' ', array_map(escapeshellarg(...), $words));
+        $quotedWords = array_map(escapeshellarg(...), $words);
+        $supervisor = implode(' ', $quotedWords);
 
         $this->processes->newPendingProcess()
             ->run("setsid {$supervisor} </dev/null >>/proc/1/fd/2 2>&1 &")
@@ -98,9 +100,7 @@ final readonly class WatchedProcessService
         $run = ProcessRun::findForAnyActor($runId);
 
         $command = $run->plan->watchedCommand();
-        $segment = new SegmentKey($command->node, 1, $command->operation);
-        $report = new WatchedRunReport($this->commands, $run->id, $segment);
-        $report->queued();
+        $report = $this->queueReport($run, $command);
 
         if ($run->refresh()->isStopRequested()) {
             $report->stoppedBeforeStart((string) $run->stop_reason);
@@ -108,20 +108,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $containerId = $this->workContainerIdOf($run);
-        $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
-        $this->transaction->run(fn () => $run->recordExec($containerId, $execId));
-
-        try {
-            $stop = new WatchedStop($this->docker, $run, $containerId, $execId);
-            $isDrained = $this->follow($run, $containerId, $execId, $report, $stop);
-        } catch (WatchedStartFailed|ExecStreamFailed $failure) {
-            $report->failedToStart($failure->getMessage());
-
-            return;
-        }
-
-        $report->ended($this->endOf($execId), $isDrained);
+        $this->watchExec($run, $command, $report);
     }
 
     /**
@@ -232,5 +219,32 @@ final readonly class WatchedProcessService
     {
         $this->transaction->run(fn () => $run->recordProcessGroup($group));
         $report->started($host);
+    }
+
+    private function queueReport(ProcessRun $run, PlanStep $command): WatchedRunReport
+    {
+        $segment = new SegmentKey($command->node, 1, $command->operation);
+        $report = new WatchedRunReport($this->commands, $run->id, $segment);
+        $report->queued();
+
+        return $report;
+    }
+
+    private function watchExec(ProcessRun $run, PlanStep $command, WatchedRunReport $report): void
+    {
+        $containerId = $this->workContainerIdOf($run);
+        $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
+        $this->transaction->run(fn () => $run->recordExec($containerId, $execId));
+
+        try {
+            $stop = new WatchedStop($this->docker, $run, $containerId, $execId);
+            $isDrained = $this->follow($run, $containerId, $execId, $report, $stop);
+        } catch (WatchedStartFailed|ExecStreamFailed $failure) {
+            $report->failedToStart($failure->getMessage());
+
+            return;
+        }
+
+        $report->ended($this->endOf($execId), $isDrained);
     }
 }

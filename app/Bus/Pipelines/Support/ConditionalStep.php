@@ -29,7 +29,11 @@ final readonly class ConditionalStep extends Step
 
     public function carriesOn(array $carried, Closure $follow): array
     {
-        return array_values(array_unique([...$follow($this->then, $carried), ...$follow($this->else, $carried)]));
+        $then = $follow($this->then, $carried);
+        $otherwise = $follow($this->else, $carried);
+        $unique = array_unique([...$then, ...$otherwise]);
+
+        return array_values($unique);
     }
 
     /**

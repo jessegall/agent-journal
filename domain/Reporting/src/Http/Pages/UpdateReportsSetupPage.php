@@ -47,7 +47,8 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
         ]);
 
         $this->intervalItem = ListPageItemData::from(['key' => 'interval', 'label' => 'How often']);
-        $this->intervalOptions = array_map($this->intervalOptionOf(...), array_keys(ReporterSettings::INTERVALS));
+        $intervals = array_keys(ReporterSettings::INTERVALS);
+        $this->intervalOptions = array_map($this->intervalOptionOf(...), $intervals);
     }
 
     private function intervalOptionOf(int $hours): IntegerChoiceOptionData

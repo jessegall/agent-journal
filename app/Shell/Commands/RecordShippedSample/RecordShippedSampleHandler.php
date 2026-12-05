@@ -43,6 +43,17 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $permit = yield new ApproveSampleCommand($request->id, 1, $request->source_digest);
         $runId = yield new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}");
 
+        yield $this->recordOutput($runId, $command);
+
+        yield new SettleSampleCommand($request->id);
+
+        return $runId;
+    }
+
+    private function recordOutput(string $runId, RecordShippedSampleCommand $command): RecordEvidenceReadsCommand
+    {
+        $reader = $command->reader;
+        $sample = $command->sample;
         $run = ProcessRun::findForAnyActor($runId);
         $bytes = $reader->outputOf($sample);
         $segment = SegmentRun::create($run, new SegmentKey(1, 1, $reader->invocation));
@@ -59,10 +70,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
             $whole,
         ];
 
-        yield new RecordEvidenceReadsCommand($run->id, $ranges, RunOutcome::resolveVersionOf($run->id));
-
-        yield new SettleSampleCommand($request->id);
-
-        return $runId;
+        return new RecordEvidenceReadsCommand($run->id, $ranges, RunOutcome::resolveVersionOf($run->id));
     }
 }

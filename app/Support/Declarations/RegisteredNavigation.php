@@ -63,9 +63,11 @@ final readonly class RegisteredNavigation
      */
     public function keys(): array
     {
+        $childKeys = array_map(fn (self $child) => $child->keys(), $this->children);
+
         return [
             $this->key,
-            ...array_merge(...array_map(fn (self $child) => $child->keys(), $this->children)),
+            ...array_merge(...$childKeys),
         ];
     }
 }

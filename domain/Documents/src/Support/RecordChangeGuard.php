@@ -10,7 +10,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Support\Reflection\Contracts\TypeReflections;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Policies\DocumentAdministrationPolicy;
+use Domain\Documents\Policies\DocumentPolicy;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -31,19 +31,17 @@ final readonly class RecordChangeGuard
     {
         if (! $this->isCreatedByActor($record)) {
             $this->authorizer->authorize(
-                DocumentAdministrationPolicy::class,
+                DocumentPolicy::class,
                 Document::class,
-                AccessType::Edit,
+                AccessType::AdministerDocuments,
             );
         }
     }
 
     public function canChange(Model $record): bool
     {
-        $others = [AccessType::Edit];
-
         return $this->isCreatedByActor($record)
-            || $this->authorizer->filterActions(DocumentAdministrationPolicy::class, Document::class, $others) !== [];
+            || $this->authorizer->isAuthorizedForModel(Document::class, AccessType::AdministerDocuments);
     }
 
     private function isCreatedByActor(Model $record): bool

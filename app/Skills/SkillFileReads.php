@@ -39,8 +39,7 @@ final readonly class SkillFileReads
             return null;
         }
 
-        $lines = array_values(array_filter(explode("\n", $this->files->read($file)), $this->hasText(...)));
-        $isWhole = $lines !== [] && str_contains($printed, $lines[0]) && str_contains($printed, end($lines));
+        $isWhole = $this->hasPrintedWholeSkill($file, $printed);
 
         if ($isWhole) {
             return $skillKey;
@@ -71,5 +70,15 @@ final readonly class SkillFileReads
     private function hasText(string $line): bool
     {
         return trim($line) !== '';
+    }
+
+    private function hasPrintedWholeSkill(FilePath $file, string $printed): bool
+    {
+        $contents = $this->files->read($file);
+        $printedLines = explode("\n", $contents);
+        $nonEmpty = array_filter($printedLines, $this->hasText(...));
+        $lines = array_values($nonEmpty);
+
+        return $lines !== [] && str_contains($printed, $lines[0]) && str_contains($printed, end($lines));
     }
 }

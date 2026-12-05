@@ -33,6 +33,8 @@ final class WrapperRule extends Dto
      */
     public function optionFor(string $word): array
     {
-        return array_values(array_filter($this->options, fn (OptionGrammar $option) => $option->matches($word)));
+        $matches = array_filter($this->options, fn (OptionGrammar $option) => $option->matches($word));
+
+        return array_values($matches);
     }
 }
