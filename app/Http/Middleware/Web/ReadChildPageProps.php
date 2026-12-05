@@ -24,7 +24,7 @@ final readonly class ReadChildPageProps
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $route = $this->getRoute($request);
+        $route = $this->routeNameOf($request);
         $page = $this->childPages->pageRoutedAs($route);
 
         if ($page->isDefined()) {
@@ -34,7 +34,7 @@ final readonly class ReadChildPageProps
         return $next($request);
     }
 
-    public function getRoute(Request $request): string
+    private function routeNameOf(Request $request): string
     {
         $route = $request->route();
 
