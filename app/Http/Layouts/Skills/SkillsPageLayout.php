@@ -8,8 +8,6 @@ use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
-use App\Http\Pages\ListPage\Data\PageActionData;
-use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\Skills\SkillShowPage;
@@ -17,7 +15,6 @@ use App\Http\View\Skills\SkillItem;
 use App\Http\View\Skills\SkillItems;
 use App\Http\View\Skills\SkillSearch;
 use App\Skills\Enums\SkillStateFilter;
-use App\Skills\Shipped\JournalSkill;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -74,14 +71,6 @@ abstract class SkillsPageLayout extends ListPageLayout
             'Skills',
             'A skill is a file of instructions an agent reads. Choose one to read it and to choose which profiles get it.',
         );
-    }
-
-    protected function actions(): PageActionSetData
-    {
-        $journal = new JournalSkill()->key();
-        $href = route('accounts.skill', ['skill' => $journal], false);
-
-        return PageActionSetData::led(PageActionData::visit('Open journal', $href));
     }
 
     protected function searchLabel(): string
