@@ -149,4 +149,11 @@ final class SettingRegistryTest extends TestCase
             ],
         );
     }
+
+    public function test_the_journal_name_shows_the_installer_s_choice_until_the_owner_saves_another(): void
+    {
+        $core = new CoreSettings([], 'Orchard');
+
+        $this->assertSame('Orchard', $core->displayName->defaultValue);
+    }
 }

@@ -1,5 +1,15 @@
 #!/bin/sh
-# Sourced by the launcher. Menus draw to the controlling terminal and return chosen JSON values on stdout.
+# Sourced by the launcher and the installer. Menus draw to the controlling terminal and return chosen JSON values on stdout.
+
+# Shows a menu of the bundle with the state the given command prints, and prints the values chosen.
+show_menu() (
+    local menu=$1 state
+    shift
+    state=$(mktemp "${TMPDIR:-/tmp}/journal-menu-state.XXXXXXXX") || return 1
+    trap 'rm -f -- "$state"' 0
+    "$@" > "$state" || return 1
+    menu_run "$JOURNAL_BUNDLE/menus/$menu.json" "$state"
+)
 
 menu_has_terminal() (
     [ -t 0 ] && [ -t 2 ] && (stty -g < /dev/tty) > /dev/null 2>&1

@@ -1,6 +1,6 @@
 #!/bin/sh
 # A mock for curl in tests: every address answers with an empty page and the call is recorded in
-# $STAND_IN/requests.log; the update script and a branch archive are the project's own, and a port of this machine is
+# $STAND_IN/requests.log; the update script and a branch archive, written where -o names, are the project's own, and a port of this machine is
 # free (curl's exit 7) unless $STAND_IN/taken-ports lists it.
 set -eu
 here=$(dirname "$0")
@@ -20,8 +20,14 @@ main() {
         *"/connections/projects/folder-report-status") folder_report_status ;;
         *"http://127.0.0.1:"*) probe_port "$*" ;;
         *"/.docker/updater/update.sh -o "*) cp "$project/.docker/updater/update.sh" "$(read_option -o "$@")" ;;
-        *"/archive/refs/heads/"*) tar -cz -C "$project" --transform 's,^,agent-journal-branch/,' .env.example scripts/lib ;;
+        *"/archive/refs/heads/"*) pack_branch > "$(read_option -o "$@")" ;;
     esac
+}
+
+# The branch archive the installer downloads: the files it reads, the install menu and the installer's own files.
+pack_branch() {
+    tar -cz -C "$project" --transform 's,^,agent-journal-branch/,' .env.example scripts/lib resources/terminal/lib \
+        resources/terminal/fill.jq resources/terminal/menu-draw.jq resources/terminal/menu-step.jq installer
 }
 
 terminal_wake() {

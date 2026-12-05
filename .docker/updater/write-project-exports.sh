@@ -55,13 +55,21 @@ check_source() {
     fi
 }
 
-# The installation and the host's own logins and keys are never handed to agents, nor a folder that holds them.
+# The installation and the host's own logins and keys are never handed to agents, nor a folder that holds them; a
+# clone the journal keeps in the installation's project-checkouts is the one folder inside it an agent may see.
 check_protected() {
     local protected
+    is_kept_clone "$1" && return 0
     list_protected_folders | while IFS= read -r protected; do
         case "$1/" in "$protected"/*) refuse "$1" "lies inside $protected, which no agent may see" ;; esac
         case "$protected/" in "$1"/*) refuse "$1" "holds $protected, which no agent may see" ;; esac
     done
+}
+
+is_kept_clone() {
+    [ -n "${JOURNAL_ROOT:-}" ] || return 1
+    case "$1" in "$JOURNAL_ROOT"/project-checkouts/*/* | *'/../'* | *'/..') return 1 ;; "$JOURNAL_ROOT"/project-checkouts/?*) return 0 ;; esac
+    return 1
 }
 
 list_protected_folders() {

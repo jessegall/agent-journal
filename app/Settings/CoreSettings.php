@@ -14,19 +14,25 @@ use App\Settings\Declarations\ToggleGroup;
  */
 final class CoreSettings implements SettingsDefinition
 {
+    /**
+     * The key of the journal's name, which the installer seeds.
+     */
+    public const string DISPLAY_NAME = 'display_name';
+
     public readonly StringSetting $displayName;
 
     public readonly SettingGroup $general;
 
     /**
      * @param  list<ToggleGroup>  $domainSwitches  the groups that switch each domain, listed after Core's own
+     * @param  string  $journalName  the name the installer chose, shown until the owner saves another
      */
-    public function __construct(private readonly array $domainSwitches = [])
+    public function __construct(private readonly array $domainSwitches = [], string $journalName = 'Journal')
     {
         $this->displayName = StringSetting::make(
-            key: 'display_name',
+            key: self::DISPLAY_NAME,
             label: 'Journal name',
-            default: 'Journal',
+            default: $journalName,
             minimumLength: 1,
             maximumLength: 200,
             description: 'Shown at the top of every page and in the browser tab.',

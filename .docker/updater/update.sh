@@ -76,9 +76,9 @@ fetch_commit() {
     git -C "$mirror" fetch --quiet --force "$repository" "refs/heads/$branch:refs/heads/$branch"
 }
 
-# The commit's files are written into the folder, never checked out there.
+# The commit's files are written into the folder, never checked out there; the installer's own files stay out.
 extract_files() {
-    git -C "$mirror" archive "$newest" | tar -x -C "$root"
+    git -C "$mirror" archive "$newest" -- . ':(exclude)installer' | tar -x -C "$root"
     remove_deleted_files
     remove_stray_code
     write_version_file

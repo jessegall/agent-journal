@@ -17,7 +17,7 @@ use Symfony\Component\Console\Input\StreamableInputInterface;
  */
 final class ProvisionOwnerCommand extends Command
 {
-    protected $signature = 'access:owner-provision';
+    protected $signature = 'access:owner-provision {--name=Owner : The owner\'s name}';
 
     protected $description = 'Make the owner account from JOURNAL_OWNER_EMAIL with the password read from the input';
 
@@ -43,7 +43,7 @@ final class ProvisionOwnerCommand extends Command
         $provisioned = $commands->runAsJournal(
             CommandEntry::HostControl,
             'installation owner',
-            new EnsureInstallationOwnerCommand($email, $password),
+            new EnsureInstallationOwnerCommand($email, $password, (string) $this->option('name')),
         );
 
         if ($provisioned->wasCreated) {

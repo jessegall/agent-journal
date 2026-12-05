@@ -20,7 +20,7 @@ final class OwnerSeeder extends Seeder
         $commands->runAsJournal(
             CommandEntry::HostControl,
             'installation owner',
-            new EnsureInstallationOwnerCommand('owner@journal.local', 'password'),
+            new EnsureInstallationOwnerCommand('owner@journal.local', 'password', 'Owner'),
         );
     }
 }

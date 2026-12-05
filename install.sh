@@ -4,19 +4,41 @@
 set -eu
 
 main() {
-    local folder branch repository email password
+    local folder branch repository email owner_name journal_name bridge password private answers
     folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
-    email=${JOURNAL_OWNER_EMAIL:-owner@journal.local}
 
     require_docker
+    private=$(make_private_folder)
+    trap "rm -rf -- '$private'" EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+    download_branch "$repository" "$branch" "$private/branch.tar.gz"
+    journal_name=${JOURNAL_NAME:-Journal}
+    owner_name=${JOURNAL_OWNER_NAME:-$(id -un)}
+    email=${JOURNAL_OWNER_EMAIL:-owner@journal.local}
+    bridge=${JOURNAL_BRIDGE:-off}
+    if can_show_menu; then
+        prepare_install_menu "$private"
+        JOURNAL_BUNDLE=$private/menu/resources/terminal
+        TMPDIR=$private
+        export JOURNAL_BUNDLE TMPDIR
+        . "$JOURNAL_BUNDLE/lib/menu.sh"
+        answers=$(show_install_menu "$private" "$journal_name" "$owner_name" "$email") || fail "Nothing was installed."
+        journal_name=$(menu_value "$answers" journal)
+        owner_name=$(menu_value "$answers" username)
+        email=$(menu_value "$answers" email)
+        bridge=$(menu_value "$answers" bridge)
+    fi
+    check_choices "$journal_name" "$owner_name" "$email" "$bridge"
     password=$(read_owner_password)
     offer_removal "$folder"
-    fetch_branch "$repository" "$branch" "$folder"
+    unpack_branch "$private/branch.tar.gz" "$folder"
     cd "$folder"
     . scripts/lib/settings.sh
-    write_settings "$folder" "$branch" "$repository" "$email"
+    write_settings "$folder" "$branch" "$repository" "$email" "$bridge" "$journal_name"
     take_given_settings
     choose_agent_network
     choose_front_door_port
@@ -24,7 +46,7 @@ main() {
     keep_settings_private
     start_updater
     wait_for_install
-    provision_owner "$password"
+    provision_owner "$password" "$owner_name"
     print_sign_in "$(read_setting APP_URL)" "$email"
 }
 
@@ -59,11 +81,55 @@ remove_installation() {
     rm -rf "$1"
 }
 
-# The branch's files only, never a git checkout, as the updater keeps them.
-fetch_branch() {
-    echo "Downloading $2 into $3"
-    mkdir -p "$3"
-    curl -fsSL "$1/archive/refs/heads/$2.tar.gz" | tar -xz --strip-components=1 -C "$3"
+# A folder only the installing user reads, for the download and the install menu; it is removed on every exit.
+make_private_folder() {
+    mktemp -d "${TMPDIR:-/tmp}/journal-install.XXXXXXXX"
+}
+
+download_branch() {
+    echo "Downloading $2"
+    curl -fsSL "$1/archive/refs/heads/$2.tar.gz" -o "$3"
+}
+
+# The branch's files only, never a git checkout, as the updater keeps them; the installer's own files stay out.
+unpack_branch() {
+    mkdir -p "$2"
+    tar -xzf "$1" --strip-components=1 --exclude='*/installer' --exclude='*/installer/*' -C "$2"
+}
+
+# The menu shows when a person sits at a terminal; a headless install names its choices in the environment.
+can_show_menu() {
+    [ -z "${JOURNAL_OWNER_PASSWORD_FD:-}" ] && (: </dev/tty) 2>/dev/null || return 1
+    command -v jq >/dev/null 2>&1 || fail "jq is needed for the install menu: install it, or install without a terminal."
+}
+
+# The menu's files come from the downloaded branch into the private folder, and run only from there.
+prepare_install_menu() {
+    local top
+    top=$(tar -tzf "$1/branch.tar.gz" | head -n 1)
+    top=${top%%/*}
+    mkdir "$1/menu"
+    tar -xzf "$1/branch.tar.gz" --strip-components=1 -C "$1/menu" "$top/resources/terminal/lib/menu.sh" \
+        "$top/resources/terminal/fill.jq" "$top/resources/terminal/menu-draw.jq" "$top/resources/terminal/menu-step.jq" \
+        "$top/installer/menus/install.json" "$top/installer/install-state.jq"
+    mkdir -p "$1/menu/resources/terminal/menus"
+    cp "$1/menu/installer/menus/install.json" "$1/menu/resources/terminal/menus/install.json"
+}
+
+show_install_menu() {
+    show_menu install install_public_state "$@" </dev/tty 2>/dev/tty
+}
+
+# The menu holds only public values: the password is asked after it, where nothing shows it.
+install_public_state() {
+    jq -n --arg journal "$2" --arg username "$3" --arg email "$4" -f "$1/menu/installer/install-state.jq"
+}
+
+check_choices() {
+    [ "${#1}" -ge 1 ] && [ "${#1}" -le 200 ] || fail "The journal name needs 1 to 200 characters."
+    [ "${#2}" -ge 1 ] && [ "${#2}" -le 200 ] || fail "Your name needs 1 to 200 characters."
+    printf '%s' "$3" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$' || fail "$3 is no email address the journal takes."
+    case "$4" in off | on) ;; *) fail "The folder picker is off or on, never $4." ;; esac
 }
 
 write_settings() {
@@ -77,6 +143,8 @@ write_settings() {
     set_setting AGENTS_ARRANGEMENT contained
     set_setting COMPOSE_PROFILES contained
     set_setting JOURNAL_OWNER_EMAIL "$4"
+    set_setting JOURNAL_BRIDGE "$5"
+    set_setting JOURNAL_NAME "$6"
     set_setting APP_KEY "base64:$(openssl rand -base64 32)"
     set_setting REVERB_APP_ID "$(openssl rand -hex 4)"
     set_setting REVERB_APP_KEY "$(make_password)"
@@ -238,7 +306,7 @@ require_password() {
 # The password reaches the app through the input of one command, which keeps only its hash.
 provision_owner() {
     echo "Making the owner account"
-    printf '%s\n' "$1" | docker compose exec -T app php artisan access:owner-provision ||
+    printf '%s\n' "$1" | docker compose exec -T app php artisan access:owner-provision --name="$2" ||
         fail "The owner account could not be made: read why with docker compose logs app."
 }
 

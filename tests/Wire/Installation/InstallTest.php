@@ -77,6 +77,40 @@ final class InstallTest extends TestCase
         $this->assertFileDoesNotExist("{$this->folder()}/.env.previous");
     }
 
+    public function test_a_headless_install_takes_its_choices_from_the_environment_and_leaves_no_private_files(): void
+    {
+        $install = $this->install([
+            'JOURNAL_NAME' => 'Orchard',
+            'JOURNAL_OWNER_NAME' => 'Ada',
+            'JOURNAL_BRIDGE' => 'on',
+            'TMPDIR' => $this->privateParent(),
+        ]);
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertSame('on', $this->setting('JOURNAL_BRIDGE'));
+        $this->assertTrue($this->docker->wasRequested('access:owner-provision', '--name=Ada'));
+        $this->assertSame('Orchard', $this->setting('JOURNAL_NAME'));
+        $this->assertSame([], File::files($this->privateParent()));
+        $this->assertSame([], File::directories($this->privateParent()));
+        $this->assertDirectoryDoesNotExist("{$this->folder()}/installer");
+    }
+
+    public function test_the_folder_picker_is_off_unless_chosen(): void
+    {
+        $install = $this->install();
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertSame('off', $this->setting('JOURNAL_BRIDGE'));
+    }
+
+    public function test_a_choice_the_journal_cannot_take_is_refused_before_anything_is_installed(): void
+    {
+        $install = $this->install(['JOURNAL_BRIDGE' => 'maybe']);
+
+        $this->assertFalse($install->isSuccessful());
+        $this->assertDirectoryDoesNotExist($this->folder());
+    }
+
     public function test_without_a_terminal_or_a_password_descriptor_nothing_is_installed(): void
     {
         $install = $this->install(['JOURNAL_OWNER_PASSWORD_FD' => '']);
@@ -184,6 +218,13 @@ final class InstallTest extends TestCase
         $install->run();
 
         return $install;
+    }
+
+    private function privateParent(): string
+    {
+        File::ensureDirectoryExists("{$this->scratch}/private");
+
+        return "{$this->scratch}/private";
     }
 
     private function folder(): string

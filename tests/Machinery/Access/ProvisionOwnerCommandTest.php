@@ -62,6 +62,13 @@ final class ProvisionOwnerCommandTest extends TestCase
         $this->assertTrue(Hash::check('second-secret', $owner->password));
     }
 
+    public function test_the_owner_gets_the_name_the_installer_chose(): void
+    {
+        $this->assertSame(Command::SUCCESS, $this->runWithInput('first-secret', ['--name' => 'Ada']));
+
+        $this->assertSame('Ada', User::query()->where('email', self::EMAIL)->sole()->name);
+    }
+
     public function test_without_a_password_no_account_is_made(): void
     {
         $this->assertSame(Command::FAILURE, $this->runWithInput("\n"));
@@ -86,12 +93,15 @@ final class ProvisionOwnerCommandTest extends TestCase
     /**
      * Runs the command with the text on its input stream, as the installer's pipe hands it the password.
      */
-    private function runWithInput(string $text): int
+    /**
+     * @param  array<string, string>  $options
+     */
+    private function runWithInput(string $text, array $options = []): int
     {
         $stream = fopen('php://memory', 'r+');
         fwrite($stream, $text);
         rewind($stream);
-        $input = new ArrayInput(['command' => 'access:owner-provision']);
+        $input = new ArrayInput(['command' => 'access:owner-provision', ...$options]);
         $input->setStream($stream);
 
         return $this->app->make(Kernel::class)->handle($input, new BufferedOutput());

@@ -53,7 +53,7 @@ final class EnsureInstallationOwnerTest extends TestCase
         return $this->app->make(JournalCommands::class)->runAsJournal(
             CommandEntry::HostControl,
             'installation owner',
-            new EnsureInstallationOwnerCommand(self::EMAIL, $password),
+            new EnsureInstallationOwnerCommand(self::EMAIL, $password, 'Owner'),
         );
     }
 }

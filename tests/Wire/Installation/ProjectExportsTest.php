@@ -116,6 +116,16 @@ final class ProjectExportsTest extends TestCase
         $this->assertRefused("projects {$this->folder}/projects\n", 'no agent may see');
         $this->assertRefused("gh {$this->folder}/home/.config/gh\n", 'no agent may see');
         $this->assertRefused("config {$this->folder}/home/.config\n", 'no agent may see');
+        $this->assertRefused("deeper {$installation}/project-checkouts/clone-1/src\n", 'no agent may see');
+    }
+
+    public function test_a_clone_the_journal_keeps_in_its_installation_is_exported(): void
+    {
+        $clone = $this->project('agent-journal/project-checkouts/clone-1');
+
+        $run = $this->write("clone-1 {$clone}\n");
+
+        $this->assertSame(0, $run->getExitCode(), $run->getErrorOutput());
     }
 
     public function test_a_folder_holding_another_mounted_filesystem_is_refused(): void

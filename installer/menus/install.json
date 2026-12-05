@@ -1,0 +1,14 @@
+{
+  "id": "install",
+  "panel": { "width": 64, "height": 20, "at": { "from": "center" }, "title": "Install Agent Journal" },
+  "components": [
+    { "type": "text", "id": "intro", "at": { "from": "top-left", "x": 2, "y": 1 }, "text": "Choose how this journal is set up.", "tone": "dim" },
+    { "type": "field", "id": "journal", "at": { "from": "top-left", "x": 2, "y": 3 }, "width": "panel", "label": "Journal name", "value": "{state.journal}", "selectable": true },
+    { "type": "field", "id": "username", "at": { "from": "top-left", "x": 2, "y": 6 }, "width": "panel", "label": "Your name", "value": "{state.username}", "selectable": true },
+    { "type": "field", "id": "email", "at": { "from": "top-left", "x": 2, "y": 9 }, "width": "panel", "label": "Email", "value": "{state.email}", "selectable": true },
+    { "type": "list", "id": "bridge", "at": { "from": "top-left", "x": 2, "y": 12 }, "width": "panel", "rows": 2, "label": "Folder picker on this machine", "items": { "from": "state.bridgeChoices" }, "selected": "{state.bridge}", "selectable": true },
+    { "type": "text", "id": "password", "at": { "from": "bottom-left", "x": 2, "y": -4 }, "text": "The owner password is asked next, where nothing shows it.", "tone": "dim" },
+    { "type": "button", "id": "install", "at": { "from": "bottom-left", "x": 24, "y": -2 }, "text": "Install", "selectable": true },
+    { "type": "hints", "id": "keys", "actions": ["next", "choose", "start-on-button", "leave"] }
+  ]
+}

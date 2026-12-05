@@ -191,7 +191,8 @@ class DomainServiceProvider extends ServiceProvider
 
     private function settingRegistry(DomainRegistry $registry, DomainSwitches $switches): SettingRegistry
     {
-        $core = new CoreSettings($switches->groups());
+        $journalName = (string) $this->app->make('config')->get('journal.installation.journal_name');
+        $core = new CoreSettings($switches->groups(), $journalName);
 
         $settings = $registry->settingDeclarations($core);
 

@@ -106,15 +106,6 @@ option_value() {
     done
 }
 
-show_menu() (
-    local menu=$1 state
-    shift
-    state=$(mktemp "${TMPDIR:-/tmp}/journal-menu-state.XXXXXXXX") || return 1
-    trap 'rm -f -- "$state"' 0
-    "$@" > "$state" || return 1
-    menu_run "$JOURNAL_BUNDLE/menus/$menu.json" "$state"
-)
-
 chat_state() {
     local project folder
     project=$(basename "$JOURNAL_PROJECT_ROOT")
