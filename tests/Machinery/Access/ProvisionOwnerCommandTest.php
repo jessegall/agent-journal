@@ -7,8 +7,11 @@ namespace Tests\Machinery\Access;
 use App\Access\Models\User;
 use App\Console\Commands\ProvisionOwnerCommand;
 use App\Inboxes\Models\Inbox;
-use Illuminate\Support\Facades\File;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Hash;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
@@ -31,22 +34,11 @@ final class ProvisionOwnerCommandTest extends TestCase
 
     private const string EMAIL = 'owner@journal.test';
 
-    private string $input;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->input = storage_path('framework/testing/owner-password-'.bin2hex(random_bytes(4)));
-        File::ensureDirectoryExists(dirname($this->input));
         config(['journal.access.owner_email' => self::EMAIL]);
-    }
-
-    protected function tearDown(): void
-    {
-        File::delete($this->input);
-
-        parent::tearDown();
     }
 
     public function test_it_makes_the_owner_with_its_inbox_once(): void
@@ -72,9 +64,7 @@ final class ProvisionOwnerCommandTest extends TestCase
 
     public function test_without_a_password_no_account_is_made(): void
     {
-        File::put($this->input, "\n");
-
-        $this->artisan('access:owner-provision', ['--from' => $this->input])->assertFailed();
+        $this->assertSame(Command::FAILURE, $this->runWithInput("\n"));
 
         $this->assertSame(0, User::query()->count());
     }
@@ -82,17 +72,28 @@ final class ProvisionOwnerCommandTest extends TestCase
     public function test_without_an_owner_email_no_account_is_made(): void
     {
         config(['journal.access.owner_email' => null]);
-        File::put($this->input, 'first-secret');
 
-        $this->artisan('access:owner-provision', ['--from' => $this->input])->assertFailed();
+        $this->assertSame(Command::FAILURE, $this->runWithInput('first-secret'));
 
         $this->assertSame(0, User::query()->count());
     }
 
     private function provision(string $password): void
     {
-        File::put($this->input, $password);
+        $this->assertSame(Command::SUCCESS, $this->runWithInput($password));
+    }
 
-        $this->artisan('access:owner-provision', ['--from' => $this->input])->assertSuccessful();
+    /**
+     * Runs the command with the text on its input stream, as the installer's pipe hands it the password.
+     */
+    private function runWithInput(string $text): int
+    {
+        $stream = fopen('php://memory', 'r+');
+        fwrite($stream, $text);
+        rewind($stream);
+        $input = new ArrayInput(['command' => 'access:owner-provision']);
+        $input->setStream($stream);
+
+        return $this->app->make(Kernel::class)->handle($input, new BufferedOutput());
     }
 }

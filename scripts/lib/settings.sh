@@ -23,9 +23,10 @@ set_setting() {
 }
 
 replace_setting() {
-    local rewritten
+    local rewritten SETTING_NAME=$1 SETTING_VALUE=$2
+    export SETTING_NAME SETTING_VALUE
     rewritten=$(mktemp)
-    SETTING_NAME=$1 SETTING_VALUE=$2 awk -f scripts/lib/set-setting.awk .env > "$rewritten" && cat "$rewritten" > .env
+    awk -f scripts/lib/set-setting.awk .env > "$rewritten" && cat "$rewritten" > .env
     rm -f "$rewritten"
 }
 

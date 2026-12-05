@@ -26,7 +26,7 @@ final class ForwardingConstantTest extends TestCase
     public function test_a_constant_that_repeats_another_class_constant_is_found(): void
     {
         $this->assertSame(
-            ['tests/Fixtures/ForwardingConstants/DemoController.php:12 PAGE'],
+            [$this->findingOf('tests/Fixtures/ForwardingConstants/DemoController.php', 12, 'PAGE')],
             $this->forwardingConstantsIn([self::FIXTURES]),
         );
     }
@@ -44,12 +44,17 @@ final class ForwardingConstantTest extends TestCase
             $file = substr($path, strlen(base_path()) + 1);
 
             foreach ($constants as $constant) {
-                $found[] = "{$file}:{$constant['line']} {$constant['name']}";
+                $found[] = $this->findingOf($file, $constant['line'], $constant['name']);
             }
         }
 
         sort($found);
 
         return $found;
+    }
+
+    private function findingOf(string $file, int $line, string $name): string
+    {
+        return "{$file}:{$line} {$name}";
     }
 }

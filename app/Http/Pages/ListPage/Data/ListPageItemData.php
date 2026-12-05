@@ -40,12 +40,6 @@ class ListPageItemData extends Data
         string $href,
         Icon|null $icon = null,
     ): self {
-        return self::from([
-            'key' => $key,
-            'label' => $label,
-            'line' => $line,
-            'href' => $href,
-            'icon' => $icon,
-        ]);
+        return self::from(['key' => $key, 'label' => $label, 'line' => $line, 'href' => $href, 'icon' => $icon]);
     }
 }

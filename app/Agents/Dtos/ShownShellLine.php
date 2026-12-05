@@ -24,10 +24,10 @@ final class ShownShellLine extends Dto
     }
 
     /**
-     * The line shown for a program whose line holds a private value: its name and nothing of the value.
+     * The line shown for a command whose line holds a private value: its name and nothing of the value.
      */
-    public static function hidden(string $program): string
+    public static function hidden(string $command): string
     {
-        return "{$program} with a private value";
+        return "{$command} with a private value";
     }
 }

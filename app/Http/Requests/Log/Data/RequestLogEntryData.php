@@ -38,7 +38,7 @@ final class RequestLogEntryData extends Data
         $entryResource = $entry->asResource();
 
         return self::from([
-            'row' => $entry,
+            'item' => $entry,
             'requestHeaders' => $entry->request_headers->all(),
             'requestBody' => $entryResource->requestBody,
             'isRequestBodyCut' => $entryResource->isRequestBodyCut,

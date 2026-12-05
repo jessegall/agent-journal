@@ -40,10 +40,10 @@ final class ClientManifestTest extends TestCase
         return DomainRegistry::installedClasses(dirname(__DIR__, 3));
     }
 
-    private const string LOADER_IMPORT = "import type { BookcaseRowsInput, BookcaseRowsData } from './types/library';";
+    private const string LOADER_IMPORT = "import type { BookcaseItemsInput, BookcaseItemsData } from './types/library';";
 
-    private const string LOADER_DESCRIPTOR = 'export const libraryBookcaseRows: Loader<BookcaseRowsInput, BookcaseRowsData> = '
-        ."{\n    key: 'library.bookcase-rows',\n    prop: 'load_library_bookcase_rows',\n"
+    private const string LOADER_DESCRIPTOR = 'export const libraryBookcaseItems: Loader<BookcaseItemsInput, BookcaseItemsData> = '
+        ."{\n    key: 'library.bookcase-items',\n    prop: 'load_library_bookcase_items',\n"
         .'};';
 
     protected function setUp(): void
@@ -110,7 +110,7 @@ final class ClientManifestTest extends TestCase
     {
         $library = DomainEntry::fromClass(LibraryDomain::class)->declaring(
             types: [BookcaseItemsInput::class, BookcaseItemsData::class],
-            loaders: [Loader::make('bookcase-rows', BookcaseItemsLoader::class)],
+            loaders: [Loader::make('bookcase-items', BookcaseItemsLoader::class)],
         );
         $this->manifest([$library, $this->bookcase()])->write($this->root);
         $loaders = File::get("{$this->root}/resources/js/generated/loaders.ts");

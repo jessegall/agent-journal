@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
-use App\Http\Pages\Setups\Resolvers\SetupGithubAccountResolver;
+use App\Http\Pages\Setups\Resolvers\GithubAccountResolver;
 use App\Projects\Data\RepositoryAccountData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,7 +24,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     public string $commandChoice;
 
-    #[Resolver(SetupGithubAccountResolver::class)]
+    #[Resolver(GithubAccountResolver::class)]
     public RepositoryAccountData $githubAccount;
 
     public function __construct()

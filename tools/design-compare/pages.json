@@ -15,13 +15,13 @@
             "problems-console",
             "problems-picker",
             "problems-pill",
-            "problems-row"
+            "problems-item"
         ]
     },
     "tasks.list": {
         "views": [
             "tasks-header",
-            "tasks-row"
+            "tasks-item"
         ]
     },
     "tasks.task": {
@@ -32,7 +32,7 @@
     "plans.list": {
         "views": [
             "plans-header",
-            "plans-row"
+            "plans-item"
         ]
     },
     "plans.plan": {
@@ -53,7 +53,7 @@
     },
     "sequences.index": {
         "views": [
-            "sequences-row"
+            "sequences-item"
         ]
     },
     "sequences.sequence": {
@@ -63,7 +63,7 @@
     },
     "accounts.accounts": {
         "views": [
-            "accounts-row",
+            "accounts-item",
             "accounts-usage",
             "accounts-reader"
         ]

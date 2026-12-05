@@ -28,8 +28,14 @@ abstract class SetupStepPageLayout extends PageObject
         get => $this->layout ??= $this->layoutOf();
     }
 
+    /**
+     * The step's heading.
+     */
     abstract protected function title(): string;
 
+    /**
+     * The line under the step's heading.
+     */
     abstract protected function line(): string;
 
     /**
@@ -58,11 +64,17 @@ abstract class SetupStepPageLayout extends PageObject
         return [];
     }
 
+    /**
+     * Whether the step stands in the middle of the page, as a greeting or a last step does.
+     */
     protected function isCentred(): bool
     {
         return false;
     }
 
+    /**
+     * Whether the step takes the wide column, for a long command.
+     */
     protected function isWide(): bool
     {
         return false;

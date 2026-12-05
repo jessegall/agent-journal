@@ -90,7 +90,7 @@ final readonly class BoundaryChecker
                     $use->line,
                     $use->name,
                     $userName,
-                    'no domain',
+                    TableChecker::NO_DOMAIN,
                     ViolationType::OutsideEveryDomain,
                 ),
             ];

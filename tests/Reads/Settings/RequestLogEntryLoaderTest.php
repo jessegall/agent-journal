@@ -36,7 +36,7 @@ final class RequestLogEntryLoaderTest extends TestCase
 
         $this->assertSame(
             ['/login', true, null],
-            [$entry->row->path, $authorization?->isMasked, $authorization?->value],
+            [$entry->item->path, $authorization?->isMasked, $authorization?->value],
         );
         $this->assertSame(RequestMask::MASKED, $entry->maskedMark);
     }

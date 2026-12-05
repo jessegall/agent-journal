@@ -9,6 +9,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
+use Symfony\Component\Console\Input\StreamableInputInterface;
 
 /**
  * Makes the owner account the installation's settings name, or sets its password, with the password read from the
@@ -16,7 +17,7 @@ use Illuminate\Container\Attributes\Config;
  */
 final class ProvisionOwnerCommand extends Command
 {
-    protected $signature = 'access:owner-provision {--from=php://stdin : The stream the password is read from}';
+    protected $signature = 'access:owner-provision';
 
     protected $description = 'Make the owner account from JOURNAL_OWNER_EMAIL with the password read from the input';
 
@@ -56,10 +57,13 @@ final class ProvisionOwnerCommand extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * The password from the command's input stream: the one a caller handed the console input, or the process's own.
+     */
     private function readPassword(): string
     {
-        $from = (string) $this->option('from');
-        $input = (string) file_get_contents($from);
+        $stream = $this->input instanceof StreamableInputInterface ? $this->input->getStream() : null;
+        $input = (string) stream_get_contents($stream ?? STDIN);
 
         return rtrim($input, "\r\n");
     }

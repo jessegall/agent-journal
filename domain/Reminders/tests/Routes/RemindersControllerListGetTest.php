@@ -35,7 +35,7 @@ final class RemindersControllerListGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.pager.lastPage', 1)
                 ->where('layout.items.0.label', 'Standup')
                 ->where('layout.items.0.state', 'Open')
-                ->where('layout.rowComponent.owner', 'Reminders'),
+                ->where('layout.itemComponent.owner', 'Reminders'),
         );
     }
 

@@ -21,9 +21,9 @@ final class PageLayoutNamesTest extends TestCase
     {
         $this->assertSame(
             [
-                DemoBasePage::class.' is not in a Layouts folder',
-                DemoBasePage::class.' is not named a layout',
-                MisplacedPageLayout::class.' is not in a Layouts folder',
+                $this->misplacedFault(DemoBasePage::class),
+                $this->misnamedFault(DemoBasePage::class),
+                $this->misplacedFault(MisplacedPageLayout::class),
             ],
             $this->faults([dirname(__DIR__).'/Fixtures/PageLayoutNames']),
         );
@@ -46,8 +46,8 @@ final class PageLayoutNamesTest extends TestCase
         $faults = [];
 
         foreach ($pages as $page) {
-            $faults[] = str_ends_with($page, 'Layout') ? null : "{$page} is not named a layout";
-            $faults[] = str_contains($page, '\\Layouts\\') ? null : "{$page} is not in a Layouts folder";
+            $faults[] = str_ends_with($page, 'Layout') ? null : $this->misnamedFault($page);
+            $faults[] = str_contains($page, '\\Layouts\\') ? null : $this->misplacedFault($page);
         }
 
         $faults = array_values(array_filter($faults));
@@ -68,5 +68,15 @@ final class PageLayoutNamesTest extends TestCase
         $reflection = new ReflectionClass($class);
 
         return $reflection->isAbstract() && $reflection->isSubclassOf(PageObject::class);
+    }
+
+    private function misnamedFault(string $page): string
+    {
+        return "{$page} is not named a layout";
+    }
+
+    private function misplacedFault(string $page): string
+    {
+        return "{$page} is not in a Layouts folder";
     }
 }

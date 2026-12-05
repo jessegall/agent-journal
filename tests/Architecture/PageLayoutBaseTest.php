@@ -33,8 +33,8 @@ final class PageLayoutBaseTest extends TestCase
 
         $this->assertSame(
             [
-                'resources/js/pages/demo/Bare.vue: '.BarePage::class.' does not extend '.SetupStepPageLayout::class,
-                'resources/js/pages/demo/Unknown.vue: no page object renders demo/Unknown',
+                $this->unextendedFault('resources/js/pages/demo/Bare.vue', BarePage::class, SetupStepPageLayout::class),
+                $this->unrenderedFault('resources/js/pages/demo/Unknown.vue', 'demo/Unknown'),
             ],
             $this->faults($root, [$root.'/Pages']),
         );
@@ -101,10 +101,10 @@ final class PageLayoutBaseTest extends TestCase
         $page = $this->pageObjectOf($component, $sources);
 
         if ($page === null) {
-            return "{$path}: no page object renders {$component}";
+            return $this->unrenderedFault($path, $component);
         }
 
-        return is_subclass_of($page, $base) ? null : "{$path}: {$page} does not extend {$base}";
+        return is_subclass_of($page, $base) ? null : $this->unextendedFault($path, $page, $base);
     }
 
     /**
@@ -125,5 +125,15 @@ final class PageLayoutBaseTest extends TestCase
         }
 
         return null;
+    }
+
+    private function unrenderedFault(string $path, string $component): string
+    {
+        return "{$path}: no page object renders {$component}";
+    }
+
+    private function unextendedFault(string $path, string $page, string $base): string
+    {
+        return "{$path}: {$page} does not extend {$base}";
     }
 }

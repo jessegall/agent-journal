@@ -12,6 +12,11 @@ use Tests\Support\ScanCache\ScanCache;
  */
 final readonly class TableChecker
 {
+    /**
+     * The owner a violation names when the table belongs to no domain.
+     */
+    public const string NO_DOMAIN = 'no domain';
+
     private const string ROOT_MIGRATIONS = 'database/migrations';
 
     /**
@@ -93,7 +98,7 @@ final readonly class TableChecker
             return null;
         }
 
-        return new Violation($use->file, $use->line, $use->table, $user->name, $owner->name ?? 'no domain', $type);
+        return new Violation($use->file, $use->line, $use->table, $user->name, $owner->name ?? self::NO_DOMAIN, $type);
     }
 
     /**

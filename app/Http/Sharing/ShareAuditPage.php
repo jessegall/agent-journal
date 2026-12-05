@@ -22,7 +22,7 @@ final readonly class ShareAuditPage
         public string|null $nextAfter,
         public int $prunedAllowedReads,
         public int $prunedRefusedReads,
-        public int $prunedLifecycleItems,
+        public int $prunedLifecycleRecords,
         public CarbonImmutable|null $lastPrunedAt,
     ) {}
 

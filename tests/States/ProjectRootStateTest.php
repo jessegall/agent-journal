@@ -54,7 +54,7 @@ final class ProjectRootStateTest extends TestCase
             ->event(
                 new SessionProjectAdmitted($current, $path),
                 fn (StateAssert $frame) => $frame->where('admission', [
-                    'id' => $current->rowId,
+                    'id' => $current->recordId,
                     'revision' => $current->revision,
                     'folder' => $path,
                 ])->isLive(),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,6 +15,7 @@ final class NotificationLink extends Dto
     public function __construct(
         public readonly string $title,
         public readonly string $url,
+        #[Ulid]
         public readonly string|null $projectId,
     ) {}
 }

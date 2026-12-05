@@ -27,8 +27,8 @@ final class TableCheckerTest extends TestCase
             [21, ViolationType::OtherOwnersTable, 'messages', 'Core'],
             [22, ViolationType::OtherOwnersTable, 'users', 'Core'],
             [23, ViolationType::OtherOwnersTable, 'links', 'Core'],
-            [24, ViolationType::TableNotWritten, '$name', 'no domain'],
-            [25, ViolationType::TableNotWritten, 'self::TABLE', 'no domain'],
+            [24, ViolationType::TableNotWritten, '$name', TableChecker::NO_DOMAIN],
+            [25, ViolationType::TableNotWritten, 'self::TABLE', TableChecker::NO_DOMAIN],
             [27, ViolationType::OtherOwnersTable, 'messages', 'Core'],
             [20, ViolationType::OtherOwnersTable, 'tasks', 'Tasks'],
         ], $this->violationKeys('Plans/Queries.php'));
@@ -49,7 +49,7 @@ final class TableCheckerTest extends TestCase
     public function test_an_omitted_pivot_fails_and_a_written_pivot_passes(): void
     {
         $this->assertSame(
-            [[20, ViolationType::PivotNotWritten, '$this->belongsToMany(\\'.Task::class.'::class)', 'no domain']],
+            [[20, ViolationType::PivotNotWritten, '$this->belongsToMany(\\'.Task::class.'::class)', TableChecker::NO_DOMAIN]],
             $this->violationKeys('Plans/Models/Plan.php'),
         );
     }

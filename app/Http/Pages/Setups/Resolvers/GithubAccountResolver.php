@@ -15,7 +15,7 @@ use App\Projects\Data\RepositoryAccountData;
  *
  * @extends Resolver<RepositoryAccountData>
  */
-final class SetupGithubAccountResolver extends Resolver
+final class GithubAccountResolver extends Resolver
 {
     public function __construct(private readonly RepositoryAccounts $accounts, private readonly CurrentActor $actors) {}
 

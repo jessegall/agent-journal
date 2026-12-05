@@ -81,13 +81,13 @@ final class LoaderDeclarationsTest extends TestCase
 
     public function test_a_reader_outside_the_owner_is_refused(): void
     {
-        $this->expectExceptionObject(ClientResolverInvalid::loaderNotOwned('desk.rows', BookcaseItemsLoader::class));
+        $this->expectExceptionObject(ClientResolverInvalid::loaderNotOwned('desk.items', BookcaseItemsLoader::class));
 
         ClientDeclarations::check([DomainClient::declaring(
             'Desk',
             'Tests\\Fixtures\\ClientDeclarations\\Desk',
             __DIR__,
-            loaders: [Loader::make('rows', BookcaseItemsLoader::class)],
+            loaders: [Loader::make('items', BookcaseItemsLoader::class)],
         )]);
     }
 

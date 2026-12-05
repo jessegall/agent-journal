@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
+import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import Button from "@components/button/Button.vue";
 import Chip from "@components/display/Chip.vue";
 import { finishSetup as finish, switchSettingsGroup } from "@shared/setupRoutes";
