@@ -9,8 +9,8 @@ use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\NameScan;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ParsedFile;
-use Tests\Architecture\Support\ParseFailed;
+use Tests\Support\ScanCache\Exceptions\ParseFailed;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
@@ -118,7 +118,7 @@ final class NameScanTest extends TestCase
             $this->expectException(ParseFailed::class);
             $this->expectExceptionMessage($path);
 
-            ParsedFile::fromPath($path);
+            ParsedFile::fromPath($path)->statements;
         } finally {
             unlink($path);
         }

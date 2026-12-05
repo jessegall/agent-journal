@@ -11,6 +11,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each Inertia render entry point a file holds: Inertia::render, Route::inertia, inertia() and a ResponseFactory's

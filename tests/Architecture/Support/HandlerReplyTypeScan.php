@@ -21,6 +21,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use ReflectionClass;
 use Tests\Support\ScanCache\DependentFileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A command handler's result matches its command's declared result: a returned command answers by its own result,

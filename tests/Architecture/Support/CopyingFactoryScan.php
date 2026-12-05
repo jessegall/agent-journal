@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each static fromX() factory of one parameter whose only statement builds its own class from that parameter's

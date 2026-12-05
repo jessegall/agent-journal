@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Architecture\Support;
+namespace Tests\Support\ScanCache;
 
 use PhpParser\Error;
 use PhpParser\Node;
@@ -10,6 +10,8 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\ParserFactory;
+use Tests\Support\ScanCache\Exceptions\ParsedTwice;
+use Tests\Support\ScanCache\Exceptions\ParseFailed;
 
 /**
  * The one place a PHP file of this project is parsed: each file's tree is kept on disk by its content, so every scan, test,
@@ -52,6 +54,9 @@ final class ParsedTrees
             $cached = @unserialize((string) file_get_contents($cacheFile));
 
             if (is_array($cached)) {
+                // A tree read stays fresh, so the prune of untouched trees keeps it.
+                @touch($cacheFile);
+
                 /** @var list<Node> $cached */
                 return $cached;
             }

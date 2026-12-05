@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -17,7 +16,7 @@ final class OutsideQueriesTest extends TestCase
 
     private const string FIXTURE = 'tests/Fixtures/OutsideQueries';
 
-    #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of app and domain in a child process.')]
+    #[TimeLimit(seconds: 20, reason: 'A cold scan cache parses every PHP file of app and domain.')]
     public function test_no_query_filters_or_orders_outside_its_model(): void
     {
         $output = $this->checkOutput('app', 'domain');
@@ -34,8 +33,11 @@ final class OutsideQueriesTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/outside-queries.php', ...$paths]);
+        $files = array_values($paths);
+        $facts = self::toolFindings('outside-queries.php', 'outsideQueryFactsIn', $files);
+        $context = outsideQueryContext($facts);
+        $faults = self::toolFindings('outside-queries.php', 'outsideQueryFaultsIn', $files, $context);
 
-        return $check->output();
+        return self::faultLines($faults);
     }
 }

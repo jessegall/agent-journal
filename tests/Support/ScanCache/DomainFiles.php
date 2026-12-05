@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Architecture\Support;
+namespace Tests\Support\ScanCache;
 
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
-use Tests\Support\ScanCache\ScanCache;
 
 /**
  * The PHP files of a set of folders, and every name they use.
@@ -57,14 +56,5 @@ final class DomainFiles
         sort($files);
 
         return $files;
-    }
-
-    /**
-     * @param  list<string>  $files
-     * @return list<NameUse>
-     */
-    public static function usesIn(array $files, ProjectRoots $roots): array
-    {
-        return ScanCache::findings(new NamesUsedAnywhere($roots), $files);
     }
 }

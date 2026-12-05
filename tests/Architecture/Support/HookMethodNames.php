@@ -13,6 +13,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The hook methods whose name is not on followed by the exact name of the input they take: a method that takes one

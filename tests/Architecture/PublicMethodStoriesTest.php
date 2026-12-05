@@ -30,7 +30,12 @@ final class PublicMethodStoriesTest extends TestCase
         preg_match_all('#PublicMethodStories/(\w+)\.php:(\d+)\t(\w+)#', implode("\n", $faults), $found, PREG_SET_ORDER);
         $locations = array_map($this->locationOf(...), $found);
 
-        $this->assertSame(['PropsReader:18 nested', 'PropsReader:18 nested', 'PropsReader:23 chosen', 'PropsReader:26 long'], $locations);
+        $this->assertSame([
+            ['PropsReader', 18, 'nested'],
+            ['PropsReader', 18, 'nested'],
+            ['PropsReader', 23, 'chosen'],
+            ['PropsReader', 26, 'long'],
+        ], $locations);
     }
 
     /**
@@ -51,10 +56,13 @@ final class PublicMethodStoriesTest extends TestCase
     }
 
     /**
+     * The fixture class, line and method of one fault.
+     *
      * @param  array<int, string>  $match
+     * @return array{string, int, string}
      */
-    private function locationOf(array $match): string
+    private function locationOf(array $match): array
     {
-        return "{$match[1]}:{$match[2]} {$match[3]}";
+        return [$match[1], (int) $match[2], $match[3]];
     }
 }

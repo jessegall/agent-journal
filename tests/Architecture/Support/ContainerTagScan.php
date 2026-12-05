@@ -13,6 +13,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every container tag a file gives with ->tag() and every tag it collects with ->tagged(), each spelled as the

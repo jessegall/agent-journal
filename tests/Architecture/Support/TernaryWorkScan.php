@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The ternaries of a file that do work in a branch: a branch holds a call with arguments, such as a query chain, while

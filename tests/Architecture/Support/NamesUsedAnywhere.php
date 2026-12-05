@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Every name a file refers to in its code, its docblocks and its strings; strings are read against the project's
@@ -15,6 +17,17 @@ use Tests\Support\ScanCache\FileScan;
 final readonly class NamesUsedAnywhere implements FileScan
 {
     public function __construct(private ProjectRoots $roots) {}
+
+    /**
+     * Every name the files use, read through ScanCache.
+     *
+     * @param  list<string>  $files
+     * @return list<NameUse>
+     */
+    public static function usesIn(array $files, ProjectRoots $roots): array
+    {
+        return ScanCache::findings(new self($roots), $files);
+    }
 
     public function key(): string
     {

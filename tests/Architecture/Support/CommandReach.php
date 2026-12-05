@@ -11,6 +11,7 @@ use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Container\Container;
 use Tests\Support\CodeReferenceScan;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 
 /**

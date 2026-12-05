@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Architecture\Support;
+namespace Tests\Support\ScanCache\Exceptions;
 
 use PhpParser\Error;
 use RuntimeException;

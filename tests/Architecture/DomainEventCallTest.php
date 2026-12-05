@@ -7,7 +7,6 @@ namespace Tests\Architecture;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\EventCallScan;
 use Tests\Architecture\Support\ProjectRoots;
 use Tests\Architecture\Support\Violation;
@@ -16,6 +15,7 @@ use Tests\Fixtures\Boundary\EventCalls\Plans\Events\PlanStarted;
 use Tests\Fixtures\Boundary\EventCalls\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\EventCalls\Tasks\TasksDomain;
 use Tests\Support\JudgesFixtureFiles;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

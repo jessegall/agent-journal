@@ -433,39 +433,78 @@ function classNameOf(string $source, Class_ $model): string
     return $namespace[1].'\\'.$model->name?->toString();
 }
 
-$fix = in_array('--fix', $argv, true);
-$keptOption = array_values(preg_grep('/^--keep=/', $argv) ?: []);
-$kept = $keptOption === [] ? [] : explode(',', substr($keptOption[0], strlen('--keep=')));
-$faultCount = 0;
+/**
+ * The faults of the models one file declares, as "line<TAB>fault".
+ *
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function modelAccessorFaultsIn(string $file, string $source, array $tree): array
+{
+    $faults = [];
 
-foreach (array_values(array_diff(array_slice($argv, 1), ['--fix', ...$keptOption])) as $path) {
-    foreach (phpFiles($path) as $file) {
-        $source = (string) file_get_contents($file);
-        $models = array_filter(
-            new NodeFinder()->findInstanceOf(parsedOnce($file, $source), Class_::class),
-            isModel(...),
-        );
+    foreach (modelsIn($tree) as $model) {
+        array_push($faults, ...accessorFaultsOf($source, classNameOf($source, $model), $model));
+    }
 
-        foreach ($models as $model) {
-            $class = classNameOf($source, $model);
+    return $faults;
+}
+
+/**
+ * Writes the file back with each method of its models that belongs in an accessor turned into one, except those kept,
+ * and prints the file when it changed.
+ *
+ * @param  list<Node>  $tree
+ * @param  list<string>  $kept
+ */
+function writeAccessorsIn(string $file, string $source, array $tree, array $kept): void
+{
+    foreach (modelsIn($tree) as $model) {
+        $changed = withAccessors($source, classNameOf($source, $model), $model, $kept);
+
+        if ($changed !== $source) {
+            file_put_contents($file, $changed);
+            echo "{$file}\n";
+        }
+    }
+}
+
+/**
+ * @param  list<string>  $arguments
+ */
+function runModelAccessors(array $arguments): int
+{
+    $fix = in_array('--fix', $arguments, true);
+    $keptOption = array_values(preg_grep('/^--keep=/', $arguments) ?: []);
+    $kept = $keptOption === [] ? [] : explode(',', substr($keptOption[0], strlen('--keep=')));
+    $faultCount = 0;
+
+    foreach (array_values(array_diff(array_slice($arguments, 1), ['--fix', ...$keptOption])) as $path) {
+        foreach (phpFiles($path) as $file) {
+            $source = (string) file_get_contents($file);
+            $tree = parsedOnce($file, $source);
 
             if ($fix) {
-                $changed = withAccessors($source, $class, $model, $kept);
-
-                if ($changed !== $source) {
-                    file_put_contents($file, $changed);
-                    echo "{$file}\n";
-                }
+                writeAccessorsIn($file, $source, $tree, $kept);
 
                 continue;
             }
 
-            foreach (accessorFaultsOf($source, $class, $model) as $fault) {
+            foreach (modelAccessorFaultsIn($file, $source, $tree) as $fault) {
                 $faultCount++;
                 echo "{$file}:{$fault}\n";
             }
         }
     }
+
+    if ($faultCount === 0) {
+        return 0;
+    }
+
+    return 1;
 }
 
-exit($faultCount === 0 ? 0 : 1);
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    exit(runModelAccessors($argv));
+}

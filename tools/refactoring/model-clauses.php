@@ -105,6 +105,19 @@ function clauseFaultsOf(Class_ $model): array
 }
 
 /**
+ * The faults of the models one file declares, as "line<TAB>fault".
+ *
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function modelClauseFaultsIn(string $file, string $source, array $tree): array
+{
+    $faults = array_map(clauseFaultsOf(...), modelsIn($tree));
+
+    return array_merge([], ...$faults);
+}
+
+/**
  * @param  list<string>  $arguments
  */
 function runModelClauses(array $arguments): int
@@ -114,16 +127,10 @@ function runModelClauses(array $arguments): int
     foreach (array_slice($arguments, 1) as $path) {
         foreach (phpFiles($path) as $file) {
             $source = (string) file_get_contents($file);
-            $models = array_filter(
-                new NodeFinder()->findInstanceOf(parsedOnce($file, $source), Class_::class),
-                isModel(...),
-            );
 
-            foreach ($models as $model) {
-                foreach (clauseFaultsOf($model) as $fault) {
-                    $faultCount++;
-                    echo "{$file}:{$fault}\n";
-                }
+            foreach (modelClauseFaultsIn($file, $source, parsedOnce($file, $source)) as $fault) {
+                $faultCount++;
+                echo "{$file}:{$fault}\n";
             }
         }
     }

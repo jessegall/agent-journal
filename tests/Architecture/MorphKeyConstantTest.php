@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\MorphKeyScan;
-use Tests\Architecture\Support\ParsedFile;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -23,25 +24,22 @@ final class MorphKeyConstantTest extends TestCase
 
     public function test_every_morph_key_constant_names_a_morph_property(): void
     {
-        $results = [];
-
-        foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $path) {
-            array_push($results, ...MorphKeyScan::resultsIn(ParsedFile::fromPath($path)));
-        }
+        $files = DomainFiles::in([app_path(), ...DomainFiles::domainCode()]);
+        $results = ScanCache::findings(new MorphKeyScan(), $files);
 
         $this->assertNoResults($results, self::HOW_TO_FIX.implode("\n", $results));
     }
 
     public function test_a_constant_that_names_no_morph_property_is_found(): void
     {
-        $results = MorphKeyScan::resultsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/StaleMorphKey.php')));
+        $results = new MorphKeyScan()->resultsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/StaleMorphKey.php')));
 
         $this->assertCount(1, $results);
     }
 
     public function test_a_constant_that_names_a_promoted_morph_property_passes(): void
     {
-        $results = MorphKeyScan::resultsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/PromotedMorphKey.php')));
+        $results = new MorphKeyScan()->resultsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/PromotedMorphKey.php')));
 
         $this->assertNoResults($results);
     }

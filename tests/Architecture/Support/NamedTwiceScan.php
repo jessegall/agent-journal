@@ -9,6 +9,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The chains that make a record under a name and read it back by the same name at once: a call x('A', ...) followed

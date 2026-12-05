@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -21,7 +20,7 @@ final class ModelAccessorsTest extends TestCase
 
     public function test_every_parameterless_model_reply_is_an_accessor_and_no_accessor_has_a_side_effect(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->checkOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
@@ -35,8 +34,6 @@ final class ModelAccessorsTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-accessors.php', ...$paths]);
-
-        return $check->output();
+        return self::toolFaults('model-accessors.php', 'modelAccessorFaultsIn', ...$paths);
     }
 }

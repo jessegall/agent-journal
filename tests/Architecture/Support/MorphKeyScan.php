@@ -14,22 +14,31 @@ use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeFinder;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds each morphed Data class whose MORPHED_BY constant names no #[PropertyForMorph] property of the class, so the
  * key morph() reads its properties by cannot go stale when the property is renamed.
+ *
+ * @implements FileScan<string>
  */
-final class MorphKeyScan
+final class MorphKeyScan implements FileScan
 {
     /**
      * The constant that names the property a class is morphed by.
      */
     public const string KEY_CONSTANT = 'MORPHED_BY';
 
+    public function key(): string
+    {
+        return 'morph-keys-1';
+    }
+
     /**
      * @return list<string>
      */
-    public static function resultsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $results = [];
 

@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use PhpParser\Node;
 
 /**
  * Lists the model columns cast to a plain array whose type, stated in casts()'s doc comment as "@column <name>
@@ -22,34 +23,58 @@ const ARRAY_CASTS = '/\'(\w+)\' => \'(array|json|object|collection|encrypted:arr
 const SCALAR_ARRAY = '/^(?:list|array|non-empty-list|non-empty-array)<(?:(?:string|int|array-key), ?)?'
     .'(?:string|int|float|bool|non-empty-string|positive-int|non-negative-int)>(?:\|null)?$/';
 
-$faultCount = 0;
+/**
+ * The faults of the array columns one file's casts() declares, as "line<TAB>fault".
+ *
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function arrayCastFaultsIn(string $file, string $source, array $tree): array
+{
+    if (! str_contains($source, 'function casts(')) {
+        return [];
+    }
 
-foreach (array_slice($argv, 1) as $path) {
-    foreach (phpFiles($path) as $file) {
-        $source = file_get_contents($file);
+    preg_match_all(ARRAY_CASTS, $source, $casts, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+    $faults = [];
 
-        if (! str_contains($source, 'function casts(')) {
+    foreach ($casts as [$line, $column]) {
+        $documented = columnType($source, $column[0]);
+
+        if (preg_match(SCALAR_ARRAY, $documented) === 1) {
             continue;
         }
 
-        preg_match_all(ARRAY_CASTS, $source, $casts, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
-
-        foreach ($casts as [$line, $column]) {
-            $documented = columnType($source, $column[0]);
-
-            if (preg_match(SCALAR_ARRAY, $documented) === 1) {
-                continue;
-            }
-
-            $number = substr_count(substr($source, 0, $line[1]), "\n") + 1;
-            $faultCount++;
-            echo "{$file}:{$number}\tcolumn {$column[0]} is cast to an array of {$documented}: cast it to a Data class or "
-                ."a collection of one\n";
-        }
+        $number = substr_count(substr($source, 0, $line[1]), "\n") + 1;
+        $faults[] = "{$number}\tcolumn {$column[0]} is cast to an array of {$documented}: cast it to a Data class or "
+            .'a collection of one';
     }
+
+    return $faults;
 }
 
-exit($faultCount === 0 ? 0 : 1);
+/**
+ * @param  list<string>  $arguments
+ */
+function runArrayCasts(array $arguments): int
+{
+    $faultCount = 0;
+
+    foreach (array_slice($arguments, 1) as $path) {
+        foreach (phpFiles($path) as $file) {
+            foreach (arrayCastFaultsIn($file, (string) file_get_contents($file), []) as $fault) {
+                $faultCount++;
+                echo "{$file}:{$fault}\n";
+            }
+        }
+    }
+
+    if ($faultCount === 0) {
+        return 0;
+    }
+
+    return 1;
+}
 
 /**
  * The type the casts() doc comment states for a column, as "@column <name> <type>": the one place an array column's
@@ -62,4 +87,9 @@ function columnType(string $source, string $column): string
     }
 
     return $type[1];
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    exit(runArrayCasts($argv));
 }

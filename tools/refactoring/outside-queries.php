@@ -135,85 +135,181 @@ const RELATION_TYPES = [
     'HasOneThrough',
 ];
 
-main(array_slice($argv, 1));
+/**
+ * What one file declares that the check needs from every file: each trait's own traits and scopes, and each model's
+ * traits, scopes and relations; a domain's tests hold none.
+ *
+ * @param  list<Node>  $tree
+ * @return list<array{0: string, 1: string, 2?: string|list<string>}>
+ */
+function outsideQueryFactsIn(string $file, string $code, array $tree): array
+{
+    if (isDomainTest($file)) {
+        return [];
+    }
+
+    $nodes = new NodeTraverser(new NameResolver())->traverse($tree);
+    $facts = [];
+
+    foreach (new NodeFinder()->findInstanceOf($nodes, Trait_::class) as $trait) {
+        if ($trait->namespacedName === null) {
+            continue;
+        }
+
+        $name = $trait->namespacedName->toString();
+        $facts[] = [
+            'traitTraits',
+            $name,
+            traitsOf($trait),
+        ];
+
+        foreach ($trait->getMethods() as $method) {
+            if (isScopeMethod($method)) {
+                $facts[] = [
+                    'traitScope',
+                    $name,
+                    $method->name->toString(),
+                ];
+            }
+        }
+    }
+
+    foreach (new NodeFinder()->findInstanceOf($nodes, Class_::class) as $class) {
+        if ($class->namespacedName === null || ! isModel($class)) {
+            continue;
+        }
+
+        $model = $class->namespacedName->toString();
+        $facts[] = [
+            'modelTraits',
+            $model,
+            traitsOf($class),
+        ];
+
+        foreach ($class->getMethods() as $method) {
+            if (isScopeMethod($method)) {
+                $facts[] = [
+                    'scope',
+                    $model,
+                    $method->name->toString(),
+                ];
+            }
+
+            if (isRelation($method)) {
+                $facts[] = [
+                    'relation',
+                    $method->name->toString(),
+                ];
+            }
+        }
+    }
+
+    return $facts;
+}
 
 /**
- * @param  list<string>  $paths
+ * Every model's scopes, its own and its traits', every relation name, and every model's traits, gathered from each
+ * file's facts.
+ *
+ * @param  array<string, list<array{0: string, 1: string, 2?: string|list<string>}>>  $factsByFile
+ * @return array{scopes: array<string, list<string>>, relations: array<string, true>, modelTraits: array<string, list<string>>}
  */
-function main(array $paths): void
+function outsideQueryContext(array $factsByFile): array
 {
-    $trees = [];
     $scopes = [];
     $traitScopes = [];
     $modelTraits = [];
     $relations = [];
     $traitTraits = [];
 
-    foreach ($paths as $path) {
-        foreach (phpFiles($path) as $file) {
-            // A domain's tests arrange rows as they need; the rule is for the code.
-            if (preg_match('#(^|/)domain/[^/]+/tests/#', $file) === 1) {
-                continue;
-            }
-
-            $traverser = new NodeTraverser(new NameResolver(), new ParentConnectingVisitor());
-            $trees[$file] = $traverser->traverse(parsedOnce($file, file_get_contents($file)));
-
-            foreach (new NodeFinder()->findInstanceOf($trees[$file], Trait_::class) as $trait) {
-                if ($trait->namespacedName !== null) {
-                    $traitTraits[$trait->namespacedName->toString()] = traitsOf($trait);
-                }
-
-                foreach ($trait->getMethods() as $method) {
-                    if ($trait->namespacedName !== null && isScopeMethod($method)) {
-                        $traitScopes[$trait->namespacedName->toString()][] = $method->name->toString();
-                    }
-                }
-            }
-
-            foreach (new NodeFinder()->findInstanceOf($trees[$file], Class_::class) as $class) {
-                if ($class->namespacedName === null || ! isModel($class)) {
-                    continue;
-                }
-
-                $model = $class->namespacedName->toString();
-                $scopes[$model] = [];
-                $modelTraits[$model] = traitsOf($class);
-
-                foreach ($class->getMethods() as $method) {
-                    if (isScopeMethod($method)) {
-                        $scopes[$model][] = $method->name->toString();
-                    }
-
-                    if (isRelation($method)) {
-                        $relations[$method->name->toString()] = true;
-                    }
-                }
-            }
+    foreach ($factsByFile as $facts) {
+        foreach ($facts as $fact) {
+            match ($fact[0]) {
+                'traitTraits' => $traitTraits[$fact[1]] = $fact[2],
+                'traitScope' => $traitScopes[$fact[1]][] = $fact[2],
+                'modelTraits' => $modelTraits[$fact[1]] = $fact[2],
+                'scope' => $scopes[$fact[1]][] = $fact[2],
+                'relation' => $relations[$fact[1]] = true,
+            };
         }
     }
 
     foreach ($modelTraits as $model => $traits) {
         $modelTraits[$model] = allTraits($traits, $traitTraits);
+        $scopes[$model] ??= [];
 
         foreach ($modelTraits[$model] as $trait) {
             array_push($scopes[$model], ...($traitScopes[$trait] ?? []));
         }
     }
 
+    return [
+        'scopes' => $scopes,
+        'relations' => $relations,
+        'modelTraits' => $modelTraits,
+    ];
+}
+
+/**
+ * The query chains of one file that reach into a model from outside, as "line<TAB>fault".
+ *
+ * @param  list<Node>  $tree
+ * @param  array{scopes: array<string, list<string>>, relations: array<string, true>, modelTraits: array<string, list<string>>}  $context
+ * @return list<string>
+ */
+function outsideQueryFaultsIn(string $file, string $code, array $tree, array $context): array
+{
+    if (isDomainTest($file)) {
+        return [];
+    }
+
+    $nodes = new NodeTraverser(new NameResolver(), new ParentConnectingVisitor())->traverse($tree);
     $faults = [];
 
-    foreach ($trees as $file => $nodes) {
-        foreach (new NodeFinder()->findInstanceOf($nodes, MethodCall::class) as $call) {
-            if ($call->getAttribute('parent') instanceof MethodCall && $call->getAttribute('parent')->var === $call) {
-                continue;
-            }
+    foreach (new NodeFinder()->findInstanceOf($nodes, MethodCall::class) as $call) {
+        if ($call->getAttribute('parent') instanceof MethodCall && $call->getAttribute('parent')->var === $call) {
+            continue;
+        }
 
-            $fault = faultOfChain($call, $scopes, $relations, $modelTraits);
+        $fault = faultOfChain($call, $context['scopes'], $context['relations'], $context['modelTraits']);
 
-            if ($fault !== null) {
-                $faults[] = "{$file}:{$call->getStartLine()}\t{$fault}";
-            }
+        if ($fault !== null) {
+            $faults[] = "{$call->getStartLine()}\t{$fault}";
+        }
+    }
+
+    return $faults;
+}
+
+/**
+ * Whether the file is one of a domain's tests, which arrange rows as they need; the rule is for the code.
+ */
+function isDomainTest(string $file): bool
+{
+    return preg_match('#(^|/)domain/[^/]+/tests/#', $file) === 1;
+}
+
+/**
+ * @param  list<string>  $paths
+ */
+function runOutsideQueries(array $paths): void
+{
+    $codes = [];
+    $factsByFile = [];
+
+    foreach ($paths as $path) {
+        foreach (phpFiles($path) as $file) {
+            $codes[$file] = (string) file_get_contents($file);
+            $factsByFile[$file] = outsideQueryFactsIn($file, $codes[$file], toolTree($file, $codes[$file]));
+        }
+    }
+
+    $context = outsideQueryContext($factsByFile);
+    $faults = [];
+
+    foreach ($codes as $file => $code) {
+        foreach (outsideQueryFaultsIn($file, $code, toolTree($file, $code), $context) as $fault) {
+            $faults[] = "{$file}:{$fault}";
         }
     }
 
@@ -389,4 +485,9 @@ function enclosingClassName(Node $node): string|null
     }
 
     return $parent->namespacedName->toString();
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    runOutsideQueries(array_slice($argv, 1));
 }

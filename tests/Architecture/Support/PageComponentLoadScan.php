@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A component a page names, for its slot, a tab or a row, that reads its own data through a loader instead of drawing

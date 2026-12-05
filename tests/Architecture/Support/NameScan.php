@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
 use PhpParser\Node\UseItem;
 use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every resolved name a file uses, found in one visit of its parsed statements.

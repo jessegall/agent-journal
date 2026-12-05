@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -12,7 +11,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * constructors named create and Queries statics named by what they answer. The sections and names are in
  * tools/refactoring/naming/model-sections.md; tools/refactoring/model-sections.php lists every fault and sorts with --fix.
  */
-#[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
+#[TimeLimit(seconds: 15, reason: 'A cold scan cache parses every model file.')]
 final class ModelSectionsTest extends TestCase
 {
     private const string CLOSE_CALLS_ASSERT = 'method close calls an assert';
@@ -61,9 +60,9 @@ final class ModelSectionsTest extends TestCase
 
     public function test_every_model_method_sits_in_a_known_section_in_order(): void
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-sections.php', 'app', 'domain']);
+        $faults = self::toolFaults('model-sections.php', 'modelSectionFaultsIn', ...self::modelPaths());
 
-        $this->assertNoResults(trim($check->output()), self::HOW_TO_FIX.$check->output());
+        $this->assertNoResults($faults, self::HOW_TO_FIX.$faults);
     }
 
     public function test_an_accessor_outside_accessors_and_a_plain_method_inside_it_are_flagged(): void
@@ -142,8 +141,6 @@ final class ModelSectionsTest extends TestCase
 
     private function checkOutput(string $path): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-sections.php', $path]);
-
-        return $check->output();
+        return self::toolFaults('model-sections.php', 'modelSectionFaultsIn', $path);
     }
 }

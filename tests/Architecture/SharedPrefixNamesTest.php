@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -12,15 +11,15 @@ use Tests\Support\TimeLimits\TimeLimit;
  * where nothing else is $key or $revision are $key and $revision). tools/refactoring/shared-prefix-names.php lists
  * every such name, and renames them with --fix.
  */
-#[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
+#[TimeLimit(seconds: 20, reason: 'A cold scan cache parses every PHP file of app and domain.')]
 final class SharedPrefixNamesTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Rename these with --fix: ';
 
     public function test_no_parameter_keeps_a_leading_word_its_context_already_says(): void
     {
-        $check = ToolCheck::run([PHP_BINARY, '-d', 'memory_limit=2G', 'tools/refactoring/shared-prefix-names.php', 'app', 'domain']);
+        $faults = self::toolFaults('shared-prefix-names.php', 'sharedPrefixFaultsIn', 'app', 'domain');
 
-        $this->assertNoResults(trim($check->output()), self::HOW_TO_FIX.$check->output());
+        $this->assertNoResults($faults, self::HOW_TO_FIX.$faults);
     }
 }

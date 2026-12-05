@@ -9,6 +9,8 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Name;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedTrees;
 
 /**
  * Where a file makes a PHP parser of its own, as "<path>:<line>", so a tree is made only by ParsedTrees.

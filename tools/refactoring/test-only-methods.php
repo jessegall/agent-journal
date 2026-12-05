@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
+use PhpParser\Node;
 
 $root = dirname(__DIR__, 2);
 
-require $root.'/vendor/autoload.php';
-require __DIR__.'/models.php';
+require_once $root.'/vendor/autoload.php';
+require_once __DIR__.'/models.php';
 require_once __DIR__.'/php-parse.php';
 
 const APPLICATION = [
@@ -35,13 +34,140 @@ const APPLICATION = [
 const TESTS = ['tests'];
 
 /**
- * The text of every PHP file under the folders, one string.
+ * The folders the check reads: the application's and the tests' PHP, and the code that may declare models.
+ *
+ * @return array{application: list<string>, tests: list<string>, code: list<string>}
+ */
+function testOnlyFolders(string $root): array
+{
+    $domains = array_map(fn (string $path) => substr($path, strlen($root) + 1), glob("{$root}/domain/*") ?: []);
+    $domainCode = array_map(fn (string $domain) => "{$domain}/src", $domains);
+    $domainTests = array_map(fn (string $domain) => "{$domain}/tests", $domains);
+    $domainDatabase = array_map(fn (string $domain) => "{$domain}/database", $domains);
+
+    return [
+        'application' => [
+            ...APPLICATION,
+            ...$domainCode,
+            ...$domainDatabase,
+        ],
+        'tests' => [
+            ...TESTS,
+            ...$domainTests,
+        ],
+        'code' => [
+            'app',
+            ...$domainCode,
+        ],
+    ];
+}
+
+/**
+ * Every name one file calls, names or reads as a member (after ->, ::, ?->) or writes as a quoted word.
+ *
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function namedMembersIn(string $file, string $code, array $tree): array
+{
+    preg_match_all('/(?:->|::|\?->)(\w+)|[\'"](\w+)[\'"]/', $code, $matches);
+    $names = array_filter([...$matches[1], ...$matches[2]], fn (string $name) => $name !== '');
+
+    return array_values(array_unique($names));
+}
+
+/**
+ * The public methods of one file's models that are their own, not a method PHP names itself or one every model has, as
+ * [line, model, method].
+ *
+ * @param  list<Node>  $tree
+ * @return list<array{int, string, string}>
+ */
+function modelOwnMethodsIn(string $file, string $code, array $tree): array
+{
+    $methods = [];
+
+    foreach (modelsIn($tree) as $class) {
+        foreach ($class->getMethods() as $method) {
+            $name = $method->name->toString();
+            $isDeclaredByModel = ! str_starts_with($name, '__') && ! Reflector::of(Model::class)->hasMethod($name);
+
+            if ($method->isPublic() && $isDeclaredByModel) {
+                $methods[] = [
+                    $method->getStartLine(),
+                    (string) $class->name,
+                    $name,
+                ];
+            }
+        }
+    }
+
+    return $methods;
+}
+
+/**
+ * Whether a method is named among the names: by its own name, or a scope by the name it is called with.
+ *
+ * @param  array<string, true>  $names
+ */
+function isNamedAmong(array $names, string $method): bool
+{
+    $plain = (string) preg_replace('/^scope/', '', $method);
+
+    return isset($names[$method]) || isset($names[lcfirst($plain)]);
+}
+
+/**
+ * The model methods only the tests name, as "file:line<TAB>Model::method", leaving out those known to be kept.
+ *
+ * @param  array<string, list<array{int, string, string}>>  $methodsByFile
+ * @param  array<string, true>  $applicationNames
+ * @param  array<string, true>  $testNames
+ * @param  list<string>  $known
+ * @return list<string>
+ */
+function testOnlyMethodFaults(array $methodsByFile, array $applicationNames, array $testNames, array $known): array
+{
+    $faults = [];
+
+    foreach ($methodsByFile as $file => $methods) {
+        foreach ($methods as [$line, $model, $method]) {
+            $isTestOnly = ! isNamedAmong($applicationNames, $method) && isNamedAmong($testNames, $method);
+
+            if ($isTestOnly && ! in_array("{$model}::{$method}", $known, true)) {
+                $faults[] = "{$file}:{$line}\t{$model}::{$method}";
+            }
+        }
+    }
+
+    return $faults;
+}
+
+/**
+ * The methods kept on purpose although only the tests name them, as Model::method.
+ *
+ * @return list<string>
+ */
+function knownTestOnlyMethods(string $root): array
+{
+    $knownFile = "{$root}/tools/refactoring/naming/test-only-model-methods.txt";
+
+    if (is_file($knownFile)) {
+        return array_values(array_filter(array_map(trim(...), file($knownFile) ?: [])));
+    }
+
+    return [];
+}
+
+/**
+ * Every name the files under the folders mention, as a set.
  *
  * @param  list<string>  $folders
+ * @return array<string, true>
  */
-function corpusOf(string $root, array $folders): string
+function namesUnder(string $root, array $folders): array
 {
-    $text = '';
+    $names = [];
 
     foreach ($folders as $folder) {
         if (! file_exists("{$root}/{$folder}")) {
@@ -49,65 +175,41 @@ function corpusOf(string $root, array $folders): string
         }
 
         foreach (phpFiles("{$root}/{$folder}") as $file) {
-            $text .= (string) file_get_contents($file)."\n";
+            foreach (namedMembersIn($file, (string) file_get_contents($file), []) as $name) {
+                $names[$name] = true;
+            }
         }
     }
 
-    return $text;
+    return $names;
 }
 
-/**
- * Whether the text calls, names or reads the method.
- */
-function names(string $text, string $method): bool
+function runTestOnlyMethods(string $root): int
 {
-    $name = preg_quote($method, '/');
-    $plain = (string) preg_replace('/^scope/', '', $method);
-    $scope = preg_quote(lcfirst($plain), '/');
+    $folders = testOnlyFolders($root);
+    $methodsByFile = [];
 
-    return preg_match("/(->|::|\\?->)({$name}|{$scope})\\b|['\"]{$name}['\"]/", $text) === 1;
-}
-
-$domains = glob("{$root}/domain/*") ?: [];
-$domainCode = array_map(fn (string $path) => substr($path, strlen($root) + 1).'/src', $domains);
-$domainTests = array_map(fn (string $path) => substr($path, strlen($root) + 1).'/tests', $domains);
-$domainDatabase = array_map(fn (string $path) => substr($path, strlen($root) + 1).'/database', $domains);
-$application = corpusOf($root, [...APPLICATION, ...$domainCode, ...$domainDatabase]);
-$tests = corpusOf($root, [...TESTS, ...$domainTests]);
-$knownFile = "{$root}/tools/refactoring/naming/test-only-model-methods.txt";
-$known = is_file($knownFile) ? array_filter(array_map(trim(...), file($knownFile) ?: [])) : [];
-$found = 0;
-
-foreach ([
-    'app',
-    ...$domainCode,
-] as $folder) {
-    foreach (phpFiles("{$root}/{$folder}") as $file) {
-        $statements = parsedOnce($file, (string) file_get_contents($file));
-
-        foreach (new NodeFinder()->findInstanceOf($statements, Class_::class) as $class) {
-            if (! isModel($class)) {
-                continue;
-            }
-
-            foreach ($class->getMethods() as $method) {
-                $name = $method->name->toString();
-
-                if (! $method->isPublic()
-                    || str_starts_with($name, '__')
-                    || Reflector::of(Model::class)->hasMethod($name)) {
-                    continue;
-                }
-
-                if (! names($application, $name) && names($tests, $name)
-                    && ! in_array("{$class->name}::{$name}", $known, true)) {
-                    $found++;
-                    $relative = substr($file, strlen($root) + 1);
-                    echo "{$relative}:{$method->getStartLine()}\t{$class->name}::{$name}\n";
-                }
-            }
+    foreach ($folders['code'] as $folder) {
+        foreach (phpFiles("{$root}/{$folder}") as $file) {
+            $code = (string) file_get_contents($file);
+            $relative = substr($file, strlen($root) + 1);
+            $methodsByFile[$relative] = modelOwnMethodsIn($file, $code, parsedOnce($file, $code));
         }
     }
+
+    $applicationNames = namesUnder($root, $folders['application']);
+    $testNames = namesUnder($root, $folders['tests']);
+    $faults = testOnlyMethodFaults($methodsByFile, $applicationNames, $testNames, knownTestOnlyMethods($root));
+    echo implode('', array_map(fn (string $fault) => $fault."\n", $faults));
+
+    if ($faults === []) {
+        return 0;
+    }
+
+    return 1;
 }
 
-exit($found === 0 ? 0 : 1);
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    exit(runTestOnlyMethods($root));
+}

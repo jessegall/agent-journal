@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The namespaces a file declares, each with its line; the global namespace has an empty name.

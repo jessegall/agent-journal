@@ -9,8 +9,8 @@ use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use ReflectionClass;
 use Tests\Architecture\Support\ComparedValues;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

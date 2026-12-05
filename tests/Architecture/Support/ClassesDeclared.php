@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The classes a file declares, by full name; what they extend is asked of the running code afterwards, so a parent

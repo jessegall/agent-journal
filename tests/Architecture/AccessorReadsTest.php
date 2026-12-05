@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -38,8 +37,8 @@ final class AccessorReadsTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/accessor-reads.php', ...$paths]);
+        $facts = self::toolFindings('accessor-reads.php', 'accessorReadFactsIn', array_values($paths));
 
-        return $check->output();
+        return implode("\n", accessorReadFaults($facts));
     }
 }

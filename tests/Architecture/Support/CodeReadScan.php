@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\InterpolatedString;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Do_;
+use PhpParser\Node\Stmt\For_;
+use PhpParser\Node\Stmt\Foreach_;
+use PhpParser\Node\Stmt\While_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\DependentFileScan;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ParsedTrees;
+
+/**
+ * The places an architecture test does the costly part of reading the project's code itself instead of through
+ * ScanCache: it builds a parser past the shared trees, or parses or tokenizes file after file in a loop or a callback.
+ *
+ * @implements FileScan<array{line: int, read: string}>
+ */
+final readonly class CodeReadScan implements FileScan
+{
+    /**
+     * PHP's functions that tokenize PHP: a scan when they run file after file.
+     */
+    private const array TOKENIZING_FUNCTIONS = ['token_get_all'];
+
+    /**
+     * The classes that build a parser past the shared trees, wherever they are used.
+     */
+    private const array PARSER_CLASSES = ['PhpParser\ParserFactory'];
+
+    /**
+     * The classes that parse or tokenize one file: a scan when they run file after file, unless they read code
+     * written in the test itself.
+     */
+    private const array FILE_PARSING_CLASSES = ['PhpToken', ParsedFile::class, ParsedTrees::class];
+
+    /**
+     * The interfaces of a scan ScanCache runs on a file whose findings it does not keep yet.
+     */
+    private const array SCAN_INTERFACES = [FileScan::class, DependentFileScan::class];
+
+    public function key(): string
+    {
+        return 'code-reads-5';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $reads = new NodeFinder()->find($file->statements, self::readsCode(...));
+        $uncached = array_filter($reads, self::isOutsideFileScan(...));
+
+        return array_values(array_map(self::findingAt(...), $uncached));
+    }
+
+    private static function readsCode(Node $node): bool
+    {
+        if ($node instanceof FuncCall && $node->name instanceof Name) {
+            return self::isReadingFunction($node);
+        }
+
+        if (($node instanceof New_ || $node instanceof StaticCall) && $node->class instanceof Name) {
+            return self::isReadingClass($node);
+        }
+
+        return false;
+    }
+
+    private static function isReadingFunction(FuncCall $call): bool
+    {
+        $name = strtolower(self::functionName($call));
+
+        return in_array($name, self::TOKENIZING_FUNCTIONS, true) && self::isRepeated($call);
+    }
+
+    private static function isReadingClass(New_|StaticCall $use): bool
+    {
+        $class = self::className($use);
+
+        if (in_array($class, self::PARSER_CLASSES, true)) {
+            return true;
+        }
+
+        $isParsingFiles = in_array($class, self::FILE_PARSING_CLASSES, true);
+
+        return $isParsingFiles && self::isRepeated($use) && ! self::parsesWrittenCode($use);
+    }
+
+    /**
+     * Whether the call runs inside a loop or a callback, so once for each of many files.
+     */
+    private static function isRepeated(Node $call): bool
+    {
+        $child = $call;
+        $node = $call->getAttribute('parent');
+
+        while ($node instanceof Node && ! $node instanceof Class_) {
+            if (self::isRepeating($node) && ! self::isListOfLoop($child, $node)) {
+                return true;
+            }
+
+            $child = $node;
+            $node = $node->getAttribute('parent');
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the node is the list a foreach goes through, which is worked out once before the loop runs.
+     */
+    private static function isListOfLoop(Node $child, Node $loop): bool
+    {
+        return $loop instanceof Foreach_ && $loop->expr === $child;
+    }
+
+    private static function isRepeating(Node $node): bool
+    {
+        $isLoop = $node instanceof Foreach_ || $node instanceof For_ || $node instanceof While_ || $node instanceof Do_;
+
+        return $isLoop || $node instanceof Closure || $node instanceof ArrowFunction;
+    }
+
+    /**
+     * Whether the call parses code the test writes itself, given as a string, not read from a file.
+     */
+    private static function parsesWrittenCode(New_|StaticCall $use): bool
+    {
+        $arguments = $use->getArgs();
+        $code = $arguments[1]->value ?? null;
+
+        return $code instanceof String_ || $code instanceof InterpolatedString;
+    }
+
+    /**
+     * A FileScan reads and parses only for ScanCache, on a file whose findings are not kept yet.
+     */
+    private static function isOutsideFileScan(Node $read): bool
+    {
+        $node = $read;
+
+        while ($node instanceof Node && ! $node instanceof Class_) {
+            $node = $node->getAttribute('parent');
+        }
+
+        if (! $node instanceof Class_) {
+            return true;
+        }
+
+        $interfaces = array_map(self::nameText(...), $node->implements);
+
+        return array_intersect($interfaces, self::SCAN_INTERFACES) === [];
+    }
+
+    private static function nameText(Name $name): string
+    {
+        return $name->toString();
+    }
+
+    private static function functionName(FuncCall $call): string
+    {
+        return $call->name instanceof Name ? $call->name->getLast() : '';
+    }
+
+    private static function className(New_|StaticCall $use): string
+    {
+        return $use->class instanceof Name ? $use->class->toString() : '';
+    }
+
+    /**
+     * @return array{line: int, read: string}
+     */
+    private static function findingAt(Node $read): array
+    {
+        return ['line' => $read->getStartLine(), 'read' => self::nameOf($read)];
+    }
+
+    private static function nameOf(Node $read): string
+    {
+        if ($read instanceof FuncCall) {
+            return self::functionName($read);
+        }
+
+        if ($read instanceof New_ || $read instanceof StaticCall) {
+            $class = self::className($read);
+
+            return substr($class, (int) strrpos('\\'.$class, '\\'));
+        }
+
+        return $read->getType();
+    }
+}

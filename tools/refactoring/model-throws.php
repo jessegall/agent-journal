@@ -9,6 +9,7 @@ declare(strict_types=1);
  *   php tools/refactoring/model-throws.php app domain
  */
 
+use PhpParser\Node;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -49,6 +50,19 @@ function throwFaultsOf(Class_ $model): array
 }
 
 /**
+ * The faults of the models one file declares, as "line<TAB>fault".
+ *
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function modelThrowFaultsIn(string $file, string $source, array $tree): array
+{
+    $faults = array_map(throwFaultsOf(...), modelsIn($tree));
+
+    return array_merge([], ...$faults);
+}
+
+/**
  * @param  list<string>  $arguments
  */
 function runModelThrows(array $arguments): int
@@ -58,16 +72,10 @@ function runModelThrows(array $arguments): int
     foreach (array_slice($arguments, 1) as $path) {
         foreach (phpFiles($path) as $file) {
             $source = (string) file_get_contents($file);
-            $models = array_filter(
-                new NodeFinder()->findInstanceOf(parsedOnce($file, $source), Class_::class),
-                isModel(...),
-            );
 
-            foreach ($models as $model) {
-                foreach (throwFaultsOf($model) as $fault) {
-                    $faultCount++;
-                    echo "{$file}:{$fault}\n";
-                }
+            foreach (modelThrowFaultsIn($file, $source, parsedOnce($file, $source)) as $fault) {
+                $faultCount++;
+                echo "{$file}:{$fault}\n";
             }
         }
     }

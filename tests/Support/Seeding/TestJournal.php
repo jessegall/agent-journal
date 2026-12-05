@@ -63,6 +63,7 @@ use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFacts;
 use Tests\Support\FakeServerClock;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
+use Tests\Support\Storage\TestStorage;
 use Tests\Support\TestProjects;
 
 /**
@@ -506,7 +507,7 @@ final class TestJournal
      */
     public function requestFolders(array $folders): self
     {
-        $list = 'storage/framework/testing/asked-exports-'.Str::lower(Str::random(8)).'.list';
+        $list = TestStorage::temporaryFile('asked-exports', 'list');
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}\n", array_keys($folders), $folders);
         $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $list), implode('', $lines));
         $this->app['config']->set('project-exports.asked', $list);
@@ -602,7 +603,7 @@ final class TestJournal
      */
     public function refuseRequestedFolders(string $reason): self
     {
-        $refusal = 'storage/framework/testing/export-refusal-'.Str::lower(Str::random(8)).'.txt';
+        $refusal = TestStorage::temporaryFile('export-refusal', 'txt');
         $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $refusal), "{$reason}\n");
         $this->app['config']->set('project-exports.refusal', $refusal);
 
@@ -616,7 +617,7 @@ final class TestJournal
      */
     public function exportFolders(array $folders): self
     {
-        $list = 'storage/framework/testing/project-exports-'.Str::lower(Str::random(8)).'.list';
+        $list = TestStorage::temporaryFile('project-exports', 'list');
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}", array_keys($folders), $folders);
         $this->app->make(Files::class)->write(FilePath::in(RootFolder::Project, $list), implode("\n", $lines)."\n");
         $this->app['config']->set('project-exports.list', $list);

@@ -12,7 +12,6 @@ use App\Support\ProjectCode;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\EventGroups;
 use Tests\Fixtures\EventGroups\Billing\Events\InvoiceSent;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
@@ -22,6 +21,7 @@ use Tests\Fixtures\EventGroups\Orders\Events\OrderEvent;
 use Tests\Fixtures\EventGroups\Orders\Events\OrderLinePosted;
 use Tests\Fixtures\EventGroups\Orders\Events\OrderShipped;
 use Tests\Fixtures\EventGroups\Orders\Listeners\RecordShipment;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

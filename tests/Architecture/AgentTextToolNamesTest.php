@@ -10,7 +10,7 @@ use App\Mcp\Tools\ShellRequestProveTool;
 use App\Mcp\Tools\ShellRequestSampleTool;
 use App\Mcp\Tools\ShellRequestShowTool;
 use App\Mcp\Tools\ShellTypeProposeTool;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * Agents use the journal through its tools, and the command line is for the user at a terminal: no text in app, a

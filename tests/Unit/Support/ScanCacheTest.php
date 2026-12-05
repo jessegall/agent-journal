@@ -6,8 +6,8 @@ namespace Tests\Unit\Support;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Tests\Architecture\Support\ParsedFile;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\TestCase;
 

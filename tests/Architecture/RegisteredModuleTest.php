@@ -10,8 +10,8 @@ use App\Support\Exports;
 use Tests\Architecture\Support\BindingRules;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ModelTables;
+use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRoots;
@@ -30,6 +30,7 @@ use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
 use Tests\Fixtures\Modules\Notes\NoteRecords;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Providers\NotesServiceProvider;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -60,7 +61,7 @@ final class RegisteredModuleTest extends TestCase
         $tableUses = [...ModelTables::in($files), ...ScanCache::findings(new TableScan(), $files)];
 
         $violations = [
-            ...$this->boundaryChecker()->violations(DomainFiles::usesIn($files, $roots)),
+            ...$this->boundaryChecker()->violations(NamesUsedAnywhere::usesIn($files, $roots)),
             ...new PublicContracts($this->publicOwners(), $roots)->violations(),
             ...$this->tableChecker()->violations($tableUses),
             ...new BindingRules($this->publicOwners(), $files)->violations(),

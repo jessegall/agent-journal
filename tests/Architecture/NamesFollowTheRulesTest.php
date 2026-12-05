@@ -4,32 +4,46 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Illuminate\Support\Facades\File;
+use DeclaredName;
+use NameVocabulary;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\Process\Process;
+use Tests\Architecture\Support\ToolFileScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every name of the project, in PHP, the frontend, the shell scripts and the file names, follows the
  * naming rules of tools/refactoring/name-grammar.php and tools/refactoring/naming/forbidden-words.txt. Nothing is written
- * down as approved: the scan judges each name as it finds it.
+ * down as approved: the scan judges each name as it finds it, and reads again only the names of the files that changed.
  */
 final class NamesFollowTheRulesTest extends TestCase
 {
-    private const string STAGED_NAME = 'class StepToRun';
-
     private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
 
-    private static Process|null $wholeScan = null;
+    private const string FORBIDDEN_WORDS = 'tools/refactoring/naming/forbidden-words.txt';
 
-    private static Process|null $fixtureScan = null;
+    private const string VOCABULARY = 'storage/names/vocabulary.json';
 
-    #[TimeLimit(seconds: 60, reason: 'It reads every name of the project, PHP, frontend and shell, fresh.')]
+    private const string TOOL = 'project-names.php';
+
+    /**
+     * The folders whose frontend files the frontend lister reads, from the project's root.
+     */
+    private const array FRONTEND_ROOTS = ['resources/js', 'domain'];
+
+    private const array FRONTEND_LISTER = ['tools/refactoring/list-frontend-names.ts', 'tools/refactoring/frontendNames.ts'];
+
+    /**
+     * @var list<DeclaredName>|null
+     */
+    private static array|null $projectNames = null;
+
+    #[TimeLimit(seconds: 30, reason: 'A cold run reads every name of the project once; after it only changed files are read again.')]
     public function test_every_name_follows_the_naming_rules(): void
     {
-        $scan = self::wholeScan();
+        $names = self::projectNames();
+        $faults = self::faultsOf($names);
 
-        $this->assertSame(0, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
+        $this->assertSame([], $faults, implode("\n", $faults));
     }
 
     /**
@@ -56,143 +70,122 @@ final class NamesFollowTheRulesTest extends TestCase
     }
 
     #[DataProvider('faults')]
-    #[TimeLimit(seconds: 10, reason: 'The first data set makes the one scan of the fixture, of PHP, frontend and shell, that the others read.')]
+    #[TimeLimit(seconds: 30, reason: 'The first data set reads the names of the project, whose words the fixture is judged by.')]
     public function test_the_scan_finds_each_type_of_fault(string $fault): void
     {
-        $scan = self::fixtureScan();
+        $fixtureNames = self::namesIn([self::FIXTURE], [self::FIXTURE]);
+        $faults = implode("\n", self::faultsOf($fixtureNames));
         $pattern = '/'.str_replace('%s', '[^)]*', preg_quote($fault, '/')).'/';
 
-        $this->assertSame(1, $scan->getExitCode());
-        $this->assertMatchesRegularExpression($pattern, $scan->getOutput());
+        $this->assertMatchesRegularExpression($pattern, $faults);
     }
 
-    public function test_a_staged_scan_judges_only_the_staged_files(): void
-    {
-        $staged = 'tests/Fixtures/StagedNames/StepToRun.php';
-        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory(base_path(dirname($staged))));
-        File::ensureDirectoryExists(base_path(dirname($staged)));
-        File::put(base_path($staged), "<?php\n\nnamespace Tests\\Fixtures\\StagedNames;\n\nfinal class StepToRun {}\n");
-
-        $scan = $this->scan(['--staged'], environment: ['GIT_INDEX_FILE' => $this->indexStaging($staged)]);
-
-        $this->assertSame(1, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
-        $this->assertStringContainsString(self::STAGED_NAME, $scan->getOutput());
-        $this->assertStringNotContainsString('PartToSpawn', $scan->getOutput());
-    }
-
-    public function test_rename_lists_php_and_frontend_names(): void
-    {
-        $scan = $this->scan(['rename', 'ledger', 'account', '--path='.self::FIXTURE]);
-
-        $this->assertSame(0, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
-        $renames = $this->renamePairsIn($scan->getOutput());
-        $this->assertContains(['LedgerRunner', 'AccountRunner'], $renames);
-        $this->assertContains(['ledgerToCheck', 'accountToCheck'], $renames);
-    }
-
-    public function test_a_staged_fixture_of_faults_kept_on_purpose_still_commits(): void
-    {
-        $scan = $this->scan(['--staged'], environment: ['GIT_INDEX_FILE' => $this->indexStaging(self::FIXTURE.'/PartToSpawn.php')]);
-
-        $this->assertSame(0, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
-    }
-
-    public function test_a_staged_scan_with_nothing_staged_passes(): void
-    {
-        $scan = $this->scan(['--staged'], environment: ['GIT_INDEX_FILE' => $this->indexStaging()]);
-
-        $this->assertSame(0, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
-    }
-
-    #[TimeLimit(seconds: 60, reason: 'It reads every name of the project to learn its words.')]
+    #[TimeLimit(seconds: 30, reason: 'It reads the names of the project to learn its words.')]
     public function test_the_learned_words_are_written_for_the_scans_of_some_of_the_code(): void
     {
-        $scan = self::wholeScan();
-        $words = json_decode((string) file_get_contents(base_path('storage/names/vocabulary.json')), true, 4, JSON_THROW_ON_ERROR);
+        NameVocabulary::of(self::projectNames())->writeTo(base_path(self::VOCABULARY));
+        $words = json_decode((string) file_get_contents(base_path(self::VOCABULARY)), true, 4, JSON_THROW_ON_ERROR);
 
-        $this->assertSame(0, $scan->getExitCode(), $scan->getErrorOutput());
         $this->assertSame(['verbs', 'commandVerbs', 'nouns', 'sharedVerbs', 'happenings', 'typeNames'], array_keys($words));
         $this->assertContains('notify', $words['verbs']);
         $this->assertContains('NameVocabulary', $words['typeNames']);
     }
 
     /**
-     * An index of its own, holding HEAD with each file given staged as changed, so the project's own index is untouched.
-     */
-    private function indexStaging(string ...$files): string
-    {
-        $index = tempnam(sys_get_temp_dir(), 'names-index');
-        $git = fn (string ...$arguments) => new Process(['git', ...$arguments], base_path(), ['GIT_INDEX_FILE' => $index])->mustRun();
-        $git('read-tree', 'HEAD');
-
-        foreach ($files as $file) {
-            $changed = trim(new Process(['git', 'hash-object', '-w', '--stdin'], base_path())->setInput("<?php\n")->mustRun()->getOutput());
-            $git('update-index', '--add', '--cacheinfo', "100644,{$changed},{$file}");
-        }
-
-        return $index;
-    }
-
-    /**
-     * The one scan of the whole code this process makes; it judges every name and writes the words it learned.
-     */
-    private static function wholeScan(): Process
-    {
-        if (self::$wholeScan === null) {
-            self::$wholeScan = new Process([PHP_BINARY, 'tools/refactoring/name-faults.php'], base_path(), timeout: 300);
-            self::$wholeScan->run();
-        }
-
-        return self::$wholeScan;
-    }
-
-    /**
-     * The one scan of the fixture of faults this process makes, which every kind of fault is looked for in.
-     */
-    private static function fixtureScan(): Process
-    {
-        if (self::$fixtureScan === null) {
-            self::$fixtureScan = new Process([PHP_BINARY, 'tools/refactoring/name-faults.php', self::FIXTURE], base_path());
-            self::$fixtureScan->run();
-        }
-
-        return self::$fixtureScan;
-    }
-
-    /**
-     * @param  list<string>  $arguments
-     * @param  array<string, string>  $environment
-     */
-    private function scan(array $arguments = [], array $environment = []): Process
-    {
-        $process = new Process([PHP_BINARY, 'tools/refactoring/name-faults.php', ...$arguments], base_path(), $environment, timeout: 300);
-        $process->run();
-
-        return $process;
-    }
-
-    /**
-     * Each line of a rename listing that names an old and a new name, as the pair of them.
+     * Every name of the project, read once in this process.
      *
-     * @return list<list<string>>
+     * @return list<DeclaredName>
      */
-    private function renamePairsIn(string $listing): array
+    private static function projectNames(): array
     {
-        $lines = array_filter(array_map(trim(...), explode("\n", $listing)));
+        ToolFileScan::load(self::TOOL);
 
-        return array_values(array_map($this->renamePairOf(...), $lines));
+        return self::$projectNames ??= self::namesIn(PROJECT_FOLDERS, self::FRONTEND_ROOTS);
     }
 
     /**
-     * The old name, without its namespace, and the new name a listing line ends with.
+     * The faults of the names, judged by the words of the whole project.
      *
+     * @param  list<DeclaredName>  $names
      * @return list<string>
      */
-    private function renamePairOf(string $line): array
+    private static function faultsOf(array $names): array
     {
-        $words = explode(' ', $line);
-        $oldName = array_slice(explode('\\', $words[count($words) - 2]), -1)[0];
+        $vocabulary = NameVocabulary::of(self::projectNames());
 
-        return [$oldName, end($words)];
+        return nameFaults($names, $vocabulary, base_path(self::FORBIDDEN_WORDS));
+    }
+
+    /**
+     * Every name the project's files under the folders declare: each file's own read through ScanCache, the frontend
+     * files' all in one run of the frontend lister when any of them changed.
+     *
+     * @param  list<string>  $folders
+     * @param  list<string>  $frontendRoots
+     * @return list<DeclaredName>
+     */
+    private static function namesIn(array $folders, array $frontendRoots): array
+    {
+        ToolFileScan::load(self::TOOL);
+        $files = projectFiles($folders);
+        $context = ['root' => base_path()];
+        /** @var array<string, array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}> $phpFacts */
+        $phpFacts = self::toolFindings(self::TOOL, 'phpNameFactsIn', self::filesEndingIn($files, ['php']), $context);
+        $frontendContext = [...$context, 'roots' => $frontendRoots, 'lister' => self::frontendListerVersion()];
+        $frontendNames = self::textFindings('frontendNamesIn', self::filesEndingIn($files, ['ts', 'vue']), $frontendContext);
+        $shellNames = self::textFindings('shellNamesIn', self::filesOutside($files, ['php', 'ts', 'vue']), $context);
+
+        return [
+            ...namesWithTraitOverrides(array_values($phpFacts)),
+            ...array_merge(...array_values($frontendNames)),
+            ...array_merge(...array_values($shellNames)),
+            ...fileNames($files),
+        ];
+    }
+
+    /**
+     * The version of the frontend lister, which the names tool runs and does not load, so a changed lister reads every
+     * frontend file again.
+     */
+    private static function frontendListerVersion(): string
+    {
+        $lister = array_map(base_path(...), self::FRONTEND_LISTER);
+
+        return implode(',', array_map(sha1_file(...), $lister));
+    }
+
+    /**
+     * What a judge of the names tool finds in each file's text, read through ScanCache.
+     *
+     * @param  callable-string  $judge
+     * @param  list<string>  $files
+     * @param  array<string, mixed>  $context
+     * @return array<string, list<mixed>>
+     */
+    private static function textFindings(string $judge, array $files, array $context): array
+    {
+        $scan = ToolFileScan::text(self::TOOL, $judge, $context);
+
+        return self::scannedFindings($scan, $files);
+    }
+
+    /**
+     * @param  list<string>  $files
+     * @param  list<string>  $extensions
+     * @return list<string>
+     */
+    private static function filesEndingIn(array $files, array $extensions): array
+    {
+        return array_values(array_filter($files, fn (string $file) => in_array(pathinfo($file, PATHINFO_EXTENSION), $extensions, true)));
+    }
+
+    /**
+     * @param  list<string>  $files
+     * @param  list<string>  $extensions
+     * @return list<string>
+     */
+    private static function filesOutside(array $files, array $extensions): array
+    {
+        return array_values(array_diff($files, self::filesEndingIn($files, $extensions)));
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
+use Tests\Architecture\Support\ToolFileScan;
 
 /**
  * Core never names a domain, read as text, anywhere in its code, config, routes, migrations, frontend or test support;
@@ -41,8 +41,13 @@ final class CoreNamesNoDomainTest extends TestCase
 
     private function checkOutput(string $root): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/core-domain-text.php', $root]);
+        ToolFileScan::load('core-domain-text.php');
+        $context = ['domains' => installedDomains($root)];
+        $files = array_map(fn (string $file) => substr($file, strlen(base_path()) + 1), coreFiles($root));
+        $scan = ToolFileScan::text('core-domain-text.php', 'coreDomainFaultsIn', $context);
+        $faults = self::faultLines(self::scannedFindings($scan, $files));
+        $rootFolder = substr($root, strlen(base_path()) + 1);
 
-        return $check->output();
+        return $rootFolder === '' ? $faults : str_replace("{$rootFolder}/", '', $faults);
     }
 }

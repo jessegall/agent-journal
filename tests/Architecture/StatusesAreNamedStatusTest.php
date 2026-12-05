@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use PhpParser\Node;
-use PhpParser\NodeFinder;
-use Symfony\Component\Finder\Finder;
-use Tests\Architecture\Support\ParsedFile;
+use Tests\Architecture\Support\StatusNamedStateScan;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A value whose type is a *Status enum is named status, never state, as a property, a parameter or a property of a
@@ -15,28 +15,17 @@ use Tests\Architecture\Support\ParsedFile;
  */
 final class StatusesAreNamedStatusTest extends TestCase
 {
+    private const string STATUS_STATE = '/Status(\|null)? \$state\b/';
+
+    private const string FIXTURE_FOLDER = 'Fixtures/Architecture/Statuses';
+
     private const string HOW_TO_FIX = 'Name the value status, with every reader (user message 26393, task 3546).';
 
     public function test_no_status_is_named_state(): void
     {
-        $named = [];
-        $folders = array_filter(
-            [
-                base_path('app'),
-                base_path('tests'),
-                ...glob(base_path('domain/*/src')) ?: [],
-                ...glob(base_path('domain/*/tests')) ?: [],
-            ],
-            is_dir(...),
-        );
-        $files = Finder::create()->files()->in($folders)->name('*.php')->notPath('Fixtures/Architecture/Statuses')
-            ->contains('/Status(\|null)? \$state\b/');
-
-        foreach ($files as $file) {
-            if ($this->namesStatusState(ParsedFile::fromPath($file->getPathname()))) {
-                $named[] = $file->getRelativePathname();
-            }
-        }
+        $folders = [app_path(), base_path('tests'), ...DomainFiles::domainCode(), ...self::domainTestFolders()];
+        $files = array_filter(DomainFiles::in($folders), self::isJudged(...));
+        $named = ScanCache::findings(new StatusNamedStateScan(), array_values($files));
 
         $this->assertNoResults($named, self::HOW_TO_FIX);
     }
@@ -45,30 +34,24 @@ final class StatusesAreNamedStatusTest extends TestCase
     {
         $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Architecture/Statuses/StatusNamedState.php'));
 
-        $this->assertTrue($this->namesStatusState($fixture));
+        $this->assertNotSame([], new StatusNamedStateScan()->resultsIn($fixture));
     }
 
-    private function namesStatusState(ParsedFile $file): bool
+    /**
+     * @return list<string>
+     */
+    private static function domainTestFolders(): array
     {
-        $finder = new NodeFinder();
-        $properties = $finder->find($file->statements, fn (Node $node) => $node instanceof Node\Stmt\Property
-            && $this->isStatus($node->type)
-            && array_any($node->props, fn (Node\PropertyItem $item) => $item->name->toString() === 'state'));
-        $parameters = $finder->find($file->statements, fn (Node $node) => $node instanceof Node\Param
-            && $node->var instanceof Node\Expr\Variable
-            && $node->var->name === 'state'
-            && $this->isStatus($node->type));
-
-        return $properties !== [] || $parameters !== [];
+        return glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: [];
     }
 
-    private function isStatus(Node|null $type): bool
+    /**
+     * Whether the file is judged: one whose text types a status named state, but the fixture that does so on purpose.
+     */
+    private static function isJudged(string $path): bool
     {
-        return match (true) {
-            $type instanceof Node\NullableType => $this->isStatus($type->type),
-            $type instanceof Node\UnionType => array_any($type->types, $this->isStatus(...)),
-            $type instanceof Node\Name => str_ends_with($type->getLast(), 'Status'),
-            default => false,
-        };
+        $isFixture = str_contains($path, self::FIXTURE_FOLDER);
+
+        return ! $isFixture && preg_match(self::STATUS_STATE, (string) file_get_contents($path)) === 1;
     }
 }

@@ -8,11 +8,11 @@ use App\Console\Commands\CheckPipelinesCommand;
 use App\Processes\Repositories\ProcessRunRepository;
 use App\Sharing\Queries\ShareStatusQuery;
 use App\Support\Reflection\Reflector;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FolderType;
 use Tests\Architecture\Support\LayoutRoots;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Fixtures\Bus\Layouts\Commands\Plant\PlantCommand;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

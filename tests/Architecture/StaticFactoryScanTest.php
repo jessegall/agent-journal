@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\ParsedFile;
 use Tests\Architecture\Support\StaticFactoryScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The scan finds a static factory called again with the same arguments in one function body and a static Reflector

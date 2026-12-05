@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use PhpParser\Node;
 
 /**
  * Checks that every Eloquent model makes its new rows through one static create (or createFor...): it prints
@@ -10,44 +11,62 @@ declare(strict_types=1);
  *   php tools/refactoring/model-constructors.php app domain
  */
 
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-
-require dirname(__DIR__, 2).'/vendor/autoload.php';
-require __DIR__.'/models.php';
+require_once dirname(__DIR__, 2).'/vendor/autoload.php';
+require_once __DIR__.'/models.php';
 require_once __DIR__.'/php-parse.php';
 
-$finder = new NodeFinder();
-$faults = 0;
+/**
+ * The public statics of the models one file declares that save one new row under a name other than create, as
+ * "line<TAB>Model::method".
+ *
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function modelConstructorFaultsIn(string $file, string $code, array $tree): array
+{
+    $faults = [];
 
-foreach (array_slice($argv, 1) as $path) {
-    foreach (phpFiles($path) as $file) {
-        $code = (string) file_get_contents($file);
+    foreach (modelsIn($tree) as $class) {
+        foreach ($class->getMethods() as $method) {
+            $body = substr($code, $method->getStartFilePos(), $method->getEndFilePos() - $method->getStartFilePos() + 1);
+            $makesRecord = preg_match(ROW_SAVES_NEW, $body) === 1 && preg_match(ROW_NOT_ONE_NEW, $body) === 0;
+            $isNamedCreate = str_starts_with($method->name->toString(), 'create');
 
-        foreach ($finder->findInstanceOf(parsedOnce($file, $code), Class_::class) as $class) {
-            if (! isModel($class)) {
-                continue;
-            }
-
-            foreach ($class->getMethods() as $method) {
-                $body = substr(
-                    $code,
-                    $method->getStartFilePos(),
-                    $method->getEndFilePos() - $method->getStartFilePos() + 1,
-                );
-                $makesRecord = preg_match(ROW_SAVES_NEW, $body) === 1 && preg_match(ROW_NOT_ONE_NEW, $body) === 0;
-
-                $isNamedCreate = str_starts_with($method->name->toString(), 'create');
-
-                if (! $method->isStatic() || ! $method->isPublic() || ! $makesRecord || $isNamedCreate) {
-                    continue;
-                }
-
-                echo "{$file}:{$method->getStartLine()}\t{$class->name}::{$method->name}\n";
-                $faults++;
+            if ($method->isStatic() && $method->isPublic() && $makesRecord && ! $isNamedCreate) {
+                $faults[] = "{$method->getStartLine()}\t{$class->name}::{$method->name}";
             }
         }
     }
+
+    return $faults;
 }
 
-exit($faults > 0 ? 1 : 0);
+/**
+ * @param  list<string>  $arguments
+ */
+function runModelConstructors(array $arguments): int
+{
+    $faultCount = 0;
+
+    foreach (array_slice($arguments, 1) as $path) {
+        foreach (phpFiles($path) as $file) {
+            $code = (string) file_get_contents($file);
+
+            foreach (modelConstructorFaultsIn($file, $code, parsedOnce($file, $code)) as $fault) {
+                $faultCount++;
+                echo "{$file}:{$fault}\n";
+            }
+        }
+    }
+
+    if ($faultCount > 0) {
+        return 1;
+    }
+
+    return 0;
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    exit(runModelConstructors($argv));
+}

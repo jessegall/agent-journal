@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The public methods of a model's Mutations section whose doc comment is missing or runs past two lines of text, each

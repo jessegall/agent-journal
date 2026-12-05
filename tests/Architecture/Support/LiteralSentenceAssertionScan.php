@@ -14,6 +14,7 @@ use PhpParser\NodeFinder;
 use PHPUnit\Framework\Assert;
 use Tests\Architecture\TestCase as ArchitectureTestCase;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each assertion of a test that takes a literal sentence, a string literal with white space between two words, as

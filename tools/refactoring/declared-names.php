@@ -50,61 +50,95 @@ final readonly class DeclaredName
  */
 function declaredNames(array $files): array
 {
+    $facts = [];
+
+    foreach ($files as $path) {
+        $code = (string) file_get_contents($path);
+        $facts[] = declaredNameFactsIn($path, $code, parsedOnce($path, $code));
+    }
+
+    return namesWithTraitOverrides($facts);
+}
+
+/**
+ * The names one PHP file declares, and the parents of the classes in it that use each trait, which a trait's method
+ * overrides once every file is read.
+ *
+ * @param  list<Node>  $tree  the file's tree as the tools read it
+ * @return array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}
+ */
+function declaredNameFactsIn(string $path, string $code, array $tree): array
+{
     $names = [];
     // The parents of the classes that use each trait: a trait's method overrides what those parents declare.
     $traitUserParents = [];
+    $statements = new NodeTraverser(new NameResolver())->traverse($tree);
 
-    foreach ($files as $path) {
-        $statements = new NodeTraverser(new NameResolver())->traverse(parsedOnce($path, (string) file_get_contents($path)));
+    foreach (new NodeFinder()->findInstanceOf($statements, ClassLike::class) as $type) {
+        if ($type->name === null) {
+            continue;
+        }
 
-        foreach (new NodeFinder()->findInstanceOf($statements, ClassLike::class) as $type) {
-            if ($type->name === null) {
-                continue;
-            }
+        $typeName = $type->name->toString();
+        $owner = $type->namespacedName?->toString() ?? $typeName;
+        $parents = parentsOf($type);
 
-            $typeName = $type->name->toString();
-            $owner = $type->namespacedName?->toString() ?? $typeName;
-            $parents = parentsOf($type);
-
-            foreach (new NodeFinder()->findInstanceOf($type->stmts, Node\Stmt\TraitUse::class) as $use) {
-                foreach ($use->traits as $trait) {
-                    $traitUserParents[$trait->toString()] = [
-                        ...$traitUserParents[$trait->toString()] ?? [],
-                        ...$parents,
-                    ];
-                }
-            }
-
-            // A class in an action folder acts only when it has a method to call; one with none is the value it carries.
-            $hasPublicMethod = array_any($type->getMethods(), fn ($method) => $method->isPublic() && $method->name->toString() !== '__construct');
-            $isActionClass = preg_match(ACTION_FOLDERS, $path) === 1 && ! str_ends_with($typeName, 'Test')
-                && ! ($type instanceof Class_ && $type->isAbstract()) && $hasPublicMethod;
-            $typeRole = match (true) {
-                $isActionClass => 'action',
-                $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'Event')) => 'event',
-                $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'AgentState')) => 'state',
-                default => 'thing',
-            };
-            $names[] = new DeclaredName(declarationTypeOf($type), $typeName, "{$path}:{$type->getStartLine()}", $typeRole, $owner);
-
-            foreach ($type->stmts as $member) {
-                foreach (membersOf($member) as [$declarationType, $name, $role]) {
-                    // A method PHP names itself, such as __debugInfo, is named by PHP as a vendor's method is by its vendor.
-                    $isOverride = $declarationType === 'method'
-                        && (overridesVendor(rtrim($name, '()'), $parents) || str_starts_with($name, '__'));
-                    $names[] = new DeclaredName(
-                        $declarationType,
-                        "{$typeName}::{$name}",
-                        "{$path}:{$member->getStartLine()}",
-                        $isOverride ? 'override' : $role,
-                        $owner,
-                    );
-                }
+        foreach (new NodeFinder()->findInstanceOf($type->stmts, Node\Stmt\TraitUse::class) as $use) {
+            foreach ($use->traits as $trait) {
+                $traitUserParents[$trait->toString()] = [
+                    ...$traitUserParents[$trait->toString()] ?? [],
+                    ...$parents,
+                ];
             }
         }
 
-        array_push($names, ...localNamesOf($statements, $path));
+        // A class in an action folder acts only when it has a method to call; one with none is the value it carries.
+        $hasPublicMethod = array_any($type->getMethods(), fn ($method) => $method->isPublic() && $method->name->toString() !== '__construct');
+        $isActionClass = preg_match(ACTION_FOLDERS, $path) === 1 && ! str_ends_with($typeName, 'Test')
+            && ! ($type instanceof Class_ && $type->isAbstract()) && $hasPublicMethod;
+        $typeRole = match (true) {
+            $isActionClass => 'action',
+            $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'Event')) => 'event',
+            $type instanceof Class_ && array_any($parents, fn (string $parent) => str_ends_with($parent, 'AgentState')) => 'state',
+            default => 'thing',
+        };
+        $names[] = new DeclaredName(declarationTypeOf($type), $typeName, "{$path}:{$type->getStartLine()}", $typeRole, $owner);
+
+        foreach ($type->stmts as $member) {
+            foreach (membersOf($member) as [$declarationType, $name, $role]) {
+                // A method PHP names itself, such as __debugInfo, is named by PHP as a vendor's method is by its vendor.
+                $isOverride = $declarationType === 'method'
+                    && (overridesVendor(rtrim($name, '()'), $parents) || str_starts_with($name, '__'));
+                $names[] = new DeclaredName(
+                    $declarationType,
+                    "{$typeName}::{$name}",
+                    "{$path}:{$member->getStartLine()}",
+                    $isOverride ? 'override' : $role,
+                    $owner,
+                );
+            }
+        }
     }
+
+    array_push($names, ...localNamesOf($statements, $path));
+
+    return [
+        'names' => $names,
+        'traitUserParents' => $traitUserParents,
+    ];
+}
+
+/**
+ * Every file's names, a trait's method marked as an override where a class using the trait has a vendor parent that
+ * declares it.
+ *
+ * @param  list<array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}>  $facts
+ * @return list<DeclaredName>
+ */
+function namesWithTraitOverrides(array $facts): array
+{
+    $names = array_merge(...array_column($facts, 'names'));
+    $traitUserParents = array_merge_recursive(...array_column($facts, 'traitUserParents'));
 
     return array_map(fn (DeclaredName $declared) => isTraitOverride($declared, $traitUserParents)
         ? new DeclaredName($declared->declarationType, $declared->name, $declared->location, 'override', $declared->owner)

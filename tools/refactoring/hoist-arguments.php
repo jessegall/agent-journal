@@ -24,7 +24,7 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Support\InlineArgumentScan;
-use Tests\Architecture\Support\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 // Parameter and method names that say nothing about the value, so the variable is not named after them.
 const VAGUE_NAMES = [

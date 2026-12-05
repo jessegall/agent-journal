@@ -48,7 +48,7 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_a_visit_from_another_agent_with_the_child_page_placeholder_gets_the_whole_page_of_this_agent(): void
+    public function test_a_visit_from_another_agent_with_the_child_page_placeholder_gets_the_whole_page_of_the_agent_it_opens(): void
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->agent('Reader');
         $writer = $this->journal->agentCalled('Writer');

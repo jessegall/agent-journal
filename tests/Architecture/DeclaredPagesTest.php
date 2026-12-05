@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use App\Http\Navigation\DeclaredPages;
 use Illuminate\Routing\Router;
 use ReflectionClass;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\PageDeclarationScan;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

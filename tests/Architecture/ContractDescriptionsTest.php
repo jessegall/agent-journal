@@ -8,9 +8,9 @@ use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use LogicException;
 use Tests\Architecture\Support\ClassesDeclared;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\InterfacesDeclared;
 use Tests\Fixtures\ContractDescriptions\UndescribedContract;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

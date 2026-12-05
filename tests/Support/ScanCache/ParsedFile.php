@@ -2,22 +2,34 @@
 
 declare(strict_types=1);
 
-namespace Tests\Architecture\Support;
+namespace Tests\Support\ScanCache;
 
 use PhpParser\Node;
+use Tests\Support\ScanCache\Exceptions\ParseFailed;
 
 /**
- * One PHP file's tree, with every name resolved and every node linked to its parent, as ParsedTrees made it once.
+ * One PHP file's code and its tree, with every name resolved and every node linked to its parent, as ParsedTrees made
+ * it once; the tree is read only when a scan first asks for it.
  */
-final readonly class ParsedFile
+final class ParsedFile
 {
     /**
-     * @param  list<Node>  $statements
+     * The file's tree, every name resolved and every node linked to its parent.
+     *
+     * @var list<Node>
      */
+    public array $statements {
+        get => $this->tree ??= ParsedTrees::of($this->path, $this->code);
+    }
+
+    /**
+     * @var list<Node>|null
+     */
+    private array|null $tree = null;
+
     private function __construct(
-        public string $path,
-        public string $code,
-        public array $statements,
+        public readonly string $path,
+        public readonly string $code,
     ) {}
 
     public static function fromPath(string $path): self
@@ -33,6 +45,6 @@ final readonly class ParsedFile
 
     public static function fromCode(string $path, string $code): self
     {
-        return new self($path, $code, ParsedTrees::of($path, $code));
+        return new self($path, $code);
     }
 }

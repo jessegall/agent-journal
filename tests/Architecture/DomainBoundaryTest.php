@@ -11,9 +11,10 @@ use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\BoundaryRoots;
 use Tests\Architecture\Support\CompositionSite;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\ProjectRoots;
 use Tests\Architecture\Support\Violation;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -29,7 +30,7 @@ final class DomainBoundaryTest extends TestCase
     {
         $registry = $this->app->make(DomainRegistry::class);
         $roots = ProjectRoots::fromComposer(base_path('composer.json'));
-        $violations = $this->checker($registry)->violations(DomainFiles::usesIn($this->scannedFiles($registry), $roots));
+        $violations = $this->checker($registry)->violations(NamesUsedAnywhere::usesIn($this->scannedFiles($registry), $roots));
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
@@ -44,7 +45,7 @@ final class DomainBoundaryTest extends TestCase
 
         try {
             file_put_contents($seeder, str_replace('use Illuminate\\Database\\Seeder;', "use Illuminate\\Database\\Seeder;\nuse {$planted};", $original));
-            $violations = $this->checker($registry)->compositionViolations(DomainFiles::usesIn([$seeder], $roots), base_path());
+            $violations = $this->checker($registry)->compositionViolations(NamesUsedAnywhere::usesIn([$seeder], $roots), base_path());
         } finally {
             file_put_contents($seeder, $original);
         }
@@ -67,7 +68,7 @@ final class DomainBoundaryTest extends TestCase
         try {
             $roots = ProjectRoots::fromComposer(base_path('composer.json'));
             $files = $this->scannedFiles($registry);
-            $violations = $this->checker($registry)->violations(DomainFiles::usesIn([$route, $seeder], $roots));
+            $violations = $this->checker($registry)->violations(NamesUsedAnywhere::usesIn([$route, $seeder], $roots));
             $flagged = array_values(array_unique(array_map(fn (Violation $violation) => $violation->file, $violations)));
             sort($flagged);
             $numbers = glob(base_path('database/migrations/0001_01_01_000001_create_number_groups_tables.php')) ?: [];
@@ -111,7 +112,7 @@ final class DomainBoundaryTest extends TestCase
         $roots = ProjectRoots::fromComposer(base_path('composer.json'));
 
         $violations = new BoundaryChecker($registry->all(), $roots)
-            ->compositionViolations(DomainFiles::usesIn(CompositionSite::files(base_path()), $roots), base_path());
+            ->compositionViolations(NamesUsedAnywhere::usesIn(CompositionSite::files(base_path()), $roots), base_path());
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }

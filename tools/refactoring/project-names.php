@@ -7,7 +7,10 @@ declare(strict_types=1);
  * frontend's, the shell scripts' and the file names.
  */
 
+use PhpParser\Node;
+
 require_once __DIR__.'/declared-names.php';
+require_once __DIR__.'/shell-scripts.php';
 
 /**
  * Where the project's own code is.
@@ -103,16 +106,107 @@ function frontendNames(array $paths): array
  */
 function shellNames(array $paths): array
 {
-    $lines = commandLines([PHP_BINARY, __DIR__.'/shell-scripts.php', 'names', ...$paths]);
+    $names = array_map(fn (ShellScript $script) => shellNamesOf($script), ShellScript::under($paths));
 
-    return array_map(function (string $line): DeclaredName {
-        [$declarationType, $name, $location] = explode("\t", $line) + [
-            1 => '',
-            2 => '',
-        ];
+    return array_merge(...$names);
+}
 
-        return new DeclaredName($declarationType, $name, $location, $declarationType === 'function' ? 'action' : 'thing');
-    }, $lines);
+/**
+ * One name a shell script declares, from its line "type<TAB>name<TAB>file"; a function names an action.
+ */
+function shellDeclaredName(string $line): DeclaredName
+{
+    [$declarationType, $name, $location] = explode("\t", $line) + [
+        1 => '',
+        2 => '',
+    ];
+
+    return new DeclaredName($declarationType, $name, $location, $declarationType === 'function' ? 'action' : 'thing');
+}
+
+/**
+ * The names one PHP file declares, placed by its path in the project, with the trait users a trait's method needs.
+ *
+ * @param  list<Node>  $tree
+ * @param  array{root: string}  $context
+ * @return array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}
+ */
+function phpNameFactsIn(string $path, string $code, array $tree, array $context): array
+{
+    return declaredNameFactsIn(projectPath($path, $context['root']), $code, $tree);
+}
+
+/**
+ * The names one file declares when it is a shell script, placed by its path in the project.
+ *
+ * @param  array{root: string}  $context
+ * @return list<DeclaredName>
+ */
+function shellNamesIn(string $path, string $code, array $tree, array $context): array
+{
+    $script = ShellScript::inCode(projectPath($path, $context['root']), $code);
+
+    if ($script === null) {
+        return [];
+    }
+
+    return shellNamesOf($script);
+}
+
+/**
+ * @return list<DeclaredName>
+ */
+function shellNamesOf(ShellScript $script): array
+{
+    $lines = array_map(fn (string $name) => "{$name}\t{$script->path}", $script->names());
+
+    return array_map(shellDeclaredName(...), $lines);
+}
+
+/**
+ * The names one frontend file declares, read with every frontend file under the roots in one run of the frontend
+ * lister, made the first time any of them is asked for.
+ *
+ * @param  array{root: string, roots: list<string>}  $context  roots relative to the project's root, which is the
+ *                                                             working folder
+ * @return list<DeclaredName>
+ */
+function frontendNamesIn(string $path, string $code, array $tree, array $context): array
+{
+    static $byFile = [];
+    $rootsKey = implode(',', $context['roots']);
+    $byFile[$rootsKey] ??= namesByFile(frontendNames($context['roots']));
+
+    return $byFile[$rootsKey][projectPath($path, $context['root'])] ?? [];
+}
+
+/**
+ * A file's path from the project's root, as the names report it and the naming rules match their folders against.
+ */
+function projectPath(string $path, string $root): string
+{
+    $prefix = rtrim($root, '/').'/';
+
+    if (str_starts_with($path, $prefix)) {
+        return substr($path, strlen($prefix));
+    }
+
+    return $path;
+}
+
+/**
+ * @param  list<DeclaredName>  $names
+ * @return array<string, list<DeclaredName>>
+ */
+function namesByFile(array $names): array
+{
+    $byFile = [];
+
+    foreach ($names as $declared) {
+        $byFile[(string) preg_replace('/:\d+$/', '', $declared->location)][] = $declared;
+    }
+
+    return $byFile;
 }
 
 /**

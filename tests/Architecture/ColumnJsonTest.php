@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -31,15 +30,13 @@ final class ColumnJsonTest extends TestCase
         preg_match_all('#ColumnJson/(\w+)\.php:(\d+)\t#', $this->checkOutput(self::FIXTURE), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['Receipt:21', 'ReceiptLinesCast:23'],
+            ['Receipt:22', 'ReceiptLinesCast:23'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/column-json.php', ...$paths]);
-
-        return $check->output();
+        return self::toolFaults('column-json.php', 'columnJsonFaultsIn', ...$paths);
     }
 }

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A model writes a query clause (a where, an order, a when, a join) only inside a named scope or a relation; its other
  * methods chain scopes and end the query. tools/refactoring/model-clauses.php lists every other.
  */
-#[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
+#[TimeLimit(seconds: 15, reason: 'A cold scan cache parses every model file.')]
 final class ModelClausesTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Name each clause as a scope under Scopes and chain it: ';
@@ -20,7 +19,7 @@ final class ModelClausesTest extends TestCase
 
     public function test_every_model_writes_its_clauses_only_in_scopes_and_relations(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->checkOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
@@ -35,8 +34,6 @@ final class ModelClausesTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-clauses.php', ...$paths]);
-
-        return $check->output();
+        return self::toolFaults('model-clauses.php', 'modelClauseFaultsIn', ...$paths);
     }
 }

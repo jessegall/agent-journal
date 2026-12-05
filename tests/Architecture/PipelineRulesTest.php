@@ -13,7 +13,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

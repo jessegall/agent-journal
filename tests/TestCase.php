@@ -30,7 +30,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Translation\Translator;
@@ -46,6 +45,7 @@ use Tests\Support\Exceptions\DatabaseUsedWithoutHookDatabase;
 use Tests\Support\Exceptions\HttpUsedInUnitTest;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
+use Tests\Support\Storage\TestStorage;
 use Tests\Support\TestProjects;
 use Tests\Support\TimeLimits\Exceptions\TestTimedOut;
 use Tests\Support\TimeLimits\TestAlarm;
@@ -129,7 +129,7 @@ abstract class TestCase extends BaseTestCase
 
         // The folders the journal asks the updater to make are listed in a file of the test's own, never the
         // installation's, so no test makes the updater make or bind a folder.
-        $managed = 'storage/framework/testing/managed-'.Str::lower(Str::random(8)).'.list';
+        $managed = TestStorage::temporaryFile('managed', 'list');
         config(['project-exports.managed' => $managed]);
 
         $this->app->forgetInstance(Files::class);
@@ -218,6 +218,7 @@ abstract class TestCase extends BaseTestCase
 
         parent::tearDown();
         DomainLoadGuard::release();
+        TestStorage::clearTestFiles();
     }
 
     /**

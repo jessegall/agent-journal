@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * An AuthoredModel is always an Eloquent model: whatever implements it extends Model.

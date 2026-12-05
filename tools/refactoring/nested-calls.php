@@ -11,7 +11,7 @@ declare(strict_types=1);
  */
 
 use Tests\Architecture\Support\NestedCallScan;
-use Tests\Architecture\Support\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';

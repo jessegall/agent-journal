@@ -6,9 +6,10 @@ namespace Tests\Architecture;
 
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRoots;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * Tests point the way the code does: a test of the tests folder names no domain, and a domain's test, kept in its own
@@ -64,7 +65,7 @@ final class TestsBoundaryTest extends TestCase
     private function faultsOf(array $files, string $root, array $requirements): array
     {
         $faults = [];
-        $uses = DomainFiles::usesIn($files, ProjectRoots::fromComposer(base_path('composer.json')));
+        $uses = NamesUsedAnywhere::usesIn($files, ProjectRoots::fromComposer(base_path('composer.json')));
 
         foreach ($uses as $use) {
             $fault = $this->faultOf($use, $root, $requirements);

@@ -6,11 +6,11 @@ namespace Tests\Architecture;
 
 use ReflectionClass;
 use Tests\Architecture\Support\ClassesDeclared;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ImportedNames;
 use Tests\Architecture\Support\TraitInterfaces;
 use Tests\Fixtures\TraitInterfaces\Labelled;
 use Tests\Fixtures\TraitInterfaces\UnmarkedLabel;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

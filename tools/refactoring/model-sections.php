@@ -772,6 +772,32 @@ function sorted(string $source, Class_ $class): string
 }
 
 /**
+ * The faults of the models one file declares, as "line<TAB>fault".
+ *
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function modelSectionFaultsIn(string $file, string $source, array $tree): array
+{
+    $faults = array_map(fn (Class_ $model) => faultsOf($source, $model), modelsIn($tree));
+
+    return array_merge([], ...$faults);
+}
+
+/**
+ * Writes the file back with the methods of each model it declares in their sections' order.
+ *
+ * @param  list<Node>  $tree
+ */
+function sortModelsIn(string $file, string $source, array $tree): void
+{
+    foreach (modelsIn($tree) as $model) {
+        $source = sorted($source, $model);
+        file_put_contents($file, $source);
+    }
+}
+
+/**
  * Checks or sorts the models under each path the command names, and exits with whether they are in order.
  *
  * @param  list<string>  $arguments
@@ -784,23 +810,17 @@ function runModelSections(array $arguments): int
     foreach (array_values(array_diff(array_slice($arguments, 1), ['--fix'])) as $path) {
         foreach (phpFiles($path) as $file) {
             $source = (string) file_get_contents($file);
-            $models = array_filter(
-                new NodeFinder()->findInstanceOf(parsedOnce($file, $source), Class_::class),
-                isModel(...),
-            );
+            $tree = parsedOnce($file, $source);
 
-            foreach ($models as $class) {
-                if ($fix) {
-                    $source = sorted($source, $class);
-                    file_put_contents($file, $source);
+            if ($fix) {
+                sortModelsIn($file, $source, $tree);
 
-                    continue;
-                }
+                continue;
+            }
 
-                foreach (faultsOf($source, $class) as $fault) {
-                    $faultCount++;
-                    echo "{$file}:{$fault}\n";
-                }
+            foreach (modelSectionFaultsIn($file, $source, $tree) as $fault) {
+                $faultCount++;
+                echo "{$file}:{$fault}\n";
             }
         }
     }

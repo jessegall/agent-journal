@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
-
 /**
  * A model column whose items are not plain scalars is cast to Laravel Data, the Data class or a collection of one,
  * never to an array of shapes. tools/refactoring/array-casts.php lists every other.
@@ -24,7 +22,7 @@ final class ArrayCastsTest extends TestCase
 
     public function test_no_model_casts_structured_values_to_an_array(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->checkOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
@@ -43,8 +41,6 @@ final class ArrayCastsTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/array-casts.php', ...$paths]);
-
-        return $check->output();
+        return self::toolFaults('array-casts.php', 'arrayCastFaultsIn', ...$paths);
     }
 }

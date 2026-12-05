@@ -24,6 +24,7 @@ use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * For each class a file declares: whether it is a Spatie Data class, whether it goes to the frontend, the classes its

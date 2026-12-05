@@ -10,7 +10,7 @@ declare(strict_types=1);
 use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
-use Tests\Architecture\Support\ParsedTrees;
+use Tests\Support\ScanCache\ParsedTrees;
 
 /**
  * @return list<Node>
@@ -24,8 +24,18 @@ function parsedOnce(string $file, string $code): array
     }
 
     $parsed[$file] = true;
-    // Each declaration learns its full name, and no name in the tree is changed.
+
+    return toolTree($file, $code);
+}
+
+/**
+ * The file's tree as the tools read it: each declaration learns its full name, and no name in the tree is changed.
+ *
+ * @return list<Node>
+ */
+function toolTree(string $file, string $code): array
+{
     $traverser = new NodeTraverser(new NameResolver(null, ['replaceNodes' => false]));
 
-    return $traverser->traverse(ParsedTrees::raw($file, $code));
+    return array_values($traverser->traverse(ParsedTrees::raw($file, $code)));
 }

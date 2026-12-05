@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
+use App\Support\Eloquent\JournalModel;
+use App\Support\Reflection\Reflector;
+use Tests\Architecture\Support\ToolFileScan;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\TestCase as BaseTestCase;
 
@@ -54,6 +58,103 @@ abstract class TestCase extends BaseTestCase
     protected static function locationsOf(array $findings): array
     {
         return array_map(fn (string $finding) => explode(' ', $finding, 2)[0], $findings);
+    }
+
+    /**
+     * The faults a tools/refactoring check finds under the paths, one "path:line<TAB>fault" line each as the tool
+     * prints them, read through ScanCache so only changed files are judged again.
+     *
+     * @param  callable-string  $judge  the tool's function that judges one file
+     */
+    protected static function toolFaults(string $tool, string $judge, string ...$paths): string
+    {
+        $findings = self::toolFindings($tool, $judge, array_values($paths));
+
+        return self::faultLines($findings);
+    }
+
+    /**
+     * Each file's tool faults as one "path:line<TAB>fault" line, as the tool prints them.
+     *
+     * @param  array<string, list<mixed>>  $faultsByFile
+     */
+    protected static function faultLines(array $faultsByFile): string
+    {
+        $lines = [];
+
+        foreach ($faultsByFile as $path => $faults) {
+            foreach ($faults as $fault) {
+                $lines[] = "{$path}:{$fault}";
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * What a tools/refactoring function finds in each file under the paths, by the file's path from the project, read
+     * through ScanCache; the tool stays loaded, so its judgement across files can be called next.
+     *
+     * @param  callable-string  $judge  the tool's function that reads one file
+     * @param  list<string>  $paths
+     * @param  array<array-key, mixed>  $context  what the judge needs from the other files
+     * @return array<string, list<mixed>>
+     */
+    protected static function toolFindings(string $tool, string $judge, array $paths, array $context = []): array
+    {
+        $scan = ToolFileScan::of($tool, $judge, $context);
+
+        return self::scannedFindings($scan, $paths);
+    }
+
+    /**
+     * What a scan finds in each PHP file under the paths, by the file's path from the project, read through ScanCache.
+     *
+     * @param  list<string>  $paths
+     * @return array<string, list<mixed>>
+     */
+    protected static function scannedFindings(ToolFileScan $scan, array $paths): array
+    {
+        $findings = ScanCache::findingsByFile($scan, self::phpFilesAt($paths));
+        $relativePaths = array_map(self::relativePath(...), array_keys($findings));
+
+        return array_combine($relativePaths, array_values($findings));
+    }
+
+    /**
+     * Where the project's models are: every Models folder of app and the domains, and the file of the base every model
+     * extends.
+     *
+     * @return list<string>
+     */
+    protected static function modelPaths(): array
+    {
+        $folders = [...glob(base_path('app/*/Models'), GLOB_ONLYDIR) ?: [], ...glob(base_path('domain/*/src/Models'), GLOB_ONLYDIR) ?: []];
+        $base = Reflector::of(JournalModel::class)->fileName()->get();
+        $paths = [...$folders, $base];
+
+        return array_map(self::relativePath(...), $paths);
+    }
+
+    private static function relativePath(string $path): string
+    {
+        $prefix = base_path().'/';
+
+        return str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
+    }
+
+    /**
+     * The PHP files under the folders and the files named, relative to the project.
+     *
+     * @param  list<string>  $paths
+     * @return list<string>
+     */
+    private static function phpFilesAt(array $paths): array
+    {
+        $absolute = array_map(base_path(...), $paths);
+        $files = array_values(array_filter($absolute, is_file(...)));
+
+        return [...$files, ...DomainFiles::in($absolute)];
     }
 
     /**

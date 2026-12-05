@@ -17,6 +17,7 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\ParsedFile;
 use Throwable;
 
 /**

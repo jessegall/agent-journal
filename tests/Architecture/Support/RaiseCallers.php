@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 
 /**

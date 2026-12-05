@@ -11,6 +11,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use Spatie\LaravelData\Contracts\BaseData;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 
 /**

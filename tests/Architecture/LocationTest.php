@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
+use Tests\Architecture\Support\ToolFileScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -13,48 +13,48 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class LocationTest extends TestCase
 {
-    #[TimeLimit(seconds: 20, reason: 'It parses every class of app in a PHP process of its own.')]
+    private const string FIXTURE = 'tests/Fixtures/Placement';
+
+    #[TimeLimit(seconds: 20, reason: 'A cold scan cache parses every class of app and the domains.')]
     public function test_every_free_class_lives_where_its_users_meet(): void
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/placement.php']);
+        $faults = $this->locationOutput(base_path());
 
-        $this->assertNoResults(trim($check->output()), 'Move each with php tools/refactoring/placement.php --list: ');
+        $this->assertNoResults($faults, 'Move each with php tools/refactoring/placement.php --list: ');
     }
 
     public function test_a_value_one_other_subject_alone_uses_is_named_with_its_home(): void
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/placement.php', '--list', 'tests/Fixtures/Placement']);
+        $output = $this->locationOutput(base_path(self::FIXTURE), '--list');
 
         $moveLine = implode(' ', ['App\\Processes\\Data\\RunLimit', 'App\\Agents\\Data\\RunLimit']);
 
-        $this->assertStringContainsString($moveLine, $check->output());
+        $this->assertStringContainsString($moveLine, $output);
     }
 
     public function test_a_value_outside_its_type_folder_and_an_event_only_another_subject_uses_are_moved(): void
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/placement.php', '--list', 'tests/Fixtures/Placement']);
+        $output = $this->locationOutput(base_path(self::FIXTURE), '--list');
 
         $valueMove = implode(' ', ['App\\Agents\\Hooks\\HookPayload', 'App\\Agents\\Hooks\\Dtos\\HookPayload']);
         $eventMove = implode(' ', ['App\\Processes\\Events\\ProposalApproved', 'App\\Shell\\Events\\ProposalApproved']);
 
-        $this->assertStringContainsString($valueMove, $check->output());
-        $this->assertStringContainsString($eventMove, $check->output());
+        $this->assertStringContainsString($valueMove, $output);
+        $this->assertStringContainsString($eventMove, $output);
     }
 
     public function test_a_laravel_data_support_class_several_subjects_use_moves_to_its_data_folder(): void
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/placement.php', '--list', 'tests/Fixtures/Placement']);
+        $output = $this->locationOutput(base_path(self::FIXTURE), '--list');
 
         $castMove = implode(' ', ['App\\Agents\\Casts\\TrimmedCast', 'App\\Data\\Casts\\TrimmedCast']);
 
-        $this->assertStringContainsString($castMove, $check->output());
+        $this->assertStringContainsString($castMove, $output);
     }
 
     public function test_related_loose_classes_in_a_domain_share_a_named_folder(): void
     {
-        $moves = ToolCheck::run([
-            PHP_BINARY, 'tools/refactoring/placement.php', '--groups', '--list', 'tests/Fixtures/Placement',
-        ]);
+        $moves = $this->locationOutput(base_path(self::FIXTURE), '--groups', '--list');
 
         $this->assertSame(
             array_map(
@@ -62,15 +62,13 @@ final class LocationTest extends TestCase
                     ."Domain\\Library\\Support\\Reflection\\{$class} # related loose classes",
                 ['ReflectedProperty', 'ReflectionCatalogue', 'Reflector', 'ReflectorNegation'],
             ),
-            explode("\n", trim($moves->output())),
+            explode("\n", $moves),
         );
     }
 
     public function test_two_words_with_a_plural_sibling_produce_moves_for_every_class(): void
     {
-        $moves = ToolCheck::run([
-            PHP_BINARY, 'tools/refactoring/placement.php', '--nested', '--list', 'tests/Fixtures/Placement',
-        ]);
+        $moves = $this->locationOutput(base_path(self::FIXTURE), '--nested', '--list');
 
         $this->assertSame(
             array_map(
@@ -78,7 +76,26 @@ final class LocationTest extends TestCase
                     .' # nest app/Agents/StateEvents in app/Agents/States/Events',
                 ['StateEventOrigin', 'Support\\StateEventPayload'],
             ),
-            explode("\n", trim($moves->output())),
+            explode("\n", $moves),
         );
+    }
+
+    /**
+     * What placement.php prints for the project at the root, from each file's facts read through ScanCache.
+     */
+    private function locationOutput(string $root, string ...$modes): string
+    {
+        ToolFileScan::load('placement.php');
+        $codeRoots = array_map(fn (string $folder) => substr($folder, strlen(base_path()) + 1), placementCodeRoots($root));
+        $factsByFile = self::toolFindings('placement.php', 'placementFactsIn', $codeRoots);
+        $facts = [];
+
+        foreach ($factsByFile as $path => [$fileFacts]) {
+            $facts[base_path($path)] = $fileFacts;
+        }
+
+        $result = placementLines($facts, $root, array_values($modes));
+
+        return implode("\n", $result['lines']);
     }
 }

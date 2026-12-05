@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Support\DataClassScan;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use Tests\Architecture\Support\ModelWrite;
 use Tests\Architecture\Support\ModelWrites;
 use Tests\Architecture\Support\ModelWriteScan;
-use Tests\Architecture\Support\ParsedFile;
 use Tests\Support\JudgesFixtureFiles;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

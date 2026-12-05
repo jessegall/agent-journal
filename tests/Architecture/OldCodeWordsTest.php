@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * Version 6 is the new version: no name holds the words this test lists, and no comment calls code old or kept until a

@@ -7,7 +7,9 @@ declare(strict_types=1);
  */
 
 use Illuminate\Database\Eloquent\Model;
+use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
 
 /**
  * What a static model method's body does when it makes a row.
@@ -48,6 +50,17 @@ function phpFiles(string $path): array
     sort($files);
 
     return $files;
+}
+
+/**
+ * The models a file's tree declares.
+ *
+ * @param  list<Node>  $tree
+ * @return list<Class_>
+ */
+function modelsIn(array $tree): array
+{
+    return array_values(array_filter(new NodeFinder()->findInstanceOf($tree, Class_::class), isModel(...)));
 }
 
 function isModel(Class_ $class): bool

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A model throws only inside a method named assert<What>, which its other methods call.
  * tools/refactoring/model-throws.php lists every throw in a model method of another name.
  */
-#[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
+#[TimeLimit(seconds: 15, reason: 'A cold scan cache parses every model file.')]
 final class ModelThrowsTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Move each throw into an assert method under Asserts: ';
@@ -20,7 +19,7 @@ final class ModelThrowsTest extends TestCase
 
     public function test_every_model_throws_only_from_an_assert_method(): void
     {
-        $output = $this->checkOutput('app', 'domain');
+        $output = $this->checkOutput(...self::modelPaths());
 
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
@@ -32,8 +31,6 @@ final class ModelThrowsTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-throws.php', ...$paths]);
-
-        return $check->output();
+        return self::toolFaults('model-throws.php', 'modelThrowFaultsIn', ...$paths);
     }
 }

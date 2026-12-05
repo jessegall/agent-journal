@@ -9,6 +9,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The calls that persist a live stack (insert, save its frames, close it) and, in a file that names the stack row, the

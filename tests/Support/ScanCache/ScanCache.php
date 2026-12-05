@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\ScanCache;
 
 use App\Support\Reflection\Reflector;
-use Tests\Architecture\Support\DomainFiles;
-use Tests\Architecture\Support\ParsedFile;
 
 /**
  * Keeps each file's findings per scan on disk, keyed by path and content hash, so a run parses only changed files; a
@@ -198,6 +196,8 @@ final class ScanCache
         }
 
         $stored = @unserialize((string) file_get_contents($cacheFile));
+        // A cache read stays fresh, so the prune of untouched scan caches keeps it.
+        @touch($cacheFile);
 
         return self::$loaded[$cacheFile] = is_array($stored) ? $stored : [];
     }

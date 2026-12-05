@@ -8,8 +8,8 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\Schema;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

@@ -25,14 +25,15 @@ require_once __DIR__.'/php-parse.php';
 /** A test with fewer facts than this says too little to compare. */
 const SMALLEST_SET = 4;
 
-main(array_slice($argv, 1));
+/** The share of facts two tests have in common from which they overlap, unless --threshold names another. */
+const OVERLAP_THRESHOLD = 0.8;
 
 /**
  * @param  list<string>  $arguments
  */
-function main(array $arguments): void
+function runTestOverlap(array $arguments): void
 {
-    $threshold = 0.8;
+    $threshold = OVERLAP_THRESHOLD;
     $paths = [];
 
     foreach ($arguments as $argument) {
@@ -45,15 +46,22 @@ function main(array $arguments): void
         $paths[] = $argument;
     }
 
-    $tests = testFacts($paths === [] ? [
+    $tests = testFacts($paths === [] ? testFolders() : $paths);
+
+    echo implode('', array_map(fn (string $line) => $line."\n", overlapLines($tests, $threshold)));
+}
+
+/**
+ * The folders the tests live in.
+ *
+ * @return list<string>
+ */
+function testFolders(): array
+{
+    return [
         'tests',
         ...glob('domain/*/tests') ?: [],
-    ] : $paths);
-
-    echo implode('', array_map(fn (string $line) => $line."\n", [
-        ...overlaps($tests, $threshold),
-        ...coveredByCommandTests($tests),
-    ]));
+    ];
 }
 
 /**
@@ -64,32 +72,66 @@ function main(array $arguments): void
  */
 function testFacts(array $paths): array
 {
-    $finder = new NodeFinder();
     $tests = [];
 
     foreach ($paths as $path) {
         foreach (phpFiles($path) as $file) {
-            if (! str_ends_with($file, 'Test.php')) {
-                continue;
-            }
+            $code = (string) file_get_contents($file);
 
-            $nodes = parsedOnce($file, file_get_contents($file));
-
-            foreach ($finder->findInstanceOf($nodes, ClassMethod::class) as $method) {
-                if (! str_starts_with($method->name->toString(), 'test_')) {
-                    continue;
-                }
-
-                $facts = factsOf($finder, $method);
-
-                if (count($facts) >= SMALLEST_SET) {
-                    $tests["{$file}::{$method->name->toString()}"] = $facts;
-                }
+            foreach (testFactsIn($file, $code, parsedOnce($file, $code)) as [$method, $facts]) {
+                $tests["{$file}::{$method}"] = $facts;
             }
         }
     }
 
     return $tests;
+}
+
+/**
+ * The test methods of one test file that rest on enough facts to compare, as [method, facts].
+ *
+ * @param  list<Node>  $nodes
+ * @return list<array{string, list<string>}>
+ */
+function testFactsIn(string $file, string $code, array $nodes): array
+{
+    if (! str_ends_with($file, 'Test.php')) {
+        return [];
+    }
+
+    $finder = new NodeFinder();
+    $tests = [];
+
+    foreach ($finder->findInstanceOf($nodes, ClassMethod::class) as $method) {
+        if (! str_starts_with($method->name->toString(), 'test_')) {
+            continue;
+        }
+
+        $facts = factsOf($finder, $method);
+
+        if (count($facts) >= SMALLEST_SET) {
+            $tests[] = [
+                $method->name->toString(),
+                $facts,
+            ];
+        }
+    }
+
+    return $tests;
+}
+
+/**
+ * The overlapping and covered tests, each a line of kind, score and the two tests, from each test's facts.
+ *
+ * @param  array<string, list<string>>  $tests
+ * @return list<string>
+ */
+function overlapLines(array $tests, float $threshold): array
+{
+    return [
+        ...overlaps($tests, $threshold),
+        ...coveredByCommandTests($tests),
+    ];
 }
 
 /**
@@ -225,4 +267,9 @@ function jaccard(array $first, array $second): float
     }
 
     return count(array_intersect($first, $second)) / $union;
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    runTestOverlap(array_slice($argv, 1));
 }

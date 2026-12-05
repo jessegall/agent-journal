@@ -6,21 +6,17 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
-use Tests\Architecture\Support\DocblockScan;
-use Tests\Architecture\Support\NameScan;
-use Tests\Architecture\Support\ParsedFile;
 use Tests\Architecture\Support\ProjectRoots;
-use Tests\Architecture\Support\StringScan;
+use Tests\Architecture\Support\ScanSmokeRun;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Proves the scans survive code the project did not write; the project's own files are read by the scans that judge
  * them (NamesUsedAnywhere), and what the checker permits is proven elsewhere.
  */
-#[TimeLimit(seconds: 15, reason: 'It parses two of Laravel\'s folders.')]
+#[TimeLimit(seconds: 15, reason: 'A cold run parses two of Laravel\'s folders.')]
 final class ScanSmokeTest extends TestCase
 {
     /**
@@ -38,19 +34,9 @@ final class ScanSmokeTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $roots = ProjectRoots::fromComposer("{$root}/composer.json");
-        $count = 0;
-
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$folder}")) as $entry) {
-            if (! $entry instanceof SplFileInfo || $entry->getExtension() !== 'php') {
-                continue;
-            }
-
-            $file = ParsedFile::fromPath($entry->getPathname());
-            NameScan::of($file);
-            DocblockScan::of($file);
-            StringScan::of($file, $roots);
-            $count++;
-        }
+        $files = DomainFiles::in(["{$root}/{$folder}"]);
+        $read = ScanCache::findingsByFile(new ScanSmokeRun($roots), $files);
+        $count = count($read);
 
         $this->assertGreaterThan(0, $count);
     }

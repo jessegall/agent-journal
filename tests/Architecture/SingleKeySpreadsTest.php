@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -36,8 +35,8 @@ final class SingleKeySpreadsTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/single-key-spreads.php', ...$paths]);
+        $facts = self::toolFindings('single-key-spreads.php', 'singleKeySpreadFactsIn', array_values($paths));
 
-        return $check->output();
+        return implode("\n", singleKeySpreadFaults($facts));
     }
 }

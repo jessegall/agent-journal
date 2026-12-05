@@ -7,10 +7,10 @@ namespace Tests\Architecture;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ModelConventions;
 use Tests\Architecture\Support\Violation;
 use Tests\Fixtures\Models\Shop\ShopDomain;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

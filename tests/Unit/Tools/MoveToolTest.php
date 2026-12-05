@@ -12,7 +12,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UseItem;
 use PhpParser\NodeFinder;
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The one class mover, tools/refactoring/move.php over the syntax-tree engine: a rename in place, a whole namespace, a

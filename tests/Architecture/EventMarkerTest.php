@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
 use PhpOption\None;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

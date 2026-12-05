@@ -18,6 +18,7 @@ use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every call of a file that raises or listens to an event, with the type of event it passes.

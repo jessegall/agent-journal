@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ParsedTrees;
 use Tests\Architecture\Support\ParserMakingScan;
+use Tests\Support\ScanCache\ParsedTrees;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -17,9 +17,9 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class ParsedTreesTest extends TestCase
 {
     /**
-     * The test of the parser packages themselves, which makes one to prove the package loads.
+     * The fixture of the read scan, which builds a parser to show what the scan finds.
      */
-    private const string PACKAGE_TEST = 'tests/Architecture/ParserPackagesTest.php';
+    private const string PARSER_FIXTURE = 'Fixtures/ArchitectureCodeReads/RawReadingTest.php';
 
     public function test_a_file_is_parsed_once_and_its_tree_read_after(): void
     {
@@ -40,8 +40,8 @@ final class ParsedTreesTest extends TestCase
         $makings = array_merge([], ...array_values($byFile));
         $outside = array_values(array_filter(
             $makings,
-            fn (string $making) => ! str_contains($making, 'Support/ParsedTrees.php')
-                && ! str_contains($making, self::PACKAGE_TEST),
+            fn (string $making) => ! str_contains($making, 'ScanCache/ParsedTrees.php')
+                && ! str_contains($making, self::PARSER_FIXTURE),
         ));
 
         $this->assertNoResults($outside, 'Read a tree through ParsedFile::fromPath instead of parsing it again.');

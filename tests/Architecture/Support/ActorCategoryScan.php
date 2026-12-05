@@ -14,13 +14,17 @@ use PhpParser\Node\MatchArm;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Case_;
 use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds where code chooses behaviour by the kind of actor: an actor class's stored type compared or matched on, a call
  * of a removed identity-category helper, and a use of a removed role or actor attribute. Each finding is the file and
  * line with what was found.
+ *
+ * @implements FileScan<string>
  */
-final class ActorCategoryScan
+final class ActorCategoryScan implements FileScan
 {
     /**
      * The helpers that once asked what kind of actor called.
@@ -36,10 +40,15 @@ final class ActorCategoryScan
         'App\\Bus\\Attributes\\AllowsEngine',
     ];
 
+    public function key(): string
+    {
+        return 'actor-categories-1';
+    }
+
     /**
      * @return list<string>
      */
-    public static function resultsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
         $results = [];

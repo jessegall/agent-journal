@@ -15,9 +15,9 @@ use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Domain\Documents\Models\LibraryEntry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ProjectModels;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

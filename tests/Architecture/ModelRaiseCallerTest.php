@@ -7,10 +7,10 @@ namespace Tests\Architecture;
 use App\Bus\Attributes\Listeners\InCommandTransaction as TransactionListener;
 use App\Support\CommandRegistry;
 use Tests\Architecture\Support\CommandReach;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\RaiseCallers;
 use Tests\Architecture\Support\UnitRoots;
 use Tests\Fixtures\RaiseCallers\Attributes\InCommandTransaction;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

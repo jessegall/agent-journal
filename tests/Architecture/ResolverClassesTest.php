@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use App\Http\Pages\Resolver;
 use ReflectionClass;
 use ReflectionMethod;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ResolverClassScan;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

@@ -3,12 +3,9 @@
 declare(strict_types=1);
 
 /**
- * Reads the project's shell scripts for the two shell checks.
+ * Reads the project's shell scripts: the names they declare, which name-faults.php judges with every other name of the
+ * project, and the faults of the shell standard.
  *
- *   php tools/refactoring/shell-scripts.php names <paths>
- *       prints every function and variable name the scripts declare, as "type<TAB>name<TAB>script", which
- *       name-faults.php judges with every other name of the project.
- *   Both take --except <list> first: the scripts on that list are still to be rewritten and are left out.
  *   php tools/refactoring/shell-scripts.php faults [--except <list>] <paths>
  *       prints each place a script breaks the standard and fails while there is one. A script on the list is still
  *       to be rewritten: its faults are not printed, and it is printed itself once it has none left.
@@ -68,7 +65,7 @@ final class ShellScript
         foreach ($paths as $path) {
             foreach (self::filesUnder($path) as $file) {
                 if (self::isShell($file)) {
-                    $scripts[] = new self($file, explode("\n", rtrim((string) file_get_contents($file), "\n")));
+                    $scripts[] = self::fromCode($file, (string) file_get_contents($file));
                 }
             }
         }
@@ -76,6 +73,21 @@ final class ShellScript
         usort($scripts, fn (self $one, self $other): int => $one->path <=> $other->path);
 
         return $scripts;
+    }
+
+    /**
+     * The script a file's code holds, or none when it is no shell script.
+     */
+    public static function inCode(string $path, string $code): self|null
+    {
+        $firstLine = strtok($code, "\n");
+        $isShell = str_ends_with($path, '.sh') || self::namesShell((string) $firstLine);
+
+        if ($isShell) {
+            return self::fromCode($path, $code);
+        }
+
+        return null;
     }
 
     /**
@@ -286,7 +298,20 @@ final class ShellScript
         $opened = fopen($file, 'r');
         $firstLine = $opened === false ? '' : (string) fgets($opened, 128);
 
+        return self::namesShell($firstLine);
+    }
+
+    /**
+     * Whether a file's first line runs it with sh or bash.
+     */
+    private static function namesShell(string $firstLine): bool
+    {
         return preg_match('/^#!.*\b(sh|bash)\b/', $firstLine) === 1;
+    }
+
+    private static function fromCode(string $path, string $code): self
+    {
+        return new self($path, explode("\n", rtrim($code, "\n")));
     }
 
     private function isLibrary(): bool
@@ -350,24 +375,6 @@ function awaitedScripts(array &$arguments): array
 /**
  * @param  list<string>  $arguments
  */
-function listShellNames(array $arguments): int
-{
-    $awaited = awaitedScripts($arguments);
-
-    foreach (ShellScript::under($arguments) as $script) {
-        if (! in_array($script->path, $awaited, true)) {
-            foreach ($script->names() as $name) {
-                echo "{$name}\t{$script->path}\n";
-            }
-        }
-    }
-
-    return 0;
-}
-
-/**
- * @param  list<string>  $arguments
- */
 function shellFaults(array $arguments): int
 {
     $awaited = awaitedScripts($arguments);
@@ -398,11 +405,22 @@ function shellFaults(array $arguments): int
     return 1;
 }
 
-$arguments = array_slice($argv, 1);
-$check = array_shift($arguments);
+/**
+ * Runs the check the command line names: faults judges every script under the paths.
+ *
+ * @param  list<string>  $argv
+ */
+function runShellScripts(array $argv): int
+{
+    $arguments = array_slice($argv, 1);
+    $check = array_shift($arguments);
 
-exit(match ($check) {
-    'names' => listShellNames($arguments),
-    'faults' => shellFaults($arguments),
-    default => 2,
-});
+    return match ($check) {
+        'faults' => shellFaults($arguments),
+        default => 2,
+    };
+}
+
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    exit(runShellScripts($argv));
+}

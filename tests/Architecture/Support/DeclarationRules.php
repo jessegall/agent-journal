@@ -98,7 +98,7 @@ final readonly class DeclarationRules
     {
         $violations = [];
 
-        foreach (DomainFiles::usesIn($starterKitFiles, $this->roots) as $use) {
+        foreach (NamesUsedAnywhere::usesIn($starterKitFiles, $this->roots) as $use) {
             $owner = array_find($this->entries, fn (DomainEntry $entry) => $entry->ownsName($use->name));
 
             if ($owner !== null) {

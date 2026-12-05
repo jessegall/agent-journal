@@ -14,12 +14,13 @@ use App\Processes\ShellCommandParser;
 use App\Support\Exports;
 use Tests\Architecture\Support\BindingRules;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRoots;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -113,7 +114,7 @@ final class BindingRulesTest extends TestCase
     public function test_only_the_authentication_sites_name_the_actor_store_or_set_the_actor(): void
     {
         $roots = ProjectRoots::fromComposer(base_path('composer.json'));
-        $uses = DomainFiles::usesIn(DomainFiles::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
+        $uses = NamesUsedAnywhere::usesIn(DomainFiles::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
         $sites = array_map(base_path(...), self::ACTOR_SITES);
 
         $outside = array_filter($uses, fn (NameUse $use) => in_array(
@@ -131,7 +132,7 @@ final class BindingRulesTest extends TestCase
     public function test_only_the_composition_sites_register_assignable_types_and_actor_types(): void
     {
         $roots = ProjectRoots::fromComposer(base_path('composer.json'));
-        $uses = DomainFiles::usesIn(DomainFiles::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
+        $uses = NamesUsedAnywhere::usesIn(DomainFiles::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
         $sites = array_map(base_path(...), self::ASSIGNMENT_REGISTRATION_SITES);
 
         $outside = array_filter($uses, fn (NameUse $use) => in_array(

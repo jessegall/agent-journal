@@ -9,6 +9,7 @@ use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The string literals of a file that hold transaction or advisory lock SQL, each with its line and the words it holds.

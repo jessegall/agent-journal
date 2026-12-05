@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * Rules over the text of every Core file: a desk is never an actor, no interface carries a binding, and Core names

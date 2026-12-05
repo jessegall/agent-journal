@@ -12,6 +12,7 @@ use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What a state's lifecycle, hook and fact methods and a listener's handle method give back, read from the syntax

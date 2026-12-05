@@ -30,12 +30,12 @@ use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Support\ClassesDeclared;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\NamesUsed;
 use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ParsedFile;
 use Tests\Fixtures\Mcp\DuplicateCommandTool;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

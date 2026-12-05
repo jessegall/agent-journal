@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * Agents and sessions never reach Docker: a turn runs, ends and stops through its session's driver, which alone knows

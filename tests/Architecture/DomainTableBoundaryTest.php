@@ -7,13 +7,13 @@ namespace Tests\Architecture;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ModelTables;
 use Tests\Architecture\Support\RawRecordAccess;
 use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
 use Tests\Architecture\Support\TableScan;
 use Tests\Architecture\Support\Violation;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

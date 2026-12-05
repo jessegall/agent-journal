@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -35,8 +34,16 @@ final class SingleImplementationsTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/single-implementations.php', ...$paths]);
+        $declarationsByFile = self::toolFindings('single-implementations.php', 'declarationsIn', array_values($paths));
+        $declarations = [];
 
-        return $check->output();
+        foreach ($declarationsByFile as $path => $fileDeclarations) {
+            /** @var list<array{type: string, name: string, implements: list<string>, isAbstract: bool, line: int}> $fileDeclarations */
+            foreach ($fileDeclarations as $declaration) {
+                $declarations[] = [...$declaration, 'file' => $path];
+            }
+        }
+
+        return implode("\n", singleImplementationFaults($declarations));
     }
 }

@@ -247,45 +247,81 @@ function inheritedSingleKey(array $classes, string $class, string $method): stri
 }
 
 /**
- * @param  list<string>  $arguments
+ * What each class of one file holds for the scan, as [class, facts] pairs.
+ *
+ * @param  list<Node>  $tree
+ * @return list<array{string, array{parent: string|null, singleKeys: array<string, string>, spreads: list<array{string, int}>}}>
  */
-function runSingleKeySpreads(array $arguments): int
+function singleKeySpreadFactsIn(string $file, string $code, array $tree): array
 {
     $finder = new NodeFinder();
-    $classes = [];
-    $files = [];
+    $nodes = new NodeTraverser(new NameResolver())->traverse($tree);
+    $facts = [];
 
-    foreach (array_slice($arguments, 1) as $path) {
-        foreach (phpFiles($path) as $file) {
-            $ast = parsedOnce($file, (string) file_get_contents($file));
-            $ast = new NodeTraverser(new NameResolver())->traverse($ast);
-
-            foreach ($finder->findInstanceOf($ast, ClassLike::class) as $class) {
-                if ($class->namespacedName !== null) {
-                    $classes[$class->namespacedName->toString()] = spreadFactsOf($class, $finder);
-                    $files[$class->namespacedName->toString()] = $file;
-                }
-            }
+    foreach ($finder->findInstanceOf($nodes, ClassLike::class) as $class) {
+        if ($class->namespacedName !== null) {
+            $facts[] = [
+                $class->namespacedName->toString(),
+                spreadFactsOf($class, $finder),
+            ];
         }
     }
 
-    $faultCount = 0;
+    return $facts;
+}
+
+/**
+ * The spreads of a method that only gives one fixed key, as "file:line<TAB>fault", from each file's class facts.
+ *
+ * @param  array<string, list<array{string, array{parent: string|null, singleKeys: array<string, string>, spreads: list<array{string, int}>}}>>  $factsByFile
+ * @return list<string>
+ */
+function singleKeySpreadFaults(array $factsByFile): array
+{
+    $classes = [];
+    $files = [];
+
+    foreach ($factsByFile as $file => $facts) {
+        foreach ($facts as [$name, $classFacts]) {
+            $classes[$name] = $classFacts;
+            $files[$name] = $file;
+        }
+    }
+
+    $faults = [];
 
     foreach ($classes as $name => $facts) {
         foreach ($facts['spreads'] as [$called, $line]) {
             $key = inheritedSingleKey($classes, $name, $called);
 
-            if ($key === null) {
-                continue;
+            if ($key !== null) {
+                $faults[] = "{$files[$name]}:{$line}\tspreads {$called}(), which only gives the key '{$key}'; name the key "
+                    .'here and return its value';
             }
-
-            $faultCount++;
-            echo "{$files[$name]}:{$line}\tspreads {$called}(), which only gives the key '{$key}'; name the key here and"
-                ." return its value\n";
         }
     }
 
-    if ($faultCount === 0) {
+    return $faults;
+}
+
+/**
+ * @param  list<string>  $arguments
+ */
+function runSingleKeySpreads(array $arguments): int
+{
+    $factsByFile = [];
+
+    foreach (array_slice($arguments, 1) as $path) {
+        foreach (phpFiles($path) as $file) {
+            $code = (string) file_get_contents($file);
+            $factsByFile[$file] = singleKeySpreadFactsIn($file, $code, parsedOnce($file, $code));
+        }
+    }
+
+    $faults = singleKeySpreadFaults($factsByFile);
+    echo implode('', array_map(fn (string $fault) => $fault."\n", $faults));
+
+    if ($faults === []) {
         return 0;
     }
 

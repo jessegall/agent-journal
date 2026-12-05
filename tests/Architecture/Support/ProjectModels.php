@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * Every concrete Eloquent model declared in a Models folder: of app and the domains, or under the roots given.

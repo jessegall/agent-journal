@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpToken;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Every single-quoted or plain double-quoted string a PHP file writes, with its line; comments are no strings.
+ *
+ * @implements FileScan<array{line: int, text: string}>
+ */
+final readonly class StringLiteralScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'string-literals-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $strings = array_filter(PhpToken::tokenize($file->code), self::isStringLiteral(...));
+
+        return array_values(array_map(self::literalOf(...), $strings));
+    }
+
+    private static function isStringLiteral(PhpToken $token): bool
+    {
+        return $token->is(T_CONSTANT_ENCAPSED_STRING);
+    }
+
+    /**
+     * @return array{line: int, text: string}
+     */
+    private static function literalOf(PhpToken $token): array
+    {
+        return ['line' => $token->line, 'text' => $token->text];
+    }
+}

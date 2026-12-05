@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\Reflection\Reflector;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Fixtures\Architecture\Refusals\UncodedRefusal;
+use Tests\Support\ScanCache\DomainFiles;
 
 /**
  * Every refusal a route renders carries a refusal code, so a caller can act on it without

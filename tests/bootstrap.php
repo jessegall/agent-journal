@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Tests\Support\Storage\TestStorage;
 
 /*
  * The tests run only inside the project's Docker containers, against their Postgres and Redis; on the host they would
@@ -13,3 +14,6 @@ if (! file_exists('/.dockerenv')) {
 }
 
 require __DIR__.'/../vendor/autoload.php';
+
+// A run removes the kept trees, scan caches and leftover files no run touched for a while, at most every six hours.
+TestStorage::pruneWhenDue(dirname(__DIR__));

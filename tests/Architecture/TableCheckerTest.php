@@ -6,7 +6,6 @@ namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\ModelTables;
-use Tests\Architecture\Support\ParsedFile;
 use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
 use Tests\Architecture\Support\TableScan;
@@ -16,6 +15,7 @@ use Tests\Fixtures\Boundary\Tables\Chat\ChatDomain;
 use Tests\Fixtures\Boundary\Tables\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\Tables\Tasks\Models\Task;
 use Tests\Fixtures\Boundary\Tables\Tasks\TasksDomain;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]

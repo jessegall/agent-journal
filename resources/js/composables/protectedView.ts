@@ -97,7 +97,7 @@ function pageAddressOf(url: string): string {
  * Whether a visit asks for the whole page at its address: it names no props, or it is a child page visit, which the
  * server answers with the page whole or with what differs from the same record's page shown.
  */
-function asksForWholePage(visit: PendingVisit): boolean {
+function requestsWholePage(visit: PendingVisit): boolean {
     return visit.only.length === 0 || visit.only.some(isChildPagePlaceholder);
 }
 
@@ -121,7 +121,7 @@ router.on("before", () => {
 });
 router.on("start", (event: CustomEvent<{ visit: PendingVisit }>) => {
     const visit = event.detail.visit;
-    const props = asksForWholePage(visit) ? [EVERY_KEY] : visit.only;
+    const props = requestsWholePage(visit) ? [EVERY_KEY] : visit.only;
     props.forEach((key) => latestVisit.set(key, visit.id));
     started.set(visit.id, { ...currentScope(props), visitId: visit.id });
 });

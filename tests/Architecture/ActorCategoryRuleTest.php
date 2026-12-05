@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ActorCategoryScan;
-use Tests\Architecture\Support\DomainFiles;
-use Tests\Architecture\Support\ParsedFile;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -31,20 +32,9 @@ final class ActorCategoryRuleTest extends TestCase
 
     public function test_no_code_chooses_behaviour_by_the_type_of_actor(): void
     {
-        $root = dirname(__DIR__, 2);
-        $results = [];
-
-        foreach ([...glob("{$root}/domain/*/src") ?: [], "{$root}/app"] as $folder) {
-            foreach (DomainFiles::in([$folder]) as $path) {
-                $relative = substr($path, strlen($root) + 1);
-
-                if (array_key_exists($relative, self::ALLOWED)) {
-                    continue;
-                }
-
-                array_push($results, ...ActorCategoryScan::resultsIn(ParsedFile::fromPath($path)));
-            }
-        }
+        $files = DomainFiles::in([app_path(), ...DomainFiles::domainCode()]);
+        $judged = array_filter($files, self::isJudged(...));
+        $results = ScanCache::findings(new ActorCategoryScan(), array_values($judged));
 
         $this->assertNoResults($results, self::HOW_TO_FIX);
     }
@@ -53,9 +43,19 @@ final class ActorCategoryRuleTest extends TestCase
     {
         $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php';
 
-        $results = ActorCategoryScan::resultsIn(ParsedFile::fromPath($fixture));
+        $results = new ActorCategoryScan()->resultsIn(ParsedFile::fromPath($fixture));
 
         $this->assertCount(1, $results);
         $this->assertStringContainsString(self::ACTOR_TYPE_RESULT, $results[0]);
+    }
+
+    /**
+     * Whether the file is judged: every file of the code but those allowed to choose by the type of actor.
+     */
+    private static function isJudged(string $path): bool
+    {
+        $relative = substr($path, strlen(base_path()) + 1);
+
+        return ! array_key_exists($relative, self::ALLOWED);
     }
 }

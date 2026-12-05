@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use PhpParser\Node;
 
 /**
  * Lists every mention of a domain in core's files, read as text: a Domain\<Name> namespace, a domain/<Name> path or a
@@ -16,22 +17,39 @@ declare(strict_types=1);
 /** The folders written by generators, which name whatever they are given. */
 const GENERATED_FOLDERS = '#^(bootstrap/cache|resources/js/(generated|routes|actions|wayfinder))/#';
 
-main($argv[1] ?? dirname(__DIR__, 2));
-
-function main(string $root): void
+/**
+ * The lines of one core file that name a domain, as "line<TAB>fault".
+ *
+ * @param  list<Node>  $tree
+ * @param  array{domains: list<string>}  $context  the installed domains
+ * @return list<string>
+ */
+function coreDomainFaultsIn(string $file, string $code, array $tree, array $context): array
 {
-    $domains = installedDomains($root);
+    $faults = [];
+
+    foreach (explode("\n", $code) as $index => $line) {
+        $named = mentionedDomain($line, $context['domains']);
+
+        if ($named !== null) {
+            $faults[] = ($index + 1)."\tcore names the {$named} domain: reach it only through what it exports, and name "
+                .'it only in the composition files';
+        }
+    }
+
+    return $faults;
+}
+
+function runCoreDomainText(string $root): void
+{
+    $context = ['domains' => installedDomains($root)];
     $faults = [];
 
     foreach (coreFiles($root) as $file) {
-        foreach (file($file) ?: [] as $index => $line) {
-            $named = mentionedDomain($line, $domains);
+        $relative = substr($file, strlen($root) + 1);
 
-            if ($named !== null) {
-                $relative = substr($file, strlen($root) + 1);
-                $faults[] = "{$relative}:".($index + 1)."\tcore names the {$named} domain: reach it only through "
-                    .'what it exports, and name it only in the composition files';
-            }
+        foreach (coreDomainFaultsIn($file, (string) file_get_contents($file), [], $context) as $fault) {
+            $faults[] = "{$relative}:{$fault}";
         }
     }
 
@@ -117,4 +135,9 @@ function mentionedDomain(string $line, array $domains): string|null
     }
 
     return null;
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    runCoreDomainText($argv[1] ?? dirname(__DIR__, 2));
 }

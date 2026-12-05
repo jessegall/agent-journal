@@ -8,11 +8,11 @@ use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\DeclarationRules;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ProjectRoots;
 use Tests\Architecture\Support\Violation;
 use Tests\Fixtures\Declarations\Good\GoodDomain;
 use Tests\Fixtures\Declarations\Wrong\WrongDomain;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**

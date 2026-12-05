@@ -28,49 +28,91 @@ require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';
 require_once __DIR__.'/php-parse.php';
 
-main(array_slice($argv, 1));
+/**
+ * What one file holds for the check: each camel case accessor of its models as ['accessor', model, name], and each
+ * camel case read of a known class as ['read', line, class, name]; a domain's tests hold none.
+ *
+ * @param  list<Node>  $tree
+ * @return list<array{0: string, 1: int|string, 2: string, 3?: string}>
+ */
+function accessorReadFactsIn(string $file, string $code, array $tree): array
+{
+    if (preg_match('#(^|/)domain/[^/]+/tests/#', $file) === 1) {
+        return [];
+    }
+
+    $nodes = new NodeTraverser(new NameResolver())->traverse($tree);
+    $facts = [];
+
+    foreach (accessorsOf($nodes) as $model => $names) {
+        foreach ($names as $name) {
+            $facts[] = [
+                'accessor',
+                $model,
+                $name,
+            ];
+        }
+    }
+
+    foreach (typedReads($nodes) as [$line, $class, $name]) {
+        $facts[] = [
+            'read',
+            $line,
+            $class,
+            $name,
+        ];
+    }
+
+    return $facts;
+}
 
 /**
- * @param  list<string>  $paths
+ * The reads of an accessor by its camel case name, as "file:line<TAB>fault", from each file's facts.
+ *
+ * @param  array<string, list<array{0: string, 1: int|string, 2: string, 3?: string}>>  $factsByFile
+ * @return list<string>
  */
-function main(array $paths): void
+function accessorReadFaults(array $factsByFile): array
 {
     $accessors = [];
-    $reads = [];
 
-    // One pass keeps each file's accessors and candidate reads, so no tree stays in memory past its file.
-    foreach ($paths as $path) {
-        foreach (phpFiles($path) as $file) {
-            if (preg_match('#(^|/)domain/[^/]+/tests/#', $file) === 1) {
-                continue;
-            }
-
-            $traverser = new NodeTraverser(new NameResolver());
-            $nodes = $traverser->traverse(parsedOnce($file, file_get_contents($file)));
-            $accessors = [
-                ...$accessors,
-                ...accessorsOf($nodes),
-            ];
-
-            foreach (typedReads($nodes) as $read) {
-                $reads[] = [
-                    $file,
-                    ...$read,
-                ];
+    foreach ($factsByFile as $facts) {
+        foreach ($facts as $fact) {
+            if ($fact[0] === 'accessor') {
+                $accessors[$fact[1]][] = $fact[2];
             }
         }
     }
 
     $faults = [];
 
-    foreach ($reads as [$file, $line, $model, $name]) {
-        if (in_array($name, $accessors[$model] ?? [], true)) {
-            $snake = Str::snake($name);
-            $faults[] = "{$file}:{$line}\treads {$model}'s accessor as ->{$name}: read it as ->{$snake}";
+    foreach ($factsByFile as $file => $facts) {
+        foreach ($facts as $fact) {
+            if ($fact[0] === 'read' && in_array($fact[3] ?? '', $accessors[$fact[2]] ?? [], true)) {
+                $snake = Str::snake($fact[3] ?? '');
+                $faults[] = "{$file}:{$fact[1]}\treads {$fact[2]}'s accessor as ->{$fact[3]}: read it as ->{$snake}";
+            }
         }
     }
 
-    $faults = array_values(array_unique($faults));
+    return array_values(array_unique($faults));
+}
+
+/**
+ * @param  list<string>  $paths
+ */
+function runAccessorReads(array $paths): void
+{
+    $factsByFile = [];
+
+    foreach ($paths as $path) {
+        foreach (phpFiles($path) as $file) {
+            $code = (string) file_get_contents($file);
+            $factsByFile[$file] = accessorReadFactsIn($file, $code, parsedOnce($file, $code));
+        }
+    }
+
+    $faults = accessorReadFaults($factsByFile);
 
     echo implode('', array_map(fn (string $fault) => $fault."\n", $faults));
     exit($faults === [] ? 0 : 1);
@@ -172,4 +214,9 @@ function isNamedFetch(Node $node): bool
     return ($node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch)
         && $node->var instanceof Variable && is_string($node->var->name)
         && $node->name instanceof Node\Identifier;
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    runAccessorReads(array_slice($argv, 1));
 }

@@ -17,6 +17,7 @@ require_once __DIR__.'/php-parse.php';
 require_once __DIR__.'/name-word-splitting.php';
 
 use Illuminate\Support\Str;
+use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Enum_;
@@ -83,123 +84,258 @@ const ROLE_FOLDERS = [
 // A folder this many subjects use serves them all.
 const HELPER_USER_MINIMUM = 4;
 
-$isListing = in_array('--list', $argv, true);
-$isListingFolders = in_array('--folders', $argv, true);
-$isListingGroups = in_array('--groups', $argv, true);
-$isListingNested = in_array('--nested', $argv, true);
-$root = array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0]
-    ?? dirname(__DIR__, 2);
-
-$codeRoots = [
-    "{$root}/app",
-    ...(glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []),
-];
-$finder = new NodeFinder();
-
-if ($isListingGroups || $isListingNested) {
-    $lines = [];
-
-    foreach ($codeRoots as $codeRoot) {
-        foreach (foldersIn($codeRoot) as $folder) {
-            $found = $isListingGroups ? groupsIn($folder, $isListing, $root) : nestingIn($folder, $isListing, $root);
-            array_push($lines, ...$found);
-        }
-    }
-
-    sort($lines);
-    echo implode("\n", $lines), $lines === [] ? '' : "\n";
-    exit(0);
+/**
+ * The folders of a project whose classes the checks place: app and each domain's src.
+ *
+ * @return list<string>
+ */
+function placementCodeRoots(string $root): array
+{
+    return [
+        "{$root}/app",
+        ...(glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: []),
+    ];
 }
 
-$declared = [];
-$users = [];
-$texts = [];
+/**
+ * What one file holds for the placement checks, as its one entry: the words it names, the types it declares with the
+ * class each extends and the interfaces it implements, the classes it imports with the namespace that imports them,
+ * and every class it names.
+ *
+ * @param  list<Node>  $tree
+ * @return list<array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>
+ */
+function placementFactsIn(string $file, string $code, array $tree): array
+{
+    preg_match_all('/\w+/', $code, $words);
+    $finder = new NodeFinder();
+    $types = [];
+    $imports = [];
 
-foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/app")) as $file) {
-    if ($file->getExtension() !== 'php') {
-        continue;
-    }
-
-    $text = (string) file_get_contents($file->getPathname());
-    $texts[$file->getPathname()] = $text;
-
-    foreach ($finder->findInstanceOf(statementsOf($file->getPathname()), Namespace_::class) as $namespace) {
+    foreach ($finder->findInstanceOf($tree, Namespace_::class) as $namespace) {
         $namespaceName = $namespace->name?->toString() ?? '';
-
-        foreach ($finder->find($namespace->stmts, fn ($node) => $node instanceof Class_ || $node instanceof Interface_ || $node instanceof Enum_) as $type) {
-            if ($type->name !== null) {
-                $declared["{$namespaceName}\\{$type->name}"] = true;
-            }
-        }
+        $types = [
+            ...$types,
+            ...declaredTypesIn($namespace, $finder),
+        ];
 
         foreach ($finder->findInstanceOf($namespace->stmts, Use_::class) as $use) {
             foreach ($use->uses as $imported) {
-                $users[$imported->name->toString()][] = $namespaceName;
+                $imports[] = [
+                    $imported->name->toString(),
+                    $namespaceName,
+                ];
             }
         }
     }
+
+    return [[
+        'words' => array_fill_keys($words[0], true),
+        'types' => $types,
+        'imports' => $imports,
+        'references' => array_keys(classReferences($finder, $tree)),
+    ]];
 }
 
-if ($isListingFolders) {
-    echo implode("\n", folderFindings(array_keys($declared), $users, $root)), "\n";
-    exit(0);
-}
+/**
+ * The classes, interfaces and enums a namespace declares, each with the full name of the class it extends and of the
+ * interfaces it implements.
+ *
+ * @return array<string, array{base: string, implements: list<string>}>
+ */
+function declaredTypesIn(Namespace_ $namespace, NodeFinder $finder): array
+{
+    $namespaceName = $namespace->name?->toString() ?? '';
+    $imports = importsOf($namespace);
+    $types = [];
 
-$faults = [];
+    foreach ($finder->find($namespace->stmts, fn ($node) => $node instanceof Class_ || $node instanceof Interface_ || $node instanceof Enum_) as $type) {
+        $extends = $type instanceof Class_ && $type->extends instanceof Name ? $type->extends->toString() : '';
+        $implements = $type instanceof Class_ ? array_map(fn (Name $name) => $imports[$name->toString()] ?? $namespaceName.'\\'.$name->toString(), $type->implements) : [];
 
-foreach ($codeRoots as $codeRoot) {
-    foreach (foldersIn($codeRoot) as $folder) {
-        array_push($faults, ...nestingIn($folder, $isListing, $root));
+        if ($type->name !== null) {
+            $types["{$namespaceName}\\{$type->name}"] = [
+                'base' => $imports[$extends] ?? $extends,
+                'implements' => $implements,
+            ];
+        }
     }
+
+    return $types;
 }
 
-foreach (array_keys($declared) as $class) {
-    $pieces = explode('\\', $class);
-    $isFree = count($pieces) > 3 && array_intersect(array_slice($pieces, 1, -1), FREE_KINDS) !== [];
-    $subjects = array_values(array_diff(array_unique(array_map(
-        fn (string $namespace) => explode('\\', $namespace)[1] ?? '',
-        $users[$class] ?? [],
-    )), NO_SUBJECTS));
+/**
+ * The facts of each PHP file under the folders, read and parsed here, by the file's path.
+ *
+ * @param  list<string>  $folders
+ * @return array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>
+ */
+function placementFactsUnder(array $folders): array
+{
+    $facts = [];
 
-    // A domain that uses it makes it shared with that subject, so it stays where both reach it.
-    if (! $isFree || count($subjects) !== 1 || $subjects[0] === $pieces[1] || hasFixedHome($class)
-        || isUsedInItsSubject($class, $texts, $root) || usingDomains($class, $root) !== []) {
-        continue;
+    foreach ($folders as $folder) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder)) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $path = $file->getPathname();
+            $code = (string) file_get_contents($path);
+            $facts[$path] = placementFactsIn($path, $code, parsedOnce($path, $code))[0];
+        }
     }
 
-    // A class leaving Support goes into the subject's own kind folder, such as Exceptions or Data.
-    $home = array_slice($pieces, 2);
-    $typeAt = array_key_first(array_filter($home, fn (string $piece) => in_array($piece, [
-        'Data',
-        'Exceptions',
-        'Repositories',
-        'Queries',
-    ], true)));
-    $home = $pieces[1] === 'Support' && $typeAt !== null ? array_slice($home, $typeAt) : $home;
-    $target = implode('\\', ['App', $subjects[0], ...$home]);
-    $faults[] = $isListing ? "{$class} {$target} # used by {$subjects[0]} alone" : "{$class} is used by {$subjects[0]} alone: move it to {$target}";
+    return $facts;
 }
 
-array_push($faults, ...misfiledTypes($codeRoots, $texts, $root, $isListing));
-array_push($faults, ...misplacedDataSupport($codeRoots, $texts, $root, $isListing));
+/**
+ * The facts of the files under a folder.
+ *
+ * @param  array<string, array<string, mixed>>  $facts
+ * @return array<string, array<string, mixed>>
+ */
+function factsUnder(array $facts, string $folder): array
+{
+    return array_filter($facts, fn (string $path) => str_starts_with($path, rtrim($folder, '/').'/'), ARRAY_FILTER_USE_KEY);
+}
 
-sort($faults);
-echo implode("\n", $faults), $faults === [] ? '' : "\n";
-exit($faults === [] || $isListing ? 0 : 1);
+/**
+ * What the placement checks print for the project at the root, from each file's facts, with whether the run passes.
+ * The modes are --list, and one of --folders, --groups or --nested.
+ *
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $facts
+ * @param  list<string>  $modes
+ * @return array{lines: list<string>, passes: bool}
+ */
+function placementLines(array $facts, string $root, array $modes): array
+{
+    $isListing = in_array('--list', $modes, true);
+    $isListingGroups = in_array('--groups', $modes, true);
+    $isListingNested = in_array('--nested', $modes, true);
+    $codeRoots = placementCodeRoots($root);
+
+    if ($isListingGroups || $isListingNested) {
+        $lines = [];
+
+        foreach ($codeRoots as $codeRoot) {
+            foreach (foldersIn($codeRoot) as $folder) {
+                $found = $isListingGroups ? groupsIn($folder, $isListing, $root, $facts) : nestingIn($folder, $isListing, $root);
+                array_push($lines, ...$found);
+            }
+        }
+
+        sort($lines);
+
+        return [
+            'lines' => $lines,
+            'passes' => true,
+        ];
+    }
+
+    $appFacts = factsUnder($facts, "{$root}/app");
+    $declared = [];
+    $users = [];
+
+    foreach ($appFacts as $fileFacts) {
+        foreach (array_keys($fileFacts['types']) as $type) {
+            $declared[$type] = true;
+        }
+
+        foreach ($fileFacts['imports'] as [$imported, $namespaceName]) {
+            $users[$imported][] = $namespaceName;
+        }
+    }
+
+    if (in_array('--folders', $modes, true)) {
+        return [
+            'lines' => folderFindings(array_keys($declared), $users, $root),
+            'passes' => true,
+        ];
+    }
+
+    $faults = [];
+
+    foreach ($codeRoots as $codeRoot) {
+        foreach (foldersIn($codeRoot) as $folder) {
+            array_push($faults, ...nestingIn($folder, $isListing, $root));
+        }
+    }
+
+    foreach (array_keys($declared) as $class) {
+        $pieces = explode('\\', $class);
+        $isFree = count($pieces) > 3 && array_intersect(array_slice($pieces, 1, -1), FREE_KINDS) !== [];
+        $subjects = array_values(array_diff(array_unique(array_map(
+            fn (string $namespace) => explode('\\', $namespace)[1] ?? '',
+            $users[$class] ?? [],
+        )), NO_SUBJECTS));
+
+        // A domain that uses it makes it shared with that subject, so it stays where both reach it.
+        if (! $isFree || count($subjects) !== 1 || $subjects[0] === $pieces[1] || hasFixedHome($class)
+            || isUsedInItsSubject($class, $appFacts, $root) || usingDomains($class, $facts, $root) !== []) {
+            continue;
+        }
+
+        // A class leaving Support goes into the subject's own kind folder, such as Exceptions or Data.
+        $home = array_slice($pieces, 2);
+        $typeAt = array_key_first(array_filter($home, fn (string $piece) => in_array($piece, [
+            'Data',
+            'Exceptions',
+            'Repositories',
+            'Queries',
+        ], true)));
+        $home = $pieces[1] === 'Support' && $typeAt !== null ? array_slice($home, $typeAt) : $home;
+        $target = implode('\\', ['App', $subjects[0], ...$home]);
+        $faults[] = $isListing ? "{$class} {$target} # used by {$subjects[0]} alone" : "{$class} is used by {$subjects[0]} alone: move it to {$target}";
+    }
+
+    array_push($faults, ...misfiledTypes($codeRoots, $facts, $root, $isListing));
+    array_push($faults, ...misplacedDataSupport($codeRoots, $facts, $root, $isListing));
+    sort($faults);
+
+    return [
+        'lines' => $faults,
+        'passes' => $faults === [] || $isListing,
+    ];
+}
+
+/**
+ * @param  list<string>  $arguments
+ */
+function runPlacement(array $arguments): int
+{
+    $modes = array_values(array_filter($arguments, fn (string $argument) => str_starts_with($argument, '--')));
+    $roots = array_values(array_filter($arguments, fn (string $argument) => ! str_starts_with($argument, '--')));
+    $root = $roots[0] ?? dirname(__DIR__, 2);
+    $result = placementLines(placementFactsUnder(placementCodeRoots($root)), $root, $modes);
+    echo implode("\n", $result['lines']), $result['lines'] === [] ? '' : "\n";
+
+    if ($result['passes']) {
+        return 0;
+    }
+
+    return 1;
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    exit(runPlacement(array_slice($argv, 1)));
+}
 
 /**
  * A Laravel Data support class (a cast, transformer, normalizer, name mapper or validation attribute) that several
  * subjects use lives in App\\Data\\<Kind>; one in App\\Data that a single subject uses moves into that subject.
  *
  * @param  list<string>  $codeRoots
- * @param  array<string, string>  $texts
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $facts
  * @return list<string>
  */
-function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool $isListing): array
+function misplacedDataSupport(array $codeRoots, array $facts, string $root, bool $isListing): array
 {
     $faults = [];
+    $appFacts = factsUnder($facts, "{$root}/app");
 
-    foreach (typesIn($codeRoots) as $class => $type) {
+    foreach (typesIn($facts, $codeRoots) as $class => $type) {
         $type = dataSupportKind($type);
         $pieces = explode('\\', $class);
 
@@ -208,8 +344,8 @@ function misplacedDataSupport(array $codeRoots, array $texts, string $root, bool
         }
 
         $subjects = [
-            ...usingSubjects($class, $texts, $root),
-            ...usingDomains($class, $root),
+            ...usingSubjects($class, $appFacts, $root),
+            ...usingDomains($class, $facts, $root),
         ];
         $isShared = count(array_unique($subjects)) > 1;
         $isInData = $pieces[1] === 'Data';
@@ -259,17 +395,18 @@ function dataSupportKind(array $type): string|null
 /**
  * The domains whose source names the class, each as Domain\\<Name>.
  *
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $facts
  * @return list<string>
  */
-function usingDomains(string $class, string $root): array
+function usingDomains(string $class, array $facts, string $root): array
 {
     $pieces = explode('\\', $class);
-    $word = '/\\b'.preg_quote(end($pieces), '/').'\\b/';
+    $shortName = end($pieces);
     $domains = [];
 
     foreach (glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [] as $source) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source)) as $file) {
-            if ($file->getExtension() === 'php' && preg_match($word, (string) file_get_contents($file->getPathname())) === 1) {
+        foreach (factsUnder($facts, $source) as $fileFacts) {
+            if (isset($fileFacts['words'][$shortName])) {
                 $domains[] = 'Domain\\'.basename(dirname($source));
 
                 break;
@@ -285,16 +422,17 @@ function usingDomains(string $class, string $root): array
  * Dto only one other subject uses lives there; a Resource stays with its model and a contract with the subject that asks.
  *
  * @param  list<string>  $codeRoots
- * @param  array<string, string>  $texts
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $facts
  * @return list<string>
  */
-function misfiledTypes(array $codeRoots, array $texts, string $root, bool $isListing): array
+function misfiledTypes(array $codeRoots, array $facts, string $root, bool $isListing): array
 {
-    $types = typesIn($codeRoots);
+    $types = typesIn($facts, $codeRoots);
+    $appFacts = factsUnder($facts, "{$root}/app");
     $targets = [];
 
     foreach ($types as $class => $type) {
-        $targets[$class] = valueFolderTarget($class, $type['base']) ?? usingSubjectTarget($class, $texts, $root);
+        $targets[$class] = valueFolderTarget($class, $type['base']) ?? usingSubjectTarget($class, $appFacts, $root);
     }
 
     foreach (ownGroupsOf($types) as $group => $members) {
@@ -355,50 +493,22 @@ function groupTarget(string $group, string $subject): string
 }
 
 /**
- * The file's statements, parsed once for the whole run.
- *
- * @return array<PhpParser\\Node\\Stmt>
- */
-function statementsOf(string $path): array
-{
-    static $statements = [];
-
-    return $statements[$path] ??= parsedOnce($path, (string) file_get_contents($path));
-}
-
-/**
  * Every class, interface and enum of the code roots with the full name of the class it extends.
  *
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $facts
  * @param  list<string>  $codeRoots
  * @return array<string, array{base: string, implements: list<string>}>
  */
-function typesIn(array $codeRoots): array
+function typesIn(array $facts, array $codeRoots): array
 {
-    $finder = new NodeFinder();
     $types = [];
 
     foreach ($codeRoots as $codeRoot) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($codeRoot)) as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
-
-            foreach ($finder->findInstanceOf(statementsOf($file->getPathname()), Namespace_::class) as $namespace) {
-                $namespaceName = $namespace->name?->toString() ?? '';
-                $imports = importsOf($namespace);
-
-                foreach ($finder->find($namespace->stmts, fn ($node) => $node instanceof Class_ || $node instanceof Interface_ || $node instanceof Enum_) as $type) {
-                    $extends = $type instanceof Class_ && $type->extends instanceof Name ? $type->extends->toString() : '';
-                    $implements = $type instanceof Class_ ? array_map(fn (Name $name) => $imports[$name->toString()] ?? $namespaceName.'\\'.$name->toString(), $type->implements) : [];
-
-                    if ($type->name !== null) {
-                        $types["{$namespaceName}\\{$type->name}"] = [
-                            'base' => $imports[$extends] ?? $extends,
-                            'implements' => $implements,
-                        ];
-                    }
-                }
-            }
+        foreach (factsUnder($facts, $codeRoot) as $fileFacts) {
+            $types = [
+                ...$types,
+                ...$fileFacts['types'],
+            ];
         }
     }
 
@@ -448,18 +558,18 @@ function valueFolderTarget(string $class, string $base): string|null
  * Where an event or value belongs when its own subject never names it and the files that do all sit in one other
  * subject, such as an event that only the Shell raises and listens to.
  *
- * @param  array<string, string>  $texts
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $appFacts
  */
-function usingSubjectTarget(string $class, array $texts, string $root): string|null
+function usingSubjectTarget(string $class, array $appFacts, string $root): string|null
 {
     $pieces = explode('\\', $class);
     $typeAt = array_key_first(array_filter($pieces, fn (string $piece) => in_array($piece, ['Events', 'Dtos'], true)));
 
-    if ($pieces[0] !== 'App' || $typeAt === null || in_array($pieces[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $texts, $root)) {
+    if ($pieces[0] !== 'App' || $typeAt === null || in_array($pieces[1], NO_SUBJECTS, true) || isUsedInItsSubject($class, $appFacts, $root)) {
         return null;
     }
 
-    $subjects = usingSubjects($class, $texts, $root);
+    $subjects = usingSubjects($class, $appFacts, $root);
 
     if (count($subjects) === 1) {
         return implode('\\', ['App', $subjects[0], ...array_slice($pieces, $typeAt)]);
@@ -471,21 +581,21 @@ function usingSubjectTarget(string $class, array $texts, string $root): string|n
 /**
  * The subjects of app whose files name the class, ways in and wiring left out.
  *
- * @param  array<string, string>  $texts
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $appFacts
  * @return list<string>
  */
-function usingSubjects(string $class, array $texts, string $root): array
+function usingSubjects(string $class, array $appFacts, string $root): array
 {
     $pieces = explode('\\', $class);
     $subjectPath = $root.'/app/'.implode('/', array_slice($pieces, 1)).'.php';
-    $word = '/\\b'.preg_quote(end($pieces), '/').'\\b/';
+    $shortName = end($pieces);
     $subjects = [];
 
-    foreach ($texts as $path => $text) {
+    foreach ($appFacts as $path => $fileFacts) {
         $location = explode('/', substr($path, strlen("{$root}/app/")));
         $subject = count($location) > 1 ? $location[0] : '';
 
-        if ($path !== $subjectPath && ! in_array($subject, NO_SUBJECTS, true) && preg_match($word, $text) === 1) {
+        if ($path !== $subjectPath && ! in_array($subject, NO_SUBJECTS, true) && isset($fileFacts['words'][$shortName])) {
             $subjects[$subject] = true;
         }
     }
@@ -493,11 +603,6 @@ function usingSubjects(string $class, array $texts, string $root): array
     return array_keys($subjects);
 }
 
-/**
- * Whether a file of the class's own subject, other than its own, names it: a class of the same subject needs no import.
- *
- * @param  array<string, string>  $texts
- */
 /**
  * Whether the class sits in a folder whose classes stay where they are.
  */
@@ -508,15 +613,20 @@ function hasFixedHome(string $class): bool
     return in_array($namespace, FIXED_HOMES, true);
 }
 
-function isUsedInItsSubject(string $class, array $texts, string $root): bool
+/**
+ * Whether a file of the class's own subject, other than its own, names it: a class of the same subject needs no import.
+ *
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $appFacts
+ */
+function isUsedInItsSubject(string $class, array $appFacts, string $root): bool
 {
     $pieces = explode('\\', $class);
     $folder = "{$root}/app/{$pieces[1]}/";
     $subjectPath = $root.'/app/'.implode('/', array_slice($pieces, 1)).'.php';
-    $word = '/\\b'.preg_quote(end($pieces), '/').'\\b/';
+    $shortName = end($pieces);
 
-    foreach ($texts as $path => $text) {
-        if ($path !== $subjectPath && str_starts_with($path, $folder) && preg_match($word, $text) === 1) {
+    foreach ($appFacts as $path => $fileFacts) {
+        if ($path !== $subjectPath && str_starts_with($path, $folder) && isset($fileFacts['words'][$shortName])) {
             return true;
         }
     }
@@ -630,8 +740,11 @@ function nestedClassMoves(string $folder, string $relative, string $target): arr
     return $lines;
 }
 
-/** @return list<string> */
-function groupsIn(string $folder, bool $isListing, string $root): array
+/**
+ * @param  array<string, array{words: array<string, true>, types: array<string, array{base: string, implements: list<string>}>, imports: list<array{string, string}>, references: list<string>}>  $facts
+ * @return list<string>
+ */
+function groupsIn(string $folder, bool $isListing, string $root, array $facts): array
 {
     $loose = glob("{$folder}/*.php") ?: [];
 
@@ -647,11 +760,10 @@ function groupsIn(string $folder, bool $isListing, string $root): array
     $parents = array_combine($names, $names);
     $usedBy = array_fill_keys($names, 0);
     $neighbours = [];
-    $finder = new NodeFinder();
 
     foreach ($loose as $index => $file) {
         $class = $names[$index];
-        $references = classReferences($finder, $file);
+        $references = array_fill_keys($facts[$file]['references'] ?? [], true);
 
         foreach (array_keys(array_intersect_key($references, $parents)) as $other) {
             if ($other === $class) {
@@ -711,11 +823,13 @@ function groupsIn(string $folder, bool $isListing, string $root): array
     return $lines;
 }
 
-/** @return array<string, true> */
-function classReferences(NodeFinder $finder, string $file): array
+/**
+ * @param  list<Node>  $tree
+ * @return array<string, true>
+ */
+function classReferences(NodeFinder $finder, array $tree): array
 {
     $references = [];
-    $tree = parsedOnce($file, (string) file_get_contents($file));
 
     foreach ($finder->findInstanceOf($tree, Name::class) as $name) {
         $resolved = $name->getAttribute('resolvedName');

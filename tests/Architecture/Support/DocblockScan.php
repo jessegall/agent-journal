@@ -16,6 +16,7 @@ use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
 use PHPStan\PhpDocParser\ParserConfig;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Every class name the docblocks of a file use as a type, resolved through the file's namespace and imports.

@@ -16,6 +16,7 @@ use App\States\StackTransaction as StackTransactionOwner;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use Tests\Support\CodeReferenceScan;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 
 /**

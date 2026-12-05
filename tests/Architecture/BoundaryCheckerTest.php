@@ -8,7 +8,7 @@ use App\Domains\DomainRegistry;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DomainFiles;
+use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRoots;
@@ -118,7 +118,7 @@ final class BoundaryCheckerTest extends TestCase
             $this->fixtureFolder().'/Plans/Required/RequiredProgress.php',
         ];
 
-        $this->assertSame([], $this->checker()->violations(DomainFiles::usesIn($files, $this->roots())));
+        $this->assertSame([], $this->checker()->violations(NamesUsedAnywhere::usesIn($files, $this->roots())));
     }
 
     public function test_a_domain_names_a_core_event_only_in_a_listener(): void
@@ -173,7 +173,7 @@ final class BoundaryCheckerTest extends TestCase
     {
         $file = $this->fixtureFolder().'/Plans/UsesForbidden.php';
         $report = BoundaryReport::of(
-            $this->checker()->violations(DomainFiles::usesIn([$file], $this->roots())),
+            $this->checker()->violations(NamesUsedAnywhere::usesIn([$file], $this->roots())),
             dirname($this->fixtureFolder(), 3),
         );
 
@@ -193,7 +193,7 @@ final class BoundaryCheckerTest extends TestCase
      */
     private function violationLines(string $fixture): array
     {
-        $uses = DomainFiles::usesIn([$this->fixtureFolder().'/'.$fixture], $this->roots());
+        $uses = NamesUsedAnywhere::usesIn([$this->fixtureFolder().'/'.$fixture], $this->roots());
 
         return array_map(
             fn ($violation) => "{$violation->line} {$violation->reason()}",

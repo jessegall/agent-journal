@@ -6,13 +6,13 @@ namespace Tests\Architecture;
 
 use App\Bus\Results\AfterCommit;
 use App\States\Decisions\Decision;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\HandlerReplyTypeScan;
 use Tests\Fixtures\HandlerAnswerType\AfterCommitResultHandler;
 use Tests\Fixtures\HandlerAnswerType\CardDrawn;
 use Tests\Fixtures\HandlerAnswerType\DecisionResultHandler;
 use Tests\Fixtures\HandlerAnswerType\EventResultHandler;
 use Tests\Fixtures\HandlerAnswerType\WrongTypeHandler;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

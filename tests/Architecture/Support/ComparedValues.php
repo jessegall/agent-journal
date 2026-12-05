@@ -21,6 +21,7 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Switch_;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The fixed values code compares a value with: the string or class constant on a side of ==, ===, != or !==, a switch

@@ -24,17 +24,18 @@ require_once dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once __DIR__.'/models.php';
 require_once __DIR__.'/php-parse.php';
 
-main(array_slice($argv, 1));
-
 /**
- * @param  list<string>  $paths
+ * The classes that are the only implementation of a contract and so carry its name, as "file:line<TAB>fault".
+ *
+ * @param  list<array{type: string, name: string, implements: list<string>, isAbstract: bool, file: string, line: int}>  $declarations
+ * @return list<string>
  */
-function main(array $paths): void
+function singleImplementationFaults(array $declarations): array
 {
     $contracts = [];
     $implementations = [];
 
-    foreach (declarationsIn($paths) as $declaration) {
+    foreach ($declarations as $declaration) {
         if ($declaration['type'] === 'interface' && str_contains($declaration['name'], '\\Contracts\\')) {
             $contracts[$declaration['name']] = true;
         }
@@ -55,7 +56,7 @@ function main(array $paths): void
 
         $only = $implementers[0];
 
-        if ($only['type'] === 'interface' || $only['isAbstract'] || shortName($only['name']) === shortName($contract)) {
+        if ($only['type'] === 'interface' || $only['isAbstract'] || declaredShortName($only['name']) === declaredShortName($contract)) {
             continue;
         }
 
@@ -76,49 +77,61 @@ function main(array $paths): void
             continue;
         }
 
-        $faults[] = "{$only['file']}:{$only['line']}\tclass ".shortName($only['name']).' is the only implementation of '
-            .$contract.': name it '.shortName($contract).' and import the contract as '.shortName($contract).'Contract';
+        $faults[] = "{$only['file']}:{$only['line']}\tclass ".declaredShortName($only['name']).' is the only implementation of '
+            .$contract.': name it '.declaredShortName($contract).' and import the contract as '.declaredShortName($contract).'Contract';
     }
 
     sort($faults);
+
+    return $faults;
+}
+
+/**
+ * @param  list<string>  $paths
+ */
+function runSingleImplementations(array $paths): void
+{
+    $declarations = [];
+
+    foreach ($paths as $path) {
+        foreach (phpFiles($path) as $file) {
+            $code = (string) file_get_contents($file);
+            array_push($declarations, ...declarationsIn($file, $code, parsedOnce($file, $code)));
+        }
+    }
+
+    $faults = singleImplementationFaults($declarations);
     echo implode('', array_map(fn (string $fault) => $fault."\n", $faults));
     exit($faults === [] ? 0 : 1);
 }
 
 /**
- * Every class, enum and interface of the paths, with the interfaces each names in its implements list.
+ * Every class, enum and interface of one file, with the interfaces each names in its implements list.
  *
- * @param  list<string>  $paths
+ * @param  list<Node>  $tree
  * @return list<array{type: string, name: string, implements: list<string>, isAbstract: bool, file: string, line: int}>
  */
-function declarationsIn(array $paths): array
+function declarationsIn(string $file, string $code, array $tree): array
 {
-    $finder = new NodeFinder();
+    $nodes = new NodeTraverser(new NameResolver())->traverse($tree);
+    $found = new NodeFinder()->find($nodes, fn (Node $node) => $node instanceof Class_
+        || $node instanceof Enum_
+        || $node instanceof Interface_);
     $declarations = [];
 
-    foreach ($paths as $path) {
-        foreach (phpFiles($path) as $file) {
-            $traverser = new NodeTraverser(new NameResolver());
-            $nodes = $traverser->traverse(parsedOnce($file, file_get_contents($file)));
-            $found = $finder->find($nodes, fn (Node $node) => $node instanceof Class_
-                || $node instanceof Enum_
-                || $node instanceof Interface_);
-
-            foreach ($found as $node) {
-                if ($node->namespacedName === null) {
-                    continue;
-                }
-
-                $declarations[] = [
-                    'type' => $node instanceof Interface_ ? 'interface' : 'class',
-                    'name' => $node->namespacedName->toString(),
-                    'implements' => implementedBy($node),
-                    'isAbstract' => $node instanceof Class_ && $node->isAbstract(),
-                    'file' => $file,
-                    'line' => $node->getStartLine(),
-                ];
-            }
+    foreach ($found as $node) {
+        if ($node->namespacedName === null) {
+            continue;
         }
+
+        $declarations[] = [
+            'type' => $node instanceof Interface_ ? 'interface' : 'class',
+            'name' => $node->namespacedName->toString(),
+            'implements' => implementedBy($node),
+            'isAbstract' => $node instanceof Class_ && $node->isAbstract(),
+            'file' => $file,
+            'line' => $node->getStartLine(),
+        ];
     }
 
     return $declarations;
@@ -145,9 +158,14 @@ function ownerOf(string $contract): string
     return substr($contract, 0, (int) strpos($contract, '\\Contracts\\') + 1);
 }
 
-function shortName(string $name): string
+function declaredShortName(string $name): string
 {
     $pieces = explode('\\', $name);
 
     return end($pieces);
+}
+
+// Run as a command, not when another tool loads these functions.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    runSingleImplementations(array_slice($argv, 1));
 }

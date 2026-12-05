@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use ReflectionClass;
 use Tests\Architecture\Support\ClassesDeclared;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Architecture\Support\PageComponentFiles;
+use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 

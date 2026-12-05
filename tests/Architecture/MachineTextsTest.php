@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use PhpToken;
-use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FrontendFiles;
 use Tests\Architecture\Support\FrontendTexts;
+use Tests\Architecture\Support\StringLiteralScan;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ScanCache;
 
 final class MachineTextsTest extends TestCase
 {
@@ -52,10 +53,12 @@ final class MachineTextsTest extends TestCase
             ...(glob($root.'/domain/*/src/Http/View') ?: []),
         ];
 
-        foreach (DomainFiles::in(array_values(array_filter($folders, is_dir(...)))) as $file) {
-            foreach (PhpToken::tokenize((string) file_get_contents($file)) as $token) {
-                if ($token->is(T_CONSTANT_ENCAPSED_STRING) && preg_match(self::COMPUTER, $token->text) === 1) {
-                    $findings[] = substr($file, strlen($root) + 1).':'.$token->line;
+        $files = DomainFiles::in(array_values(array_filter($folders, is_dir(...))));
+
+        foreach (ScanCache::findingsByFile(new StringLiteralScan(), $files) as $file => $literals) {
+            foreach ($literals as $literal) {
+                if (preg_match(self::COMPUTER, $literal['text']) === 1) {
+                    $findings[] = substr($file, strlen($root) + 1).':'.$literal['line'];
                 }
             }
         }

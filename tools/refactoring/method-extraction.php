@@ -11,7 +11,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Support\ParsedFile;
+use Tests\Support\ScanCache\ParsedFile;
 
 const ROOT = __DIR__.'/../..';
 
