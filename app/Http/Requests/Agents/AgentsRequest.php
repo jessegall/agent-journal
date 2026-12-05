@@ -17,6 +17,11 @@ final class AgentsRequest extends TargetFormRequest
      */
     public const int RECORD_PAGE_LIMIT = 25;
 
+    /**
+     * The query value that names the page of a record tab's list.
+     */
+    public const string PAGE = 'page';
+
     protected function targetParameter(): string
     {
         return 'agent';
@@ -54,6 +59,6 @@ final class AgentsRequest extends TargetFormRequest
      */
     public function recordPage(): NumberedPage
     {
-        return new NumberedPage($this->integer('page', 1), self::RECORD_PAGE_LIMIT);
+        return new NumberedPage($this->integer(self::PAGE, 1), self::RECORD_PAGE_LIMIT);
     }
 }

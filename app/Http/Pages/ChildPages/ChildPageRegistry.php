@@ -9,13 +9,15 @@ use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Http\Pages\ChildPages\Contracts\PagePanel;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
+use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\PageObject;
-use Illuminate\Contracts\Container\Container;
+use Illuminate\Container\Container;
 use PhpOption\Option;
 
 /**
- * The child pages registered for each page, filled once while the journal boots; it holds class names only.
+ * The child pages registered for each page, filled once while the journal boots; it holds class names only, and
+ * makes each panel and action source from the current request's container, so they read the request's own actor.
  */
 final class ChildPageRegistry
 {
@@ -39,8 +41,6 @@ final class ChildPageRegistry
 
     /** @var array<class-string<PageObject>, list<class-string<PageActionSource>>> */
     private array $actionSources = [];
-
-    public function __construct(private readonly Container $container) {}
 
     /**
      * @param  class-string<PageObject>  $parent
@@ -69,7 +69,7 @@ final class ChildPageRegistry
         $properties = [];
 
         foreach (Option::fromArraysValue($this->panels, $parent)->getOrElse([]) as $panel) {
-            $source = $this->container->make($panel);
+            $source = Container::getInstance()->make($panel);
             $properties = array_merge($properties, $source->properties());
         }
 
@@ -90,9 +90,8 @@ final class ChildPageRegistry
     {
         $actions = [];
 
-        foreach (Option::fromArraysValue($this->actionSources, $parent)->getOrElse([]) as $source) {
-            $contribution = $this->container->make($source);
-            $actions = array_merge($actions, $contribution->actionsFor($targetId));
+        foreach ($this->actionSourcesOf($parent) as $source) {
+            $actions = [...$actions, ...$this->actionsFrom($source, $targetId)];
         }
 
         if ($actions === []) {
@@ -167,5 +166,27 @@ final class ChildPageRegistry
     private static function byPosition(string $first, string $second): int
     {
         return $first::position() <=> $second::position();
+    }
+
+    /**
+     * @param  class-string<PageObject>  $parent
+     * @return list<class-string<PageActionSource>>
+     */
+    private function actionSourcesOf(string $parent): array
+    {
+        return Option::fromArraysValue($this->actionSources, $parent)->getOrElse([]);
+    }
+
+    /**
+     * The actions one source offers for the record, made from the current request's container.
+     *
+     * @param  class-string<PageActionSource>  $source
+     * @return list<PageActionData>
+     */
+    private function actionsFrom(string $source, string $targetId): array
+    {
+        $contribution = Container::getInstance()->make($source);
+
+        return $contribution->actionsFor($targetId);
     }
 }

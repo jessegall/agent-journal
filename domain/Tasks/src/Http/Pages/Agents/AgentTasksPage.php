@@ -27,7 +27,7 @@ final class AgentTasksPage extends AgentRecordsPageLayout
         return 10;
     }
 
-    protected static function recordList(): AgentRecordList
+    public static function recordList(): AgentRecordList
     {
         return self::listOf(AgentTasksList::class);
     }

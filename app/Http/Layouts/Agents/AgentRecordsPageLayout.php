@@ -7,8 +7,11 @@ namespace App\Http\Layouts\Agents;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Agents\Data\AgentRecordListData;
+use App\Http\Pages\Agents\Resolvers\AgentRecordsResolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Illuminate\Container\Container;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -28,18 +31,18 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
     }
 
     /**
-     * The page of the tab's list the address asks for, searched for its words; the first page of every record when it
-     * names none. Searching or reading on reloads only this.
+     * The page of the tab's list the request asks for, searched for its words; the first page of every record when it
+     * names none. Inertia's infinite scroll adds each next page to its items, and a search starts the list over.
+     *
+     * @var ScrollProp<mixed>|AgentItemPageData
      */
-    #[Computed]
-    public ClosureLazy|AgentItemPageData $records {
-        get => Lazy::closure(fn () => $this->recordPage());
-    }
+    #[Resolver(AgentRecordsResolver::class)]
+    public ScrollProp|AgentItemPageData $records;
 
     /**
      * The domain's record list the tab shows.
      */
-    abstract protected static function recordList(): AgentRecordList;
+    abstract public static function recordList(): AgentRecordList;
 
     public static function key(): string
     {
@@ -69,12 +72,5 @@ abstract class AgentRecordsPageLayout extends AgentShowPageLayout
     protected function tabComponent(): PageComponentData
     {
         return new PageComponentData(null, 'pages/agents/partials/AgentRecordTab');
-    }
-
-    private function recordPage(): AgentItemPageData
-    {
-        $search = $this->request->searchWords();
-
-        return static::recordList()->pageOf($this->request->targetId(), $search, $this->request->recordPage());
     }
 }

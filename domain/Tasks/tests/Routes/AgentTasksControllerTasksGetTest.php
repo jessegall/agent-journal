@@ -6,6 +6,7 @@ namespace Domain\Tasks\Tests\Routes;
 
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Http\Requests\Agents\AgentsRequest;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -64,6 +65,23 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_the_tab_s_records_say_where_their_page_sits_so_the_infinite_scroll_asks_for_the_next(): void
+    {
+        $this->journal->installInboxes()->owner()->installProfiles()->idleAgent('Reader');
+        $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Read the code')->task('Read the docs');
+        $this->assignTo('Reader', $tasks->taskCalled('Read the code')->assignmentIdentity());
+        $this->assignTo('Reader', $tasks->taskCalled('Read the docs')->assignmentIdentity());
+        $reader = $this->journal->agentCalled('Reader')->id;
+
+        $first = $this->actingAs($this->journal->ownerUser())->get(route('agents.tasks', ['agent' => $reader]));
+        $second = $this->actingAs($this->journal->ownerUser())->get(route('agents.tasks', ['agent' => $reader, 'page' => 2]));
+
+        $this->assertSame(
+            [[AgentsRequest::PAGE, null, null, 1], [AgentsRequest::PAGE, 1, null, 2]],
+            [$this->scrollOf($first->viewData('page')), $this->scrollOf($second->viewData('page'))],
+        );
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(TasksDomain::class);
@@ -83,5 +101,18 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
         $holder = $this->journal->agentCalled($agent)->assigneeIdentity();
 
         $this->journal->asOwner(new AssignRecordCommand($task, $holder));
+    }
+
+    /**
+     * The records' scroll metadata, which Inertia's assertable page leaves out, read from the page Inertia rendered.
+     *
+     * @param  array<string, mixed>  $page
+     * @return list<int|string|null>
+     */
+    private function scrollOf(array $page): array
+    {
+        $records = $page['scrollProps']['records'];
+
+        return [$records['pageName'], $records['previousPage'], $records['nextPage'], $records['currentPage']];
     }
 }

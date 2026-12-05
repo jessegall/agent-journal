@@ -2,8 +2,8 @@
 import type { Loader } from '@/framework/loaders';
 import type { ChatItemsInput, ChatItemsPageData, ChatInput, ChatCandidatesData, AgentPageCursorData, AgentPageData, FoldedChatsInput, AgentInput, SubagentsData, AgentProjectsData, RunInput, TerminalOutputData, EarlierOutputData, LaterOutputData } from './types/chat';
 import type { DocumentPanelInput, DocumentPanelData, ReportPanelInput, ReportPanelData } from './types/documents';
-import type { RequestLogPageInput, RequestLogPageData, ServiceLogInput, ServiceLogData } from './types/settings';
-import type { SearchInput, PaletteSearchData, SearchSourcesInput, PaletteSourcesData, NotificationPageInput, NotificationPage, NotificationChangesInput, NotificationChangePage, RecordMenuTargetData, RecordMenuReplyData } from './types/shell';
+import type { ServiceLogInput, ServiceLogData } from './types/settings';
+import type { NotificationPageInput, NotificationPage, NotificationChangesInput, NotificationChangePage, RecordMenuTargetData, RecordMenuReplyData } from './types/shell';
 import type { AgentTasksInput, TaskListView } from './types/tasks';
 import type { DraftQuestionsInput, DraftQuestionsData, DraftRepliesInput, DraftedRecordData, AgentToolCallsInput, AgentToolCallsData, AgentToolCallInput, AgentToolCallDetailData } from './types/web';
 
@@ -27,24 +27,9 @@ export const webAgentToolCall: Loader<AgentToolCallInput, AgentToolCallDetailDat
     replyKey: 'load_web_agent_tool_call',
 };
 
-export const settingsRequestLog: Loader<RequestLogPageInput, RequestLogPageData> = {
-    key: 'settings.request-log',
-    replyKey: 'load_settings_request_log',
-};
-
 export const settingsServiceLog: Loader<ServiceLogInput, ServiceLogData> = {
     key: 'settings.service-log',
     replyKey: 'load_settings_service_log',
-};
-
-export const shellSearch: Loader<SearchInput, PaletteSearchData> = {
-    key: 'shell.search',
-    replyKey: 'load_shell_search',
-};
-
-export const shellSearchSources: Loader<SearchSourcesInput, PaletteSourcesData> = {
-    key: 'shell.search-sources',
-    replyKey: 'load_shell_search_sources',
 };
 
 export const shellNotifications: Loader<NotificationPageInput, NotificationPage> = {
