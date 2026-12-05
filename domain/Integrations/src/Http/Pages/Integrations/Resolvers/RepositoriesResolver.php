@@ -21,7 +21,7 @@ use Inertia\ScrollMetadata;
  *
  * @implements ScrollPages<RepositoryPageData>
  */
-final class RepositoryPageResolver extends Resolver implements ScrollPages
+final class RepositoriesResolver extends Resolver implements ScrollPages
 {
     public function __construct(
         private readonly IntegrationsRequest $request,

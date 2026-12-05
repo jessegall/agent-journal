@@ -16,7 +16,7 @@ use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubAccountResolver;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubResolver;
-use Domain\Integrations\Http\Pages\Integrations\Resolvers\RepositoryPageResolver;
+use Domain\Integrations\Http\Pages\Integrations\Resolvers\RepositoriesResolver;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Illuminate\Support\Collection;
 use Inertia\DeferProp;
@@ -43,7 +43,7 @@ final class IntegrationsPage extends ListPageLayout
     public function __construct(
         #[Resolver(GithubResolver::class, live: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|GithubConnectionData|null $github,
-        #[Resolver(RepositoryPageResolver::class)]
+        #[Resolver(RepositoriesResolver::class)]
         public readonly DeferProp|ScrollProp|RepositoryPageData $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
         public readonly IntegrationsRequest $request,
