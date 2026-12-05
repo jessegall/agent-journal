@@ -17,14 +17,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin
 <header style="position: relative; height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 {{padLeft}}; border-bottom: 1px solid {{c.line}}; background: {{c.bg}}; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: {{c.text2}}">
 
   <sc-if value="{{isPhone}}" hint-placeholder-val="{{ false }}">
-    <button aria-label="Open the pages" style="width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {{c.text2}}">
+    <button aria-label="Pages" style="width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {{c.text2}}">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3ZM6.5 3v10M9.3 6.3 11 8 9.3 9.7"></path></svg>
     </button>
     <span style="font-weight: 500; color: {{c.text}}">Tasks</span>
   </sc-if>
 
   <sc-if value="{{isWide}}" hint-placeholder-val="{{ true }}">
-    <nav aria-label="Where you are" style="display: flex; align-items: center; gap: 8px; min-width: 0">
+    <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 8px; min-width: 0">
       <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: {{c.brand}}"></span>
       <span>Agent journal</span>
       <span aria-hidden="true" style="color: {{c.text4}}">/</span>
@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin
 
   <div role="group" aria-label="Actions" style="display: flex; align-items: center; gap: 8px">
     <sc-if value="{{isWide}}" hint-placeholder-val="{{ true }}">
-      <button aria-label="Project: Website" style="height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 7px; border: 1px solid {{c.border2}}; font-size: 12px; color: {{c.text2}}">
+      <button aria-label="Project" style="height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 7px; border: 1px solid {{c.border2}}; font-size: 12px; color: {{c.text2}}">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"></path></svg>
         Website
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="M5 6.5l3 3 3-3"></path></svg>
