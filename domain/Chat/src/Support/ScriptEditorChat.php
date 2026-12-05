@@ -54,13 +54,14 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
         ScriptEditorBinding $binding,
         string $start,
     ): ScriptEditorChatData {
+        $resource = $binding->asResource();
         $position = [
             'profile' => $profile->key,
-            'placement' => $binding->id,
+            'placement' => $resource->id,
         ];
 
-        $agent = $this->agents->visibleAgent($binding->agent_id);
-        $inbox = Inbox::findById($binding->inbox_id);
+        $agent = $this->agents->visibleAgent($resource->agentId);
+        $inbox = Inbox::findById($resource->inboxId);
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox, null);
@@ -78,9 +79,9 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
             $start,
             $replace,
             $remove,
-            $binding->stopped_at !== null,
+            $resource->stoppedAt !== null,
             $chat,
-            $binding->id,
+            $resource->id,
         );
     }
 }
