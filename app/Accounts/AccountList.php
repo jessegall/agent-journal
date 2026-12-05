@@ -55,7 +55,7 @@ final readonly class AccountList
         $accounts = $this->query()->limit(self::ADD_FORM_ACCOUNTS)->get()->all();
 
         return AccountListData::from([
-            'rows' => $this->recordsOf(array_values($accounts)),
+            'records' => $this->recordsOf(array_values($accounts)),
             'attempts' => SignInAttempt::findShown(),
             'methods' => $this->drivers->containerDrivers(),
         ]);

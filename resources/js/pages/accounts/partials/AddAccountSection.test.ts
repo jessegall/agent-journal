@@ -24,7 +24,7 @@ const { default: AddAccountSection } = await import("./AddAccountSection.vue");
 
 function part() {
     return mount(AddAccountSection, {
-        props: { addForm: { rows: [], methods: [], attempts: [] } } as never,
+        props: { addForm: { records: [], methods: [], attempts: [] } } as never,
     });
 }
 
@@ -34,12 +34,12 @@ describe("AddAccountSection", () => {
     });
 
     it("opens on the renewal of the account its page names, and on a new account for one it does not hold", () => {
-        const rows = [{ id: "account-1", driver: "claude-code" }];
+        const records = [{ id: "account-1", driver: "claude-code" }];
         const renewing = mount(AddAccountSection, {
-            props: { addForm: { rows, methods: [], attempts: [] }, renewed: "account-1" } as never,
+            props: { addForm: { records, methods: [], attempts: [] }, renewed: "account-1" } as never,
         });
         const unknown = mount(AddAccountSection, {
-            props: { addForm: { rows, methods: [], attempts: [] }, renewed: "elsewhere" } as never,
+            props: { addForm: { records, methods: [], attempts: [] }, renewed: "elsewhere" } as never,
         });
 
         expect([

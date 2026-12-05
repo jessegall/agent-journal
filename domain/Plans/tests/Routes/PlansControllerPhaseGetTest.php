@@ -34,7 +34,7 @@ final class PlansControllerPhaseGetTest extends GuardedRouteEntryTestCase
                 ->has('layout.items', 1)
                 ->where('target.title', 'Design')
                 ->where('target.totalTasks', 0)
-                ->has('target.tasks.rows', 0)
+                ->has('target.tasks.records', 0)
                 ->missing('target.checkReceipt')
                 ->missing('tab')
                 ->etc());

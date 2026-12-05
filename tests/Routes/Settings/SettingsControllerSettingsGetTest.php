@@ -26,7 +26,7 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', '')
                 ->where('groups.0.key', 'general')
-                ->where('groups.0.rows', fn ($records) => collect($records)->contains('key', 'display_name'))
+                ->where('groups.0.items', fn ($records) => collect($records)->contains('key', 'display_name'))
                 ->etc(),
         );
     }

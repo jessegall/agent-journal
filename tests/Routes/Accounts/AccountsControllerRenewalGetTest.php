@@ -27,7 +27,7 @@ final class AccountsControllerRenewalGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(AccountsPageLayout::COMPONENT)
                 ->where('renewed', $work->id)
-                ->has('addForm.rows', 1)
+                ->has('addForm.records', 1)
                 ->missing('target')
                 ->etc());
     }

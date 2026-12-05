@@ -73,7 +73,7 @@ final readonly class PlanOutline
             'revision' => $phaseResource->revision,
             'isRevisionChanged' => $isRevisionChanged,
             'after' => (string) $after,
-            'rows' => $this->itemsOf(array_values($shown)),
+            'records' => $this->itemsOf(array_values($shown)),
             'nextAfter' => $this->nextAfter($page, $shown),
         ]);
     }

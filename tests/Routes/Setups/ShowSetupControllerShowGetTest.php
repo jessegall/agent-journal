@@ -6,6 +6,7 @@ namespace Tests\Routes\Setups;
 
 use App\Http\Pages\ListPage\Enums\ItemMark;
 use App\Http\Pages\Setups\AccountsPage;
+use App\Http\Pages\Setups\RepositoryPage;
 use App\Http\Pages\Setups\WelcomePage;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
@@ -55,6 +56,20 @@ final class ShowSetupControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where('accountItems.0.key', $work->id)
                 ->where('accountItems.0.mark', ItemMark::Done->value)
                 ->has('addForm.methods')
+                ->etc(),
+        );
+    }
+
+    public function test_the_repository_step_offers_no_way_out_of_the_setup(): void
+    {
+        $run = $this->journal->welcomeRunAtRepository();
+
+        $address = route('setups.show', ['run' => $run->id]);
+
+        $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->component(RepositoryPage::COMPONENT)
+                ->has('githubAccount.isConnected')
+                ->missing('githubAccount.connectHref')
                 ->etc(),
         );
     }

@@ -40,7 +40,7 @@ vi.mock("@shared/loaders", () => ({
         reads.push({ key: loader.key, input });
 
         if (loader.key === "chat.subagent-chat") return { status: "ok", value: { entries: [], hasOlder: false } };
-        if (loader.key === "tasks.agent-tasks") return { status: "ok", value: { rows: heldTasks, total: 1, page: 1, lastPage: 1 } };
+        if (loader.key === "tasks.agent-tasks") return { status: "ok", value: { items: heldTasks, total: 1, page: 1, lastPage: 1 } };
 
         return { status: "ok", value: { children } };
     },

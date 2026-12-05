@@ -53,4 +53,19 @@ final class RepositoryAccountData extends Data
     {
         return new self(false, connectHref: $href, tokenAddress: $tokenAddress, handoverAddress: $handoverAddress);
     }
+
+    /**
+     * The same account with no page to manage it on, for a setup step that offers no way out but Skip and Back.
+     */
+    public function withoutConnectPage(): self
+    {
+        return new self(
+            $this->isConnected,
+            $this->login,
+            tokenAddress: $this->tokenAddress,
+            handoverAddress: $this->handoverAddress,
+            importAddress: $this->importAddress,
+            latestImport: $this->latestImport,
+        );
+    }
 }

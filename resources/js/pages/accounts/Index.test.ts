@@ -164,7 +164,7 @@ describe("the Accounts page", () => {
         const slotComponent = { owner: null, path: "pages/accounts/partials/AddAccountSection" };
         const view = mount(Accounts, {
             props: { layout: listPageLayout({ slotComponent }) },
-            attrs: { addForm: { rows: [], attempts: [], methods: [] } },
+            attrs: { addForm: { records: [], attempts: [], methods: [] } },
         });
         await flushPromises();
 

@@ -23,7 +23,7 @@ final readonly class TaskListViews
         $lastPage = max(1, (int) ceil($page->total / $page->page->size));
 
         return TaskListView::from([
-            'rows' => $items,
+            'items' => $items,
             'total' => $page->total,
             'page' => $page->page->number,
             'lastPage' => $lastPage,

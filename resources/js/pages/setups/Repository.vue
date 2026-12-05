@@ -29,7 +29,7 @@ function clonePicked(): void {
 
 <template>
     <SetupStepPageLayout :cursor="cursor" :layout="layout">
-        <div class="flex max-h-[50vh] w-full flex-col" data-setup-repository>
+        <div class="flex w-full flex-col" :class="{ 'h-[38vh]': githubAccount.isConnected }" data-setup-repository>
             <GithubWay v-model="picked" :account="githubAccount" @cli="chooseSetupStep(cursor, commandChoice)">
                 <template #heading />
             </GithubWay>

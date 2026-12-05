@@ -90,7 +90,7 @@ final class SettingsGroupsResolver extends Resolver
             'description' => $group->description,
             'isSwitched' => $isSwitched,
             'isOn' => $isOn,
-            'rows' => $group->settings,
+            'items' => $group->settings,
         ]);
     }
 
