@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sidebar with profile card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}
+</style>
+</helmet>
+<aside aria-label="Sidebar" style="position: relative; height: 100%; width: {{width}}; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.side}}; border-right: 1px solid {{c.line}}; padding: 12px 0; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: {{c.text2}}">
+
+  <sc-if value="{{isFull}}" hint-placeholder-val="{{ true }}">
+    <div style="position: relative; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 12px 16px; font-weight: 600; color: {{c.text}}; white-space: nowrap">
+      <span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; background: {{c.brand}}; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 2px; background: {{c.side}}"></span></span>
+      <span style="flex: 1">Agent journal</span>
+      <button onClick="{{toggleMini}}" aria-label="Collapse sidebar" style="width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {{c.text3}}; background: {{tipBg}}">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3ZM6.5 3v10M11 6.3 9.3 8l1.7 1.7"></path></svg>
+      </button>
+      <sc-if value="{{showTip}}" hint-placeholder-val="{{ false }}">
+        <span role="tooltip" style="position: absolute; left: 172px; top: 30px; z-index: 20; padding: 4px 8px; border-radius: 6px; background: {{c.raised}}; border: 1px solid {{c.border2}}; box-shadow: {{c.shadow}}; font-size: 12px; font-weight: 400; color: {{c.text}}; white-space: nowrap">Collapse sidebar</span>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isMini}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 10px">
+      <span aria-hidden="true" style="width: 16px; height: 16px; margin: 6px 0; border-radius: 4px; background: {{c.brand}}; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 2px; background: {{c.side}}"></span></span>
+      <button onClick="{{toggleMini}}" aria-label="Expand sidebar" title="Expand sidebar" style="width: 32px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: {{c.text3}}">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3ZM6.5 3v10M9.3 6.3 11 8 9.3 9.7"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <nav aria-label="Pages" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; padding: 0 8px">
+    <sc-for list="{{items}}" as="item" hint-placeholder-count="16">
+      <a href="#" aria-current="{{item.ariaCurrent}}" title="{{item.tip}}" style="position: relative; display: flex; align-items: center; gap: 9px; height: 32px; flex-shrink: 0; padding: 0 8px; border-radius: 7px; white-space: nowrap; background: {{item.bg}}; color: {{item.color}}; font-weight: {{item.weight}}">
+        <sc-if value="{{item.current}}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; left: -8px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: {{c.brand}}"></span>
+        </sc-if>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{item.d}}"></path></svg>
+        <sc-if value="{{isFull}}" hint-placeholder-val="{{ true }}">
+          <span style="flex: 1; overflow: hidden; text-overflow: ellipsis">{{item.label}}</span>
+        </sc-if>
+      </a>
+    </sc-for>
+  </nav>
+
+  <div style="border-top: 1px solid {{c.line}}; padding: 8px 8px 0; margin-top: 8px">
+    <sc-if value="{{isFull}}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{toggleMenu}}" aria-haspopup="menu" aria-expanded="{{menuOpenText}}" aria-label="Sam Rivers, account menu" style="width: 100%; height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 8px; border-radius: 7px; text-align: left; background: {{cardBg}}">
+        <span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: {{c.chip}}; color: {{c.text2}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; letter-spacing: 0.02em">SR</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25">
+          <span style="font-size: 13px; font-weight: 500; color: {{c.text}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Sam Rivers</span>
+          <span style="font-size: 12px; color: {{c.text3}}">Owner</span>
+        </span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="M5.5 6 8 3.5 10.5 6M5.5 10 8 12.5 10.5 10"></path></svg>
+      </button>
+      <p data-installed-version style="margin: 6px 0 0; padding: 0 8px; font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-size: 10.5px; color: {{c.text4}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">6bf9234</p>
+    </sc-if>
+    <sc-if value="{{isMini}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{toggleMenu}}" aria-haspopup="menu" aria-expanded="{{menuOpenText}}" aria-label="Sam Rivers, account menu" title="Sam Rivers" style="width: 32px; height: 32px; margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: {{cardBg}}">
+        <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; background: {{c.chip}}; color: {{c.text2}}; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600">SR</span>
+      </button>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+    <div role="menu" aria-label="Account" style="position: absolute; left: 8px; bottom: {{popBottom}}; z-index: 30; width: 248px; box-sizing: border-box; background: {{c.raised}}; border: 1px solid {{c.border2}}; border-radius: 9px; box-shadow: {{c.shadow}}; overflow: hidden; color: {{c.text2}}">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px">
+        <span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: {{c.chip}}; color: {{c.text2}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">SR</span>
+        <span style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0">
+          <span style="font-weight: 500; color: {{c.text}}">Sam Rivers</span>
+          <span style="font-size: 12px; color: {{c.text3}}">Owner of this journal</span>
+        </span>
+      </div>
+      <div style="border-top: 1px solid {{c.line}}; padding: 4px 4px">
+        <div style="padding: 6px 8px 2px; font-size: 10.5px; font-weight: 500; color: {{c.text3}}">Appearance</div>
+        <sc-for list="{{schemes}}" as="s" hint-placeholder-count="3">
+          <button role="menuitemradio" aria-checked="{{s.checkedText}}" onClick="{{s.pick}}" style="width: 100%; height: 28px; display: flex; align-items: center; gap: 9px; padding: 0 8px; border-radius: 6px; text-align: left; background: {{s.bg}}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="{{s.d}}"></path></svg>
+            <span style="flex: 1">{{s.label}}</span>
+            <sc-if value="{{s.checked}}" hint-placeholder-val="{{ false }}">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text}}"><path d="M3.8 8.3l2.6 2.6 5.8-6.1"></path></svg>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <div style="border-top: 1px solid {{c.line}}; padding: 4px 4px">
+        <button role="menuitem" style="width: 100%; height: 28px; display: flex; align-items: center; gap: 9px; padding: 0 8px; border-radius: 6px; text-align: left">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="M6.2 2.6H2.6v3.6M9.8 2.6h3.6v3.6M6.2 13.4H2.6V9.8M9.8 13.4h3.6V9.8"></path></svg>
+          <span style="flex: 1">Full screen</span>
+        </button>
+        <button role="menuitem" style="width: 100%; height: 28px; display: flex; align-items: center; gap: 9px; padding: 0 8px; border-radius: 6px; text-align: left">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.text3}}"><path d="M3 4h10a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5v-7A.5.5 0 0 1 3 4ZM5 6.6h.01M7 6.6h.01M9 6.6h.01M11 6.6h.01M5.5 9.4h5"></path></svg>
+          <span style="flex: 1">Keyboard shortcuts</span>
+          <kbd style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; color: {{c.text3}}; border: 1px solid {{c.border2}}; border-radius: 4px; padding: 0 5px; line-height: 16px">?</kbd>
+        </button>
+      </div>
+      <div style="border-top: 1px solid {{c.line}}; padding: 6px 8px">
+        <button role="menuitem" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; text-align: left; color: {{c.text}}">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 2.5h-3v11h3M10 5l3 3-3 3M13 8H6.5"></path></svg>
+          <span style="flex: 1">Sign out</span>
+        </button>
+      </div>
+    </div>
+  </sc-if>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mini":{"editor":"boolean","default":false},"menuOpen":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"showTip":{"editor":"boolean","default":false},"$preview":{"width":216,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+  }
+  renderVals() {
+    const light = { side: '#f6f5f3', bg: '#ffffff', raised: '#f7f6f4', hover: '#efedea', sel: '#e8e5e1', line: '#e9e6e2', border2: '#dcd8d3', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', text4: '#6f6962', brand: '#262422', chip: '#edeae6', shadow: '0 6px 20px rgba(20, 22, 30, 0.13)' };
+    const darkC = { side: '#0e0d0c', bg: '#141312', raised: '#1a1817', hover: '#201e1c', sel: '#252220', line: '#252220', border2: '#33302d', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', text4: '#9a948d', brand: '#e8e6e3', chip: '#282523', shadow: '0 8px 22px rgba(0, 0, 0, 0.5)' };
+    const c = this.props.dark ? darkC : light;
+    const mini = this.state.mini ?? this.props.mini ?? false;
+    const menuOpen = this.state.menuOpen ?? this.props.menuOpen ?? false;
+    const scheme = this.state.scheme ?? 'system';
+    const nav = [
+      ['Home', 'M2.5 7.5L8 2.75l5.5 4.75v6.25h-3.75v-4h-3.5v4H2.5V7.5Z'],
+      ['Chats', 'M2.5 3h11v7.5H8L5 13v-2.5H2.5z'],
+      ['Tasks', 'M2.25 8a5.75 5.75 0 1 0 11.5 0a5.75 5.75 0 1 0-11.5 0M5.6 8.1l1.7 1.7 3.2-3.5'],
+      ['Plans', 'M4 14V2.5M4 3h7.5l-1.5 2.75 1.5 2.75H4'],
+      ['Documents', 'M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3M6 8.5h4M6 11h4'],
+      ['Rules', 'M3 3.5h10M3 8h10M3 12.5h6'],
+      ['Reminders', 'M2.6 8a5.4 5.4 0 1 0 1.6-3.8M2.4 2.6v2.6H5M8 5.2V8l1.9 1.3'],
+      ['Sequences', 'M2 4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M2 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M3.5 5.5v5M6.5 4h7M6.5 12h7M6.5 8h5'],
+      ['Agents', 'M4 5.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2.5 13a3.5 3.5 0 0 1 7 0M10.5 3.8a2 2 0 0 1 0 3.4M11.5 9.8a3.5 3.5 0 0 1 2 3.2'],
+      ['Profiles', 'M1.8 3.2h12.4v9.6H1.8zM4.3 6.8a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M3.6 10.6c.4-.8 1.1-1.2 2-1.2s1.6.4 2 1.2M9.3 6.7h2.7M9.3 9.6h2.7'],
+      ['Scripts', 'M4 1.8h5.5L12.5 5v9.2H4V1.8ZM9.5 1.8V5h3M7 8.3 5.6 9.8 7 11.3M9.3 8.3l1.4 1.5-1.4 1.5'],
+      ['Integrations', 'M2.5 3h11v7.5h-11zM1.5 13h13M8 5v3M6.5 6.5 8 8l1.5-1.5'],
+      ['Projects', 'M2 4.2h4l1.2 1.5H14v7H2z'],
+      ['Skills', 'M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3ZM8 4.3v9.2'],
+      ['Accounts', 'M2.3 5.3a3 3 0 1 0 6 0a3 3 0 1 0-6 0M7.4 7.4l5.8 5.8m-2.7-2.7 1.7-1.7m0 3.4 1.7-1.7'],
+      ['Settings', 'M2.75 5h3.5M9.75 5h3.5M2.75 11h1.5M7.75 11h5.5M6.25 5a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0-3.5 0M4.25 11a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0-3.5 0'],
+    ];
+    const items = nav.map(([label, d]) => {
+      const current = label === 'Tasks';
+      return { label, d, current, ariaCurrent: current ? 'page' : undefined, tip: mini ? label : undefined, bg: current ? c.sel : 'transparent', color: current ? c.text : c.text3, weight: current ? 500 : 400 };
+    });
+    const schemeList = [
+      ['system', 'Follow the system', 'M2.5 3.5h11v7.5h-11zM6 13.5h4M8 11v2.5'],
+      ['light', 'Light', 'M5.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1'],
+      ['dark', 'Dark', 'M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6Z'],
+    ];
+    const schemes = schemeList.map(([key, label, d]) => ({ key, label, d, checked: scheme === key, checkedText: scheme === key ? 'true' : 'false', bg: scheme === key ? c.sel : 'transparent', pick: () => this.setState({ scheme: key }) }));
+    return {
+      c, items, schemes, menuOpen,
+      isMini: mini, isFull: !mini,
+      width: mini ? '48px' : '216px',
+      showTip: (this.props.showTip ?? false) && !menuOpen,
+      tipBg: this.props.showTip ? c.hover : 'transparent',
+      cardBg: menuOpen ? c.sel : 'transparent',
+      menuOpenText: menuOpen ? 'true' : 'false',
+      popBottom: mini ? '52px' : '86px',
+      toggleMenu: () => this.setState({ menuOpen: !menuOpen }),
+      toggleMini: () => this.setState({ mini: !mini, menuOpen: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

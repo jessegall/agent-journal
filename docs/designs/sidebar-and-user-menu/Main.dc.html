@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal shell, sidebar expanded</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;margin:0}
+</style>
+</helmet>
+<div style="width: 100%; height: 720px; display: flex; background: {{c.bg}}; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: {{c.text2}}; overflow: hidden">
+  <dc-import name="Sidebar" mini="{{mini}}" menu-open="{{menuOpen}}" dark="{{dark}}" show-tip="{{showTip}}" hint-size="{{sideWidth}},720px"></dc-import>
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="Topbar" variant="after" dark="{{dark}}" hint-size="100%,40px"></dc-import>
+    <main style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+      <div style="height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
+        <h1 style="margin: 0; font-size: 16px; font-weight: 600; color: {{c.text}}">Tasks</h1>
+        <span style="flex: 1"></span>
+        <button style="height: 24px; padding: 0 9px; border-radius: 7px; background: {{c.brand}}; color: {{c.onBrand}}; font-size: 12px">New task</button>
+      </div>
+      <div style="width: 460px; max-width: 100%; display: flex; flex-direction: column">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+          <div aria-hidden="true" style="height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
+            <span style="width: 16px; height: 16px; border-radius: 50%; border: 1.4px solid {{c.border3}}"></span>
+            <span style="display: flex; flex-direction: column; gap: 6px; flex: 1">
+              <span style="height: 8px; width: {{r.a}}; border-radius: 4px; background: {{c.chip}}"></span>
+              <span style="height: 6px; width: {{r.b}}; border-radius: 3px; background: {{c.hover}}"></span>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mini":{"editor":"boolean","default":false},"menuOpen":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"showTip":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = { bg: '#ffffff', hover: '#efedea', line: '#e9e6e2', border3: '#ccc7c1', chip: '#edeae6', text: '#1c1a18', text2: '#4a4540', brand: '#262422', onBrand: '#ffffff' };
+    const darkC = { bg: '#141312', hover: '#201e1c', line: '#252220', border3: '#3f3b37', chip: '#282523', text: '#e9e6e2', text2: '#b0aaa3', brand: '#e8e6e3', onBrand: '#100f0e' };
+    const dark = this.props.dark ?? false;
+    const mini = this.props.mini ?? false;
+    const widths = [['62%', '38%'], ['48%', '30%'], ['70%', '44%'], ['55%', '26%'], ['66%', '40%'], ['44%', '33%'], ['58%', '36%']];
+    return {
+      c: dark ? darkC : light,
+      dark, mini,
+      menuOpen: this.props.menuOpen ?? false,
+      showTip: this.props.showTip ?? true,
+      sideWidth: mini ? '48px' : '216px',
+      rows: widths.map(([a, b]) => ({ a, b })),
+    };
+  }
+}
+</script>
+</body>
+</html>

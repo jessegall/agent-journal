@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top bar, today and designed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1280px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 20px; background: #fbfaf9; font-family: 'Geist', -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: #4a4540">
+  <h1 style="margin: 0; font-size: 17px; font-weight: 600; color: #1c1a18">Top bar</h1>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #625c56">Today · marked: the two buttons that share one icon, and the name and power button that leave</h2>
+    <div style="border: 1px solid #e9e6e2; border-radius: 8px; overflow: hidden">
+      <dc-import name="Topbar" variant="before" hint-size="100%,40px"></dc-import>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #625c56">Designed · breadcrumb, project, search, commands, notifications, focus mode</h2>
+    <div style="border: 1px solid #e9e6e2; border-radius: 8px; overflow: hidden">
+      <dc-import name="Topbar" variant="after" hint-size="100%,40px"></dc-import>
+    </div>
+  </section>
+
+  <section style="display: flex; gap: 32px; align-items: flex-start">
+    <div style="width: 390px; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #625c56">Phone, under 760 px · the sidebar button opens the pages sheet</h2>
+      <div style="border: 1px solid #e9e6e2; border-radius: 8px; overflow: hidden">
+        <dc-import name="Topbar" variant="phone" hint-size="100%,40px"></dc-import>
+      </div>
+    </div>
+    <ul style="margin: 22px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45">
+      <li>Collapse sidebar moves into the sidebar's brand row, with its own sidebar icon and the tooltip "Collapse sidebar" / "Expand sidebar".</li>
+      <li>Commands keeps its place and gets the command icon, so no two buttons share a shape.</li>
+      <li>Colour scheme, full screen and keyboard shortcuts move into the user menu.</li>
+      <li>The user name and the power button leave the bar; sign out lives in the user menu.</li>
+    </ul>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":420}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
