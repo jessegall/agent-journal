@@ -27,19 +27,22 @@ final readonly class MessagePinReader
      */
     public function pinned(int $limit = MessagePin::DEFAULT_LIMIT): array
     {
+        $actor = $this->actors->actor();
         $pins = MessagePin::query()
-            ->ownedBy($this->actors->actor())
+            ->ownedBy($actor)
             ->newestPinnedFirst()
             ->limit(max(1, min($limit, MessagePin::LARGEST_LIMIT)))
             ->get();
 
+        $ids = $pins->pluck('message_id')->all();
+        $messages = Message::query()->inInboxesOf($actor)->whereKey($ids)->get()->keyBy('id');
         $views = [];
 
         foreach ($pins as $pin) {
-            try {
-                $views[] = $this->requireIn($pin->inbox_id, $pin->message_id);
-            } catch (MessageMissing) {
-                continue;
+            $message = $messages[$pin->message_id] ?? null;
+
+            if ($message !== null && $message->inbox_id === $pin->inbox_id) {
+                $views[] = MessageView::from(ShownMessage::of($message));
             }
         }
 

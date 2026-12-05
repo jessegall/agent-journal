@@ -28,7 +28,7 @@ final class JsonRpcId extends Dto
     {
         try {
             return JsonRpcId::from(json_decode($json, true, 512, JSON_THROW_ON_ERROR))->id;
-        } catch (JsonException|CannotCreateData|TypeError) {
+        } catch (JsonException|CannotCreateData|TypeError $invalidMessage) {
             return null;
         }
     }

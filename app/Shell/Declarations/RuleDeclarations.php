@@ -54,8 +54,8 @@ final readonly class RuleDeclarations
             $file = DeclarationFileText::from(json_decode($text, true, flags: JSON_THROW_ON_ERROR));
         } catch (JsonException $broken) {
             throw DeclarationInvalid::notJson($broken);
-        } catch (CannotCreateData|TypeError) {
-            return $this->readFile([]);
+        } catch (CannotCreateData|TypeError $malformed) {
+            throw DeclarationInvalid::invalidFile($malformed);
         }
 
         return $this->readFile(['declarations' => $file->declarations]);

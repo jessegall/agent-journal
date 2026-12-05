@@ -46,7 +46,7 @@ final class ProblemPage extends Dto
         try {
             $json = (string) base64_decode(strtr($cursor, '-_', '+/'), true);
             $fields = ProblemCursorData::from(json_decode($json, true, 3, JSON_THROW_ON_ERROR));
-        } catch (JsonException|CannotCreateData|TypeError) {
+        } catch (JsonException|CannotCreateData|TypeError $invalidCursor) {
             return self::first($list);
         }
 

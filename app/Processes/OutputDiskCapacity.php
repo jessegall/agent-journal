@@ -49,7 +49,7 @@ final readonly class OutputDiskCapacity
     {
         try {
             return Some::create($this->files->freeSpace(RootFolder::ProcessOutput));
-        } catch (RootFolderUnavailable) {
+        } catch (RootFolderUnavailable $unreadableOutputFolder) {
             return None::create();
         }
     }

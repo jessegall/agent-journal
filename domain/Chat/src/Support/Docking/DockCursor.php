@@ -58,7 +58,7 @@ final readonly class DockCursor
     {
         try {
             $location = DockCursorData::from(json_decode($encrypter->decryptString($token), true, 4, JSON_THROW_ON_ERROR));
-        } catch (DecryptException|JsonException|CannotCreateData) {
+        } catch (DecryptException|JsonException|CannotCreateData $invalidToken) {
             return None::create();
         }
 
