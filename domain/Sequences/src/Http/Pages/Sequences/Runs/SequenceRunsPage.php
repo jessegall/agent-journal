@@ -187,10 +187,8 @@ final class SequenceRunsPage extends ListPageLayout
         return $follower->text();
     }
 
-    private function itemOf(SequenceRun $model): ListPageItemData
+    private function itemOf(SequenceRun $run): ListPageItemData
     {
-        $run = SequenceRunItem::fromSequenceRun($model);
-
         $href = route('sequences.run', [
             'run' => $run->number,
             self::FOLLOWER_PARAMETER => $this->followerText(),
@@ -202,15 +200,15 @@ final class SequenceRunsPage extends ListPageLayout
     /**
      * Where a run stands: its sequence, and the step it is on or how it ended.
      */
-    private function standingOf(SequenceRunItem $run): string
+    private function standingOf(SequenceRun $run): string
     {
         if ($run->status !== SequenceRunStatus::Running) {
             return "{$run->name} · ".ucfirst($run->status->value);
         }
 
         $stepCount = count($run->steps);
-        $stepTitle = $run->steps[$run->currentStep - 1] ?? '';
+        $stepTitle = $run->currentStep();
 
-        return "{$run->name} · step {$run->currentStep} of {$stepCount} · {$stepTitle}";
+        return "{$run->name} · step {$run->current_step} of {$stepCount} · {$stepTitle}";
     }
 }

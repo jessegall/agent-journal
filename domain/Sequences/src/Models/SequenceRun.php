@@ -21,6 +21,7 @@ use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepEnded;
 use Domain\Sequences\Events\SequenceStepReached;
+use Domain\Sequences\Exceptions\SequenceRunInvalid;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Resources\SequenceRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $number
  * @property string|null $sequence_id
  * @property string $name
- * @property list<string> $steps
+ * @property non-empty-list<string> $steps
  * @property int $current_step
  * @property SequenceRunStatus $status
  * @property string|null $actor_type
@@ -81,35 +82,16 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     // ----------[ Constructors ]----------
 
     /**
-     * The runs newest first, by their number.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
-
-    /**
-     * The runs this actor follows, within a read already across owners.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function followedBy(Builder $query, ActorReference $actor): void
-    {
-        $query->where($query->qualifyColumn('actor_type'), $actor->type)
-            ->where($query->qualifyColumn('actor_id'), $actor->id);
-    }
-
-    /**
      * A run of the named steps, not started yet.
      *
-     * @param  list<string>  $steps
+     * @param  array<array-key, mixed>  $steps
      */
     public static function create(string $name, array $steps): self
     {
+        if (! self::hasInstructions($steps)) {
+            throw SequenceRunInvalid::steps();
+        }
+
         $run = new self();
         $run->name = $name;
         $run->steps = $steps;
@@ -125,6 +107,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
      */
     public function startFor(ActorReference $follower, string $sessionId): void
     {
+        self::resolveStepAt($this->steps, 1);
         $this->current_step = 1;
         $this->status = SequenceRunStatus::Running;
         $this->belongTo($follower);
@@ -138,21 +121,17 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
      */
     public function advance(): void
     {
+        $this->currentStep();
         $ended = $this->current_step;
 
-        if ($ended >= count($this->steps)) {
-            $this->status = SequenceRunStatus::Finished;
-            $this->saveAndAssert();
-            $this->raise(new SequenceStepEnded($this->id, $this->owningActor(), $ended));
-            $this->raise(new SequenceEnded($this->id, $this->owningActor(), $this->status));
+        if ($ended === count($this->steps)) {
+            $this->finish();
 
             return;
         }
 
-        $this->current_step++;
-        $this->saveAndAssert();
-        $this->raise(new SequenceStepEnded($this->id, $this->owningActor(), $ended));
-        $this->raise(new SequenceStepReached($this->id, $this->owningActor(), $this->current_step));
+        $next = $ended + 1;
+        $this->moveTo($next);
     }
 
     /**
@@ -160,6 +139,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
      */
     public function cancel(): void
     {
+        $this->currentStep();
         $this->status = SequenceRunStatus::Cancelled;
         $this->saveAndAssert();
         $this->raise(new SequenceEnded($this->id, $this->owningActor(), $this->status));
@@ -175,7 +155,70 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
         return SequenceRunResource::from($this);
     }
 
+    // ----------[ Answers ]----------
+
+    public function currentStep(): string
+    {
+        return self::resolveStepAt($this->steps, $this->current_step);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function finish(): void
+    {
+        $this->status = SequenceRunStatus::Finished;
+        $this->saveAndAssert();
+        $this->raise(new SequenceStepEnded($this->id, $this->owningActor(), $this->current_step));
+        $this->raise(new SequenceEnded($this->id, $this->owningActor(), $this->status));
+    }
+
+    private function moveTo(int $next): void
+    {
+        self::resolveStepAt($this->steps, $next);
+        $ended = $this->current_step;
+        $this->current_step = $next;
+        $this->saveAndAssert();
+        $this->raise(new SequenceStepEnded($this->id, $this->owningActor(), $ended));
+        $this->raise(new SequenceStepReached($this->id, $this->owningActor(), $next));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $steps
+     *
+     * @phpstan-assert-if-true non-empty-list<string> $steps
+     */
+    private static function hasInstructions(array $steps): bool
+    {
+        return $steps !== [] && array_is_list($steps) && array_all($steps, self::isInstruction(...));
+    }
+
+    /** @phpstan-assert-if-true string $instruction */
+    private static function isInstruction(mixed $instruction): bool
+    {
+        return is_string($instruction) && trim($instruction) !== '';
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * @param  array<array-key, mixed>  $steps
+     *
+     * @throws SequenceRunInvalid
+     */
+    public static function resolveStepAt(array $steps, int $position): string
+    {
+        if (! array_is_list($steps) || $position < 1 || $position > count($steps)) {
+            throw SequenceRunInvalid::step($position);
+        }
+
+        $instruction = $steps[$position - 1];
+
+        if (! self::isInstruction($instruction)) {
+            throw SequenceRunInvalid::step($position);
+        }
+
+        return $instruction;
+    }
 
     /**
      * The actors that follow runs, each once, for a caller that may read every owner's runs.
@@ -214,6 +257,21 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
 
     // ----------[ Scopes ]----------
 
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function followedBy(Builder $query, ActorReference $actor): void
+    {
+        $query->where($query->qualifyColumn('actor_type'), $actor->type)
+            ->where($query->qualifyColumn('actor_id'), $actor->id);
+    }
+
     /**
      * One row for each actor that follows a run, holding only who the actor is.
      *
@@ -224,4 +282,5 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     {
         $query->whereNotNull('actor_id')->select(['actor_type', 'actor_id'])->groupBy('actor_type', 'actor_id');
     }
+
 }

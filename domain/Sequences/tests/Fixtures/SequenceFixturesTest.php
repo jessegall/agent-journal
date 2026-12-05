@@ -9,6 +9,7 @@ use App\Agents\Models\AgentStackRecord;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\AdvanceSequence\AdvanceSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;
+use Domain\Sequences\Exceptions\SequenceRunInvalid;
 use Domain\Sequences\Tests\TestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\CommitsHookRecords;
@@ -43,6 +44,14 @@ final class SequenceFixturesTest extends TestCase
         $runs = $this->journal->owner()->fixtures(SequenceFixtures::class);
 
         $this->assertTrue($runs->createRun('Close', ['Read the brief.'])->is($runs->runCalled('Close')));
+    }
+
+    public function test_a_run_without_steps_is_refused_when_created(): void
+    {
+        $runs = $this->journal->owner()->fixtures(SequenceFixtures::class);
+        $this->expectExceptionObject(SequenceRunInvalid::steps());
+
+        $runs->createRun('Empty', []);
     }
 
     public function test_a_failed_push_leaves_the_run_unassigned_where_it_was(): void

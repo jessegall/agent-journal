@@ -46,6 +46,7 @@ final class FollowSequenceState extends AgentState implements DurableState, Fini
 
     public function __construct(SequenceRunStart $start)
     {
+        $start->run->currentStep();
         $this->runId = $start->run->id;
         $this->runNumber = $start->run->number;
         $this->steps = $start->run->steps;
@@ -93,6 +94,7 @@ final class FollowSequenceState extends AgentState implements DurableState, Fini
 
     public function onSequenceStepReached(SequenceStepReached $event): void
     {
+        SequenceRun::resolveStepAt($this->steps, $event->step);
         $this->currentStep = $event->step;
     }
 
@@ -108,7 +110,7 @@ final class FollowSequenceState extends AgentState implements DurableState, Fini
         return AgentText::of('sequences.step', [
             'run' => $this->runNumber,
             'step' => $this->currentStep,
-            'instruction' => $this->steps[$this->currentStep - 1],
+            'instruction' => SequenceRun::resolveStepAt($this->steps, $this->currentStep),
         ]);
     }
 }
