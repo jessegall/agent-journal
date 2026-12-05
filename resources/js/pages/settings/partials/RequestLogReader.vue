@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import SearchField from "@components/form/SearchField.vue";
 import { usePage } from "@inertiajs/vue3";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import Input from "@components/form/Input.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
 import { load, LoaderCancelled, settingsRequestLog, settingsRequestLogEntry } from "@shared/loaders";
@@ -144,7 +144,7 @@ watch(isPaused, readAgain);
         <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-4 pb-2">
             <SegmentedControl v-model="filters.statusClass" label="Status" :items="STATUS_CLASSES" />
             <Select v-model="filters.method" :options="METHODS" placeholder="Method" aria-label="Method" />
-            <Input v-model="filters.search" type="search" placeholder="Path or route" aria-label="Path or route" class="min-w-40 flex-1" />
+            <SearchField v-model="filters.search" inset label="Path or route" class="min-w-40 flex-1" />
             <Select v-model="filters.actorType" :options="ACTORS" placeholder="Actor" aria-label="Actor" />
             <Button variant="bordered" size="sm" :pressed="filters.isSlowOnly" @click="filters.isSlowOnly = !filters.isSlowOnly">
                 Slow only

@@ -49,7 +49,7 @@ describe("RepositoryPicker", () => {
         await flushPromises();
         expect(reads.at(-1)).toEqual({ page: 2, words: "" });
 
-        view.getComponent({ name: "ListSearch" }).vm.$emit("search", "notes");
+        view.getComponent({ name: "SearchField" }).vm.$emit("search", "notes");
         await flushPromises();
         expect(reads.at(-1)).toEqual({ page: 1, words: "notes" });
         expect(view.findAll("[data-repository]").map((row) => row.attributes("data-repository"))).toEqual(["octo-owner/notes"]);

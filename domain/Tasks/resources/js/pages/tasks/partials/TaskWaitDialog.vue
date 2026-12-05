@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import SearchField from "@components/form/SearchField.vue";
 import Stack from "@components/layout/Stack.vue";
 import Field from "@components/form/Field.vue";
-import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
@@ -122,13 +122,7 @@ function checkTask(): void {
             <p class="text-body text-text-2">{{ effect }}</p>
             <template v-if="change === 'add'">
                 <form class="flex gap-2" role="search" @submit.prevent="find">
-                    <Input
-                        v-model="search"
-                        type="search"
-                        aria-label="Find a task"
-                        placeholder="Find a task"
-                        class="flex-1"
-                    />
+                    <SearchField v-model="search" inset label="Find a task" class="flex-1" />
                     <Button type="submit" variant="bordered" size="small">Find</Button>
                 </form>
                 <ChoiceFieldset legend="Prerequisite">

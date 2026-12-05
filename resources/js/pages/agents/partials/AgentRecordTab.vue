@@ -3,7 +3,7 @@ import { router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import ListEndLoader from "@components/list/ListEndLoader.vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
-import ListSearch from "@components/list/ListSearch.vue";
+import SearchField from "@components/form/SearchField.vue";
 import type { AgentRecordListData, AgentItemPageData } from "@/generated/types/agents";
 import type { AgentPageTargetData, ListPageItemData } from "@/generated/types/core";
 
@@ -51,7 +51,14 @@ function search(searched: string): void {
 
 <template>
     <div class="flex flex-col gap-2" :data-agent-records="list.key">
-        <ListSearch :label="`Search ${list.label.toLowerCase()}`" :words="words" @search="search" />
+        <SearchField
+            v-model="words"
+            inset
+            :label="`Search ${list.label.toLowerCase()}`"
+            :search-delay="300"
+            data-list-search
+            @search="search"
+        />
         <template v-if="items.length === 0">
             <p class="px-1 py-3 text-small text-text-3" data-agent-records-empty>
                 {{ searching ? `Nothing matches "${words.trim()}"` : list.emptyNotice }}

@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import SearchField from "@components/form/SearchField.vue";
 import { Link, usePage } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
-import Input from "@components/form/Input.vue";
 import ListPager from "@components/list/ListPager.vue";
 import Select from "@components/form/Select.vue";
 import { useListQuery } from "@shared/useListQuery";
@@ -46,7 +46,7 @@ function sortBy(sort: RequestSort): void {
         <form class="flex flex-wrap items-end gap-2" @submit.prevent="visit({ search: words, page: null })">
             <label class="flex flex-col gap-1">
                 Exact operation
-                <Input v-model="words" type="search" maxlength="120" :invalid="errors.search !== undefined" />
+                <SearchField v-model="words" inset label="Exact operation" maxlength="120" :invalid="errors.search !== undefined" />
                 <template v-if="errors.search">
                     <span role="alert">{{ errors.search }}</span>
                 </template>

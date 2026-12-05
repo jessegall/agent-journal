@@ -2,7 +2,7 @@
 import { ref, watch } from "vue";
 import ListEndLoader from "@components/list/ListEndLoader.vue";
 import ListItem from "@components/list/ListItem.vue";
-import ListSearch from "@components/list/ListSearch.vue";
+import SearchField from "@components/form/SearchField.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { IntegrationsPage } from "@generated/types/integrations";
 
@@ -14,6 +14,7 @@ type RepositoryPageData = NonNullable<IntegrationsPage["repositories"]>;
  */
 const props = defineProps<{ page: RepositoryPageData }>();
 const emit = defineEmits<{ read: [page: number, words: string] }>();
+const searchWords = ref(props.page.words);
 
 const repositories = ref<RepositoryPageData["repositories"]>([]);
 const isLoading = ref(false);
@@ -36,7 +37,14 @@ function readNext(): void {
     <section class="space-y-2" data-github-repositories>
         <div class="flex items-center justify-between gap-3">
             <h3 class="font-medium">Repositories you can read</h3>
-            <ListSearch label="Search repositories" :words="page.words" @search="(words) => emit('read', 1, words)" />
+            <SearchField
+                v-model="searchWords"
+                inset
+                label="Search repositories"
+                :search-delay="300"
+                data-list-search
+                @search="(words) => emit('read', 1, words)"
+            />
         </div>
         <ul role="list" class="divide-y divide-border">
             <template v-for="repository in repositories" :key="repository.id">

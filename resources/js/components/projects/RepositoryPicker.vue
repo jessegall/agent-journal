@@ -3,7 +3,7 @@ import { onMounted, ref } from "vue";
 import ListEndLoader from "@components/list/ListEndLoader.vue";
 import ListBox from "@components/list/ListBox.vue";
 import ListItem from "@components/list/ListItem.vue";
-import ListSearch from "@components/list/ListSearch.vue";
+import SearchField from "@components/form/SearchField.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
@@ -75,7 +75,14 @@ function refuse(error: Error): void {
 
 <template>
     <Stack gap="tight" class="min-h-0 flex-1" data-repository-picker>
-        <ListSearch label="Search your repositories" :words="words" @search="search" />
+        <SearchField
+            v-model="words"
+            inset
+            label="Search your repositories"
+            :search-delay="300"
+            data-list-search
+            @search="search"
+        />
         <div class="min-h-0 flex-1 overflow-y-auto rounded-field border border-line">
             <ListBox label="Your repositories" size="bare">
                 <template v-for="repository in repositories" :key="repository.id">

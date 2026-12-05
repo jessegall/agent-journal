@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useSlots } from "vue";
+import { computed, ref, useSlots, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
@@ -7,7 +7,7 @@ import GroupLabel from "@components/list/GroupLabel.vue";
 import ListPager from "@components/list/ListPager.vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import ListReaderLayout from "@layouts/ListReaderLayout.vue";
-import ListSearch from "@components/list/ListSearch.vue";
+import SearchField from "@components/form/SearchField.vue";
 import PageFilters from "@components/list/PageFilters.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import PageViews from "@components/list/PageViews.vue";
@@ -43,6 +43,8 @@ const { visit } = useListQuery();
 
 // The parts of the layout the template draws, each by its own name.
 const listSearch = computed(() => props.layout.search);
+const searchWords = ref(listSearch.value?.words ?? "");
+watch(() => listSearch.value?.words, (words) => (searchWords.value = words ?? ""));
 const itemGroups = computed(() => {
     const groups = new Map<string | undefined, ListPageItemData[]>();
 
@@ -126,7 +128,15 @@ function search(words: string | null): void {
             <PageHeader :title="layout.title" :count="layout.total">
                 <template #actions>
                     <template v-if="listSearch?.label">
-                        <ListSearch :label="listSearch.label" :words="listSearch.words" @search="search" />
+                        <SearchField
+                            v-model="searchWords"
+                            inset
+                            :label="listSearch.label"
+                            :search-delay="300"
+                            class="w-50"
+                            data-list-search
+                            @search="search"
+                        />
                     </template>
                     <HeaderActions :actions="layout.actions" @dialog="openDialog" />
                 </template>
