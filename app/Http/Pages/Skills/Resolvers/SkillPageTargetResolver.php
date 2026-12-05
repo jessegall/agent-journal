@@ -14,6 +14,7 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
 use App\Skills\Models\DisabledSkill;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\ProfileSkill;
 use App\Support\MarkdownText;
 
@@ -45,7 +46,7 @@ final class SkillPageTargetResolver extends Resolver
     }
 
     /** @return list<SkillProfileAccess> */
-    private function profileAccessesFor(string $key): array
+    private function profileAccessesFor(SkillKey $key): array
     {
         $accesses = ProfileSkill::resolveAccessesTo($key);
 
