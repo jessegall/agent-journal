@@ -128,6 +128,7 @@ final class ChatServiceProvider extends ServiceProvider
     private function registerChildPages(): void
     {
         AgentShowPageLayout::registerChild(AgentChatsPage::class);
+        ChatPage::registerParentRoute(ChatPage::ROUTE);
         ChatPage::registerChild(ChatTerminalPage::class);
         ChatPage::registerChild(ChatActivityPage::class);
         AgentSheetPageLayout::registerChild(AgentTerminalSheetPage::class);

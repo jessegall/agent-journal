@@ -22,8 +22,8 @@ import ChosenAgent from "./ChosenAgent.vue";
  * the chat, such as an agent's terminal at its own address, sends its panel and the data it draws.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ chat: ChatWindowData; target?: ChatPageTargetData; panel?: ChatPanelData }>();
-const panelView = computed(() => (props.panel === undefined ? null : pageComponent(props.panel.component)));
+const props = defineProps<{ chat: ChatWindowData; target?: ChatPageTargetData; panel: ChatPanelData | null }>();
+const panelView = computed(() => (props.panel === null ? null : pageComponent(props.panel.component)));
 const isSplit = computed(() => panelView.value !== null || split.shown.value !== null);
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.

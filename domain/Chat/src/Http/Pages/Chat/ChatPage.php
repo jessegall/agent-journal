@@ -9,11 +9,15 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
+use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatSubagentsResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,6 +29,13 @@ class ChatPage extends PageObject implements ChildPageProvider
     use ProvidesChildPages;
 
     public const string COMPONENT = 'chat/Chat';
+
+    public const string ROUTE = 'chat.show';
+
+    #[Computed]
+    public ClosureLazy|ChatPanelData|null $panel {
+        get => Lazy::closure(fn () => null);
+    }
 
     public function __construct(
         #[Resolver(ChatWindowResolver::class, live: LiveEvents::AGENT_ACTIVITY)]

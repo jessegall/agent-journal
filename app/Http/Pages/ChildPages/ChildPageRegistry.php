@@ -25,6 +25,9 @@ final class ChildPageRegistry
      */
     private array $pagesByRoute = [];
 
+    /** @var array<string, class-string<ChildPageProvider>> */
+    private array $parentsByRoute = [];
+
     /**
      * @param  class-string<ChildPageProvider>  $parent
      * @param  class-string<ChildPage>  $child
@@ -35,6 +38,17 @@ final class ChildPageRegistry
         $this->pagesByRoute[$child::route()] = $child;
     }
 
+    /** @param class-string<ChildPageProvider> $parent */
+    public function registerParentRoute(string $parent, string $route): void
+    {
+        $this->parentsByRoute[$route] = $parent;
+    }
+
+    public function hasRoute(string $route): bool
+    {
+        return isset($this->pagesByRoute[$route]) || isset($this->parentsByRoute[$route]);
+    }
+
     /**
      * The child page the named route opens, if a child page is registered for it.
      *
@@ -43,6 +57,17 @@ final class ChildPageRegistry
     public function pageRoutedAs(string $routeName): Option
     {
         return Option::fromArraysValue($this->pagesByRoute, $routeName);
+    }
+
+    /**
+     * @param  class-string<ChildPage>  $child
+     * @return Option<class-string<ChildPageProvider>>
+     */
+    public function parentRoutedAs(string $route, string $child): Option
+    {
+        return Option::fromArraysValue($this->parentsByRoute, $route)->filter(
+            fn (string $parent) => in_array($child, $this->children[$parent] ?? [], true),
+        );
     }
 
     /**

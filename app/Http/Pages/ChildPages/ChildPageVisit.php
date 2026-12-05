@@ -10,11 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
- * A partial visit whose placeholder names the address shown, such as __child_page:/agents/7/sessions: to a child page of
- * the record shown, such as another tab of the same agent, only the child page's properties are read, less the lazy
- * ones the shown page has loaded already; any other visit is sent whole.
+ * A partial visit between pages of the same record reads the destination's properties less the lazy ones already loaded.
  */
 final readonly class ChildPageVisit
 {
@@ -31,37 +30,32 @@ final readonly class ChildPageVisit
     ) {}
 
     /**
-     * Fills the placeholder with the child page's properties when the address shown is a page of the same record,
-     * leaving out the lazy ones it has loaded; any other visit gets only the names it gave itself, or the whole page.
-     *
-     * @param  class-string<ChildPage>  $page
+     * Fills the placeholder with the properties needed on the destination route.
      */
-    public function restrictTo(Request $request, string $page): void
+    public function restrictTo(Request $request, string $route): void
     {
         $requested = RequestedProps::of($request);
 
         if (! $requested->holdsPlaceholder()) {
+            return;
+        }
+
+        if (! $this->childPages->hasRoute($route)) {
+            $requested->keepNamedProps();
+
             return;
         }
 
         $shownPage = $this->shownPageOf($request, $requested->shownAddress());
-        $childProperties = $this->childPropertiesFor($page, $shownPage);
-        $requested->fillPlaceholderWith($childProperties);
-    }
+        $properties = $this->propertiesFor($route, $shownPage);
 
-    /**
-     * Takes the placeholder out of a visit to a page that is no child page: it keeps only the props it named, or gets
-     * the whole page.
-     */
-    public function dropPlaceholder(Request $request): void
-    {
-        $requested = RequestedProps::of($request);
+        if ($properties->isEmpty()) {
+            $requested->keepNamedProps();
 
-        if (! $requested->holdsPlaceholder()) {
             return;
         }
 
-        $requested->fillPlaceholderWith([]);
+        $requested->fillPlaceholderWith($properties->get());
     }
 
     /**
@@ -81,22 +75,49 @@ final readonly class ChildPageVisit
     }
 
     /**
-     * The child page's properties less the lazy ones the shown page has loaded; none when no page of the record is
-     * shown.
-     *
-     * @param  class-string<ChildPage>  $page
      * @param  Option<class-string<ChildPage>>  $shownPage
-     * @return list<string>
+     * @return Option<list<string>>
      */
-    private function childPropertiesFor(string $page, Option $shownPage): array
+    private function propertiesFor(string $route, Option $shownPage): Option
     {
         if ($shownPage->isEmpty()) {
-            return [];
+            return None::create();
         }
 
-        $loaded = $this->properties->loadedBy($shownPage->get());
+        $shown = $shownPage->get();
+        $destination = $this->destinationProperties($route, $shown);
 
-        return array_values(array_diff($this->properties->sentBy($page), $loaded));
+        return $destination->map(fn (array $props) => $this->withoutLoaded($props, $shown));
+    }
+
+    /**
+     * @param  class-string<ChildPage>  $shown
+     * @return Option<list<string>>
+     */
+    private function destinationProperties(string $route, string $shown): Option
+    {
+        $child = $this->childPages->pageRoutedAs($route);
+
+        if ($child->isDefined()) {
+            return new Some($this->properties->sentBy($child->get()));
+        }
+
+        $parent = $this->childPages->parentRoutedAs($route, $shown);
+
+        return $parent->map($this->properties->sentByParent(...));
+    }
+
+    /**
+     * @param  list<string>  $properties
+     * @param  class-string<ChildPage>  $shown
+     * @return list<string>
+     */
+    private function withoutLoaded(array $properties, string $shown): array
+    {
+        $loaded = $this->properties->loadedBy($shown);
+        $missing = array_diff($properties, $loaded);
+
+        return array_values($missing);
     }
 
     /**

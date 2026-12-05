@@ -27,6 +27,7 @@ use Domain\Chat\Http\Controllers\SetAgentDispatchController;
 use Domain\Chat\Http\Controllers\StartAgentChatController;
 use Domain\Chat\Http\Controllers\StartScriptEditorChatController;
 use Domain\Chat\Http\Controllers\UndockController;
+use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group(function (): void {
@@ -39,7 +40,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
     Route::get('chats/{chat}', [ChatController::class, 'chat'])
-        ->name('chat.show')
+        ->name(ChatPage::ROUTE)
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
     // A chat with one of its agents' pages open beside it: each a child page of the chat at its own address.
