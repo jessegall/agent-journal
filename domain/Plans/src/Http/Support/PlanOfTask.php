@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plans\Support;
+namespace Domain\Plans\Http\Support;
 
-use App\Records\Contracts\RecordHolderLabel;
+use App\Http\Contracts\RecordHolderLabel;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Phase;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Console\Commands\CheckPipelinesCommand;
+use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Processes\Repositories\ProcessRunRepository;
-use App\Sharing\Queries\ShareStatusQuery;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\FolderType;
 use Tests\Architecture\Support\LayoutRoots;
@@ -141,13 +141,13 @@ final class FolderLayoutTest extends TestCase
     public function test_repository_and_query_folders_require_their_role(): void
     {
         $repositoryFolder = FolderType::ofFile(app_path('Processes/Repositories/ProcessRunRepository.php'));
-        $queryFolder = FolderType::ofFile(app_path('Sharing/Queries/ShareStatusQuery.php'));
+        $queryFolder = FolderType::ofFile(app_path('Processes/Queries/RunNotificationTargetQuery.php'));
 
         $this->assertSame(FolderType::Repositories, $repositoryFolder);
         $this->assertSame(FolderType::Queries, $queryFolder);
         $this->assertNull($repositoryFolder->requirementNotMetBy(Reflector::of(ProcessRunRepository::class)));
-        $this->assertNull($queryFolder->requirementNotMetBy(Reflector::of(ShareStatusQuery::class)));
-        $this->assertNotNull($repositoryFolder->requirementNotMetBy(Reflector::of(ShareStatusQuery::class)));
+        $this->assertNull($queryFolder->requirementNotMetBy(Reflector::of(RunNotificationTargetQuery::class)));
+        $this->assertNotNull($repositoryFolder->requirementNotMetBy(Reflector::of(RunNotificationTargetQuery::class)));
         $this->assertNotNull($queryFolder->requirementNotMetBy(Reflector::of(ProcessRunRepository::class)));
     }
 

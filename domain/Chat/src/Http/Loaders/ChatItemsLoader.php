@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Loaders;
 
 use Domain\Chat\Data\ChatItemsInput;
 use Domain\Chat\Data\ChatItemsPageData;
-use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Http\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatCatalogue;
 
 /**

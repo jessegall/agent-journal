@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\UseItem;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
@@ -17,7 +24,7 @@ use Tests\Support\ScanCache\ParsedFile;
  * What one file declares and names, for finding a service only HTTP code uses: each concrete class with whether it
  * is HTTP code and which of its methods return an HTTP response, and each class the file's code names.
  *
- * @implements FileScan<array{kind: string, class: string, line: int, isHttp: bool, returnsResponse: bool}>
+ * @implements FileScan<array{kind: string, class: string, line: int, isHttp: bool, returnsResponse: bool, contracts: list<string>, isWiring: bool}>
  */
 final readonly class HttpOnlyServiceScan implements FileScan
 {
@@ -25,7 +32,7 @@ final readonly class HttpOnlyServiceScan implements FileScan
 
     public function key(): string
     {
-        return 'http-only-services-2';
+        return 'http-only-services-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -35,23 +42,36 @@ final readonly class HttpOnlyServiceScan implements FileScan
         $isHttp = $namespace?->name !== null && in_array('Http', $namespace->name->getParts(), true);
         $results = [];
 
-        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
-            if ($class->isAbstract() || $class->namespacedName === null) {
+        foreach ($finder->find($file->statements, self::isDeclaration(...)) as $class) {
+            assert($class instanceof Class_ || $class instanceof Interface_);
+            $name = $class->namespacedName ?? null;
+
+            if ($name === null) {
                 continue;
             }
 
             $results[] = [
-                'kind' => 'declares',
-                'class' => $class->namespacedName->toString(),
+                'kind' => $class instanceof Interface_ ? 'interface' : 'class',
+                'class' => $name->toString(),
                 'line' => $class->getStartLine(),
                 'isHttp' => $isHttp,
                 'returnsResponse' => array_any($class->getMethods(), self::returnsResponse(...)),
+                'contracts' => $class instanceof Class_ ? array_map(fn (Name $name) => $name->toString(), $class->implements) : [],
+                'isWiring' => false,
             ];
         }
 
         foreach ($finder->find($file->statements, self::isNamedClass(...)) as $name) {
             assert($name instanceof Name);
-            $results[] = ['kind' => 'names', 'class' => $name->toString(), 'line' => $name->getStartLine(), 'isHttp' => $isHttp, 'returnsResponse' => false];
+            $results[] = [
+                'kind' => 'names',
+                'class' => $name->toString(),
+                'line' => $name->getStartLine(),
+                'isHttp' => $isHttp,
+                'returnsResponse' => false,
+                'contracts' => [],
+                'isWiring' => self::isBinding($name),
+            ];
         }
 
         return $results;
@@ -59,7 +79,33 @@ final readonly class HttpOnlyServiceScan implements FileScan
 
     private static function isNamedClass(Node $node): bool
     {
-        return $node instanceof Name && ! $node->getAttribute('parent') instanceof Namespace_;
+        if (! $node instanceof Name) {
+            return false;
+        }
+
+        $parent = $node->getAttribute('parent');
+
+        return ! $parent instanceof Namespace_ && ! $parent instanceof UseItem
+            && ! ($parent instanceof Class_ && in_array($node, $parent->implements, true));
+    }
+
+    private static function isDeclaration(Node $node): bool
+    {
+        return $node instanceof Interface_ || ($node instanceof Class_ && ! $node->isAbstract());
+    }
+
+    private static function isBinding(Name $name): bool
+    {
+        $reference = $name->getAttribute('parent');
+        $argument = $reference instanceof ClassConstFetch ? $reference->getAttribute('parent') : null;
+        $call = $argument instanceof Arg ? $argument->getAttribute('parent') : null;
+
+        return $call instanceof MethodCall
+            && $call->var instanceof PropertyFetch
+            && $call->var->name instanceof Identifier
+            && $call->var->name->toString() === 'app'
+            && $call->name instanceof Identifier
+            && in_array($call->name->toString(), ['bind', 'bindIf', 'singleton', 'singletonIf', 'scoped', 'scopedIf', 'alias'], true);
     }
 
     private static function returnsResponse(ClassMethod $method): bool

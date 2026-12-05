@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Repositories\Support;
+namespace Domain\Chat\Http\Support;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;

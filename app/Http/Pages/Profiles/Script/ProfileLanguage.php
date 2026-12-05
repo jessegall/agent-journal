@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Readers;
+namespace App\Http\Pages\Profiles\Script;
 
 use App\Processes\Readers\Dtos\RegisteredKeyword;
 use App\Profiles\Data\ProfileLanguageData;
@@ -14,7 +14,6 @@ use App\Scripts\ScriptCatalogue;
 use App\Scripts\ScriptChecker;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
-use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedParameter;
 
@@ -22,7 +21,7 @@ use App\Support\Reflection\ReflectedParameter;
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every
  * editor with no change to the editor.
  */
-final readonly class ProfileLanguage implements ProfileLanguageContract
+final readonly class ProfileLanguage
 {
     public function __construct(
         private ScriptKeywordRegistry $keywords,

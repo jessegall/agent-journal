@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Sessions\Contracts;
+namespace App\Http\Pages\Profiles\Contracts;
 
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\Data\ProfileRuleGroups;

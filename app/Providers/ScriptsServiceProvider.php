@@ -8,7 +8,6 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Processes\Contracts\StopPlanner;
-use App\Processes\Readers\ProfileLanguage;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
@@ -27,7 +26,6 @@ use App\Scripts\ScriptCompilation;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Scripts\ScriptStopPreparation;
-use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
 use App\Shell\Enums\SyntaxForm;
 use App\Support\Objects\WorkspaceScriptObject;
 use Illuminate\Support\ServiceProvider;
@@ -46,7 +44,6 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
         $this->app->bind(ScriptCheckerContract::class, ScriptChecker::class);
         $this->app->bind(StopPlanner::class, ScriptStopPreparation::class);
-        $this->app->bind(ProfileLanguageContract::class, ProfileLanguage::class);
     }
 
     public function boot(

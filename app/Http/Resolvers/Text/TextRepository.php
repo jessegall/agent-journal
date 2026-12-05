@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Records\Repositories;
+namespace App\Http\Resolvers\Text;
 
 use App\Records\Contracts\RecordRepository;
 use App\Records\Data\TextSections;
@@ -10,7 +10,6 @@ use App\Records\Data\TextVersionSummary;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Exceptions\TextSelectionRefused;
 use App\Records\Reads\Contracts\TextContent;
-use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextExcerpt;
 use App\Support\Data\TextSelection;
@@ -21,7 +20,7 @@ use App\Support\Text\Dtos\TextVersion;
 /**
  * Reads a record's text through the record: it is authorized first, then only the version asked for is loaded.
  */
-final readonly class TextRepository implements TextResolverContract
+final readonly class TextRepository
 {
     public function __construct(private RecordRepository $records) {}
 

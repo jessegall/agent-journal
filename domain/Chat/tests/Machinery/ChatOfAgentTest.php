@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery;
 
 use App\Http\Pages\ListPage\Data\PageActionData;
-use Domain\Chat\Support\ChatOfAgent;
+use Domain\Chat\Http\Support\ChatOfAgent;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;

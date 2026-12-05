@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Records\Reads\Contracts\TextRepository;
+use App\Http\Resolvers\Text\TextRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
 use Domain\Comments\Contracts\CommentRepository;

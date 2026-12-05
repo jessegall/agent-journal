@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Resolvers;
 
+use App\Http\Resolvers\Text\TextRepository;
 use App\Records\Contracts\RecordRepository;
-use App\Records\Reads\Contracts\TextRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Domain\Comments\Contracts\CommentRepository;

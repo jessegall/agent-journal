@@ -13,9 +13,7 @@ use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\ProjectCheckouts as ProjectCheckoutsContract;
-use App\Projects\Contracts\ProjectChoices as ProjectChoicesContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
-use App\Projects\Contracts\ProjectItemLabel as ProjectRowLabelContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\CurrentProject;
@@ -23,9 +21,7 @@ use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\ProjectCheckouts;
 use App\Projects\Project\ProjectWorktreeService;
-use App\Projects\ProjectChoices;
 use App\Projects\ProjectDestination;
-use App\Projects\ProjectItemLabel;
 use App\Projects\ProjectJoinValidator;
 use App\Projects\Support\NoRepositoryAccounts;
 use App\Projects\Support\ProjectExportAttemptRetention;
@@ -69,7 +65,6 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     private function bindProjectAccess(): void
     {
-        $this->app->bind(ProjectChoicesContract::class, ProjectChoices::class);
         $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckouts::class);
         $this->app->scoped(ProjectsResolver::class);
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
@@ -78,7 +73,6 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     private function bindProjectPresentation(): void
     {
-        $this->app->bind(ProjectRowLabelContract::class, ProjectItemLabel::class);
         $this->app->bindIf(RepositoryAccounts::class, NoRepositoryAccounts::class);
         $this->app->bind(AgentProjects::class, AgentProjectService::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);

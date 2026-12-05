@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Agents;
 
-use App\Access\Contracts\StartProfileAdmission;
 use App\Agents\AgentContext;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Agents\Models\AgentSession;

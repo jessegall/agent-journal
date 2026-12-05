@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Support;
+namespace Domain\Chat\Http\Support;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
@@ -12,6 +12,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
+use Domain\Chat\Support\ChatCatalogue;
 
 /**
  * The viewer's chat with an agent opens on that chat's own page; its other ways open the agent's terminal or recent

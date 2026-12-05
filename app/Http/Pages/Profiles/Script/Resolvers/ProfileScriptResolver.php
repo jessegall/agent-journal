@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Script\Resolvers;
 
+use App\Http\Pages\Profiles\Script\ProfileLanguage;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileScriptData;
-use App\Sessions\Contracts\ProfileLanguage;
 
 /**
  * The script of the profile the page names, read after the page first shows: its draft and the language the editor

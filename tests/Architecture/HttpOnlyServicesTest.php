@@ -14,7 +14,9 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class HttpOnlyServicesTest extends TestCase
 {
-    private const string NOT_SERVICES = '/\\\\(Data|Dtos|Resources|Models|Enums|Exceptions|Commands|Events|Listeners|Providers|Contracts|Attributes|Mcp|Console|States|Jobs|Facades|Pipelines)\\\\|(Data|Dto|Resource|Exception|Command|Handler|Event|Listener|Provider|Tool|Policy|Domain|Pipeline)$/';
+    private const string REMOVE_INTERFACE = 'Consider removing the interface and use the implementation directly.';
+
+    private const string NOT_SERVICES = '/\\\\(Data|Dtos|Resources|Models|Enums|Exceptions|Commands|Events|Listeners|Providers|Attributes|Mcp|Console|States|Jobs|Facades|Pipelines)\\\\|(Data|Dto|Resource|Exception|Command|Handler|Event|Listener|Provider|Tool|Policy|Domain|Pipeline)$/';
 
     #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_service_outside_http_is_used_only_by_http_code(): void
@@ -28,9 +30,16 @@ final class HttpOnlyServicesTest extends TestCase
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
+            'tests/Fixtures/HttpOnlyServices/Contracts/ListedTitles.php:7',
+            'tests/Fixtures/HttpOnlyServices/Support/ListedTitles.php:9',
             'tests/Fixtures/HttpOnlyServices/Support/NoteOpener.php:12',
             'tests/Fixtures/HttpOnlyServices/Support/NoteOpener.php:20',
         ], $locations);
+
+        $this->assertStringContainsString(
+            self::REMOVE_INTERFACE,
+            $faults[0],
+        );
     }
 
     /**
@@ -51,15 +60,26 @@ final class HttpOnlyServicesTest extends TestCase
     {
         $declared = [];
         $users = [];
+        $implementations = [];
 
         foreach (ScanCache::findingsInFolders(new HttpOnlyServiceScan(), $folders) as $path => $results) {
             $file = str_replace(base_path().'/', '', $path);
 
             foreach ($results as $result) {
-                if ($result['kind'] === 'declares') {
-                    $declared[$result['class']] = [...$result, 'file' => $file];
-                } else {
-                    $users[$result['class']][$file] = $result['isHttp'];
+                $class = $result['class'];
+
+                if ($result['kind'] === 'names') {
+                    if (! $result['isWiring']) {
+                        $users[$class][$file] = $result['isHttp'];
+                    }
+
+                    continue;
+                }
+
+                $declared[$class] = [...$result, 'file' => $file];
+
+                foreach ($result['contracts'] as $contract) {
+                    $implementations[$contract][] = $class;
                 }
             }
         }
@@ -67,7 +87,14 @@ final class HttpOnlyServicesTest extends TestCase
         $faults = [];
 
         foreach ($declared as $class => $declaration) {
-            $fault = $this->faultOf($class, $declaration, $users[$class] ?? []);
+            $classUsers = $users[$class] ?? [];
+
+            foreach ($declaration['contracts'] as $contract) {
+                $classUsers = array_replace($classUsers, $users[$contract] ?? []);
+            }
+
+            $count = count($implementations[$class] ?? []);
+            $fault = $this->faultOf($class, $declaration, $classUsers, $count);
 
             if ($fault !== null) {
                 $faults[] = "{$declaration['file']}:{$declaration['line']}\t{$class}: {$fault}";
@@ -80,10 +107,10 @@ final class HttpOnlyServicesTest extends TestCase
     }
 
     /**
-     * @param  array{isHttp: bool, returnsResponse: bool, file: string}  $declaration
+     * @param  array{kind: string, isHttp: bool, returnsResponse: bool, file: string}  $declaration
      * @param  array<string, bool>  $users  each file that names the class, with whether it is HTTP code
      */
-    private function faultOf(string $class, array $declaration, array $users): string|null
+    private function faultOf(string $class, array $declaration, array $users, int $implementations): string|null
     {
         if ($declaration['isHttp'] || preg_match(self::NOT_SERVICES, $class) === 1) {
             return null;
@@ -94,8 +121,15 @@ final class HttpOnlyServicesTest extends TestCase
         }
 
         unset($users[$declaration['file']]);
-        $isHttpOnly = $users !== [] && ! in_array(false, $users, true);
 
-        return $isHttpOnly ? 'only HTTP code uses it' : null;
+        if ($users === [] || in_array(false, $users, true)) {
+            return null;
+        }
+
+        if ($declaration['kind'] === 'interface' && ($implementations === 1 || count($users) === 1)) {
+            return 'only HTTP code uses it. '.self::REMOVE_INTERFACE;
+        }
+
+        return 'only HTTP code uses it';
     }
 }

@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Support;
+namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Http\Pages\Profiles\Script\Contracts\ScriptEditorConversationContribution;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Profiles\Contracts\ScriptEditorConversationContribution;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\ScriptEditorBinding;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
-use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Support\AgentChatSummary;
+use Domain\Chat\Support\ChatAgents;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Spatie\LaravelData\Optional;
 

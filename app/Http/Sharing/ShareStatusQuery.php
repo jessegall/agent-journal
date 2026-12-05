@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Sharing\Queries;
+namespace App\Http\Sharing;
 
-use App\Sharing\Contracts\ShareStatusQuery as ShareStatusResolverContract;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareMember;
 use App\Support\Data\RecordIdentity;
@@ -13,7 +12,7 @@ use App\Support\Data\RecordIdentity;
  * Reads whether a record is public from the live shares: as their root, or as an approved member of their current
  * scope.
  */
-final readonly class ShareStatusQuery implements ShareStatusResolverContract
+final readonly class ShareStatusQuery
 {
     public function isPubliclyShared(RecordIdentity $record): bool
     {

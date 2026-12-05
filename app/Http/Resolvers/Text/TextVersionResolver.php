@@ -8,7 +8,6 @@ use App\Http\Pages\Resolver;
 use App\Http\Requests\Text\TextVersionRequest;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Data\TextVersionSummary;
-use App\Records\Reads\Contracts\TextRepository;
 
 /**
  * The requested version of a record's text, the newest when the request names none.

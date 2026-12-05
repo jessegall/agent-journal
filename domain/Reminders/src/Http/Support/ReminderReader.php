@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Reminders\Repositories\Support;
+namespace Domain\Reminders\Http\Support;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Exceptions\ActorNotAllowed;

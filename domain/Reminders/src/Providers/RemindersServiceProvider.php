@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Providers;
 
+use Domain\Reminders\Http\Support\ReminderReader;
 use Domain\Reminders\Models\Reminder;
-use Domain\Reminders\Repositories\Support\ReminderReader;
 use Illuminate\Support\ServiceProvider;
 
 /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Records\Contracts;
+namespace App\Http\Contracts;
 
 use App\Support\Data\RecordIdentity;
 

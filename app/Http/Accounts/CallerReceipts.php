@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Bus;
+namespace App\Http\Accounts;
 
-use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
 use App\Bus\Dtos\ReceiptResult;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
@@ -12,7 +11,7 @@ use App\Shell\ReceiptCallers;
 /**
  * The current caller's receipts from the command receipts table, read as the bus receipts the command.
  */
-final readonly class CallerReceipts implements CallerReceiptsContract
+final readonly class CallerReceipts
 {
     public function __construct(private ReceiptCallers $callers) {}
 

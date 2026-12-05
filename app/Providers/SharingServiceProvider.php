@@ -15,9 +15,7 @@ use App\Http\Pages\Share\ShareAuditPage;
 use App\Http\Pages\Share\ShareDetailsPage;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sharing\Contracts\ShareGatewayProvider;
-use App\Sharing\Contracts\ShareStatusQuery as ShareStatusResolverContract;
 use App\Sharing\Policies\SharingPolicy;
-use App\Sharing\Queries\ShareStatusQuery;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
 use App\Sharing\Support\OwnerSharePolicy;
@@ -39,7 +37,6 @@ final class SharingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(ShareResolver::class);
-        $this->app->bind(ShareStatusResolverContract::class, ShareStatusQuery::class);
         $this->app->singleton(ShareGatewayRegistry::class);
 
         $this->app->bind(SharePolicy::class, OwnerSharePolicy::class);

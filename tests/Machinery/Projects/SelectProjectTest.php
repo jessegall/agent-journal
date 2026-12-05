@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Projects;
+namespace Tests\Machinery\Projects;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Access\Dtos\InboxMemberAuthority;
@@ -11,25 +11,29 @@ use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Http\Exceptions\ProjectUnavailable;
 use App\Http\Middleware\Web\SelectProject;
+use App\Http\Pages\Projects\ProjectChoices;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
-use App\Projects\Contracts\ProjectChoices;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Projects\BuildsCurrentProject;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
 
 /**
  * The eight inputs of a browser's project choice: the header, the query, both agreeing, both disagreeing, a malformed
  * id, a project not listed, a guest's choice and no choice, each with its one answer.
  */
+#[TestsMachinery(SelectProject::class)]
 final class SelectProjectTest extends TestCase
 {
     use BuildsCurrentProject;
+    use RefreshHookDatabase;
 
-    public const string LISTED = '01jd8x0g9m3qz6v4k2t7r5w1cc';
+    private string $listed;
 
     private const string UNLISTED = '01jd8x0g9m3qz6v4k2t7r5w1cd';
 
@@ -43,6 +47,8 @@ final class SelectProjectTest extends TestCase
     {
         parent::setUp();
 
+        $this->listed = $this->journal->owner()->createProject('Listed')->id;
+
         $this->actors = new ActorStore();
         $admission = $this->createStub(JournalAdmission::class);
         $admission->method('admits')->willReturn(true);
@@ -52,14 +58,14 @@ final class SelectProjectTest extends TestCase
 
     public function test_the_header_installs_its_project(): void
     {
-        $this->handle([SelectProject::HEADER => self::LISTED], []);
+        $this->handle([SelectProject::HEADER => $this->listed], []);
 
-        $this->assertEquals(ProjectSelection::of(self::LISTED), $this->store->selection());
+        $this->assertEquals(ProjectSelection::of($this->listed), $this->store->selection());
     }
 
     public function test_a_query_value_never_chooses_a_project(): void
     {
-        $this->handle([], ['project' => self::LISTED]);
+        $this->handle([], ['project' => $this->listed]);
 
         $this->assertEquals(ProjectSelection::all(), $this->store->selection());
     }
@@ -88,7 +94,7 @@ final class SelectProjectTest extends TestCase
 
         $this->expectException(ProjectUnavailable::class);
 
-        $this->handle([SelectProject::HEADER => self::LISTED], []);
+        $this->handle([SelectProject::HEADER => $this->listed], []);
     }
 
     public function test_no_choice_leaves_the_owner_on_all_projects(): void
@@ -110,28 +116,7 @@ final class SelectProjectTest extends TestCase
             $request->headers->set($name, $value);
         }
 
-        $middleware = new SelectProject($this->choices(), $this->store, $this->actors);
+        $middleware = new SelectProject(new ProjectChoices(), $this->store, $this->actors);
         $middleware->handle($request, fn (): Response => new Response());
-    }
-
-    private function choices(): ProjectChoices
-    {
-        return new class implements ProjectChoices
-        {
-            public function isListed(string $id): bool
-            {
-                return $id === SelectProjectTest::LISTED;
-            }
-
-            public function listed(): array
-            {
-                return [];
-            }
-
-            public function scratchFolderDescription(): string
-            {
-                return 'An empty folder for the agent.';
-            }
-        };
     }
 }

@@ -10,7 +10,7 @@ use App\Projects\Exceptions\ModelMissing;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
-use Domain\Chat\Repositories\Support\ChatWindowReader;
+use Domain\Chat\Http\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgents;
 
 /**

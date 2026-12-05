@@ -11,7 +11,6 @@ use App\Assignments\AutoAssignmentStatuses;
 use App\Assignments\AutoAssignmentView;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Contracts\AutoAssignmentRepository as AutoAssignmentRepositoryContract;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AutoAssignmentMissing;
 use App\Assignments\Exceptions\AutoAssignmentRevisionChanged;
@@ -29,7 +28,7 @@ use PhpOption\Some;
  * The auto-assignments kept in their table: read by key or by page, and changed only inside the bus's repeatable-read
  * transaction against the revision the caller read.
  */
-final readonly class AutoAssignmentRepository implements AutoAssignmentRepositoryContract
+final readonly class AutoAssignmentRepository
 {
     public function __construct(
         private AssignmentTransaction $transaction,

@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Projects;
+namespace App\Http\Pages\Projects;
 
-use App\Projects\Contracts\ProjectChoices as ProjectChoicesContract;
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\Project;
 
@@ -12,7 +11,7 @@ use App\Projects\Models\Project;
  * The journal's projects as a browser may choose them, read from the project rows, and the folder an agent with no
  * project works in.
  */
-final readonly class ProjectChoices implements ProjectChoicesContract
+final readonly class ProjectChoices
 {
     /**
      * Where an agent with no project works.

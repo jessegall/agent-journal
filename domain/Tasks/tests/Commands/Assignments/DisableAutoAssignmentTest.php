@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\DisableAutoAssignment\DisableAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
-use App\Assignments\Contracts\AutoAssignmentRepository;
+use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Support\AutoAssignmentFact;

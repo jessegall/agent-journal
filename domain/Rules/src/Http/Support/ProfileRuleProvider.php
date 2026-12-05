@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Domain\Rules\Support;
+namespace Domain\Rules\Http\Support;
 
+use App\Http\Pages\Profiles\Contracts\ProfileRules;
 use App\Profiles\Data\ProfileKey;
-use App\Sessions\Contracts\ProfileRules;
 use App\Sessions\Data\ProfileRule;
 use App\Sessions\Data\ProfileRuleGroup;
 use App\Sessions\Data\ProfileRuleGroups;

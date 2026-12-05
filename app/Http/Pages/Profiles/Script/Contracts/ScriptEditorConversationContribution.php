@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Contracts;
+namespace App\Http\Pages\Profiles\Script\Contracts;
 
 use App\Profiles\Data\ProfileKey;
 use Spatie\LaravelData\Data;

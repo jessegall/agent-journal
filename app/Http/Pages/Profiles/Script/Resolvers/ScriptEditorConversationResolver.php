@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Script\Resolvers;
 
+use App\Http\Pages\Profiles\Script\Contracts\ScriptEditorConversationContribution;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
-use App\Profiles\Contracts\ScriptEditorConversationContribution;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 

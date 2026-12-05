@@ -6,8 +6,8 @@ namespace App\Http\Resolvers\Assignments;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Contracts\AutoAssignmentRepository;
 use App\Assignments\Data\AutoAssignmentPage;
+use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Assignments\ListAutoAssignmentsRequest;
 

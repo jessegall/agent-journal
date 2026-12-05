@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Text;
 
 use App\Http\Requests\Text\ReadTextRequest;
+use App\Http\Resolvers\Text\TextRepository;
 use App\Records\Contracts\RecordRepository;
-use App\Records\Reads\Contracts\TextRepository;
 use Illuminate\Http\JsonResponse;
 
 /**

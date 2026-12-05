@@ -8,7 +8,6 @@ use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Data\SignInReceiptInput;
 use App\Accounts\Enums\SignInReceiptStatus;
 use App\Accounts\Models\SignInAttempt;
-use App\Bus\Contracts\CallerReceipts;
 use App\Shell\Enums\ReceiptStatus;
 
 /**

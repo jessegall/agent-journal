@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Records;
+namespace App\Http;
 
-use App\Records\Contracts\RecordHolderLabel;
+use App\Http\Contracts\RecordHolderLabel;
 use App\Support\Data\RecordIdentity;
 
 /**

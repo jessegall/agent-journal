@@ -7,8 +7,6 @@ namespace App\Providers;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\TranslatorAgentTextRenderer;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
-use App\Records\Repositories\TextRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -20,7 +18,6 @@ final class TextServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(TextResolverContract::class, TextRepository::class);
         $this->app->bind(AgentTextRenderer::class, TranslatorAgentTextRenderer::class);
     }
 

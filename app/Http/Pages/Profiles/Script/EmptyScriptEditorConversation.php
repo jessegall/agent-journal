@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles;
+namespace App\Http\Pages\Profiles\Script;
 
-use App\Profiles\Contracts\ScriptEditorConversationContribution;
+use App\Http\Pages\Profiles\Script\Contracts\ScriptEditorConversationContribution;
 use App\Profiles\Data\ProfileKey;
 use Spatie\LaravelData\Optional;
 
