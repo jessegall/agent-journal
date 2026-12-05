@@ -6,8 +6,15 @@ import type { TaskLogsData, TaskProofsData, TaskStreamEntryData } from "@generat
 type Callbacks = { onNetworkError: () => boolean; onHttpException: (response: { status: number }) => boolean };
 
 const reloads: { data: Record<string, string>; callbacks: Callbacks }[] = [];
+const scrollFetches: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    // Inertia's infinite scroll as the page's metadata would draw it: more pages wait, and a fetch is counted.
+    InfiniteScroll: {
+        props: ["data", "as"],
+        setup: (props: { data: string }) => ({ fetch: () => scrollFetches.push(props.data) }),
+        template: '<component :is="as ?? \'div\'"><slot /><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /></component>',
+    },
     router: {
         on: vi.fn(),
         reload: ({ data, ...callbacks }: { data: Record<string, string> } & Callbacks) =>
@@ -89,23 +96,24 @@ describe("TaskLogsTab", () => {
 });
 
 describe("TaskProofsTab", () => {
-    it("says No proofs yet for an empty read and offers Retry for a failed one", async () => {
-        const empty = mount(TaskProofsTab, { props: { proofs: undefined } });
-        await empty.setProps({ proofs: { after: null, proofs: [] } as TaskProofsData });
-        expect(empty.text()).toContain("No proofs yet");
+    it("says No proofs yet for a task with none", () => {
+        const empty = mount(TaskProofsTab, { props: { proofs: { after: null, proofs: [] } as TaskProofsData } });
 
-        const failed = mount(TaskProofsTab, { props: { proofs: undefined } });
-        reloads.at(-1)?.callbacks.onNetworkError();
-        await flushPromises();
-        expect(failed.text()).toContain("The proofs could not be read.");
-        expect(failed.text()).not.toContain("passed");
-        expect(failed.findAll("button").some((button) => button.text() === "Retry")).toBe(true);
+        expect(empty.text()).toContain("No proofs yet");
     });
 
-    it("still lists a check whose result has not come or whose receipt is gone", async () => {
-        const view = mount(TaskProofsTab, { props: { proofs: undefined } });
-        await view.setProps({
-            proofs: {
+    it("asks Inertia's scroll for the older proofs on request", async () => {
+        const view = mount(TaskProofsTab, { props: { proofs: { after: null, proofs: [] } as TaskProofsData } });
+
+        await view.findAll("button").find((button) => button.text() === "Show older proofs")?.trigger("click");
+
+        expect(scrollFetches).toEqual(["proofs"]);
+    });
+
+    it("still lists a check whose result has not come or whose receipt is gone", () => {
+        const view = mount(TaskProofsTab, {
+            props: {
+                proofs: {
                 after: null,
                 proofs: [
                     {
@@ -118,7 +126,8 @@ describe("TaskProofsTab", () => {
                         registeredAt: "2026-11-22T10:00:00+00:00",
                     },
                 ],
-            } as TaskProofsData,
+                } as TaskProofsData,
+            },
         });
 
         expect(view.text()).toContain("acme verify");

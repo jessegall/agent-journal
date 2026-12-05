@@ -11,9 +11,11 @@ use Inertia\DeferProp;
 use Inertia\MergeProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
+use Tests\Fixtures\ResolverProps\NoteLinesResolver;
 use Tests\Fixtures\ResolverProps\NotePage;
 use Tests\Fixtures\ResolverProps\ResolverCalls;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -72,6 +74,17 @@ final class ResolverPropsTest extends TestCase
         }
 
         $this->assertSame(10, $this->resolverCount());
+    }
+
+    public function test_a_scrolled_list_takes_its_items_and_pages_from_its_resolver(): void
+    {
+        $page = NotePage::from([]);
+
+        $this->assertInstanceOf(ScrollProp::class, $page->lines);
+        $this->assertSame(
+            ['pageName' => NoteLinesResolver::PAGE_NAME, 'previousPage' => null, 'nextPage' => 'Bread', 'currentPage' => 1],
+            $page->lines->metadata(),
+        );
     }
 
     private function resolverCount(): int

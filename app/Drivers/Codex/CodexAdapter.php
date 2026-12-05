@@ -268,7 +268,11 @@ final readonly class CodexAdapter implements DriverAdapter
             return ToolOutcome::Unknown;
         }
 
-        return (int) $exit[1] === 0 ? ToolOutcome::Succeeded : ToolOutcome::Failed;
+        if ((int) $exit[1] === 0) {
+            return ToolOutcome::Succeeded;
+        }
+
+        return ToolOutcome::Failed;
     }
 
     private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall

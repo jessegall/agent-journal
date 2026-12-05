@@ -21,6 +21,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class TaskRequest extends TargetFormRequest
 {
+    /**
+     * The query value that names the proof an older page of proofs starts after.
+     */
+    public const string PROOFS_AFTER = 'proofs_after';
+
     use ReadsCommentsPage;
     use ReadsOptionalInput;
     use ReadsRouteValue;
@@ -82,7 +87,7 @@ final class TaskRequest extends TargetFormRequest
      */
     public function proofsAfter(): string|null
     {
-        return $this->optionalString('proofs_after');
+        return $this->optionalString(self::PROOFS_AFTER);
     }
 
     /**

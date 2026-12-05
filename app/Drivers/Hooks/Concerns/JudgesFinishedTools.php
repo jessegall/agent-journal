@@ -22,8 +22,7 @@ trait JudgesFinishedTools
         HookPayload $hookInput,
         HookIdentity $hook,
         ToolOutcome $outcome,
-    ): JournalToolCall|GuardedCall
-    {
+    ): JournalToolCall|GuardedCall {
         if ($this->callsJournalTools($hookInput)) {
             return JournalToolCall::finished();
         }

@@ -324,7 +324,11 @@ final readonly class ClaudeAdapter implements DriverAdapter
             return ToolOutcome::Unknown;
         }
 
-        foreach (['success', 'is_error', 'interrupted'] as $field) {
+        foreach ([
+            'success',
+            'is_error',
+            'interrupted',
+        ] as $field) {
             if (array_key_exists($field, $response) && ! is_bool($response[$field])) {
                 return ToolOutcome::Unknown;
             }

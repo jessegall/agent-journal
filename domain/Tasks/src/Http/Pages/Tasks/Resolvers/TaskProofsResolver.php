@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
+use App\Http\Contracts\ScrollPages;
 use App\Http\Pages\Resolver;
 use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Inertia\ScrollMetadata;
+use Spatie\LaravelData\Optional;
 
 /**
- * A page of the proofs on a task's Proofs tab.
+ * A page of the proofs on a task's Proofs tab, the first with the tab and each older one added below it.
  *
  * @extends Resolver<TaskProofsData>
+ *
+ * @implements ScrollPages<TaskProofsData>
  */
-final class TaskProofsResolver extends Resolver
+final class TaskProofsResolver extends Resolver implements ScrollPages
 {
     private const int PROOFS_PER_PAGE = 30;
 
@@ -26,6 +31,18 @@ final class TaskProofsResolver extends Resolver
     public function resolve(): TaskProofsData
     {
         return $this->proofsOf($this->request, $this->request->targetId());
+    }
+
+    public function itemsField(): string
+    {
+        return 'proofs';
+    }
+
+    public function pagesAround(mixed $page): ScrollMetadata
+    {
+        $next = $page->nextAfter instanceof Optional ? null : $page->nextAfter;
+
+        return new ScrollMetadata(TaskRequest::PROOFS_AFTER, null, $next, $page->after ?? 1);
     }
 
     private function proofsOf(TaskRequest $input, string $taskId): TaskProofsData

@@ -9,11 +9,13 @@ use Inertia\AlwaysProp;
 use Inertia\LiveProp;
 use Inertia\MergeProp;
 use Inertia\OnceProp;
+use Inertia\ScrollProp;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpPropertyNode;
 use Spatie\TypeScriptTransformer\References\ClassStringReference;
 use Spatie\TypeScriptTransformer\Transformers\ClassPropertyProcessors\ClassPropertyProcessor;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptGeneric;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
@@ -35,6 +37,7 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
         OnceProp::class,
         MergeProp::class,
         DeepMergeValue::class,
+        ScrollProp::class,
     ];
 
     public function execute(
@@ -67,6 +70,11 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
 
     private static function isValueType(TypeScriptNode $type): bool
     {
+        // A generic prop type, such as a scroll prop of its page, is judged by the type it is generic over.
+        if ($type instanceof TypeScriptGeneric) {
+            return self::isValueType($type->type);
+        }
+
         if (! $type instanceof TypeScriptReference || ! $type->reference instanceof ClassStringReference) {
             return true;
         }

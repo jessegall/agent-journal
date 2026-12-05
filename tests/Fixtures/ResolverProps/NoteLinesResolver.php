@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\ResolverProps;
+
+use App\Http\Contracts\ScrollPages;
+use App\Http\Pages\Resolver;
+use Inertia\ScrollMetadata;
+
+/**
+ * Resolves the first page of a note's lines, with the line the next page starts after.
+ *
+ * @extends Resolver<array{lines: list<string>, next: string}>
+ * @implements ScrollPages<array{lines: list<string>, next: string}>
+ */
+final class NoteLinesResolver extends Resolver implements ScrollPages
+{
+    public const string PAGE_NAME = 'linesAfter';
+
+    public function resolve(): array
+    {
+        return ['lines' => ['Milk', 'Bread'], 'next' => 'Bread'];
+    }
+
+    public function itemsField(): string
+    {
+        return 'lines';
+    }
+
+    public function pagesAround(mixed $page): ScrollMetadata
+    {
+        return new ScrollMetadata(self::PAGE_NAME, null, $page['next'], 1);
+    }
+}

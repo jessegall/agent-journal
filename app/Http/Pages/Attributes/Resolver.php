@@ -6,7 +6,9 @@ namespace App\Http\Pages\Attributes;
 
 use App\Http\Contracts\LivePageProps;
 use App\Http\Contracts\LiveSubject;
+use App\Http\Contracts\ScrollPages;
 use App\Http\Enums\PageData;
+use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\Props\DeepMergeValue;
 use App\Http\Pages\Resolver as PropertyResolver;
 use App\Support\Reflection\Reflector;
@@ -18,6 +20,7 @@ use Inertia\LiveProp;
 use Inertia\MergeProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
+use Inertia\ScrollProp;
 use Inertia\SupportsLiveUpdates;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Data;
@@ -48,6 +51,7 @@ final readonly class Resolver implements InjectsPropertyValue
         MergeProp::class,
         AlwaysProp::class,
         LiveProp::class,
+        ScrollProp::class,
     ];
 
     /**
@@ -99,7 +103,7 @@ final readonly class Resolver implements InjectsPropertyValue
     /**
      * The Inertia prop type the property's type names, if it names one.
      *
-     * @return class-string<OptionalProp|DeferProp|OnceProp|MergeProp|AlwaysProp|LiveProp>|null
+     * @return class-string<OptionalProp|DeferProp|OnceProp|MergeProp|AlwaysProp|LiveProp|ScrollProp<mixed>>|null
      */
     private function declaredValueType(DataProperty $dataProperty): string|null
     {
@@ -149,6 +153,10 @@ final readonly class Resolver implements InjectsPropertyValue
             return $live->on($this->read(...), $events);
         }
 
+        if ($valueType === ScrollProp::class) {
+            return $this->scrolled();
+        }
+
         $inertiaValue = new $valueType($this->read(...));
 
         if ($events === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
@@ -156,6 +164,22 @@ final readonly class Resolver implements InjectsPropertyValue
         }
 
         return $live->markOn($inertiaValue, $events);
+    }
+
+    /**
+     * The prop as one page of a list Inertia's infinite scroll grows, its items and place given by its resolver.
+     *
+     * @return ScrollProp<mixed>
+     */
+    private function scrolled(): ScrollProp
+    {
+        $resolver = Container::getInstance()->make($this->resolver);
+
+        if (! $resolver instanceof ScrollPages) {
+            throw ResolverRefused::notScrolled($this->resolver);
+        }
+
+        return new ScrollProp($resolver->resolve(...), $resolver->itemsField(), $resolver->pagesAround(...));
     }
 
     /**

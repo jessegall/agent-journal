@@ -11,13 +11,14 @@ use Inertia\DeferProp;
 use Inertia\MergeProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 
 /**
- * A page with one property of each prop kind, all filled by the same resolver.
+ * A page with one property of each prop kind, filled by the same resolver, and a list of lines Inertia's scroll grows.
  */
 final class NotePage extends Data
 {
@@ -42,5 +43,8 @@ final class NotePage extends Data
         public readonly DeepMergeValue|string $deepMergeTitle,
         #[Resolver(NoteTitleResolver::class)]
         public readonly AlwaysProp|string $alwaysTitle,
+        /** @var ScrollProp<array{lines: list<string>, next: string}>|array{lines: list<string>, next: string} */
+        #[Resolver(NoteLinesResolver::class)]
+        public readonly ScrollProp|array $lines,
     ) {}
 }

@@ -38,6 +38,7 @@ final readonly class EagerPageValueScan implements FileScan
         'MergeProp',
         'AlwaysProp',
         'LiveProp',
+        'ScrollProp',
     ];
 
     public function key(): string
