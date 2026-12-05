@@ -34,4 +34,9 @@ trait ProvidesChildPages
     {
         return Container::getInstance()->make(ChildPageRegistry::class)->childrenOf(self::class);
     }
+
+    public static function registerParentRoute(string $route): void
+    {
+        Container::getInstance()->make(ChildPageRegistry::class)->registerParentRoute(self::class, $route);
+    }
 }

@@ -6,6 +6,7 @@ namespace App\Http\Pages\ChildPages;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
+use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
@@ -47,10 +48,20 @@ final readonly class ChildPageProperties
         $childClasses = array_filter($this->reflectors->make($page)->lineage(), $this->isChildPage(...));
         $childProperties = array_map($this->declaredPropertiesOf(...), $childClasses);
         $declared = array_merge(...$childProperties);
-        $sent = array_filter($declared, $this->isSent(...));
-        $names = array_map($this->nameOf(...), $sent);
 
-        return array_values($names);
+        return $this->sentNames($declared);
+    }
+
+    /**
+     * @param  class-string<ChildPageProvider>  $page
+     * @return list<string>
+     */
+    public function sentByParent(string $page): array
+    {
+        $parent = $this->reflectors->make($page);
+        $properties = $parent->declaredProperties();
+
+        return $this->sentNames($properties);
     }
 
     /**
@@ -83,6 +94,18 @@ final readonly class ChildPageProperties
     private function declaredPropertiesOf(Reflector $class): array
     {
         return $class->declaredProperties();
+    }
+
+    /**
+     * @param  list<ReflectedProperty>  $properties
+     * @return list<string>
+     */
+    private function sentNames(array $properties): array
+    {
+        $sent = array_filter($properties, $this->isSent(...));
+        $names = array_map($this->nameOf(...), $sent);
+
+        return array_values($names);
     }
 
     private function isSent(ReflectedProperty $property): bool

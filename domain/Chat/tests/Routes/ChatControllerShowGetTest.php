@@ -36,7 +36,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->where('chat.selectedAgentId', $this->journal->agentCalled('Agent 2')->id)
                 ->where('chat.conversation.inboxId', $inbox->id)
                 ->where('chat.conversation.agentId', $this->journal->agentCalled('Agent 2')->id)
-                ->missing('panel')
+                ->where('panel', null)
                 ->etc());
     }
 

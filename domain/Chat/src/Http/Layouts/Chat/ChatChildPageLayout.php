@@ -35,7 +35,7 @@ abstract class ChatChildPageLayout extends ChatPage implements ChildPage
      * The panel the page opens next to the chat.
      */
     #[Computed]
-    public ClosureLazy|ChatPanelData $panel {
+    public ClosureLazy|ChatPanelData|null $panel {
         get => Lazy::closure($this->chatPanel(...));
     }
 

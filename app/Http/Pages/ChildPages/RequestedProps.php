@@ -36,15 +36,26 @@ final readonly class RequestedProps
     }
 
     /**
-     * Puts the child page's properties where the placeholder stood, beside the names the visit gave itself; with
-     * neither, the whole page is sent.
+     * Requests the destination's missing properties beside any the visit names.
      *
-     * @param  list<string>  $childProperties
+     * @param  list<string>  $properties
      */
-    public function fillPlaceholderWith(array $childProperties): void
+    public function fillPlaceholderWith(array $properties): void
     {
-        $unique = array_unique([...$this->namedProps(), ...$childProperties]);
+        $unique = array_unique([...$this->namedProps(), ...$properties]);
         $props = array_values($unique);
+
+        if ($props === []) {
+            $props = [ChildPageVisit::PROPERTIES_PLACEHOLDER];
+        }
+
+        $this->request->headers->set(Header::PARTIAL_ONLY, implode(',', $props));
+    }
+
+    /** Keeps explicitly named properties or requests the whole page. */
+    public function keepNamedProps(): void
+    {
+        $props = $this->namedProps();
 
         if ($props === []) {
             $this->request->headers->remove(Header::PARTIAL_ONLY);
