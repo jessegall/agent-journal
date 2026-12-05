@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The places where a resolver wraps its own value in a lazy or Inertia prop, and the #[Resolver] properties typed with
+ * a bare Lazy that does not say when the value is sent.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class ResolverValueScan implements FileScan
+{
+    private const array WRAPPERS = [
+        'Lazy',
+        'ClosureLazy',
+        'InertiaLazy',
+        'InertiaDeferred',
+        'Inertia',
+        'LazyProp',
+        'DeferProp',
+        'OptionalProp',
+        'OnceProp',
+        'MergeProp',
+        'DeepMergeProp',
+        'AlwaysProp',
+    ];
+
+    public function key(): string
+    {
+        return 'resolver-values-2';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $results = [];
+
+        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+            if ($class->extends?->getLast() === 'Resolver') {
+                $results = [...$results, ...self::wrapsIn($class)];
+            }
+
+            $holders = [
+                ...$finder->findInstanceOf($class->stmts, Param::class),
+                ...$finder->findInstanceOf($class->stmts, Property::class),
+            ];
+
+            foreach ($holders as $holder) {
+                if (self::hasResolver($holder) && self::namesBareLazy($holder)) {
+                    $results[] = [
+                        'line' => $holder->getStartLine(),
+                        'fault' => 'type it with the type that says when it is sent, such as InertiaLazy or MergeProp',
+                    ];
+                }
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * @return list<array{line: int, fault: string}>
+     */
+    private static function wrapsIn(Class_ $class): array
+    {
+        $finder = new NodeFinder();
+        $wraps = [];
+
+        foreach ($finder->find($class->stmts, self::isWrapping(...)) as $node) {
+            $wraps[] = [
+                'line' => $node->getStartLine(),
+                'fault' => 'a resolver returns the value; the #[Resolver] attribute wraps it',
+            ];
+        }
+
+        foreach ($class->getMethods() as $method) {
+            $returnType = $method->returnType === null ? [] : [$method->returnType];
+            $returnNames = $finder->findInstanceOf($returnType, Name::class);
+            $isWrapperReturn = array_any($returnNames, self::isWrapper(...));
+
+            if ($isWrapperReturn) {
+                $wraps[] = ['line' => $method->getStartLine(), 'fault' => 'a resolver returns the value, not a prop'];
+            }
+        }
+
+        return $wraps;
+    }
+
+    private static function isWrapping(Node $node): bool
+    {
+        $isMade = $node instanceof StaticCall || $node instanceof New_;
+
+        return $isMade && $node->class instanceof Name && self::isWrapper($node->class);
+    }
+
+    private static function isWrapper(Name $name): bool
+    {
+        return in_array($name->getLast(), self::WRAPPERS, true);
+    }
+
+    private static function hasResolver(Param|Property $holder): bool
+    {
+        foreach ($holder->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'Resolver') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function namesBareLazy(Param|Property $holder): bool
+    {
+        $type = $holder->type === null ? [] : [$holder->type];
+        $names = new NodeFinder()->findInstanceOf($type, Name::class);
+
+        return array_any($names, fn (Name $name): bool => $name->getLast() === 'Lazy');
+    }
+}

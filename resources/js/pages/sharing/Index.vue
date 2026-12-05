@@ -10,7 +10,7 @@ import PageHeader from "@components/reader/PageHeader.vue";
 import { useListQuery } from "@shared/useListQuery";
 import { share as shareRoute } from "@generated/routes/sharing";
 import type { SharesPage } from "@shared/CoreTypes";
-import type { ShareRowData } from "@generated/types/sharing";
+import type { ShareListItemData } from "@generated/types/sharing";
 
 /**
  * The owner's shares and proposals, newest first, by state, record type, gateway and expiry; Show more adds the older
@@ -21,10 +21,10 @@ const { visit } = useListQuery();
 
 
 const STATES = ["proposed", "pending", "active", "failed", "revoked", "expired"];
-const shown = ref<ShareRowData[]>([...props.shares.rows]);
+const shown = ref<ShareListItemData[]>([...props.shares.items]);
 watch(
     () => props.shares,
-    (shares) => (shown.value = props.filters.after === null ? [...shares.rows] : [...shown.value, ...shares.rows]),
+    (shares) => (shown.value = props.filters.after === null ? [...shares.items] : [...shown.value, ...shares.items]),
 );
 
 const isFiltered = () =>
@@ -33,7 +33,7 @@ const isFiltered = () =>
     props.filters.gateway !== null ||
     props.filters.expiresBefore !== null;
 
-function detailOf(row: ShareRowData): string {
+function detailOf(row: ShareListItemData): string {
     return [row.rootType, row.gatewayKey, `expires ${row.expiresAt.slice(0, 10)}`].filter(Boolean).join(" · ");
 }
 

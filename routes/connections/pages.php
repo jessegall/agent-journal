@@ -20,10 +20,10 @@ use App\Http\Controllers\Connections\TakeProjectFromAgentController;
 use App\Http\Controllers\Terminal\RegisterTerminalSessionController;
 use App\Http\Controllers\Terminal\TerminalBundleController;
 use App\Http\Controllers\Terminal\TerminalBundleVersionController;
+use App\Http\Handover\OneTimeCode;
 use App\Http\Middleware\Terminal\AuthenticateHostMachineFolder;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
-use App\Support\Handover\OneTimeCode;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

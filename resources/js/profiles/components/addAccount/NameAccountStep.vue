@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AccountRowData, SignInMethodData } from "@generated/types/accounts";
+import type { AccountSummaryData, SignInMethodData } from "@generated/types/accounts";
 import Field from "@components/form/Field.vue";
 import { nextTick, onMounted, ref, useId } from "vue";
 import ChosenSignIn from "./ChosenSignIn.vue";
@@ -12,7 +12,7 @@ import { useAccountNaming } from "../../accountNaming";
 const props = defineProps<{
     driver: string;
     method: SignInMethodData;
-    account: AccountRowData;
+    account: AccountSummaryData;
     formId: string;
     // The name an agent's draft chose, put in the field in place of the default.
     suggestedName?: string;

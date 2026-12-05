@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
+use App\Http\Projects\LocalFolderSearch;
 use App\Http\Responses\PageActionResponses;
 use App\Installation\Contracts\AppContext;
-use App\Projects\Project\LocalFolderSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 

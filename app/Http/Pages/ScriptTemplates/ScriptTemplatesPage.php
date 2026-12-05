@@ -8,7 +8,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
@@ -122,7 +122,7 @@ abstract class ScriptTemplatesPage extends ListPage
     /**
      * The list row of a saved template or a shipped example.
      */
-    protected function rowOf(ScriptTemplate|ScriptExample $script): ListPageRowData
+    protected function rowOf(ScriptTemplate|ScriptExample $script): ListPageItemData
     {
         if ($script instanceof ScriptExample) {
             $choice = ScriptTemplateChoice::ofExample($script);
@@ -135,11 +135,16 @@ abstract class ScriptTemplatesPage extends ListPage
         return $this->rowFor(ScriptTemplateChoice::from($resource));
     }
 
-    private function rowFor(ScriptTemplateChoice $choice): ListPageRowData
+    private function rowFor(ScriptTemplateChoice $choice): ListPageItemData
     {
         $address = $this->keepingListQuery($this->addressOf($choice));
 
-        return new ListPageRowData(key: $choice->key, label: $choice->name, line: $choice->description, href: $address);
+        return new ListPageItemData(
+            key: $choice->key,
+            label: $choice->name,
+            line: $choice->description,
+            href: $address,
+        );
     }
 
     /**

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Accounts\AccountOwnerCheck;
+use App\Http\Accounts\AccountOwnerCheck;
+use App\Http\Handover\OneTimeCode;
 use App\Http\Navigation\DeclaredPages;
-use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Controllers\CancelGithubCloneController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;

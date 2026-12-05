@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing\Api;
 
+use App\Http\Sharing\ShareProposalReader;
 use App\Sharing\Data\ShareProposals;
 use App\Sharing\Dtos\ShareStatusPayload;
-use App\Sharing\Support\ShareProposalReader;
 
 /**
  * Answers the current actor's share proposals.

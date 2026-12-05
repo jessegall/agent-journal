@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ListPageRowData } from "@shared/CoreTypes";
+import type { ListPageItemData } from "@shared/CoreTypes";
 import Select from "@components/form/Select.vue";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
@@ -8,7 +8,7 @@ import { shallowRef } from "vue";
 import type { ProjectsPage } from "@shared/CoreTypes";
 import NewChatAccountSetup from "./NewChatAccountSetup.vue";
 
-function itemOf(key: string, label: string): ListPageRowData {
+function itemOf(key: string, label: string): ListPageItemData {
     return { key, label, line: "/projects/" + key, href: null, icon: "connections", mark: null, markLabel: null };
 }
 
@@ -23,7 +23,7 @@ const posts: Array<{ url: string; body: Record<string, unknown>; key: string; ou
 let signedIn = true;
 let profileReady = true;
 const visits: string[] = [];
-const projectDialogProps = shallowRef<Partial<Pick<ProjectsPage, "exports" | "githubAccount">>>({});
+const projectDialogProps = shallowRef<Partial<Pick<ProjectsPage, "exportItems" | "githubAccount">>>({});
 const reloads: Array<{ only: string[]; onSuccess: () => Promise<void>; onFinish: () => void }> = [];
 enableAutoUnmount(afterEach);
 
@@ -219,10 +219,10 @@ describe("the New chat form", () => {
 
         expect(view.find("[data-new-chat-project]").exists()).toBe(false);
         await view.get("[data-create-project]").trigger("click");
-        expect(reloads[0].only).toEqual(["exports", "exportAttempt", "githubAccount", "folderSearch"]);
+        expect(reloads[0].only).toEqual(["exportItems", "exportAttempt", "githubAccount", "folderSearch"]);
 
         projectDialogProps.value = {
-            exports: [],
+            exportItems: [],
             githubAccount: { isConnected: false },
         };
         await reloads[0].onSuccess();
@@ -233,7 +233,7 @@ describe("the New chat form", () => {
         view.getComponent(AddProjectDialog).vm.$emit("linked", "new-export");
         projectDialogProps.value = {
             ...projectDialogProps.value,
-            exports: [
+            exportItems: [
                 {
                     id: "new-export",
                     name: "New folder",

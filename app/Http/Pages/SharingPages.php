@@ -8,6 +8,7 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Sharing\SharingOwnerCheck;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\ShareRelationType;
 use App\Sharing\Data\GatewayConfigurePartData;
@@ -20,10 +21,10 @@ use App\Sharing\Data\ShareCandidateData;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Data\ShareFiltersData;
 use App\Sharing\Data\ShareLinkData;
+use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Data\ShareMemberData;
 use App\Sharing\Data\SharePreviewData;
 use App\Sharing\Data\ShareProposalStatusData;
-use App\Sharing\Data\ShareRowData;
 use App\Sharing\Data\ShareRuntimeData;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Enums\GatewayOperationType;
@@ -31,7 +32,6 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Support\SharingOwnerCheck;
 
 /**
  * The pages Core's Sharing declares, for the owner alone, at /sharing: the list of shares and proposals, one share with
@@ -71,7 +71,7 @@ final class SharingPages implements NavigationProvider, TypeProvider
             ShareMemberData::class,
             SharePreviewData::class,
             ShareProposalStatusData::class,
-            ShareRowData::class,
+            ShareListItemData::class,
             ShareRuntimeData::class,
             GatewayEndpointStatus::class,
             GatewayOperationType::class,

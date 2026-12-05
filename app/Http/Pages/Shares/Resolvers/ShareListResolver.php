@@ -7,7 +7,7 @@ namespace App\Http\Pages\Shares\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
-use App\Sharing\Data\ShareRowData;
+use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 
@@ -39,7 +39,7 @@ final class ShareListResolver extends Resolver
         $last = $this->last($rows);
 
         return ShareList::from([
-            'rows' => array_map(fn (Share $share) => ShareRowData::fromShare($share, $gatewayKeys), $rows),
+            'items' => array_map(fn (Share $share) => ShareListItemData::fromShare($share, $gatewayKeys), $rows),
             'after' => $last instanceof Share && count($found) > self::ROWS ? $last->id : null,
         ]);
     }

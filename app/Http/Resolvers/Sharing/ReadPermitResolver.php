@@ -6,10 +6,10 @@ namespace App\Http\Resolvers\Sharing;
 
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ReadShareRequest;
+use App\Http\Sharing\ShareReadLimits;
 use App\Sharing\Exceptions\ShareLinkRefused;
 use App\Sharing\Support\ReadPermit;
 use App\Sharing\Support\ReadPermits;
-use App\Sharing\Support\ShareReadLimits;
 use App\Sharing\Support\SourceAddressRule;
 
 /**

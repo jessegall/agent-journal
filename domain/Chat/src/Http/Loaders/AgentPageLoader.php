@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Loaders;
 
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;
-use Domain\Chat\Support\AgentList;
+use Domain\Chat\Http\Support\AgentList;
 
 /**
  * The chat list's next page, read as the list scrolls to its end: the agents after the one the cursor names.

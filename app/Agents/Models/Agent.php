@@ -249,7 +249,9 @@ final class Agent extends JournalModel implements
      */
     public function canDispatchNative(ProfileAuthorization $profile): bool
     {
-        return $this->canDispatch($profile) && ($this->native_dispatch_override ?? $profile->canDispatchNativeSubagents);
+        $canDispatchNative = $this->native_dispatch_override ?? $profile->canDispatchNativeSubagents;
+
+        return $this->canDispatch($profile) && $canDispatchNative;
     }
 
     /**

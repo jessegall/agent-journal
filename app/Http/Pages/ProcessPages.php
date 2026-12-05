@@ -10,9 +10,9 @@ use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Http\View\Processes\RequestList;
+use App\Processes\Data\BundleListItemData;
 use App\Processes\Data\BundleListPartData;
-use App\Processes\Data\BundleRowData;
-use App\Processes\Data\ClassificationRuleRowData;
+use App\Processes\Data\ClassificationRuleListItemData;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
@@ -20,9 +20,9 @@ use App\Processes\Data\PartOutputData;
 use App\Processes\Data\PartSnapshotData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\ReaderProofData;
-use App\Processes\Data\RequestRowData;
+use App\Processes\Data\RequestListItemData;
+use App\Processes\Data\RunListItemData;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Processes\Data\RunRowData;
 use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\RunWindowData;
 use App\Processes\Data\SampleData;
@@ -112,8 +112,8 @@ final class ProcessPages implements NavigationProvider, TypeProvider
     {
         return [
             BundleListPartData::class,
-            BundleRowData::class,
-            ClassificationRuleRowData::class,
+            BundleListItemData::class,
+            ClassificationRuleListItemData::class,
             ClassificationSummaryData::class,
             DeclarationData::class,
             ExplainedNodeData::class,
@@ -125,12 +125,12 @@ final class ProcessPages implements NavigationProvider, TypeProvider
             ProblemData::class,
             ProposalData::class,
             ReaderProofData::class,
-            RequestRowData::class,
+            RequestListItemData::class,
             RequestList::class,
             RequestSort::class,
             RequestWindowData::class,
             RunOutcomeSummaryData::class,
-            RunRowData::class,
+            RunListItemData::class,
             RunSnapshotData::class,
             RunWindowData::class,
             SampleData::class,

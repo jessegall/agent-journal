@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Web;
 
 use App\Access\Contracts\VisibilityCheck;
-use App\Support\VisibilityCheckRunner;
+use App\Http\Navigation\VisibilityCheckRunner;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

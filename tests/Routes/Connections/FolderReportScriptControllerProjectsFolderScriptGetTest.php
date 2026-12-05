@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
+use App\Http\Handover\OneTimeCode;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Support\Handover\OneTimeCode;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;

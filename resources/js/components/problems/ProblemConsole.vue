@@ -5,7 +5,7 @@ import { Link } from "@inertiajs/vue3";
 import { computed, nextTick, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
-import type { ProblemRowData, ProblemSeverity } from "@/types/generated";
+import type { ProblemListItemData, ProblemSeverity } from "@/types/generated";
 import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";
 import ProblemHistoryList from "./ProblemHistoryList.vue";
@@ -88,7 +88,7 @@ function move(event: KeyboardEvent): void {
     shown[(next + shown.length) % shown.length].focus();
 }
 
-function pick(row: ProblemRowData): void {
+function pick(row: ProblemListItemData): void {
     problems.pick(row);
 }
 
@@ -151,13 +151,13 @@ function request(choice: ProblemHelpChoice, note: string): void {
                 </template>
                 <template v-else>
                     <div ref="rows">
-                        <template v-if="!open.rows.length && open.severity">
+                        <template v-if="!open.items.length && open.severity">
                             <p class="m-0 py-6 text-center text-small text-text-3">
                                 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the
                                 {{ total }} open.
                             </p>
                         </template>
-                        <template v-else-if="!open.rows.length">
+                        <template v-else-if="!open.items.length">
                             <p class="m-0 py-6 text-center text-small text-text-3">
                                 <b class="block text-card font-medium text-text">{{
                                     summary.cleared || summary.fixed ? "All clear" : "No problems"
@@ -166,7 +166,7 @@ function request(choice: ProblemHelpChoice, note: string): void {
                                 attention.
                             </p>
                         </template>
-                        <template v-for="problem in open.rows" :key="problem.id">
+                        <template v-for="problem in open.items" :key="problem.id">
                             <div :data-problem-id="problem.id">
                                 <ProblemRow
                                     :problem="problem"

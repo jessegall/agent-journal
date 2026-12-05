@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,11 +16,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AgentRecordPageData extends Data
 {
     /**
-     * @param  list<ListPageRowData>  $rows
+     * @param  list<ListPageItemData>  $items
      */
     public function __construct(
-        #[DataCollectionOf(ListPageRowData::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(ListPageItemData::class)]
+        public readonly array $items,
         public readonly int $total,
     ) {}
 }

@@ -30,10 +30,10 @@ final class ShellRequestsControllerShellRequestsGetTest extends GuardedRouteEntr
         $this->get(route('processes.shell-requests'))->assertInertia(
             fn (AssertableInertia $page) => $page
                 ->component(ShellRequestsController::PAGE)
-                ->has('requests.rows', 1)
+                ->has('requests.items', 1)
                 ->where('requests.page', 1)
-                ->has('bundles.bundles')
-                ->has('rules'),
+                ->has('bundles.items')
+                ->has('ruleItems'),
         );
     }
 
@@ -46,7 +46,7 @@ final class ShellRequestsControllerShellRequestsGetTest extends GuardedRouteEntr
         $this->get(route('processes.shell-requests', ['search' => 'no-such-operation']))->assertInertia(
             fn (AssertableInertia $page) => $page
                 ->where('search', 'no-such-operation')
-                ->has('requests.rows', 0)
+                ->has('requests.items', 0)
                 ->where('requests.hasRequests', true)
                 ->etc(),
         );

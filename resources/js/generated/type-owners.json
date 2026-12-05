@@ -24,15 +24,15 @@
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Accounts\\Data\\AccountRowData",
-        "owner": "accounts",
-        "symbol": "AccountRowData",
-        "module": "generated/types/accounts/index.ts"
-    },
-    {
         "class": "App\\Accounts\\Data\\AccountStartData",
         "owner": "accounts",
         "symbol": "AccountStartData",
+        "module": "generated/types/accounts/index.ts"
+    },
+    {
+        "class": "App\\Accounts\\Data\\AccountSummaryData",
+        "owner": "accounts",
+        "symbol": "AccountSummaryData",
         "module": "generated/types/accounts/index.ts"
     },
     {
@@ -162,9 +162,9 @@
         "module": "generated/types/agents/index.ts"
     },
     {
-        "class": "App\\Agents\\Data\\AgentSessionRowData",
+        "class": "App\\Agents\\Data\\AgentSessionListItemData",
         "owner": "core",
-        "symbol": "AgentSessionRowData",
+        "symbol": "AgentSessionListItemData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -180,9 +180,9 @@
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Agents\\Data\\AgentToolCallRowData",
+        "class": "App\\Agents\\Data\\AgentToolCallListItemData",
         "owner": "web",
-        "symbol": "AgentToolCallRowData",
+        "symbol": "AgentToolCallListItemData",
         "module": "generated/types/web/index.ts"
     },
     {
@@ -477,12 +477,6 @@
         "class": "App\\Drivers\\Hooks\\Enums\\HookEvent",
         "owner": "core",
         "symbol": "HookEvent",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Drivers\\Hooks\\Enums\\JournalHook",
-        "owner": "core",
-        "symbol": "JournalHook",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -828,6 +822,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\ListPage\\Data\\ListPageItemData",
+        "owner": "core",
+        "symbol": "ListPageItemData",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\ListPage\\Data\\ListPageLayoutData",
         "owner": "core",
         "symbol": "ListPageLayoutData",
@@ -837,12 +837,6 @@
         "class": "App\\Http\\Pages\\ListPage\\Data\\ListPagePagerData",
         "owner": "core",
         "symbol": "ListPagePagerData",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\ListPage\\Data\\ListPageRowData",
-        "owner": "core",
-        "symbol": "ListPageRowData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1122,6 +1116,12 @@
         "module": "generated/types/settings/index.ts"
     },
     {
+        "class": "App\\Http\\Requests\\Log\\Data\\RequestLogListItemData",
+        "owner": "settings",
+        "symbol": "RequestLogListItemData",
+        "module": "generated/types/settings/index.ts"
+    },
+    {
         "class": "App\\Http\\Requests\\Log\\Data\\RequestLogPageData",
         "owner": "settings",
         "symbol": "RequestLogPageData",
@@ -1134,9 +1134,9 @@
         "module": "generated/types/settings/index.ts"
     },
     {
-        "class": "App\\Http\\Requests\\Log\\Data\\RequestLogRowData",
+        "class": "App\\Http\\Requests\\Services\\Data\\ServiceListItemData",
         "owner": "settings",
-        "symbol": "RequestLogRowData",
+        "symbol": "ServiceListItemData",
         "module": "generated/types/settings/index.ts"
     },
     {
@@ -1149,12 +1149,6 @@
         "class": "App\\Http\\Requests\\Services\\Data\\ServiceLogInput",
         "owner": "settings",
         "symbol": "ServiceLogInput",
-        "module": "generated/types/settings/index.ts"
-    },
-    {
-        "class": "App\\Http\\Requests\\Services\\Data\\ServiceRowData",
-        "owner": "settings",
-        "symbol": "ServiceRowData",
         "module": "generated/types/settings/index.ts"
     },
     {
@@ -1182,9 +1176,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Accounts\\AccountListRowData",
+        "class": "App\\Http\\View\\Accounts\\AccountListItemData",
         "owner": "core",
-        "symbol": "AccountListRowData",
+        "symbol": "AccountListItemData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1482,15 +1476,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Problems\\Data\\ProblemRecipientData",
+        "class": "App\\Problems\\Data\\ProblemListItemData",
         "owner": "core",
-        "symbol": "ProblemRecipientData",
+        "symbol": "ProblemListItemData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Problems\\Data\\ProblemRowData",
+        "class": "App\\Problems\\Data\\ProblemRecipientData",
         "owner": "core",
-        "symbol": "ProblemRowData",
+        "symbol": "ProblemRecipientData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1596,21 +1590,21 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Processes\\Data\\BundleListItemData",
+        "owner": "processes",
+        "symbol": "BundleListItemData",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
         "class": "App\\Processes\\Data\\BundleListPartData",
         "owner": "processes",
         "symbol": "BundleListPartData",
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Processes\\Data\\BundleRowData",
+        "class": "App\\Processes\\Data\\ClassificationRuleListItemData",
         "owner": "processes",
-        "symbol": "BundleRowData",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Data\\ClassificationRuleRowData",
-        "owner": "processes",
-        "symbol": "ClassificationRuleRowData",
+        "symbol": "ClassificationRuleListItemData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -1662,21 +1656,21 @@
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Processes\\Data\\RequestRowData",
+        "class": "App\\Processes\\Data\\RequestListItemData",
         "owner": "processes",
-        "symbol": "RequestRowData",
+        "symbol": "RequestListItemData",
+        "module": "generated/types/processes/index.ts"
+    },
+    {
+        "class": "App\\Processes\\Data\\RunListItemData",
+        "owner": "processes",
+        "symbol": "RunListItemData",
         "module": "generated/types/processes/index.ts"
     },
     {
         "class": "App\\Processes\\Data\\RunOutcomeSummaryData",
         "owner": "processes",
         "symbol": "RunOutcomeSummaryData",
-        "module": "generated/types/processes/index.ts"
-    },
-    {
-        "class": "App\\Processes\\Data\\RunRowData",
-        "owner": "processes",
-        "symbol": "RunRowData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -2220,9 +2214,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Projects\\Data\\ProjectExportRowData",
+        "class": "App\\Projects\\Data\\ProjectExportListItemData",
         "owner": "core",
-        "symbol": "ProjectExportRowData",
+        "symbol": "ProjectExportListItemData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2940,6 +2934,12 @@
         "module": "generated/types/sharing/index.ts"
     },
     {
+        "class": "App\\Sharing\\Data\\ShareListItemData",
+        "owner": "sharing",
+        "symbol": "ShareListItemData",
+        "module": "generated/types/sharing/index.ts"
+    },
+    {
         "class": "App\\Sharing\\Data\\ShareMemberData",
         "owner": "sharing",
         "symbol": "ShareMemberData",
@@ -2955,12 +2955,6 @@
         "class": "App\\Sharing\\Data\\ShareProposalStatusData",
         "owner": "sharing",
         "symbol": "ShareProposalStatusData",
-        "module": "generated/types/sharing/index.ts"
-    },
-    {
-        "class": "App\\Sharing\\Data\\ShareRowData",
-        "owner": "sharing",
-        "symbol": "ShareRowData",
         "module": "generated/types/sharing/index.ts"
     },
     {
@@ -4692,9 +4686,9 @@
         "module": "generated/types/reminders/index.ts"
     },
     {
-        "class": "Domain\\Reminders\\Http\\View\\ReminderRowData",
+        "class": "Domain\\Reminders\\Http\\View\\ReminderListItemData",
         "owner": "reminders",
-        "symbol": "ReminderRowData",
+        "symbol": "ReminderListItemData",
         "module": "generated/types/reminders/index.ts"
     },
     {

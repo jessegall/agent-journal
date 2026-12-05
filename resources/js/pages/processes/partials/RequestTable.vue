@@ -61,7 +61,7 @@ function sortBy(sort: RequestSort): void {
             </label>
             <Button type="submit" variant="bordered">Search</Button>
         </form>
-        <template v-if="list.rows.length === 0">
+        <template v-if="list.items.length === 0">
             <p class="text-text-3">
                 {{ list.hasRequests ? "No requests match these filters." : "No shell request is waiting." }}
             </p>
@@ -82,7 +82,7 @@ function sortBy(sort: RequestSort): void {
                         </tr>
                     </thead>
                     <tbody>
-                        <template v-for="row in list.rows" :key="row.id">
+                        <template v-for="row in list.items" :key="row.id">
                             <tr class="border-t">
                                 <td class="p-2">
                                     <Link :href="row.href">{{ row.operation }}</Link>

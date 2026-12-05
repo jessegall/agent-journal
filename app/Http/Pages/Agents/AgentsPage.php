@@ -7,7 +7,6 @@ namespace App\Http\Pages\Agents;
 use App\Agents\Enums\AgentListFilter;
 use App\Agents\Models\Agent;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,13 +77,6 @@ abstract class AgentsPage extends ListPage
 
     protected function rowsOf(Collection $items): array
     {
-        return array_values($items->map($this->rowOf(...))->all());
-    }
-
-    private function rowOf(Agent $agent): ListPageRowData
-    {
-        $href = route(AgentGeneralPage::ROUTE, ['agent' => $agent->id], false);
-
-        return $this->items->of($agent, $href);
+        return array_values($items->map($this->items->of(...))->all());
     }
 }

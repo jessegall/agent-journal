@@ -6,7 +6,7 @@ namespace App\Http\Pages\Skills;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -98,13 +98,13 @@ abstract class SkillsPage extends ListPage
         return SkillStateFilter::class;
     }
 
-    private function rowOf(SkillRow $row): ListPageRowData
+    private function rowOf(SkillRow $row): ListPageItemData
     {
         $address = route(SkillShowPage::ROUTE, ['skill' => $row->key], false);
         $href = $this->keepingListQuery($address);
         $line = "{$this->standingOf($row)} · {$row->description}";
 
-        return new ListPageRowData(key: $row->key, label: $row->key, line: $line, href: $href);
+        return new ListPageItemData(key: $row->key, label: $row->key, line: $line, href: $href);
     }
 
     /**

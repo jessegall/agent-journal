@@ -8,8 +8,8 @@ use App\Agents\Models\Agent;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Http\Support\TaskListViews;
 use Domain\Tasks\Http\View\TaskListView;
-use Domain\Tasks\Support\TaskListViews;
 
 /**
  * The first page of the tasks an agent holds, read when a subagent's Tasks tab opens; an agent the viewer cannot see

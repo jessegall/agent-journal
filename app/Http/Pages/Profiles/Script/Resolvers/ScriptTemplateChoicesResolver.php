@@ -10,10 +10,9 @@ use App\Scripts\Data\ScriptTemplateChoice;
 use App\Scripts\Data\ScriptTemplateChoices;
 use App\Scripts\Models\ScriptTemplate;
 use App\Scripts\ScriptExampleLibrary;
-use Spatie\LaravelData\Lazy;
 
 /**
- * @extends Resolver<Lazy>
+ * @extends Resolver<ScriptTemplateChoices>
  */
 final class ScriptTemplateChoicesResolver extends Resolver
 {
@@ -24,12 +23,7 @@ final class ScriptTemplateChoicesResolver extends Resolver
         private readonly ProfileScriptRequest $request,
     ) {}
 
-    public function resolve(): Lazy
-    {
-        return Lazy::inertia($this->choices(...));
-    }
-
-    private function choices(): ScriptTemplateChoices
+    public function resolve(): ScriptTemplateChoices
     {
         $search = $this->request->templateSearch();
         $query = ScriptTemplate::query()->matchingName($search)->byName();

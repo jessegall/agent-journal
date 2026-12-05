@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Resolvers\Connections;
 
+use App\Http\Handover\OneTimeCode;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Connections\RecordProjectExportPathRequest;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
-use App\Support\Handover\OneTimeCode;
 
 /**
  * The folder a link command on a machine reports, its code and folder key kept only as their keyed digests.

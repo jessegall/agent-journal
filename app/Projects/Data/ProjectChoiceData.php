@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\Projects\ProjectListItem;
 use App\Projects\Models\ProjectFolder;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -20,7 +20,7 @@ final class ProjectChoiceData extends Data
         public readonly string $label,
         public readonly bool $isReady,
         public readonly bool $allowsWorktrees,
-        public readonly ListPageRowData $item,
+        public readonly ListPageItemData $item,
     ) {}
 
     /**

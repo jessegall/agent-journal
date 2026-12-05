@@ -8,7 +8,7 @@ import ResourceItem from "@components/list/ResourceItem.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { optionIdIn } from "@components/list/optionIds";
-import type { ListPageRowData } from "@/generated/types/core";
+import type { ListPageItemData } from "@/generated/types/core";
 
 /**
  * A choice of one value: a button opening a list fixed beside it that scrolls in its panel, with a search field once
@@ -16,7 +16,7 @@ import type { ListPageRowData } from "@/generated/types/core";
  */
 const props = withDefaults(
     defineProps<{
-        options: readonly { value: Value; label: string; disabled?: boolean; item?: ListPageRowData }[];
+        options: readonly { value: Value; label: string; disabled?: boolean; item?: ListPageItemData }[];
         placeholder?: string;
         invalid?: boolean;
         searchLabel?: string;

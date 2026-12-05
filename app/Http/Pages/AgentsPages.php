@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Accounts\AccountOwnerCheck;
 use App\Agents\Data\AgentRecordListData;
 use App\Agents\Data\AgentRecordPageData;
+use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;

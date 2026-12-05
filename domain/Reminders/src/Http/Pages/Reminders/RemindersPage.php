@@ -8,7 +8,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
-use Domain\Reminders\Http\View\ReminderRowData;
+use Domain\Reminders\Http\View\ReminderListItemData;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Repositories\Support\ReminderReader;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,12 +63,12 @@ final class RemindersPage extends ListPage
         return 'pages/reminders/partials/ReminderRow';
     }
 
-    private function rowOf(Reminder $reminder): ReminderRowData
+    private function rowOf(Reminder $reminder): ReminderListItemData
     {
         $resource = $reminder->asResource();
 
         $state = ucfirst($resource->status->value);
 
-        return new ReminderRowData($resource->id, $resource->title, $resource->dueAt, $state);
+        return new ReminderListItemData($resource->id, $resource->title, $resource->dueAt, $state);
     }
 }

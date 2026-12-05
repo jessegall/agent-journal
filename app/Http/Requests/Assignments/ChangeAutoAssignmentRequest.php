@@ -8,7 +8,7 @@ use App\Actors\Contracts\ActorTypes;
 use App\Assignments\Commands\ConfigureAutoAssignment\ConfigureAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Http\Requests\Assignments\Concerns\ReadsAutoAssignmentInput;
-use App\Records\Contracts\RecordRepository;
+use App\Support\AutoAssignmentInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -30,13 +30,13 @@ final class ChangeAutoAssignmentRequest extends FormRequest
         ];
     }
 
-    public function enableCommand(RecordRepository $records): EnableAutoAssignmentCommand
+    public function enableCommand(AutoAssignmentInput $input): EnableAutoAssignmentCommand
     {
-        return new EnableAutoAssignmentCommand($this->autoAssignmentInput($records), $this->expectedRevision());
+        return new EnableAutoAssignmentCommand($input, $this->expectedRevision());
     }
 
-    public function configureCommand(RecordRepository $records): ConfigureAutoAssignmentCommand
+    public function configureCommand(AutoAssignmentInput $input): ConfigureAutoAssignmentCommand
     {
-        return new ConfigureAutoAssignmentCommand($this->autoAssignmentInput($records), $this->expectedRevision());
+        return new ConfigureAutoAssignmentCommand($input, $this->expectedRevision());
     }
 }

@@ -9,9 +9,9 @@ use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PlanPhasePageTargetData;
 use Domain\Plans\Http\Requests\PhaseRequest;
+use Domain\Plans\Http\Support\PlanOutline;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
-use Domain\Plans\Support\PlanOutline;
 use Spatie\LaravelData\Optional;
 
 /**

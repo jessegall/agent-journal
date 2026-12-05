@@ -26,10 +26,10 @@ final class AccountsControllerAccountsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('accounts.accounts'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(AccountsPage::COMPONENT)
-                ->has('layout.rows', 1)
-                ->where('layout.rows.0.label', 'Work')
-                ->where('layout.rows.0.account.driver', 'codex')
-                ->where('layout.rows.0.account.status', 'unauthenticated')
+                ->has('layout.items', 1)
+                ->where('layout.items.0.label', 'Work')
+                ->where('layout.items.0.account.driver', 'codex')
+                ->where('layout.items.0.account.status', 'unauthenticated')
                 ->missing('addForm')
                 ->missing('target')
                 ->etc());
@@ -38,7 +38,7 @@ final class AccountsControllerAccountsGetTest extends GuardedRouteEntryTestCase
     public function test_with_no_account_the_page_lists_none(): void
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts'))
-            ->assertInertia(fn (AssertableInertia $page) => $page->has('layout.rows', 0)->etc());
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('layout.items', 0)->etc());
     }
 
     protected function arrange(TestJournal $journal): RouteCall

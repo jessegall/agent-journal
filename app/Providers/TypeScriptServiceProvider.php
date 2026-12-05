@@ -11,6 +11,7 @@ use App\Support\Reflection\SourceNodeAttributes;
 use App\Support\Types\DomainTypeWriter;
 use App\Support\Types\HiddenAwareDataTransformer;
 use App\Support\Types\TypeOwners;
+use App\Support\Types\TypeScriptProviders;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\LaravelDataTypeScriptTransformerExtension;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
 use Spatie\LaravelTypeScriptTransformer\TypeScriptTransformerApplicationServiceProvider;
@@ -24,12 +25,6 @@ use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
  */
 final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationServiceProvider
 {
-    /**
-     * The container tag a domain gives a TransformedProvider of types no class declares, such as a wire written from a
-     * map.
-     */
-    public const string PROVIDER_TAG = 'typescript.providers';
-
     public function register(): void
     {
         parent::register();
@@ -43,14 +38,17 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
 
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension())
-            ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer(new SourceNodeAttributes()))
+            ->replaceTransformer(
+                DataClassTransformer::class,
+                new HiddenAwareDataTransformer(new SourceNodeAttributes()),
+            )
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$this->sourceFolders($registry))
             ->outputDirectory(resource_path('js'))
             ->writer(new DomainTypeWriter($this->app->make(TypeOwners::class)));
 
-        foreach ($this->app->tagged(self::PROVIDER_TAG) as $provider) {
-            $config->provider($provider);
+        foreach ($this->app->make(TypeScriptProviders::class)->all() as $provider) {
+            $config->provider($this->app->make($provider));
         }
     }
 

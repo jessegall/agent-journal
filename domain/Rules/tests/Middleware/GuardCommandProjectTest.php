@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Dtos\NoProject;
 use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\GuardCommandProject;
 use App\Bus\Exceptions\CrossProjectWrite;
@@ -21,6 +20,7 @@ use Tests\Fixtures\Projects\OwnedWrite;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Seeding\NoProject;
 use Tests\TestCase;
 
 /**

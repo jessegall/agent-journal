@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Accounts\AccountOwnerCheck;
+use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\CancelSignInController;
 use App\Http\Controllers\Pages\ApplyProfileSettingsController;

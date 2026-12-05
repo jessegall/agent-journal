@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Accounts\AccountOwnerCheck;
+use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\Pages\CancelScriptTestController;
 use App\Http\Controllers\Pages\CheckDraftPageController;
 use App\Http\Controllers\Pages\EditDraftPageController;

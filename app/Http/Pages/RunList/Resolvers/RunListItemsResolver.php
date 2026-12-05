@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\RunList\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Processes\Data\RunRowData;
+use App\Processes\Data\RunListItemData;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use Illuminate\Support\Collection;
@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 /**
  * The caller's newest fifty process runs, each with the operations its parts ran.
  *
- * @extends Resolver<list<RunRowData>>
+ * @extends Resolver<list<RunListItemData>>
  */
 final class RunListItemsResolver extends Resolver
 {
@@ -22,7 +22,7 @@ final class RunListItemsResolver extends Resolver
     private const int PARTS = 1_000;
 
     /**
-     * @return list<RunRowData>
+     * @return list<RunListItemData>
      */
     public function resolve(): array
     {
@@ -30,10 +30,10 @@ final class RunListItemsResolver extends Resolver
         $parts = PartRun::query()->ofRuns($runs->modelKeys())->limit(self::PARTS)->get();
         $operations = $parts->groupBy('process_run_id');
 
-        $rows = $runs->map(function (ProcessRun $run) use ($operations): RunRowData {
+        $rows = $runs->map(function (ProcessRun $run) use ($operations): RunListItemData {
             $runOperations = $operations->get($run->id, new Collection())->pluck('operation')->all();
 
-            return RunRowData::fromRun($run, array_values(array_unique($runOperations)));
+            return RunListItemData::fromRun($run, array_values(array_unique($runOperations)));
         });
 
         return array_values($rows->all());

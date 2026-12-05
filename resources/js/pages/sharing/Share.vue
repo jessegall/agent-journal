@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
+import { useTabPages } from "@shared/tabPages";
 import PageHeader from "@components/reader/PageHeader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -24,19 +24,9 @@ const props = defineProps<{
     audit?: ShareAuditPage["audit"];
 }>();
 const title = computed(() => `${props.target.isProposal ? "Proposal" : "Share"} ${props.target.number}`);
-const chosen = ref(props.tab);
+const chosen = useTabPages(() => props.tab, () => props.target.tabs, { preserveState: true });
 provideRecordQuery(["audit"]);
 
-watch(
-    () => props.tab,
-    (tab) => (chosen.value = tab),
-);
-
-watch(chosen, (key) => {
-    const tab = props.target.tabs.find((candidate) => candidate.key === key);
-
-    if (key !== props.tab && tab !== undefined) router.visit(tab.href, { preserveState: true, preserveScroll: true });
-});
 </script>
 
 <template>

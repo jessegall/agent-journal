@@ -14,7 +14,7 @@ final readonly class FrontendLayout
 {
     private const string SHELL = 'resources/js';
 
-    private const string IMPORT = '/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)([\'"])([^\'"\n]+)\1/';
+    public const string IMPORT = '/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)([\'"])([^\'"\n]+)\1/';
 
     /**
      * @param  list<string>  $roots  every owner's script folder, as a path from the project root
@@ -252,7 +252,7 @@ final readonly class FrontendLayout
     /**
      * A relative path joined to a folder, with its . and .. parts worked out.
      */
-    private static function joined(string $folder, string $relative): string
+    public static function joined(string $folder, string $relative): string
     {
         $parts = [];
 

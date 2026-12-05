@@ -19,6 +19,7 @@ use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\RecordReference;
 
 /**
  * The owner's preview of sharing the record the page names: its linked candidates found now, each marked shared when
@@ -38,7 +39,7 @@ final class SharePreviewResolver extends Resolver
 
     public function resolve(): SharePreviewData
     {
-        $root = $this->request->shareRoot($this->records);
+        $root = $this->records->identify(RecordReference::parse($this->request->rootReference()));
         $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
         $live = Share::findLiveFor($root);
         $approved = $live->map(fn (Share $share) => ShareMember::resolveApprovedLinkIdsOf($share))->getOrElse([]);

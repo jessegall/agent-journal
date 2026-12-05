@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Reads\Agents;
 
-use App\Agents\Data\AgentToolCallRowData;
+use App\Agents\Data\AgentToolCallListItemData;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Http\Loaders\Agents\AgentToolCallsLoader;
 use App\Projects\Exceptions\ModelMissing;
@@ -34,7 +34,7 @@ final class AgentToolCallsLoaderTest extends TestCase
 
         $this->assertSame(
             [[true, 'projects_list'], [false, 'projects_list']],
-            array_map(fn (AgentToolCallRowData $call) => [$call->isRefused, $call->tool], $log->calls),
+            array_map(fn (AgentToolCallListItemData $call) => [$call->isRefused, $call->tool], $log->items),
         );
         $this->assertSame('Planner', $log->agentName);
     }

@@ -19,12 +19,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AgentToolCallsData extends Data
 {
     /**
-     * @param  list<AgentToolCallRowData>  $calls
+     * @param  list<AgentToolCallListItemData>  $items
      */
     public function __construct(
         public readonly string $agentName,
-        #[DataCollectionOf(AgentToolCallRowData::class)]
-        public readonly array $calls,
+        #[DataCollectionOf(AgentToolCallListItemData::class)]
+        public readonly array $items,
     ) {}
 
     /**
@@ -44,6 +44,6 @@ final class AgentToolCallsData extends Data
     {
         $agentResource = $agent->asResource();
 
-        return self::from(['agentName' => $agentResource->name, 'calls' => $calls->values()]);
+        return self::from(['agentName' => $agentResource->name, 'items' => $calls->values()]);
     }
 }

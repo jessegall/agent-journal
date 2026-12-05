@@ -21,7 +21,7 @@ final class AgentTerminalResolver extends Resolver
     /**
      * The most commands the terminal lists.
      */
-    private const int MOST_COMMANDS = 50;
+    private const int COMMAND_LIMIT = 50;
 
     public function __construct(
         private readonly ChatAgentPageRequest $request,
@@ -32,7 +32,7 @@ final class AgentTerminalResolver extends Resolver
     {
         $agentId = $this->request->targetId();
         $agent = $this->agents->visibleAgent($agentId);
-        $runs = ProcessRun::findNewestOfActor($agentId, self::MOST_COMMANDS);
+        $runs = ProcessRun::findNewestOfActor($agentId, self::COMMAND_LIMIT);
         $commands = array_values(array_map($this->commandOf(...), array_reverse($runs->all())));
 
         return new AgentTerminalData($agent->name, $commands);

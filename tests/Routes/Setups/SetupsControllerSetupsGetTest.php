@@ -25,8 +25,8 @@ final class SetupsControllerSetupsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get(route(SetupsPage::ROUTE))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SetupsPage::COMPONENT)
-                ->has('layout.rows', 1)
-                ->has('layout.rows.0.contextMenu')
+                ->has('layout.items', 1)
+                ->has('layout.items.0.contextMenu')
                 ->etc(),
         );
     }

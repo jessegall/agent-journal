@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Links;
 
-use App\Records\Contracts\RecordRepository;
-use App\Support\Data\RecordIdentity;
-use App\Support\RecordReference;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -31,16 +28,6 @@ final class LinkRecordsRequest extends FormRequest
                 'max:64',
             ],
         ];
-    }
-
-    public function source(RecordRepository $records): RecordIdentity
-    {
-        return $records->identify(RecordReference::parse($this->sourceReference()));
-    }
-
-    public function target(RecordRepository $records): RecordIdentity
-    {
-        return $records->identify(RecordReference::parse($this->targetReference()));
     }
 
     /**

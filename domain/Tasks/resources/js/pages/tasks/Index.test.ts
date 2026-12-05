@@ -39,7 +39,7 @@ vi.mock("@shared/hostProp", async (original) => {
 
 describe("the Tasks page", () => {
     it("draws the tasks its page object lays out", () => {
-        const view = mount(Index, { props: { layout: listPageLayout({ rows: [row] }) } });
+        const view = mount(Index, { props: { layout: listPageLayout({ items: [row] }) } });
 
         expect(view.get("[data-list-page-row='12']").text()).toContain("In focus of Agent 2");
         expect(view.get("[data-tasks] a").attributes("href")).toBe("/tasks/12");

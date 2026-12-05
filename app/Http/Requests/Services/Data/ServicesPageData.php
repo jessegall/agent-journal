@@ -17,13 +17,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ServicesPageData extends Data
 {
     /**
-     * @param  list<ServiceRowData>  $rows
+     * @param  list<ServiceListItemData>  $items
      */
     public function __construct(
         public readonly ServiceGroup $group,
         public readonly bool $isAvailable,
         public readonly string|null $observedAt,
-        #[DataCollectionOf(ServiceRowData::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(ServiceListItemData::class)]
+        public readonly array $items,
     ) {}
 }

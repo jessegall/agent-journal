@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Terminal;
 
+use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\HostMachineFolder;
-use App\Support\Handover\OneTimeCode;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

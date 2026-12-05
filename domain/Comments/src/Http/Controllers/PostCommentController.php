@@ -7,10 +7,10 @@ namespace Domain\Comments\Http\Controllers;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
-use App\Records\Contracts\RecordRepository;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Http\Requests\PostCommentRequest;
+use Domain\Comments\Http\Resolvers\CommentTargetResolver;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -29,9 +29,11 @@ final readonly class PostCommentController
     public function __invoke(
         PostCommentRequest $request,
         CommandBus $commands,
-        RecordRepository $records,
+        CommentTargetResolver $target,
         PageActionResponses $replies,
     ): RedirectResponse {
-        return $replies->backWith(self::POSTED_COMMENT, $commands->run($request->command($records)));
+        $command = $request->command($target->resolve());
+
+        return $replies->backWith(self::POSTED_COMMENT, $commands->run($command));
     }
 }

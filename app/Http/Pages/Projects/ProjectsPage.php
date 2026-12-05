@@ -7,8 +7,8 @@ namespace App\Http\Pages\Projects;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
@@ -18,12 +18,12 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Projects\Resolvers\MachineFoldersResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportItemsResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportsResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectExportAttemptData;
-use App\Projects\Data\ProjectExportRowData;
+use App\Projects\Data\ProjectExportListItemData;
 use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Resources\HostMachineFolderResource;
@@ -56,14 +56,14 @@ abstract class ProjectsPage extends PageObject
 
     /**
      * @param  list<ProjectData>  $projects
-     * @param  list<ProjectExportRowData>  $exports
+     * @param  list<ProjectExportListItemData>  $exportItems
      * @param  list<HostMachineFolderResource>  $machineFolders
      */
     public function __construct(
         #[DataCollectionOf(ProjectData::class), Resolver(ProjectsResolver::class)]
         public readonly array $projects,
-        #[DataCollectionOf(ProjectExportRowData::class), Resolver(ProjectExportsResolver::class)]
-        public readonly array $exports,
+        #[DataCollectionOf(ProjectExportListItemData::class), Resolver(ProjectExportItemsResolver::class)]
+        public readonly array $exportItems,
         #[Resolver(ProjectExportRefusalResolver::class)]
         public readonly string|null $exportRefusal,
         #[Resolver(ProjectExportAttemptResolver::class)]
@@ -116,7 +116,7 @@ abstract class ProjectsPage extends PageObject
             'projects',
             'layout',
             'target',
-            'exports',
+            'exportItems',
             'exportAttempt',
             'exportRefusal',
             'machineFolders',
@@ -135,7 +135,7 @@ abstract class ProjectsPage extends PageObject
     }
 
     /**
-     * @return list<ListPageRowData>
+     * @return list<ListPageItemData>
      */
     private function rows(): array
     {
@@ -143,8 +143,8 @@ abstract class ProjectsPage extends PageObject
         $linked = [];
         $labels = array_column($this->projects, 'label', 'id');
 
-        foreach ($this->exports as $export) {
-            $rows[] = new ListPageRowData(
+        foreach ($this->exportItems as $export) {
+            $rows[] = new ListPageItemData(
                 $export->projectId ?? 'export:'.$export->id,
                 $labels[$export->projectId] ?? $export->name,
                 $export->machinePath,
@@ -158,7 +158,8 @@ abstract class ProjectsPage extends PageObject
                 continue;
             }
 
-            $rows[] = $this->projectRow($folder->projectId, $labels[$folder->projectId] ?? $folder->path, $folder->path);
+            $label = $labels[$folder->projectId] ?? $folder->path;
+            $rows[] = $this->projectRow($folder->projectId, $label, $folder->path);
 
             $linked[] = $folder->projectId;
         }
@@ -172,7 +173,7 @@ abstract class ProjectsPage extends PageObject
         $import = $this->githubAccount->latestImport;
 
         if ($import instanceof RepositoryImportData && ! $import->hasEnded) {
-            $rows[] = new ListPageRowData(
+            $rows[] = new ListPageItemData(
                 "import:{$import->id}",
                 $import->fullName,
                 'Cloning the repository',
@@ -185,7 +186,7 @@ abstract class ProjectsPage extends PageObject
         return $rows;
     }
 
-    private function projectRow(string $id, string $label, string|null $folderPath): ListPageRowData
+    private function projectRow(string $id, string $label, string|null $folderPath): ListPageItemData
     {
         $href = route(ProjectShowPage::ROUTE, ['project' => $id], false);
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import ListPageRow from "@components/list/ListPageRow.vue";
 import { dateTime } from "@shared/format";
-import type { ReminderRowData } from "@generated/types/reminders";
+import type { ReminderListItemData } from "@generated/types/reminders";
 
 /**
  * One reminder in the list: its title, and when it is due in the viewer's own time with its state.
  */
-defineProps<{ item: ReminderRowData; selected: boolean }>();
+defineProps<{ item: ReminderListItemData; selected: boolean }>();
 </script>
 
 <template>

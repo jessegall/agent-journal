@@ -17,8 +17,8 @@ use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTarget
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Processes\Models\ProcessRun;
 use App\Profiles\Contracts\ScriptEditorConversationContribution;
-use App\Providers\TypeScriptServiceProvider;
 use App\Support\ProjectCode;
+use App\Support\Types\TypeScriptProviders;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract;
@@ -72,7 +72,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->bind(FallbackDockFinderContract::class, FallbackDockFinder::class);
         $this->app->singleton(PartMap::class, PartMap::standard(...));
         $this->app->singleton(ChatMarkRegistry::class);
-        $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
+        $this->app->make(TypeScriptProviders::class)->add(DockNodeTypes::class);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);

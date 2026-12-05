@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Sharing;
 
 use App\Bus\Attributes\Dispatches;
 use App\Http\Requests\Sharing\RefreshShareScopeRequest;
+use App\Http\Sharing\ShareOpener;
 use App\Sharing\Commands\RefreshShareScope\RefreshShareScopeCommand;
-use App\Sharing\Support\ShareOpener;
 use Illuminate\Http\RedirectResponse;
 
 /**

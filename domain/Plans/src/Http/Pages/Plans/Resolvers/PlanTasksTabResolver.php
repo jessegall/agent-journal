@@ -7,10 +7,10 @@ namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 use App\Http\Pages\Resolver;
 use Domain\Plans\Data\PlanTasksTabData;
 use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Http\Support\PlanOutline;
+use Domain\Plans\Http\Support\PlanReviewView;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
-use Domain\Plans\Support\PlanOutline;
-use Domain\Plans\Support\PlanReviewView;
 
 /**
  * The plan's Tasks tab: its brief, the page of its outline the address asks for, and its review.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts;
 
 use App\Accounts\Data\AccountListData;
-use App\Accounts\Data\AccountRowData;
+use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Accounts\Data\SignInMethodData;
@@ -89,7 +89,9 @@ final readonly class AccountList
     {
         $accounts = Account::findListed();
 
-        return array_map(fn (ContainerDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $this->drivers->containerDrivers());
+        $drivers = $this->drivers->containerDrivers();
+
+        return array_map(fn (ContainerDriver $driver) => $this->eligibleAccountsFor($driver, $accounts), $drivers);
     }
 
     /**
@@ -117,7 +119,7 @@ final readonly class AccountList
 
     /**
      * @param  list<Account>  $accounts
-     * @return list<AccountRowData>
+     * @return list<AccountSummaryData>
      */
     public function rowsOf(array $accounts): array
     {
@@ -150,11 +152,11 @@ final readonly class AccountList
      * @param  array<string, int>  $running
      * @param  array<string, list<AgentSession>>  $recent
      */
-    private function rowOf(Account $account, array $running, array $recent): AccountRowData
+    private function rowOf(Account $account, array $running, array $recent): AccountSummaryData
     {
         $accountResource = $account->asResource();
 
-        return AccountRowData::from([
+        return AccountSummaryData::from([
             'id' => $accountResource->id,
             'driver' => $accountResource->driver,
             'label' => $accountResource->label,

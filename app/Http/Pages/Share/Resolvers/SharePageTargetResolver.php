@@ -26,6 +26,13 @@ final class SharePageTargetResolver extends Resolver
         $tabs = ChildPageTabData::tabsOf(SharePage::childPages(), ['share' => $share->id], $share->id);
         $isProposal = $share->status === ShareStatus::Proposed;
 
-        return new SharePageTargetData($share->id, $share->number, $isProposal, $share->status, $share->root_type, $tabs);
+        return new SharePageTargetData(
+            $share->id,
+            $share->number,
+            $isProposal,
+            $share->status,
+            $share->root_type,
+            $tabs,
+        );
     }
 }

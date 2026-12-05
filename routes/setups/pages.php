@@ -9,7 +9,7 @@ use App\Http\Controllers\Setups\OpenSetupController;
 use App\Http\Controllers\Setups\RestartSetupController;
 use App\Http\Controllers\Setups\SetupsController;
 use App\Http\Controllers\Setups\ShowSetupController;
-use App\Settings\SettingsOwnerCheck;
+use App\Http\Settings\SettingsOwnerCheck;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.check:'.SettingsOwnerCheck::class])->group(function (): void {

@@ -1,0 +1,20 @@
+# Controller actions that still decide or run two commands, one path::method per line (task 4971 drains it).
+# The list may only shrink: ThinControllersTest fails on a line that no longer offends.
+app/Http/Controllers/Connections/FolderReportScriptController.php::__invoke
+app/Http/Controllers/Connections/RecordProjectExportPathController.php::__invoke
+app/Http/Controllers/Home/HomeController.php::__invoke
+app/Http/Controllers/Hooks/HookController.php::__invoke
+app/Http/Controllers/Hooks/NarrationController.php::__invoke
+app/Http/Controllers/Hooks/TerminalWakeController.php::__invoke
+app/Http/Controllers/Sharing/ProbeChallengeController.php::__invoke
+app/Http/Controllers/Sharing/ReadShareController.php::__invoke
+app/Http/Controllers/Sharing/SharingAssetController.php::__invoke
+app/Http/Controllers/Terminal/RegisterTerminalSessionController.php::__invoke
+app/Http/Controllers/Terminal/TerminalBundleController.php::__invoke
+domain/Chat/src/Http/Controllers/ChatController.php::home
+domain/Chat/src/Http/Controllers/DockController.php::__invoke
+domain/Integrations/src/Http/Controllers/ConnectGithubTokenController.php::__invoke
+domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php::advertisement
+domain/Integrations/src/Http/Controllers/GithubCloneRelayController.php::pack
+domain/Integrations/src/Http/Controllers/GithubHandoverScriptController.php::__invoke
+domain/Integrations/src/Http/Controllers/HandOverGithubLoginController.php::__invoke

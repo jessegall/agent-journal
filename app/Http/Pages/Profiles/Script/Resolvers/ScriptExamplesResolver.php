@@ -5,18 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Pages\Profiles\Script\Resolvers;
 
 use App\Http\Pages\Resolver;
+use App\Scripts\Data\ScriptExample;
 use App\Scripts\ScriptExampleLibrary;
-use Spatie\LaravelData\Lazy;
 
 /**
- * @extends Resolver<Lazy>
+ * @extends Resolver<list<ScriptExample>>
  */
 final class ScriptExamplesResolver extends Resolver
 {
     public function __construct(private readonly ScriptExampleLibrary $examples) {}
 
-    public function resolve(): Lazy
+    /**
+     * @return list<ScriptExample>
+     */
+    public function resolve(): array
     {
-        return Lazy::inertiaDeferred($this->examples->all(...));
+        return $this->examples->all();
     }
 }

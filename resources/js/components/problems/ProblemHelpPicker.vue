@@ -5,7 +5,7 @@ import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
-import type { ProblemHelpData, ProblemRowData } from "@/types/generated";
+import type { ProblemHelpData, ProblemListItemData } from "@/types/generated";
 import type { ProblemHelpChoice, ProblemPicker } from "./problemTypes";
 
 /**
@@ -14,7 +14,7 @@ import type { ProblemHelpChoice, ProblemPicker } from "./problemTypes";
  * a choice and Cancel sends nothing.
  */
 const props = defineProps<{
-    problem: ProblemRowData;
+    problem: ProblemListItemData;
     page?: ProblemHelpData;
     busy: boolean;
     error: string;

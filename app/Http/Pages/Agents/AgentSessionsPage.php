@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents;
 
-use App\Agents\Data\AgentSessionRowData;
+use App\Agents\Data\AgentSessionListItemData;
 use App\Agents\Models\AgentSession;
-use App\Http\Pages\Agents\Resolvers\AgentSessionsResolver;
+use App\Http\Pages\Agents\Resolvers\AgentSessionItemsResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -21,10 +21,10 @@ final class AgentSessionsPage extends AgentShowPage
     public const string ROUTE = 'agents.sessions';
 
     /**
-     * @var list<AgentSessionRowData>
+     * @var list<AgentSessionListItemData>
      */
-    #[Resolver(AgentSessionsResolver::class), DataCollectionOf(AgentSessionRowData::class)]
-    public array $sessions;
+    #[Resolver(AgentSessionItemsResolver::class), DataCollectionOf(AgentSessionListItemData::class)]
+    public array $sessionItems;
 
     public static function key(): string
     {

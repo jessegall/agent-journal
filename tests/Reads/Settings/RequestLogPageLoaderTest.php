@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Reads\Settings;
 
 use App\Http\Loaders\Settings\RequestLogPageLoader;
+use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
-use App\Http\Requests\Log\Data\RequestLogRowData;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\TestCase;
@@ -36,7 +36,7 @@ final class RequestLogPageLoaderTest extends TestCase
     {
         $page = $this->read([]);
 
-        $paths = array_map(fn (RequestLogRowData $row) => $row->path, $page->rows);
+        $paths = array_map(fn (RequestLogListItemData $row) => $row->path, $page->items);
 
         $this->assertSame(['/no-such-page', '/login'], $paths);
         $this->assertSame([2, 2, null], [$page->total, $page->matching, $page->nextBeforeId]);
@@ -46,7 +46,7 @@ final class RequestLogPageLoaderTest extends TestCase
     {
         $page = $this->read(['statusClass' => 4]);
 
-        $this->assertSame(['/no-such-page'], array_map(fn (RequestLogRowData $row) => $row->path, $page->rows));
+        $this->assertSame(['/no-such-page'], array_map(fn (RequestLogListItemData $row) => $row->path, $page->items));
         $this->assertSame([2, 1], [$page->total, $page->matching]);
     }
 

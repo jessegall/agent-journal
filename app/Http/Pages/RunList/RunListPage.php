@@ -7,7 +7,7 @@ namespace App\Http\Pages\RunList;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\RunList\Resolvers\RunListItemsResolver;
-use App\Processes\Data\RunRowData;
+use App\Processes\Data\RunListItemData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,10 +20,10 @@ final class RunListPage extends PageObject
     public const string COMPONENT = 'processes/Index';
 
     /**
-     * @param  list<RunRowData>  $items
+     * @param  list<RunListItemData>  $items
      */
     public function __construct(
-        #[DataCollectionOf(RunRowData::class), Resolver(RunListItemsResolver::class)]
+        #[DataCollectionOf(RunListItemData::class), Resolver(RunListItemsResolver::class)]
         public readonly array $items,
     ) {}
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Accounts;
 
-use App\Accounts\Data\AccountRowData;
+use App\Accounts\Data\AccountSummaryData;
 use App\Http\Pages\ListPage\Data\FormData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -20,7 +20,7 @@ final class AccountPageTargetData extends Data
     public FormData $rename;
 
     public function __construct(
-        public readonly AccountRowData $account,
+        public readonly AccountSummaryData $account,
         #[Ulid]
         public readonly string|null $startAccountId,
         public readonly string|null $startAccountLabel,

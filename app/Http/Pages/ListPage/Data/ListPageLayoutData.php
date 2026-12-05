@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ListPageLayoutData extends Data
 {
     /**
-     * @param  list<ListPageRowData>  $rows
+     * @param  list<ListPageItemData>  $items
      * @param  list<PageLinkData>  $views
      * @param  list<PageLinkData>  $filters
      * @param  list<FormData>  $forms
@@ -26,8 +26,8 @@ final class ListPageLayoutData extends Data
         public readonly string $title,
         public readonly int $total,
         public readonly bool $isBlank,
-        #[DataCollectionOf(ListPageRowData::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(ListPageItemData::class)]
+        public readonly array $items,
         public readonly string|null $selectedKey,
         public readonly string $listHref,
         public readonly PageActionSetData $actions,
@@ -47,7 +47,7 @@ final class ListPageLayoutData extends Data
     ) {}
 
     /**
-     * @param  list<ListPageRowData>  $rows
+     * @param  list<ListPageItemData>  $rows
      */
     public static function forRows(
         string $title,
@@ -66,7 +66,7 @@ final class ListPageLayoutData extends Data
             title: $title,
             total: $total,
             isBlank: false,
-            rows: $rows,
+            items: $rows,
             selectedKey: $selectedKey,
             listHref: $href,
             actions: $actions,

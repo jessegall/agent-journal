@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, variant A: the briefing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; width: 100%; min-height: 860px; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <dc-import name="Sidebar" theme="{{theme}}" hint-size="220px,860px"></dc-import>
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 52px; padding: 0 16px">
+      <a href="#" style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: {{c.chip}}; font-size: 12px; color: {{c.text}}">
+        <span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: {{c.work}}"></span>
+        4 unread messages
+      </a>
+    </header>
+    <div style="width: 100%; max-width: 620px; margin: 0 auto; padding: 40px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; color: {{c.text3}}">Saturday 5 December</span>
+        <h1 style="margin: 0; font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em">Good morning. Three things need you.</h1>
+      </div>
+      <ol aria-label="Needs you" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+        <sc-for list="{{needs}}" as="n" hint-placeholder-count="3">
+          <li style="display: flex; align-items: baseline; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}}">
+            <span style="flex: none; width: 18px; font-size: 22px; font-weight: 300; color: {{n.color}}; font-variant-numeric: tabular-nums">{{n.number}}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+              <span style="font-size: 15px">{{n.label}}</span>
+              <span style="font-size: 12px; color: {{c.text3}}">{{n.line}} · {{n.when}}</span>
+            </span>
+            <a href="#" style="flex: none; font-size: 12.5px; color: {{c.text}}; border-bottom: 1px solid {{c.border2}}">{{n.act}}</a>
+          </li>
+        </sc-for>
+      </ol>
+      <section aria-label="This week" style="display: flex; flex-direction: column; gap: 14px">
+        <span style="font-size: 12px; color: {{c.text3}}">This week</span>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0">
+          <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 16px; border-left: {{s.left}}">
+              <span style="font-size: 26px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums">{{s.value}}</span>
+              <span style="font-size: 12px; color: {{c.text2}}">{{s.label}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <span style="font-size: 12px; color: {{c.text3}}">Last week: 18 tasks, 36 hours, $190. Tests 4,812 of 4,830 pass.</span>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark
+      ? { bg: '#141312', line: '#252220', border2: '#33302d', chip: '#282523', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', work: '#82b1f5', waiting: '#e7a052', danger: '#df8b7e' }
+      : { bg: '#ffffff', line: '#e9e6e2', border2: '#c9c4be', chip: '#edeae6', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', work: '#2f6cc9', waiting: '#c2650f', danger: '#bf4f3d' };
+    const needs = [
+      ['Lady Lovelace asks a question', 'Task 4931 · Home page', '4m', 'Answer', c.waiting],
+      ['Task 4927 is ready to merge', 'Admiral Hopper', '11m', 'Review', c.waiting],
+      ['Dr Nightingale stopped with an error', 'Out of memory', '3h', 'Open', c.danger],
+    ].map(([label, line, when, act, color], i) => ({ label, line, when, act, color, number: String(i + 1) }));
+    const stats = [['23', 'tasks closed'], ['41 h', 'agent time'], ['$212', 'spent'], ['99.6%', 'tests pass']]
+      .map(([value, label], i) => ({ value, label, left: i === 0 ? '0' : '1px solid ' + c.line }));
+    return { c, theme: dark ? 'dark' : 'light', needs, stats };
+  }
+}
+</script>
+</body>
+</html>

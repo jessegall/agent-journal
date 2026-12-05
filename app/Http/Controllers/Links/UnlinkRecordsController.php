@@ -7,9 +7,10 @@ namespace App\Http\Controllers\Links;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Links\LinkRecordsRequest;
+use App\Http\Resolvers\Links\LinkSourceResolver;
+use App\Http\Resolvers\Links\LinkTargetResolver;
 use App\Http\Responses\PageActionResponses;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Records\Contracts\RecordRepository;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class UnlinkRecordsController
@@ -18,10 +19,11 @@ final readonly class UnlinkRecordsController
     public function __invoke(
         LinkRecordsRequest $request,
         CommandBus $commands,
-        RecordRepository $records,
+        LinkSourceResolver $source,
+        LinkTargetResolver $target,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $commands->run(new UnlinkRecordsCommand($request->source($records), $request->target($records)));
+        $commands->run(new UnlinkRecordsCommand($source->resolve(), $target->resolve()));
 
         return $responses->back();
     }

@@ -7,7 +7,7 @@ use App\Http\Controllers\SaveSettingsPageController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SwitchSettingsGroupPageController;
 use App\Http\Navigation\DeclaredPages;
-use App\Settings\SettingsOwnerCheck;
+use App\Http\Settings\SettingsOwnerCheck;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

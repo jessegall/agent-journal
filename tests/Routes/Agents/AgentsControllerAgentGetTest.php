@@ -41,8 +41,8 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.slotComponent.path', 'pages/agents/partials/AgentShow')
                 ->where('tab', 'general')
                 ->where('tabComponent.path', 'pages/agents/partials/AgentGeneralTab')
-                ->missing('sessions')
-                ->missing('subagents')
+                ->missing('sessionItems')
+                ->missing('subagentItems')
                 ->etc(),
         );
     }

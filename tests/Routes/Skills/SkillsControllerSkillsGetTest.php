@@ -28,7 +28,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SkillsPage::COMPONENT)
-                ->where('layout.rows.0.line', fn (string $line) => str_starts_with($line, "{$profiles} profiles · "))
+                ->where('layout.items.0.line', fn (string $line) => str_starts_with($line, "{$profiles} profiles · "))
                 ->where('layout.filters.0.isCurrent', true)
                 ->missing('target')
                 ->etc(),
@@ -51,7 +51,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills', ['q' => $key]))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('layout.rows', fn (Collection $rows) => $rows->pluck('key')->contains($key))
+                ->where('layout.items', fn (Collection $rows) => $rows->pluck('key')->contains($key))
                 ->etc(),
         );
     }

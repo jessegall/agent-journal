@@ -30,7 +30,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
                 ->where('target.id', $writer->id)
-                ->where('sessions.0.id', $session?->id)
+                ->where('sessionItems.0.id', $session?->id)
                 ->where('layout.selectedKey', $writer->id)
                 ->where('tab', 'sessions')
                 ->missing('facts')

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
-use App\Processes\Data\RequestRowData;
+use App\Processes\Data\RequestListItemData;
 use App\Shell\Enums\RequestStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -18,12 +18,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RequestList extends Data
 {
     /**
-     * @param  list<RequestRowData>  $rows
+     * @param  list<RequestListItemData>  $items
      * @param  list<RequestStatus>  $statuses
      */
     public function __construct(
-        #[DataCollectionOf(RequestRowData::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(RequestListItemData::class)]
+        public readonly array $items,
         public readonly int $total,
         public readonly int $page,
         public readonly int $lastPage,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Hooks;
 
-use App\Agents\TerminalWake;
+use App\Http\Agents\TerminalWake;
 use Illuminate\Http\Response;
 
 final readonly class TerminalWakeController

@@ -14,7 +14,7 @@ use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
 use App\Http\Controllers\Sharing\SharingPagesController;
 use App\Http\Navigation\DeclaredPages;
-use App\Sharing\Support\SharingOwnerCheck;
+use App\Http\Sharing\SharingOwnerCheck;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {

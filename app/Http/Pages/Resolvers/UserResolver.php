@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Resolvers;
 
 use App\Access\Models\User;
-use App\Actors\CurrentUser;
+use App\Http\Actors\CurrentUser;
 use App\Http\Pages\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Guard;

@@ -32,7 +32,7 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(TasksPage::COMPONENT)
                 ->where('layout.search.words', 'example')
                 ->where('layout.total', 1)
-                ->where('layout.rows.0.line', 'Journal · Open')
+                ->where('layout.items.0.line', 'Journal · Open')
                 ->where('layout.filters.0.label', 'Open')
                 ->where('layout.filters.0.isCurrent', true)
                 ->where('layout.filters.2.isCurrent', false)

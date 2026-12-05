@@ -8,6 +8,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -35,7 +36,7 @@ final readonly class HttpServiceQueryScan implements FileScan
 
     public function key(): string
     {
-        return 'http-service-queries-2';
+        return 'http-service-queries-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -67,9 +68,25 @@ final readonly class HttpServiceQueryScan implements FileScan
                     $results[] = ['line' => $call->getStartLine(), 'fault' => $fault];
                 }
             }
+
+            foreach ($finder->findInstanceOf($class->stmts, StaticCall::class) as $read) {
+                if (self::isModelRead($read) && self::passesARequestValue($read, $requests)) {
+                    $model = $read->class instanceof Name ? $read->class->getLast() : '';
+                    $fault = "reads {$model} with a value read from the request: read it in a resolver";
+                    $results[] = ['line' => $read->getStartLine(), 'fault' => $fault];
+                }
+            }
         }
 
         return $results;
+    }
+
+    /**
+     * Whether a static call asks a model for its rows, such as Agent::findRequired($id).
+     */
+    private static function isModelRead(StaticCall $call): bool
+    {
+        return $call->class instanceof Name && str_contains($call->class->toString(), '\\Models\\');
     }
 
     private static function isResolver(Class_ $class): bool
@@ -144,7 +161,7 @@ final readonly class HttpServiceQueryScan implements FileScan
      *
      * @param  list<string>  $requests
      */
-    private static function passesARequestValue(MethodCall $call, array $requests): bool
+    private static function passesARequestValue(MethodCall|StaticCall $call, array $requests): bool
     {
         if ($call->isFirstClassCallable()) {
             return false;

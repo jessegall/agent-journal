@@ -25,7 +25,7 @@ watch(
     () => props.activity,
     (activity) => {
         const isScrolledDown = body.value !== null && body.value.scrollTop > 0;
-        const isNewer = activity.calls[0]?.id !== log.value.calls[0]?.id;
+        const isNewer = activity.items[0]?.id !== log.value.items[0]?.id;
 
         if (isNewer && isScrolledDown) {
             waitingLog.value = activity;
@@ -47,7 +47,7 @@ function showNewCalls(): void {
 <template>
     <SidePanelHeader icon="clock" title="Recent activity" :subline="subline" @close="emit('close')" />
     <div ref="body" class="relative min-h-0 flex-1 overflow-y-auto" data-tool-log>
-        <template v-if="log.calls.length === 0">
+        <template v-if="log.items.length === 0">
             <div
                 class="flex h-full flex-col items-center justify-center gap-1 px-10 text-center"
                 data-tool-log-empty
@@ -72,7 +72,7 @@ function showNewCalls(): void {
                 </div>
             </template>
             <ul class="py-1">
-                <template v-for="call in log.calls" :key="call.id">
+                <template v-for="call in log.items" :key="call.id">
                     <ToolCallLine :agent-id="agentId" :call="call" />
                 </template>
             </ul>

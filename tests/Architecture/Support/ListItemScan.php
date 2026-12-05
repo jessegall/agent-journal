@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node\Arg;
+use PhpParser\Node\Attribute;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The properties that hold a list of list items (a DataCollectionOf a *ListItemData or ListPageItemData) but are not named
+ * items or <subject>Items, and those whose resolver is not named <subject>ItemsResolver.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class ListItemScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'list-items-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $holders = [
+            ...$finder->findInstanceOf($file->statements, Param::class),
+            ...$finder->findInstanceOf($file->statements, Property::class),
+        ];
+        $results = [];
+
+        foreach ($holders as $holder) {
+            $item = self::classNamedBy($holder, 'DataCollectionOf');
+
+            if (preg_match('/List(Page)?ItemData$/', $item) !== 1) {
+                continue;
+            }
+
+            $name = self::nameOf($holder);
+
+            if ($name !== 'items' && ! str_ends_with($name, 'Items')) {
+                $fault = "\${$name} holds list items: name it items or <subject>Items";
+                $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
+            }
+
+            $resolver = self::classNamedBy($holder, 'Resolver');
+
+            if ($resolver !== '' && ! str_ends_with($resolver, 'ItemsResolver')) {
+                $fault = "{$resolver} resolves list items: name it <subject>ItemsResolver";
+                $results[] = ['line' => $holder->getStartLine(), 'fault' => $fault];
+            }
+        }
+
+        return $results;
+    }
+
+    private static function nameOf(Param|Property $holder): string
+    {
+        if ($holder instanceof Property) {
+            return $holder->props[0]->name->toString();
+        }
+
+        $isNamed = $holder->var instanceof Variable && is_string($holder->var->name);
+
+        return $isNamed ? $holder->var->name : '';
+    }
+
+    /**
+     * The short name of the class given to the holder's attribute of that name, or an empty string when it has none.
+     */
+    private static function classNamedBy(Param|Property $holder, string $attributeName): string
+    {
+        foreach ($holder->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === $attributeName) {
+                    return self::firstClassOf($attribute);
+                }
+            }
+        }
+
+        return '';
+    }
+
+    private static function firstClassOf(Attribute $attribute): string
+    {
+        $first = $attribute->args[0] ?? null;
+
+        if (! $first instanceof Arg || ! $first->value instanceof ClassConstFetch || ! $first->value->class instanceof Name) {
+            return '';
+        }
+
+        return $first->value->class->getLast();
+    }
+}

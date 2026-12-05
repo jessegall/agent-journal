@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordTargetRequest;
-use App\Records\Contracts\RecordRepository;
 use App\Records\Enums\TextAnchorType;
+use App\Support\Data\RecordIdentity;
 use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
@@ -137,10 +137,8 @@ final class PostCommentRequest extends RecordTargetRequest
      * The command for the comment asked for: about the whole record when no anchor field is given, otherwise about
      * the one place the fields describe.
      */
-    public function command(RecordRepository $records): PostCommentCommand|PostTextCommentCommand
+    public function command(RecordIdentity $target): PostCommentCommand|PostTextCommentCommand
     {
-        $target = $this->target($records);
-
         if ($this->givenAnchorFields() === []) {
             return new PostCommentCommand($target, $this->body(), $this->submissionKey());
         }

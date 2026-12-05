@@ -25,7 +25,7 @@ final class TextVersionResolver extends Resolver
 
     public function resolve(): TextVersionSummary
     {
-        $target = $this->request->target($this->records);
+        $target = $this->records->identify($this->request->targetReference());
 
         return $this->text->version($target, $this->request->version());
     }

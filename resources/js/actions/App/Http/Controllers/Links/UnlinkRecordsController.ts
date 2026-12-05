@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:18
+* @see Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 const UnlinkRecordsController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ UnlinkRecordsController.definition = {
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:18
+* @see Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 UnlinkRecordsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ UnlinkRecordsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:18
+* @see Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 UnlinkRecordsController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ UnlinkRecordsController.post = (options?: RouteQueryOptions): RouteDefinition<'p
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:18
+* @see Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 const UnlinkRecordsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const UnlinkRecordsControllerForm = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \App\Http\Controllers\Links\UnlinkRecordsController::__invoke
-* @see Http/Controllers/Links/UnlinkRecordsController.php:18
+* @see Http/Controllers/Links/UnlinkRecordsController.php:19
 * @route '/links/remove'
 */
 UnlinkRecordsControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

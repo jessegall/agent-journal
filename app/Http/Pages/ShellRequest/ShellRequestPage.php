@@ -10,7 +10,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\ShellRequest\Resolvers\ShellRequestDetailResolver;
 use App\Http\Pages\ShellRequest\Resolvers\ShellRequestIdResolver;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
@@ -21,8 +21,8 @@ final class ShellRequestPage extends PageObject
     public function __construct(
         #[Ulid, Resolver(ShellRequestIdResolver::class)]
         public readonly string $requestId,
-        #[Resolver(ShellRequestDetailResolver::class, isLazy: true)]
-        public readonly Lazy|RequestWindowData $detail,
+        #[Resolver(ShellRequestDetailResolver::class)]
+        public readonly ClosureLazy|RequestWindowData $detail,
     ) {}
 
     public function title(): string

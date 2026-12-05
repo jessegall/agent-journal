@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents;
 
 use App\Agents\Models\Agent;
-use App\Http\Pages\Agents\Resolvers\AgentSubagentsResolver;
+use App\Http\Pages\Agents\Resolvers\AgentSubagentItemsResolver;
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,10 +21,10 @@ final class AgentSubagentsPage extends AgentShowPage
     public const string ROUTE = 'agents.subagents';
 
     /**
-     * @var list<ListPageRowData>
+     * @var list<ListPageItemData>
      */
-    #[Resolver(AgentSubagentsResolver::class), DataCollectionOf(ListPageRowData::class)]
-    public array $subagents;
+    #[Resolver(AgentSubagentItemsResolver::class), DataCollectionOf(ListPageItemData::class)]
+    public array $subagentItems;
 
     public static function key(): string
     {

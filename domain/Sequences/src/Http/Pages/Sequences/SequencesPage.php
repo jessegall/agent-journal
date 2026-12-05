@@ -7,7 +7,7 @@ namespace Domain\Sequences\Http\Pages\Sequences;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -114,7 +114,7 @@ final class SequencesPage extends ListPage
         return $this->sequenceId;
     }
 
-    private function rowOf(Sequence $sequence): ListPageRowData
+    private function rowOf(Sequence $sequence): ListPageItemData
     {
         $resource = $sequence->asResource();
         $steps = count($sequence->stepList());
@@ -122,6 +122,6 @@ final class SequencesPage extends ListPage
         $line = $resource->summary === '' ? $stepWords : "{$stepWords} · {$resource->summary}";
         $href = route('sequences.sequence', ['sequence' => $resource->id], false);
 
-        return new ListPageRowData(key: $resource->id, label: $resource->name, line: $line, href: $href);
+        return new ListPageItemData(key: $resource->id, label: $resource->name, line: $line, href: $href);
     }
 }

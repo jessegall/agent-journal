@@ -16,12 +16,12 @@ const githubRow = { key: "github", label: "GitHub", line: "Not connected", href:
 
 describe("the Integrations page", () => {
     it("lists GitHub and opens its reader once it is chosen", () => {
-        const listed = mount(Index, { props: { layout: listPageLayout({ rows: [githubRow] }), github: undefined, repositories: undefined } });
+        const listed = mount(Index, { props: { layout: listPageLayout({ items: [githubRow] }), github: undefined, repositories: undefined } });
         expect(listed.get("[data-list-page-row]").text()).toContain("Not connected");
         expect(listed.find("[data-github-integration]").exists()).toBe(false);
 
         const chosen = mount(Index, {
-            props: { layout: listPageLayout({ rows: [githubRow], selectedKey: "github" }), github: undefined, repositories: undefined },
+            props: { layout: listPageLayout({ items: [githubRow], selectedKey: "github" }), github: undefined, repositories: undefined },
         });
         expect(chosen.find("[data-github-integration] [data-account-connect-choices]").exists()).toBe(true);
     });

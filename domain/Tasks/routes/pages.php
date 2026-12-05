@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Accounts\AccountOwnerCheck;
+use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\AgentTasksController;

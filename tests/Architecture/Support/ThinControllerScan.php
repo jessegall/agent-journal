@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The controller actions that do more than read their resolvers and request, run one command and answer: a branch, a
+ * loop or a try in the action, or a second command run, is work that belongs in a command.
+ *
+ * @implements FileScan<array{line: int, method: string, fault: string}>
+ */
+final readonly class ThinControllerScan implements FileScan
+{
+    private const array CONTROL_FLOW = [
+        Stmt\If_::class,
+        Stmt\Foreach_::class,
+        Stmt\For_::class,
+        Stmt\While_::class,
+        Stmt\Do_::class,
+        Stmt\Switch_::class,
+        Stmt\TryCatch::class,
+    ];
+
+    public function key(): string
+    {
+        return 'thin-controllers-2';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        if (! str_contains($file->path, '/Http/Controllers/')) {
+            return [];
+        }
+
+        $results = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+            foreach ($class->getMethods() as $method) {
+                if ($method->isPublic() && $method->name->toString() !== '__construct') {
+                    $results = [...$results, ...self::faultsOf($method)];
+                }
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * @return list<array{line: int, method: string, fault: string}>
+     */
+    private static function faultsOf(ClassMethod $method): array
+    {
+        $finder = new NodeFinder();
+        $body = $method->stmts ?? [];
+        $name = $method->name->toString();
+        $faults = [];
+
+        foreach ($finder->find($body, self::isControlFlow(...)) as $statement) {
+            $faults[] = ['line' => $statement->getStartLine(), 'method' => $name, 'fault' => 'decides in the action'];
+        }
+
+        $runs = $finder->find($body, self::isCommandRun(...));
+
+        if (count($runs) > 1) {
+            $faults[] = ['line' => $runs[1]->getStartLine(), 'method' => $name, 'fault' => 'runs two commands'];
+        }
+
+        return $faults;
+    }
+
+    private static function isControlFlow(Node $node): bool
+    {
+        $insideClosure = $node->getAttribute('parent') instanceof Closure;
+
+        return ! $insideClosure && in_array($node::class, self::CONTROL_FLOW, true);
+    }
+
+    private static function isCommandRun(Node $node): bool
+    {
+        return $node instanceof MethodCall && $node->name instanceof Identifier && $node->name->toString() === 'run';
+    }
+}

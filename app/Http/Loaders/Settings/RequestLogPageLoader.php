@@ -31,7 +31,7 @@ final readonly class RequestLogPageLoader
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
 
         return RequestLogPageData::from([
-            'rows' => $page,
+            'items' => $page,
             'total' => RequestLogEntry::countAll(),
             'matching' => RequestLogEntry::countMatching($filter),
             'limit' => $this->limit,

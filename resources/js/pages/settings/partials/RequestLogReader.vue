@@ -7,7 +7,7 @@ import Input from "@components/form/Input.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import Select from "@components/form/Select.vue";
 import { load, LoaderCancelled, settingsRequestLog, settingsRequestLogEntry } from "@shared/loaders";
-import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogRowData } from "@generated/types/settings";
+import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogListItemData } from "@generated/types/settings";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
 import { count, milliseconds, timeOfDayToTheSecond } from "@shared/format";
@@ -35,21 +35,21 @@ const ACTORS = [
 const filters = reactive({ statusClass: "all", method: null as string | null, search: "", actorType: null as string | null, isSlowOnly: false });
 const page = ref<RequestLogPageData | null>(null);
 const waiting = ref<RequestLogPageData | null>(null);
-const older = ref<RequestLogRowData[]>([]);
+const older = ref<RequestLogListItemData[]>([]);
 const isUnreadable = ref(false);
 const isPaused = ref(false);
 const opened = ref<RequestLogEntryData | null>(null);
 const body = useTemplateRef<HTMLElement>("body");
 
-const rows = computed(() => [...(page.value?.rows ?? []), ...older.value]);
+const rows = computed(() => [...(page.value?.items ?? []), ...older.value]);
 const isFiltered = computed(
     () => filters.statusClass !== "all" || filters.method !== null || filters.search !== "" || filters.actorType !== null || filters.isSlowOnly,
 );
 const newCount = computed(() => {
     if (waiting.value === null || page.value === null) return 0;
-    const newest = page.value.rows[0]?.id ?? "";
+    const newest = page.value.items[0]?.id ?? "";
 
-    return waiting.value.rows.filter((row: RequestLogRowData) => row.id > newest).length;
+    return waiting.value.items.filter((row: RequestLogListItemData) => row.id > newest).length;
 });
 
 function input(beforeId: string | null): RequestLogPageInput {
@@ -87,7 +87,7 @@ function readAnew(): void {
 function takeNewer(answer: RequestLogPageData): void {
     const isReading = opened.value !== null || (body.value !== null && body.value.scrollTop > 0);
 
-    if (isReading && answer.rows[0]?.id !== page.value?.rows[0]?.id) {
+    if (isReading && answer.items[0]?.id !== page.value?.items[0]?.id) {
         waiting.value = answer;
 
         return;
@@ -112,10 +112,10 @@ function showNew(): void {
 function readOlder(): void {
     const beforeId = older.value.at(-1)?.id ?? page.value?.nextBeforeId ?? null;
 
-    if (beforeId !== null) read(beforeId, (answer) => (older.value = [...older.value, ...answer.rows]));
+    if (beforeId !== null) read(beforeId, (answer) => (older.value = [...older.value, ...answer.items]));
 }
 
-function open(row: RequestLogRowData): void {
+function open(row: RequestLogListItemData): void {
     load(settingsRequestLogEntry, { id: row.id }).then((answer) => {
         if (answer.status === "ok") opened.value = answer.value;
     });

@@ -34,7 +34,7 @@ const target: SkillPageTargetData = {
 };
 
 const layout = listPageLayout({
-    rows: [
+    items: [
         { key: "journal-shell", label: "journal-shell", line: "3 profiles · Read before running shell commands.", href: "/skills/journal-shell", icon: null, mark: null, markLabel: null },
     ],
 });

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings\Resolvers;
 
 use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\Resolver;
@@ -68,7 +68,7 @@ final class SettingsLayoutResolver extends Resolver
         return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
     }
 
-    private function rowOf(SettingsGroupView $group): ListPageRowData
+    private function rowOf(SettingsGroupView $group): ListPageItemData
     {
         $name = array_find($group->rows, fn (SettingRowView $row) => $row->key === 'display_name');
         $line = $group->isSwitched ? null : ($name->text ?? $group->description);
@@ -87,11 +87,11 @@ final class SettingsLayoutResolver extends Resolver
     /**
      * The row that opens Settings › Setups, a page of its own.
      */
-    private function setupsRow(): ListPageRowData
+    private function setupsRow(): ListPageItemData
     {
         $href = route(SetupsPage::ROUTE, absolute: false);
 
-        return new ListPageRowData('setups', 'Setups', 'Welcome and feature setups', $href, groupLabel: 'This journal');
+        return new ListPageItemData('setups', 'Setups', 'Welcome and feature setups', $href, groupLabel: 'This journal');
     }
 
     private function row(
@@ -101,8 +101,8 @@ final class SettingsLayoutResolver extends Resolver
         string $heading,
         string $href,
         string|null $mark = null,
-    ): ListPageRowData {
-        return new ListPageRowData(
+    ): ListPageItemData {
+        return new ListPageItemData(
             $key,
             $label,
             $line,

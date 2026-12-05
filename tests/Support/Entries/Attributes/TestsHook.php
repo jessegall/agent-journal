@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Support\Entries\Attributes;
 
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\Drivers\Hooks\Enums\JournalHook;
 use Attribute;
 use Tests\Support\Entries\Contracts\NamesEntry;
+use Tests\Support\Entries\JournalHook;
 
 /**
  * A hook moment of one driver protocol a test class is the one test of.

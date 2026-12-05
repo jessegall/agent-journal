@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
 import Button from "@components/button/Button.vue";
-import type { BundleListPartData, BundleRowData } from "@generated/types/processes";
+import type { BundleListPartData, BundleListItemData } from "@generated/types/processes";
 import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, reactive, useTemplateRef } from "vue";
 import { useHostProp } from "@shared/hostProp";
@@ -21,7 +21,7 @@ const pending = reactive(new Set<string>());
 const alert = useTemplateRef<HTMLElement>("alert");
 const refusal = computed(() => page.props.errors.review ?? "");
 
-function approveBundle(bundle: BundleRowData): void {
+function approveBundle(bundle: BundleListItemData): void {
     if (pending.has(bundle.digest)) {
         return;
     }
@@ -60,12 +60,12 @@ function approveBundle(bundle: BundleRowData): void {
         <template v-if="refusal !== ''">
             <p ref="alert" role="alert" tabindex="-1">{{ refusal }}</p>
         </template>
-        <template v-if="bundles.length === 0">
+        <template v-if="items.length === 0">
             <p class="text-text-3">No module bundle is waiting.</p>
         </template>
         <template v-else>
             <ul class="flex flex-col gap-1">
-                <template v-for="bundle in bundles" :key="`${bundle.module}@${bundle.digest}`">
+                <template v-for="bundle in items" :key="`${bundle.module}@${bundle.digest}`">
                     <li class="flex flex-wrap items-center gap-2">
                         <span>{{ bundle.module }} {{ bundle.version }} ({{ bundle.digest.slice(0, 12) }}):</span>
                         <span>{{ bundle.rules.join(", ") }}</span>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Link, router } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+import { useTabPages } from "@shared/tabPages";
 import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
 import Reader from "@components/reader/Reader.vue";
@@ -22,23 +23,12 @@ import { TASK_STATUS } from "./taskStatus";
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: TaskPageTargetData; tab: string; tabComponent: PageComponentData }>();
 const task = computed(() => props.target);
-const chosen = ref(props.tab);
+const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form drawn on a tab reloads the task and the part of the tab it changed.
 provideRecordQuery(["target", "waitActions", "logs", "proofs", "comments"]);
 provideHostProp("target");
-
-watch(
-    () => props.tab,
-    (tab) => (chosen.value = tab),
-);
-
-watch(chosen, (key) => {
-    const tab = props.target.tabs.find((candidate) => candidate.key === key);
-
-    if (key !== props.tab && tab !== undefined) router.visit(tab.href, { preserveScroll: true });
-});
 
 // The task's waits on both sides, each with its term.
 const waitSides = computed(() => [

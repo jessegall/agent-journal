@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Pages\Integrations;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\ListPage\ListPage;
@@ -20,8 +20,8 @@ use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -39,7 +39,7 @@ final class IntegrationsPage extends ListPage
         #[Resolver(GithubConnectionResolver::class)]
         public readonly GithubConnectionData|Optional $github,
         #[Resolver(RepositoryPageResolver::class)]
-        public readonly Lazy|RepositoryPageData|Optional $repositories,
+        public readonly InertiaDeferred|RepositoryPageData|Optional $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
         public readonly IntegrationsRequest $request,
         #[Hidden, FromContainer(GithubAccountResolver::class)]
@@ -97,7 +97,7 @@ final class IntegrationsPage extends ListPage
         return null;
     }
 
-    private function rowOf(IntegrationProvider $provider): ListPageRowData
+    private function rowOf(IntegrationProvider $provider): ListPageItemData
     {
         $href = route('integrations.integration', ['integration' => $provider->value], false);
         $label = $provider->label();
@@ -105,7 +105,7 @@ final class IntegrationsPage extends ListPage
 
         $icon = Icon::Connections;
 
-        return new ListPageRowData(key: $provider->value, label: $label, line: $line, href: $href, icon: $icon);
+        return new ListPageItemData(key: $provider->value, label: $label, line: $line, href: $href, icon: $icon);
     }
 
     /**

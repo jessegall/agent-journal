@@ -144,7 +144,11 @@ final readonly class DockerService implements DockerServiceContract
     private function assertMountsAsRequested(Container $container, array $requested): void
     {
         $reported = $this->client->inspectContainer($container->id)->mounts;
-        $isEveryRequestedMade = array_all($requested, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
+
+        $isEveryRequestedMade = array_all(
+            $requested,
+            fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)),
+        );
 
         if (count($reported) !== count($requested) || ! $isEveryRequestedMade) {
             $this->removeContainer($container->id);

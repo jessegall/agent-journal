@@ -7,7 +7,7 @@ namespace Domain\Rules\Http\Pages\Rules;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use Domain\Rules\Data\RuleView;
@@ -43,7 +43,7 @@ final class RulesPage extends ListPage
         #[Hidden, FromContainer(RulesRequest::class)]
         public readonly RulesRequest $request,
         #[Hidden, FromContainer(RuleRepository::class)]
-        public readonly RuleRepository $rules,
+        public readonly RuleRepository $ruleItems,
     ) {}
 
     public function component(): string
@@ -58,17 +58,17 @@ final class RulesPage extends ListPage
 
     protected function query(): Builder
     {
-        return $this->rules->query();
+        return $this->ruleItems->query();
     }
 
-    private function rowOf(Rule $model): ListPageRowData
+    private function rowOf(Rule $model): ListPageItemData
     {
         $rule = $model->asResource();
         $line = "Rule {$rule->number} · {$rule->status->label()}";
         $address = route('rules.rule', ['rule' => $rule->id], false);
         $href = $this->keepingListQuery($address);
 
-        return new ListPageRowData(key: $rule->id, label: $rule->text, line: $line, href: $href);
+        return new ListPageItemData(key: $rule->id, label: $rule->text, line: $line, href: $href);
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -83,7 +83,7 @@ final class RulesPage extends ListPage
 
     protected function note(): string|null
     {
-        if ($this->rules->isAwaitingReview()) {
+        if ($this->ruleItems->isAwaitingReview()) {
             return null;
         }
 

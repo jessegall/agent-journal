@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
+import { useTabPages } from "@shared/tabPages";
 import ReadReceipt from "@components/record/ReadReceipt.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -16,23 +16,13 @@ import type { ReportPageTargetData } from "@generated/types/documents";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: ReportPageTargetData; tab: string; tabComponent: PageComponentData }>();
-const chosen = ref(props.tab);
+const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form or a comment drawn on a tab reloads the report and the tab it changed.
 provideRecordQuery(["target", "text", "links", "details"]);
 provideHostProp("text");
 
-watch(
-    () => props.tab,
-    (tab) => (chosen.value = tab),
-);
-
-watch(chosen, (key) => {
-    const tab = props.target.tabs.find((candidate) => candidate.key === key);
-
-    if (key !== props.tab && tab !== undefined) router.visit(tab.href, { preserveScroll: true });
-});
 </script>
 
 <template>

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
+use App\Http\Projects\LocalFolderSearch;
 use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Project\ConnectFoundFolder;
-use App\Projects\Project\LocalFolderSearch;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;

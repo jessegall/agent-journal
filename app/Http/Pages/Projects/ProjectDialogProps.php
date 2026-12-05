@@ -8,10 +8,10 @@ use App\Http\Enums\PageData;
 use App\Http\LivePageProps;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectExportsResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectExportItemsResolver;
+use App\Http\Projects\LocalFolderSearch;
 use App\Installation\Contracts\AppContext;
 use App\Projects\ConnectionsOwnerAccess;
-use App\Projects\Project\LocalFolderSearch;
 use Inertia\ResponseFactory;
 
 /**
@@ -24,7 +24,7 @@ final readonly class ProjectDialogProps
         private LivePageProps $live,
         private ConnectionsOwnerAccess $access,
         private AppContext $installation,
-        private ProjectExportsResolver $exports,
+        private ProjectExportItemsResolver $exports,
         private ProjectExportAttemptResolver $attempt,
         private GithubAccountResolver $github,
         private LocalFolderSearch $search,
@@ -40,7 +40,7 @@ final readonly class ProjectDialogProps
         }
 
         return [
-            'exports' => $this->live->mark($this->inertia->optional($this->exports->resolve(...))),
+            'exportItems' => $this->live->mark($this->inertia->optional($this->exports->resolve(...))),
             'exportAttempt' => $this->live->mark($this->inertia->optional($this->attempt->resolve(...))),
             'githubAccount' => $this->live->mark($this->inertia->optional($this->github->resolve(...))),
             ...$this->folderSearch(),
@@ -56,6 +56,8 @@ final readonly class ProjectDialogProps
             return [];
         }
 
-        return [PageData::FolderSearch->value => $this->live->readOn(PageData::FolderSearch, $this->search->current(...))];
+        $search = $this->live->readOn(PageData::FolderSearch, $this->search->current(...));
+
+        return [PageData::FolderSearch->value => $search];
     }
 }

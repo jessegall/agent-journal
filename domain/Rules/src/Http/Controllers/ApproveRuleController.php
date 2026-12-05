@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponses;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Http\Requests\ReviewRuleRequest;
-use Domain\Rules\Models\Rule;
+use Domain\Rules\Http\Resolvers\RuleOwnerResolver;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -20,10 +20,13 @@ use Illuminate\Http\RedirectResponse;
 final readonly class ApproveRuleController
 {
     #[Dispatches(ApproveRuleCommand::class)]
-    public function __invoke(ReviewRuleRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
-    {
-        $owner = $request->chosenProject()->getOrCall(fn () => Rule::resolveOwnerKeyOf($request->ruleId()));
-        $commands->run(new ApproveRuleCommand($request->ruleId(), $owner));
+    public function __invoke(
+        ReviewRuleRequest $request,
+        RuleOwnerResolver $owner,
+        CommandBus $commands,
+        PageActionResponses $responses,
+    ): RedirectResponse {
+        $commands->run(new ApproveRuleCommand($request->ruleId(), $owner->resolve()));
 
         return $responses->back();
     }

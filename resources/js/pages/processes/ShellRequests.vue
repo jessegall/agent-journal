@@ -14,7 +14,7 @@ defineProps<{
     status: ShellRequestsPage["status"];
     sort: ShellRequestsPage["sort"];
     requests: NonNullable<ShellRequestsPage["requests"]>;
-    rules: NonNullable<ShellRequestsPage["rules"]>;
+    rules: NonNullable<ShellRequestsPage["ruleItems"]>;
     bundles: NonNullable<ShellRequestsPage["bundles"]>;
 }>();
 // The bundles waiting for approval are what their approval form changes: they reload after one sends.

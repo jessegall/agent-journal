@@ -7,18 +7,18 @@ namespace App\Http\Pages\ShellRequests;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestBundlesResolver;
-use App\Http\Pages\ShellRequests\Resolvers\ShellRequestRulesResolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestRuleItemsResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSearchResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSortResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestsResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestStatusResolver;
 use App\Http\View\Processes\RequestList;
 use App\Processes\Data\BundleListPartData;
-use App\Processes\Data\ClassificationRuleRowData;
+use App\Processes\Data\ClassificationRuleListItemData;
 use App\Processes\Enums\RequestSort;
 use App\Shell\Enums\RequestStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,7 +30,7 @@ final class ShellRequestsPage extends PageObject
     public const string COMPONENT = 'processes/ShellRequests';
 
     /**
-     * @param  Lazy|list<ClassificationRuleRowData>  $rules
+     * @param  ClosureLazy|list<ClassificationRuleListItemData>  $ruleItems
      */
     public function __construct(
         #[Resolver(ShellRequestSearchResolver::class)]
@@ -39,12 +39,12 @@ final class ShellRequestsPage extends PageObject
         public readonly RequestStatus|null $status,
         #[Resolver(ShellRequestSortResolver::class)]
         public readonly RequestSort $sort,
-        #[Resolver(ShellRequestsResolver::class, isLazy: true)]
-        public readonly Lazy|RequestList $requests,
-        #[DataCollectionOf(ClassificationRuleRowData::class), Resolver(ShellRequestRulesResolver::class, isLazy: true)]
-        public readonly Lazy|array $rules,
-        #[Resolver(ShellRequestBundlesResolver::class, isLazy: true)]
-        public readonly Lazy|BundleListPartData $bundles,
+        #[Resolver(ShellRequestsResolver::class)]
+        public readonly ClosureLazy|RequestList $requests,
+        #[DataCollectionOf(ClassificationRuleListItemData::class), Resolver(ShellRequestRuleItemsResolver::class)]
+        public readonly ClosureLazy|array $ruleItems,
+        #[Resolver(ShellRequestBundlesResolver::class)]
+        public readonly ClosureLazy|BundleListPartData $bundles,
     ) {}
 
     public function title(): string

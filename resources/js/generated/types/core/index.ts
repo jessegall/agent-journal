@@ -1,15 +1,15 @@
-import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareRowData, GatewayRevisionData, GatewayConfigurePartData, ShareFiltersData, SharePreviewData, ShareControlsPartData, ShareRuntimeData, ShareAuditData } from '../sharing';
-import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleRowData, BundleListPartData, RunRowData, RunWindowData } from '../processes';
+import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, GatewayEndpointStatus, ShareMemberData, ShareListItemData, GatewayRevisionData, GatewayConfigurePartData, ShareFiltersData, SharePreviewData, ShareControlsPartData, ShareRuntimeData, ShareAuditData } from '../sharing';
+import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, PartEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListPartData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
-import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
+import { SignInMethod, SignInStatus, AccountSummaryData, AccountListData, CommandDirectory } from '../accounts';
 import { RecordMenuTargetData } from '../shell';
 import { ServiceGroup } from '../settings';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
 export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin';
-export type AccountListRowData = {
-readonly account: AccountRowData,
+export type AccountListItemData = {
+readonly account: AccountSummaryData,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -22,7 +22,7 @@ readonly contextMenu?: RecordMenuTargetData,
 };
 export type AccountPageTargetData = {
 rename: FormData,
-readonly account: AccountRowData,
+readonly account: AccountSummaryData,
 readonly startAccountId: string | null,
 readonly startAccountLabel: string | null,
 readonly hasStartDefault: boolean,
@@ -161,6 +161,15 @@ readonly changedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type AgentSessionListItemData = {
+readonly id: string,
+readonly driverLabel: string,
+readonly model: string,
+readonly effort: string,
+readonly startedAt: string | null,
+readonly endedAt: string | null,
+readonly failure: string | null,
+};
 export type AgentSessionResource = {
 readonly id: string,
 readonly agentId: string,
@@ -183,17 +192,8 @@ readonly startBranch: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type AgentSessionRowData = {
-readonly id: string,
-readonly driverLabel: string,
-readonly model: string,
-readonly effort: string,
-readonly startedAt: string | null,
-readonly endedAt: string | null,
-readonly failure: string | null,
-};
 export type AgentSessionsPage = {
-sessions: AgentSessionRowData[],
+sessionItems: AgentSessionListItemData[],
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -228,7 +228,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type AgentSubagentsPage = {
-subagents: ListPageRowData[],
+subagentItems: ListPageItemData[],
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -460,7 +460,6 @@ readonly updatedAt: string | null,
 };
 export type InstallationFaultCode = 'missing' | 'stopped' | 'unhealthy' | 'failed-step';
 export type InstallationServiceType = 'service' | 'step';
-export type JournalHook = 'AgentNarrated';
 export type LayoutMenuData = {
 readonly key: string,
 readonly label: string,
@@ -483,11 +482,22 @@ readonly hostMachineName: string,
 readonly path: string,
 readonly line: string,
 };
+export type ListPageItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string | null,
+readonly icon: Icon | null,
+readonly mark: RowMark | null,
+readonly markLabel: string | null,
+readonly groupLabel?: string,
+readonly contextMenu?: RecordMenuTargetData,
+};
 export type ListPageLayoutData = {
 readonly title: string,
 readonly total: number,
 readonly isBlank: boolean,
-readonly rows: ListPageRowData[],
+readonly items: ListPageItemData[],
 readonly selectedKey: string | null,
 readonly listHref: string,
 readonly actions: PageActionSetData,
@@ -506,17 +516,6 @@ export type ListPagePagerData = {
 readonly page: number,
 readonly lastPage: number,
 readonly parameter: string,
-};
-export type ListPageRowData = {
-readonly key: string,
-readonly label: string,
-readonly line: string | null,
-readonly href: string | null,
-readonly icon: Icon | null,
-readonly mark: RowMark | null,
-readonly markLabel: string | null,
-readonly groupLabel?: string,
-readonly contextMenu?: RecordMenuTargetData,
 };
 export type ListPageSearchData = {
 readonly label: string | null,
@@ -803,7 +802,7 @@ export type ProblemConsoleData = {
 readonly readKey: string,
 readonly section: ProblemSection,
 readonly severity: ProblemSeverity | null,
-readonly rows: ProblemRowData[],
+readonly items: ProblemListItemData[],
 readonly previous: string | null,
 readonly next: string | null,
 };
@@ -821,6 +820,25 @@ readonly actorId: string,
 readonly fingerprint: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+};
+export type ProblemListItemData = {
+readonly id: string,
+readonly version: number,
+readonly severity: ProblemSeverity,
+readonly status: ProblemStatus,
+readonly source: string,
+readonly since: string,
+readonly title: string,
+readonly reason: string,
+readonly advice: string,
+readonly command: string | null,
+readonly closedAt: string | null,
+readonly closedReason: string | null,
+readonly recipient: string | null,
+readonly conversationUrl: string | null,
+readonly hasHelp: boolean,
+readonly isRecipientRead: boolean,
+readonly repairResult: string | null,
 };
 export type ProblemReason = 'call-refused' | 'call-unreachable' | 'contained-quiet' | 'release-mismatch' | 'missing' | 'stopped' | 'unhealthy' | 'failed-step';
 export type ProblemRecipientData = {
@@ -847,25 +865,6 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ProblemRowActionType = 'ignore' | 'show';
-export type ProblemRowData = {
-readonly id: string,
-readonly version: number,
-readonly severity: ProblemSeverity,
-readonly status: ProblemStatus,
-readonly source: string,
-readonly since: string,
-readonly title: string,
-readonly reason: string,
-readonly advice: string,
-readonly command: string | null,
-readonly closedAt: string | null,
-readonly closedReason: string | null,
-readonly recipient: string | null,
-readonly conversationUrl: string | null,
-readonly hasHelp: boolean,
-readonly isRecipientRead: boolean,
-readonly repairResult: string | null,
-};
 export type ProblemSection = 'open' | 'cleared' | 'fixed' | 'ignored';
 export type ProblemSeverity = 'error' | 'warning';
 export type ProblemStatus = 'open' | 'fixed' | 'cleared';
@@ -1153,7 +1152,7 @@ readonly id: string,
 readonly label: string,
 readonly isReady: boolean,
 readonly allowsWorktrees: boolean,
-readonly item: ListPageRowData,
+readonly item: ListPageItemData,
 };
 export type ProjectData = {
 readonly id: string,
@@ -1181,7 +1180,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type ProjectExportAttemptStatus = 'waiting' | 'reported' | 'confirmed' | 'cancelled';
-export type ProjectExportRowData = {
+export type ProjectExportListItemData = {
 readonly id: string,
 readonly name: string,
 readonly machinePath: string,
@@ -1232,7 +1231,7 @@ export type ProjectShowPage = {
 target: ProjectPageTargetData,
 layout: ListPageLayoutData,
 readonly projects: ProjectData[],
-readonly exports: ProjectExportRowData[],
+readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
 readonly githubAccount: RepositoryAccountData,
@@ -1269,7 +1268,7 @@ export type ProjectWorktreeStatus = 'preparing' | 'ready' | 'failed' | 'removing
 export type ProjectsIndexPage = {
 layout: ListPageLayoutData,
 readonly projects: ProjectData[],
-readonly exports: ProjectExportRowData[],
+readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
 readonly githubAccount: RepositoryAccountData,
@@ -1278,7 +1277,7 @@ readonly machineFolders: HostMachineFolderResource[],
 export type ProjectsPage = {
 layout: ListPageLayoutData,
 readonly projects: ProjectData[],
-readonly exports: ProjectExportRowData[],
+readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
 readonly githubAccount: RepositoryAccountData,
@@ -1432,7 +1431,7 @@ readonly approverId: string,
 readonly approvedAt: string,
 };
 export type RunListPage = {
-readonly items: RunRowData[],
+readonly items: RunListItemData[],
 };
 export type RunOrigin = 'host' | 'watched';
 export type RunOutcomePage = {
@@ -1753,7 +1752,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ShareList = {
-readonly rows: ShareRowData[],
+readonly items: ShareListItemData[],
 readonly after: string | null,
 };
 export type ShareMemberResource = {
@@ -1869,7 +1868,7 @@ readonly search: string | null,
 readonly status: RequestStatus | null,
 readonly sort: RequestSort,
 readonly requests?: RequestList,
-readonly rules?: ClassificationRuleRowData[],
+readonly ruleItems?: ClassificationRuleListItemData[],
 readonly bundles?: BundleListPartData,
 };
 export type SignInAttemptResource = {

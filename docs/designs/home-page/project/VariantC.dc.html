@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, variant C: inbox and rail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; width: 100%; min-height: 860px; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <dc-import name="Sidebar" theme="{{theme}}" hint-size="220px,860px"></dc-import>
+  <main style="flex: 1; min-width: 0; display: flex">
+    <section aria-label="Inbox" style="flex: 1; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid {{c.line}}">
+      <header style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
+        <h1 style="margin: 0; font-size: 16px; font-weight: 600">Home</h1>
+        <div role="tablist" aria-label="Show" style="display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: {{c.chip}}">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+            <button type="button" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="height: 22px; padding: 0 9px; border: 0; border-radius: 5px; font: inherit; font-size: 12px; background: {{t.bg}}; color: {{t.color}}; cursor: pointer">{{t.label}} <span style="color: {{t.countColor}}; font-variant-numeric: tabular-nums">{{t.count}}</span></button>
+          </sc-for>
+        </div>
+      </header>
+      <div role="list">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+          <a href="#" role="listitem" style="display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
+            <span style="position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; background: {{r.avatar}}; color: {{c.onBrand}}; display: grid; place-items: center; font-size: 11px; font-weight: 600">{{r.initial}}
+              <span role="img" aria-label="{{r.mark}}" style="position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: {{r.color}}; border: 2px solid {{c.bg}}"></span>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+              <span class="truncate" style="font-size: 13px; font-weight: {{r.weight}}">{{r.label}}</span>
+              <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{r.line}}</span>
+            </span>
+            <span style="flex: none; font-size: 11px; color: {{c.text3}}">{{r.when}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+    <aside aria-label="This week" style="flex: none; width: 300px; padding: 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+      <h2 style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: {{c.text3}}">This week</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 12px; color: {{c.text2}}">Tasks closed</span><span style="font-size: 22px; font-weight: 500">23</span></span>
+        <span aria-hidden="true" style="display: flex; align-items: flex-end; gap: 4px; height: 44px">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <span style="flex: 1; height: {{d.h}}; border-radius: 3px; background: {{d.fill}}"></span>
+          </sc-for>
+        </span>
+      </div>
+      <dl style="margin: 0; display: flex; flex-direction: column">
+        <sc-for list="{{facts}}" as="f" hint-placeholder-count="5">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 9px 0; border-top: 1px solid {{c.line}}">
+            <dt style="font-size: 12px; color: {{c.text2}}">{{f.label}}</dt>
+            <dd style="margin: 0; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: {{f.color}}">{{f.value}}</dd>
+          </div>
+        </sc-for>
+      </dl>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'needs' }; }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark
+      ? { bg: '#141312', line: '#252220', chip: '#282523', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', onBrand: '#100f0e', work: '#82b1f5', waiting: '#e7a052', good: '#63b37c', danger: '#df8b7e', bar: '#3d3935' }
+      : { bg: '#ffffff', line: '#e9e6e2', chip: '#edeae6', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', onBrand: '#ffffff', work: '#2f6cc9', waiting: '#c2650f', good: '#2e8a4e', danger: '#bf4f3d', bar: '#d6d1cb' };
+    const av = { L: '#7a6a5c', A: '#5c6a7a', D: '#7a5c63', P: '#6a7a5c' };
+    const needs = [
+      ['L', 'Lady Lovelace asks a question', 'Should the chats page open the last chat?', '4m', c.waiting, 'Waits on you'],
+      ['A', 'Task 4927 is ready to merge', 'Admiral Hopper · all proofs checked', '11m', c.waiting, 'Waits on you'],
+      ['D', 'Dr Nightingale stopped with an error', 'The container ran out of memory', '3h', c.danger, 'Broken'],
+    ];
+    const unread = [
+      ['L', 'Lady Lovelace', 'The overview is ready for a look', '2m', c.work, 'Unread'],
+      ['L', 'Lady Lovelace', 'I moved the chats to their own page', '20m', c.work, 'Unread'],
+      ['A', 'Admiral Hopper', 'The merge is waiting on your approval', '11m', c.work, 'Unread'],
+      ['P', 'Professor Turing', 'Tests on the agents page pass again', '1h', c.work, 'Unread'],
+    ];
+    const tab = this.state.tab;
+    const rows = (tab === 'needs' ? needs : unread).map(([initial, label, line, when, color, mark]) => ({ initial, label, line, when, color, mark, avatar: av[initial], weight: tab === 'unread' ? '500' : '400' }));
+    const tabs = [['needs', 'Needs you', '3'], ['unread', 'Unread', '4']].map(([key, label, count]) => {
+      const on = tab === key;
+      return { label, count, selected: on ? 'true' : 'false', bg: on ? c.bg : 'transparent', color: on ? c.text : c.text2, countColor: key === 'unread' ? c.work : c.waiting, pick: () => this.setState({ tab: key }) };
+    });
+    const days = [3, 5, 2, 6, 4, 3, 0].map((v, i) => ({ h: Math.max(3, v * 7) + 'px', fill: i === 5 ? c.work : c.bar }));
+    const facts = [
+      ['Agent time', '41 h', c.text], ['Turns', '1,284', c.text], ['Tokens', '18.2M', c.text], ['Spent', '$212', c.text], ['Tests passing', '4,812 of 4,830', c.good],
+    ].map(([label, value, color]) => ({ label, value, color }));
+    return { c, theme: dark ? 'dark' : 'light', rows, tabs, days, facts };
+  }
+}
+</script>
+</body>
+</html>

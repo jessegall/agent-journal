@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Connections;
 
 use App\Http\Pages\Resolver;
+use App\Http\Projects\LocalFolderSearch;
 use App\Projects\Data\FolderSearchData;
-use App\Projects\Project\LocalFolderSearch;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 

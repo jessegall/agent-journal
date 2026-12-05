@@ -11,9 +11,9 @@ use App\Http\Pages\ListPage\Contracts\ItemSearch;
 use App\Http\Pages\ListPage\Contracts\ListFilter;
 use App\Http\Pages\ListPage\Contracts\SearchProvider;
 use App\Http\Pages\ListPage\Data\FormData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
 use App\Http\Pages\ListPage\Data\ListPagePagerData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\ListPageSearchData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageComponentData;
@@ -78,7 +78,7 @@ abstract class ListPage extends PageObject implements ChildPageProvider
      * The rows of one page of items, made together so a page reads what they show in one go.
      *
      * @param  Collection<int, TItem>  $items
-     * @return list<ListPageRowData>
+     * @return list<ListPageItemData>
      */
     abstract protected function rowsOf(Collection $items): array;
 
@@ -226,7 +226,7 @@ abstract class ListPage extends PageObject implements ChildPageProvider
             title: $this->title(),
             total: $total,
             isBlank: $total === 0 && $this->isUnnarrowed(),
-            rows: $rows,
+            items: $rows,
             selectedKey: $this->selectedKey(),
             listHref: $this->listHref(),
             actions: $this->actions(),

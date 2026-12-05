@@ -48,14 +48,14 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                 ->where('chat.chats', [])
                 ->where('defaultProfileKey', ProfileBase::agent()->key)
                 ->where('profiles.0.key', ProfileBase::agent()->key)
-                ->missing('exports')
+                ->missing('exportItems')
                 ->missing('githubAccount')
                 ->missing('addAccountForm')
                 ->etc()
                 ->reloadOnly(
-                    ['exports', 'exportAttempt', 'githubAccount'],
+                    ['exportItems', 'exportAttempt', 'githubAccount'],
                     fn (AssertableInertia $reload) => $reload
-                        ->has('exports')
+                        ->has('exportItems')
                         ->has('exportAttempt')
                         ->has('githubAccount'),
                 ),

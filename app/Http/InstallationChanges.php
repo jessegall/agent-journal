@@ -7,11 +7,11 @@ namespace App\Http;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Http\Loaders\Settings\ServicesLoader;
-use App\Http\Requests\Services\Data\ServiceRowData;
+use App\Http\Projects\LocalFolderSearch;
+use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Projects\Data\FolderSearchData;
-use App\Projects\Project\LocalFolderSearch;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -34,19 +34,20 @@ final readonly class InstallationChanges
         $this->publishWhenChanged(PageData::InstallationUpdate, $update);
 
         $search = $this->folderSearch->current();
-        $this->publishWhenChanged(PageData::FolderSearch, $search instanceof FolderSearchData ? $search->toArray() : []);
+        $searchState = $search instanceof FolderSearchData ? $search->toArray() : [];
+        $this->publishWhenChanged(PageData::FolderSearch, $searchState);
 
         $serviceStates = [];
 
         foreach (ServiceGroup::cases() as $group) {
             $report = ($this->services)(ServicesInput::from(['group' => $group]));
-            $rows = array_map($this->serviceState(...), $report->rows);
-            sort($rows);
+            $states = array_map($this->serviceState(...), $report->items);
+            sort($states);
 
             $serviceStates[$group->value] = [
                 $report->isAvailable,
                 $report->observedAt,
-                $rows,
+                $states,
             ];
         }
 
@@ -56,7 +57,7 @@ final readonly class InstallationChanges
     /**
      * @return list<string|int|bool|null>
      */
-    private function serviceState(ServiceRowData $row): array
+    private function serviceState(ServiceListItemData $row): array
     {
         return [
             $row->name,

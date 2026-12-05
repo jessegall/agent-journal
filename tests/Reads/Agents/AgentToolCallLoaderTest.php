@@ -52,6 +52,6 @@ final class AgentToolCallLoaderTest extends TestCase
     {
         return $this->app->make(AgentToolCallsLoader::class)(AgentToolCallsInput::validateAndCreate([
             'agentId' => $this->journal->agentCalled($agent)->id,
-        ]))->calls[0]->id;
+        ]))->items[0]->id;
     }
 }

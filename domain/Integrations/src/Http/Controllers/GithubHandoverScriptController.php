@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Support\Handover\OneTimeCode;
+use App\Http\Handover\OneTimeCode;
+use Domain\Integrations\Http\Support\GithubHandoverScript;
 use Domain\Integrations\Models\GithubHandover;
-use Domain\Integrations\Support\GithubHandoverScript;
 use Illuminate\Http\Response;
 use SensitiveParameter;
 

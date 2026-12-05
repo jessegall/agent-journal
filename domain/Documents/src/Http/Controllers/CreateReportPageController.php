@@ -6,9 +6,9 @@ namespace Domain\Documents\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordRepository;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
+use Domain\Documents\Http\Resolvers\AboutRecordsResolver;
 use Domain\Documents\Http\Resolvers\ReportProjectResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -19,12 +19,11 @@ final readonly class CreateReportPageController
     public function __invoke(
         CreateRecordRequest $request,
         CommandBus $commands,
-        RecordRepository $records,
+        AboutRecordsResolver $about,
         ReportProjectResolver $project,
         Redirector $redirect,
     ): RedirectResponse {
         $projectId = $project->resolve();
-        $about = $request->about($records);
 
         $created = $commands->run(
             new CreateReportCommand(
@@ -32,7 +31,7 @@ final readonly class CreateReportPageController
                 $request->abstract(),
                 $request->body(),
                 $projectId,
-                $about,
+                $about->resolve(),
             ),
         );
 

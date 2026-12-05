@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ServiceGroup, ServiceRowData } from "@generated/types/settings";
+import type { ServiceGroup, ServiceListItemData } from "@generated/types/settings";
 import ListRow from "@components/list/ListRow.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import { timeAgo } from "@shared/format";
@@ -7,19 +7,19 @@ import { serviceState } from "../../../settings/services";
 
 defineProps<{
     group: ServiceGroup;
-    rows: ServiceRowData[];
+    rows: ServiceListItemData[];
     isReported: boolean;
     isUpdating: boolean;
     selected?: string;
 }>();
-const emit = defineEmits<{ open: [row: ServiceRowData] }>();
+const emit = defineEmits<{ open: [row: ServiceListItemData] }>();
 
 /** The columns beside the name: Status alone while a log is open, with Health, Since and Restarts otherwise. */
 const COLUMNS = "grid-cols-[minmax(0,1fr)_112px]";
 const WIDE_COLUMNS = "lg:grid-cols-[minmax(0,1fr)_112px_88px_96px_72px]";
 
 /** How long ago the service last started, or a dash when it was never seen starting. */
-function since(row: ServiceRowData): string {
+function since(row: ServiceListItemData): string {
     return row.startedAt === null ? "—" : timeAgo(row.startedAt);
 }
 </script>

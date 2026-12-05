@@ -30,15 +30,15 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Data\\BundleRowData",
+        "class": "App\\Data\\BundleListItemData",
         "owner": "processes",
-        "symbol": "BundleRowData",
+        "symbol": "BundleListItemData",
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Data\\ClassificationRuleRowData",
+        "class": "App\\Data\\ClassificationRuleListItemData",
         "owner": "processes",
-        "symbol": "ClassificationRuleRowData",
+        "symbol": "ClassificationRuleListItemData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -486,9 +486,9 @@
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Data\\Profiles\\AccountRowData",
+        "class": "App\\Data\\Profiles\\AccountSummaryData",
         "owner": "accounts",
-        "symbol": "AccountRowData",
+        "symbol": "AccountSummaryData",
         "module": "generated/types/accounts/index.ts"
     },
     {
@@ -612,9 +612,9 @@
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Data\\RequestRowData",
+        "class": "App\\Data\\RequestListItemData",
         "owner": "processes",
-        "symbol": "RequestRowData",
+        "symbol": "RequestListItemData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -636,9 +636,9 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Data\\RunRowData",
+        "class": "App\\Data\\RunListItemData",
         "owner": "processes",
-        "symbol": "RunRowData",
+        "symbol": "RunListItemData",
         "module": "generated/types/processes/index.ts"
     },
     {
@@ -840,9 +840,9 @@
         "module": "generated/types/sharing/index.ts"
     },
     {
-        "class": "App\\Data\\Sharing\\ShareRowData",
+        "class": "App\\Data\\Sharing\\ShareListItemData",
         "owner": "sharing",
-        "symbol": "ShareRowData",
+        "symbol": "ShareListItemData",
         "module": "generated/types/sharing/index.ts"
     },
     {

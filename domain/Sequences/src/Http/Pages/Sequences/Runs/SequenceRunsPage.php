@@ -11,7 +11,7 @@ use App\Actors\Exceptions\InvalidActorText;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
@@ -186,7 +186,7 @@ final class SequenceRunsPage extends ListPage
         return $follower->text();
     }
 
-    private function rowOf(SequenceRun $model): ListPageRowData
+    private function rowOf(SequenceRun $model): ListPageItemData
     {
         $run = SequenceRunRow::fromSequenceRun($model);
 
@@ -195,7 +195,7 @@ final class SequenceRunsPage extends ListPage
             self::FOLLOWER_PARAMETER => $this->followerText(),
         ], false);
 
-        return new ListPageRowData(key: $run->id, label: "Run {$run->number}", line: $this->standingOf($run), href: $href);
+        return new ListPageItemData(key: $run->id, label: "Run {$run->number}", line: $this->standingOf($run), href: $href);
     }
 
     /**

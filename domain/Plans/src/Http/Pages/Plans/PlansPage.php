@@ -9,7 +9,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\CreationOptionData;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -139,7 +139,7 @@ abstract class PlansPage extends ListPage
         return $this->producers->offersGuided('plan');
     }
 
-    private function rowOf(PlanCard $card): ListPageRowData
+    private function rowOf(PlanCard $card): ListPageItemData
     {
         $address = route('plans.plan', ['plan' => $card->number], false);
         $href = $this->keepingListQuery($address);
@@ -147,7 +147,7 @@ abstract class PlansPage extends ListPage
         $progress = $this->progressOf($card);
         $line = $this->projectLabels->lineFor($card->owner, $progress);
 
-        return new ListPageRowData(
+        return new ListPageItemData(
             key: (string) $card->number,
             label: "Plan {$card->number} · {$card->title}",
             line: $line,

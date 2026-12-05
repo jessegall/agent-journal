@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
+use App\Http\Pages\Attributes\Resolver;
 use App\Support\Reflection\SourceNodeAttributes;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -25,7 +26,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 {
     public function __construct(private readonly SourceNodeAttributes $attributes)
     {
-        parent::__construct();
+        parent::__construct(customLazyTypes: Resolver::PROP_TYPES);
     }
 
     protected function shouldTransform(PhpClassNode $phpClassNode): bool

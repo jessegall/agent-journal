@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Drivers;
 
-use App\Projects\Support\TerminalBundle;
+use App\Http\Projects\TerminalBundle;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;

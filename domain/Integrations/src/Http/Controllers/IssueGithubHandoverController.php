@@ -6,8 +6,8 @@ namespace Domain\Integrations\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Support\Handover\OneTimeCode;
-use App\Support\Handover\ScriptLine;
+use App\Http\Handover\OneTimeCode;
+use App\Http\Handover\ScriptLine;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
 use Domain\Integrations\Models\GithubHandover;

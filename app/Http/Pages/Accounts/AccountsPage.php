@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Accounts;
 
 use App\Accounts\AccountList;
-use App\Accounts\Data\AccountRowData;
+use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Models\Account;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
@@ -16,7 +16,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
-use App\Http\View\Accounts\AccountListRowData;
+use App\Http\View\Accounts\AccountListItemData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -130,10 +130,10 @@ abstract class AccountsPage extends ListPage
         return 'pages/accounts/partials/AccountRow';
     }
 
-    private function rowOf(AccountRowData $account): AccountListRowData
+    private function rowOf(AccountSummaryData $account): AccountListItemData
     {
         $href = route(AccountShowPage::ROUTE, ['account' => $account->id], false);
 
-        return new AccountListRowData($account->id, $account->label, $href, $account);
+        return new AccountListItemData($account->id, $account->label, $href, $account);
     }
 }

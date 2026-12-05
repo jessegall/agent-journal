@@ -87,13 +87,13 @@ function openChat(): void {
                 <template v-if="activity === null">
                     <p class="p-3 text-small text-text-3" role="status">Loading activity…</p>
                 </template>
-                <template v-else-if="activity.calls.length === 0">
+                <template v-else-if="activity.items.length === 0">
                     <div class="p-6">
                         <EmptyState title="No calls yet" text="This subagent hasn’t used any tools yet." />
                     </div>
                 </template>
                 <template v-else>
-                    <template v-for="call in activity.calls" :key="call.id">
+                    <template v-for="call in activity.items" :key="call.id">
                         <ToolCallLine :agent-id="child.id" :call="call" />
                     </template>
                 </template>

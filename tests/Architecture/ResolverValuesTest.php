@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\ResolverValueScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * A resolver resolves a value and never wraps it: the #[Resolver] attribute reads the prop type the property's type
+ * names (InertiaLazy, MergeProp, OnceProp and the like) and wraps the value itself (owner 52592, 52593, 52596, 52672).
+ */
+final class ResolverValuesTest extends TestCase
+{
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_resolver_wraps_its_value(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->faultsIn($folders), 'Let the attribute send it: ');
+    }
+
+    public function test_a_wrapping_resolver_and_a_bare_lazy_property_are_listed(): void
+    {
+        $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverValues')]);
+        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
+        $this->assertSame([
+            'tests/Fixtures/ResolverValues/NotePages.php:16',
+            'tests/Fixtures/ResolverValues/NotePages.php:18',
+            'tests/Fixtures/ResolverValues/NotePages.php:34',
+            'tests/Fixtures/ResolverValues/NotePages.php:41',
+        ], $places);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function faultsIn(array $folders): array
+    {
+        $faults = [];
+
+        foreach (ScanCache::findingsInFolders(new ResolverValueScan(), $folders) as $path => $results) {
+            $file = str_replace(base_path().'/', '', $path);
+
+            foreach ($results as $result) {
+                $faults[] = "{$file}:{$result['line']}\t{$result['fault']}";
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+}

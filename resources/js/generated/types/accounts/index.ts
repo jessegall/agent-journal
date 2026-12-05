@@ -1,6 +1,6 @@
 import { StartUnavailableReason } from '../core';
 export type AccountListData = {
-readonly rows: AccountRowData[],
+readonly rows: AccountSummaryData[],
 readonly attempts: SignInAttemptData[],
 readonly methods: DriverMethodsData[],
 };
@@ -21,7 +21,13 @@ export type AccountNoticeReason = 'no_account' | 'needs_sign_in' | 'maintenance'
 export type AccountNoticesData = {
 readonly notices: AccountNoticeData[],
 };
-export type AccountRowData = {
+export type AccountStartData = {
+readonly sessionId: string,
+readonly startedAt: string,
+readonly isRunning: boolean,
+};
+export type AccountStatus = 'authenticated' | 'unauthenticated' | 'removing' | 'removed';
+export type AccountSummaryData = {
 readonly id: string,
 readonly driver: string,
 readonly label: string,
@@ -40,12 +46,6 @@ readonly expiresAt: string | null,
 readonly recentStarts: AccountStartData[],
 readonly usage?: AccountUsageData,
 };
-export type AccountStartData = {
-readonly sessionId: string,
-readonly startedAt: string,
-readonly isRunning: boolean,
-};
-export type AccountStatus = 'authenticated' | 'unauthenticated' | 'removing' | 'removed';
 export type AccountThreadTokensData = {
 readonly total: number,
 readonly input: number | null,

@@ -7,11 +7,7 @@ namespace App\Http\Requests\Assignments\Concerns;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
 use App\Http\Requests\Concerns\ReadsOptionalInput;
-use App\Records\Contracts\RecordRepository;
-use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\Data\CandidatesReference;
-use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Validation\Rule;
 
@@ -105,29 +101,21 @@ trait ReadsAutoAssignmentInput
     }
 
     /**
-     * The input with every named record turned into its id; a name that reads as no record is refused here.
+     * The records the candidates hold, as users name them, such as task 12.
+     *
+     * @return list<RecordReference>
      */
-    public function autoAssignmentInput(RecordRepository $records): AutoAssignmentInput
+    public function recordReferences(): array
     {
         $names = array_values(array_map(strval(...), $this->array('records')));
-        $ids = array_map(fn (string $name) => $records->identify(RecordReference::parse($name))->id, $names);
 
-        return new AutoAssignmentInput(
-            $this->key(),
-            new CandidatesReference($this->string('candidates')->toString(), $this->target($records), $ids),
-            $this->integer('size'),
-        );
-    }
-
-    public function expectedRevision(): int
-    {
-        return $this->integer('expectedRevision');
+        return array_map(RecordReference::parse(...), $names);
     }
 
     /**
      * The record the candidates is about, when the call names one.
      */
-    private function target(RecordRepository $records): RecordIdentity|null
+    public function targetReference(): RecordReference|null
     {
         $target = $this->optionalString('target');
 
@@ -135,8 +123,21 @@ trait ReadsAutoAssignmentInput
             return null;
         }
 
-        $reference = RecordReference::parse($target);
+        return RecordReference::parse($target);
+    }
 
-        return $records->identify($reference);
+    public function candidatesKey(): string
+    {
+        return $this->string('candidates')->toString();
+    }
+
+    public function size(): int
+    {
+        return $this->integer('size');
+    }
+
+    public function expectedRevision(): int
+    {
+        return $this->integer('expectedRevision');
     }
 }

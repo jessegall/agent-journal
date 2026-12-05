@@ -17,7 +17,7 @@ import FolderReader from "./partials/FolderReader.vue";
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
     layout: ProjectsPage["layout"];
-    exports: NonNullable<ProjectsPage["exports"]>;
+    exportItems: NonNullable<ProjectsPage["exportItems"]>;
     exportRefusal?: ProjectsPage["exportRefusal"];
     exportAttempt?: ProjectsPage["exportAttempt"];
     folderSearch?: FolderSearchData | null;
@@ -28,7 +28,7 @@ const addProject = useTemplateRef("addProject");
 
 /** The folder that is no project yet shown in the reader, chosen in the list on this page alone. */
 const shownFolderId = ref<string | null>(null);
-const shownFolder = computed(() => props.exports.find((folder) => folder.id === shownFolderId.value) ?? null);
+const shownFolder = computed(() => props.exportItems.find((folder) => folder.id === shownFolderId.value) ?? null);
 
 function openProject(projectId: string): void {
     shownFolderId.value = null;
@@ -36,7 +36,7 @@ function openProject(projectId: string): void {
 }
 
 const exportedRows = computed(() => new Map(
-    props.exports.map(folder => [folder.projectId ?? `export:${folder.id}`, folder]),
+    props.exportItems.map(folder => [folder.projectId ?? `export:${folder.id}`, folder]),
 ));
 const ownLayout = computed(() => shownFolderId.value === null
     ? props.layout
@@ -46,7 +46,7 @@ const ownLayout = computed(() => shownFolderId.value === null
 
 <template>
     <ListPageLayout :layout="ownLayout" :is-reader-shown="Boolean(layout.slotComponent || shownFolder)"
-        :page-props="{ ...$attrs, exports }" data-projects @dialog="addProject?.open()">
+        :page-props="{ ...$attrs, exportItems }" data-projects @dialog="addProject?.open()">
         <template #row="{ item, selected }">
             <template v-if="exportedRows.has(item.key)">
                 <LinkedFolderRow :folder="exportedRows.get(item.key)!" :label="item.label" :selected="selected"
@@ -62,6 +62,6 @@ const ownLayout = computed(() => shownFolderId.value === null
             <FolderReader :folder="shownFolder" />
         </template>
     </ListPageLayout>
-    <AddProjectDialog ref="addProject" :exports="exports" :attempt="exportAttempt ?? null"
+    <AddProjectDialog ref="addProject" :exports="exportItems" :attempt="exportAttempt ?? null"
         :github-account="githubAccount" :search="folderSearch" />
 </template>

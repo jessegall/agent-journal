@@ -4,14 +4,14 @@ import ListPageRow from "@components/list/ListPageRow.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import UsageMeterRow from "./UsageMeterRow.vue";
 import { useAppContext } from "@shared/appContext";
-import type { AccountListRowData } from "@shared/CoreTypes";
+import type { AccountListItemData } from "@shared/CoreTypes";
 import { accountTypeOf, measuredWindowsOf, stateToneOf, stateWordOf, windowLabelOf } from "./accountWords";
 
 /**
  * One account in the list: its driver, its name, its kind and whether new starts run on it, how much of its usage is
  * spent, and its sign-in state.
  */
-const props = defineProps<{ item: AccountListRowData; selected: boolean }>();
+const props = defineProps<{ item: AccountListItemData; selected: boolean }>();
 const { driverLabel } = useAppContext();
 
 function detail(): string {

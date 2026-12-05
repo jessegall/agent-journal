@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, variant D: bands</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; width: 100%; min-height: 860px; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <dc-import name="Sidebar" theme="{{theme}}" hint-size="220px,860px"></dc-import>
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 24px; background: {{c.workSoft}}; border-bottom: 1px solid {{c.line}}; font-size: 12.5px">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{c.work}}" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v9h-11zM2.5 4l5.5 4.5L13.5 4"></path></svg>
+      <span style="flex: 1"><strong style="font-weight: 500">4 unread messages</strong> <span style="color: {{c.text2}}">from Lady Lovelace, Admiral Hopper and Professor Turing</span></span>
+      <span style="color: {{c.work}}; font-weight: 500">Read</span>
+    </a>
+    <div style="padding: 32px 24px; max-width: 1040px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px">
+      <section aria-label="Needs you" style="display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 500">Three things need you</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{needs}}" as="n" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; border: 1px solid {{c.border2}}; border-top: 3px solid {{n.color}}">
+              <span style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13.5px; font-weight: 500">{{n.label}}</span>
+                <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{n.line}} · {{n.when}}</span>
+              </span>
+              <button type="button" style="align-self: flex-start; height: 24px; padding: 0 9px; border-radius: 7px; border: 1px solid {{c.border2}}; background: {{c.bg}}; color: {{c.text}}; font: inherit; font-size: 12px">{{n.act}}</button>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <section aria-label="This week" style="display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 500">This week</h2>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid {{c.line}}; border-bottom: 1px solid {{c.line}}">
+          <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-left: {{s.left}}">
+              <span style="font-size: 12px; color: {{c.text3}}">{{s.label}}</span>
+              <span style="font-size: 28px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums">{{s.value}}</span>
+              <span style="font-size: 11.5px; color: {{s.deltaColor}}">{{s.delta}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: {{c.text3}}">Tasks closed per day, last two weeks</span>
+          <span aria-hidden="true" style="display: flex; align-items: flex-end; gap: 6px; height: 64px">
+            <sc-for list="{{days}}" as="d" hint-placeholder-count="14">
+              <span style="flex: 1; height: {{d.h}}; border-radius: 3px; background: {{d.fill}}"></span>
+            </sc-for>
+          </span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark
+      ? { bg: '#141312', line: '#252220', border2: '#33302d', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', work: '#82b1f5', workSoft: 'rgba(130,177,245,0.10)', waiting: '#e7a052', good: '#63b37c', danger: '#df8b7e', bar: '#3d3935', barOld: '#2c2926' }
+      : { bg: '#ffffff', line: '#e9e6e2', border2: '#dcd8d3', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', work: '#2f6cc9', workSoft: 'rgba(47,108,201,0.07)', waiting: '#c2650f', good: '#2e8a4e', danger: '#bf4f3d', bar: '#c9c4be', barOld: '#e6e2dd' };
+    const needs = [
+      ['Lady Lovelace asks a question', 'Task 4931', '4m', 'Answer', c.waiting],
+      ['Task 4927 is ready to merge', 'Admiral Hopper', '11m', 'Review', c.waiting],
+      ['Dr Nightingale stopped with an error', 'Out of memory', '3h', 'Open', c.danger],
+    ].map(([label, line, when, act, color]) => ({ label, line, when, act, color }));
+    const stats = [
+      ['Tasks closed', '23', '5 more than last week', c.good],
+      ['Agent time', '41 h', '1,284 turns', c.text3],
+      ['Spent', '$212', '18.2M tokens', c.text3],
+      ['Tests passing', '99.6%', '18 of 4,830 fail', c.danger],
+    ].map(([label, value, delta, deltaColor], i) => ({ label, value, delta, deltaColor, left: i === 0 ? '0' : '1px solid ' + c.line }));
+    const days = [2, 4, 3, 1, 5, 2, 1, 3, 5, 2, 6, 4, 3, 0].map((v, i) => ({ h: Math.max(3, v * 10) + 'px', fill: i < 7 ? c.barOld : i === 12 ? c.work : c.bar }));
+    return { c, theme: dark ? 'dark' : 'light', needs, stats, days };
+  }
+}
+</script>
+</body>
+</html>

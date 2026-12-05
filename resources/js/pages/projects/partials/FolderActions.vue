@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ProjectExportRowData } from "@shared/CoreTypes";
+import type { ProjectExportListItemData } from "@shared/CoreTypes";
 import Button from "@components/button/Button.vue";
 import { sendPageAction } from "@shared/pageActions";
 import { connect, reattach } from "@generated/routes/connections/projects";
@@ -9,9 +9,9 @@ import { connect, reattach } from "@generated/routes/connections/projects";
  * A linked folder's state as a reader shows it, with the one action it offers: Connect a folder ready to connect,
  * Retry a failed one, Check again a connected one, Reattach a removed one.
  */
-const props = defineProps<{ folder: ProjectExportRowData }>();
+const props = defineProps<{ folder: ProjectExportListItemData }>();
 
-const states: Record<NonNullable<ProjectExportRowData["status"]>, string> = {
+const states: Record<NonNullable<ProjectExportListItemData["status"]>, string> = {
     preparing: "Connecting",
     ready: "Connected",
     failed: "Failed",
@@ -22,7 +22,7 @@ const state = computed(() => {
 
     return props.folder.status === null ? "Ready to connect" : states[props.folder.status];
 });
-const actions: Record<NonNullable<ProjectExportRowData["status"]>, string | null> = {
+const actions: Record<NonNullable<ProjectExportListItemData["status"]>, string | null> = {
     preparing: null,
     ready: "Check again",
     failed: "Retry",

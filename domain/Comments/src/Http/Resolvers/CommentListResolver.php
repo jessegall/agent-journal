@@ -25,7 +25,7 @@ final class CommentListResolver extends Resolver
 
     public function resolve(): CommentList
     {
-        $target = $this->request->target($this->records);
+        $target = $this->records->identify($this->request->targetReference());
 
         return $this->comments->list($target, $this->request->page());
     }

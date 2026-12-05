@@ -13,13 +13,13 @@ use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Pages\Setups\ReadyPage;
 use App\Http\Pages\Setups\SetupsPage;
 use App\Http\Pages\Setups\WelcomePage;
+use App\Http\Resolvers\Setups\SetupContinueChoiceResolver;
+use App\Http\Resolvers\Setups\SetupMenuSubject;
+use App\Http\Resolvers\Setups\SetupMenuSubjectResolver;
+use App\Http\Resolvers\Setups\SetupRestartChoiceResolver;
+use App\Http\Resolvers\Setups\SetupStartChoiceResolver;
 use App\Records\Contracts\TypeProvider;
 use App\Setups\Enums\SetupStatus;
-use App\Setups\Menus\SetupContinueChoiceResolver;
-use App\Setups\Menus\SetupMenuSubject;
-use App\Setups\Menus\SetupMenuSubjectResolver;
-use App\Setups\Menus\SetupRestartChoiceResolver;
-use App\Setups\Menus\SetupStartChoiceResolver;
 use App\Setups\Models\SetupRun;
 use App\Setups\Resources\SetupRunResource;
 

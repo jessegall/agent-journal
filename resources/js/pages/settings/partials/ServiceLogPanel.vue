@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ServiceGroup, ServiceLogData, ServiceRowData } from "@generated/types/settings";
+import type { ServiceGroup, ServiceLogData, ServiceListItemData } from "@generated/types/settings";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import CodeBlock from "@components/Text/CodeBlock.vue";
@@ -12,7 +12,7 @@ import CopyButton from "@components/button/CopyButton.vue";
 import { serviceState } from "../../../settings/services";
 
 const props = defineProps<{
-    service: ServiceRowData;
+    service: ServiceListItemData;
     group: ServiceGroup;
     log: ServiceLogData | null;
     failed: boolean;

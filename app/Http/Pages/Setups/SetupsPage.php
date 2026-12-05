@@ -6,7 +6,7 @@ namespace App\Http\Pages\Setups;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\SetupsPages;
@@ -71,14 +71,14 @@ final class SetupsPage extends ListPage
         return new PageNoticeData(Icon::Settings, 'No setups', 'Setups the journal offers you show here.');
     }
 
-    private function rowOf(SetupRun $model): ListPageRowData
+    private function rowOf(SetupRun $model): ListPageItemData
     {
         $run = $model->asResource();
         $setup = $this->setups->find($run->setupKey);
         $menu = new RecordMenuTargetData(SetupsPages::SETUP_ACTIONS, SetupRun::linkType(), $run->id);
         $line = $this->lineOf($run, $setup->positionOf($run->stepKey), count($setup->steps));
 
-        return new ListPageRowData($run->id, $setup->title, $line, icon: Icon::Settings, contextMenu: $menu);
+        return new ListPageItemData($run->id, $setup->title, $line, icon: Icon::Settings, contextMenu: $menu);
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Sharing;
 
-use App\Sharing\Data\ShareRowData;
+use App\Sharing\Data\ShareListItemData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,11 +16,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ShareList extends Data
 {
     /**
-     * @param  list<ShareRowData>  $rows
+     * @param  list<ShareListItemData>  $items
      */
     public function __construct(
-        #[DataCollectionOf(ShareRowData::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(ShareListItemData::class)]
+        public readonly array $items,
         public readonly string|null $after,
     ) {}
 }

@@ -56,11 +56,11 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
         $codeTask = (string) $tasks->taskCalled('Read the code')->number;
 
         $this->actingAs($this->journal->ownerUser())->get(route('agents.tasks', ['agent' => $reader]))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('records.total', 2)->has('records.rows', 2)->etc(),
+            fn (AssertableInertia $page) => $page->where('records.total', 2)->has('records.items', 2)->etc(),
         );
         $searched = route('agents.tasks', ['agent' => $reader, 'search' => 'code']);
         $this->actingAs($this->journal->ownerUser())->get($searched)->assertInertia(
-            fn (AssertableInertia $page) => $page->where('records.total', 1)->where('records.rows.0.key', $codeTask)->etc(),
+            fn (AssertableInertia $page) => $page->where('records.total', 1)->where('records.items.0.key', $codeTask)->etc(),
         );
     }
 

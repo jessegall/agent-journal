@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The methods of a form request, or of a trait a request uses, that take a service or a repository: a request only
+ * reads its input, and looking a value up with it belongs in a resolver. Laravel's own validation hooks, which it
+ * fills from the container, and the private methods they call are left out.
+ *
+ * @implements FileScan<array{line: int, method: string, service: string}>
+ */
+final readonly class RequestServiceScan implements FileScan
+{
+    private const array SERVICE_ENDINGS = ['Repository', 'Service', 'Secrets', 'Directory', 'Reader', 'Registry', 'Finder'];
+
+    private const array VALIDATION_HOOKS = ['after', 'withValidator', 'authorize', 'rules', 'prepareForValidation'];
+
+    public function key(): string
+    {
+        return 'request-services-2';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        if (! str_contains($file->path, '/Http/Requests/')) {
+            return [];
+        }
+
+        $results = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $class) {
+            foreach ($class->getMethods() as $method) {
+                $results = [...$results, ...self::servicesTakenBy($method)];
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * @return list<array{line: int, method: string, service: string}>
+     */
+    private static function servicesTakenBy(ClassMethod $method): array
+    {
+        $name = $method->name->toString();
+
+        if ($method->isPrivate() || in_array($name, [...self::VALIDATION_HOOKS, '__construct'], true)) {
+            return [];
+        }
+
+        $services = [];
+
+        foreach ($method->params as $param) {
+            $type = $param->type;
+
+            if ($type instanceof Name && self::isService($type->getLast())) {
+                $services[] = ['line' => $param->getStartLine(), 'method' => $name, 'service' => $type->getLast()];
+            }
+        }
+
+        return $services;
+    }
+
+    private static function isService(string $class): bool
+    {
+        return array_any(self::SERVICE_ENDINGS, fn (string $ending): bool => str_ends_with($class, $ending));
+    }
+}

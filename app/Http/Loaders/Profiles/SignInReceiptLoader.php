@@ -6,7 +6,7 @@ namespace App\Http\Loaders\Profiles;
 
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Data\SignInReceiptInput;
-use App\Accounts\Queries\SignInReceiptQuery;
+use App\Http\Accounts\SignInReceiptQuery;
 
 /**
  * What became of the owner's own sign-in start under a request key: the receipt is read for the sign-in this caller

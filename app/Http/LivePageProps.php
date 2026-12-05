@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Actors\CurrentUser;
+use App\Http\Actors\CurrentUser;
 use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Dtos\LiveListeners;

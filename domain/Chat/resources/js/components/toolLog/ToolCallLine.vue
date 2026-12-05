@@ -7,7 +7,7 @@ import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { milliseconds, timeOfDayToTheSecond } from "@shared/format";
 import { load, LoaderCancelled, webAgentToolCall } from "@shared/loaders";
-import type { AgentToolCallDetailData, AgentToolCallRowData } from "@shared/CoreTypes";
+import type { AgentToolCallDetailData, AgentToolCallListItemData } from "@shared/CoreTypes";
 import { computed, ref } from "vue";
 import JsonView from "@components/Text/JsonView.vue";
 
@@ -16,7 +16,7 @@ import JsonView from "@components/Text/JsonView.vue";
  * reads the call once and shows the arguments sent and the answer as highlighted JSON; a tool name too long for the
  * line shows whole at the top.
  */
-const props = defineProps<{ agentId: string; call: AgentToolCallRowData }>();
+const props = defineProps<{ agentId: string; call: AgentToolCallListItemData }>();
 
 // A name longer than this is cut off on the line, so it shows whole in the opened detail.
 const LONGEST_NAME_ON_THE_LINE = 34;

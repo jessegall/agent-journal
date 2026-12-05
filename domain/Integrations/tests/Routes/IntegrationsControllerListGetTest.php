@@ -27,8 +27,8 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
 
         $journal->get('integrations.list')->assertInertia(
             fn (AssertableInertia $page) => $page->component(IntegrationsController::PAGE)
-                ->where('layout.rows.0.key', 'github')
-                ->where('layout.rows.0.line', 'Not connected')
+                ->where('layout.items.0.key', 'github')
+                ->where('layout.items.0.line', 'Not connected')
                 ->where('layout.selectedKey', null)
                 ->missing('github')
                 ->etc(),
@@ -37,7 +37,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
 
         $journal->get('integrations.list')->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.rows.0.line', 'Connected as octo-owner')->etc(),
+            fn (AssertableInertia $page) => $page->where('layout.items.0.line', 'Connected as octo-owner')->etc(),
         );
     }
 

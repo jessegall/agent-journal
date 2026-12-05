@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsChosenProject;
-use App\Records\Contracts\RecordRepository;
-use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -74,18 +72,13 @@ final class CreateRecordRequest extends FormRequest
     /**
      * The records the new one is about, named as users name them, such as task 12.
      *
-     * @return list<RecordIdentity>
+     * @return list<RecordReference>
      */
-    public function about(RecordRepository $records): array
+    public function aboutReferences(): array
     {
-        $references = array_filter($this->array('about'), is_string(...));
+        $names = array_values(array_filter($this->array('about'), is_string(...)));
 
-        $about = array_map(
-            fn (string $reference) => $records->identify(RecordReference::parse(trim($reference))),
-            $references,
-        );
-
-        return array_values($about);
+        return array_map(fn (string $name) => RecordReference::parse(trim($name)), $names);
     }
 
     public function body(): string

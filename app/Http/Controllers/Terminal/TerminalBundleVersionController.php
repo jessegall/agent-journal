@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Terminal;
 
-use App\Projects\Support\TerminalBundle;
+use App\Http\Projects\TerminalBundle;
 use Illuminate\Http\JsonResponse;
 
 /**

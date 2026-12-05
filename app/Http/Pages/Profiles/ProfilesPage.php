@@ -6,7 +6,7 @@ namespace App\Http\Pages\Profiles;
 
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\Profiles\Resolvers\ProfileDetailResolver;
@@ -18,6 +18,7 @@ use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Models\Profile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -35,18 +36,10 @@ final class ProfilesPage extends ListPage
     /**
      * @var array<string, string>
      */
+    #[Computed]
     #[LiteralTypeScriptType('Record<string, string>')]
-    public array $texts;
-
-    public function __construct(
-        #[Resolver(ProfileDetailResolver::class)]
-        public readonly ProfileDetail|Optional $shown,
-        #[Resolver(ProfileSkillsResolver::class)]
-        public readonly ProfileSkills|Optional $skills,
-        #[Resolver(ProfileSettingsEditorResolver::class)]
-        public readonly ProfileSettingsEditorData|Optional $editor,
-    ) {
-        $this->texts = [
+    public array $texts {
+        get => [
             'edit' => 'Edit profile',
             'editScript' => 'Edit script',
             'cancel' => 'Cancel',
@@ -111,6 +104,15 @@ final class ProfilesPage extends ListPage
         ];
     }
 
+    public function __construct(
+        #[Resolver(ProfileDetailResolver::class)]
+        public readonly ProfileDetail|Optional $shown,
+        #[Resolver(ProfileSkillsResolver::class)]
+        public readonly ProfileSkills|Optional $skills,
+        #[Resolver(ProfileSettingsEditorResolver::class)]
+        public readonly ProfileSettingsEditorData|Optional $editor,
+    ) {}
+
     public function component(): string
     {
         return self::COMPONENT;
@@ -158,11 +160,11 @@ final class ProfilesPage extends ListPage
         return array_values($items->map($this->rowOf(...))->all());
     }
 
-    private function rowOf(Profile $profile): ListPageRowData
+    private function rowOf(Profile $profile): ListPageItemData
     {
         $resource = $profile->asResource();
         $href = route('accounts.profile', ['profile' => $resource->key], false);
 
-        return new ListPageRowData($resource->key, $resource->label, $resource->description, $href);
+        return new ListPageItemData($resource->key, $resource->label, $resource->description, $href);
     }
 }

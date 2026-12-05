@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Setups\Dtos\Support;
 
+use App\Http\Pages\PageObject;
 use App\Setups\Exceptions\SetupUndeclared;
 
 /**
@@ -37,6 +38,18 @@ final readonly class Setup
         }
 
         throw SetupUndeclared::step($this->key, $key);
+    }
+
+    /**
+     * The page class a step shows.
+     *
+     * @return class-string<PageObject>
+     *
+     * @throws SetupUndeclared when the setup has no such step
+     */
+    public function pageOf(string $stepKey): string
+    {
+        return $this->step($stepKey)->page;
     }
 
     /**

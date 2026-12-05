@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Pages\Agents;
 
 use App\Agents\Contracts\AgentRecordList;
 use App\Http\Pages\Agents\AgentRecordsPage;
-use Domain\Chat\Support\AgentChatsList;
+use Domain\Chat\Http\Support\AgentChatsList;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

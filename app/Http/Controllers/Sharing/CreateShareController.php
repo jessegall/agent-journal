@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Sharing;
 
 use App\Bus\Attributes\Dispatches;
 use App\Http\Requests\Sharing\CreateShareRequest;
+use App\Http\Sharing\ShareOpener;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
-use App\Sharing\Support\ShareOpener;
 use Illuminate\Http\RedirectResponse;
 
 /**

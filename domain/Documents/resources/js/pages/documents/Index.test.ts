@@ -33,7 +33,7 @@ const reportForm = {
 
 describe("the Documents page", () => {
     it("draws the documents and reports its page object lays out, each at its own address", () => {
-        const view = mount(Index, { props: { layout: listPageLayout({ rows: [...rows], actions }) } });
+        const view = mount(Index, { props: { layout: listPageLayout({ items: [...rows], actions }) } });
 
         expect(view.get("[data-list-page-row='doc-3']").text()).toContain("Global");
         expect(view.get("[data-list-page-row='report-8']").attributes("href")).toBe("/documents/reports/8");
@@ -42,7 +42,7 @@ describe("the Documents page", () => {
     it("opens the report dialog from New report", async () => {
         const view = mount(Index, {
             attachTo: document.body,
-            props: { layout: listPageLayout({ rows: [...rows], actions, forms: [reportForm] }) },
+            props: { layout: listPageLayout({ items: [...rows], actions, forms: [reportForm] }) },
         });
 
         await view.get("[data-page-action]").trigger("click");

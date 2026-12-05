@@ -3,13 +3,13 @@ import { Link } from "@inertiajs/vue3";
 import ListRow from "@components/list/ListRow.vue";
 import ListRowIcon from "@components/list/ListRowIcon.vue";
 import RowMenuButton from "@components/list/RowMenuButton.vue";
-import type { ListPageRowData } from "@/generated/types/core";
+import type { ListPageItemData } from "@/generated/types/core";
 
 /**
  * The list page's row: an item's icon and mark, its label and line, opening the item when it has an address. A page
  * that draws its own row fills only what differs; a row with a context menu ends in the button that opens it.
  */
-defineProps<{ item: ListPageRowData; selected: boolean }>();
+defineProps<{ item: ListPageItemData; selected: boolean }>();
 </script>
 
 <template>

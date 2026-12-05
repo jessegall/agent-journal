@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
+import { useTabPages } from "@shared/tabPages";
 import Stack from "@components/layout/Stack.vue";
 import ShareButton from "@components/sharing/ShareButton.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -16,23 +16,13 @@ import type { PlanPageTargetData } from "@generated/types/plans";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: PlanPageTargetData; tab: string; tabComponent: PageComponentData }>();
-const chosen = ref(props.tab);
+const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form drawn on a tab, such as starting or finishing the plan, reloads the plan and the tab it changed.
 provideRecordQuery(["target", "outline", "graph"]);
 provideHostProp("outline");
 
-watch(
-    () => props.tab,
-    (tab) => (chosen.value = tab),
-);
-
-watch(chosen, (key) => {
-    const tab = props.target.tabs.find((candidate) => candidate.key === key);
-
-    if (key !== props.tab && tab !== undefined) router.visit(tab.href, { preserveScroll: true });
-});
 </script>
 
 <template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
+import { useTabPages } from "@shared/tabPages";
 import Button from "@components/button/Button.vue";
 import Reader from "@components/reader/Reader.vue";
 import Tabs from "@components/tabs/Tabs.vue";
@@ -26,23 +27,12 @@ const props = defineProps<{ target: DocumentPageTargetData; tab: string; tabComp
 const record = computed(() => props.target.document);
 const editing = computed(() => props.target.editing);
 const holder = computed(() => editing.value.holder ?? "someone else");
-const chosen = ref(props.tab);
+const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const tabView = computed(() => pageComponent(props.tabComponent));
 
 // A form or a comment drawn on a tab reloads the document and the tab it changed.
 provideRecordQuery(["target", "text", "history", "links", "details"]);
 provideHostProp("text");
-
-watch(
-    () => props.tab,
-    (tab) => (chosen.value = tab),
-);
-
-watch(chosen, (key) => {
-    const tab = props.target.tabs.find((candidate) => candidate.key === key);
-
-    if (key !== props.tab && tab !== undefined) router.visit(tab.href, { preserveScroll: true });
-});
 
 function edit(): void {
     router.post(openDocument.url(record.value.number), {}, { preserveScroll: true });

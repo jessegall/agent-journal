@@ -70,7 +70,7 @@ function openConsole(rows: ReturnType<typeof problem>[], extra: Record<string, u
     state.console.value = {
         section: "open",
         severity: null,
-        rows,
+        items: rows,
         previous: null,
         next: null,
         readKey: "r",
@@ -125,7 +125,7 @@ describe("the problems console", () => {
         state.console.value = {
             section: "open",
             severity: "warning",
-            rows: [],
+            items: [],
             previous: null,
             next: null,
             readKey: "r",

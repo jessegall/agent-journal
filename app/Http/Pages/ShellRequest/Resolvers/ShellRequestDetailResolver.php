@@ -8,7 +8,7 @@ use App\Http\Pages\Data\RequestWindowData;
 use App\Http\Pages\Resolver;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Data\ReaderProofData;
-use App\Processes\Data\RequestRowData;
+use App\Processes\Data\RequestListItemData;
 use App\Processes\Data\SampleData;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderProof;
@@ -56,7 +56,7 @@ final class ShellRequestDetailResolver extends Resolver
         $href = route('processes.shell-request', ['request' => $request->id], false);
 
         return RequestWindowData::from([
-            'request' => RequestRowData::fromRequest(
+            'request' => RequestListItemData::fromRequest(
                 $request,
                 $href,
             ),

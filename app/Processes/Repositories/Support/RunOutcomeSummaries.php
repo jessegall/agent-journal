@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Repositories\Support;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Http\Processes\RunSnapshotReader;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;

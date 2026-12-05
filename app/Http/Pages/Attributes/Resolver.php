@@ -4,26 +4,49 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Attributes;
 
+use App\Http\Pages\Props\DeepMergeProp;
 use App\Http\Pages\Resolver as PropertyResolver;
 use Attribute;
 use Illuminate\Container\Container;
+use Inertia\AlwaysProp;
+use Inertia\DeferProp;
+use Inertia\MergeProp;
+use Inertia\OnceProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
+use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 
 /**
  * Fills a data property with what its resolver resolves; the property's own casts, such as DataCollectionOf, then
- * turn that value into the property's type.
+ * turn that value into the property's type. A property typed with a lazy or Inertia prop type (InertiaLazy, MergeProp,
+ * OnceProp and the like) gets that type over a closure, which makes and asks the resolver only when the prop is sent.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class Resolver implements InjectsPropertyValue
 {
     /**
+     * The Inertia props a property can be typed with; each takes the callable that works out its value first. The
+     * TypeScript types leave them out, as they leave out Spatie's lazies, so a page's type shows only the value.
+     */
+    public const array PROP_TYPES = [
+        OptionalProp::class,
+        DeferProp::class,
+        OnceProp::class,
+        DeepMergeProp::class,
+        MergeProp::class,
+        AlwaysProp::class,
+    ];
+
+    /**
      * @param  class-string<PropertyResolver<mixed>>  $resolver
      */
-    public function __construct(public string $resolver, public bool $isLazy = false) {}
+    public function __construct(public string $resolver) {}
 
     /**
      * @param  array<array-key, mixed>  $properties
@@ -35,11 +58,46 @@ final readonly class Resolver implements InjectsPropertyValue
         array $properties,
         CreationContext $creationContext,
     ): mixed {
-        if ($this->isLazy) {
-            return Lazy::closure($this->read(...));
+        $lazyType = $dataProperty->type->lazyType;
+
+        if ($lazyType !== null) {
+            return $this->lazyOf($lazyType);
         }
 
-        return $this->read();
+        $propType = $this->declaredPropType($dataProperty);
+
+        if ($propType === null) {
+            return $this->read();
+        }
+
+        return new $propType($this->read(...));
+    }
+
+    /**
+     * The Spatie lazy of the type the property declares, which makes the resolver only when the prop is sent.
+     *
+     * @param  class-string  $lazyType
+     */
+    private function lazyOf(string $lazyType): mixed
+    {
+        return match ($lazyType) {
+            ClosureLazy::class => Lazy::closure($this->read(...)),
+            InertiaLazy::class => Lazy::inertia($this->read(...)),
+            InertiaDeferred::class => Lazy::inertiaDeferred($this->read(...)),
+            default => $this->read(),
+        };
+    }
+
+    /**
+     * The Inertia prop type the property's type names, if it names one.
+     *
+     * @return class-string<OptionalProp|DeferProp|OnceProp|MergeProp|AlwaysProp>|null
+     */
+    private function declaredPropType(DataProperty $dataProperty): string|null
+    {
+        $declared = array_keys($dataProperty->type->getAcceptedTypes());
+
+        return array_find(self::PROP_TYPES, fn (string $type): bool => in_array($type, $declared, true));
     }
 
     private function read(): mixed

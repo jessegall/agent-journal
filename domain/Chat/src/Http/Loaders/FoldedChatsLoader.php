@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Loaders;
 
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\FoldedChatsInput;
-use Domain\Chat\Support\AgentList;
+use Domain\Chat\Http\Support\AgentList;
 
 final readonly class FoldedChatsLoader
 {

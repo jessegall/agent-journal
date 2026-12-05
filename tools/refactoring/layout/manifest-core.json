@@ -20461,10 +20461,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6c7b250bb7bf3940c8fd3fea64499993f2d64add",
-        "old_path": "app/Data/BundleRowData.php",
-        "old_class": "App\\Data\\BundleRowData",
-        "final_path": "app/Data/BundleRowData.php",
-        "final_class": "App\\Data\\BundleRowData",
+        "old_path": "app/Data/BundleListItemData.php",
+        "old_class": "App\\Data\\BundleListItemData",
+        "final_path": "app/Data/BundleListItemData.php",
+        "final_class": "App\\Data\\BundleListItemData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -20518,10 +20518,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a6ec18c5cc24d8bdcb48256527ea3a1ef9dbc6f5",
-        "old_path": "app/Data/ClassificationRuleRowData.php",
-        "old_class": "App\\Data\\ClassificationRuleRowData",
-        "final_path": "app/Data/ClassificationRuleRowData.php",
-        "final_class": "App\\Data\\ClassificationRuleRowData",
+        "old_path": "app/Data/ClassificationRuleListItemData.php",
+        "old_class": "App\\Data\\ClassificationRuleListItemData",
+        "final_path": "app/Data/ClassificationRuleListItemData.php",
+        "final_class": "App\\Data\\ClassificationRuleListItemData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -22665,10 +22665,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d41074c3ae4d2c52b19956108e5206b9eca6fef6",
-        "old_path": "app/Data/Profiles/AccountRowData.php",
-        "old_class": "App\\Data\\Profiles\\AccountRowData",
-        "final_path": "app/Data/Profiles/AccountRowData.php",
-        "final_class": "App\\Data\\Profiles\\AccountRowData",
+        "old_path": "app/Data/Profiles/AccountSummaryData.php",
+        "old_class": "App\\Data\\Profiles\\AccountSummaryData",
+        "final_path": "app/Data/Profiles/AccountSummaryData.php",
+        "final_class": "App\\Data\\Profiles\\AccountSummaryData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -23273,10 +23273,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0e3d42636818f63a63ae0d56c458c1769942dbcc",
-        "old_path": "app/Data/RequestRowData.php",
-        "old_class": "App\\Data\\RequestRowData",
-        "final_path": "app/Data/RequestRowData.php",
-        "final_class": "App\\Data\\RequestRowData",
+        "old_path": "app/Data/RequestListItemData.php",
+        "old_class": "App\\Data\\RequestListItemData",
+        "final_path": "app/Data/RequestListItemData.php",
+        "final_class": "App\\Data\\RequestListItemData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -23349,10 +23349,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4e333304b94022e3efe7ccb84cc2dbb05135c9fb",
-        "old_path": "app/Data/RunRowData.php",
-        "old_class": "App\\Data\\RunRowData",
-        "final_path": "app/Data/RunRowData.php",
-        "final_class": "App\\Data\\RunRowData",
+        "old_path": "app/Data/RunListItemData.php",
+        "old_class": "App\\Data\\RunListItemData",
+        "final_path": "app/Data/RunListItemData.php",
+        "final_class": "App\\Data\\RunListItemData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -24033,10 +24033,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c633aa35a18b3d959a3da8cb0ac25e8c4f9ed399",
-        "old_path": "app/Data/Sharing/ShareRowData.php",
-        "old_class": "App\\Data\\Sharing\\ShareRowData",
-        "final_path": "app/Data/Sharing/ShareRowData.php",
-        "final_class": "App\\Data\\Sharing\\ShareRowData",
+        "old_path": "app/Data/Sharing/ShareListItemData.php",
+        "old_class": "App\\Data\\Sharing\\ShareListItemData",
+        "final_path": "app/Data/Sharing/ShareListItemData.php",
+        "final_class": "App\\Data\\Sharing\\ShareListItemData",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66085,10 +66085,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a343d7bdd50ae2223a42b95075e98d90164e7ef4",
-        "old_path": "app/Processes/Repositories/Support/ActivityProjection.php",
-        "old_class": "App\\Processes\\Repositories\\Support\\ActivityProjection",
-        "final_path": "app/Processes/Repositories/Support/ActivityProjection.php",
-        "final_class": "App\\Processes\\Repositories\\Support\\ActivityProjection",
+        "old_path": "app/Http/Processes/ActivityProjection.php",
+        "old_class": "App\\Http\\Processes\\ActivityProjection",
+        "final_path": "app/Http/Processes/ActivityProjection.php",
+        "final_class": "App\\Http\\Processes\\ActivityProjection",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66275,10 +66275,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "576e2f53e2db464357fb845271e055ee0cb53051",
-        "old_path": "app/Processes/Repositories/Support/RunSnapshotReader.php",
-        "old_class": "App\\Processes\\Repositories\\Support\\RunSnapshotReader",
-        "final_path": "app/Processes/Repositories/Support/RunSnapshotReader.php",
-        "final_class": "App\\Processes\\Repositories\\Support\\RunSnapshotReader",
+        "old_path": "app/Http/Processes/RunSnapshotReader.php",
+        "old_class": "App\\Http\\Processes\\RunSnapshotReader",
+        "final_path": "app/Http/Processes/RunSnapshotReader.php",
+        "final_class": "App\\Http\\Processes\\RunSnapshotReader",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -71665,10 +71665,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fde0644d5414af333670cc56bc45d6a1fc7ab695",
-        "old_path": "app/Accounts/AccountOwnerCheck.php",
-        "old_class": "App\\Accounts\\AccountOwnerCheck",
-        "final_path": "app/Accounts/AccountOwnerCheck.php",
-        "final_class": "App\\Accounts\\AccountOwnerCheck",
+        "old_path": "app/Http/Accounts/AccountOwnerCheck.php",
+        "old_class": "App\\Http\\Accounts\\AccountOwnerCheck",
+        "final_path": "app/Http/Accounts/AccountOwnerCheck.php",
+        "final_class": "App\\Http\\Accounts\\AccountOwnerCheck",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -72159,10 +72159,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7732314a89c2ac784b4e67b4fbe69598f6fe1a39",
-        "old_path": "app/Agents/AdmittedAgent.php",
-        "old_class": "App\\Agents\\AdmittedAgent",
-        "final_path": "app/Agents/AdmittedAgent.php",
-        "final_class": "App\\Agents\\AdmittedAgent",
+        "old_path": "app/Http/Agents/AdmittedAgent.php",
+        "old_class": "App\\Http\\Agents\\AdmittedAgent",
+        "final_path": "app/Http/Agents/AdmittedAgent.php",
+        "final_class": "App\\Http\\Agents\\AdmittedAgent",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -72444,10 +72444,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "535d2f49d38900786a26e65adb3df323247c0908",
-        "old_path": "app/Agents/AgentContextFactory.php",
-        "old_class": "App\\Agents\\AgentContextFactory",
-        "final_path": "app/Agents/AgentContextFactory.php",
-        "final_class": "App\\Agents\\AgentContextFactory",
+        "old_path": "app/Http/Agents/AgentContextFactory.php",
+        "old_class": "App\\Http\\Agents\\AgentContextFactory",
+        "final_path": "app/Http/Agents/AgentContextFactory.php",
+        "final_class": "App\\Http\\Agents\\AgentContextFactory",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76529,10 +76529,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f1f8850519b23469b1e76eb2fa3e41a257d36169",
-        "old_path": "app/Agents/Repositories/CredentialRepository.php",
-        "old_class": "App\\Agents\\Repositories\\CredentialRepository",
-        "final_path": "app/Agents/Repositories/CredentialRepository.php",
-        "final_class": "App\\Agents\\Repositories\\CredentialRepository",
+        "old_path": "app/Http/Agents/CredentialRepository.php",
+        "old_class": "App\\Http\\Agents\\CredentialRepository",
+        "final_path": "app/Http/Agents/CredentialRepository.php",
+        "final_class": "App\\Http\\Agents\\CredentialRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76662,10 +76662,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9f9a1dfc948dbfe1f2421668816530902e18d583",
-        "old_path": "app/Actors/CurrentUser.php",
-        "old_class": "App\\Actors\\CurrentUser",
-        "final_path": "app/Actors/CurrentUser.php",
-        "final_class": "App\\Actors\\CurrentUser",
+        "old_path": "app/Http/Actors/CurrentUser.php",
+        "old_class": "App\\Http\\Actors\\CurrentUser",
+        "final_path": "app/Http/Actors/CurrentUser.php",
+        "final_class": "App\\Http\\Actors\\CurrentUser",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83597,10 +83597,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d374e589644ae0efcd573c66436719488c1ae575",
-        "old_path": "app/Support/Navigation/NavigationCandidate.php",
-        "old_class": "App\\Support\\Navigation\\NavigationCandidate",
-        "final_path": "app/Support/Navigation/NavigationCandidate.php",
-        "final_class": "App\\Support\\Navigation\\NavigationCandidate",
+        "old_path": "app/Http/Navigation/NavigationCandidate.php",
+        "old_class": "App\\Http\\Navigation\\NavigationCandidate",
+        "final_path": "app/Http/Navigation/NavigationCandidate.php",
+        "final_class": "App\\Http\\Navigation\\NavigationCandidate",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83654,10 +83654,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "8ae6f8fd5d8de606af8e03a58988dcfbec72dddc",
-        "old_path": "app/Support/Navigation/NavigationIndex.php",
-        "old_class": "App\\Support\\Navigation\\NavigationIndex",
-        "final_path": "app/Support/Navigation/NavigationIndex.php",
-        "final_class": "App\\Support\\Navigation\\NavigationIndex",
+        "old_path": "app/Http/Navigation/NavigationIndex.php",
+        "old_class": "App\\Http\\Navigation\\NavigationIndex",
+        "final_path": "app/Http/Navigation/NavigationIndex.php",
+        "final_class": "App\\Http\\Navigation\\NavigationIndex",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83692,10 +83692,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b3519c25c10eebc92f1ea6df894f271f3823f8e5",
-        "old_path": "app/Support/Navigation/NavigationIndexBuilder.php",
-        "old_class": "App\\Support\\Navigation\\NavigationIndexBuilder",
-        "final_path": "app/Support/Navigation/NavigationIndexBuilder.php",
-        "final_class": "App\\Support\\Navigation\\NavigationIndexBuilder",
+        "old_path": "app/Http/Navigation/NavigationIndexBuilder.php",
+        "old_class": "App\\Http\\Navigation\\NavigationIndexBuilder",
+        "final_path": "app/Http/Navigation/NavigationIndexBuilder.php",
+        "final_class": "App\\Http\\Navigation\\NavigationIndexBuilder",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -88974,10 +88974,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "dbd3c07af1d9f7619db03fe5dac51000007f8627",
-        "old_path": "app/Settings/SettingsOwnerCheck.php",
-        "old_class": "App\\Settings\\SettingsOwnerCheck",
-        "final_path": "app/Settings/SettingsOwnerCheck.php",
-        "final_class": "App\\Settings\\SettingsOwnerCheck",
+        "old_path": "app/Http/Settings/SettingsOwnerCheck.php",
+        "old_class": "App\\Http\\Settings\\SettingsOwnerCheck",
+        "final_path": "app/Http/Settings/SettingsOwnerCheck.php",
+        "final_class": "App\\Http\\Settings\\SettingsOwnerCheck",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90057,10 +90057,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ebd40a1d3367d86bf404813710cb1216cc221194",
-        "old_path": "app/Accounts/Queries/SignInReceiptQuery.php",
-        "old_class": "App\\Accounts\\Queries\\SignInReceiptQuery",
-        "final_path": "app/Accounts/Queries/SignInReceiptQuery.php",
-        "final_class": "App\\Accounts\\Queries\\SignInReceiptQuery",
+        "old_path": "app/Http/Accounts/SignInReceiptQuery.php",
+        "old_class": "App\\Http\\Accounts\\SignInReceiptQuery",
+        "final_path": "app/Http/Accounts/SignInReceiptQuery.php",
+        "final_class": "App\\Http\\Accounts\\SignInReceiptQuery",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -94750,10 +94750,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c702053f2fd2e16532c95923dc7ba975e07dad12",
-        "old_path": "app/Support/VisibilityCheckRunner.php",
-        "old_class": "App\\Support\\VisibilityCheckRunner",
-        "final_path": "app/Support/VisibilityCheckRunner.php",
-        "final_class": "App\\Support\\VisibilityCheckRunner",
+        "old_path": "app/Http/Navigation/VisibilityCheckRunner.php",
+        "old_class": "App\\Http\\Navigation\\VisibilityCheckRunner",
+        "final_path": "app/Http/Navigation/VisibilityCheckRunner.php",
+        "final_class": "App\\Http\\Navigation\\VisibilityCheckRunner",
         "status": "stay",
         "kind": "class",
         "generator": {

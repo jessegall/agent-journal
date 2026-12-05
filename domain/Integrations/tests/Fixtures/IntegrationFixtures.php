@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Fixtures;
 
 use Domain\Integrations\Support\GithubRepositories;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Handover\OneTimeCode;
+use App\Http\Handover\OneTimeCode;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;

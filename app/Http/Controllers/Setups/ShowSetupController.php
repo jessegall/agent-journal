@@ -7,9 +7,7 @@ namespace App\Http\Controllers\Setups;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\ReadyPage;
 use App\Http\Pages\Setups\WelcomePage;
-use App\Http\Requests\Setups\SetupRequest;
-use App\Setups\Models\SetupRun;
-use App\Setups\SetupCatalogue;
+use App\Http\Resolvers\Setups\SetupStepPageResolver;
 
 /**
  * Shows the step the owner's setup run is at, drawn by that step's own page.
@@ -20,10 +18,9 @@ final readonly class ShowSetupController
 
     public const string READY_PAGE = ReadyPage::COMPONENT;
 
-    public function __invoke(SetupRequest $request, SetupCatalogue $setups): PageObject
+    public function __invoke(SetupStepPageResolver $stepPage): PageObject
     {
-        $run = SetupRun::findOfOwner($request->runId());
-        $page = $setups->find($run->setup_key)->step($run->step_key)->page;
+        $page = $stepPage->resolve();
 
         return $page::from();
     }

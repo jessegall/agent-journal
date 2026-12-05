@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { ProjectExportRowData } from "@shared/CoreTypes";
+import type { ProjectExportListItemData } from "@shared/CoreTypes";
 import FolderActions from "./FolderActions.vue";
 
 /**
  * A linked folder that is no project yet, read beside the list: its name, its path and state, and its action.
  */
-const props = defineProps<{ folder: ProjectExportRowData }>();
+const props = defineProps<{ folder: ProjectExportListItemData }>();
 
 </script>
 

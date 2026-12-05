@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support\EntryPoints;
 
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\Drivers\Hooks\Enums\JournalHook;
 use App\Http\Controllers\Hooks\NarrationController;
+use Tests\Support\Entries\JournalHook;
 
 /**
  * Every moment a driver's hooks reach the journal: each native event of each hook protocol that a HookEvent case

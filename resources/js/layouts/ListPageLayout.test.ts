@@ -27,7 +27,7 @@ describe("ListPageLayout", () => {
     it("draws the layout a page object sends: rows with icon, mark and line, actions, views and filters", async () => {
         const layout = listPageLayout({
             title: "Profiles",
-            rows: [...rows],
+            items: [...rows],
             selectedKey: "helper",
             actions: {
                 primary: {

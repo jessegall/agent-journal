@@ -13,7 +13,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const start = { icon: "agents", title: "Profiles", text: "Choose one to read it." } as const;
 const layout = listPageLayout({
-    rows: [{ key: "agent", label: "Agent", line: "Talks with you", href: "/accounts/profiles/agent", icon: null, mark: null, markLabel: null }],
+    items: [{ key: "agent", label: "Agent", line: "Talks with you", href: "/accounts/profiles/agent", icon: null, mark: null, markLabel: null }],
     start,
 });
 const detail: ProfileDetail = {

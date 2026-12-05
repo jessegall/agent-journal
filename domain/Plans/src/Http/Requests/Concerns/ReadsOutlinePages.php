@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Requests\Concerns;
 
 use App\Http\Requests\Concerns\ReadsOptionalInput;
-use Domain\Plans\Support\OutlinePageRequest;
+use Domain\Plans\Http\Support\OutlinePageRequest;
 
 /**
  * The outline pages a plan reader asks for in its request: phases_after, and phase with tasks_after and revision.

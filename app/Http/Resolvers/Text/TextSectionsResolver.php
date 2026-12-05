@@ -25,7 +25,7 @@ final class TextSectionsResolver extends Resolver
 
     public function resolve(): TextSections
     {
-        $target = $this->request->target($this->records);
+        $target = $this->records->identify($this->request->targetReference());
         $version = $this->request->version();
 
         return $this->text->sections($target, $version, $this->request->afterSection(), $this->request->pageSize());

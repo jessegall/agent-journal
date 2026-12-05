@@ -5,7 +5,7 @@ import ListEndLoader from "@components/list/ListEndLoader.vue";
 import ListPageRow from "@components/list/ListPageRow.vue";
 import ListSearch from "@components/list/ListSearch.vue";
 import type { AgentRecordListData, AgentRecordPageData } from "@/generated/types/agents";
-import type { AgentPageTargetData, ListPageRowData } from "@/generated/types/core";
+import type { AgentPageTargetData, ListPageItemData } from "@/generated/types/core";
 
 /**
  * A tab of an agent's page that lists the records of one list, such as its tasks: the page sends the first page, and
@@ -15,7 +15,7 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: AgentPageTargetData; list: AgentRecordListData; records: AgentRecordPageData }>();
 
 const words = ref("");
-const rows = ref<ListPageRowData[]>([...props.records.rows]);
+const rows = ref<ListPageItemData[]>([...props.records.items]);
 const page = ref(1);
 const isLoading = ref(false);
 
@@ -39,7 +39,7 @@ function readPage(number: number): void {
 // The first page replaces the rows, a later one adds to them.
 watch(
     () => props.records,
-    (records) => (rows.value = page.value === 1 ? [...records.rows] : [...rows.value, ...records.rows]),
+    (records) => (rows.value = page.value === 1 ? [...records.items] : [...rows.value, ...records.items]),
 );
 
 /** Reads the first page again with the words searched for. */

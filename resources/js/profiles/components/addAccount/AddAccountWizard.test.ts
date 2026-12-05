@@ -92,7 +92,7 @@ import { declaredLooks } from "@shared/testing/driverLooks";
 
 pageProps.drivers = declaredLooks;
 import type {
-    AccountRowData,
+    AccountSummaryData,
     DriverMethodsData,
     SignInAttemptData,
     SignInMethodData,
@@ -143,7 +143,7 @@ function attempt(status: SignInStatus, fields: Partial<SignInAttemptData> = {}):
     };
 }
 
-function accountRow(id: string, label: string): AccountRowData {
+function accountRow(id: string, label: string): AccountSummaryData {
     return {
         id,
         driver: "claude-code",

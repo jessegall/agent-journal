@@ -15,7 +15,7 @@ import ReaderStart from "@components/reader/ReaderStart.vue";
 import { useListQuery } from "@/composables/useListQuery";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
 import type { CreationDialogHandle } from "@/components/creation/guidedCreation";
-import type { ListPageLayoutData, ListPageRowData, PageActionData } from "@/generated/types/core";
+import type { ListPageLayoutData, ListPageItemData, PageActionData } from "@/generated/types/core";
 import { pageComponent } from "./pageComponents";
 
 /**
@@ -35,7 +35,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ dialog: [action: PageActionData] }>();
 
-defineSlots<{ reader?: () => unknown; row?: (props: { item: ListPageRowData; selected: boolean }) => unknown }>();
+defineSlots<{ reader?: () => unknown; row?: (props: { item: ListPageItemData; selected: boolean }) => unknown }>();
 
 const slots = useSlots();
 const { visit } = useListQuery();
@@ -44,9 +44,9 @@ const { visit } = useListQuery();
 // The parts of the layout the template draws, each by its own name.
 const listSearch = computed(() => props.layout.search);
 const rowGroups = computed(() => {
-    const groups = new Map<string | undefined, ListPageRowData[]>();
+    const groups = new Map<string | undefined, ListPageItemData[]>();
 
-    for (const row of props.layout.rows) {
+    for (const row of props.layout.items) {
         const rows = groups.get(row.groupLabel) ?? [];
         rows.push(row);
         groups.set(row.groupLabel, rows);
@@ -135,12 +135,12 @@ function search(words: string | null): void {
             <template v-if="layout.filters.length > 0"><PageFilters :filters="layout.filters" /></template>
         </template>
         <template #list>
-            <template v-if="layout.rows.length === 0 && isSearched && listSearch">
+            <template v-if="layout.items.length === 0 && isSearched && listSearch">
                 <EmptyState :title="listSearch.noMatch" data-list-page-no-match>
                     <Button size="small" @click="search(null)">{{ listSearch.clearLabel }}</Button>
                 </EmptyState>
             </template>
-            <template v-else-if="layout.rows.length === 0">
+            <template v-else-if="layout.items.length === 0">
                 <EmptyState v-bind="layout.empty" data-list-page-empty>
                     <template v-if="primary">
                         <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />

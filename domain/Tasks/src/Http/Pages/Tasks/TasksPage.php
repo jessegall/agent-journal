@@ -8,7 +8,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -133,7 +133,7 @@ abstract class TasksPage extends ListPage
         return TaskListFilter::class;
     }
 
-    private function rowOf(TaskCard $card): ListPageRowData
+    private function rowOf(TaskCard $card): ListPageItemData
     {
         $focusedBy = $card->execution?->focusedBy->getOrElse(null);
         $focus = $focusedBy === null ? '' : " · In focus of {$focusedBy}";
@@ -142,7 +142,7 @@ abstract class TasksPage extends ListPage
         $standing = "{$card->status->standingWord()}{$focus}";
         $line = $this->projectLabels->lineFor($card->owner, $standing);
 
-        return new ListPageRowData(
+        return new ListPageItemData(
             key: (string) $card->number,
             label: "Task {$card->number} · {$card->title}",
             line: $line,

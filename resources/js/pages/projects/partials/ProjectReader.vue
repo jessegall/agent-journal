@@ -6,7 +6,7 @@ import FormErrors from "@components/form/FormErrors.vue";
 import ListPager from "@components/list/ListPager.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingRow from "@components/display/SettingRow.vue";
-import type { ProjectExportRowData, ProjectPageTargetData } from "@shared/CoreTypes";
+import type { ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
 import FolderActions from "./FolderActions.vue";
 import LinkedFolderCard from "./LinkedFolderCard.vue";
 import { sendPageAction } from "@shared/pageActions";
@@ -21,7 +21,7 @@ import HintText from "@components/Text/HintText.vue";
  * page on its own; on a project whose folder is verified the owner sets each agent's access there.
  */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ target: ProjectPageTargetData; exports: ProjectExportRowData[] }>();
+const props = defineProps<{ target: ProjectPageTargetData; exports: ProjectExportListItemData[] }>();
 // The connected folder of the project, read from the page's folders.
 const folder = computed(() => props.exports.find((row) => row.projectId === props.target.project.id) ?? null);
 // A refused change, such as agents still working in the project, comes back as the page's errors.

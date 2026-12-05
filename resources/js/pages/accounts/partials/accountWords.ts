@@ -1,4 +1,4 @@
-import type { AccountRowData, AccountUsageWindowData, SignInMethod } from "@generated/types/accounts";
+import type { AccountSummaryData, AccountUsageWindowData, SignInMethod } from "@generated/types/accounts";
 import type { StateTone } from "@components/feedback/StateBadge.vue";
 
 const WEEK_MINUTES = 10080;
@@ -18,18 +18,18 @@ export function accountTypeOf(method: SignInMethod, driverLabel: string): string
     return words[method];
 }
 
-export function hasExpired(account: AccountRowData): boolean {
+export function hasExpired(account: AccountSummaryData): boolean {
     return account.expiresAt !== null && Date.parse(account.expiresAt) < Date.now();
 }
 
-export function stateWordOf(account: AccountRowData): string {
+export function stateWordOf(account: AccountSummaryData): string {
     if (account.status === "authenticated") return "Signed in";
     if (account.status === "unauthenticated") return hasExpired(account) ? "Expired" : "Not signed in";
 
     return account.status === "removing" ? "Removing" : "Removed";
 }
 
-export function stateToneOf(account: AccountRowData): StateTone {
+export function stateToneOf(account: AccountSummaryData): StateTone {
     if (account.status === "authenticated") return "good";
 
     return account.status === "unauthenticated" ? "waiting" : "quiet";
@@ -61,6 +61,6 @@ export function resetTimeOf(resetsAt: string): string {
     return `in ${Math.floor(minutes / 1440)} days`;
 }
 
-export function measuredWindowsOf(account: AccountRowData): AccountUsageWindowData[] {
+export function measuredWindowsOf(account: AccountSummaryData): AccountUsageWindowData[] {
     return (account.usage?.windows ?? []).filter((window) => window.usedPercent !== null);
 }

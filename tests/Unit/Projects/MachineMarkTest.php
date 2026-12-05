@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Projects;
 
-use App\Projects\Support\MachineMark;
+use App\Http\Projects\MachineMark;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;

@@ -25,11 +25,11 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
-                ->where('exports.0.id', 'orchard')
-                ->where('exports.0.isBound', true)
-                ->where('exports.1.id', 'books')
-                ->where('exports.1.isBound', false)
-                ->has('exports', 2)
+                ->where('exportItems.0.id', 'orchard')
+                ->where('exportItems.0.isBound', true)
+                ->where('exportItems.1.id', 'books')
+                ->where('exportItems.1.isBound', false)
+                ->has('exportItems', 2)
                 ->where('exportRefusal', 'books is no directory')
                 ->etc(),
         );
@@ -42,8 +42,8 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
-                ->where('exports.0.name', 'shop')
-                ->where('exports.1.name', 'notes')
+                ->where('exportItems.0.name', 'shop')
+                ->where('exportItems.1.name', 'notes')
                 ->etc(),
         );
     }

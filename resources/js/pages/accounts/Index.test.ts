@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "@shared/listPageTesting";
 import Accounts from "./Index.vue";
 import AccountReader from "./partials/AccountReader.vue";
-import type { AccountRowData } from "@generated/types/accounts";
+import type { AccountSummaryData } from "@generated/types/accounts";
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -21,7 +21,7 @@ vi.mock("@shared/appContext", () => appContext);
 vi.mock("@/framework/appContext", () => appContext);
 vi.mock("./partials/AddAccountPart.vue", () => ({ __esModule: true, default: { template: "<div data-add-account-part />" } }));
 
-const work: AccountRowData = {
+const work: AccountSummaryData = {
     id: "acc-1",
     driver: "claude-code",
     label: "Work",
@@ -54,7 +54,7 @@ const addAccount = { label: "Add account", icon: null, href: "/accounts/new", di
 const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More actions" };
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
 const start = { icon: "accounts", title: "Accounts", text: "Choose one." } as const;
-const layout = listPageLayout({ rows: [row], rowComponent, actions, empty, start });
+const layout = listPageLayout({ items: [row], rowComponent, actions, empty, start });
 const base = { layout };
 
 describe("the Accounts page", () => {

@@ -2,18 +2,18 @@ export type AdmissionRefusalCode = 'syntax-invalid' | 'syntax-unsupported' | 'an
 export type AdmissionStatus = 'to_run' | 'already_started';
 export type AnalysisLimit = 65536 | 1024 | 32 | 100;
 export type BindingType = 'builtin_search_path' | 'project_content' | 'module_package';
-export type BundleListPartData = {
-readonly bundles: BundleRowData[],
-};
-export type BundleRowData = {
+export type BundleListItemData = {
 readonly module: string,
 readonly version: string,
 readonly digest: string,
 readonly rules: string[],
 };
+export type BundleListPartData = {
+readonly items: BundleListItemData[],
+};
 export type CaptureStatus = 'recording' | 'complete' | 'incomplete' | 'corrupt' | 'removed';
 export type ClaimedOutcome = 'passed' | 'failed' | 'unknown';
-export type ClassificationRuleRowData = {
+export type ClassificationRuleListItemData = {
 readonly id: string,
 readonly ruleId: string,
 readonly owner: string,
@@ -152,15 +152,14 @@ readonly proofs: string[],
 export type RecordRole = 'outcome' | 'diagnostic' | 'progress' | 'allowed_noise' | 'summary';
 export type RedirectType = 'input' | 'output' | 'append' | 'clobber' | 'read_write' | 'duplicate_input' | 'duplicate_output' | 'close' | 'here_document' | 'here_string';
 export type RequestList = {
-readonly rows: RequestRowData[],
+readonly items: RequestListItemData[],
 readonly total: number,
 readonly page: number,
 readonly lastPage: number,
 readonly hasRequests: boolean,
 readonly statuses: RequestStatus[],
 };
-export type RequestPauseReason = 'unknown_command' | 'reader_required' | 'reader_stale' | 'binding_changed';
-export type RequestRowData = {
+export type RequestListItemData = {
 readonly id: string,
 readonly operation: string,
 readonly line: string,
@@ -169,10 +168,11 @@ readonly state: string,
 readonly next: string,
 readonly href: string,
 };
+export type RequestPauseReason = 'unknown_command' | 'reader_required' | 'reader_stale' | 'binding_changed';
 export type RequestSort = 'newest' | 'operation';
 export type RequestStatus = 'collecting_declaration' | 'awaiting_sample_approval' | 'ready_for_sample' | 'capturing_sample' | 'awaiting_proof' | 'awaiting_approval' | 'active' | 'rejected' | 'withdrawn';
 export type RequestWindowData = {
-readonly request: RequestRowData,
+readonly request: RequestListItemData,
 readonly steps: string[],
 readonly proposals: ProposalData[],
 readonly samples: SampleData[],
@@ -185,6 +185,13 @@ readonly lineDigest: string,
 export type ResultOutcome = 'unavailable' | 'passed' | 'findings' | 'allowed_empty';
 export type ReviewLimit = 1000 | 20 | 8000;
 export type RunEventType = 'part_queued' | 'part_started' | 'part_started_inside' | 'part_ended' | 'part_skipped' | 'part_start_failed' | 'part_stopped' | 'part_lost' | 'run_stopped' | 'run_finished' | 'heartbeat';
+export type RunListItemData = {
+readonly id: string,
+readonly mode: RunMode,
+readonly lifecycle: LifecycleStatus,
+readonly operations: string[],
+readonly startedAt: string,
+};
 export type RunLogicalResult = 'succeeded' | 'failed' | 'unknown' | 'stopped';
 export type RunMode = 'normal' | 'evidence';
 export type RunOutcomeSummaryData = {
@@ -198,13 +205,6 @@ readonly canOpenFullRun: boolean,
 };
 export type RunRequestIntent = 'explicit_request' | 'scheduled_check' | 'retry';
 export type RunResultSource = 'signed' | 'journal' | 'provisional';
-export type RunRowData = {
-readonly id: string,
-readonly mode: RunMode,
-readonly lifecycle: LifecycleStatus,
-readonly operations: string[],
-readonly startedAt: string,
-};
 export type RunSnapshotData = {
 readonly runId: string,
 readonly sequence: number,

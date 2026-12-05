@@ -11,7 +11,7 @@ import type {
     ProblemAction,
     ProblemConsoleData,
     ProblemHelpData,
-    ProblemRowData,
+    ProblemListItemData,
     ProblemSummaryData,
     ProblemTransitionsData,
     ViewerData,
@@ -57,7 +57,7 @@ export function useProblems() {
 
         return isRevealed("problemSummary") ? candidate : undefined;
     });
-    const picking = shallowRef<ProblemRowData>();
+    const picking = shallowRef<ProblemListItemData>();
     const view = ref<ProblemView>({});
     const historyView = ref<ProblemHistory>();
     const pickerView = ref<ProblemPicker>({});
@@ -255,7 +255,7 @@ export function useProblems() {
         error.value = "";
     }
 
-    function pick(row: ProblemRowData): void {
+    function pick(row: ProblemListItemData): void {
         picking.value = row;
         error.value = "";
         readPicker({});
@@ -290,7 +290,7 @@ export function useProblems() {
         };
     }
 
-    function act(action: ProblemAction, problem?: ProblemRowData): void {
+    function act(action: ProblemAction, problem?: ProblemListItemData): void {
         const target = problem && { id: problem.id, version: problem.version };
         sendPageAction(change(), { action, ...target }, request(JSON.stringify([action, target])));
     }

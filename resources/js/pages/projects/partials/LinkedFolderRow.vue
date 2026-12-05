@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ProjectExportRowData } from "@shared/CoreTypes";
+import type { ProjectExportListItemData } from "@shared/CoreTypes";
 import IconStatusMark, { type IconStatus } from "@components/icon/IconStatusMark.vue";
 import ListRow from "@components/list/ListRow.vue";
 import ProjectIcon from "./ProjectIcon.vue";
@@ -10,12 +10,12 @@ import ProjectIcon from "./ProjectIcon.vue";
  * mark on its icon, named for a screen reader: a check once connected, a spinner while it connects or waits, an alert
  * when it failed. Its actions are in the reader the row opens.
  */
-const props = defineProps<{ folder: ProjectExportRowData; label?: string; selected?: boolean }>();
+const props = defineProps<{ folder: ProjectExportListItemData; label?: string; selected?: boolean }>();
 const emit = defineEmits<{ open: [projectId: string]; openFolder: [folderId: string] }>();
 
 type FolderState = { label: string; mark: IconStatus | null };
 
-const states: Record<NonNullable<ProjectExportRowData["status"]>, FolderState> = {
+const states: Record<NonNullable<ProjectExportListItemData["status"]>, FolderState> = {
     preparing: { label: "Connecting", mark: "busy" },
     ready: { label: "Connected", mark: "done" },
     failed: { label: "Failed", mark: "failed" },

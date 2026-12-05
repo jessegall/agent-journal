@@ -6,11 +6,11 @@ namespace Tests\Hooks;
 
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
-use App\Drivers\Hooks\Enums\JournalHook;
 use App\Http\Controllers\Hooks\NarrationController;
 use App\Messages\Models\Message;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsHook;
+use Tests\Support\Entries\JournalHook;
 use Tests\TestCase;
 
 #[TestsHook(NarrationController::PROTOCOL, JournalHook::AgentNarrated)]

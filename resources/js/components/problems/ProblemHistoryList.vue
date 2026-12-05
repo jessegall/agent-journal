@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
 import Button from "@components/button/Button.vue";
-import type { ProblemAction, ProblemConsoleData, ProblemRowData } from "@/types/generated";
+import type { ProblemAction, ProblemConsoleData, ProblemListItemData } from "@/types/generated";
 import ProblemRow from "./ProblemRow.vue";
 import type { ProblemHistory } from "./problemTypes";
 
@@ -11,7 +11,7 @@ import type { ProblemHistory } from "./problemTypes";
  */
 const props = defineProps<{ history: ProblemConsoleData; view: ProblemHistory; busy: boolean }>();
 
-const emit = defineEmits<{ act: [action: ProblemAction, problem?: ProblemRowData]; read: [view: ProblemHistory] }>();
+const emit = defineEmits<{ act: [action: ProblemAction, problem?: ProblemListItemData]; read: [view: ProblemHistory] }>();
 
 function readAt(cursor: string): void {
     emit("read", { ...props.view, cursor });
@@ -22,7 +22,7 @@ function readAt(cursor: string): void {
     <template v-if="view.section === 'fixed'">
         <p class="m-0 text-meta text-text-3">{{ view.older ? "Earlier" : "Today" }}</p>
     </template>
-    <template v-for="problem in history.rows" :key="problem.id">
+    <template v-for="problem in history.items" :key="problem.id">
         <div :data-problem-id="problem.id">
             <ProblemRow
                 :problem="problem"

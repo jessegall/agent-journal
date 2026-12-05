@@ -10,10 +10,10 @@ import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingRow from "@components/display/SettingRow.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
-import type { ListPageRowData, SettingRowView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
+import type { ListPageItemData, SettingRowView, SettingsGroupView, SettingsPage } from "@shared/CoreTypes";
 import { useAppContext } from "@shared/appContext";
 import { load, settingsServices } from "@shared/loaders";
-import type { ServiceGroup, ServiceRowData, ServicesPageData } from "@generated/types/settings";
+import type { ServiceGroup, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
 import { SERVICES_SECTION, serviceState, updateProgress } from "../../settings/services";
 import ServicesReader from "./partials/ServicesReader.vue";
 import RequestLogReader from "./partials/RequestLogReader.vue";
@@ -43,7 +43,7 @@ const REQUEST_LOG = "request-log";
 const isRequestLog = computed(() => props.section === REQUEST_LOG);
 const isServices = computed(() => props.section === SERVICES_SECTION);
 /** Each section has its own address, and Setups is a page of its own: a row opens its address. */
-function open(item: ListPageRowData): void {
+function open(item: ListPageItemData): void {
     if (item.href !== null) {
         router.visit(item.href, { preserveState: true, preserveScroll: true });
     }
@@ -54,13 +54,13 @@ const { update } = useAppContext();
 const isUpdating = computed(() => update.value !== undefined && updateProgress[update.value.step].step !== undefined);
 const requestedService = computed(() => props.service || undefined);
 const reports = reactive<Partial<Record<ServiceGroup, ServicesPageData>>>({});
-const engineRows = ref<ServiceRowData[]>([]);
+const engineRows = ref<ServiceListItemData[]>([]);
 const lastObserved = ref<string | null>(null);
-const diagnosticRow = computed(() => props.layout.rows.find(row => row.key === SERVICES_SECTION));
+const diagnosticRow = computed(() => props.layout.items.find(row => row.key === SERVICES_SECTION));
 const serviceSummary = computed(() => {
     const counts: string[] = [];
     if (reports.engine?.isAvailable) counts.push(`${engineRows.value.length} ${props.serviceLabels.engine}`);
-    if (reports.agents?.isAvailable) counts.push(`${reports.agents.rows.length} ${props.serviceLabels.agents}`);
+    if (reports.agents?.isAvailable) counts.push(`${reports.agents.items.length} ${props.serviceLabels.agents}`);
 
     return counts.length ? counts.join(", ") : diagnosticRow.value?.line;
 });
@@ -84,10 +84,10 @@ async function readServices(): Promise<void> {
     for (const group of ["engine", "agents"] as const) {
         const answer = await load(settingsServices, { group }).catch(() => undefined);
         if (!active) return;
-        const report = answer?.status === "ok" ? answer.value : { group, isAvailable: false, observedAt: null, rows: [] };
+        const report = answer?.status === "ok" ? answer.value : { group, isAvailable: false, observedAt: null, items: [] };
         reports[group] = report;
         if (group === "engine" && report.isAvailable) {
-            engineRows.value = report.rows;
+            engineRows.value = report.items;
             lastObserved.value = report.observedAt;
         }
     }

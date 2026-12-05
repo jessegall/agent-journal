@@ -23,8 +23,10 @@ use App\Scripts\Data\ScriptTemplateChoices;
 use App\Scripts\Data\ScriptTestPanelData;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
+use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -38,13 +40,25 @@ final class ProfileScriptPage extends PageObject
 
     private const string LOAD_TEMPLATE_LABEL = 'Load template';
 
-    public FormData $checkForm;
+    #[Computed]
+    public FormData $checkForm {
+        get => $this->draftForm('check', 'Check draft', 'scripts.check-draft');
+    }
 
-    public FormData $editForm;
+    #[Computed]
+    public FormData $editForm {
+        get => $this->draftForm('edit', 'Edit draft', 'scripts.edit-draft');
+    }
 
-    public FormData $saveForm;
+    #[Computed]
+    public FormData $saveForm {
+        get => $this->draftForm('save', 'Save revision', 'scripts.save-revision');
+    }
 
-    public FormData $testForm;
+    #[Computed]
+    public FormData $testForm {
+        get => $this->draftForm('test', 'Run test', 'scripts.test-draft');
+    }
 
     #[Computed]
     public FormData $saveTemplateForm {
@@ -63,39 +77,10 @@ final class ProfileScriptPage extends PageObject
     /**
      * @var array<string, string>
      */
+    #[Computed]
     #[LiteralTypeScriptType('Record<string, string>')]
-    public array $texts;
-
-    /**
-     * @param  Lazy|list<ScriptExample>  $examples
-     */
-    public function __construct(
-        #[Resolver(ScriptProfileResolver::class)]
-        public readonly string $profile,
-        #[Resolver(ProfileScriptResolver::class)]
-        public readonly Lazy|ProfileScriptData $script,
-        #[Resolver(ScriptExamplesResolver::class)]
-        #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[] | undefined')]
-        public readonly Lazy|array $examples,
-        #[Resolver(ScriptTemplateChoicesResolver::class)]
-        public readonly Lazy|ScriptTemplateChoices $templates,
-        #[Resolver(ScriptTestPanelResolver::class)]
-        public readonly ScriptTestPanelData $tests,
-        #[Resolver(ScriptEditorPanelLabelResolver::class)]
-        public readonly string $editorPanelLabel,
-        #[Resolver(ScriptEditorPanelResolver::class)]
-        public readonly string|Optional $editorPanel,
-        #[LiteralTypeScriptType('unknown')]
-        #[Resolver(ScriptEditorConversationResolver::class)]
-        public readonly OptionalProp|Optional $editorConversation,
-    ) {
-        $profile = ['profile' => $this->profile];
-        $this->checkForm = FormData::forAction('check', 'Check draft', route('scripts.check-draft', $profile, false));
-        $this->editForm = FormData::forAction('edit', 'Edit draft', route('scripts.edit-draft', $profile, false));
-        $this->saveForm = FormData::forAction('save', 'Save revision', route('scripts.save-revision', $profile, false));
-        $this->testForm = FormData::forAction('test', 'Run test', route('scripts.test-draft', $profile, false));
-
-        $this->texts = [
+    public array $texts {
+        get => [
             'check' => 'Check',
             'test' => 'Playground',
             'panel' => 'Side panel',
@@ -222,6 +207,30 @@ final class ProfileScriptPage extends PageObject
         ];
     }
 
+    /**
+     * @param  InertiaDeferred|list<ScriptExample>  $examples
+     */
+    public function __construct(
+        #[Resolver(ScriptProfileResolver::class)]
+        public readonly string $profile,
+        #[Resolver(ProfileScriptResolver::class)]
+        public readonly InertiaDeferred|ProfileScriptData $script,
+        #[Resolver(ScriptExamplesResolver::class)]
+        #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[] | undefined')]
+        public readonly InertiaDeferred|array $examples,
+        #[Resolver(ScriptTemplateChoicesResolver::class)]
+        public readonly InertiaLazy|ScriptTemplateChoices $templates,
+        #[Resolver(ScriptTestPanelResolver::class)]
+        public readonly ScriptTestPanelData $tests,
+        #[Resolver(ScriptEditorPanelLabelResolver::class)]
+        public readonly string $editorPanelLabel,
+        #[Resolver(ScriptEditorPanelResolver::class)]
+        public readonly string|Optional $editorPanel,
+        #[LiteralTypeScriptType('unknown')]
+        #[Resolver(ScriptEditorConversationResolver::class)]
+        public readonly OptionalProp|Data|Optional $editorConversation,
+    ) {}
+
     public function title(): string
     {
         return "Script of {$this->profile}";
@@ -256,5 +265,12 @@ final class ProfileScriptPage extends PageObject
     protected function tabTitle(): string
     {
         return $this->title();
+    }
+
+    private function draftForm(string $action, string $label, string $route): FormData
+    {
+        $address = route($route, ['profile' => $this->profile], false);
+
+        return FormData::forAction($action, $label, $address);
     }
 }

@@ -22,11 +22,12 @@ use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
 use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
 use App\Http\Requests\Services\Enums\ServiceGroup;
+use App\Http\Settings\SettingsOwnerCheck;
 use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingsGroupView;
-use App\Settings\SettingsOwnerCheck;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -56,18 +57,40 @@ final class SettingsPage extends PageObject
 
     public const string TITLE = 'Settings';
 
-    public string $unavailableLabel;
+    #[Computed]
+    public string $unavailableLabel {
+        get => 'Not shown';
+    }
 
-    public FormData $saveForm;
+    #[Computed]
+    public FormData $saveForm {
+        get => FormData::forAction('save', 'Save setting', route('settings.save', absolute: false));
+    }
 
-    public FormData $switchForm;
+    #[Computed]
+    public FormData $switchForm {
+        get => FormData::forAction('switch', 'Switch group', route('settings.switch', absolute: false));
+    }
 
-    public FormData $resetForm;
+    #[Computed]
+    public FormData $resetForm {
+        get => FormData::forAction('reset', 'Reset to defaults', route('settings.reset', absolute: false));
+    }
 
-    public ServiceListLabels $serviceLabels;
+    #[Computed]
+    public ServiceListLabels $serviceLabels {
+        get => ServiceListLabels::from([
+            'engine' => 'engine services',
+            'agents' => 'agent containers',
+            'updating' => 'Updating',
+            'missing' => 'Not reporting',
+            'down' => 'down',
+            'running' => 'All running',
+        ]);
+    }
 
     /**
-     * @param  Lazy|list<SettingsGroupView>  $groups
+     * @param  ClosureLazy|list<SettingsGroupView>  $groups
      */
     public function __construct(
         #[Resolver(SettingsSectionResolver::class)]
@@ -78,25 +101,11 @@ final class SettingsPage extends PageObject
         public readonly string $service,
         #[Resolver(SetupRequiredResolver::class)]
         public readonly bool $isSetupRequired,
-        #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class, isLazy: true)]
-        public readonly Lazy|array $groups,
-        #[Resolver(SettingsLayoutResolver::class, isLazy: true)]
-        public readonly Lazy|ListPageLayoutData $layout,
-    ) {
-        $this->unavailableLabel = 'Not shown';
-        $this->saveForm = FormData::forAction('save', 'Save setting', route('settings.save', absolute: false));
-        $this->switchForm = FormData::forAction('switch', 'Switch group', route('settings.switch', absolute: false));
-        $this->resetForm = FormData::forAction('reset', 'Reset to defaults', route('settings.reset', absolute: false));
-
-        $this->serviceLabels = ServiceListLabels::from([
-            'engine' => 'engine services',
-            'agents' => 'agent containers',
-            'updating' => 'Updating',
-            'missing' => 'Not reporting',
-            'down' => 'down',
-            'running' => 'All running',
-        ]);
-    }
+        #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class)]
+        public readonly ClosureLazy|array $groups,
+        #[Resolver(SettingsLayoutResolver::class)]
+        public readonly ClosureLazy|ListPageLayoutData $layout,
+    ) {}
 
     /**
      * @return list<Loader>

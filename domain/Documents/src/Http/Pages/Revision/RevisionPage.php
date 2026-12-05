@@ -11,6 +11,7 @@ use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionBodyHtmlResolver;
 use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionResolver;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,30 +22,36 @@ final class RevisionPage extends PageObject
 {
     public const string COMPONENT = 'documents/Revision';
 
-    public ReaderPage $reader;
+    #[Computed]
+    public ReaderPage $reader {
+        get => ReaderPage::from([
+            'title' => $this->revision->title,
+            'subtitle' => $this->revision->abstract,
+            'actions' => ['secondary' => $this->currentTextActions()],
+        ]);
+    }
 
-    public string $savedLabel;
+    #[Computed]
+    public string $savedLabel {
+        get => 'Saved';
+    }
 
-    public string $historicalLabel;
+    #[Computed]
+    public string $historicalLabel {
+        get => 'Historical';
+    }
 
-    public string $emptyLabel;
+    #[Computed]
+    public string $emptyLabel {
+        get => 'This revision has no text.';
+    }
 
     public function __construct(
         #[Resolver(RevisionResolver::class)]
         public readonly RevisionView $revision,
         #[Resolver(RevisionBodyHtmlResolver::class)]
         public readonly string $bodyHtml,
-    ) {
-        $this->reader = ReaderPage::from([
-            'title' => $this->revision->title,
-            'subtitle' => $this->revision->abstract,
-            'actions' => ['secondary' => $this->currentTextActions()],
-        ]);
-
-        $this->savedLabel = 'Saved';
-        $this->historicalLabel = 'Historical';
-        $this->emptyLabel = 'This revision has no text.';
-    }
+    ) {}
 
     /**
      * @return list<PageActionData>

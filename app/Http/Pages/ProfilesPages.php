@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Accounts\AccountOwnerCheck;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountMonthCostData;
 use App\Accounts\Data\AccountNoticeData;
 use App\Accounts\Data\AccountNoticesData;
-use App\Accounts\Data\AccountRowData;
 use App\Accounts\Data\AccountStartData;
+use App\Accounts\Data\AccountSummaryData;
 use App\Accounts\Data\AccountThreadTokensData;
 use App\Accounts\Data\AccountUsageData;
 use App\Accounts\Data\AccountUsageWindowData;
@@ -28,6 +27,7 @@ use App\Accounts\Enums\SignInReceiptStatus;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
+use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
@@ -77,7 +77,7 @@ final class ProfilesPages implements LoaderProvider, NavigationProvider, TypePro
             AccountMonthCostData::class,
             AccountNoticeData::class,
             AccountNoticesData::class,
-            AccountRowData::class,
+            AccountSummaryData::class,
             AccountStartData::class,
             AccountThreadTokensData::class,
             AccountUsageData::class,

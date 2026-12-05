@@ -6,7 +6,6 @@ namespace App\Http\Requests\Sharing;
 
 use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
-use App\Sharing\Support\Gateways\GatewaySecrets;
 use App\Sharing\Support\Gateways\TypedSecret;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -132,21 +131,11 @@ final class ConfigureShareGatewayRequest extends FormRequest
     }
 
     /**
-     * Keeps every secret the owner typed; a blank field keeps the one already stored.
-     */
-    public function storeTypedSecrets(GatewaySecrets $secrets): void
-    {
-        foreach ($this->typedSecrets() as $secret) {
-            $secret->storeIn($secrets);
-        }
-    }
-
-    /**
      * The validated secret fields, each a name and the typed value or an empty one.
      *
      * @return list<TypedSecret>
      */
-    private function typedSecrets(): array
+    public function typedSecrets(): array
     {
         return array_map($this->typedSecretAt(...), array_keys($this->array('secrets')));
     }

@@ -13,15 +13,16 @@ use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogEntryInput;
+use App\Http\Requests\Log\Data\RequestLogListItemData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
-use App\Http\Requests\Log\Data\RequestLogRowData;
+use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServiceLogInput;
-use App\Http\Requests\Services\Data\ServiceRowData;
 use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
+use App\Http\Settings\SettingsOwnerCheck;
 use App\Records\Contracts\TypeProvider;
 use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\DecimalConstraintsData;
@@ -49,7 +50,6 @@ use App\Settings\Enums\SettingSource;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Enums\SettingTarget;
 use App\Settings\Enums\SettingType;
-use App\Settings\SettingsOwnerCheck;
 
 /**
  * The page Core's Settings declares, for the owner alone, at /settings: every owner's settings as groups, with saving a
@@ -102,11 +102,11 @@ final class SettingsPages implements LoaderProvider, NavigationProvider, TypePro
             RequestLogEntryInput::class,
             RequestLogPageData::class,
             RequestLogPageInput::class,
-            RequestLogRowData::class,
+            RequestLogListItemData::class,
             ServiceGroup::class,
             ServiceLogData::class,
             ServiceLogInput::class,
-            ServiceRowData::class,
+            ServiceListItemData::class,
             ServicesInput::class,
             ServicesPageData::class,
         ];

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Pages\Agents;
 
 use App\Agents\Contracts\AgentRecordList;
 use App\Http\Pages\Agents\AgentRecordsPage;
-use Domain\Tasks\Support\AgentTasksList;
+use Domain\Tasks\Http\Support\AgentTasksList;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

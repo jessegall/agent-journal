@@ -17,11 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RequestLogPageData extends Data
 {
     /**
-     * @param  list<RequestLogRowData>  $rows
+     * @param  list<RequestLogListItemData>  $items
      */
     public function __construct(
-        #[DataCollectionOf(RequestLogRowData::class)]
-        public readonly array $rows,
+        #[DataCollectionOf(RequestLogListItemData::class)]
+        public readonly array $items,
         public readonly int $total,
         public readonly int $matching,
         public readonly int $limit,

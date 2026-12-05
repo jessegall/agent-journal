@@ -28,7 +28,7 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get(route('agents.list'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
-                ->where('layout.rows', $this->labelsAre(['Writer']))
+                ->where('layout.items', $this->labelsAre(['Writer']))
                 ->missing('layout.slotComponent')
                 ->missing('target'),
         );
@@ -43,10 +43,10 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
         $searched = route('agents.list', ['filter' => $all, 'q' => 'Retir']);
 
         $this->actingAs($this->journal->ownerUser())->get($everyAgent)->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.rows', $this->labelsAre(['Retired', 'Writer'])),
+            fn (AssertableInertia $page) => $page->where('layout.items', $this->labelsAre(['Retired', 'Writer'])),
         );
         $this->get($searched)->assertInertia(
-            fn (AssertableInertia $page) => $page->where('layout.rows', $this->labelsAre(['Retired'])),
+            fn (AssertableInertia $page) => $page->where('layout.items', $this->labelsAre(['Retired'])),
         );
     }
 

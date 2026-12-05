@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
-import type { ListPageRowData } from "@/generated/types/core";
+import type { ListPageItemData } from "@/generated/types/core";
 
 /**
  * A record as it shows inside a menu or a dropdown: the icon, name and line its list item is drawn with everywhere
  * else, in a smaller tile, so the same record always looks the same. One line leaves the line out, for a button.
  */
-withDefaults(defineProps<{ item: ListPageRowData; isOneLine?: boolean }>(), { isOneLine: false });
+withDefaults(defineProps<{ item: ListPageItemData; isOneLine?: boolean }>(), { isOneLine: false });
 </script>
 
 <template>

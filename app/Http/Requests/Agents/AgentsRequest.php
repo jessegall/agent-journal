@@ -15,7 +15,7 @@ final class AgentsRequest extends TargetFormRequest
     /**
      * The most records a record tab of the agent sends at a time.
      */
-    public const int RECORDS_PER_PAGE = 25;
+    public const int RECORD_PAGE_LIMIT = 25;
 
     protected function targetParameter(): string
     {
@@ -54,6 +54,6 @@ final class AgentsRequest extends TargetFormRequest
      */
     public function recordPage(): NumberedPage
     {
-        return new NumberedPage($this->integer('page', 1), self::RECORDS_PER_PAGE);
+        return new NumberedPage($this->integer('page', 1), self::RECORD_PAGE_LIMIT);
     }
 }

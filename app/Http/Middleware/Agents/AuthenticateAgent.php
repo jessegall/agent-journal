@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Agents;
 
 use App\Actors\PresenceWindow;
-use App\Agents\AgentActorScope;
 use App\Agents\AgentContext;
-use App\Agents\AgentContextFactory;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Agents\AgentActorScope;
+use App\Http\Agents\AgentContextFactory;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\JsonResponse;

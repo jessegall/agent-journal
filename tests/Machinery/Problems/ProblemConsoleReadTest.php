@@ -6,6 +6,7 @@ namespace Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
+use App\Http\Problems\ProblemConsoleRead;
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Data\ProblemSubject;
 use App\Problems\Dtos\ProblemCursor;
@@ -22,7 +23,6 @@ use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Problems\Models\ProblemChange;
 use App\Problems\Models\ProblemIgnore;
-use App\Problems\Problem\ProblemConsoleRead;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -76,9 +76,9 @@ final class ProblemConsoleReadTest extends TestCase
         $errors = $this->read()->console($this->owner, $this->problemViewOf(['problemSeverity' => 'error']));
         $ignored = $this->read()->console($this->owner, $this->problemViewOf(['problemSection' => 'ignored']));
 
-        $this->assertSame(['Installation · web'], array_map(fn ($row) => $row->source, $errors->rows));
+        $this->assertSame(['Installation · web'], array_map(fn ($row) => $row->source, $errors->items));
         $this->assertSame(ProblemSection::Ignored, $ignored->section);
-        $this->assertSame(['Installation · reverb'], array_map(fn ($row) => $row->source, $ignored->rows));
+        $this->assertSame(['Installation · reverb'], array_map(fn ($row) => $row->source, $ignored->items));
     }
 
     public function test_pages_hold_25_rows_newest_first_and_a_cursor_is_bound_to_its_list(): void
@@ -93,9 +93,9 @@ final class ProblemConsoleReadTest extends TestCase
             $this->owner,
             $this->problemViewOf(['problemSection' => 'ignored', 'problemCursor' => $first->next]),
         );
-        $ids = array_map(fn ($row) => $row->id, [...$first->rows, ...$second->rows]);
+        $ids = array_map(fn ($row) => $row->id, [...$first->items, ...$second->items]);
 
-        $this->assertSame([25, 1, null], [count($first->rows), count($second->rows), $second->next]);
+        $this->assertSame([25, 1, null], [count($first->items), count($second->items), $second->next]);
         $this->assertSame(array_values(array_unique($ids)), $ids);
         $this->assertSame(array_reverse(Problem::query()->active()->orderBy('id')->pluck('id')->all()), $ids);
         $this->assertNull($elsewhere->previous);
@@ -114,8 +114,8 @@ final class ProblemConsoleReadTest extends TestCase
             $this->history(['historySection' => 'fixed', 'historyOlder' => '1', 'historyZone' => 'Europe/Amsterdam']),
         );
 
-        $this->assertSame(['today'], array_map(fn ($row) => $row->closedReason, $today->rows));
-        $this->assertSame(['earlier'], array_map(fn ($row) => $row->closedReason, $older->rows));
+        $this->assertSame(['today'], array_map(fn ($row) => $row->closedReason, $today->items));
+        $this->assertSame(['earlier'], array_map(fn ($row) => $row->closedReason, $older->items));
     }
 
     public function test_changes_after_the_cursor_and_a_gap_when_older_ones_were_pruned(): void

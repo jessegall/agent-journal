@@ -96,7 +96,7 @@ function mountSettings(input: { props: { section: string; groups: SettingsGroupV
                 engine: "engine services", agents: "agent containers" },
             layout: listPageLayout({
                 title: "Settings",
-                rows,
+                items: rows,
                 selectedKey: section || groups[0]?.key || null,
                 empty: { title: "Settings are being set up", text: "", icon: "settings" },
             }),
@@ -116,7 +116,7 @@ describe("the Settings page", () => {
                     group: input.group,
                     isAvailable: true,
                     observedAt: input.group === "engine" ? "2026-12-03T12:00:00Z" : null,
-                    rows: input.group === "engine" ? [queue] : [],
+                    items: input.group === "engine" ? [queue] : [],
                 },
             };
         });

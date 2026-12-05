@@ -26,7 +26,7 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
-                ->where('layout.rows', fn (Collection $rows) => $rows->pluck('key')->contains('agent'))
+                ->where('layout.items', fn (Collection $rows) => $rows->pluck('key')->contains('agent'))
                 ->missing('shown'),
         );
     }
@@ -38,7 +38,7 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
-                ->where('layout.rows', fn (Collection $rows) => ! $rows->pluck('key')->contains($scriptEditor))
+                ->where('layout.items', fn (Collection $rows) => ! $rows->pluck('key')->contains($scriptEditor))
                 ->etc(),
         );
     }

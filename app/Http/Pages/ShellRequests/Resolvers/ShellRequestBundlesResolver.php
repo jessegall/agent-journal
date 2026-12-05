@@ -30,7 +30,7 @@ final class ShellRequestBundlesResolver extends Resolver
             fn (RuleBundle $bundle) => $this->isUnapproved($bundle, $activated),
         );
 
-        return BundleListPartData::from(['bundles' => array_values($waiting)]);
+        return BundleListPartData::from(['items' => array_values($waiting)]);
     }
 
     /**

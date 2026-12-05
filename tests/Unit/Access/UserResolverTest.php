@@ -10,7 +10,7 @@ use Tests\TestCase;
 /**
  * Access hands other domains the signed-in user as the current user: id and display name, nothing for a guest.
  */
-final class CurrentUserResolverTest extends TestCase
+final class UserResolverTest extends TestCase
 {
     public function test_a_guest_has_no_current_user(): void
     {

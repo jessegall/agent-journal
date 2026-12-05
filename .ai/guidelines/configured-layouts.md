@@ -25,8 +25,8 @@ base searches, filters and pages the query in the database, and makes rows of on
 
 - `query()`: every row the page may list, in its order, as an Eloquent query. Rows the code holds in memory, such as
   the skills it ships, are an `ItemQuery`.
-- `rowsOf(Collection $items)`: one page of items as `ListPageRowData` (key, label, line, address, icon, state mark),
-  read together so a page reads what they show in one go. A row component's data extends `ListPageRowData`.
+- `rowsOf(Collection $items)`: one page of items as `ListPageItemData` (key, label, line, address, icon, state mark),
+  read together so a page reads what they show in one go. A row component's data extends `ListPageItemData`.
 - `searchProvider()`: the class that narrows the query to the words searched for (`SearchProvider` for a database
   query, `ItemSearch` for an item query), named by class string; `searchLabel()` null searches only from outside.
 - `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`); its case of value `''`, or else its

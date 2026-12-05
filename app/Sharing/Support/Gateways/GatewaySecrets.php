@@ -45,6 +45,16 @@ final readonly class GatewaySecrets
     }
 
     /**
+     * Keeps every secret the owner typed; a blank one keeps the secret already stored.
+     */
+    public function storeTyped(TypedSecret ...$typed): void
+    {
+        foreach ($typed as $secret) {
+            $secret->storeIn($this);
+        }
+    }
+
+    /**
      * The secret's value; read only once has() answered that it is there.
      *
      * @throws GatewaySecretRefused when the reference names no secret

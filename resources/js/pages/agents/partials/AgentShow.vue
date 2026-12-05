@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
+import { useTabPages } from "@shared/tabPages";
 import Button from "@components/button/Button.vue";
 import ConfirmAction from "@components/dialog/ConfirmAction.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
@@ -18,21 +18,10 @@ import { sendPageAction } from "@shared/pageActions";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{ target: AgentPageTargetData; tab: string; tabComponent: PageComponentData }>();
-const chosen = ref(props.tab);
+const chosen = useTabPages(() => props.tab, () => props.target.tabs);
 const deleting = ref(false);
 const stopping = ref(false);
 const tabView = computed(() => pageComponent(props.tabComponent));
-
-watch(
-    () => props.tab,
-    (tab) => (chosen.value = tab),
-);
-
-watch(chosen, (key) => {
-    const tab = props.target.tabs.find((candidate) => candidate.key === key);
-
-    if (key !== props.tab && tab !== undefined) router.visit(tab.href, { preserveScroll: true });
-});
 
 function stopAgent(): void {
     stopping.value = true;

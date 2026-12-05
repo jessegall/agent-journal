@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 
 const page = usePage<
-    Partial<Pick<ProjectsPage, "exports" | "exportAttempt" | "githubAccount">> & {
+    Partial<Pick<ProjectsPage, "exportItems" | "exportAttempt" | "githubAccount">> & {
         folderSearch?: FolderSearchData | null;
     }
 >();
@@ -37,7 +37,7 @@ const chosenProject = computed<string | null>({
     set: (projectId) => props.choices.choose(projectId),
 });
 
-watch([() => props.projects, () => page.props.exports, linkedFolderId], ([projects, exports, folderId]) => {
+watch([() => props.projects, () => page.props.exportItems, linkedFolderId], ([projects, exports, folderId]) => {
     if (folderId === null) return;
 
     const exportRow = exports?.find((row) => row.id === folderId);
@@ -66,7 +66,7 @@ function openDialog(): void {
 
     isLoading.value = true;
     router.reload({
-        only: ["exports", "exportAttempt", "githubAccount", "folderSearch"],
+        only: ["exportItems", "exportAttempt", "githubAccount", "folderSearch"],
         preserveErrors: true,
         onSuccess: async () => {
             await nextTick();
@@ -115,10 +115,10 @@ function openDialog(): void {
             <HintText role="status">Could not open Add project. Try again.</HintText>
         </template>
     </SettingRow>
-    <template v-if="canCreate && page.props.exports && page.props.githubAccount">
+    <template v-if="canCreate && page.props.exportItems && page.props.githubAccount">
         <AddProjectDialog
             ref="projectDialog"
-            :exports="page.props.exports"
+            :exports="page.props.exportItems"
             :attempt="page.props.exportAttempt ?? null"
             :github-account="page.props.githubAccount"
             :search="page.props.folderSearch"

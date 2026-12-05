@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Projects from "./Index.vue";
 import { listPageLayout } from "@shared/listPageTesting";
-import type { ProjectExportRowData, ProjectPageTargetData } from "@shared/CoreTypes";
+import type { ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
 import ProjectReader from "./partials/ProjectReader.vue";
 
 const pageState = vi.hoisted(() => ({
@@ -82,7 +82,7 @@ type ProjectProps = InstanceType<typeof Projects>["$props"];
 type ProjectMount = { props: Omit<ProjectProps, "layout"> & { projects: { id: string; label: string }[] }; global?: typeof DIALOG_INLINE };
 
 function mountProjects({ props: { projects, ...props }, global }: ProjectMount) {
-    const rows = props.exports.map(folder => ({
+    const rows = props.exportItems.map(folder => ({
         key: folder.projectId ?? `export:${folder.id}`,
         label: folder.name,
         line: folder.machinePath,
@@ -101,7 +101,7 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
             layout: listPageLayout({
                 title: "Projects",
                 note: props.exportRefusal ?? null,
-                rows,
+                items: rows,
                 actions: {
                     menuLabel: "More actions",
                     primary: { label: "Add project", icon: null, href: null, dialog: "add-project", options: [], isDrafted: false, optionsLabel: null },
@@ -115,7 +115,7 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
     });
 }
 
-function mountReader(target: ProjectPageTargetData, exports: ProjectExportRowData[] = []) {
+function mountReader(target: ProjectPageTargetData, exports: ProjectExportListItemData[] = []) {
     return mount(ProjectReader, { props: { target, exports } });
 }
 
@@ -186,7 +186,7 @@ describe("the Projects page", () => {
     });
 
     it("shows that there is no project yet", () => {
-        const view = mountProjects({ props: { projects: [], machineFolders: [], exports: [], githubAccount } });
+        const view = mountProjects({ props: { projects: [], machineFolders: [], exportItems: [], githubAccount } });
 
         expect(view.text()).toContain("No projects");
     });
@@ -195,7 +195,7 @@ describe("the Projects page", () => {
         const view = mountProjects({
             props: {
                 projects: [shop],
-                githubAccount, machineFolders: [], exports: [
+                githubAccount, machineFolders: [], exportItems: [
                     { id: "orchard", name: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null, isBound: true },
                     { id: "books", name: "my books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing", isBound: true },
                     { id: "shop", name: "shop", machinePath: "/srv/shop", projectId: "p-shop", status: "ready", diagnostic: null, isBound: true },
@@ -204,7 +204,7 @@ describe("the Projects page", () => {
             },
         });
 
-        const exports = view.props("exports") as ProjectExportRowData[];
+        const exports = view.props("exportItems") as ProjectExportListItemData[];
         expect(mountReader(reader, exports).get("[data-folder-action]").text()).toBe("Check again");
 
         const folders = view.findAll("[data-exported-folder]");
@@ -221,7 +221,7 @@ describe("the Projects page", () => {
         const view = mountProjects({
             props: {
                 projects: [shop],
-                githubAccount, machineFolders: [], exports: [
+                githubAccount, machineFolders: [], exportItems: [
                     { id: "notes", name: "notes", machinePath: "/srv/notes", projectId: null, status: null, diagnostic: null, isBound: true },
                     { id: "shop", name: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
                 ],
@@ -245,7 +245,7 @@ describe("the Projects page", () => {
             handoverAddress: "/integrations/github/handovers",
         };
         const view = mountProjects({
-            props: { projects: [shop], machineFolders: [], exports: [], githubAccount: unconnected },
+            props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount: unconnected },
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
@@ -254,7 +254,7 @@ describe("the Projects page", () => {
 
         const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations" };
         const linked = mountProjects({
-            props: { projects: [shop], machineFolders: [], exports: [], githubAccount: connected },
+            props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount: connected },
             global: DIALOG_INLINE,
         });
         await linked.get("[data-page-primary]").trigger("click");
@@ -266,7 +266,7 @@ describe("the Projects page", () => {
     it("adds a project from the picked repository by sending it to the account's import address", async () => {
         const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations", importAddress: "/integrations/github/imports" };
         const view = mountProjects({
-            props: { projects: [shop], machineFolders: [], exports: [], githubAccount: connected },
+            props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount: connected },
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
@@ -280,14 +280,14 @@ describe("the Projects page", () => {
         expect(visits.post).toHaveBeenCalledWith(
             "/integrations/github/imports",
             { repositoryId: "9000", fullName: "octo-owner/shop" },
-            expect.objectContaining({ only: ["projects", "exports", "githubAccount", "layout", "target"] }),
+            expect.objectContaining({ only: ["projects", "exportItems", "githubAccount", "layout", "target"] }),
         );
     });
 
     it("draws live clone progress and lets the owner stop that clone", async () => {
         const account = { ...githubAccount, isConnected: true, importAddress: "/integrations/github/imports" };
         const view = mountProjects({
-            props: { projects: [shop], machineFolders: [], exports: [], githubAccount: account },
+            props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount: account },
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
@@ -321,7 +321,7 @@ describe("the Projects page", () => {
         vi.stubGlobal("showDirectoryPicker", async () => ({ name: "shop" }));
         pageState.props.installation.isHosted = false;
         const view = mountProjects({
-            props: { projects: [shop], machineFolders: [], exports: [], githubAccount },
+            props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount },
             global: DIALOG_INLINE,
         });
         await view.get("[data-page-primary]").trigger("click");
@@ -346,7 +346,7 @@ describe("the Projects page", () => {
 
     it("offers no folder chooser on a server, opens a way on its own screen, and goes back", async () => {
         const view = mountProjects({
-            props: { projects: [shop], machineFolders: [], exports: [], githubAccount },
+            props: { projects: [shop], machineFolders: [], exportItems: [], githubAccount },
             global: DIALOG_INLINE,
         });
 
@@ -364,7 +364,7 @@ describe("the Projects page", () => {
         const view = mountProjects({
             props: {
                 projects: [shop],
-                githubAccount, machineFolders: [], exports: [{ id: "books", name: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
+                githubAccount, machineFolders: [], exportItems: [{ id: "books", name: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
                 exportRefusal: "books is no directory",
                 exportAttempt: { id: "a-1", status: "reported", folderName: null, hostMachineName: null, reportedPath: "/srv/my shop", expiresAt: "2026-12-03T12:00:00Z" },
             },
@@ -384,7 +384,7 @@ describe("the Projects page", () => {
         const view = mountProjects({
             props: {
                 projects: [shop],
-                machineFolders: [], exports: [], githubAccount,
+                machineFolders: [], exportItems: [], githubAccount,
                 exportAttempt: { id: "a-1", status: "reported", folderName: null, hostMachineName: null, reportedPath: "/srv/my shop", expiresAt: "2026-12-03T12:00:00Z" },
             },
             global: DIALOG_INLINE,

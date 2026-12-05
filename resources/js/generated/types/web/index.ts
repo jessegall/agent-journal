@@ -8,7 +8,7 @@ export type AgentToolCallInput = {
 readonly agentId: string,
 readonly callId: string,
 };
-export type AgentToolCallRowData = {
+export type AgentToolCallListItemData = {
 readonly id: string,
 readonly tool: string,
 readonly outcome: string,
@@ -18,7 +18,7 @@ readonly calledAt: string,
 };
 export type AgentToolCallsData = {
 readonly agentName: string,
-readonly calls: AgentToolCallRowData[],
+readonly items: AgentToolCallListItemData[],
 };
 export type AgentToolCallsInput = {
 readonly agentId: string,

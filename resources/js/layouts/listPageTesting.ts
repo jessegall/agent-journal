@@ -4,9 +4,9 @@ import type { ListPageLayoutData, ReaderPage } from "@/generated/types/core";
 export function listPageLayout(given: Partial<ListPageLayoutData> = {}): ListPageLayoutData {
     return {
         title: "Rows",
-        total: given.rows?.length ?? 0,
+        total: given.items?.length ?? 0,
         isBlank: false,
-        rows: [],
+        items: [],
         selectedKey: null,
         listHref: "/rows",
         actions: { secondary: [], menu: [], menuLabel: "More actions" },

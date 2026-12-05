@@ -30,7 +30,7 @@ final class PlansControllerPlanGetTest extends GuardedRouteEntryTestCase
             ->get(route('plans.plan', ['plan' => $plan->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(PlansController::PAGE)
-                ->has('layout.rows', 1)
+                ->has('layout.items', 1)
                 ->where('target.card.number', (string) $plan->number)
                 ->where('tab', 'tasks')
                 ->where('target.tabs.1.href', route('plans.plan-graph', ['plan' => $plan->number], false))

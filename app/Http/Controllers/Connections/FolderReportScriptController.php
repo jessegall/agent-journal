@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
+use App\Http\Handover\OneTimeCode;
+use App\Http\Projects\FolderReportScript;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Projects\Support\FolderReportScript;
-use App\Support\Handover\OneTimeCode;
 use Illuminate\Http\Response;
 use SensitiveParameter;
 

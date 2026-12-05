@@ -15,8 +15,8 @@ use Domain\Documents\Data\DocumentCommentsPartData;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
-use Domain\Documents\Support\DocumentFeedbackOffer;
-use Domain\Documents\Support\RecordPageQuery;
+use Domain\Documents\Http\Resolvers\DocumentReadsResolver;
+use Domain\Documents\Http\Support\DocumentFeedbackOffer;
 
 /**
  * A document's Text tab: its lines with their comments, the record's comments, and whether it is shared publicly.
@@ -32,7 +32,7 @@ final class DocumentTextTabResolver extends Resolver
         private readonly CommentRepository $comments,
         private readonly RecordRepository $records,
         private readonly ShareStatusQuery $shares,
-        private readonly RecordPageQuery $reads,
+        private readonly DocumentReadsResolver $reads,
         private readonly DocumentFeedbackOffer $feedback,
     ) {}
 
@@ -59,7 +59,7 @@ final class DocumentTextTabResolver extends Resolver
         $recordComments = RecordCommentsPartData::from([
             'comments' => $comments,
             'target' => $label,
-            'reads' => $this->reads->of($identity),
+            'reads' => $this->reads->resolve(),
             'version' => $document->revision,
         ]);
 

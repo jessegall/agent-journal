@@ -47,7 +47,7 @@ readonly value: string | null,
 readonly isMasked: boolean,
 };
 export type RequestLogEntryData = {
-readonly row: RequestLogRowData,
+readonly row: RequestLogListItemData,
 readonly requestHeaders: RequestHeaderData[],
 readonly requestBody: string | null,
 readonly isRequestBodyCut: boolean,
@@ -61,8 +61,19 @@ readonly maskedMark: string,
 export type RequestLogEntryInput = {
 readonly id: string,
 };
+export type RequestLogListItemData = {
+readonly id: string,
+readonly createdAt: string,
+readonly method: string,
+readonly path: string,
+readonly routeName: string | null,
+readonly status: number,
+readonly durationMs: number,
+readonly actorType: string | null,
+readonly actorId: string | null,
+};
 export type RequestLogPageData = {
-readonly rows: RequestLogRowData[],
+readonly items: RequestLogListItemData[],
 readonly total: number,
 readonly matching: number,
 readonly limit: number,
@@ -77,27 +88,8 @@ readonly actorType: string | null,
 readonly isSlowOnly: boolean,
 readonly beforeId: string | null,
 };
-export type RequestLogRowData = {
-readonly id: string,
-readonly createdAt: string,
-readonly method: string,
-readonly path: string,
-readonly routeName: string | null,
-readonly status: number,
-readonly durationMs: number,
-readonly actorType: string | null,
-readonly actorId: string | null,
-};
 export type ServiceGroup = 'engine' | 'agents';
-export type ServiceLogData = {
-readonly text: string | null,
-readonly lineLimit: number,
-};
-export type ServiceLogInput = {
-readonly group: ServiceGroup,
-readonly name: string,
-};
-export type ServiceRowData = {
+export type ServiceListItemData = {
 readonly name: string,
 readonly isRunning: boolean,
 readonly state: string,
@@ -107,6 +99,14 @@ readonly health: string,
 readonly startedAt: string | null,
 readonly restarts: number,
 };
+export type ServiceLogData = {
+readonly text: string | null,
+readonly lineLimit: number,
+};
+export type ServiceLogInput = {
+readonly group: ServiceGroup,
+readonly name: string,
+};
 export type ServicesInput = {
 readonly group: ServiceGroup,
 };
@@ -114,7 +114,7 @@ export type ServicesPageData = {
 readonly group: ServiceGroup,
 readonly isAvailable: boolean,
 readonly observedAt: string | null,
-readonly rows: ServiceRowData[],
+readonly items: ServiceListItemData[],
 };
 export type SettingAvailability = 'available' | 'group_disabled' | 'group_invalid';
 export type SettingData = {

@@ -6,7 +6,7 @@ namespace App\Http\Pages;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallInput;
-use App\Agents\Data\AgentToolCallRowData;
+use App\Agents\Data\AgentToolCallListItemData;
 use App\Agents\Data\AgentToolCallsData;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Http\Data\InstallationData;
@@ -59,7 +59,7 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
         return [
             AgentToolCallDetailData::class,
             AgentToolCallInput::class,
-            AgentToolCallRowData::class,
+            AgentToolCallListItemData::class,
             AgentToolCallsData::class,
             AgentToolCallsInput::class,
             ReadReceiptPartData::class,

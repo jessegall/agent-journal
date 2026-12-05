@@ -3,7 +3,7 @@ import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
-import type { ProblemAction, ProblemRowData, ProblemSection } from "@/types/generated";
+import type { ProblemAction, ProblemListItemData, ProblemSection } from "@/types/generated";
 import CopyButton from "@components/button/CopyButton.vue";
 
 /**
@@ -12,7 +12,7 @@ import CopyButton from "@components/button/CopyButton.vue";
  * and when.
  */
 const props = defineProps<{
-    problem: ProblemRowData;
+    problem: ProblemListItemData;
     section: ProblemSection;
     busy: boolean;
 }>();

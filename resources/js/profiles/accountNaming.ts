@@ -93,5 +93,5 @@ function renamedIn(
         return {};
     }
 
-    return { layout: { ...layout, rows: layout.rows.map((row) => (row.key === id ? { ...row, label } : row)) } };
+    return { layout: { ...layout, items: layout.items.map((row) => (row.key === id ? { ...row, label } : row)) } };
 }

@@ -108,7 +108,6 @@ final class DockerfileCacheTest extends TestCase
             'package-lock.json',
             'vite*.ts',
             'tsconfig*.json',
-            'scripts/check-domain-imports.mjs',
             'resources/js',
             'resources/css',
             'resources/views',

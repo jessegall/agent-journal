@@ -20,7 +20,7 @@ final class RequestLogEntryData extends Data
      * @param  list<RequestHeaderData>  $requestHeaders
      */
     public function __construct(
-        public readonly RequestLogRowData $row,
+        public readonly RequestLogListItemData $row,
         #[DataCollectionOf(RequestHeaderData::class)]
         public readonly array $requestHeaders,
         public readonly string|null $requestBody,

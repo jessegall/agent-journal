@@ -10,9 +10,9 @@ use App\Bus\JournalCommands;
 use App\Http\Requests\Sharing\ReadShareRequest;
 use App\Http\Resolvers\Sharing\ReadPermitResolver;
 use App\Http\Responses\Sharing\SharedPageResponses;
+use App\Http\Sharing\ShareReadLimits;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Support\ReadPermits;
-use App\Sharing\Support\ShareReadLimits;
 use Illuminate\Http\Response;
 
 /**

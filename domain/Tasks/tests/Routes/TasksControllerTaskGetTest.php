@@ -31,7 +31,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
             ->get(route('tasks.task', ['task' => $task->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(TasksPage::COMPONENT)
-                ->has('layout.rows', 1)
+                ->has('layout.items', 1)
                 ->where('target.number', (string) $task->number)
                 ->where('target.title', 'Ship the dock')
                 ->where('tab', 'waits')

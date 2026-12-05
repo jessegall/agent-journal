@@ -6,7 +6,7 @@ import IconButton from "@components/button/IconButton.vue";
 import LoadingState from "./LoadingState.vue";
 import { useAppContext } from "@shared/appContext";
 import type {
-    AccountRowData,
+    AccountSummaryData,
     DriverMethodsData,
     SignInAttemptData,
     SignInMethod,
@@ -37,7 +37,7 @@ const props = defineProps<{
     request: WizardRequest | null;
     methods: DriverMethodsData[];
     attempts: SignInAttemptData[];
-    rows: AccountRowData[];
+    rows: AccountSummaryData[];
     accountFormProp?: string;
 }>();
 

@@ -7,7 +7,7 @@ namespace App\Http\Pages\ShellRequests\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Http\View\Processes\RequestList;
-use App\Processes\Data\RequestRowData;
+use App\Processes\Data\RequestListItemData;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ShellRequest;
 
@@ -55,10 +55,10 @@ final class ShellRequestsResolver extends Resolver
         );
     }
 
-    private static function rowOf(ShellRequest $request): RequestRowData
+    private static function rowOf(ShellRequest $request): RequestListItemData
     {
         $address = route('processes.shell-request', ['request' => $request->id], false);
 
-        return RequestRowData::fromRequest($request, $address);
+        return RequestListItemData::fromRequest($request, $address);
     }
 }

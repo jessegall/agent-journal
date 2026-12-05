@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Accounts\AccountOwnerCheck;
+use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
 use Domain\Chat\Http\Controllers\AgentChatsController;

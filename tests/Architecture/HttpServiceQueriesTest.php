@@ -27,7 +27,10 @@ final class HttpServiceQueriesTest extends TestCase
         $faults = $this->faultsIn([base_path('tests/Fixtures/HttpServiceQueries')]);
         $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
-        $this->assertSame(['tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:26'], $places);
+        $this->assertSame([
+            'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:27',
+            'tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:32',
+        ], $places);
     }
 
     /**

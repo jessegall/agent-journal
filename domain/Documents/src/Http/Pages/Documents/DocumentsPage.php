@@ -9,7 +9,7 @@ use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
@@ -197,14 +197,14 @@ abstract class DocumentsPage extends ListPage
         return array_values($ids->all());
     }
 
-    private function documentRow(PublicationCard $card): ListPageRowData
+    private function documentRow(PublicationCard $card): ListPageItemData
     {
         $menu = new RecordMenuTargetData(DocumentsDomain::DOCUMENT_ACTIONS, DocumentType::linkType(), $card->id);
 
         return $this->rowOf($card, LibraryEntry::DOCUMENT, 'documents.document', Icon::Docs, $menu);
     }
 
-    private function reportRow(PublicationCard $card): ListPageRowData
+    private function reportRow(PublicationCard $card): ListPageItemData
     {
         return $this->rowOf($card, LibraryEntry::REPORT, 'documents.report', Icon::File, Optional::create());
     }
@@ -219,14 +219,14 @@ abstract class DocumentsPage extends ListPage
         string $route,
         Icon $icon,
         RecordMenuTargetData|Optional $menu,
-    ): ListPageRowData {
+    ): ListPageItemData {
         $parameter = Str::afterLast($route, '.');
         $address = route($route, [$parameter => $card->number], false);
         $key = "{$type}-{$card->number}";
         $label = "{$type} {$card->number} · {$card->title}";
         $href = $this->keepingListQuery($address);
 
-        return new ListPageRowData($key, $label, $this->summaryOf($card), $href, $icon, contextMenu: $menu);
+        return new ListPageItemData($key, $label, $this->summaryOf($card), $href, $icon, contextMenu: $menu);
     }
 
     /**

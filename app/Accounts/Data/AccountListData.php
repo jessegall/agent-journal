@@ -15,12 +15,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountListData extends Data
 {
     /**
-     * @param  list<AccountRowData>  $rows
+     * @param  list<AccountSummaryData>  $rows
      * @param  list<SignInAttemptData>  $attempts
      * @param  list<DriverMethodsData>  $methods
      */
     public function __construct(
-        #[DataCollectionOf(AccountRowData::class)]
+        #[DataCollectionOf(AccountSummaryData::class)]
         public readonly array $rows,
         #[DataCollectionOf(SignInAttemptData::class)]
         public readonly array $attempts,

@@ -15,7 +15,7 @@ use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use App\Http\Pages\Resolvers\ProfilesResolver;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
-use Domain\Chat\Support\ChatWindowProp;
+use Domain\Chat\Http\Support\ChatWindowProp;
 use Illuminate\Support\Collection;
 use Inertia\ResponseFactory;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

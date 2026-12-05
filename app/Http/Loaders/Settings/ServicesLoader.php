@@ -8,7 +8,7 @@ use App\Docker\Contracts\DockerService;
 use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
 use App\Http\InstallationFaults;
-use App\Http\Requests\Services\Data\ServiceRowData;
+use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServicesInput;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
@@ -44,12 +44,12 @@ final readonly class ServicesLoader
         return $this->page(ServiceGroup::Engine, $snapshot->isAvailable, $snapshot->observedAt, $rows);
     }
 
-    private function engineRow(InstallationService $service): ServiceRowData
+    private function engineRow(InstallationService $service): ServiceListItemData
     {
         $isStep = $service->type === InstallationServiceType::Step;
         $state = $service->failure?->code->value ?? ($isStep ? 'done' : 'running');
 
-        return ServiceRowData::from([
+        return ServiceListItemData::from([
             'name' => $service->name,
             'isRunning' => $service->failure === null && ! $isStep,
             'state' => $state,
@@ -75,7 +75,7 @@ final readonly class ServicesLoader
     }
 
     /**
-     * @param  list<ServiceRowData>  $rows
+     * @param  list<ServiceListItemData>  $rows
      */
     private function page(
         ServiceGroup $group,
@@ -87,13 +87,13 @@ final readonly class ServicesLoader
             'group' => $group,
             'isAvailable' => $isAvailable,
             'observedAt' => $observedAt,
-            'rows' => $rows,
+            'items' => $rows,
         ]);
     }
 
-    private function agentRow(ContainerSummary $container): ServiceRowData
+    private function agentRow(ContainerSummary $container): ServiceListItemData
     {
-        return ServiceRowData::from([
+        return ServiceListItemData::from([
             'name' => $container->name(),
             'isRunning' => $container->state === 'running',
             'state' => $container->state,

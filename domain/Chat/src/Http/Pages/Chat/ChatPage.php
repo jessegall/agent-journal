@@ -8,7 +8,7 @@ use App\Http\Contracts\LivePageProps;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
-use Domain\Chat\Support\ChatWindowProp;
+use Domain\Chat\Http\Support\ChatWindowProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

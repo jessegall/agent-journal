@@ -111,7 +111,7 @@ describe("the problems console reads", () => {
         first.onCancelToken?.({ cancel: () => (cancelled = true) });
 
         problems.read({ severity: "warning" });
-        answer(first, { problemConsole: { rows: [{ id: "stale" }] } });
+        answer(first, { problemConsole: { items: [{ id: "stale" }] } });
 
         expect(cancelled).toBe(true);
         expect(problems.console.value).toBeUndefined();
@@ -122,7 +122,7 @@ describe("the problems console reads", () => {
         const problems = useProblems();
         problems.show();
         await nextTick();
-        answer(reloads.at(-1) as Reload, { problemConsole: { rows: [] } });
+        answer(reloads.at(-1) as Reload, { problemConsole: { items: [] } });
 
         purgers.forEach((purger) => purger());
 

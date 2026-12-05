@@ -10,11 +10,10 @@ use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Domain\Integrations\Support\GithubRepositories;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
 
 /**
- * @extends Resolver<Lazy|Optional>
+ * @extends Resolver<RepositoryPageData|Optional>
  */
 final class RepositoryPageResolver extends Resolver
 {
@@ -25,17 +24,12 @@ final class RepositoryPageResolver extends Resolver
         private readonly GithubRepositories $repositories,
     ) {}
 
-    public function resolve(): Lazy|Optional
+    public function resolve(): RepositoryPageData|Optional
     {
         if ($this->request->provider() !== IntegrationProvider::Github || $this->account->resolve() === null) {
             return Optional::create();
         }
 
-        return Lazy::inertiaDeferred($this->read(...));
-    }
-
-    private function read(): RepositoryPageData
-    {
         $actor = $this->actors->actor();
 
         return $this->repositories->page($actor, $this->request->pageNumber(), $this->request->searchWords());

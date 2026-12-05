@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Data;
 
 use App\Processes\Data\ReaderProofData;
-use App\Processes\Data\RequestRowData;
+use App\Processes\Data\RequestListItemData;
 use App\Processes\Data\SampleData;
 use App\Profiles\Data\ProposalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -29,7 +29,7 @@ final class RequestWindowData extends Data
      * @param  list<int>  $unsampledStatuses
      */
     public function __construct(
-        public readonly RequestRowData $request,
+        public readonly RequestListItemData $request,
         public readonly array $steps,
         #[DataCollectionOf(ProposalData::class)]
         public readonly array $proposals,

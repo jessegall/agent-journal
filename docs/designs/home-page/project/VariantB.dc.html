@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, variant B: tiles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="display: flex; width: 100%; min-height: 860px; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <dc-import name="Sidebar" theme="{{theme}}" hint-size="220px,860px"></dc-import>
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}">
+      <h1 style="margin: 0; font-size: 16px; font-weight: 600; flex: 1">Home</h1>
+      <button type="button" style="height: 24px; padding: 0 9px; border-radius: 7px; border: 0; background: {{c.brand}}; color: {{c.onBrand}}; font: inherit; font-size: 12px; font-weight: 500">New chat</button>
+    </header>
+    <div style="padding: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 150px; gap: 12px; max-width: 1000px; box-sizing: border-box">
+      <section aria-label="Needs you" style="grid-column: span 2; grid-row: span 2; border-radius: 14px; background: {{c.raised}}; border: 1px solid {{c.line}}; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px">
+          <h2 style="margin: 0; font-size: 13px; font-weight: 500">Needs you</h2>
+          <span style="font-size: 12px; color: {{c.text3}}">3</span>
+        </div>
+        <sc-for list="{{needs}}" as="n" hint-placeholder-count="3">
+          <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: {{c.bg}}; border: 1px solid {{c.line}}">
+            <span aria-label="{{n.mark}}" role="img" style="flex: none; width: 4px; align-self: stretch; border-radius: 2px; background: {{n.color}}"></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+              <span class="truncate" style="font-size: 13px">{{n.label}}</span>
+              <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{n.line}} · {{n.when}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </section>
+      <a href="#" aria-label="Unread messages" style="grid-column: span 2; border-radius: 14px; background: {{c.workSoft}}; padding: 18px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="display: flex; align-items: baseline; gap: 8px">
+          <span style="font-size: 30px; font-weight: 500; line-height: 1; color: {{c.work}}">4</span>
+          <span style="font-size: 13px; color: {{c.text2}}">unread messages</span>
+        </span>
+        <span style="display: flex; align-items: center; gap: 10px">
+          <span style="display: flex">
+            <sc-for list="{{senders}}" as="s" hint-placeholder-count="3">
+              <span style="width: 24px; height: 24px; margin-right: -6px; border-radius: 50%; border: 2px solid {{c.workSoft}}; background: {{s.bg}}; color: {{c.onBrand}}; display: grid; place-items: center; font-size: 10px; font-weight: 600">{{s.initial}}</span>
+            </sc-for>
+          </span>
+          <span class="truncate" style="font-size: 12px; color: {{c.text2}}; padding-left: 6px">Lady Lovelace: The overview is ready for a look</span>
+        </span>
+      </a>
+      <div style="border-radius: 14px; border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 12px; color: {{c.text3}}">Tests pass</span>
+        <span style="display: flex; align-items: center; gap: 12px">
+          <svg width="54" height="54" viewBox="0 0 36 36" role="img" aria-label="99.6 percent of tests pass"><circle cx="18" cy="18" r="15" fill="none" stroke="{{c.chip}}" stroke-width="4"></circle><circle cx="18" cy="18" r="15" fill="none" stroke="{{c.good}}" stroke-width="4" stroke-dasharray="93.9 94.3" stroke-linecap="round" transform="rotate(-90 18 18)"></circle></svg>
+          <span style="display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 500">99.6%</span><span style="font-size: 11px; color: {{c.text3}}">18 fail</span></span>
+        </span>
+      </div>
+      <div style="border-radius: 14px; border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 12px; color: {{c.text3}}">Spent this week</span>
+        <span style="display: flex; flex-direction: column"><span style="font-size: 26px; font-weight: 500">$212</span><span style="font-size: 11px; color: {{c.text3}}">18.2M tokens</span></span>
+      </div>
+      <div style="grid-column: span 2; border-radius: 14px; border: 1px solid {{c.line}}; padding: 16px; display: flex; gap: 16px">
+        <span style="display: flex; flex-direction: column; justify-content: space-between">
+          <span style="font-size: 12px; color: {{c.text3}}">Tasks closed this week</span>
+          <span style="display: flex; flex-direction: column"><span style="font-size: 26px; font-weight: 500">23</span><span style="font-size: 11px; color: {{c.good}}">5 more than last week</span></span>
+        </span>
+        <span aria-hidden="true" style="flex: 1; display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <span style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+              <span style="width: 16px; height: {{d.h}}; border-radius: 3px; background: {{d.fill}}"></span>
+              <span style="font-size: 10px; color: {{c.text3}}">{{d.day}}</span>
+            </span>
+          </sc-for>
+        </span>
+      </div>
+      <div style="grid-column: span 2; border-radius: 14px; border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 12px; color: {{c.text3}}">Agents this week</span>
+        <span style="display: flex; gap: 28px">
+          <span style="display: flex; flex-direction: column"><span style="font-size: 26px; font-weight: 500">41 h</span><span style="font-size: 11px; color: {{c.text3}}">working time</span></span>
+          <span style="display: flex; flex-direction: column"><span style="font-size: 26px; font-weight: 500">1,284</span><span style="font-size: 11px; color: {{c.text3}}">turns</span></span>
+          <span style="display: flex; flex-direction: column"><span style="font-size: 26px; font-weight: 500">3</span><span style="font-size: 11px; color: {{c.text3}}">working now</span></span>
+        </span>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark
+      ? { bg: '#141312', raised: '#1a1817', line: '#252220', chip: '#282523', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', brand: '#e8e6e3', onBrand: '#100f0e', work: '#82b1f5', workSoft: 'rgba(130,177,245,0.12)', waiting: '#e7a052', good: '#63b37c', danger: '#df8b7e', bar: '#3d3935' }
+      : { bg: '#ffffff', raised: '#f7f6f4', line: '#e9e6e2', chip: '#edeae6', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', brand: '#262422', onBrand: '#ffffff', work: '#2f6cc9', workSoft: 'rgba(47,108,201,0.08)', waiting: '#c2650f', good: '#2e8a4e', danger: '#bf4f3d', bar: '#d6d1cb' };
+    const needs = [
+      ['Lady Lovelace asks a question', 'Task 4931 · Home page', '4m', c.waiting, 'Waits on you'],
+      ['Task 4927 is ready to merge', 'Admiral Hopper', '11m', c.waiting, 'Waits on you'],
+      ['Dr Nightingale stopped with an error', 'Out of memory', '3h', c.danger, 'Broken'],
+    ].map(([label, line, when, color, mark]) => ({ label, line, when, color, mark }));
+    const senders = [['L', '#7a6a5c'], ['A', '#5c6a7a'], ['P', '#6a7a5c']].map(([initial, bg]) => ({ initial, bg }));
+    const days = [['M', 3], ['T', 5], ['W', 2], ['T', 6], ['F', 4], ['S', 3], ['S', 0]]
+      .map(([day, v], i) => ({ day, h: Math.max(3, v * 11) + 'px', fill: i === 5 ? c.work : c.bar }));
+    return { c, theme: dark ? 'dark' : 'light', needs, senders, days };
+  }
+}
+</script>
+</body>
+</html>

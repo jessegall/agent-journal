@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Run\Resolvers;
 
 use App\Http\Pages\Resolver;
+use App\Http\Processes\RunSnapshotReader;
 use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\PartOutputData;
 use App\Processes\Data\ProblemData;
@@ -12,7 +13,6 @@ use App\Processes\Data\RunWindowData;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Repositories\Support\RunSnapshotReader;
 use App\Processes\StoredOutput;
 use Spatie\LaravelData\Optional;
 

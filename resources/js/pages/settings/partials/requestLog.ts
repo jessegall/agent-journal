@@ -1,4 +1,4 @@
-import type { RequestLogRowData } from "@generated/types/settings";
+import type { RequestLogListItemData } from "@generated/types/settings";
 
 /** The colour class of a status: 2xx green, 3xx grey, 4xx amber and 5xx red. */
 export function statusTone(status: number): string {
@@ -10,6 +10,6 @@ export function statusTone(status: number): string {
 }
 
 /** Who asked, as the log names it. */
-export function actorLabel(row: RequestLogRowData): string {
+export function actorLabel(row: RequestLogListItemData): string {
     return row.actorType === null ? "No actor" : `${row.actorType} ${row.actorId?.slice(-6) ?? ""}`.trim();
 }

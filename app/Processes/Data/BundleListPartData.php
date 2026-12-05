@@ -16,10 +16,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class BundleListPartData extends Data
 {
     /**
-     * @param  list<BundleRowData>  $bundles
+     * @param  list<BundleListItemData>  $items
      */
     public function __construct(
-        #[DataCollectionOf(BundleRowData::class)]
-        public readonly array $bundles,
+        #[DataCollectionOf(BundleListItemData::class)]
+        public readonly array $items,
     ) {}
 }

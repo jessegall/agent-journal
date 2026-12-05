@@ -9,13 +9,12 @@ use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileScriptData;
 use App\Sessions\Contracts\ProfileLanguage;
-use Spatie\LaravelData\Lazy;
 
 /**
  * The script of the profile the page names, read after the page first shows: its draft and the language the editor
  * highlights, completes and checks.
  *
- * @extends Resolver<Lazy>
+ * @extends Resolver<ProfileScriptData>
  */
 final class ProfileScriptResolver extends Resolver
 {
@@ -25,12 +24,7 @@ final class ProfileScriptResolver extends Resolver
         private readonly ProfileScriptRequest $request,
     ) {}
 
-    public function resolve(): Lazy
-    {
-        return Lazy::inertiaDeferred($this->read(...));
-    }
-
-    private function read(): ProfileScriptData
+    public function resolve(): ProfileScriptData
     {
         return ProfileScriptData::build()
             ->draft($this->drafts->draft($this->request->profileKey()))

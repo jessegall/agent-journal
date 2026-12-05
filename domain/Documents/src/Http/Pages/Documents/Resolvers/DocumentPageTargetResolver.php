@@ -14,7 +14,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
 use Domain\Documents\Http\Pages\Documents\DocumentShowPage;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
-use Domain\Documents\Support\DocumentFeedbackOffer;
+use Domain\Documents\Http\Support\DocumentFeedbackOffer;
 
 /**
  * The document the page's address names, with who edits it, its actions, its feedback offer and its tabs.

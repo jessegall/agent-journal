@@ -11,7 +11,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
-use Domain\Chat\Support\AgentList;
+use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\DB;

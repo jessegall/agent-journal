@@ -51,6 +51,11 @@ parameters:
         - tests/Fixtures/ResolverNames/*
         - tests/Fixtures/ResolverOnlyMethods/*
         - tests/Fixtures/ResolverValues/*
+        - tests/Fixtures/ListItems/*
+        - tests/Fixtures/ContainerTags/*
+        - tests/Fixtures/RequestServices/*
+        - tests/Fixtures/HttpOnlyServices/*
+        - tests/Fixtures/ThinControllers/*
         - tests/Fixtures/RegisteredTypesChecked/*
         # The model Resource fixture holds a model without asResource() on purpose; ModelResourcesTest reads its syntax.
         - tests/Fixtures/ModelResources/Models/Bulb.php

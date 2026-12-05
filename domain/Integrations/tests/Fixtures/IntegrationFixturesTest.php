@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Fixtures;
 
-use App\Support\Handover\OneTimeCode;
+use App\Http\Handover\OneTimeCode;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Models\GithubHandover;

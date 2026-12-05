@@ -25,7 +25,7 @@ final readonly class ConfigureShareGatewayController
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $request->storeTypedSecrets($secrets);
+        $secrets->storeTyped(...$request->typedSecrets());
         $commands->run($request->command());
 
         return $responses->back();

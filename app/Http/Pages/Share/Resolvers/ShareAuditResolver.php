@@ -7,10 +7,10 @@ namespace App\Http\Pages\Share\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\Requests\Sharing\ShareRequest;
+use App\Http\Sharing\ShareAuditPage;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Support\ShareAuditPage;
 
 /**
  * A page of the share's audit while the page is at its audit tab; none at another tab.

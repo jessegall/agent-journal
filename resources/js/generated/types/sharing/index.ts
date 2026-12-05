@@ -72,6 +72,16 @@ readonly status?: ShareStatus,
 export type ShareLinkData = {
 readonly url: string,
 };
+export type ShareListItemData = {
+readonly id: string,
+readonly number: number,
+readonly status: ShareStatus,
+readonly rootType: string,
+readonly rootId: string,
+readonly gatewayKey: string | null,
+readonly expiresAt: string,
+readonly isProposal: boolean,
+};
 export type ShareMemberData = {
 readonly targetType: string,
 readonly targetId: string,
@@ -90,16 +100,6 @@ readonly number: number,
 readonly status: ShareStatus,
 };
 export type ShareRelationType = 'owned' | 'linked';
-export type ShareRowData = {
-readonly id: string,
-readonly number: number,
-readonly status: ShareStatus,
-readonly rootType: string,
-readonly rootId: string,
-readonly gatewayKey: string | null,
-readonly expiresAt: string,
-readonly isProposal: boolean,
-};
 export type ShareRuntimeData = {
 readonly isOffline: boolean,
 readonly endpointVersion: number | null,

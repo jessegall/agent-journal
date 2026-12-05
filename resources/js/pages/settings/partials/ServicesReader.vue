@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ServiceGroup, ServiceLogData, ServiceRowData, ServicesPageData } from "@generated/types/settings";
+import type { ServiceGroup, ServiceLogData, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
 import { router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
@@ -18,7 +18,7 @@ import ReaderHeader from "./ReaderHeader.vue";
 
 const props = defineProps<{
     reports: Partial<Record<ServiceGroup, ServicesPageData>>;
-    engineRows: ServiceRowData[];
+    engineRows: ServiceListItemData[];
     isUpdating: boolean;
     lastObserved: string | null;
     requestedGroup: ServiceGroup;
@@ -30,13 +30,13 @@ const groups = [
     { key: "agents", label: "Agent containers" },
 ] as const;
 const selectedGroup = ref<ServiceGroup>(props.requestedGroup);
-const opened = ref<ServiceRowData>();
+const opened = ref<ServiceListItemData>();
 const log = ref<ServiceLogData | null>(null);
 const failed = ref(false);
 let request = 0;
 
 const report = computed(() => props.reports[selectedGroup.value]);
-const rows = computed(() => selectedGroup.value === "engine" ? props.engineRows : report.value?.rows ?? []);
+const rows = computed(() => selectedGroup.value === "engine" ? props.engineRows : report.value?.items ?? []);
 const isReported = computed(() => report.value?.isAvailable === true);
 const logRow = computed(() => {
     const selected = opened.value;
@@ -61,7 +61,7 @@ function close(): void {
     showAddress(serviceGroup.url(selectedGroup.value));
 }
 
-async function open(row: ServiceRowData): Promise<void> {
+async function open(row: ServiceListItemData): Promise<void> {
     const reading = ++request;
     opened.value = row;
     showAddress(serviceRoute.url({ group: selectedGroup.value, service: row.name }));
@@ -105,7 +105,7 @@ watch(() => props.requestedService, (name) => {
         >
             <template #tabs>
                 <template v-for="group in groups" :key="group.key">
-                    <Tab :value="group.key" :label="group.label" :count="reports[group.key]?.rows.length" />
+                    <Tab :value="group.key" :label="group.label" :count="reports[group.key]?.items.length" />
                 </template>
             </template>
             <template #panels>

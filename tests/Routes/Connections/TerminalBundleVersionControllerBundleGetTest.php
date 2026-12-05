@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
+use App\Http\Projects\TerminalBundle;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Models\HostMachineFolder;
-use App\Projects\Support\TerminalBundle;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;

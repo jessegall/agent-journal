@@ -27,8 +27,7 @@ final class ProfileSettingsEditorResolver extends Resolver
 
     public function resolve(): ProfileSettingsEditorData|Optional
     {
-        if (! $this->request->isShowingOne()
-            || $this->access->filterActions(ProfileAdministrationPolicy::class, Profile::class, [AccessType::Edit]) === []) {
+        if (! $this->request->isShowingOne() || ! $this->canEditProfiles()) {
             return Optional::create();
         }
 
@@ -39,5 +38,13 @@ final class ProfileSettingsEditorResolver extends Resolver
         }
 
         return $this->settings->editorFor($profile);
+    }
+
+    private function canEditProfiles(): bool
+    {
+        $editing = [AccessType::Edit];
+        $editable = $this->access->filterActions(ProfileAdministrationPolicy::class, Profile::class, $editing);
+
+        return $editable !== [];
     }
 }

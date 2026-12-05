@@ -6,6 +6,7 @@ namespace Tests\Fixtures\HttpServiceQueries\Http\Controllers;
 
 use App\Bus\CommandBus;
 use App\Notes\NoteDirectory;
+use App\Notes\Models\Note;
 use App\Notes\NoteMailer;
 use Tests\Fixtures\HttpServiceQueries\Http\Requests\NoteRequest;
 
@@ -24,6 +25,11 @@ final readonly class NoteController
         $this->bus->dispatch(new SendNote($this->request->noteId()));
 
         return $this->notes->titleOf($this->request->noteId());
+    }
+
+    public function edit(): Note
+    {
+        return Note::findRequired($this->request->noteId());
     }
 }
 

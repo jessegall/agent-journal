@@ -30,7 +30,7 @@ final class AgentsControllerSubagentsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
             fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
                 ->where('target.id', $writer->id)
-                ->where('subagents.0.label', 'Reader')
+                ->where('subagentItems.0.label', 'Reader')
                 ->where('layout.selectedKey', $writer->id)
                 ->where('tab', 'subagents')
                 ->missing('facts')

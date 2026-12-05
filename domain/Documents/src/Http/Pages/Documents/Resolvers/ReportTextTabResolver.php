@@ -13,7 +13,7 @@ use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Requests\ReportPageRequest;
-use Domain\Documents\Support\RecordPageQuery;
+use Domain\Documents\Http\Resolvers\ReportReadsResolver;
 
 /**
  * A report's Text tab: whether it is shared publicly, and its comments.
@@ -28,7 +28,7 @@ final class ReportTextTabResolver extends Resolver
         private readonly CommentRepository $comments,
         private readonly RecordRepository $records,
         private readonly ShareStatusQuery $shares,
-        private readonly RecordPageQuery $reads,
+        private readonly ReportReadsResolver $reads,
     ) {}
 
     public function resolve(): ReportTextTabData
@@ -40,7 +40,7 @@ final class ReportTextTabResolver extends Resolver
         $comments = RecordCommentsPartData::from([
             'comments' => $this->comments->list($identity, $this->page->commentsPage()),
             'target' => "report {$number}",
-            'reads' => $this->reads->of($identity),
+            'reads' => $this->reads->resolve(),
             'version' => '1',
         ]);
 

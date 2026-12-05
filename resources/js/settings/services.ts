@@ -1,5 +1,5 @@
 import type { InstallationUpdateData } from "@shared/CoreTypes";
-import type { ServiceRowData } from "@generated/types/settings";
+import type { ServiceListItemData } from "@generated/types/settings";
 import type { StateTone } from "@components/feedback/StateBadge.vue";
 
 export const SERVICES_SECTION = "services";
@@ -19,7 +19,7 @@ export const updateProgress: Record<InstallationUpdateData["step"], UpdateProgre
     "failed-restarting": { edge: FAILED_EDGE, failedAt: "restarting" },
 };
 
-export function serviceState(row: ServiceRowData, isReported: boolean, isUpdating: boolean): {
+export function serviceState(row: ServiceListItemData, isReported: boolean, isUpdating: boolean): {
     label: string;
     tone: StateTone;
 } {

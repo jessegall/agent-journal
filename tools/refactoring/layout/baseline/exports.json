@@ -1083,7 +1083,7 @@
     "App\\Skills\\Conditions\\Providers",
     "App\\Agents\\ContainerManifest",
     "App\\Http\\Pages\\Resolvers\\CurrentSettingsResolver",
-    "App\\Actors\\CurrentUser",
+    "App\\Http\\Actors\\CurrentUser",
     "App\\States\\Decisions\\ContextLine",
     "App\\States\\Decisions\\Decision",
     "App\\States\\Decisions\\MessageLine",
