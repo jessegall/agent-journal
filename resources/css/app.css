@@ -46,8 +46,6 @@
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
     --color-primary: var(--primary);
@@ -235,8 +233,6 @@
 
     --background: var(--bg);
     --foreground: var(--text);
-    --card: var(--raised);
-    --card-foreground: var(--text);
     --popover: var(--raised);
     --popover-foreground: var(--text);
     --primary: var(--brand-dim);
