@@ -2038,7 +2038,7 @@ readonly lineCount: number,
 };
 export type Tone = 'neutral' | 'good' | 'warn' | 'danger' | 'note' | 'muted';
 export type ToolAllowance = 'allow_decision' | 'no_decision';
-export type ToolOutcome = 'succeeded' | 'failed' | 'cancelled';
+export type ToolOutcome = 'succeeded' | 'failed' | 'cancelled' | 'unknown';
 export type TransactionIsolation = 'read committed' | 'repeatable read';
 export type TransportProfileType = 'mcp' | 'cli';
 export type TurnAdmission = 'admitted' | 'busy' | 'closed';

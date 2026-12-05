@@ -11,7 +11,7 @@ use App\Support\Files\Enums\RootFolder;
 
 /**
  * Whether a shell line read one handed skill's SKILL.md whole: the line names the file under the skills folder and
- * what it printed holds the file's first and last lines, so a driver without a skill tool still proves a read.
+ * its output contains the file's contents.
  */
 final readonly class SkillFileReads
 {
@@ -67,18 +67,11 @@ final readonly class SkillFileReads
         return null;
     }
 
-    private function hasText(string $line): bool
-    {
-        return trim($line) !== '';
-    }
-
     private function hasPrintedWholeSkill(FilePath $file, string $printed): bool
     {
-        $contents = $this->files->read($file);
-        $printedLines = explode("\n", $contents);
-        $nonEmpty = array_filter($printedLines, $this->hasText(...));
-        $lines = array_values($nonEmpty);
+        $text = $this->files->read($file);
+        $contents = rtrim($text, "\r\n");
 
-        return $lines !== [] && str_contains($printed, $lines[0]) && str_contains($printed, end($lines));
+        return $contents !== '' && str_contains($printed, $contents);
     }
 }

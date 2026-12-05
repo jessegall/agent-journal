@@ -227,10 +227,11 @@ final readonly class CodexAdapter implements DriverAdapter
      */
     private function finishedCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
     {
-        $skillKey = $this->skillReadBy($hookInput, $hook);
+        $outcome = $this->finishedOutcome($hookInput);
+        $skillKey = $this->skillReadBy($hookInput, $hook, $outcome);
 
         if ($skillKey === null) {
-            return $this->finishedToolCall($hookInput, $hook);
+            return $this->finishedToolCall($hookInput, $hook, $outcome);
         }
 
         $loaded = new SkillLoaded($hook, $skillKey, ReadEvidence::FullFileRead);
@@ -245,19 +246,29 @@ final readonly class CodexAdapter implements DriverAdapter
         );
     }
 
-    private function skillReadBy(HookPayload $hookInput, HookIdentity $hook): string|null
+    private function skillReadBy(HookPayload $hookInput, HookIdentity $hook, ToolOutcome $outcome): string|null
     {
         $tool = CodexTool::tryFrom($hookInput->toolNameText());
+        $printed = $hookInput->toolResponse;
 
-        if ($tool?->isShell() !== true || $hookInput->toolOutcome() !== ToolOutcome::Succeeded) {
+        if ($tool?->isShell() !== true || ! is_string($printed) || $outcome === ToolOutcome::Failed) {
             return null;
         }
 
         $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
 
-        $printed = $hookInput->printedText();
-
         return $this->skillReads->readSkill($command, $printed, $hook->sessionId, CodexDriver::SKILLS_FOLDER);
+    }
+
+    private function finishedOutcome(HookPayload $hookInput): ToolOutcome
+    {
+        $response = $hookInput->toolResponse;
+
+        if (! is_string($response) || preg_match('/\AExit code: (-?[0-9]+)(?:\r?\n|\z)/', $response, $exit) !== 1) {
+            return ToolOutcome::Unknown;
+        }
+
+        return (int) $exit[1] === 0 ? ToolOutcome::Succeeded : ToolOutcome::Failed;
     }
 
     private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
