@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Http\Controllers\JournalController;
+use Inertia\Response;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -18,6 +20,9 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\NodeFinder;
+use ReflectionClass;
+use ReflectionMethod;
+use ReflectionNamedType;
 use Tests\Support\ScanCache\FileScan;
 
 /**
@@ -53,11 +58,6 @@ final readonly class DataExitScan implements FileScan
      * The mark of a call whose answer another class's method declares, read as "@call:Class::method".
      */
     public const string CALL_MARK = '@call:';
-
-    /**
-     * The JournalController method a controller renders its page object with.
-     */
-    private const string RENDER_PAGE = 'renderPage';
 
     private const array OUTPUT_METHODS = ['toArray', 'toJson', 'jsonSerialize', 'toResponse', 'transform', 'all'];
 
@@ -426,9 +426,28 @@ final readonly class DataExitScan implements FileScan
 
     private static function isPageRender(MethodCall $call): bool
     {
-        $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::RENDER_PAGE;
+        $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::renderMethodName();
 
         return $isNamed && self::isRootedAtThis($call->var) && ! $call->isFirstClassCallable();
+    }
+
+    /**
+     * The name of the method JournalController renders a page object with, read from the class itself: its one
+     * protected method that returns an Inertia Response.
+     */
+    private static function renderMethodName(): string
+    {
+        $methods = new ReflectionClass(JournalController::class)->getMethods(ReflectionMethod::IS_PROTECTED);
+        $renders = array_filter($methods, self::returnsInertiaResponse(...));
+
+        return array_values($renders)[0]->getName();
+    }
+
+    private static function returnsInertiaResponse(ReflectionMethod $method): bool
+    {
+        $returnType = $method->getReturnType();
+
+        return $returnType instanceof ReflectionNamedType && $returnType->getName() === Response::class;
     }
 
     /**

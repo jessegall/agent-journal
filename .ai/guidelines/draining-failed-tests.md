@@ -9,4 +9,8 @@
   3. Fix the biggest groups first, one after another, with no test run in between: a cause shared by many tests is fixed once, at its source.
   4. Then run small bounded runs of only the failed tests, by name, a few groups at a time, and delete each line whose test passes.
   5. A test that fails for a new cause gets its own group.
-- When the file is empty, one full run proves the whole; a failure in it starts a new file.
+- When the file is empty, the drain is done: every failed test passed again by name, and the files touched by its
+  fixes passed through `composer test:affected`. No full run follows.
+- A full run follows only when a fix changed something many tests share, such as the test journal, a base test class,
+  a service provider, a middleware, a migration or a shared scan. Then one full run proves the whole, and a failure in
+  it starts a new file.
