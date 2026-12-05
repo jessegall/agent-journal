@@ -6,6 +6,7 @@ namespace Tests\Support\Installation;
 
 use Dotenv\Dotenv;
 use Illuminate\Support\Facades\File;
+use SplFileObject;
 use Symfony\Component\Process\Process;
 
 /**
@@ -139,13 +140,13 @@ final readonly class MockInstallation
 
     public function updateDuringContainerStart(): Process
     {
-        $lock = fopen("{$this->root()}/project-exports/start.lock", 'c');
-        flock($lock, LOCK_SH);
+        $lock = new SplFileObject("{$this->root()}/project-exports/start.lock", 'c');
+        $lock->flock(LOCK_SH);
 
         try {
             return $this->update();
         } finally {
-            fclose($lock);
+            $lock->flock(LOCK_UN);
         }
     }
 
@@ -155,6 +156,14 @@ final readonly class MockInstallation
     public function runLoopOnce(): Process
     {
         return $this->run('loop.sh');
+    }
+
+    /**
+     * Runs the updater's factory reset step once, as the updater's loop does before each round.
+     */
+    public function factoryReset(): Process
+    {
+        return $this->run('factory-reset.sh');
     }
 
     /**

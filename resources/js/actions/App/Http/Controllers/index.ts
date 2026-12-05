@@ -36,6 +36,7 @@ import SubmitSignInCodeController from './SubmitSignInCodeController'
 import CancelSignInController from './CancelSignInController'
 import ProfileScriptController from './ProfileScriptController'
 import SettingsController from './SettingsController'
+import FactoryResetController from './FactoryResetController'
 import SaveSettingsPageController from './SaveSettingsPageController'
 import ResetSettingsPageController from './ResetSettingsPageController'
 import SwitchSettingsGroupPageController from './SwitchSettingsGroupPageController'
@@ -81,6 +82,7 @@ const Controllers = {
     CancelSignInController: Object.assign(CancelSignInController, CancelSignInController),
     ProfileScriptController: Object.assign(ProfileScriptController, ProfileScriptController),
     SettingsController: Object.assign(SettingsController, SettingsController),
+    FactoryResetController: Object.assign(FactoryResetController, FactoryResetController),
     SaveSettingsPageController: Object.assign(SaveSettingsPageController, SaveSettingsPageController),
     ResetSettingsPageController: Object.assign(ResetSettingsPageController, ResetSettingsPageController),
     SwitchSettingsGroupPageController: Object.assign(SwitchSettingsGroupPageController, SwitchSettingsGroupPageController),

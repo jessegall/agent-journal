@@ -13,8 +13,9 @@ use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
-use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
 use App\Http\Pages\Settings\Resolvers\OlderRequestsResolver;
+use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
+use App\Http\Pages\Settings\Resolvers\RequestLogFiltersResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogResolver;
 use App\Http\Pages\Settings\Resolvers\ServiceReportsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
@@ -24,6 +25,7 @@ use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
 use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
+use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Settings\SettingsOwnerCheck;
@@ -114,6 +116,8 @@ final class SettingsPage extends ListPageLayout
         public readonly LiveProp|array|null $serviceReports,
         #[Resolver(RequestLogResolver::class, live: [PageData::RequestLog])]
         public readonly LiveProp|RequestLogPageData|null $requestLog,
+        #[Resolver(RequestLogFiltersResolver::class)]
+        public readonly ClosureLazy|RequestLogPageInput|null $requestLogFilters,
         #[Resolver(OlderRequestsResolver::class)]
         public readonly OptionalProp|RequestLogPageData|null $olderRequests,
         #[Resolver(OpenedRequestResolver::class)]

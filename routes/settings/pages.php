@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\FactoryResetController;
 use App\Http\Controllers\ResetSettingsPageController;
 use App\Http\Controllers\SaveSettingsPageController;
 use App\Http\Controllers\SettingsController;
@@ -40,6 +41,14 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->defaults('section', 'request-log')
         ->middleware('journal.check:'.SettingsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('settings/system', SettingsController::class)
+        ->name('settings.system')
+        ->defaults('section', 'system')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::post('settings/factory-reset', FactoryResetController::class)
+        ->name('settings.factory-reset')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class);
     Route::get('settings/{settingGroup}', SettingsController::class)
         ->name('settings.group')
         ->where('settingGroup', '(?!setups$)[A-Za-z0-9_.-]+')

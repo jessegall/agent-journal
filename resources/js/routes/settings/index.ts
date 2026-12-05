@@ -442,6 +442,143 @@ requestLog.form = requestLogForm
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:15
+* @route '/settings/system'
+*/
+export const system = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: system.url(options),
+    method: 'get',
+})
+
+system.definition = {
+    methods: ["get","head"],
+    url: '/settings/system',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:15
+* @route '/settings/system'
+*/
+system.url = (options?: RouteQueryOptions) => {
+    return system.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:15
+* @route '/settings/system'
+*/
+system.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: system.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:15
+* @route '/settings/system'
+*/
+system.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: system.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:15
+* @route '/settings/system'
+*/
+const systemForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: system.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:15
+* @route '/settings/system'
+*/
+systemForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: system.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:15
+* @route '/settings/system'
+*/
+systemForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: system.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+system.form = systemForm
+
+/**
+* @see \App\Http\Controllers\FactoryResetController::__invoke
+* @see Http/Controllers/FactoryResetController.php:21
+* @route '/settings/factory-reset'
+*/
+export const factoryReset = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: factoryReset.url(options),
+    method: 'post',
+})
+
+factoryReset.definition = {
+    methods: ["post"],
+    url: '/settings/factory-reset',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\FactoryResetController::__invoke
+* @see Http/Controllers/FactoryResetController.php:21
+* @route '/settings/factory-reset'
+*/
+factoryReset.url = (options?: RouteQueryOptions) => {
+    return factoryReset.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\FactoryResetController::__invoke
+* @see Http/Controllers/FactoryResetController.php:21
+* @route '/settings/factory-reset'
+*/
+factoryReset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: factoryReset.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\FactoryResetController::__invoke
+* @see Http/Controllers/FactoryResetController.php:21
+* @route '/settings/factory-reset'
+*/
+const factoryResetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: factoryReset.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\FactoryResetController::__invoke
+* @see Http/Controllers/FactoryResetController.php:21
+* @route '/settings/factory-reset'
+*/
+factoryResetForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: factoryReset.url(options),
+    method: 'post',
+})
+
+factoryReset.form = factoryResetForm
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 export const group = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -793,6 +930,8 @@ const settingsNamespace = {
     service: Object.assign(service, service),
     services: Object.assign(services, services),
     requestLog: Object.assign(requestLog, requestLog),
+    system: Object.assign(system, system),
+    factoryReset: Object.assign(factoryReset, factoryReset),
     group: Object.assign(group, group),
     save: Object.assign(save, save),
     reset: Object.assign(reset, reset),

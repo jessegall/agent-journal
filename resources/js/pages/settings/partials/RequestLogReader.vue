@@ -35,20 +35,21 @@ const props = defineProps<{
     requestLog: RequestLogPageData | null;
     olderRequests?: RequestLogPageData | null;
     openedRequest: RequestLogEntryData | null;
+    filters?: RequestLogPageInput | null;
 }>();
 
-/** The filters the address carries, so a reload or Back shows the same log. */
-function filtersOf(query: URLSearchParams) {
+/** The filters the server read from the address, so a reload or Back shows the same log. */
+function filtersOf(input: RequestLogPageInput | null | undefined) {
     return {
-        statusClass: query.get("statusClass") || "all",
-        method: query.get("method") || null,
-        search: query.get("search") ?? "",
-        actorType: query.get("actorType") || null,
-        isSlowOnly: query.get("isSlowOnly") === "1",
+        statusClass: input?.statusClass === null || input?.statusClass === undefined ? "all" : String(input.statusClass),
+        method: input?.method ?? null,
+        search: input?.search ?? "",
+        actorType: input?.actorType ?? null,
+        isSlowOnly: input?.isSlowOnly ?? false,
     };
 }
 
-const filters = reactive(filtersOf(new URLSearchParams(window.location.search)));
+const filters = reactive(filtersOf(props.filters));
 const page = ref<RequestLogPageData | null>(null);
 const waiting = ref<RequestLogPageData | null>(null);
 const older = ref<RequestLogListItemData[]>([]);

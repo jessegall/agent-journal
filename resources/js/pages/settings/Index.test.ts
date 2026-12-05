@@ -97,6 +97,7 @@ function mountSettings(input: { props: MountedProps }) {
             serviceReports: null,
             requestLog: null,
             openedRequest: null,
+            requestLogFilters: null,
             ...input.props,
             serviceGroup: "engine",
             service: "",

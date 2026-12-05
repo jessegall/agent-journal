@@ -29,7 +29,8 @@ final class SettingsListItems
     ) {}
 
     /**
-     * A row per group of settings, then the request log, the services and the setups once any group is there.
+     * A row per group of settings, then the request log, the services, the setups and the system once any group is
+     * there.
      *
      * @return list<ListPageItemData>
      */
@@ -46,6 +47,8 @@ final class SettingsListItems
             $servicesLine = 'Engine services and agent containers';
             $records[] = $this->item('services', 'Services', $servicesLine, 'Diagnostics', $services);
             $records[] = $this->setupsItem();
+            $system = route('settings.system', absolute: false);
+            $records[] = $this->item('system', 'System', 'Factory reset', 'This journal', $system);
         }
 
         return $records;

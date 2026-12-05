@@ -325,7 +325,7 @@ return [
     | Terminal drivers
     |--------------------------------------------------------------------------
     |
-    | The drivers whose chats the owner runs in a terminal on a host machine:
+    | The drivers the owner runs in a terminal on a host machine:
     | each a class of app/Drivers/Terminal implementing TerminalDriver.
     |
     */
@@ -350,6 +350,8 @@ return [
         'journal_name' => env('JOURNAL_NAME', 'Journal'),
         'faults' => 'storage/installation/faults.json',
         'update' => 'storage/installation/update.json',
+        // The request the updater reads to reset the installation as new; nothing else writes this file.
+        'factory_reset' => 'storage/installation/factory-reset-requested',
         'service_logs' => 'storage/installation/service-logs',
     ],
 
@@ -433,8 +435,8 @@ return [
         | Answer Budget
         |--------------------------------------------------------------------------
         |
-        | How many tool uses an agent may make after it was shown a chat message
-        | before it must answer in the chat.
+        | How many tool uses an agent may make after it was shown a message
+        | before it must answer it.
         |
         */
 

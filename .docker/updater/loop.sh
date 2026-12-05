@@ -1,11 +1,12 @@
 #!/bin/sh
-# The updater's loop: every ten seconds it fetches update.sh of the branch's newest commit and runs it, then repairs
-# what stopped or failed (repair.sh). A failed fetch or run is logged and tried again ten seconds later.
+# The updater's loop: every ten seconds it carries out a factory reset the owner asked for, fetches update.sh of the
+# branch's newest commit and runs it, then repairs what stopped or failed. A failed step is tried again ten seconds later.
 set -u
 
 main() {
     trap 'exit 0' TERM INT
     while :; do
+        reset_if_requested
         update_once
         repair_once
         pause
@@ -36,6 +37,11 @@ update_once() {
 # The checkout's own update.sh binds its folders and writes its logs, and stops before installing anything.
 update_working_copy() {
     sh "$JOURNAL_ROOT/.docker/updater/update.sh" || true
+}
+
+# The installed factory-reset.sh, which does nothing until the owner asks for a factory reset in Settings.
+reset_if_requested() {
+    sh "$JOURNAL_ROOT/.docker/updater/factory-reset.sh" || true
 }
 
 # The installed repair.sh, so a broken push cannot stop the repairing of what runs.

@@ -16,6 +16,7 @@ import type { ServiceGroup, ServicesPageData } from "@generated/types/settings";
 import { SERVICES_SECTION, serviceState, updateProgress } from "../../settings/services";
 import ServicesReader from "./partials/ServicesReader.vue";
 import RequestLogReader from "./partials/RequestLogReader.vue";
+import SystemSection from "./partials/SystemSection.vue";
 import ReaderHeader from "./partials/ReaderHeader.vue";
 
 /**
@@ -37,12 +38,14 @@ const props = defineProps<{
     serviceReports: SettingsPage["serviceReports"];
     requestLog: SettingsPage["requestLog"];
     openedRequest: SettingsPage["openedRequest"];
+    requestLogFilters: SettingsPage["requestLogFilters"];
 }>();
 
 
 // The request log is no settings group: its section reads the log beside the list.
 const REQUEST_LOG = "request-log";
 const isRequestLog = computed(() => props.section === REQUEST_LOG);
+const isSystem = computed(() => props.section === "system");
 const isServices = computed(() => props.section === SERVICES_SECTION);
 /** Each section has its own address, and Setups is a page of its own: a row opens its address. */
 function open(item: ListPageItemData): void {
@@ -127,7 +130,8 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                 <ServicesReader :reports="reports" :engine-items="engineItems" :is-updating="isUpdating"
                     :requested-group="serviceGroup" :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
             </template>
-            <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :opened-request="openedRequest" /></template>
+            <template v-else-if="isSystem"><SystemSection /></template>
+            <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :opened-request="openedRequest" :filters="requestLogFilters" /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
                     <ReaderHeader :title="chosen.label" :description="chosen.description">
