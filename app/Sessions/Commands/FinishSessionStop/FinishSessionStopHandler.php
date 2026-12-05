@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\FinishSessionStop;
 
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectService;
@@ -33,6 +34,13 @@ final readonly class FinishSessionStopHandler implements CommandHandler
             return;
         }
 
+        $this->finishDeparture($session);
+
+        $this->startReplacement($agent, $session);
+    }
+
+    private function finishDeparture(AgentSession $session): void
+    {
         $turn = SessionTurn::findLiveOf($session->id);
         $turn?->exit();
         $this->projects->release($session);
@@ -41,7 +49,10 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         if ($session->loadMissing('sessionToken')->sessionToken !== null) {
             $this->tokens->revoke($session);
         }
+    }
 
+    private function startReplacement(Agent $agent, AgentSession $session): void
+    {
         $switch = SessionSwitch::findFor($session);
 
         if ($switch === null) {

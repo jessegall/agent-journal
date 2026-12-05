@@ -179,7 +179,10 @@ final readonly class ProjectService
     {
         $holders = SessionProject::resolveHolderSessionIds($projectId);
 
-        return array_values(array_intersect(SessionTurn::resolveAdmittedLiveSessionIds(), $holders));
+        $admitted = SessionTurn::resolveAdmittedLiveSessionIds();
+        $activeHolders = array_intersect($admitted, $holders);
+
+        return array_values($activeHolders);
     }
 
     /**

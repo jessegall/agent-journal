@@ -14,7 +14,8 @@ final class FileOutsideRootFolders extends InvalidArgumentException
 {
     public static function given(): self
     {
-        $rootFolders = implode(', ', array_map(fn (RootFolder $rootFolder) => $rootFolder->value, RootFolder::notPrivate()));
+        $names = array_map(fn (RootFolder $rootFolder) => $rootFolder->value, RootFolder::notPrivate());
+        $rootFolders = implode(', ', $names);
 
         return new self("The file lies outside every root folder a path may name; name a file in one of these: {$rootFolders}.");
     }

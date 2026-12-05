@@ -79,15 +79,7 @@ final readonly class ProjectExportCatalogue
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $name), '-');
         $base = substr($slug === '' ? 'folder' : $slug, 0, 60);
 
-        $known = [
-            ...$this->exportsIn($this->requested),
-            ...$this->all(),
-        ];
-
-        $taken = [
-            ...array_map(fn (ProjectExport $export) => $export->id, $known),
-            ...$this->managedIds(),
-        ];
+        $taken = $this->takenIds();
 
         $id = $base;
 
@@ -111,10 +103,7 @@ final readonly class ProjectExportCatalogue
             throw ProjectFolderRefused::exportRequested($id);
         }
 
-        foreach ([
-            ...$this->exportsIn($this->requested),
-            ...$this->all(),
-        ] as $known) {
+        foreach ($this->knownExports() as $known) {
             if ($known->hostPath === $hostPath) {
                 throw ProjectFolderRefused::folderLinked($known->id);
             }
@@ -178,5 +167,30 @@ final readonly class ProjectExportCatalogue
         }
 
         return $exports;
+    }
+
+    /** @return list<ProjectExport> */
+    private function knownExports(): array
+    {
+        $requested = $this->exportsIn($this->requested);
+        $configured = $this->all();
+
+        return [
+            ...$requested,
+            ...$configured,
+        ];
+    }
+
+    /** @return list<string> */
+    private function takenIds(): array
+    {
+        $exports = $this->knownExports();
+        $known = array_map(fn (ProjectExport $export) => $export->id, $exports);
+        $managed = $this->managedIds();
+
+        return [
+            ...$known,
+            ...$managed,
+        ];
     }
 }

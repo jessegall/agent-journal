@@ -19,7 +19,9 @@ enum SessionStatus: string
      */
     public static function running(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $status) => $status->isRunning()));
+        $running = array_filter(self::cases(), fn (self $status) => $status->isRunning());
+
+        return array_values($running);
     }
 
     /**

@@ -82,19 +82,7 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
         ScriptSource $source,
     ): self {
         $run = new self();
-        $run->profile_key = $profile->key->key;
-        $run->profile_revision = $profile->revision;
-        $run->working_version = $draft->working_version;
-        $run->script_source = $source;
-        $run->compiled = $compiled;
-        $run->authorization = $profile->authorization;
-        $run->access = $profile->start->access;
-        $run->scenario = $scenario;
-        $run->catalogue_digest = $catalogueDigest;
-        $run->author_type = $author->type;
-        $run->author_id = $author->id;
-        $run->cancelled = false;
-        $run->frame = ScriptTestFrame::begin();
+        $run->prepare($draft, $profile, $compiled, $scenario, $author, $catalogueDigest, $source);
         $run->saveAndAssert();
         $run->raise(new ScriptTestQueued($run->id));
         $run->setRelation('steps', new Collection());
@@ -136,6 +124,32 @@ final class ScriptTestRun extends JournalModel implements ReadableModel
         $this->loadMissing(['steps' => $steps]);
 
         return ScriptTestRunResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(
+        ProfileDraft $draft,
+        ProfileSnapshot $profile,
+        CompiledScript $compiled,
+        ScriptScenario $scenario,
+        ActorReference $author,
+        string $catalogueDigest,
+        ScriptSource $source,
+    ): void {
+        $this->profile_key = $profile->key->key;
+        $this->profile_revision = $profile->revision;
+        $this->working_version = $draft->working_version;
+        $this->script_source = $source;
+        $this->compiled = $compiled;
+        $this->authorization = $profile->authorization;
+        $this->access = $profile->start->access;
+        $this->scenario = $scenario;
+        $this->catalogue_digest = $catalogueDigest;
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
+        $this->cancelled = false;
+        $this->frame = ScriptTestFrame::begin();
     }
 
     // ----------[ Queries ]----------

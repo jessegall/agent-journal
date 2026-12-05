@@ -74,14 +74,7 @@ class AccessServiceProvider extends ServiceProvider
         AssignmentRegistration $assignments,
         PolicyCatalogue $policies,
     ): void {
-        $actors->register(User::class, UserActors::class);
-        $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssignees::class));
-        $assignments->registerActivity(new ActivityDefinition(User::storedType(), UserActivity::class));
-        $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [AccessType::Edit]));
-        $authorizers->register(User::class, OwnerAuthorizerProvider::class);
-        $actors->registerLabels(User::class, UserLabels::class);
-        $actors->registerVisibility(User::class, UserVisibility::class);
-        $presentActors->register(PresentUserCounter::class);
+        $this->registerUserProviders($actors, $presentActors, $authorizers, $assignments, $policies);
         $this->configureActions();
         $this->configureRateLimiting();
     }
@@ -144,5 +137,22 @@ class AccessServiceProvider extends ServiceProvider
         $credential = $request->string('credential.id')->whenEmpty(fn () => str($request->session()->getId()));
 
         return Limit::perMinute(10)->by("{$credential}|{$request->ip()}");
+    }
+
+    private function registerUserProviders(
+        ActorProviderRegistration $actors,
+        ActiveActorCounterRegistry $presentActors,
+        AuthorizerProviderRegistry $authorizers,
+        AssignmentRegistration $assignments,
+        PolicyCatalogue $policies,
+    ): void {
+        $actors->register(User::class, UserActors::class);
+        $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssignees::class));
+        $assignments->registerActivity(new ActivityDefinition(User::storedType(), UserActivity::class));
+        $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [AccessType::Edit]));
+        $authorizers->register(User::class, OwnerAuthorizerProvider::class);
+        $actors->registerLabels(User::class, UserLabels::class);
+        $actors->registerVisibility(User::class, UserVisibility::class);
+        $presentActors->register(PresentUserCounter::class);
     }
 }

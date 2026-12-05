@@ -83,59 +83,14 @@ final class HooksServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->extend('events', self::stateEventDispatcher(...));
-
-        Event::clearResolvedInstance('events');
-
-        $this->app->bind(CallerStackTargetsContract::class, CallerStackTargets::class);
-        $this->app->bind(StateBuilderContract::class, StateBuilder::class);
+        $this->bindStateEventDispatcher();
+        $this->bindStackTargets();
         $this->app->scoped(StatePushes::class, StackStatePushService::class);
-        $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);
-        $this->app->bind(CurrentStateContract::class, CurrentState::class);
-        $this->app->bind(StackTransactionRunner::class, StackTransaction::class);
+        $this->bindStackAccess();
         $this->app->bind(UserStackContract::class, UserStack::class);
-        $this->app->bind(StackInspectionQueryContract::class, StackInspectionQuery::class);
-        $this->app->bind(StackTransactionContract::class, StackTransaction::class);
-        $this->app->bind(StateTypesContract::class, StateTypes::class);
-        $this->app->singleton(IncomingWorkRegistry::class);
-        $this->app->singleton(IncomingWorkRegistryContract::class, IncomingWorkRegistry::class);
-
-        $this->app->singleton(StateTypes::class);
-        $this->app->singleton(StateMethods::class);
-
-        $this->app->when(SessionBaseStates::class)
-            ->needs('$baseStates')
-            ->give(self::baseStatesOf($this->app->make(Repository::class)->array('journal.sessions.base_states')));
-
-        $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
-        $this->app->bind(WorkProgressContract::class, WorkProgress::class);
-
-        $this->app->bind(DriverAdapterRegistryContract::class, DriverAdapterRegistry::class);
-        $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
-        $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
-        $this->app->bindIf(StopPlanner::class, NoStopPreparation::class);
-        $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
-
-        $this->app->singleton(RetentionPeriods::class, $this->retentionPeriods(...));
-
-        $this->app->scoped(FrameFactoryContract::class, FrameFactory::class);
-
-        $this->app->singleton(
-            StackOperationDeadline::class,
-            fn () => new StackOperationDeadline(
-                $this->app->make('config')->integer('journal.hooks.operation_deadline_milliseconds'),
-            ),
-        );
-
-        $this->app->singleton(
-            ContextBudget::class,
-            fn () => new ContextBudget($this->app->make('config')->integer('journal.hooks.context_budget_characters')),
-        );
-
-        $this->app->singleton(
-            HookRetryWindow::class,
-            fn () => new HookRetryWindow($this->app->make('config')->integer('journal.hooks.retry_seconds')),
-        );
+        $this->bindStateDeclarations();
+        $this->bindHookWork();
+        $this->bindHookBudgets();
     }
 
     public function boot(
@@ -233,5 +188,76 @@ final class HooksServiceProvider extends ServiceProvider
             $events,
             static fn (): StateEventScope => Container::getInstance()->make(StateEventScope::class),
         );
+    }
+
+    private function bindStackTargets(): void
+    {
+        $this->app->bind(CallerStackTargetsContract::class, CallerStackTargets::class);
+        $this->app->bind(StateBuilderContract::class, StateBuilder::class);
+    }
+
+    private function bindStackAccess(): void
+    {
+        $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);
+        $this->app->bind(CurrentStateContract::class, CurrentState::class);
+        $this->app->bind(StackTransactionRunner::class, StackTransaction::class);
+    }
+
+    private function bindStateDeclarations(): void
+    {
+        $this->app->bind(StackInspectionQueryContract::class, StackInspectionQuery::class);
+        $this->app->bind(StackTransactionContract::class, StackTransaction::class);
+        $this->app->bind(StateTypesContract::class, StateTypes::class);
+
+        $this->app->singleton(IncomingWorkRegistry::class);
+        $this->app->singleton(IncomingWorkRegistryContract::class, IncomingWorkRegistry::class);
+
+        $this->app->singleton(StateTypes::class);
+        $this->app->singleton(StateMethods::class);
+
+        $this->app->when(SessionBaseStates::class)
+            ->needs('$baseStates')
+            ->give(self::baseStatesOf($this->app->make(Repository::class)->array('journal.sessions.base_states')));
+    }
+
+    private function bindHookWork(): void
+    {
+        $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
+        $this->app->bind(WorkProgressContract::class, WorkProgress::class);
+
+        $this->app->bind(DriverAdapterRegistryContract::class, DriverAdapterRegistry::class);
+        $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
+        $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
+        $this->app->bindIf(StopPlanner::class, NoStopPreparation::class);
+        $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
+    }
+
+    private function bindHookBudgets(): void
+    {
+        $this->app->singleton(RetentionPeriods::class, $this->retentionPeriods(...));
+        $this->app->scoped(FrameFactoryContract::class, FrameFactory::class);
+
+        $this->app->singleton(
+            StackOperationDeadline::class,
+            fn () => new StackOperationDeadline(
+                $this->app->make('config')->integer('journal.hooks.operation_deadline_milliseconds'),
+            ),
+        );
+
+        $this->app->singleton(
+            ContextBudget::class,
+            fn () => new ContextBudget($this->app->make('config')->integer('journal.hooks.context_budget_characters')),
+        );
+
+        $this->app->singleton(
+            HookRetryWindow::class,
+            fn () => new HookRetryWindow($this->app->make('config')->integer('journal.hooks.retry_seconds')),
+        );
+    }
+
+    private function bindStateEventDispatcher(): void
+    {
+        $this->app->extend('events', self::stateEventDispatcher(...));
+        Event::clearResolvedInstance('events');
     }
 }

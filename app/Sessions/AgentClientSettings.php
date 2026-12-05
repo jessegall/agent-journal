@@ -38,10 +38,13 @@ final readonly class AgentClientSettings
      */
     public function environment(): array
     {
+        $variables = $this->variables();
+        $names = array_keys($variables);
+
         return array_map(
             fn (string $name, string $value) => "{$name}={$value}",
-            array_keys($this->variables()),
-            $this->variables(),
+            $names,
+            $variables,
         );
     }
 

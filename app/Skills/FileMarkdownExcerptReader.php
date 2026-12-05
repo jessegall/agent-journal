@@ -68,29 +68,12 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
     {
         $markdown = $this->markdownOf($file, $owner);
         $title = $this->titleOf($markdown, $file, $name);
-        $headings = array_values(array_filter($markdown->sections, fn (Section $section) => $section->level === 2));
-        $firstHeading = $headings[0] ?? null;
-        $purposeEnd = $firstHeading === null ? $title->lastLine : $firstHeading->firstLine - 1;
-        $purpose = trim($this->bodyUnderHeading($markdown, $title->firstLine, $purposeEnd), "\n");
+        $sectionsByHeading = array_filter($markdown->sections, fn (Section $section) => $section->level === 2);
+        $headings = array_values($sectionsByHeading);
+        $purpose = $this->purposeOf($markdown, $title, $headings[0] ?? null);
         $sections = $this->sections($purpose);
 
-        foreach ($headings as $heading) {
-            $key = Str::slug($heading->heading);
-
-            if ($key === '') {
-                throw SkillSourceInvalid::headingWithoutKey($file, $heading->heading);
-            }
-
-            $piece = MarkdownExcerpt::heading($file, [$name, $heading->heading]);
-
-            $sections[] = SkillSection::markdown(
-                $key,
-                $heading->heading,
-                $piece,
-            );
-        }
-
-        return $sections;
+        return $this->withHeadingSections($sections, $headings, $file, $name);
     }
 
     /**
@@ -190,5 +173,39 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
         }
 
         return [SkillSection::text('purpose', 'Purpose', $purpose)];
+    }
+
+    private function purposeOf(MarkdownText $markdown, Section $title, Section|null $firstHeading): string
+    {
+        $end = $firstHeading === null ? $title->lastLine : $firstHeading->firstLine - 1;
+        $body = $this->bodyUnderHeading($markdown, $title->firstLine, $end);
+
+        return trim($body, "\n");
+    }
+
+    /**
+     * @param  list<SkillSection>  $sections
+     * @param  list<Section>  $headings
+     * @return list<SkillSection>
+     */
+    private function withHeadingSections(array $sections, array $headings, string $file, string $name): array
+    {
+        foreach ($headings as $heading) {
+            $key = Str::slug($heading->heading);
+
+            if ($key === '') {
+                throw SkillSourceInvalid::headingWithoutKey($file, $heading->heading);
+            }
+
+            $piece = MarkdownExcerpt::heading($file, [$name, $heading->heading]);
+
+            $sections[] = SkillSection::markdown(
+                $key,
+                $heading->heading,
+                $piece,
+            );
+        }
+
+        return $sections;
     }
 }

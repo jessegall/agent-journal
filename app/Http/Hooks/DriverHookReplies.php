@@ -9,6 +9,7 @@ use App\Agents\Contracts\HookInput;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Http\Requests\Hooks\HookRequest;
 use App\Http\Resolvers\Hooks\HookAdapterResolver;
@@ -48,7 +49,7 @@ final readonly class DriverHookReplies
         return $this->replyToHook($adapter, $hookInput);
     }
 
-    private function replyToHook(DriverAdapter $adapter, HookInput $hookInput): DriverReply
+    private function replyToHook(DriverAdapter $adapter, HookPayload $hookInput): DriverReply
     {
         $identity = $this->access->hookIdentity();
         $observation = NativeHookObservation::fromPayload($this->request->driver(), $identity, $hookInput);

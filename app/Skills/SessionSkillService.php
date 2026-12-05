@@ -47,14 +47,7 @@ final readonly class SessionSkillService
 
         $selected = $this->selectFor($session, $generation);
 
-        $this->files->deleteFolder($folder, Depth::levels(2));
-        $this->files->makeFolder($folder, Permissions::Shared);
-
-        foreach ($selected->files as $path => $bytes) {
-            $file = $folder->child($path);
-            $this->files->makeFolder($file->parent(), Permissions::Shared);
-            $this->files->write($file, $bytes);
-        }
+        $this->writeSelection($folder, $selected);
 
         return $folder;
     }
@@ -123,5 +116,17 @@ final readonly class SessionSkillService
         $mandatoryKeys = array_map(fn (SkillEntry $skill) => $skill->key->key, $mandatory);
 
         return array_values(array_intersect($keys, $mandatoryKeys));
+    }
+
+    private function writeSelection(FilePath $folder, SessionSkillFiles $selected): void
+    {
+        $this->files->deleteFolder($folder, Depth::levels(2));
+        $this->files->makeFolder($folder, Permissions::Shared);
+
+        foreach ($selected->files as $path => $bytes) {
+            $file = $folder->child($path);
+            $this->files->makeFolder($file->parent(), Permissions::Shared);
+            $this->files->write($file, $bytes);
+        }
     }
 }

@@ -141,9 +141,12 @@ final readonly class ScriptCatalogue
      */
     public function eventTriggers(): array
     {
+        $events = $this->events();
+        $groups = $this->eventGroups();
+
         return [
-            ...$this->events(),
-            ...$this->eventGroups(),
+            ...$events,
+            ...$groups,
         ];
     }
 

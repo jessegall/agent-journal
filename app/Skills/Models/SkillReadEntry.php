@@ -74,16 +74,10 @@ final class SkillReadEntry extends JournalModel implements ReadableModel
         FactAddress|null $address,
     ): self {
         $entry = new self();
-        $entry->agent_id = $session->agent_id;
-        $entry->session_id = $session->id;
-        $entry->skill_key = $skillKey;
-        $entry->evidence = $evidence;
+        $entry->prepare($session, $skillKey, $evidence);
         $entry->saveAndAssert();
-        $now = CarbonImmutable::now();
-        $readAt = (int) $now->format('Uu');
-        $agent = ActorReference::forAgent($session->agent_id);
-        $origin = ChangeOrigin::of($entry->id, RecordIdentity::of($entry), $now, $agent, $address);
-        $entry->raise(new SkillRead($session->id, $skillKey, $evidence, $readAt, $origin));
+        $fact = $entry->readFact($session, $skillKey, $evidence, $address);
+        $entry->raise($fact);
 
         return $entry;
     }
@@ -107,6 +101,30 @@ final class SkillReadEntry extends JournalModel implements ReadableModel
     public function asResource(): SkillReadEntryResource
     {
         return SkillReadEntryResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function readFact(
+        AgentSession $session,
+        string $skillKey,
+        ReadEvidence $evidence,
+        FactAddress|null $address,
+    ): SkillRead {
+        $now = CarbonImmutable::now();
+        $readAt = (int) $now->format('Uu');
+        $agent = ActorReference::forAgent($session->agent_id);
+        $origin = ChangeOrigin::of($this->id, RecordIdentity::of($this), $now, $agent, $address);
+
+        return new SkillRead($session->id, $skillKey, $evidence, $readAt, $origin);
+    }
+
+    private function prepare(AgentSession $session, string $skillKey, ReadEvidence $evidence): void
+    {
+        $this->agent_id = $session->agent_id;
+        $this->session_id = $session->id;
+        $this->skill_key = $skillKey;
+        $this->evidence = $evidence;
     }
 
     // ----------[ Queries ]----------

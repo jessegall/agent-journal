@@ -69,11 +69,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     public static function create(ActorReference $actor, string $codeDigest, string|null $folderName): self
     {
         $attempt = new self();
-        $attempt->belongTo($actor);
-        $attempt->code_digest = $codeDigest;
-        $attempt->status = ProjectExportAttemptStatus::Waiting;
-        $attempt->folder_name = $folderName;
-        $attempt->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
+        $attempt->prepare($actor, $codeDigest, $folderName);
         $attempt->saveAndAssert();
         $attempt->raise(new ProjectExportAttemptChanged($attempt->id, $attempt->status));
 
@@ -89,13 +85,7 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
     public function recordPath(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
     {
         $this->assertCanReport();
-        $this->report_status_digest = self::reportStatusDigest($this->code_digest);
-        $this->code_digest = null;
-        $this->reported_path = $path;
-        $this->host_machine_name = $hostMachineName;
-        $this->folder_key_digest = $folderKeyDigest;
-        $this->status = ProjectExportAttemptStatus::Reported;
-        $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
+        $this->setReport($path, $hostMachineName, $folderKeyDigest);
         $this->saveAndAssert();
         $this->raise(new ProjectExportAttemptChanged($this->id, $this->status));
     }
@@ -191,6 +181,28 @@ final class ProjectExportAttempt extends JournalModel implements ReadableModel
         if (! $this->isLive() || $this->status !== ProjectExportAttemptStatus::Reported) {
             throw ProjectFolderRefused::attemptEnded();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setReport(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
+    {
+        $this->report_status_digest = self::reportStatusDigest($this->code_digest);
+        $this->code_digest = null;
+        $this->reported_path = $path;
+        $this->host_machine_name = $hostMachineName;
+        $this->folder_key_digest = $folderKeyDigest;
+        $this->status = ProjectExportAttemptStatus::Reported;
+        $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
+    }
+
+    private function prepare(ActorReference $actor, string $codeDigest, string|null $folderName): void
+    {
+        $this->belongTo($actor);
+        $this->code_digest = $codeDigest;
+        $this->status = ProjectExportAttemptStatus::Waiting;
+        $this->folder_name = $folderName;
+        $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
     }
 
     // ----------[ Queries ]----------

@@ -24,7 +24,8 @@ final readonly class ScriptEventFactory
 
     public function event(ScriptScenarioStep $step): Event
     {
-        $key = substr($step->trigger, strlen('EVENT '));
+        $prefixLength = strlen('EVENT ');
+        $key = substr($step->trigger, $prefixLength);
         $class = $this->catalogue->events()[$key] ?? throw ProfileDraftRefused::invalidScenario();
         $arguments = $step->payloadFields();
 

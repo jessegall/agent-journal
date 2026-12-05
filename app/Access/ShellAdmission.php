@@ -114,22 +114,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return $this->repeated($earlier, $tree, $line, $admitting, $actor);
         }
 
-        try {
-            // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store
-            // refuses the line instead of failing the admission itself.
-            $classification = ($this->classifier)()->classify($tree, $admitting);
-            $refusal = $this->firstRefusal($tree, $classification, $actor);
-        } catch (ClassificationUnavailable $unavailable) {
-            return $this->failed(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
-        } catch (ShellRuleConflict $conflict) {
-            return $this->failed(AdmissionRefusalCode::RuleConflict, $tree, $conflict);
-        }
-
-        if ($refusal !== null) {
-            return Admission::refused($refusal);
-        }
-
-        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
+        return $this->classifyAndAdmit($tree, $admitting, $actor, $requestKey);
     }
 
     /**
@@ -540,5 +525,29 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     private function newKey(): AgentText
     {
         return AgentText::of('core.shell.new_key');
+    }
+
+    private function classifyAndAdmit(
+        ShellTree $tree,
+        ExecutionContext $admitting,
+        ActorReference $actor,
+        string $requestKey,
+    ): Admission {
+        try {
+            // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store
+            // refuses the line instead of failing the admission itself.
+            $classification = ($this->classifier)()->classify($tree, $admitting);
+            $refusal = $this->firstRefusal($tree, $classification, $actor);
+        } catch (ClassificationUnavailable $unavailable) {
+            return $this->failed(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
+        } catch (ShellRuleConflict $conflict) {
+            return $this->failed(AdmissionRefusalCode::RuleConflict, $tree, $conflict);
+        }
+
+        if ($refusal !== null) {
+            return Admission::refused($refusal);
+        }
+
+        return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
     }
 }

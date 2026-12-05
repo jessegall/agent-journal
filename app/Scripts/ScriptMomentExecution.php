@@ -13,6 +13,7 @@ use App\Profiles\Enums\ScriptOperandType;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\Instruction;
+use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Rehearsal\ScriptTrace;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\States\Contracts\Events\Event;
@@ -152,6 +153,46 @@ final readonly class ScriptMomentExecution
             return null;
         }
 
+        return yield from $this->followDispatches($script, $handler, $trigger, $input, $declared, $trace);
+    }
+
+    private function condition(Instruction $instruction, TriggerFieldReader $reader): StepOutcome
+    {
+        $condition = $instruction->condition();
+
+        if (isset($instruction->successors['passed'])) {
+            return $condition->check($reader->read(...));
+        }
+
+        return $condition->branch($reader->read(...));
+    }
+
+    /**
+     * @return class-string|null
+     */
+    private function inputClass(string $trigger): string|null
+    {
+        if (str_starts_with($trigger, 'EVENT ')) {
+            $name = substr($trigger, 6);
+
+            return $this->catalogue->eventTriggers()[$name] ?? null;
+        }
+
+        return $this->catalogue->hooks()[$trigger] ?? null;
+    }
+
+    /**
+     * @param  class-string  $declared
+     * @return Generator<int, Command<mixed>, mixed, string|null>
+     */
+    private function followDispatches(
+        CompiledScript $script,
+        ScriptHandler $handler,
+        string $trigger,
+        object $input,
+        string $declared,
+        ScriptTrace|null $trace,
+    ): Generator {
         $next = $handler->entry;
         $trace?->start($trigger, $next);
         $commands = $this->catalogue->commands();
@@ -206,30 +247,5 @@ final readonly class ScriptMomentExecution
         }
 
         return null;
-    }
-
-    private function condition(Instruction $instruction, TriggerFieldReader $reader): StepOutcome
-    {
-        $condition = $instruction->condition();
-
-        if (isset($instruction->successors['passed'])) {
-            return $condition->check($reader->read(...));
-        }
-
-        return $condition->branch($reader->read(...));
-    }
-
-    /**
-     * @return class-string|null
-     */
-    private function inputClass(string $trigger): string|null
-    {
-        if (str_starts_with($trigger, 'EVENT ')) {
-            $name = substr($trigger, 6);
-
-            return $this->catalogue->eventTriggers()[$name] ?? null;
-        }
-
-        return $this->catalogue->hooks()[$trigger] ?? null;
     }
 }

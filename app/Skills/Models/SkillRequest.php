@@ -52,12 +52,7 @@ final class SkillRequest extends JournalModel implements ReadableModel
         SkillRevision $revision,
     ): self {
         $skillRequest = new self();
-        $skillRequest->actor_type = $actor->type;
-        $skillRequest->actor_id = $actor->id;
-        $skillRequest->request_id = $requestId;
-        $skillRequest->input_digest = $inputDigest;
-        $skillRequest->skill_id = $revision->skill_id;
-        $skillRequest->skill_revision_id = $revision->id;
+        $skillRequest->prepare($actor, $requestId, $inputDigest, $revision);
         $skillRequest->save();
 
         return $skillRequest;
@@ -78,6 +73,22 @@ final class SkillRequest extends JournalModel implements ReadableModel
     public function asResource(): SkillRequestResource
     {
         return SkillRequestResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(
+        ActorReference $actor,
+        string $requestId,
+        string $inputDigest,
+        SkillRevision $revision,
+    ): void {
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
+        $this->request_id = $requestId;
+        $this->input_digest = $inputDigest;
+        $this->skill_id = $revision->skill_id;
+        $this->skill_revision_id = $revision->id;
     }
 
     // ----------[ Queries ]----------

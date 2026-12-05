@@ -213,9 +213,12 @@ final class DomainEventServiceProvider extends EventServiceProvider
      */
     public function discoverEventsWithin(): array
     {
+        $domainFolders = $this->app->make(DomainRegistry::class)->listenerFolders();
+        $coreFolders = $this->coreListenerFolders();
+
         return [
-            ...$this->app->make(DomainRegistry::class)->listenerFolders(),
-            ...$this->coreListenerFolders(),
+            ...$domainFolders,
+            ...$coreFolders,
         ];
     }
 

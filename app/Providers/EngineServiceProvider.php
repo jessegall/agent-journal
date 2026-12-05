@@ -35,15 +35,8 @@ final class EngineServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(AdvisoryEngineLock::class);
-        $this->app->scoped(EngineAccess::class);
-        $this->app->scoped(TickOrigins::class);
-        $this->app->bind(EngineTargetAccess::class, fn (Application $app) => $app->make(EngineAccess::class));
-        // The implementation belongs to a higher area; a Bind attribute here would create a reverse dependency.
-        $this->app->bind(CleanupAdmission::class, fn (Application $app) => $app->make(EngineAccess::class));
-        $this->app->singleton(MonotonicClockContract::class, MonotonicClock::class);
-        $this->app->bind(StopTimesContract::class, StopTimes::class);
-        $this->app->singleton(SleeperContract::class, Sleeper::class);
-        $this->app->singleton(LoopTimeoutContract::class, LoopTimeout::class);
+        $this->bindEngineAccess();
+        $this->bindEngineTiming();
         $this->app->singleton(EngineLoop::class);
         $this->app->singleton(TickCandidates::class);
         $this->app->singleton(FrameBaselines::class);
@@ -54,5 +47,22 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $selfMeasured->add('engine:tick');
         $this->commands([TickCommand::class]);
+    }
+
+    private function bindEngineAccess(): void
+    {
+        $this->app->scoped(EngineAccess::class);
+        $this->app->scoped(TickOrigins::class);
+        $this->app->bind(EngineTargetAccess::class, fn (Application $app) => $app->make(EngineAccess::class));
+        // The implementation belongs to a higher area; a Bind attribute here would create a reverse dependency.
+        $this->app->bind(CleanupAdmission::class, fn (Application $app) => $app->make(EngineAccess::class));
+    }
+
+    private function bindEngineTiming(): void
+    {
+        $this->app->singleton(MonotonicClockContract::class, MonotonicClock::class);
+        $this->app->bind(StopTimesContract::class, StopTimes::class);
+        $this->app->singleton(SleeperContract::class, Sleeper::class);
+        $this->app->singleton(LoopTimeoutContract::class, LoopTimeout::class);
     }
 }

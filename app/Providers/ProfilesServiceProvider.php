@@ -58,14 +58,8 @@ final class ProfilesServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(CommandAdmissionContract::class, CommandAdmissions::class);
-        $this->app->bind(ReadAdmissionContract::class, ReadAdmission::class);
-        $this->app->scoped(CommandPermissionResolverContract::class, CommandPermissionQuery::class);
-        $this->app->bind(OperationNamesContract::class, OperationNames::class);
-        $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
-        $this->app->bind(ProfileRules::class, UnreadProfileRules::class);
-        $this->app->bind(ProfileScripts::class, ProfileRepository::class);
-        $this->app->bindIf(ScriptEditorConversationContribution::class, EmptyScriptEditorConversation::class);
+        $this->bindProfileAdmission();
+        $this->bindProfileReads();
         $this->callAfterResolving(Schedule::class, $this->scheduleIdleEditors(...));
         $this->app->bind(StartProfileAdmissionContract::class, StartProfileAdmission::class);
 
@@ -84,38 +78,9 @@ final class ProfilesServiceProvider extends ServiceProvider
         $systemEntries->allow('idle script editor', AgentPolicy::class);
         $systemEntries->allow('script rehearsal', ProfileAdministrationPolicy::class);
 
-        foreach (BuiltInAuthorizations::ORIENTATION_READS as $read) {
-            $reads->declare($read, ReadEntitlement::named());
-        }
+        $this->declareOrientationReads($reads);
 
-        $policies->register('Core', new PolicyDefinition(
-            ProfileAdministrationPolicy::class,
-            [AccessType::Create, AccessType::Edit],
-        ));
-
-        // A switch's replacement starts as the journal once the old session's stop is proven, on the account the
-        // owner chose when they asked for the switch.
-        foreach ([
-            ProfileAdministrationPolicy::class,
-            AccountPolicy::class,
-        ] as $policy) {
-            $systemEntries->allow('driver switch', $policy);
-        }
-
-        $policies->register('Core', new PolicyDefinition(
-            ProfileDraftPolicy::class,
-            [AccessType::Read, AccessType::Edit, AccessType::Create],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(
-            ProfileCheckPolicy::class,
-            [AccessType::Execute, AccessType::Test],
-        ));
-
-        $policies->register('Core', new PolicyDefinition(
-            AccountPolicy::class,
-            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],
-        ));
+        $this->registerProfilePolicies($policies, $systemEntries);
 
         $this->scopeAccountsToOwner($events);
 
@@ -139,5 +104,60 @@ final class ProfilesServiceProvider extends ServiceProvider
         );
 
         $events->listen('eloquent.booted: '.Account::class, fn () => Account::addGlobalScope($scope));
+    }
+
+    private function bindProfileAdmission(): void
+    {
+        $this->app->bind(CommandAdmissionContract::class, CommandAdmissions::class);
+        $this->app->bind(ReadAdmissionContract::class, ReadAdmission::class);
+        $this->app->scoped(CommandPermissionResolverContract::class, CommandPermissionQuery::class);
+        $this->app->bind(OperationNamesContract::class, OperationNames::class);
+    }
+
+    private function bindProfileReads(): void
+    {
+        $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
+        $this->app->bind(ProfileRules::class, UnreadProfileRules::class);
+        $this->app->bind(ProfileScripts::class, ProfileRepository::class);
+        $this->app->bindIf(ScriptEditorConversationContribution::class, EmptyScriptEditorConversation::class);
+    }
+
+    private function declareOrientationReads(ReadEntitlements $reads): void
+    {
+        foreach (BuiltInAuthorizations::ORIENTATION_READS as $read) {
+            $reads->declare($read, ReadEntitlement::named());
+        }
+    }
+
+    private function registerProfilePolicies(PolicyCatalogue $policies, SystemEntryPolicies $entries): void
+    {
+        $policies->register('Core', new PolicyDefinition(
+            ProfileAdministrationPolicy::class,
+            [AccessType::Create, AccessType::Edit],
+        ));
+
+        // A switch's replacement starts as the journal once the old session's stop is proven, on the account the
+        // owner chose when they asked for the switch.
+        foreach ([
+            ProfileAdministrationPolicy::class,
+            AccountPolicy::class,
+        ] as $policy) {
+            $entries->allow('driver switch', $policy);
+        }
+
+        $policies->register('Core', new PolicyDefinition(
+            ProfileDraftPolicy::class,
+            [AccessType::Read, AccessType::Edit, AccessType::Create],
+        ));
+
+        $policies->register('Core', new PolicyDefinition(
+            ProfileCheckPolicy::class,
+            [AccessType::Execute, AccessType::Test],
+        ));
+
+        $policies->register('Core', new PolicyDefinition(
+            AccountPolicy::class,
+            [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],
+        ));
     }
 }

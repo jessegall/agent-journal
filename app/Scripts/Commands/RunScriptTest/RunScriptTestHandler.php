@@ -6,6 +6,7 @@ namespace App\Scripts\Commands\RunScriptTest;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\ScriptTest\ScriptRecordings;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ScriptEditorBinding;
@@ -33,6 +34,13 @@ final readonly class RunScriptTestHandler implements CommandHandler
         $draft = ProfileDraft::findLockedForProfile($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);
+        $source = $this->sourceFor($draft, $command);
+
+        return $this->queueTest($draft, $snapshot, $command, $source);
+    }
+
+    private function sourceFor(ProfileDraft $draft, RunScriptTestCommand $command): ScriptSource
+    {
         $source = $draft->workingSource();
 
         if ($command->scenario->example !== null) {
@@ -40,6 +48,15 @@ final readonly class RunScriptTestHandler implements CommandHandler
             $source = ScriptSource::from(['text' => $example->source]);
         }
 
+        return $source;
+    }
+
+    private function queueTest(
+        ProfileDraft $draft,
+        ProfileSnapshot $snapshot,
+        RunScriptTestCommand $command,
+        ScriptSource $source,
+    ): ScriptTestRunReceipt {
         $check = $this->checks->check($source);
         $compiled = $check->compiled ?? throw ProfileDraftRefused::invalidScript($command->profile);
         $scenario = $this->recordings->pin($command->scenario);

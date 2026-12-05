@@ -58,11 +58,7 @@ final class ProfileSkill extends JournalModel implements ReadableModel
     public static function create(Profile $profile, SkillKey $key, SkillAccess $access, ActorReference $actor): self
     {
         $profileSkill = new self();
-        $profileSkill->profile_id = $profile->id;
-        $profileSkill->skill_key = $key->key;
-        $profileSkill->access = $access;
-        $profileSkill->actor_type = $actor->type;
-        $profileSkill->actor_id = $actor->id;
+        $profileSkill->prepare($profile, $key, $access, $actor);
         $profileSkill->saveAndAssert();
         $profileSkill->raise(new ProfileSkillAccessChanged($profile->id, $key->key, $access));
 
@@ -98,6 +94,17 @@ final class ProfileSkill extends JournalModel implements ReadableModel
     public function asResource(): ProfileSkillResource
     {
         return ProfileSkillResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(Profile $profile, SkillKey $key, SkillAccess $access, ActorReference $actor): void
+    {
+        $this->profile_id = $profile->id;
+        $this->skill_key = $key->key;
+        $this->access = $access;
+        $this->actor_type = $actor->type;
+        $this->actor_id = $actor->id;
     }
 
     // ----------[ Queries ]----------

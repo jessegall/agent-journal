@@ -99,7 +99,9 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     {
         $compiled = $this->scripts->compiledFor($this->sessionId);
 
-        if (array_diff(array_keys($compiled->handlers), ['STOP']) !== []) {
+        $triggers = array_keys($compiled->handlers);
+
+        if (array_diff($triggers, ['STOP']) !== []) {
             yield new ProfileScriptState(
                 new SessionStart(new StackTarget($this->agentId, $this->sessionId)),
                 $this->scripts,

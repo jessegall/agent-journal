@@ -51,20 +51,10 @@ final class SharingServiceProvider extends ServiceProvider
     {
         $policies->register('Core', new PolicyDefinition(SharingPolicy::class, [AccessType::Create, AccessType::Edit]));
         $policies->register('Core', new PolicyDefinition(ShareRequestPolicy::class, [AccessType::Create]));
-        $gateways->register(TunlerGateway::KEY, TunlerGateway::class);
-        $gateways->register(NgrokGateway::KEY, NgrokGateway::class);
-        SharePageLayout::registerChild(ShareDetailsPage::class);
-        SharePageLayout::registerChild(ShareAuditPage::class);
+        $this->registerCoreGateways($gateways);
+        $this->registerSharePages();
 
-        foreach ($domains->all() as $entry) {
-            $offered = $entry->provided(ShareGatewayProvider::class)
-                ->map(fn (ShareGatewayProvider $domain) => $domain->shareGateways())
-                ->getOrElse([]);
-
-            foreach ($offered as $key => $gatewayClass) {
-                $gateways->register($key, $gatewayClass);
-            }
-        }
+        $this->registerDomainGateways($domains, $gateways);
 
         // Every domain booted first, so the morph map names the link types the share records give.
         $this->app->booted(function () use ($domains): void {
@@ -81,5 +71,30 @@ final class SharingServiceProvider extends ServiceProvider
 
         $this->commands(ProjectCode::in(ProjectCode::consoleCommandFolder(dirname(__DIR__)).'/Sharing', Command::class));
         $this->loadCoreRoutes('sharing/sharing.php');
+    }
+
+    private function registerCoreGateways(ShareGatewayRegistry $gateways): void
+    {
+        $gateways->register(TunlerGateway::KEY, TunlerGateway::class);
+        $gateways->register(NgrokGateway::KEY, NgrokGateway::class);
+    }
+
+    private function registerSharePages(): void
+    {
+        SharePageLayout::registerChild(ShareDetailsPage::class);
+        SharePageLayout::registerChild(ShareAuditPage::class);
+    }
+
+    private function registerDomainGateways(DomainRegistry $domains, ShareGatewayRegistry $gateways): void
+    {
+        foreach ($domains->all() as $entry) {
+            $offered = $entry->provided(ShareGatewayProvider::class)
+                ->map(fn (ShareGatewayProvider $domain) => $domain->shareGateways())
+                ->getOrElse([]);
+
+            foreach ($offered as $key => $gatewayClass) {
+                $gateways->register($key, $gatewayClass);
+            }
+        }
     }
 }

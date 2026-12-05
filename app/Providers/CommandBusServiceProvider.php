@@ -69,36 +69,12 @@ final class CommandBusServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->alias(RequestKey::class, RequestKeyContract::class);
-        $this->app->bind(CallerReceiptsContract::class, CallerReceipts::class);
-        $this->app->bind(CommandEndContract::class, CommandEnd::class);
-        $this->app->bind(OperationResolverContract::class, OperationRepository::class);
-        $this->app->bind(RefusalMapperContract::class, RefusalMapper::class);
-        $this->app->bind(OwnerCommandsContract::class, OwnerCommands::class);
-        $this->app->scoped(AcceptedReceipt::class);
-        $this->app->bindIf(FactStaging::class, DispatcherFactStaging::class);
-        $this->app->singleton(OutsideCommandAllowance::class);
-        $this->app->singleton(OuterTransactionOwner::class);
-        $this->app->singleton(FactCodecs::class);
-        $this->app->scoped(ActiveEventUnits::class);
-        $this->app->bind(RecordCapture::class, EventUnitCapture::class);
-        $this->app->bind(CommandFacts::class, EventUnitLifecycle::class);
-        $this->app->bind(JournalCommandsContract::class, JournalCommands::class);
-        $this->app->bind(UnitOfWork::class, EventUnitLifecycle::class);
-        $this->app->scoped(Publication::class);
-        $this->app->scoped(CommittedListenerFailuresContract::class, CommittedListenerFailures::class);
+        $this->bindReceiptsAndRefusals();
+        $this->bindFactDelivery();
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
         $this->app->alias(CommandStops::class, CommandStopsContract::class);
 
-        $this->app->scoped(LaravelCommandBus::class, $this->commandBus(...));
-
-        $this->app->alias(LaravelCommandBus::class, CommandBus::class);
-        $this->app->alias(LaravelCommandBus::class, GuardedCommandBus::class);
-
-        $this->app->singleton(
-            TrustedChildren::class,
-            fn ($app) => TrustedChildren::checked(CoreCommands::trustedChildren(), $app->make(CommandRegistry::class)),
-        );
+        $this->bindCommandBus();
     }
 
     /**
@@ -148,5 +124,44 @@ final class CommandBusServiceProvider extends ServiceProvider
             ->withoutOverlapping();
 
         $schedule->command('model:prune', ['--model' => [PendingFactDelivery::class]])->daily();
+    }
+
+    private function bindReceiptsAndRefusals(): void
+    {
+        $this->app->alias(RequestKey::class, RequestKeyContract::class);
+        $this->app->bind(CallerReceiptsContract::class, CallerReceipts::class);
+        $this->app->bind(CommandEndContract::class, CommandEnd::class);
+        $this->app->bind(OperationResolverContract::class, OperationRepository::class);
+        $this->app->bind(RefusalMapperContract::class, RefusalMapper::class);
+        $this->app->bind(OwnerCommandsContract::class, OwnerCommands::class);
+        $this->app->scoped(AcceptedReceipt::class);
+    }
+
+    private function bindFactDelivery(): void
+    {
+        $this->app->bindIf(FactStaging::class, DispatcherFactStaging::class);
+        $this->app->singleton(OutsideCommandAllowance::class);
+        $this->app->singleton(OuterTransactionOwner::class);
+        $this->app->singleton(FactCodecs::class);
+        $this->app->scoped(ActiveEventUnits::class);
+        $this->app->bind(RecordCapture::class, EventUnitCapture::class);
+        $this->app->bind(CommandFacts::class, EventUnitLifecycle::class);
+        $this->app->bind(JournalCommandsContract::class, JournalCommands::class);
+        $this->app->bind(UnitOfWork::class, EventUnitLifecycle::class);
+        $this->app->scoped(Publication::class);
+        $this->app->scoped(CommittedListenerFailuresContract::class, CommittedListenerFailures::class);
+    }
+
+    private function bindCommandBus(): void
+    {
+        $this->app->scoped(LaravelCommandBus::class, $this->commandBus(...));
+
+        $this->app->alias(LaravelCommandBus::class, CommandBus::class);
+        $this->app->alias(LaravelCommandBus::class, GuardedCommandBus::class);
+
+        $this->app->singleton(
+            TrustedChildren::class,
+            fn ($app) => TrustedChildren::checked(CoreCommands::trustedChildren(), $app->make(CommandRegistry::class)),
+        );
     }
 }

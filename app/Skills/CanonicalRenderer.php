@@ -36,37 +36,12 @@ final readonly class CanonicalRenderer
         $this->checkSections($key, $sections);
         $this->assertValidDescription($key, $skill->description());
 
-        $frontMatter = rtrim(Yaml::dump(['name' => $key->key, 'description' => $skill->description()]), "\n");
+        $markdown = $this->markdown($skill, $key, $sections, $owner);
 
-        $sectionTexts = array_map(fn (SkillSection $section) => <<<SECTION
+        $this->assertValidMarkdown($key, $markdown);
+        $digest = hash('sha256', $markdown);
 
-
-            ## {$section->heading}
-
-            {$this->bodyOf($section, $owner)}
-            SECTION, $sections);
-
-        $body = implode('', $sectionTexts);
-
-        $page = <<<MARKDOWN
-            ---
-            {$frontMatter}
-            ---
-
-            # {$skill->name()}{$body}
-            MARKDOWN;
-
-        $markdown = rtrim(str_replace(["\r\n", "\r"], "\n", $page), "\n")."\n";
-
-        if (! mb_check_encoding($markdown, 'UTF-8')) {
-            throw SkillDeclarationInvalid::encoding($key->key);
-        }
-
-        if (strlen($markdown) > self::MOST_BYTES) {
-            throw SkillDeclarationInvalid::tooLarge($key->key, self::MOST_BYTES);
-        }
-
-        return new RenderedSkill($key, $markdown, hash('sha256', $markdown));
+        return new RenderedSkill($key, $markdown, $digest);
     }
 
     /**
@@ -103,5 +78,45 @@ final readonly class CanonicalRenderer
     private function bodyOf(SkillSection $section, SkillOwner $owner): string
     {
         return trim(str_replace(["\r\n", "\r"], "\n", $section->body($this->pieces, $owner)), "\n");
+    }
+
+    /** @param list<SkillSection> $sections */
+    private function markdown(Skill $skill, SkillKey $key, array $sections, SkillOwner $owner): string
+    {
+        $header = Yaml::dump(['name' => $key->key, 'description' => $skill->description()]);
+        $frontMatter = rtrim($header, "\n");
+
+        $sectionTexts = array_map(fn (SkillSection $section) => <<<SECTION
+
+
+            ## {$section->heading}
+
+            {$this->bodyOf($section, $owner)}
+            SECTION, $sections);
+
+        $body = implode('', $sectionTexts);
+
+        $page = <<<MARKDOWN
+            ---
+            {$frontMatter}
+            ---
+
+            # {$skill->name()}{$body}
+            MARKDOWN;
+
+        $normalised = str_replace(["\r\n", "\r"], "\n", $page);
+
+        return rtrim($normalised, "\n")."\n";
+    }
+
+    private function assertValidMarkdown(SkillKey $key, string $markdown): void
+    {
+        if (! mb_check_encoding($markdown, 'UTF-8')) {
+            throw SkillDeclarationInvalid::encoding($key->key);
+        }
+
+        if (strlen($markdown) > self::MOST_BYTES) {
+            throw SkillDeclarationInvalid::tooLarge($key->key, self::MOST_BYTES);
+        }
     }
 }

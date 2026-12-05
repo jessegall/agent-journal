@@ -55,11 +55,7 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
     public static function create(ProjectExportAttempt $attempt, Project $project): self
     {
         $folder = new self();
-        $folder->belongTo($attempt->actor());
-        $folder->project_id = $project->id;
-        $folder->host_machine_name = (string) $attempt->host_machine_name;
-        $folder->path = (string) $attempt->reported_path;
-        $folder->key_digest = $attempt->folder_key_digest;
+        $folder->prepare($attempt, $project);
         $folder->saveAndAssert();
         $connected = new HostMachineFolderConnected($folder->id, $project->id, CarbonImmutable::now());
         $folder->raise($connected);
@@ -81,6 +77,17 @@ final class HostMachineFolder extends JournalModel implements ReadableModel
         $this->removed_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new HostMachineFolderRemoved($this->id, $this->project_id, $this->removed_at));
+    }
+
+    // ----------[ Internals ]----------
+
+    private function prepare(ProjectExportAttempt $attempt, Project $project): void
+    {
+        $this->belongTo($attempt->actor());
+        $this->project_id = $project->id;
+        $this->host_machine_name = (string) $attempt->host_machine_name;
+        $this->path = (string) $attempt->reported_path;
+        $this->key_digest = $attempt->folder_key_digest;
     }
 
     // ----------[ Queries ]----------

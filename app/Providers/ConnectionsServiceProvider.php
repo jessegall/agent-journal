@@ -44,15 +44,8 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(ProjectChoicesContract::class, ProjectChoices::class);
-        $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckouts::class);
-        $this->app->scoped(ProjectsResolver::class);
-        $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
-        $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
-        $this->app->bind(ProjectRowLabelContract::class, ProjectItemLabel::class);
-        $this->app->bindIf(RepositoryAccounts::class, NoRepositoryAccounts::class);
-        $this->app->bind(AgentProjects::class, AgentProjectService::class);
-        $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
+        $this->bindProjectAccess();
+        $this->bindProjectPresentation();
         $this->callAfterResolving(Schedule::class, $this->scheduleAttemptPruning(...));
     }
 
@@ -72,5 +65,22 @@ final class ConnectionsServiceProvider extends ServiceProvider
             ConnectionsPolicy::class,
             [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],
         ));
+    }
+
+    private function bindProjectAccess(): void
+    {
+        $this->app->bind(ProjectChoicesContract::class, ProjectChoices::class);
+        $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckouts::class);
+        $this->app->scoped(ProjectsResolver::class);
+        $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
+        $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
+    }
+
+    private function bindProjectPresentation(): void
+    {
+        $this->app->bind(ProjectRowLabelContract::class, ProjectItemLabel::class);
+        $this->app->bindIf(RepositoryAccounts::class, NoRepositoryAccounts::class);
+        $this->app->bind(AgentProjects::class, AgentProjectService::class);
+        $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
     }
 }

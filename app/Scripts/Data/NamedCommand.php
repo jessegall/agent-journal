@@ -37,31 +37,7 @@ final class NamedCommand extends ScriptOperand
             throw ProfileDraftRefused::invalidCommand($key);
         }
 
-        $executable = $definition['executable'] ?? null;
-        $arguments = $definition['arguments'] ?? null;
-        $folder = $definition['directory'] ?? null;
-        $effects = $definition['effects'] ?? null;
-        $timeout = $definition['timeout_seconds'] ?? null;
-
-        if (! is_string($executable) || ! str_starts_with($executable, '/') || str_contains($executable, "\0")
-            || ! is_array($arguments) || ! array_is_list($arguments) || count($arguments) > 128
-            || self::hasNonArgument($arguments)
-            || $folder !== CommandFolder::Workspace->value
-            || ! is_array($effects) || ! array_is_list($effects) || $effects === []
-            || ! is_int($timeout) || $timeout < 1 || $timeout > 3600) {
-            throw ProfileDraftRefused::invalidCommand($key);
-        }
-
-        $commandEffects = array_map(fn (mixed $effect) => self::effectOf($key, $effect), $effects);
-
-        return new self(
-            $key,
-            $executable,
-            $arguments,
-            CommandFolder::Workspace,
-            $commandEffects,
-            $timeout,
-        );
+        return self::checkedDefinition($key, $definition);
     }
 
     private static function isArgument(mixed $argument): bool
@@ -97,5 +73,35 @@ final class NamedCommand extends ScriptOperand
     private static function hasNonArgument(mixed $arguments): bool
     {
         return array_any($arguments, fn (mixed $argument) => ! self::isArgument($argument));
+    }
+
+    /** @param array<array-key, mixed> $definition */
+    private static function checkedDefinition(string $key, array $definition): self
+    {
+        $executable = $definition['executable'] ?? null;
+        $arguments = $definition['arguments'] ?? null;
+        $folder = $definition['directory'] ?? null;
+        $effects = $definition['effects'] ?? null;
+        $timeout = $definition['timeout_seconds'] ?? null;
+
+        if (! is_string($executable) || ! str_starts_with($executable, '/') || str_contains($executable, "\0")
+            || ! is_array($arguments) || ! array_is_list($arguments) || count($arguments) > 128
+            || self::hasNonArgument($arguments)
+            || $folder !== CommandFolder::Workspace->value
+            || ! is_array($effects) || ! array_is_list($effects) || $effects === []
+            || ! is_int($timeout) || $timeout < 1 || $timeout > 3600) {
+            throw ProfileDraftRefused::invalidCommand($key);
+        }
+
+        $commandEffects = array_map(fn (mixed $effect) => self::effectOf($key, $effect), $effects);
+
+        return new self(
+            $key,
+            $executable,
+            $arguments,
+            CommandFolder::Workspace,
+            $commandEffects,
+            $timeout,
+        );
     }
 }

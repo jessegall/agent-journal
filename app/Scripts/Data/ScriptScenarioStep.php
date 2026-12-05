@@ -45,7 +45,9 @@ final class ScriptScenarioStep extends Data
      */
     public function payloadFields(): array
     {
-        if (! str_starts_with(ltrim($this->payload), '{') || ! json_validate($this->payload)) {
+        $payload = ltrim($this->payload);
+
+        if (! str_starts_with($payload, '{') || ! json_validate($this->payload)) {
             throw ProfileDraftRefused::invalidScenario();
         }
 
@@ -55,7 +57,9 @@ final class ScriptScenarioStep extends Data
             throw ProfileDraftRefused::invalidScenario();
         }
 
-        if (array_filter(array_keys($fields), is_int(...)) !== []) {
+        $keys = array_keys($fields);
+
+        if (array_filter($keys, is_int(...)) !== []) {
             throw ProfileDraftRefused::invalidScenario();
         }
 

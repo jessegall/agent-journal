@@ -67,7 +67,9 @@ final class TurnOriginReceipt extends JournalModel implements ReadableModel
     {
         $found = self::query()->forOrigins($turn, $keys)->limit(count($keys))->pluck('origin_key')->all();
 
-        return array_values(array_map(strval(...), $found));
+        $origins = array_map(strval(...), $found);
+
+        return array_values($origins);
     }
 
     // ----------[ Scopes ]----------

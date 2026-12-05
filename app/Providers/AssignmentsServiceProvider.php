@@ -52,23 +52,9 @@ final class AssignmentsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(AssignmentRegistry::class);
-        $this->app->bindIf(AutoAssignmentAccess::class, DenyAllAutoAssignmentAccess::class);
-        $this->app->bind(AssignmentRegistration::class, AssignmentRegistry::class);
-        $this->app->bind(AssignmentProviders::class, AssignmentRegistry::class);
-        $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
-        $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
-        $this->app->scoped(AssignmentWriter::class, StoredAssignmentWriter::class);
-        $this->app->scoped(CleanupAssignmentWriter::class, StoredAssignmentWriter::class);
-        $this->app->scoped(AssigneeLocksContract::class, AssigneeLocks::class);
-        $this->app->scoped(AssignmentAdmissionService::class);
-        $this->app->scoped(AssignmentResolverContract::class, AssignmentRepository::class);
-        $this->app->scoped(AssigneeResolverContract::class, ActorNameReader::class);
-        $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
-        $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkQuery::class);
-        $this->app->scoped(AutoAssignmentRepositoryContract::class, AutoAssignmentRepository::class);
-        $this->app->scoped(AssignmentCapacity::class);
-        $this->app->scoped(AutoAssignmentRepository::class);
+        $this->bindRegistration();
+        $this->bindAssignmentWrites();
+        $this->bindAssignmentReads();
     }
 
     public function boot(PolicyCatalogue $policies, ReadEntitlements $reads): void
@@ -95,5 +81,34 @@ final class AssignmentsServiceProvider extends ServiceProvider
             $registry->checkRecordModels($this->app->make(LinkTypeRegistry::class));
             $registry->checkCandidates();
         });
+    }
+
+    private function bindRegistration(): void
+    {
+        $this->app->singleton(AssignmentRegistry::class);
+        $this->app->bindIf(AutoAssignmentAccess::class, DenyAllAutoAssignmentAccess::class);
+        $this->app->bind(AssignmentRegistration::class, AssignmentRegistry::class);
+        $this->app->bind(AssignmentProviders::class, AssignmentRegistry::class);
+    }
+
+    private function bindAssignmentWrites(): void
+    {
+        $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
+        $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
+        $this->app->scoped(AssignmentWriter::class, StoredAssignmentWriter::class);
+        $this->app->scoped(CleanupAssignmentWriter::class, StoredAssignmentWriter::class);
+        $this->app->scoped(AssigneeLocksContract::class, AssigneeLocks::class);
+        $this->app->scoped(AssignmentAdmissionService::class);
+    }
+
+    private function bindAssignmentReads(): void
+    {
+        $this->app->scoped(AssignmentResolverContract::class, AssignmentRepository::class);
+        $this->app->scoped(AssigneeResolverContract::class, ActorNameReader::class);
+        $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
+        $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkQuery::class);
+        $this->app->scoped(AutoAssignmentRepositoryContract::class, AutoAssignmentRepository::class);
+        $this->app->scoped(AssignmentCapacity::class);
+        $this->app->scoped(AutoAssignmentRepository::class);
     }
 }

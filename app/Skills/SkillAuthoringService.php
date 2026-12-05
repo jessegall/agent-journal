@@ -96,18 +96,14 @@ final readonly class SkillAuthoringService
     public function sectionsOf(string $bodyOption): array
     {
         $text = MarkdownText::body(self::bodyOf($bodyOption));
-        $headings = array_values(array_filter($text->sections, fn ($section) => $section->level > 0));
+        $sections = array_filter($text->sections, fn (Section $section) => $section->level > 0);
+        $headings = array_values($sections);
 
         if ($headings === []) {
             return [new SectionDraft('instructions', 'Instructions', trim($text->text, "\n"))];
         }
 
-        $top = min(array_map(fn ($section) => $section->level, $headings));
-
-        $topSections = array_filter($headings, fn (Section $section) => $section->level === $top);
-        $drafts = array_map(fn (Section $section) => self::sectionDraftOf($section, $text), $topSections);
-
-        return array_values($drafts);
+        return self::draftTopSections($text, $headings);
     }
 
     private static function sectionDraftOf(Section $section, MarkdownText $text): SectionDraft
@@ -149,10 +145,12 @@ final readonly class SkillAuthoringService
         $children = [];
 
         foreach ($named as $type => $audienceMembers) {
+            $unique = array_unique($audienceMembers);
+
             $children[] = [
                 'type' => $type,
                 'version' => 1,
-                'keys' => array_values(array_unique($audienceMembers)),
+                'keys' => array_values($unique),
             ];
         }
 
@@ -287,5 +285,20 @@ final readonly class SkillAuthoringService
         }
 
         return $text->lines($section->firstLine + 1, $section->lastLine);
+    }
+
+    /**
+     * @param  list<Section>  $headings
+     * @return list<SectionDraft>
+     */
+    private static function draftTopSections(MarkdownText $text, array $headings): array
+    {
+        $levels = array_map(fn (Section $section) => $section->level, $headings);
+        $top = min($levels);
+
+        $topSections = array_filter($headings, fn (Section $section) => $section->level === $top);
+        $drafts = array_map(fn (Section $section) => self::sectionDraftOf($section, $text), $topSections);
+
+        return array_values($drafts);
     }
 }

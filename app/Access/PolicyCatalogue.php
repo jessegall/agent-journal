@@ -53,30 +53,8 @@ final class PolicyCatalogue implements PolicyCatalogueContract
     public function register(string $owner, PolicyDefinition $definition): void
     {
         $model = $definition->model();
-        $modelOwner = $this->modelOwners->find($model)->getOrElse($owner);
-
-        if ($modelOwner !== $owner) {
-            throw PolicyDefinitionConflict::forModel($model, $modelOwner, $owner);
-        }
-
-        $registered = $this->byPolicy->find($definition->policy);
-
-        if ($registered->isDefined()) {
-            throw PolicyDefinitionConflict::forPolicy($definition->policy, $registered->get()[0], $owner);
-        }
-
         $name = class_basename($definition->policy);
-        $sameName = $this->byName->find($name);
-
-        if ($sameName->isDefined()) {
-            throw PolicyDefinitionConflict::forName($name, $sameName->get(), $definition->policy);
-        }
-
-        $recordPolicy = $this->recordPolicies->find($model);
-
-        if ($definition->isRecord() && $recordPolicy->isDefined()) {
-            throw PolicyDefinitionConflict::forRecordPolicy($model, $recordPolicy->get(), $definition->policy);
-        }
+        $this->assertCanRegister($owner, $definition, $name);
 
         $this->modelOwners->put($model, $owner);
 
@@ -114,7 +92,7 @@ final class PolicyCatalogue implements PolicyCatalogueContract
 
     public function definitions(): array
     {
-        return array_values(array_map(fn (array $entry): PolicyDefinition => $entry[1], $this->byPolicy->all()));
+        return $this->policiesOf($this->byPolicy->all());
     }
 
     public function grantable(): array
@@ -126,7 +104,7 @@ final class PolicyCatalogue implements PolicyCatalogueContract
             fn (array $entry): bool => $availability->isEnabled($entry[0]),
         );
 
-        return array_values(array_map(fn (array $entry): PolicyDefinition => $entry[1], $grantable));
+        return $this->policiesOf($grantable);
     }
 
     /**
@@ -144,5 +122,44 @@ final class PolicyCatalogue implements PolicyCatalogueContract
         }
 
         return $entry;
+    }
+
+    private function assertCanRegister(string $owner, PolicyDefinition $definition, string $name): void
+    {
+        $model = $definition->model();
+        $modelOwner = $this->modelOwners->find($model)->getOrElse($owner);
+
+        if ($modelOwner !== $owner) {
+            throw PolicyDefinitionConflict::forModel($model, $modelOwner, $owner);
+        }
+
+        $registered = $this->byPolicy->find($definition->policy);
+
+        if ($registered->isDefined()) {
+            throw PolicyDefinitionConflict::forPolicy($definition->policy, $registered->get()[0], $owner);
+        }
+
+        $sameName = $this->byName->find($name);
+
+        if ($sameName->isDefined()) {
+            throw PolicyDefinitionConflict::forName($name, $sameName->get(), $definition->policy);
+        }
+
+        $recordPolicy = $this->recordPolicies->find($model);
+
+        if ($definition->isRecord() && $recordPolicy->isDefined()) {
+            throw PolicyDefinitionConflict::forRecordPolicy($model, $recordPolicy->get(), $definition->policy);
+        }
+    }
+
+    /**
+     * @param  array<array{string, PolicyDefinition}>  $entries
+     * @return list<PolicyDefinition>
+     */
+    private function policiesOf(array $entries): array
+    {
+        $definitions = array_map(fn (array $entry): PolicyDefinition => $entry[1], $entries);
+
+        return array_values($definitions);
     }
 }

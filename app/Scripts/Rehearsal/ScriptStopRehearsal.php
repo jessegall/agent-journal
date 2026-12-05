@@ -6,6 +6,7 @@ namespace App\Scripts\Rehearsal;
 
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Data\ScriptStageEffect;
 use App\Scripts\Dtos\RunContext;
 use App\Scripts\Enums\ScriptEffectType;
@@ -27,6 +28,16 @@ final readonly class ScriptStopRehearsal
             return $passed;
         }
 
+        return $this->rehearse($script, $handler, $execution, $trace, $passed);
+    }
+
+    private function rehearse(
+        CompiledScript $script,
+        ScriptHandler $handler,
+        RecordedScriptExecution $execution,
+        ScriptTrace $trace,
+        StepOutcome $passed,
+    ): StepOutcome {
         $next = $handler->entry;
         $trace->start('STOP', $next);
         $outcome = $passed;

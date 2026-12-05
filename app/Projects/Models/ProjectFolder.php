@@ -112,13 +112,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
             return;
         }
 
-        $this->source_identity = $identity;
-        $this->diagnostic = null;
-        $this->allows_direct_write = $writeDiagnostic === null;
-        $this->write_diagnostic = $writeDiagnostic;
-        $this->allows_worktrees = $worktreeDiagnostic === null;
-        $this->worktree_diagnostic = $worktreeDiagnostic;
-        $this->status = ProjectFolderStatus::Ready;
+        $this->markVerified($identity, $writeDiagnostic, $worktreeDiagnostic);
         $this->saveAndAssert();
         $this->raise(new ProjectFolderPrepared($this->project_id, CarbonImmutable::now()));
     }
@@ -253,6 +247,19 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         if ($mode === WorkspaceMode::Worktree && ! $this->allows_worktrees) {
             throw ProjectFolderRefused::worktreesNotOffered((string) $this->worktree_diagnostic);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function markVerified(string $identity, string|null $writeDiagnostic, string|null $worktreeDiagnostic): void
+    {
+        $this->source_identity = $identity;
+        $this->diagnostic = null;
+        $this->allows_direct_write = $writeDiagnostic === null;
+        $this->write_diagnostic = $writeDiagnostic;
+        $this->allows_worktrees = $worktreeDiagnostic === null;
+        $this->worktree_diagnostic = $worktreeDiagnostic;
+        $this->status = ProjectFolderStatus::Ready;
     }
 
     // ----------[ Queries ]----------
