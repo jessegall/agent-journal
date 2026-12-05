@@ -13,7 +13,7 @@ import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { router } from "@inertiajs/vue3";
 import type {
     ModelTier,
-    ProfileDetail,
+    ProfilePageTargetData,
     ProfileDriverDefault,
     ProfileSettingsData,
     ProfileSettingsEditorData,
@@ -28,7 +28,7 @@ import ProfileGrantSettings from "./ProfileGrantSettings.vue";
 import ProfileSkillSettings from "./ProfileSkillSettings.vue";
 
 const props = defineProps<{
-    profile: ProfileDetail;
+    profile: ProfilePageTargetData;
     editor: ProfileSettingsEditorData;
     skills?: ProfileSkills;
     texts: Record<string, string>;

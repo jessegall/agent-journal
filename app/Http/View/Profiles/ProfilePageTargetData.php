@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * works under and its scripts; a retired profile says only that.
  */
 #[TypeScript]
-final class ProfileDetail extends Data
+final class ProfilePageTargetData extends Data
 {
     public function __construct(
         public readonly string $key,

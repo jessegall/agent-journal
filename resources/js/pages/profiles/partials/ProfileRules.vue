@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingRow from "@components/display/SettingRow.vue";
-import type { ProfileDetail } from "@shared/CoreTypes";
+import type { ProfilePageTargetData } from "@shared/CoreTypes";
 
-defineProps<{ profile: ProfileDetail; texts: Record<string, string> }>();
+defineProps<{ profile: ProfilePageTargetData; texts: Record<string, string> }>();
 </script>
 
 <template>

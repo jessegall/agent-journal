@@ -1,75 +1,75 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::index
+* @see domain/Rules/src/Http/Controllers/RulesController.php:18
 * @route '/rules'
 */
-const RulesController20e331f1c1a0df463f86305a40b59f54 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RulesController20e331f1c1a0df463f86305a40b59f54.url(options),
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
     method: 'get',
 })
 
-RulesController20e331f1c1a0df463f86305a40b59f54.definition = {
+index.definition = {
     methods: ["get","head"],
     url: '/rules',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::index
+* @see domain/Rules/src/Http/Controllers/RulesController.php:18
 * @route '/rules'
 */
-RulesController20e331f1c1a0df463f86305a40b59f54.url = (options?: RouteQueryOptions) => {
-    return RulesController20e331f1c1a0df463f86305a40b59f54.definition.url + queryParams(options)
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
 }
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::index
+* @see domain/Rules/src/Http/Controllers/RulesController.php:18
 * @route '/rules'
 */
-RulesController20e331f1c1a0df463f86305a40b59f54.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RulesController20e331f1c1a0df463f86305a40b59f54.url(options),
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::index
+* @see domain/Rules/src/Http/Controllers/RulesController.php:18
 * @route '/rules'
 */
-RulesController20e331f1c1a0df463f86305a40b59f54.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RulesController20e331f1c1a0df463f86305a40b59f54.url(options),
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::index
+* @see domain/Rules/src/Http/Controllers/RulesController.php:18
 * @route '/rules'
 */
-const RulesController20e331f1c1a0df463f86305a40b59f54Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: RulesController20e331f1c1a0df463f86305a40b59f54.url(options),
+const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::index
+* @see domain/Rules/src/Http/Controllers/RulesController.php:18
 * @route '/rules'
 */
-RulesController20e331f1c1a0df463f86305a40b59f54Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: RulesController20e331f1c1a0df463f86305a40b59f54.url(options),
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::index
+* @see domain/Rules/src/Http/Controllers/RulesController.php:18
 * @route '/rules'
 */
-RulesController20e331f1c1a0df463f86305a40b59f54Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: RulesController20e331f1c1a0df463f86305a40b59f54.url({
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -78,28 +78,29 @@ RulesController20e331f1c1a0df463f86305a40b59f54Form.head = (options?: RouteQuery
     method: 'get',
 })
 
-RulesController20e331f1c1a0df463f86305a40b59f54.form = RulesController20e331f1c1a0df463f86305a40b59f54Form
+index.form = indexForm
+
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::rule
+* @see domain/Rules/src/Http/Controllers/RulesController.php:23
 * @route '/rules/{rule}'
 */
-const RulesControllerccda14571d197a94a30496bf413fa222 = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RulesControllerccda14571d197a94a30496bf413fa222.url(args, options),
+export const rule = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: rule.url(args, options),
     method: 'get',
 })
 
-RulesControllerccda14571d197a94a30496bf413fa222.definition = {
+rule.definition = {
     methods: ["get","head"],
     url: '/rules/{rule}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::rule
+* @see domain/Rules/src/Http/Controllers/RulesController.php:23
 * @route '/rules/{rule}'
 */
-RulesControllerccda14571d197a94a30496bf413fa222.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
+rule.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { rule: args }
     }
@@ -116,58 +117,58 @@ RulesControllerccda14571d197a94a30496bf413fa222.url = (args: { rule: string | nu
         rule: args.rule,
     }
 
-    return RulesControllerccda14571d197a94a30496bf413fa222.definition.url
+    return rule.definition.url
             .replace('{rule}', parsedArgs.rule.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::rule
+* @see domain/Rules/src/Http/Controllers/RulesController.php:23
 * @route '/rules/{rule}'
 */
-RulesControllerccda14571d197a94a30496bf413fa222.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RulesControllerccda14571d197a94a30496bf413fa222.url(args, options),
+rule.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: rule.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::rule
+* @see domain/Rules/src/Http/Controllers/RulesController.php:23
 * @route '/rules/{rule}'
 */
-RulesControllerccda14571d197a94a30496bf413fa222.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RulesControllerccda14571d197a94a30496bf413fa222.url(args, options),
+rule.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: rule.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::rule
+* @see domain/Rules/src/Http/Controllers/RulesController.php:23
 * @route '/rules/{rule}'
 */
-const RulesControllerccda14571d197a94a30496bf413fa222Form = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: RulesControllerccda14571d197a94a30496bf413fa222.url(args, options),
+const ruleForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: rule.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::rule
+* @see domain/Rules/src/Http/Controllers/RulesController.php:23
 * @route '/rules/{rule}'
 */
-RulesControllerccda14571d197a94a30496bf413fa222Form.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: RulesControllerccda14571d197a94a30496bf413fa222.url(args, options),
+ruleForm.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: rule.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Rules\Http\Controllers\RulesController::__invoke
-* @see domain/Rules/src/Http/Controllers/RulesController.php:16
+* @see \Domain\Rules\Http\Controllers\RulesController::rule
+* @see domain/Rules/src/Http/Controllers/RulesController.php:23
 * @route '/rules/{rule}'
 */
-RulesControllerccda14571d197a94a30496bf413fa222Form.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: RulesControllerccda14571d197a94a30496bf413fa222.url(args, {
+ruleForm.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: rule.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -176,17 +177,8 @@ RulesControllerccda14571d197a94a30496bf413fa222Form.head = (args: { rule: string
     method: 'get',
 })
 
-RulesControllerccda14571d197a94a30496bf413fa222.form = RulesControllerccda14571d197a94a30496bf413fa222Form
+rule.form = ruleForm
 
-/**
-* Multiple routes resolve to \Domain\Rules\Http\Controllers\RulesController::RulesController, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `RulesController['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
-*/
-const RulesController = {
-    '/rules': RulesController20e331f1c1a0df463f86305a40b59f54,
-    '/rules/{rule}': RulesControllerccda14571d197a94a30496bf413fa222,
-}
+const RulesController = { index, rule }
 
 export default RulesController

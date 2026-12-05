@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import EmptyState from "@components/feedback/EmptyState.vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { RulesPage } from "@generated/types/rules";
-import RuleReader from "./partials/RuleReader.vue";
+import type { ListPageLayoutData } from "@shared/CoreTypes";
 
 /**
- * The rules, as the page object lays them out, and the one chosen read beside the list.
+ * Every Rules page: the rules, and beside them what the page names for its slot, such as one rule's page.
  */
-defineProps<RulesPage>();
+defineOptions({ inheritAttrs: false });
+defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(selected || missing)" data-rules>
-        <template v-if="selected" #reader><RuleReader :rule="selected" /></template>
-        <template v-else-if="missing" #reader>
-            <EmptyState :icon="missing.icon" :title="missing.title" :text="missing.text" />
-        </template>
-    </ListPageLayout>
+    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs, layout }" data-rules />
 </template>

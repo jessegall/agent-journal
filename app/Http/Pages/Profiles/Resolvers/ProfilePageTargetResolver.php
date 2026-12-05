@@ -6,19 +6,18 @@ namespace App\Http\Pages\Profiles\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
-use App\Http\View\Profiles\ProfileDetail;
+use App\Http\View\Profiles\ProfilePageTargetData;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Contracts\ProfileRules;
-use Spatie\LaravelData\Optional;
 
 /**
  * The profile the Profiles page's address names, read in full: its kind, the work it does, its preferred driver, how many run, its rules and script; a retired one says only that. None while the page names none.
  *
- * @extends Resolver<ProfileDetail|Optional>
+ * @extends Resolver<ProfilePageTargetData>
  */
-final class ProfileDetailResolver extends Resolver
+final class ProfilePageTargetResolver extends Resolver
 {
     public function __construct(
         private readonly ProfilesRequest $request,
@@ -26,17 +25,13 @@ final class ProfileDetailResolver extends Resolver
         private readonly ProfileRules $rules,
     ) {}
 
-    public function resolve(): ProfileDetail|Optional
+    public function resolve(): ProfilePageTargetData
     {
-        if (! $this->request->isShowingOne()) {
-            return Optional::create();
-        }
-
         $key = $this->request->targetProfileKey();
         $profile = Profile::findByKey($key);
 
         if ($profile->isRetired()) {
-            return ProfileDetail::retired($profile->key, $profile->label, $profile->description);
+            return ProfilePageTargetData::retired($profile->key, $profile->label, $profile->description);
         }
 
         $snapshot = $this->profiles->snapshotFor($key);
@@ -46,7 +41,7 @@ final class ProfileDetailResolver extends Resolver
         $tierDescription = $snapshot->preferredTier->description();
         $rules = $this->rules->of($key);
 
-        return new ProfileDetail(
+        return new ProfilePageTargetData(
             key: $profile->key,
             label: $profile->label,
             description: $profile->description,

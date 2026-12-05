@@ -12,23 +12,18 @@ use App\Http\View\Skills\SkillRows;
 use App\Profiles\Models\Profile;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
-use Spatie\LaravelData\Optional;
 
 /**
- * The skills the shown profile's agents get, Access unless set otherwise, and those set to No access, which Add a skill offers; none while the page names no profile.
+ * The skills the shown profile's agents get, Access unless set otherwise, and those set to No access, which Add a skill offers.
  *
- * @extends Resolver<ProfileSkills|Optional>
+ * @extends Resolver<ProfileSkills>
  */
 final class ProfileSkillsResolver extends Resolver
 {
     public function __construct(private readonly ProfilesRequest $request, private readonly SkillRows $skillRows) {}
 
-    public function resolve(): ProfileSkills|Optional
+    public function resolve(): ProfileSkills
     {
-        if (! $this->request->isShowingOne()) {
-            return Optional::create();
-        }
-
         $accesses = ProfileSkill::resolveAccessesOf(Profile::findByKey($this->request->targetProfileKey())->id);
         $given = [];
         $addable = [];

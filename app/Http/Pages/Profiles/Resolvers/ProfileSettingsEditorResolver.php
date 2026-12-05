@@ -27,7 +27,7 @@ final class ProfileSettingsEditorResolver extends Resolver
 
     public function resolve(): ProfileSettingsEditorData|Optional
     {
-        if (! $this->request->isShowingOne() || ! $this->canEditProfiles()) {
+        if (! $this->canEditProfiles()) {
             return Optional::create();
         }
 

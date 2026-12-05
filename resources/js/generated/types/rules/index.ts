@@ -1,4 +1,4 @@
-import { PageNoticeData, ListPageLayoutData, ReaderPage } from '../core';
+import { ListPageLayoutData, ReaderPage } from '../core';
 export type RuleList = {
 readonly rules: RuleView[],
 readonly page: number,
@@ -20,6 +20,10 @@ readonly proposerId: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type RuleShowPage = {
+target?: RuleView,
+layout: ListPageLayoutData,
+};
 export type RuleStatus = 'proposed' | 'active' | 'denied' | 'removed';
 export type RuleView = {
 reader: ReaderPage,
@@ -29,8 +33,9 @@ readonly text: string,
 readonly status: RuleStatus,
 readonly canReview: boolean,
 };
+export type RulesIndexPage = {
+layout: ListPageLayoutData,
+};
 export type RulesPage = {
-readonly selected?: RuleView,
-readonly missing?: PageNoticeData,
 layout: ListPageLayoutData,
 };

@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Web\TargetFormRequest;
 use App\Profiles\Data\ProfileKey;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The Profiles page's route: the profile read beside the list, named by its key, or none on the list's own address.
+ * A profile's page route: the profile read beside the list, named by its key.
  */
-final class ProfilesRequest extends FormRequest
+final class ProfilesRequest extends TargetFormRequest
 {
-    use ReadsRouteValue;
+    protected function targetParameter(): string
+    {
+        return 'profile';
+    }
 
     /**
      * @return array<string, list<string>>
@@ -23,13 +25,8 @@ final class ProfilesRequest extends FormRequest
         return [];
     }
 
-    public function isShowingOne(): bool
-    {
-        return $this->hasRouteValue('profile');
-    }
-
     public function targetProfileKey(): ProfileKey
     {
-        return ProfileKey::fromString($this->routeText('profile'));
+        return ProfileKey::fromString($this->target());
     }
 }

@@ -4,22 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Web\TargetFormRequest;
 
-final class RulesRequest extends FormRequest
+/**
+ * A rule's page route: the rule read beside the list, named by its id.
+ */
+final class RulesRequest extends TargetFormRequest
 {
-    use ReadsRouteValue;
-
-    /**
-     * The rule the address opens beside the list, or '' for none.
-     */
-    public function chosenRuleId(): string
+    protected function targetParameter(): string
     {
-        if (! $this->hasRouteValue('rule')) {
-            return '';
-        }
-
-        return $this->routeText('rule');
+        return 'rule';
     }
 }

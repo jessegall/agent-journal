@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Rules\Http\Pages\Rules;
+
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The Rules page with no rule chosen: the list alone, its slot showing where to start.
+ */
+#[TypeScript]
+final class RulesIndexPage extends RulesPage {}

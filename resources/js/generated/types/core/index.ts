@@ -947,18 +947,6 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ProfileAudience = 'anyone' | 'owner' | 'coordinator' | 'writable';
-export type ProfileDetail = {
-readonly key: string,
-readonly label: string,
-readonly description: string,
-readonly isRetired: boolean,
-readonly type: string | null,
-readonly tier: string | null,
-readonly tierDescription: string | null,
-readonly preferredDriver: string | null,
-readonly rules?: ProfileRuleGroups,
-readonly script: string | null,
-};
 export type ProfileDraftResource = {
 readonly id: string,
 readonly profileKey: string,
@@ -995,6 +983,18 @@ readonly drivers: ProfileDriverDefault[],
 };
 export type ProfileDriverPreference = {
 readonly driver: string | null,
+};
+export type ProfilePageTargetData = {
+readonly key: string,
+readonly label: string,
+readonly description: string,
+readonly isRetired: boolean,
+readonly type: string | null,
+readonly tier: string | null,
+readonly tierDescription: string | null,
+readonly preferredDriver: string | null,
+readonly rules?: ProfileRuleGroups,
+readonly script: string | null,
 };
 export type ProfileResource = {
 readonly key: string,
@@ -1092,6 +1092,13 @@ readonly activeSettings: ProfileSettingsData,
 readonly isBuiltIn: boolean,
 readonly tiers: Record<string, string>,
 };
+export type ProfileShowPage = {
+texts: Record<string, string>,
+target: ProfilePageTargetData,
+skills?: ProfileSkills,
+editor?: ProfileSettingsEditorData,
+layout: ListPageLayoutData,
+};
 export type ProfileSkillChange = {
 readonly skill: string,
 readonly expected: SkillAccess,
@@ -1127,11 +1134,10 @@ readonly evidence: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type ProfilesIndexPage = {
+layout: ListPageLayoutData,
+};
 export type ProfilesPage = {
-texts: Record<string, string>,
-readonly shown?: ProfileDetail,
-readonly skills?: ProfileSkills,
-readonly editor?: ProfileSettingsEditorData,
 layout: ListPageLayoutData,
 };
 export type ProjectAgentList = {

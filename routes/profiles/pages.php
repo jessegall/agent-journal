@@ -37,11 +37,11 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.renewal')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('accounts/profiles', ProfilesController::class)
+    Route::get('accounts/profiles', [ProfilesController::class, 'index'])
         ->name('accounts.profiles')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('accounts/profiles/{profile}', ProfilesController::class)
+    Route::get('accounts/profiles/{profile}', [ProfilesController::class, 'profile'])
         ->name('accounts.profile')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);

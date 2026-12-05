@@ -5,22 +5,16 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Pages\Rules;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
-use Domain\Rules\Data\RuleView;
-use Domain\Rules\Http\Pages\Rules\Resolvers\RulesMissingResolver;
-use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
-use Domain\Rules\Http\Requests\RulesRequest;
 use Domain\Rules\Http\View\RuleListSearch;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Repositories\RuleRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -29,19 +23,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPage<Rule>
  */
 #[TypeScript]
-final class RulesPage extends ListPage
+abstract class RulesPage extends ListPage
 {
     use MakesRowsOneByOne;
 
     public const string COMPONENT = 'rules/Index';
 
+    /**
+     * Takes the repository the list of rules is read from.
+     */
     public function __construct(
-        #[Resolver(RuleViewResolver::class)]
-        public readonly RuleView|Optional $selected,
-        #[Resolver(RulesMissingResolver::class)]
-        public readonly PageNoticeData|Optional $missing,
-        #[Hidden, FromContainer(RulesRequest::class)]
-        public readonly RulesRequest $request,
         #[Hidden, FromContainer(RuleRepository::class)]
         public readonly RuleRepository $ruleItems,
     ) {}
@@ -88,15 +79,6 @@ final class RulesPage extends ListPage
         }
 
         return 'No rules awaiting review';
-    }
-
-    protected function selectedKey(): string|null
-    {
-        if (! $this->selected instanceof RuleView) {
-            return null;
-        }
-
-        return $this->selected->id;
     }
 
     protected function searchLabel(): string

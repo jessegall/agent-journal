@@ -37,8 +37,7 @@ final class RulesControllerListGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.search.words', 'desk')
                 ->where('layout.selectedKey', null)
                 ->where('layout.note', null)
-                ->missing('selected')
-                ->missing('missing')
+                ->missing('target')
                 ->missing('request')
                 ->missing('rules'),
         );

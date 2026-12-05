@@ -38,20 +38,20 @@ final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
                 ->where('layout.search.words', 'desk')
                 ->where('layout.selectedKey', $id)
                 ->where('layout.note', null)
-                ->where('selected.id', $id)
-                ->where('selected.status', RuleStatus::Proposed->value)
-                ->missing('missing')
+                ->where('target.id', $id)
+                ->where('layout.slotComponent.path', 'pages/rules/partials/RuleReader')
+                ->where('target.status', RuleStatus::Proposed->value)
                 ->missing('request')
                 ->missing('rules'),
         );
     }
 
-    public function test_a_chosen_rule_that_is_gone_is_marked_missing(): void
+    public function test_a_chosen_rule_that_is_gone_leaves_a_notice(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('rules.rule', ['rule' => 'gone']))->assertInertia(
-            fn (AssertableInertia $page) => $page->missing('selected')->has('missing.title'),
+            fn (AssertableInertia $page) => $page->missing('target')->has('layout.slotComponent')->has('layout.start.title'),
         );
     }
 

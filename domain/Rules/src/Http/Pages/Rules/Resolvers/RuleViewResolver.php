@@ -26,11 +26,7 @@ final class RuleViewResolver extends Resolver
 
     private function read(): RuleView|Optional
     {
-        $id = $this->request->chosenRuleId();
-
-        if ($id === '') {
-            return Optional::create();
-        }
+        $id = $this->request->targetId();
 
         return $this->rules->view($id)->getOrElse(Optional::create());
     }

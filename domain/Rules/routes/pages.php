@@ -9,11 +9,11 @@ use Domain\Rules\Http\Controllers\RulesController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Rules'])->group(function (): void {
-    Route::get('rules', RulesController::class)
+    Route::get('rules', [RulesController::class, 'index'])
         ->name('rules.list')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('rules/{rule}', RulesController::class)
+    Route::get('rules/{rule}', [RulesController::class, 'rule'])
         ->name('rules.rule')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 

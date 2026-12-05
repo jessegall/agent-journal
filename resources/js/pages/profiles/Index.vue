@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { ProfilesPage } from "@shared/CoreTypes";
-import ProfileReader from "./partials/ProfileReader.vue";
+import type { ListPageLayoutData } from "@/generated/types/core";
 
 /**
- * The profiles, each a kind of subagent, as their page object lays them out, and the one the address names read beside
- * them.
+ * Every Profiles page: the profiles, each a kind of subagent, and beside them what the page names for its slot, such
+ * as one profile's page.
  */
-defineProps<ProfilesPage>();
+defineOptions({ inheritAttrs: false });
+defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(shown)" data-profiles>
-        <template v-if="shown" #reader><ProfileReader :key="shown.key" :profile="shown" :skills="skills" :editor="editor" :texts="texts" /></template>
-    </ListPageLayout>
+    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs }" data-profiles />
 </template>

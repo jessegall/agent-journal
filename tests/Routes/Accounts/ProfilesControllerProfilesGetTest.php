@@ -27,7 +27,8 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
                 ->where('layout.items', fn (Collection $rows) => $rows->pluck('key')->contains('agent'))
-                ->missing('shown'),
+                ->missing('target')
+                ->missing('layout.slotComponent'),
         );
     }
 

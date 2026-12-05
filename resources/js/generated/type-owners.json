@@ -888,6 +888,18 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Pages\\Profiles\\ProfileShowPage",
+        "owner": "core",
+        "symbol": "ProfileShowPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Pages\\Profiles\\ProfilesIndexPage",
+        "owner": "core",
+        "symbol": "ProfilesIndexPage",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Pages\\Profiles\\ProfilesPage",
         "owner": "core",
         "symbol": "ProfilesPage",
@@ -1200,9 +1212,9 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Profiles\\ProfileDetail",
+        "class": "App\\Http\\View\\Profiles\\ProfilePageTargetData",
         "owner": "core",
-        "symbol": "ProfileDetail",
+        "symbol": "ProfilePageTargetData",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -4713,6 +4725,18 @@
         "class": "Domain\\Rules\\Enums\\RuleStatus",
         "owner": "rules",
         "symbol": "RuleStatus",
+        "module": "generated/types/rules/index.ts"
+    },
+    {
+        "class": "Domain\\Rules\\Http\\Pages\\Rules\\RuleShowPage",
+        "owner": "rules",
+        "symbol": "RuleShowPage",
+        "module": "generated/types/rules/index.ts"
+    },
+    {
+        "class": "Domain\\Rules\\Http\\Pages\\Rules\\RulesIndexPage",
+        "owner": "rules",
+        "symbol": "RulesIndexPage",
         "module": "generated/types/rules/index.ts"
     },
     {
