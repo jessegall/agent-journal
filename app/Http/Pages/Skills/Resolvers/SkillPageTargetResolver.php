@@ -11,10 +11,10 @@ use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
 use App\Profiles\Models\Profile;
 use App\Skills\Contracts\SkillRepository;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
 use App\Skills\Models\DisabledSkill;
-use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\ProfileSkill;
 use App\Support\MarkdownText;
 

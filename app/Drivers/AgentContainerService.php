@@ -10,6 +10,7 @@ use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\Mount;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
@@ -25,6 +26,7 @@ use App\Sessions\SessionTokenService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -191,6 +193,21 @@ final readonly class AgentContainerService
         }
 
         $this->docker->removeContainer($found->id);
+    }
+
+    /**
+     * Removes every agent container an hour old whose session does not run here, such as one a session of another
+     * journal on the same engine left behind; a younger one may belong to a session still starting.
+     */
+    public function removeLeftBehind(CarbonImmutable $now): void
+    {
+        $madeBefore = $now->subHour()->getTimestamp();
+
+        foreach ($this->docker->containers() as $container) {
+            if ($this->isLeftBehind($container, $madeBefore)) {
+                $this->docker->removeContainer($container->id);
+            }
+        }
     }
 
     /**
@@ -514,5 +531,16 @@ final readonly class AgentContainerService
         }
 
         return $lines[count($lines) - 1];
+    }
+
+    private function isLeftBehind(ContainerSummary $container, int $madeBefore): bool
+    {
+        $isAgentContainer = array_key_exists(self::SESSION_LABEL, $container->labels);
+
+        if (! $isAgentContainer || $container->created > $madeBefore) {
+            return false;
+        }
+
+        return ! AgentSession::isRunningWithId($container->labels[self::SESSION_LABEL]);
     }
 }

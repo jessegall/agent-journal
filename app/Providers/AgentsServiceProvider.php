@@ -43,6 +43,7 @@ use App\Agents\TurnStartService;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
+use App\Drivers\AgentContainerService;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -59,6 +60,7 @@ use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -159,6 +161,9 @@ final class AgentsServiceProvider extends ServiceProvider
         $schedule->call(fn (TurnStartService $turns) => $turns->queueUnwatched())->everyMinute();
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
+
+        $schedule->call(fn (AgentContainerService $containers) => $containers->removeLeftBehind(CarbonImmutable::now()))
+            ->everyTenMinutes();
     }
 
     private function bindAgentReads(): void
