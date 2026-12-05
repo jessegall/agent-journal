@@ -14,4 +14,7 @@
 .sf-search-icon { position:absolute; left:10px; pointer-events:none; color:var(--text-4); opacity:.55; }
 .sf-search-input { padding-left:28px; }
 .sf-wide { width:100%; text-align:left; }
-.sf-note-action { margin:-4px -4px -4px 0; flex-shrink:0; }
+.sf-note-with-action { align-items:center; }
+.sf-note-with-action > svg { flex-shrink:0; }
+.sf-note-with-action > .jr-grow { flex:1; min-width:0; }
+.sf-note-action { margin:-4px -4px -4px auto; flex-shrink:0; }

@@ -160,7 +160,7 @@
         </sc-if>
 
         <sc-if value="{{folderFailed}}" hint-placeholder-val="{{false}}">
-          <div class="jr-note danger" role="alert">
+          <div class="jr-note danger sf-note-with-action" role="alert">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M8 4.9v3.6"/><path d="M8 10.9v.1"/></svg>
             <span class="jr-grow">{{failureText}}</span>
             <button type="button" class="jr-button bordered sm sf-note-action" onClick="{{pickFolder}}">Try again</button>
