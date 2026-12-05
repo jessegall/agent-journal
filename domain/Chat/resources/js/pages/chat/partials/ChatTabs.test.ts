@@ -191,7 +191,7 @@ describe("ChatTabs", () => {
 
         expect(button.text()).not.toContain("⌥N");
         expect(button.attributes("title")).toBe("New chat · ⌥N");
-        expect(button.attributes("href")).toBe("/chat/new");
+        expect(button.attributes("href")).toBe("/chats/new");
     });
 
     it("visits the New chat page when the chat list's New chat asks the bar", async () => {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Accounts\Data\AccountListData;
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -22,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * wizard, and the way on, which is open with no account too.
  */
 #[TypeScript]
-final class AccountsPage extends SetupStepPage
+final class AccountsPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/Accounts';
 

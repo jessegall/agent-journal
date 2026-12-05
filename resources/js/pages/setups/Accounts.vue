@@ -9,7 +9,7 @@ import ActionCard from "@components/list/ActionCard.vue";
 import BoxedList from "@components/list/BoxedList.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import { useAppContext } from "@/framework/appContext";
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { chooseSetupStep } from "@components/setups/setupChoice";
 
 /**
@@ -24,7 +24,7 @@ const hasAccounts = computed(() => props.accountItems.length > 0);
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout">
+    <SetupStepPageLayout :cursor="cursor" :layout="layout">
         <template v-if="hasAccounts">
             <BoxedList :items="accountItems" :key-of="(account) => account.key" data-setup-accounts>
                 <template #default="{ item }"><ResourceItem :item="item" /></template>
@@ -64,5 +64,5 @@ const hasAccounts = computed(() => props.accountItems.length > 0);
             account-form-prop="addForm"
             @close="request = null"
         />
-    </SetupStepLayout>
+    </SetupStepPageLayout>
 </template>

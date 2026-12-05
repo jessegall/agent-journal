@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import Button from "@components/button/Button.vue";
 import Chip from "@components/display/Chip.vue";
 import { finishSetup as finish, switchSettingsGroup } from "@shared/setupRoutes";
@@ -27,7 +27,7 @@ function finishSetup(): void {
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout" @act="finishSetup">
+    <SetupStepPageLayout :cursor="cursor" :layout="layout" @act="finishSetup">
         <template #mark><Chip data-setup-new>{{ newLabel }}</Chip></template>
         <template v-if="reporter.isOn">
             <p class="text-small text-text-2" data-reporter-on>{{ onLine }}</p>
@@ -35,5 +35,5 @@ function finishSetup(): void {
         <template v-else>
             <Button variant="bordered" data-reporter-turn-on @click="turnOn">{{ turnOnLabel }}</Button>
         </template>
-    </SetupStepLayout>
+    </SetupStepPageLayout>
 </template>

@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Agents;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Pages\Agents\AgentsPage;
+use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Http\Responses\PageActionResponses;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +22,7 @@ final readonly class DeleteAgentController
     public function __invoke(string $agent, CommandBus $commands, PageActionResponses $responses): RedirectResponse
     {
         $commands->run(new DeleteAgentCommand($agent));
-        $list = route(AgentsPage::ROUTE, [], false);
+        $list = route(AgentsPageLayout::ROUTE, [], false);
 
         return $responses->toWithNotice($list, self::DELETED);
     }

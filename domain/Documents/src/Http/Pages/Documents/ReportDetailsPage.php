@@ -6,6 +6,7 @@ namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Data\RecordInspection;
+use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\ReportDetailsResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A report at its Details tab: what needs attention and how it was settled.
  */
 #[TypeScript]
-final class ReportDetailsPage extends ReportShowPage
+final class ReportDetailsPage extends ReportShowPageLayout
 {
     public const string ROUTE = 'documents.report-details';
 

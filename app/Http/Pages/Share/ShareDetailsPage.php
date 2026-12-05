@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Share;
 
+use App\Http\Layouts\Share\SharePageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use App\Http\Pages\Share\Resolvers\ShareDetailsResolver;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A share at its Share tab, the share's own address: its state, record, gateway, end and members.
  */
 #[TypeScript]
-final class ShareDetailsPage extends SharePage implements ChildPage
+final class ShareDetailsPage extends SharePageLayout implements ChildPage
 {
     public const string ROUTE = 'sharing.share';
 

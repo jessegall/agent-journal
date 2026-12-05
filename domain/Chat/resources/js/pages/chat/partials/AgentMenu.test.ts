@@ -143,7 +143,7 @@ describe("AgentMenu", () => {
 
         expect(clock().attributes("aria-pressed")).toBe("false");
         await clock().trigger("click");
-        expect(visits.at(-1)?.url).toBe("/chat/inbox-1/agents/agent-1/activity");
+        expect(visits.at(-1)?.url).toBe("/chats/inbox-1/agents/agent-1/activity");
         expect(menu.find("[data-agent-menu]").exists()).toBe(false);
 
         pageProps.panel = { key: "activity", agentId: "agent-1" };
@@ -151,7 +151,7 @@ describe("AgentMenu", () => {
         await flushPromises();
         expect(clock().attributes("aria-pressed")).toBe("true");
         await clock().trigger("click");
-        expect(visits.at(-1)?.url).toBe("/chat/inbox-1");
+        expect(visits.at(-1)?.url).toBe("/chats/inbox-1");
         delete pageProps.panel;
     });
 

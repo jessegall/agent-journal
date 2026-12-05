@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
-use Domain\Tasks\Http\Pages\Tasks\TasksPage;
+use Domain\Tasks\Http\Layouts\Tasks\TasksPageLayout;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Inertia\Testing\AssertableInertia;
@@ -29,7 +29,7 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
         $tasks->createTask('Something else');
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['q' => 'example', 'filter' => 'open']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(TasksPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(TasksPageLayout::COMPONENT)
                 ->where('layout.search.words', 'example')
                 ->where('layout.total', 1)
                 ->where('layout.items.0.line', 'Journal · Open')

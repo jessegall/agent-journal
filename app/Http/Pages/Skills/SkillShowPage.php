@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Skills;
 
+use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Skills\Resolvers\SkillPageTargetResolver;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * or Mandatory.
  */
 #[TypeScript]
-final class SkillShowPage extends SkillsPage
+final class SkillShowPage extends SkillsPageLayout
 {
     public const string ROUTE = 'accounts.skill';
 

@@ -220,7 +220,7 @@ readonly name: string,
 export type PlansIndexPage = {
 layout: ListPageLayoutData,
 };
-export type PlansPage = {
+export type PlansPageLayout = {
 layout: ListPageLayoutData,
 };
 export type StartPlanData = {

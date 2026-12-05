@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Http\Pages;
 
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
-use App\Http\Pages\Setups\SetupStepPage;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
 use Domain\Reporting\Http\Pages\Resolvers\ReporterSwitchResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The update reports setup: what the reporter does, a switch that turns it on, and the button that finishes.
  */
 #[TypeScript]
-final class UpdateReportsSetupPage extends SetupStepPage
+final class UpdateReportsSetupPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'reporting/UpdateReportsSetup';
 

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Pages\Tasks;
 
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Comments\Data\CommentList;
+use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCommentsResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A task's Comments tab: a page of its comments and the way to add one.
  */
 #[TypeScript]
-final class TaskCommentsPage extends TaskShowPage
+final class TaskCommentsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.comments';
 

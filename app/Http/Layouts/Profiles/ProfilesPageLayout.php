@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Layouts\Profiles;
+
+use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Profiles\Models\Profile;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * Every Profiles page: every profile, each a kind of subagent, and beside the list what the page names for its slot.
+ *
+ * @extends ListPageLayout<Profile>
+ */
+#[TypeScript]
+abstract class ProfilesPageLayout extends ListPageLayout
+{
+    public const string COMPONENT = 'profiles/Index';
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function title(): string
+    {
+        return 'Profiles';
+    }
+
+    protected function query(): Builder
+    {
+        return Profile::query()->listed()->inKeyOrder();
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Profiles,
+            'No profiles yet',
+            'A profile is a kind of subagent: the driver it runs, its models, its rules and whom it answers to.',
+        );
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(
+            Icon::Profiles,
+            'Profiles',
+            'A profile is a kind of agent: what it runs on, its skills and its rules. Choose one to read it.',
+        );
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        return array_values($items->map($this->rowOf(...))->all());
+    }
+
+    private function rowOf(Profile $profile): ListPageItemData
+    {
+        $resource = $profile->asResource();
+        $href = route('accounts.profile', ['profile' => $resource->key], false);
+
+        return ListPageItemData::link($resource->key, $resource->label, $resource->description, $href);
+    }
+}

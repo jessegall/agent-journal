@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Pages\Reminders;
 
+use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ListPage;
 use Domain\Reminders\Http\View\ReminderListItemData;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Repositories\Support\ReminderReader;
@@ -20,10 +20,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The Reminders page: the calling actor's reminders, open ones first by due time, a page at a time, each drawn by the
  * reminder row so its due time shows in the viewer's own time.
  *
- * @extends ListPage<Reminder>
+ * @extends ListPageLayout<Reminder>
  */
 #[TypeScript]
-final class RemindersPage extends ListPage
+final class RemindersPage extends ListPageLayout
 {
     use MakesRowsOneByOne;
 

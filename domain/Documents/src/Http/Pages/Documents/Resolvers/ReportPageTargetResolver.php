@@ -9,8 +9,8 @@ use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Http\Pages\Resolver;
 use App\Support\MarkdownText;
 use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\ReportPageTargetData;
-use Domain\Documents\Http\Pages\Documents\ReportShowPage;
 use Domain\Documents\Http\Requests\ReportPageRequest;
 
 /**
@@ -32,7 +32,7 @@ final class ReportPageTargetResolver extends Resolver
         $bodyHtml = MarkdownText::body($report->body)->toSafeHtml();
         $page = ReaderPage::forRecord($report->title, $report->abstract);
         $routeValues = ['report' => $number];
-        $tabs = ChildPageTabData::tabsOf(ReportShowPage::childPages(), $routeValues, (string) $number);
+        $tabs = ChildPageTabData::tabsOf(ReportShowPageLayout::childPages(), $routeValues, (string) $number);
 
         return new ReportPageTargetData($report, $bodyHtml, $page, $tabs);
     }

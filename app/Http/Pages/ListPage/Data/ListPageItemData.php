@@ -29,4 +29,23 @@ class ListPageItemData extends Data
         public readonly string|Optional $groupLabel = new Optional(),
         public readonly RecordMenuTargetData|Optional $contextMenu = new Optional(),
     ) {}
+
+    /**
+     * A row that opens its page: its key, its label, the line under it, its address and, when it has one, its icon.
+     */
+    public static function link(
+        string $key,
+        string $label,
+        string|null $line,
+        string $href,
+        Icon|null $icon = null,
+    ): self {
+        return self::from([
+            'key' => $key,
+            'label' => $label,
+            'line' => $line,
+            'href' => $href,
+            'icon' => $icon,
+        ]);
+    }
 }

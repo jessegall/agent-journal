@@ -7,7 +7,7 @@ namespace Tests\Routes\Agents;
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Enums\AgentListFilter;
-use App\Http\Pages\Agents\AgentsPage;
+use App\Http\Layouts\Agents\AgentsPageLayout;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -27,7 +27,7 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
         $this->seedAgents();
 
         $this->actingAs($this->journal->ownerUser())->get(route('agents.list'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
                 ->where('layout.items', $this->labelsAre(['Writer']))
                 ->missing('layout.slotComponent')
                 ->missing('target'),

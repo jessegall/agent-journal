@@ -36,6 +36,6 @@ readonly canReview: boolean,
 export type RulesIndexPage = {
 layout: ListPageLayoutData,
 };
-export type RulesPage = {
+export type RulesPageLayout = {
 layout: ListPageLayoutData,
 };

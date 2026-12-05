@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Http\Pages\Projects\ProjectsPage;
+use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Http\View\Projects\LinkedFolderSection;
 use App\Http\View\Projects\ProjectAgentRow;
 use Inertia\Testing\AssertableInertia;
@@ -27,7 +27,7 @@ final class ProjectsControllerProjectGetTest extends GuardedRouteEntryTestCase
         $shop = $journal->projectCalled('Shop');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.project', ['project' => $shop->id]))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)
                 ->where('layout.title', 'Projects')
                 ->where('layout.actions.primary.label', 'Add project')
                 ->where('layout.actions.primary.dialog', 'add-project')

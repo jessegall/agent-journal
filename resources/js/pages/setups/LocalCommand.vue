@@ -5,7 +5,7 @@ import Button from "@components/button/Button.vue";
 import OneTimeCommand from "@components/display/OneTimeCommand.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import NumberedSteps from "@components/list/NumberedSteps.vue";
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { commandLine, folder } from "@/routes/setups";
 import type { LocalCommandPage } from "@generated/types/setups";
 import { useIssuedCommand } from "@shared/issuedCommand";
@@ -50,7 +50,7 @@ function confirmFolder(isNowReported: boolean): void {
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout">
+    <SetupStepPageLayout :cursor="cursor" :layout="layout">
         <NumberedSteps :steps="instructions" data-setup-instructions />
         <template v-if="isReported">
             <InlineLoading data-setup-connecting>{{ connectingLine }}</InlineLoading>
@@ -73,5 +73,5 @@ function confirmFolder(isNowReported: boolean): void {
                 }}</Button>
             </div>
         </template>
-    </SetupStepLayout>
+    </SetupStepPageLayout>
 </template>

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PageLayoutBase\Pages;
 
-use App\Http\Pages\Setups\SetupStepPage;
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 
 /**
  * A setup step that extends the setup step base, as its layout asks.
  */
-final class ConfiguredPage extends SetupStepPage
+final class ConfiguredPage extends SetupStepPageLayout
 {
     public function component(): string
     {

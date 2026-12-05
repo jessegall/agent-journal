@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Pages\Plans;
 
 use App\Http\Pages\Attributes\Resolver;
+use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanGraphResolver;
 use Domain\Tasks\Data\TaskGraph;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A plan at its Graph tab: its tasks as a graph; a task chosen in it has an address of its own on the same page.
  */
 #[TypeScript]
-final class PlanGraphPage extends PlanShowPage
+final class PlanGraphPage extends PlanShowPageLayout
 {
     public const string ROUTE = 'plans.plan-graph';
 

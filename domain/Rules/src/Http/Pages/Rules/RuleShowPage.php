@@ -9,6 +9,7 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Rules\Data\RuleView;
+use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
 use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,7 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the page's start notice instead.
  */
 #[TypeScript]
-final class RuleShowPage extends RulesPage
+final class RuleShowPage extends RulesPageLayout
 {
     public const string ROUTE = 'rules.rule';
 

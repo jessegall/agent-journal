@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Installation\Contracts\AppContext;
@@ -16,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * which a hosted journal reaches through a one-time command and a journal on the machine finds as a folder.
  */
 #[TypeScript]
-final class ConnectPage extends SetupStepPage
+final class ConnectPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/Connect';
 

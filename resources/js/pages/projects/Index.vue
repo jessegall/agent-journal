@@ -6,7 +6,7 @@ import { router } from "@inertiajs/vue3";
 import { project } from "@/routes/connections";
 import { computed, ref, useTemplateRef } from "vue";
 import type { FolderSearchData } from "@generated/types/connections";
-import type { ProjectsPage } from "@shared/CoreTypes";
+import type { ProjectsPageLayout } from "@shared/CoreTypes";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import FolderReader from "./partials/FolderReader.vue";
 
@@ -16,13 +16,13 @@ import FolderReader from "./partials/FolderReader.vue";
  */
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
-    layout: ProjectsPage["layout"];
-    exportItems: NonNullable<ProjectsPage["exportItems"]>;
-    exportRefusal?: ProjectsPage["exportRefusal"];
-    exportAttempt?: ProjectsPage["exportAttempt"];
+    layout: ProjectsPageLayout["layout"];
+    exportItems: NonNullable<ProjectsPageLayout["exportItems"]>;
+    exportRefusal?: ProjectsPageLayout["exportRefusal"];
+    exportAttempt?: ProjectsPageLayout["exportAttempt"];
     folderSearch?: FolderSearchData | null;
-    githubAccount: ProjectsPage["githubAccount"];
-    machineFolders: NonNullable<ProjectsPage["machineFolders"]>;
+    githubAccount: ProjectsPageLayout["githubAccount"];
+    machineFolders: NonNullable<ProjectsPageLayout["machineFolders"]>;
 }>();
 const addProject = useTemplateRef("addProject");
 

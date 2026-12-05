@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Http\Pages\Accounts\AccountsPage;
+use App\Http\Layouts\Accounts\AccountsPageLayout;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -27,7 +27,7 @@ final class AccountsControllerAccountGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('accounts.account', ['account' => $work->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(AccountsPage::COMPONENT)
+                ->component(AccountsPageLayout::COMPONENT)
                 ->has('layout.items', 2)
                 ->where('target.account.id', $work->id)
                 ->where('target.account.driver', $work->driver)

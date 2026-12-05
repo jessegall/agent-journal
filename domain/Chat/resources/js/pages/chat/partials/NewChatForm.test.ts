@@ -5,7 +5,7 @@ import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
-import type { ProjectsPage } from "@shared/CoreTypes";
+import type { ProjectsPageLayout } from "@shared/CoreTypes";
 import NewChatAccountSetup from "./NewChatAccountSetup.vue";
 
 function itemOf(key: string, label: string): ListPageItemData {
@@ -23,7 +23,7 @@ const posts: Array<{ url: string; body: Record<string, unknown>; key: string; ou
 let signedIn = true;
 let profileReady = true;
 const visits: string[] = [];
-const projectDialogProps = shallowRef<Partial<Pick<ProjectsPage, "exportItems" | "githubAccount">>>({});
+const projectDialogProps = shallowRef<Partial<Pick<ProjectsPageLayout, "exportItems" | "githubAccount">>>({});
 const reloads: Array<{ only: string[]; onSuccess: () => Promise<void>; onFinish: () => void }> = [];
 enableAutoUnmount(afterEach);
 

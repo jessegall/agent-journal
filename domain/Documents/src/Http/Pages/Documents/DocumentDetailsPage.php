@@ -6,6 +6,7 @@ namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Data\RecordInspection;
+use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDetailsResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A document at its Details tab: what needs attention and how it was settled.
  */
 #[TypeScript]
-final class DocumentDetailsPage extends DocumentShowPage
+final class DocumentDetailsPage extends DocumentShowPageLayout
 {
     public const string ROUTE = 'documents.document-details';
 

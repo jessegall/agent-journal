@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import type { ConnectPage } from "@generated/types/setups";
 
 /**
@@ -9,5 +9,5 @@ defineProps<ConnectPage>();
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout" />
+    <SetupStepPageLayout :cursor="cursor" :layout="layout" />
 </template>

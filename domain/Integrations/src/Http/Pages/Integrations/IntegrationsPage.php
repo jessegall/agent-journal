@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Integrations;
 
+use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
-use App\Http\Pages\ListPage\ListPage;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
@@ -28,10 +28,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The Integrations page: one row for each service an owner can connect, and the one chosen read beside the list, with
  * its connection and, for a connected GitHub, a page of its repositories.
  *
- * @extends ListPage<IntegrationProvider>
+ * @extends ListPageLayout<IntegrationProvider>
  */
 #[TypeScript]
-final class IntegrationsPage extends ListPage
+final class IntegrationsPage extends ListPageLayout
 {
     public const string COMPONENT = 'integrations/Index';
 

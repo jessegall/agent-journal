@@ -7,7 +7,7 @@ namespace App\Http\Pages\Agents\Resolvers;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Http\Contracts\AgentConversationOpening;
-use App\Http\Pages\Agents\AgentShowPage;
+use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentPageTargetData;
 use App\Http\Pages\ChildPages\Data\ChildPageTabData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
@@ -31,7 +31,7 @@ final class AgentPageTargetResolver extends Resolver
         $agent = Agent::resolveResourceOf($this->request->targetId());
         $liveSession = AgentSession::resolveLiveResourceOf($agent->id);
         $actions = $this->actionsOf($agent->id);
-        $tabs = ChildPageTabData::tabsOf(AgentShowPage::childPages(), ['agent' => $agent->id], $agent->id);
+        $tabs = ChildPageTabData::tabsOf(AgentShowPageLayout::childPages(), ['agent' => $agent->id], $agent->id);
 
         return new AgentPageTargetData(
             id: $agent->id,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Http\Pages\Tasks\TasksPage;
+use Domain\Tasks\Http\Layouts\Tasks\TasksPageLayout;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Inertia\Testing\AssertableInertia;
@@ -30,7 +30,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task', ['task' => $task->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(TasksPage::COMPONENT)
+                ->component(TasksPageLayout::COMPONENT)
                 ->has('layout.items', 1)
                 ->where('target.number', (string) $task->number)
                 ->where('target.title', 'Ship the dock')
@@ -80,7 +80,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(TasksPage::COMPONENT)->missing('target')->etc(),
+            fn (AssertableInertia $page) => $page->component(TasksPageLayout::COMPONENT)->missing('target')->etc(),
         );
     }
 

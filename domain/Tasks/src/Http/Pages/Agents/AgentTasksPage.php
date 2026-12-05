@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages\Agents;
 
 use App\Agents\Contracts\AgentRecordList;
-use App\Http\Pages\Agents\AgentRecordsPage;
+use App\Http\Layouts\Agents\AgentRecordsPageLayout;
 use Domain\Tasks\Http\Support\AgentTasksList;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent's Tasks tab, which the Tasks domain adds to every agent's page.
  */
 #[TypeScript]
-final class AgentTasksPage extends AgentRecordsPage
+final class AgentTasksPage extends AgentRecordsPageLayout
 {
     public const string ROUTE = 'agents.tasks';
 

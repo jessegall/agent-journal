@@ -6,6 +6,7 @@ namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Data\RecordLinksSectionData;
+use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentLinksResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A document at its Links tab: the records it links to.
  */
 #[TypeScript]
-final class DocumentLinksPage extends DocumentShowPage
+final class DocumentLinksPage extends DocumentShowPageLayout
 {
     public const string ROUTE = 'documents.document-links';
 

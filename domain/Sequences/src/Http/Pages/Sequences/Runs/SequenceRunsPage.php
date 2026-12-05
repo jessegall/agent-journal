@@ -8,13 +8,13 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\InvalidActorText;
+use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ListPage;
 use App\Support\ActorNames;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
@@ -35,10 +35,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The Runs page: the runs one follower follows, newest first, with a chip for each follower to choose whose, and the
  * run asked for beside them; a caller who reads only its own runs sees that run alone.
  *
- * @extends ListPage<SequenceRun>
+ * @extends ListPageLayout<SequenceRun>
  */
 #[TypeScript]
-final class SequenceRunsPage extends ListPage
+final class SequenceRunsPage extends ListPageLayout
 {
     use MakesRowsOneByOne;
 

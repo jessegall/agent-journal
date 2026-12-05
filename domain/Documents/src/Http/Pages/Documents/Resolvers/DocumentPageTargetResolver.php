@@ -11,8 +11,8 @@ use App\Http\Pages\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
-use Domain\Documents\Http\Pages\Documents\DocumentShowPage;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Support\DocumentFeedbackOffer;
 
@@ -40,7 +40,7 @@ final class DocumentPageTargetResolver extends Resolver
         $feedback = $this->feedback->of($number);
         $page = ReaderPage::forRecord($document->title, $document->abstract);
         $routeValues = ['document' => $number];
-        $tabs = ChildPageTabData::tabsOf(DocumentShowPage::childPages(), $routeValues, (string) $number);
+        $tabs = ChildPageTabData::tabsOf(DocumentShowPageLayout::childPages(), $routeValues, (string) $number);
 
         return new DocumentPageTargetData($document, $editing, $actions, $feedback, $page, $tabs);
     }

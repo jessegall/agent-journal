@@ -5,7 +5,7 @@ import LocalFolderPicker from "@components/projects/LocalFolderPicker.vue";
 import { machineFolder } from "@/routes/setups";
 import type { FolderSearchData } from "@generated/types/connections";
 import type { MachineFolderPage } from "@generated/types/setups";
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { chooseSetupStep } from "@components/setups/setupChoice";
 
 /**
@@ -26,7 +26,7 @@ function connectFolder(searchId: string, path: string): void {
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout" @act="picker?.chooseFolder()">
+    <SetupStepPageLayout :cursor="cursor" :layout="layout" @act="picker?.chooseFolder()">
         <div class="w-full empty:hidden" data-setup-machine-folder>
             <LocalFolderPicker
                 ref="picker"
@@ -41,5 +41,5 @@ function connectFolder(searchId: string, path: string): void {
         <template v-if="notice !== null">
             <p role="status" class="m-0 text-small text-text-3" data-setup-notice>{{ notice }}</p>
         </template>
-    </SetupStepLayout>
+    </SetupStepPageLayout>
 </template>

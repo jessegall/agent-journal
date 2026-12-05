@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Pages\Tasks;
 
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Tasks\Data\TaskLogsData;
+use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskLogsResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A task's Logs tab, and the same tab opened at one log line a search found.
  */
 #[TypeScript]
-final class TaskLogsPage extends TaskShowPage
+final class TaskLogsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.logs';
 

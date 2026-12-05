@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Agents;
 
 use App\Agents\Contracts\AgentRecordList;
-use App\Http\Pages\Agents\AgentRecordsPage;
+use App\Http\Layouts\Agents\AgentRecordsPageLayout;
 use Domain\Chat\Http\Support\AgentChatsList;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent's Chats tab, which the Chat domain adds to every agent's page.
  */
 #[TypeScript]
-final class AgentChatsPage extends AgentRecordsPage
+final class AgentChatsPage extends AgentRecordsPageLayout
 {
     public const string ROUTE = 'agents.chats';
 

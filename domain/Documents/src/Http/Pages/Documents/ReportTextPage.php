@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Pages\Attributes\Resolver;
+use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\ReportTextTabResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A report at its Text tab, the report's own address: its text and comments.
  */
 #[TypeScript]
-final class ReportTextPage extends ReportShowPage
+final class ReportTextPage extends ReportShowPageLayout
 {
     public const string ROUTE = 'documents.report';
 

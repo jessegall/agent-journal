@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Http\Pages\ListPage\ListPage;
-use App\Http\Pages\Setups\SetupStepPage;
-use FilesystemIterator;
+use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Tests\Architecture\Support\DeclaredClasses;
 use Tests\Architecture\Support\FrontendFiles;
 use Tests\Fixtures\PageLayoutBase\Pages\BarePage;
 
@@ -26,8 +23,8 @@ final class PageLayoutBaseTest extends TestCase
      * @var array<string, class-string>
      */
     private const array BASE_OF_LAYOUT = [
-        'ListPageLayout' => ListPage::class,
-        'SetupStepLayout' => SetupStepPage::class,
+        'ListPageLayout' => ListPageLayout::class,
+        'SetupStepPageLayout' => SetupStepPageLayout::class,
     ];
 
     public function test_a_page_drawn_on_a_layout_without_its_base_page_is_found(): void
@@ -36,7 +33,7 @@ final class PageLayoutBaseTest extends TestCase
 
         $this->assertSame(
             [
-                'resources/js/pages/demo/Bare.vue: '.BarePage::class.' does not extend '.SetupStepPage::class,
+                'resources/js/pages/demo/Bare.vue: '.BarePage::class.' does not extend '.SetupStepPageLayout::class,
                 'resources/js/pages/demo/Unknown.vue: no page object renders demo/Unknown',
             ],
             $this->faults($root, [$root.'/Pages']),
@@ -121,38 +118,12 @@ final class PageLayoutBaseTest extends TestCase
         $quoted = preg_quote("'{$component}'", '~');
         $rendersIt = '~(?:const string COMPONENT = |function component\(\): string\s*\{\s*return )'.$quoted.'~';
 
-        foreach ($sources as $folder) {
-            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
-
-            foreach ($files as $file) {
-                $source = $file instanceof SplFileInfo && $file->getExtension() === 'php'
-                    ? (string) file_get_contents($file->getPathname())
-                    : '';
-
-                if (preg_match($rendersIt, $source) === 1) {
-                    return $this->declaredClass($source);
-                }
+        foreach (DeclaredClasses::in($sources) as $class => $source) {
+            if (preg_match($rendersIt, $source) === 1) {
+                return $class;
             }
         }
 
         return null;
-    }
-
-    /**
-     * @return class-string|null
-     */
-    private function declaredClass(string $source): string|null
-    {
-        $hasNamespace = preg_match('~^namespace ([\w\\\\]+);~m', $source, $namespace) === 1;
-        $hasClass = preg_match('~^(?:final |abstract |readonly )*class (\w+)~m', $source, $class) === 1;
-
-        if (! $hasNamespace || ! $hasClass) {
-            return null;
-        }
-
-        /** @var class-string $name */
-        $name = $namespace[1].'\\'.$class[1];
-
-        return $name;
     }
 }

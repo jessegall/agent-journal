@@ -3,7 +3,7 @@ import Button from "@components/button/Button.vue";
 import ResourceItem from "@components/list/ResourceItem.vue";
 import type { ProjectsConnectedPage } from "@generated/types/setups";
 import BoxedList from "@components/list/BoxedList.vue";
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { chooseSetupStep } from "@components/setups/setupChoice";
 
 /**
@@ -13,7 +13,7 @@ defineProps<ProjectsConnectedPage>();
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout">
+    <SetupStepPageLayout :cursor="cursor" :layout="layout">
         <BoxedList :items="projectChoices" :key-of="(choice) => choice.id" data-setup-projects>
             <template #default="{ item: choice }"><ResourceItem :item="choice.item" /></template>
         </BoxedList>
@@ -22,5 +22,5 @@ defineProps<ProjectsConnectedPage>();
                 anotherLabel
             }}</Button>
         </template>
-    </SetupStepLayout>
+    </SetupStepPageLayout>
 </template>

@@ -7,6 +7,7 @@ namespace Domain\Plans\Http\Pages\Plans;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Plans\Data\PlanPhasePageTargetData;
+use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanPhasePageTargetResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,7 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One phase of a plan beside the Plans list: its tallies, its tasks and its latest check.
  */
 #[TypeScript]
-final class PlanPhasePage extends PlansPage
+final class PlanPhasePage extends PlansPageLayout
 {
     #[Resolver(PlanPhasePageTargetResolver::class)]
     public PlanPhasePageTargetData $target;

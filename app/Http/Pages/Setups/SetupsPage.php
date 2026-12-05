@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\SetupsPages;
 use App\Setups\Enums\SetupStatus;
 use App\Setups\Models\SetupRun;
@@ -24,10 +24,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Settings › Setups: every setup the owner was offered, where each stands, and a menu on each row to continue, start
  * or restart it.
  *
- * @extends ListPage<SetupRun>
+ * @extends ListPageLayout<SetupRun>
  */
 #[TypeScript]
-final class SetupsPage extends ListPage
+final class SetupsPage extends ListPageLayout
 {
     public const string COMPONENT = 'settings/Setups';
 

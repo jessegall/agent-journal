@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups;
 
 use App\Http\Contracts\LivePageProps;
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Projects\ProjectDialogProps;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -16,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * on the machine and the owner confirms the path, as in the Add project dialog.
  */
 #[TypeScript]
-final class MachineFolderPage extends SetupStepPage
+final class MachineFolderPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/MachineFolder';
 

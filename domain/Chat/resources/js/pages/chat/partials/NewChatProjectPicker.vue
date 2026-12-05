@@ -7,7 +7,7 @@ import HintText from "@components/Text/HintText.vue";
 import type { NewChatPage } from "@generated/types/chat";
 import { router, usePage } from "@inertiajs/vue3";
 import { useAppContext } from "@shared/appContext";
-import type { FolderSearchData, ProjectsPage } from "@shared/CoreTypes";
+import type { FolderSearchData, ProjectsPageLayout } from "@shared/CoreTypes";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import type { useProjectChoices } from "../../../composables/useProjectChoices";
 
@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 
 const page = usePage<
-    Partial<Pick<ProjectsPage, "exportItems" | "exportAttempt" | "githubAccount">> & {
+    Partial<Pick<ProjectsPageLayout, "exportItems" | "exportAttempt" | "githubAccount">> & {
         folderSearch?: FolderSearchData | null;
     }
 >();

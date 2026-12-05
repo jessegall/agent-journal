@@ -3,5 +3,5 @@ defineProps<ConfiguredPage>();
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout" />
+    <SetupStepPageLayout :cursor="cursor" :layout="layout" />
 </template>

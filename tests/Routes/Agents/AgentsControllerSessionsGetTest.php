@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Http\Pages\Agents\AgentsPage;
+use App\Http\Layouts\Agents\AgentsPageLayout;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -28,7 +28,7 @@ final class AgentsControllerSessionsGetTest extends GuardedRouteEntryTestCase
         $address = route('agents.sessions', ['agent' => $writer->id]);
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
-            fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
                 ->where('target.id', $writer->id)
                 ->where('sessionItems.0.id', $session?->id)
                 ->where('layout.selectedKey', $writer->id)

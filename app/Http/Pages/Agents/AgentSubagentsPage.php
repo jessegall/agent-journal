@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Agents;
 
 use App\Agents\Models\Agent;
+use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Resolvers\AgentSubagentItemsResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
@@ -16,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent's Subagents tab: the subagents it started, each opening its own page.
  */
 #[TypeScript]
-final class AgentSubagentsPage extends AgentShowPage
+final class AgentSubagentsPage extends AgentShowPageLayout
 {
     public const string ROUTE = 'agents.subagents';
 

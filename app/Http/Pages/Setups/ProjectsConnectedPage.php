@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The step after a project is connected: the projects the journal has now, a way to connect another, and the way on.
  */
 #[TypeScript]
-final class ProjectsConnectedPage extends SetupStepPage
+final class ProjectsConnectedPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/ProjectsConnected';
 

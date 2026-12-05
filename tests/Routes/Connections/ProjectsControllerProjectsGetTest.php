@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Http\Events\PageChanged;
-use App\Http\Pages\Projects\ProjectsPage;
+use App\Http\Layouts\Projects\ProjectsPageLayout;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -24,7 +24,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
             ->refuseRequestedFolders('books is no directory');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)
                 ->where('exportItems.0.id', 'orchard')
                 ->where('exportItems.0.isBound', true)
                 ->where('exportItems.1.id', 'books')
@@ -41,7 +41,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         $journal->readyFolder('clone-shop-2', 'shop');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)
                 ->where('exportItems.0.name', 'shop')
                 ->where('exportItems.1.name', 'notes')
                 ->etc(),
@@ -54,7 +54,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         $attemptId = $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'));
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(ProjectsPageLayout::COMPONENT)
                 ->where('exportAttempt.id', $attemptId)
                 ->where('exportAttempt.status', 'waiting')
                 ->where('exportAttempt.folderName', 'shop')

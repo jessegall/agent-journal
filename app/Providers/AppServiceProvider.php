@@ -6,9 +6,9 @@ namespace App\Providers;
 
 use App\Data\Validation\BuiltValueRules;
 use App\Domains\Bootstrap\TraitRequirements;
+use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\Agents\AgentSessionsPage;
-use App\Http\Pages\Agents\AgentShowPage;
 use App\Http\Pages\Agents\AgentSubagentsPage;
 use App\Http\Pages\AppContext\ShellPropsRegistry;
 use App\Http\Pages\ChildPages\ChildPageRegistry;
@@ -76,9 +76,9 @@ class AppServiceProvider extends ServiceProvider
      */
     private function registerAgentTabs(): void
     {
-        AgentShowPage::registerChild(AgentGeneralPage::class);
-        AgentShowPage::registerChild(AgentSessionsPage::class);
-        AgentShowPage::registerChild(AgentSubagentsPage::class);
+        AgentShowPageLayout::registerChild(AgentGeneralPage::class);
+        AgentShowPageLayout::registerChild(AgentSessionsPage::class);
+        AgentShowPageLayout::registerChild(AgentSubagentsPage::class);
     }
 
     /**

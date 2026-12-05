@@ -3,5 +3,5 @@ defineProps<BarePage & { extra?: string }>();
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout" />
+    <SetupStepPageLayout :cursor="cursor" :layout="layout" />
 </template>

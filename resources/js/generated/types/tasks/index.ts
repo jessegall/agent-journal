@@ -1,4 +1,4 @@
-import { PageComponentData, ListPageLayoutData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData } from '../core';
+import { ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData } from '../core';
 import { CommentList } from '../comments';
 import { AgentRecordListData, AgentRecordPageData } from '../agents';
 export type AgentTasksInput = {
@@ -317,6 +317,6 @@ layout: ListPageLayoutData,
 export type TasksIndexPage = {
 layout: ListPageLayoutData,
 };
-export type TasksPage = {
+export type TasksPageLayout = {
 layout: ListPageLayoutData,
 };

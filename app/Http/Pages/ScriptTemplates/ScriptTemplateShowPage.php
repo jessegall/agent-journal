@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ScriptTemplates;
 
+use App\Http\Layouts\ScriptTemplates\ScriptTemplatesPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -12,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One saved template beside the list of templates, at its own address.
  */
 #[TypeScript]
-final class ScriptTemplateShowPage extends ScriptTemplatesPage
+final class ScriptTemplateShowPage extends ScriptTemplatesPageLayout
 {
     public const string ROUTE = 'scripts.template';
 

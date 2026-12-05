@@ -24,15 +24,20 @@ drawn by hand.
   base's methods, and never repeats a field another page of its kind also sends.
 - A new kind of page gets its base page object and its layout in the same change as its first page, never a page that
   sets the frame's texts itself.
-- The kinds today: a list page extends `ListPage` and is drawn by `ListPageLayout`; a setup step extends
-  `SetupStepPage` and is drawn by `SetupStepLayout`.
+- A kind's base page object and the Vue layout that draws it share one name. The kinds today: a list page extends
+  `ListPageLayout` and is drawn by `ListPageLayout.vue`; a setup step extends `SetupStepPageLayout` and is drawn by
+  `SetupStepPageLayout.vue`.
+- Every abstract page object is a layout and its name ends in `Layout`, a section's own base too (`AgentsPageLayout`,
+  `TaskShowPageLayout`), and it lives in `app/Http/Layouts` or a domain's `src/Http/Layouts`; only the root
+  `PageObject` does not. `tests/Architecture/PageLayoutNamesTest.php` fails on
+  one that does not.
 - `tests/Architecture/PageLayoutBaseTest.php` fails on a Vue page that draws a kind's layout while its page object
   does not extend that kind's base. A new kind adds its layout and base to the test's map.
 
-## A setup step is a SetupStepPage
+## A setup step is a SetupStepPageLayout
 
-`App\Http\Pages\Setups\SetupStepPage` is the page object every setup step extends; it sends the run's `cursor` and
-one computed `layout` (`SetupStepLayoutData`) that `resources/js/layouts/SetupStepLayout.vue` draws: the setup's bar,
+`App\Http\Layouts\Setups\SetupStepPageLayout` is the page object every setup step extends; it sends the run's `cursor` and
+one computed `layout` (`SetupStepLayoutData`) that `resources/js/layouts/SetupStepPageLayout.vue` draws: the setup's bar,
 the title, the line, the option cards, the step's own content in the default slot, Back and the way on, and the line
 on finishing later.
 
@@ -43,9 +48,9 @@ on finishing later.
 - `isCentred()` for a greeting or a last step, `isWide()` for a step with a long command.
 - A page whose title, line or buttons depend on a live prop lists `layout` among its live props.
 
-## A list page is a ListPage
+## A list page is a ListPageLayout
 
-`App\Http\Pages\ListPage\ListPage` is the page object every list page extends; it sends one computed `layout`
+`App\Http\Layouts\ListPage\ListPageLayout` is the page object every list page extends; it sends one computed `layout`
 (`ListPageLayoutData`) that `resources/js/layouts/ListPageLayout.vue` draws. A page names what it lists and how; the
 base searches, filters and pages the query in the database, and makes rows of only the one page it fetched.
 
@@ -64,10 +69,10 @@ base searches, filters and pages the query in the database, and makes rows of on
 
 ```php
 /**
- * @extends ListPage<Rule>
+ * @extends ListPageLayout<Rule>
  */
 #[TypeScript]
-final class RulesPage extends ListPage
+final class RulesPage extends ListPageLayout
 {
     public function __construct(
         #[Hidden, FromContainer(Request::class)]

@@ -6,7 +6,7 @@ import GithubWay from "@components/projects/GithubWay.vue";
 import { repository as cloneRepository } from "@/routes/setups";
 import type { RepositoryData } from "@generated/types/connections";
 import type { RepositoryPage } from "@generated/types/setups";
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 import { chooseSetupStep } from "@components/setups/setupChoice";
 
 /**
@@ -28,7 +28,7 @@ function clonePicked(): void {
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout">
+    <SetupStepPageLayout :cursor="cursor" :layout="layout">
         <div class="flex max-h-[50vh] w-full flex-col" data-setup-repository>
             <GithubWay v-model="picked" :account="githubAccount" @cli="chooseSetupStep(cursor, commandChoice)">
                 <template #heading />
@@ -42,5 +42,5 @@ function clonePicked(): void {
                 cloneLabel
             }}</Button>
         </template>
-    </SetupStepLayout>
+    </SetupStepPageLayout>
 </template>

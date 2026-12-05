@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -11,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first step of the welcome setup: a greeting and the one way on.
  */
 #[TypeScript]
-final class WelcomePage extends SetupStepPage
+final class WelcomePage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/Welcome';
 

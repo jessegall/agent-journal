@@ -7,11 +7,11 @@ namespace App\Http\Pages;
 use App\Agents\Data\AgentRecordListData;
 use App\Agents\Data\AgentRecordPageData;
 use App\Http\Accounts\AccountOwnerCheck;
+use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Agents\AgentsPage;
 use App\Records\Contracts\TypeProvider;
 
 /**
@@ -22,7 +22,7 @@ final class AgentsPages implements NavigationProvider, TypeProvider
     public function navigation(): array
     {
         return [
-            NavigationItem::link('agents', 'Agents', AgentsPage::ROUTE, Icon::Profiles, position: 45)
+            NavigationItem::link('agents', 'Agents', AgentsPageLayout::ROUTE, Icon::Profiles, position: 45)
                 ->visibleWhen(AccountOwnerCheck::class),
         ];
     }

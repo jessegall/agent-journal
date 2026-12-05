@@ -23,7 +23,7 @@ node_modules, and this project's rule for pages.
   parameters and each prop from a private `resolveX()`; the controller only renders it. The server sends what is
   shown, texts and layout configuration included (see "Pages are configured by the backend"); the Vue page draws it,
   its props typed from the page object. The server names a component only where a layout asks for one, such as a list
-  page's own row (`ListPage::rowComponent()`), and never a window, slot or layout.
+  page's own row (`ListPageLayout::rowComponent()`), and never a window, slot or layout.
 - What every page receives beside its page object is the typed app context, `App\Http\Pages\AppContext\AppContextData`, a page
   object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
   `@kit/appContext`.

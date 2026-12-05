@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
+use App\Http\Layouts\Accounts\AccountsPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Accounts page with no account chosen: the list alone, its slot showing where to start.
  */
 #[TypeScript]
-final class AccountsIndexPage extends AccountsPage {}
+final class AccountsIndexPage extends AccountsPageLayout {}

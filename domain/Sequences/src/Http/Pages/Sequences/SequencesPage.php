@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
+use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
@@ -11,7 +12,6 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
-use App\Http\Pages\ListPage\ListPage;
 use Domain\Sequences\Data\SequenceEditorSectionData;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanDraftResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanReadRunsResolver;
@@ -31,10 +31,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The Sequences page: every sequence, newest first, and beside them the one chosen with its steps, or the editor of a
  * new sequence or of the chosen one's steps.
  *
- * @extends ListPage<Sequence>
+ * @extends ListPageLayout<Sequence>
  */
 #[TypeScript]
-final class SequencesPage extends ListPage
+final class SequencesPage extends ListPageLayout
 {
     use MakesRowsOneByOne;
 

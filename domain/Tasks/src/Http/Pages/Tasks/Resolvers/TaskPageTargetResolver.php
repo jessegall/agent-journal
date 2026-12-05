@@ -18,8 +18,8 @@ use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskWaitsData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
+use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Data\TaskPageTargetData;
-use Domain\Tasks\Http\Pages\Tasks\TaskShowPage;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskRunPolicy;
@@ -46,7 +46,7 @@ final class TaskPageTargetResolver extends Resolver
     {
         $taskId = $this->request->targetId();
         $routeValues = ['task' => $this->request->route('task')];
-        $tabs = ChildPageTabData::tabsOf(TaskShowPage::childPages(), $routeValues, $taskId);
+        $tabs = ChildPageTabData::tabsOf(TaskShowPageLayout::childPages(), $routeValues, $taskId);
 
         try {
             $details = $this->tasks->details($taskId, ReadView::Context);

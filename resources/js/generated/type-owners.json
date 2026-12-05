@@ -600,6 +600,42 @@
         "module": "generated/types/web/index.ts"
     },
     {
+        "class": "App\\Http\\Layouts\\Accounts\\AccountsPageLayout",
+        "owner": "core",
+        "symbol": "AccountsPageLayout",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Layouts\\Agents\\AgentsPageLayout",
+        "owner": "core",
+        "symbol": "AgentsPageLayout",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Layouts\\Profiles\\ProfilesPageLayout",
+        "owner": "core",
+        "symbol": "ProfilesPageLayout",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Layouts\\Projects\\ProjectsPageLayout",
+        "owner": "core",
+        "symbol": "ProjectsPageLayout",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Layouts\\ScriptTemplates\\ScriptTemplatesPageLayout",
+        "owner": "core",
+        "symbol": "ScriptTemplatesPageLayout",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Layouts\\Skills\\SkillsPageLayout",
+        "owner": "core",
+        "symbol": "SkillsPageLayout",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Navigation\\Data\\NavigationCountsData",
         "owner": "web",
         "symbol": "NavigationCountsData",
@@ -708,12 +744,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Accounts\\AccountsPage",
-        "owner": "core",
-        "symbol": "AccountsPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Agents\\AgentGeneralPage",
         "owner": "core",
         "symbol": "AgentGeneralPage",
@@ -735,12 +765,6 @@
         "class": "App\\Http\\Pages\\Agents\\AgentsIndexPage",
         "owner": "core",
         "symbol": "AgentsIndexPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Agents\\AgentsPage",
-        "owner": "core",
-        "symbol": "AgentsPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -918,12 +942,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Profiles\\ProfilesPage",
-        "owner": "core",
-        "symbol": "ProfilesPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
         "owner": "core",
         "symbol": "ProfileScriptPage",
@@ -939,12 +957,6 @@
         "class": "App\\Http\\Pages\\Projects\\ProjectsIndexPage",
         "owner": "core",
         "symbol": "ProjectsIndexPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Projects\\ProjectsPage",
-        "owner": "core",
-        "symbol": "ProjectsPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -993,12 +1005,6 @@
         "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesIndexPage",
         "owner": "core",
         "symbol": "ScriptTemplatesIndexPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\ScriptTemplates\\ScriptTemplatesPage",
-        "owner": "core",
-        "symbol": "ScriptTemplatesPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1137,12 +1143,6 @@
         "class": "App\\Http\\Pages\\Skills\\SkillsIndexPage",
         "owner": "core",
         "symbol": "SkillsIndexPage",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Pages\\Skills\\SkillsPage",
-        "owner": "core",
-        "symbol": "SkillsPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -4230,6 +4230,12 @@
         "module": "generated/types/documents/index.ts"
     },
     {
+        "class": "Domain\\Documents\\Http\\Layouts\\Documents\\DocumentsPageLayout",
+        "owner": "documents",
+        "symbol": "DocumentsPageLayout",
+        "module": "generated/types/documents/index.ts"
+    },
+    {
         "class": "Domain\\Documents\\Http\\Pages\\Documents\\Data\\DocumentPageTargetData",
         "owner": "documents",
         "symbol": "DocumentPageTargetData",
@@ -4281,12 +4287,6 @@
         "class": "Domain\\Documents\\Http\\Pages\\Documents\\DocumentsIndexPage",
         "owner": "documents",
         "symbol": "DocumentsIndexPage",
-        "module": "generated/types/documents/index.ts"
-    },
-    {
-        "class": "Domain\\Documents\\Http\\Pages\\Documents\\DocumentsPage",
-        "owner": "documents",
-        "symbol": "DocumentsPage",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4560,6 +4560,12 @@
         "module": "generated/types/plans/index.ts"
     },
     {
+        "class": "Domain\\Plans\\Http\\Layouts\\Plans\\PlansPageLayout",
+        "owner": "plans",
+        "symbol": "PlansPageLayout",
+        "module": "generated/types/plans/index.ts"
+    },
+    {
         "class": "Domain\\Plans\\Http\\Pages\\Plans\\Data\\PlanPageTargetData",
         "owner": "plans",
         "symbol": "PlanPageTargetData",
@@ -4599,12 +4605,6 @@
         "class": "Domain\\Plans\\Http\\Pages\\Plans\\PlansIndexPage",
         "owner": "plans",
         "symbol": "PlansIndexPage",
-        "module": "generated/types/plans/index.ts"
-    },
-    {
-        "class": "Domain\\Plans\\Http\\Pages\\Plans\\PlansPage",
-        "owner": "plans",
-        "symbol": "PlansPage",
         "module": "generated/types/plans/index.ts"
     },
     {
@@ -4830,6 +4830,12 @@
         "module": "generated/types/rules/index.ts"
     },
     {
+        "class": "Domain\\Rules\\Http\\Layouts\\Rules\\RulesPageLayout",
+        "owner": "rules",
+        "symbol": "RulesPageLayout",
+        "module": "generated/types/rules/index.ts"
+    },
+    {
         "class": "Domain\\Rules\\Http\\Pages\\Rules\\RuleShowPage",
         "owner": "rules",
         "symbol": "RuleShowPage",
@@ -4839,12 +4845,6 @@
         "class": "Domain\\Rules\\Http\\Pages\\Rules\\RulesIndexPage",
         "owner": "rules",
         "symbol": "RulesIndexPage",
-        "module": "generated/types/rules/index.ts"
-    },
-    {
-        "class": "Domain\\Rules\\Http\\Pages\\Rules\\RulesPage",
-        "owner": "rules",
-        "symbol": "RulesPage",
         "module": "generated/types/rules/index.ts"
     },
     {
@@ -5076,6 +5076,12 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
+        "class": "Domain\\Tasks\\Http\\Layouts\\Tasks\\TasksPageLayout",
+        "owner": "tasks",
+        "symbol": "TasksPageLayout",
+        "module": "generated/types/tasks/index.ts"
+    },
+    {
         "class": "Domain\\Tasks\\Http\\Pages\\Agents\\AgentTasksPage",
         "owner": "tasks",
         "symbol": "AgentTasksPage",
@@ -5127,12 +5133,6 @@
         "class": "Domain\\Tasks\\Http\\Pages\\Tasks\\TasksIndexPage",
         "owner": "tasks",
         "symbol": "TasksIndexPage",
-        "module": "generated/types/tasks/index.ts"
-    },
-    {
-        "class": "Domain\\Tasks\\Http\\Pages\\Tasks\\TasksPage",
-        "owner": "tasks",
-        "symbol": "TasksPage",
         "module": "generated/types/tasks/index.ts"
     },
     {

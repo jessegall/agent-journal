@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat;
 
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Chat\Data\AgentTerminalData;
+use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A chat with one of its agents' Terminal open beside it, at its own address.
  */
 #[TypeScript]
-final class ChatTerminalPage extends ChatChildPage
+final class ChatTerminalPage extends ChatChildPageLayout
 {
     public const string ROUTE = 'chat.agent-terminal';
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
-use App\Http\Pages\Agents\AgentsPage;
+use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -31,7 +31,7 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
         $address = route('agents.tasks', ['agent' => $writer->id]);
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
-            fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
                 ->where('target.id', $writer->id)
                 ->where('tab', 'tasks')
                 ->where('list.key', 'tasks')

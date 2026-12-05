@@ -60,7 +60,7 @@ addForm: AccountListData,
 readonly back: string | null,
 layout: ListPageLayoutData,
 };
-export type AccountsPage = {
+export type AccountsPageLayout = {
 readonly back: string | null,
 layout: ListPageLayoutData,
 };
@@ -250,7 +250,7 @@ readonly updatedAt: string,
 export type AgentsIndexPage = {
 layout: ListPageLayoutData,
 };
-export type AgentsPage = {
+export type AgentsPageLayout = {
 layout: ListPageLayoutData,
 };
 export type Alignment = 'start' | 'center' | 'end' | 'between';
@@ -1034,7 +1034,7 @@ readonly updatedAt: string | null,
 export type ProfilesIndexPage = {
 layout: ListPageLayoutData,
 };
-export type ProfilesPage = {
+export type ProfilesPageLayout = {
 layout: ListPageLayoutData,
 };
 export type ProjectAgentList = {
@@ -1177,7 +1177,7 @@ readonly githubAccount: RepositoryAccountData,
 readonly machineFolders: HostMachineFolderResource[],
 layout: ListPageLayoutData,
 };
-export type ProjectsPage = {
+export type ProjectsPageLayout = {
 readonly projects: ProjectData[],
 readonly exportItems: ProjectExportListItemData[],
 readonly exportRefusal: string | null,
@@ -1439,7 +1439,7 @@ layout: ListPageLayoutData,
 export type ScriptTemplatesIndexPage = {
 layout: ListPageLayoutData,
 };
-export type ScriptTemplatesPage = {
+export type ScriptTemplatesPageLayout = {
 layout: ListPageLayoutData,
 };
 export type ScriptTestPanelData = {
@@ -1903,7 +1903,7 @@ export type SkillStateFilter = '' | 'on' | 'off';
 export type SkillsIndexPage = {
 layout: ListPageLayoutData,
 };
-export type SkillsPage = {
+export type SkillsPageLayout = {
 layout: ListPageLayoutData,
 };
 export type StackMoment = 'onEnter' | 'onResume' | 'onExit' | 'onWorkAccepted';

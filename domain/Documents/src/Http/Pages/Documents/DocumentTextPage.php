@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Pages\Attributes\Resolver;
+use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
 use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentTextTabResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A document at its Text tab, the document's own address: its lines with their comments.
  */
 #[TypeScript]
-final class DocumentTextPage extends DocumentShowPage
+final class DocumentTextPage extends DocumentShowPageLayout
 {
     public const string ROUTE = 'documents.document';
 

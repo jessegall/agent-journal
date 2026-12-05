@@ -2,7 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { finish } from "@/routes/setups";
 import type { ReadyPage } from "@generated/types/setups";
-import SetupStepLayout from "@/layouts/SetupStepLayout.vue";
+import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 
 /**
  * A setup's last step: the owner finishes the setup here.
@@ -15,5 +15,5 @@ function finishSetup(): void {
 </script>
 
 <template>
-    <SetupStepLayout :cursor="cursor" :layout="layout" @act="finishSetup" />
+    <SetupStepPageLayout :cursor="cursor" :layout="layout" @act="finishSetup" />
 </template>

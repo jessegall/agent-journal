@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Pages\Tasks;
 
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Tasks\Data\TaskProofsData;
+use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskProofsResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A task's Proofs tab: a page of the proofs written for it.
  */
 #[TypeScript]
-final class TaskProofsPage extends TaskShowPage
+final class TaskProofsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.proofs';
 

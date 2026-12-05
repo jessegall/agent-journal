@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the journal clones it into a new project.
  */
 #[TypeScript]
-final class RepositoryPage extends SetupStepPage
+final class RepositoryPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/Repository';
 

@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Layouts\ScriptTemplates;
+
+use App\Http\Layouts\ListPage\ListPageLayout;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
+use App\Http\Pages\ListPage\Data\CreationFieldData;
+use App\Http\Pages\ListPage\Data\FormData;
+use App\Http\Pages\ListPage\Data\ListPageItemData;
+use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
+use App\Http\Pages\ListPage\Data\PageLinkData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\ListPage\ItemQuery;
+use App\Http\Pages\ScriptTemplates\ScriptExampleShowPage;
+use App\Http\Pages\ScriptTemplates\ScriptTemplateShowPage;
+use App\Http\Requests\Scripts\ScriptTemplatesRequest;
+use App\Scripts\Data\ScriptExample;
+use App\Scripts\Data\ScriptTemplateChoice;
+use App\Scripts\Models\ScriptTemplate;
+use App\Scripts\ScriptExampleLibrary;
+use Illuminate\Database\Eloquent\Builder;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * @extends ListPageLayout<ScriptTemplate|ScriptExample>
+ */
+#[TypeScript]
+abstract class ScriptTemplatesPageLayout extends ListPageLayout
+{
+    use MakesRowsOneByOne;
+
+    public const string COMPONENT = 'scripts/Templates';
+
+    /**
+     * The script templates page, with what it reads the templates and examples from.
+     */
+    public function __construct(
+        #[Hidden]
+        public readonly ScriptTemplatesRequest $request,
+        #[Hidden, FromContainer(ScriptExampleLibrary::class)]
+        public readonly ScriptExampleLibrary $examples,
+    ) {}
+
+    public function component(): string
+    {
+        return self::COMPONENT;
+    }
+
+    protected function title(): string
+    {
+        return 'Scripts';
+    }
+
+    /**
+     * @return Builder<ScriptTemplate>|ItemQuery<ScriptTemplate|ScriptExample>
+     */
+    protected function query(): Builder|ItemQuery
+    {
+        if ($this->request->showsExamples()) {
+            /**
+             * @var list<ScriptTemplate|ScriptExample> $examples
+             */
+            $examples = $this->examples->all();
+
+            return ItemQuery::of($examples);
+        }
+
+        return ScriptTemplate::query()->byName();
+    }
+
+    protected function views(): array
+    {
+        $examples = $this->request->showsExamples();
+
+        return [
+            new PageLinkData('Saved templates', route('scripts.templates', [], false), ! $examples),
+            new PageLinkData('Built-in examples', route('scripts.examples', [], false), $examples),
+        ];
+    }
+
+    protected function actions(): PageActionSetData
+    {
+        $action = PageActionData::dialog('Save template', 'new-script', Icon::Add);
+
+        return PageActionSetData::led($action);
+    }
+
+    protected function creationForms(): array
+    {
+        $fields = [
+            CreationFieldData::line('name', 'Name'),
+            CreationFieldData::text('description', 'Description'),
+            CreationFieldData::text('source', 'Script source'),
+        ];
+
+        $save = route('scripts.save-template', [], false);
+
+        $form = FormData::forRecord('new-script', 'Save template', $save, $fields, 'Save template', 'Template saved.');
+
+        return [$form->outsideProjects()];
+    }
+
+    protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::File, 'No scripts here', 'Save a script here or from a profile’s script editor.');
+    }
+
+    protected function startNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::File, 'Choose a script', 'Open a template or example to read its source.');
+    }
+
+    protected function searchLabel(): null
+    {
+        return null;
+    }
+
+    /**
+     * The list row of a saved template or a shipped example.
+     */
+    protected function rowOf(ScriptTemplate|ScriptExample $script): ListPageItemData
+    {
+        if ($script instanceof ScriptExample) {
+            $choice = ScriptTemplateChoice::ofExample($script);
+
+            return $this->rowFor($choice);
+        }
+
+        $resource = $script->asResource();
+
+        return $this->rowFor(ScriptTemplateChoice::from($resource));
+    }
+
+    private function rowFor(ScriptTemplateChoice $choice): ListPageItemData
+    {
+        $address = $this->keepingListQuery($this->addressOf($choice));
+
+        return ListPageItemData::from([
+            'key' => $choice->key,
+            'label' => $choice->name,
+            'line' => $choice->description,
+            'href' => $address,
+        ]);
+    }
+
+    /**
+     * The address that opens the template or example beside the list it belongs to.
+     */
+    private function addressOf(ScriptTemplateChoice $choice): string
+    {
+        if ($this->request->showsExamples()) {
+            return route(ScriptExampleShowPage::ROUTE, ['example' => $choice->key], false);
+        }
+
+        return route(ScriptTemplateShowPage::ROUTE, ['template' => $choice->key], false);
+    }
+}

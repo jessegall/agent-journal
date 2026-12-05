@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Skills;
 
-use App\Http\Pages\Skills\SkillsPage;
+use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
@@ -28,7 +28,7 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
         $journal->asOwner(new DisableSkillCommand('journal-shell'));
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skill', ['skill' => 'journal-shell']))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(SkillsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(SkillsPageLayout::COMPONENT)
                 ->where('target.skill.key', 'journal-shell')
                 ->where('target.skill.isOn', false)
                 ->where('target.frontMatter', fn (string $lines) => str_starts_with($lines, 'name: journal-shell'))

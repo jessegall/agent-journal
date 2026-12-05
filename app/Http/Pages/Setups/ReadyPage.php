@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
+use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -11,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A setup's last step: the owner finishes the setup here.
  */
 #[TypeScript]
-final class ReadyPage extends SetupStepPage
+final class ReadyPage extends SetupStepPageLayout
 {
     public const string COMPONENT = 'setups/Ready';
 

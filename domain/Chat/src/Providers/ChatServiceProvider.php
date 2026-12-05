@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
 use App\Http\Contracts\AgentConversationOpening;
-use App\Http\Pages\Agents\AgentShowPage;
+use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Home\HomeSourceRegistry;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\HelpConversation;
@@ -99,7 +99,7 @@ final class ChatServiceProvider extends ServiceProvider
         $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
-        AgentShowPage::registerChild(AgentChatsPage::class);
+        AgentShowPageLayout::registerChild(AgentChatsPage::class);
         ChatPage::registerChild(ChatTerminalPage::class);
         ChatPage::registerChild(ChatActivityPage::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');

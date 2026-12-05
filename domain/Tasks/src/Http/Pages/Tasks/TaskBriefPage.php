@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
+use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A task's Brief tab: what the task asks, drawn from its Markdown.
  */
 #[TypeScript]
-class TaskBriefPage extends TaskShowPage
+class TaskBriefPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.brief';
 

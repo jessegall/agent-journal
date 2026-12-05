@@ -6,6 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
+use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Loaders\Settings\RequestLogEntryLoader;
 use App\Http\Loaders\Settings\RequestLogPageLoader;
 use App\Http\Loaders\Settings\ServiceLogLoader;
@@ -16,7 +17,6 @@ use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
-use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
@@ -37,10 +37,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The Settings page: every owner's settings as groups in the order the page lists them, and the group asked for.
  *
- * @extends ListPage<ListPageItemData>
+ * @extends ListPageLayout<ListPageItemData>
  */
 #[TypeScript]
-final class SettingsPage extends ListPage
+final class SettingsPage extends ListPageLayout
 {
     public const string COMPONENT = 'settings/Index';
 

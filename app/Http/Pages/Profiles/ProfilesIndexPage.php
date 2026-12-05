@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles;
 
+use App\Http\Layouts\Profiles\ProfilesPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Profiles page with no profile chosen: the list alone, its slot showing where to start.
  */
 #[TypeScript]
-final class ProfilesIndexPage extends ProfilesPage {}
+final class ProfilesIndexPage extends ProfilesPageLayout {}

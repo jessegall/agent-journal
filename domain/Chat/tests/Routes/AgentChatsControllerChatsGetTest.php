@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Http\Pages\Agents\AgentsPage;
+use App\Http\Layouts\Agents\AgentsPageLayout;
 use Domain\Chat\ChatDomain;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -28,7 +28,7 @@ final class AgentChatsControllerChatsGetTest extends GuardedRouteEntryTestCase
         $address = route('agents.chats', ['agent' => $writer->id]);
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
-            fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
+            fn (AssertableInertia $page) => $page->component(AgentsPageLayout::COMPONENT)
                 ->where('target.id', $writer->id)
                 ->where('tab', 'chats')
                 ->where('list.key', 'chats')

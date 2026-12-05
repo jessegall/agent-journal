@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Layouts\Agents;
+
+use App\Http\Pages\Agents\Data\AgentPageTargetData;
+use App\Http\Pages\Agents\Resolvers\AgentPageTargetResolver;
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ChildPages\Contracts\ChildPage;
+use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
+use App\Http\Pages\ChildPages\ProvidesChildPages;
+use App\Http\Pages\ListPage\Data\PageComponentData;
+use Spatie\LaravelData\Attributes\Computed;
+
+/**
+ * One agent beside the Agents list: its header and its tabs, each tab a page of its own that extends this one and fills
+ * the slot below the tabs. Any domain or plugin adds a tab with registerChild().
+ */
+abstract class AgentShowPageLayout extends AgentsPageLayout implements ChildPage, TabPageProvider
+{
+    use ProvidesChildPages;
+
+    #[Resolver(AgentPageTargetResolver::class)]
+    public AgentPageTargetData $target;
+
+    /**
+     * The key of the tab this page is.
+     */
+    #[Computed]
+    public string $tab {
+        get => $this->tab ??= static::key();
+    }
+
+    /**
+     * The component drawn below the tabs.
+     */
+    #[Computed]
+    public PageComponentData $tabComponent {
+        get => $this->tabComponent ??= $this->tabComponent();
+    }
+
+    /**
+     * The component this tab draws below the tabs.
+     */
+    abstract protected function tabComponent(): PageComponentData;
+
+    protected function slotComponent(): PageComponentData
+    {
+        return new PageComponentData(null, 'pages/agents/partials/AgentShow');
+    }
+
+    protected function selectedKey(): string
+    {
+        return $this->target->id;
+    }
+}

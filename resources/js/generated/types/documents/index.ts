@@ -1,4 +1,4 @@
-import { PageComponentData, ListPageLayoutData, ReaderPage, ChildPageTabData, LayoutMenuData, RecordCard } from '../core';
+import { ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, LayoutMenuData, RecordCard } from '../core';
 import { RecordCommentsSectionData } from '../comments';
 export type AttentionFilter = 'active' | 'settled' | 'all';
 export type AttentionStatus = 'active' | 'settled';
@@ -183,7 +183,7 @@ readonly createdAt: string,
 export type DocumentsIndexPage = {
 layout: ListPageLayoutData,
 };
-export type DocumentsPage = {
+export type DocumentsPageLayout = {
 layout: ListPageLayoutData,
 };
 export type DraftEditorSectionData = {

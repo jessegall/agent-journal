@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Agents;
 
+use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\Data\AgentRunFacts;
 use App\Http\Pages\Agents\Resolvers\AgentRunFactsResolver;
 use App\Http\Pages\Attributes\Resolver;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent's General tab, its own address: what it runs on and the facts about it.
  */
 #[TypeScript]
-final class AgentGeneralPage extends AgentShowPage
+final class AgentGeneralPage extends AgentShowPageLayout
 {
     public const string ROUTE = 'agents.agent';
 
