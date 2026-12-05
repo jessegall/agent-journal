@@ -20,8 +20,16 @@ final class SettingsRequest extends FormRequest
         return [];
     }
 
+    /**
+     * The section the address opens: the group of settings it names, the services or request log its route stands
+     * for, or '' for the first.
+     */
     public function section(): string
     {
+        if ($this->hasRouteValue('settingGroup')) {
+            return $this->routeText('settingGroup');
+        }
+
         if (! $this->hasRouteValue('section')) {
             return '';
         }

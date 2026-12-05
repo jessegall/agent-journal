@@ -23,7 +23,7 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'sequences.sequence')]
 final class SequencesControllerSequenceGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_sequence_asked_for_is_read_with_its_steps(): void
+    public function test_the_sequence_requested_for_is_read_with_its_steps(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 

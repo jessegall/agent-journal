@@ -1,75 +1,75 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts'
 */
-const ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.url(options),
+const indexe01f7fa0166704d728762cc90ac64200 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: indexe01f7fa0166704d728762cc90ac64200.url(options),
     method: 'get',
 })
 
-ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.definition = {
+indexe01f7fa0166704d728762cc90ac64200.definition = {
     methods: ["get","head"],
     url: '/scripts',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts'
 */
-ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.url = (options?: RouteQueryOptions) => {
-    return ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.definition.url + queryParams(options)
+indexe01f7fa0166704d728762cc90ac64200.url = (options?: RouteQueryOptions) => {
+    return indexe01f7fa0166704d728762cc90ac64200.definition.url + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts'
 */
-ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.url(options),
+indexe01f7fa0166704d728762cc90ac64200.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: indexe01f7fa0166704d728762cc90ac64200.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts'
 */
-ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.url(options),
+indexe01f7fa0166704d728762cc90ac64200.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: indexe01f7fa0166704d728762cc90ac64200.url(options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts'
 */
-const ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.url(options),
+const indexe01f7fa0166704d728762cc90ac64200Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: indexe01f7fa0166704d728762cc90ac64200.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts'
 */
-ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.url(options),
+indexe01f7fa0166704d728762cc90ac64200Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: indexe01f7fa0166704d728762cc90ac64200.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts'
 */
-ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.url({
+indexe01f7fa0166704d728762cc90ac64200Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: indexe01f7fa0166704d728762cc90ac64200.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -78,78 +78,78 @@ ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200Form.head = (options?: 
     method: 'get',
 })
 
-ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200.form = ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200Form
+indexe01f7fa0166704d728762cc90ac64200.form = indexe01f7fa0166704d728762cc90ac64200Form
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts/examples'
 */
-const ScriptTemplatesControllerae46f36c5e74b792adcca14051077448 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.url(options),
+const indexae46f36c5e74b792adcca14051077448 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: indexae46f36c5e74b792adcca14051077448.url(options),
     method: 'get',
 })
 
-ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.definition = {
+indexae46f36c5e74b792adcca14051077448.definition = {
     methods: ["get","head"],
     url: '/scripts/examples',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts/examples'
 */
-ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.url = (options?: RouteQueryOptions) => {
-    return ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.definition.url + queryParams(options)
+indexae46f36c5e74b792adcca14051077448.url = (options?: RouteQueryOptions) => {
+    return indexae46f36c5e74b792adcca14051077448.definition.url + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts/examples'
 */
-ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.url(options),
+indexae46f36c5e74b792adcca14051077448.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: indexae46f36c5e74b792adcca14051077448.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts/examples'
 */
-ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.url(options),
+indexae46f36c5e74b792adcca14051077448.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: indexae46f36c5e74b792adcca14051077448.url(options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts/examples'
 */
-const ScriptTemplatesControllerae46f36c5e74b792adcca14051077448Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.url(options),
+const indexae46f36c5e74b792adcca14051077448Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: indexae46f36c5e74b792adcca14051077448.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts/examples'
 */
-ScriptTemplatesControllerae46f36c5e74b792adcca14051077448Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.url(options),
+indexae46f36c5e74b792adcca14051077448Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: indexae46f36c5e74b792adcca14051077448.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::index
 * @see Http/Controllers/Pages/ScriptTemplatesController.php:14
 * @route '/scripts/examples'
 */
-ScriptTemplatesControllerae46f36c5e74b792adcca14051077448Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.url({
+indexae46f36c5e74b792adcca14051077448Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: indexae46f36c5e74b792adcca14051077448.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -158,28 +158,40 @@ ScriptTemplatesControllerae46f36c5e74b792adcca14051077448Form.head = (options?: 
     method: 'get',
 })
 
-ScriptTemplatesControllerae46f36c5e74b792adcca14051077448.form = ScriptTemplatesControllerae46f36c5e74b792adcca14051077448Form
+indexae46f36c5e74b792adcca14051077448.form = indexae46f36c5e74b792adcca14051077448Form
+
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* Multiple routes resolve to \App\Http\Controllers\Pages\ScriptTemplatesController::index, so this export is a
+* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
+* Call a specific route with `index['<key>'](...)`, or import the route by name from your
+* generated `routes/` directory.
+*/
+export const index = {
+    '/scripts': indexe01f7fa0166704d728762cc90ac64200,
+    '/scripts/examples': indexae46f36c5e74b792adcca14051077448,
+}
+
+/**
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::example
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/examples/{example}'
 */
-const ScriptTemplatesController96944895dbce3f9028b74274d6c11386 = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url(args, options),
+export const example = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: example.url(args, options),
     method: 'get',
 })
 
-ScriptTemplatesController96944895dbce3f9028b74274d6c11386.definition = {
+example.definition = {
     methods: ["get","head"],
     url: '/scripts/examples/{example}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::example
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/examples/{example}'
 */
-ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions) => {
+example.url = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { example: args }
     }
@@ -196,58 +208,58 @@ ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url = (args: { example
         example: args.example,
     }
 
-    return ScriptTemplatesController96944895dbce3f9028b74274d6c11386.definition.url
+    return example.definition.url
             .replace('{example}', parsedArgs.example.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::example
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/examples/{example}'
 */
-ScriptTemplatesController96944895dbce3f9028b74274d6c11386.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url(args, options),
+example.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: example.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::example
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/examples/{example}'
 */
-ScriptTemplatesController96944895dbce3f9028b74274d6c11386.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url(args, options),
+example.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: example.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::example
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/examples/{example}'
 */
-const ScriptTemplatesController96944895dbce3f9028b74274d6c11386Form = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url(args, options),
+const exampleForm = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: example.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::example
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/examples/{example}'
 */
-ScriptTemplatesController96944895dbce3f9028b74274d6c11386Form.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url(args, options),
+exampleForm.get = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: example.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::example
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:24
 * @route '/scripts/examples/{example}'
 */
-ScriptTemplatesController96944895dbce3f9028b74274d6c11386Form.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesController96944895dbce3f9028b74274d6c11386.url(args, {
+exampleForm.head = (args: { example: string | number } | [example: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: example.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -256,28 +268,29 @@ ScriptTemplatesController96944895dbce3f9028b74274d6c11386Form.head = (args: { ex
     method: 'get',
 })
 
-ScriptTemplatesController96944895dbce3f9028b74274d6c11386.form = ScriptTemplatesController96944895dbce3f9028b74274d6c11386Form
+example.form = exampleForm
+
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::template
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/templates/{template}'
 */
-const ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3 = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url(args, options),
+export const template = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: template.url(args, options),
     method: 'get',
 })
 
-ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.definition = {
+template.definition = {
     methods: ["get","head"],
     url: '/scripts/templates/{template}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::template
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/templates/{template}'
 */
-ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
+template.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { template: args }
     }
@@ -294,58 +307,58 @@ ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url = (args: { templat
         template: args.template,
     }
 
-    return ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.definition.url
+    return template.definition.url
             .replace('{template}', parsedArgs.template.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::template
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/templates/{template}'
 */
-ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url(args, options),
+template.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: template.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::template
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/templates/{template}'
 */
-ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url(args, options),
+template.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: template.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::template
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/templates/{template}'
 */
-const ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3Form = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url(args, options),
+const templateForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: template.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::template
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/templates/{template}'
 */
-ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3Form.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url(args, options),
+templateForm.get = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: template.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Pages\ScriptTemplatesController::__invoke
-* @see Http/Controllers/Pages/ScriptTemplatesController.php:14
+* @see \App\Http\Controllers\Pages\ScriptTemplatesController::template
+* @see Http/Controllers/Pages/ScriptTemplatesController.php:19
 * @route '/scripts/templates/{template}'
 */
-ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3Form.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.url(args, {
+templateForm.head = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: template.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -354,19 +367,8 @@ ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3Form.head = (args: { te
     method: 'get',
 })
 
-ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3.form = ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3Form
+template.form = templateForm
 
-/**
-* Multiple routes resolve to \App\Http\Controllers\Pages\ScriptTemplatesController::ScriptTemplatesController, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `ScriptTemplatesController['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
-*/
-const ScriptTemplatesController = {
-    '/scripts': ScriptTemplatesControllere01f7fa0166704d728762cc90ac64200,
-    '/scripts/examples': ScriptTemplatesControllerae46f36c5e74b792adcca14051077448,
-    '/scripts/examples/{example}': ScriptTemplatesController96944895dbce3f9028b74274d6c11386,
-    '/scripts/templates/{template}': ScriptTemplatesController5d1f90fce1f1ea70e8bc4179466842e3,
-}
+const ScriptTemplatesController = { index, example, template }
 
 export default ScriptTemplatesController

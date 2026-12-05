@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Http\Controllers\AccountsController;
+use App\Http\Pages\Accounts\AccountsPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,10 +25,10 @@ final class AccountsControllerRenewalGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.renewal', ['account' => $work->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(AccountsController::PAGE)
+                ->component(AccountsPage::COMPONENT)
                 ->where('renewed', $work->id)
                 ->has('addForm.rows', 1)
-                ->missing('reader')
+                ->missing('target')
                 ->etc());
     }
 

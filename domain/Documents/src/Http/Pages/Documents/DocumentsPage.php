@@ -21,11 +21,8 @@ use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Enums\AttentionFilter;
-use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDraftOfferResolver;
-use Domain\Documents\Http\Pages\Documents\Resolvers\RecordViewResolver;
-use Domain\Documents\Http\View\Document\DocumentRecordView;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentCanDraftResolver;
 use Domain\Documents\Http\View\LibrarySearch;
-use Domain\Documents\Http\View\ReportRecordView;
 use Domain\Documents\Models\LibraryEntry;
 use Domain\Documents\Support\DocumentType;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,13 +34,13 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Documents page: the published documents and reports as one list, newest first, searched by their text and
- * filtered by attention, with the record chosen open beside the list.
+ * Every Documents page: the published documents and reports as one list, newest first, searched by their text and
+ * filtered by attention; a page about one document or report extends it and fills the space beside the list.
  *
  * @extends ListPage<LibraryEntry>
  */
 #[TypeScript]
-final class DocumentsPage extends ListPage
+abstract class DocumentsPage extends ListPage
 {
     public const string COMPONENT = 'documents/Index';
 
@@ -51,12 +48,13 @@ final class DocumentsPage extends ListPage
 
     public const string NEW_REPORT = 'report';
 
+    /**
+     * The documents page, with what it reads the documents and reports from.
+     */
     public function __construct(
         // Whether an agent can draft a new document after asking a few questions.
-        #[Hidden, Resolver(DocumentDraftOfferResolver::class)]
+        #[Hidden, Resolver(DocumentCanDraftResolver::class)]
         public readonly bool $canDraft,
-        #[Resolver(RecordViewResolver::class)]
-        public readonly DocumentRecordView|ReportRecordView|Optional $record,
         #[Hidden, FromContainer(DocumentRepository::class)]
         public readonly DocumentRepository $documents,
         #[Hidden, FromContainer(ReportRepository::class)]
@@ -151,15 +149,6 @@ final class DocumentsPage extends ListPage
             $document->draftedAs($noun, 'Write it with an agent')->allowingGlobal(),
             $report,
         ];
-    }
-
-    protected function selectedKey(): string|null
-    {
-        if ($this->record instanceof Optional) {
-            return null;
-        }
-
-        return $this->record->libraryKey();
     }
 
     /**

@@ -53,7 +53,7 @@ trait ReadsPlanFilters
         $payloads = array_filter([
             'q' => $this->string('q')->toString(),
             'page' => $this->integer('page', 1),
-            'plan' => $this->optionalText('plan'),
+            'plan' => $this->optionalString('plan'),
             'state' => $this->enum('state', PlanStateGroup::class),
         ], fn (mixed $filterValue) => $filterValue !== null);
 

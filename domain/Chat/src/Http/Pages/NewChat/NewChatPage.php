@@ -11,8 +11,8 @@ use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\ProjectDialogProps;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Http\Pages\Resolvers\DefaultProfileResolver;
-use App\Http\Pages\Resolvers\StartableProfilesResolver;
+use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
+use App\Http\Pages\Resolvers\ProfilesResolver;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
 use Domain\Chat\Support\ChatWindowProp;
@@ -37,14 +37,14 @@ final class NewChatPage extends PageObject
      * @param  list<ProjectChoiceData>  $projectChoices
      */
     public function __construct(
-        #[DataCollectionOf(ProfileResource::class), Resolver(StartableProfilesResolver::class)]
+        #[DataCollectionOf(ProfileResource::class), Resolver(ProfilesResolver::class)]
         public readonly Collection $profiles,
-        #[Resolver(DefaultProfileResolver::class)]
-        public readonly string $selectedProfileKey,
+        #[Resolver(DefaultProfileKeyResolver::class)]
+        public readonly string $defaultProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class)]
         public readonly array $projectChoices,
         #[Ulid, Resolver(StartProjectIdResolver::class)]
-        public readonly string|null $selectedProjectId,
+        public readonly string|null $startProjectId,
         #[Hidden, FromContainer(ChatWindowProp::class)]
         public readonly ChatWindowProp $window,
         #[Hidden, FromContainer(ProjectDialogProps::class)]

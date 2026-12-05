@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { SkillsPage } from "@shared/CoreTypes";
-import SkillReader from "./partials/SkillReader.vue";
+import type { ListPageLayoutData } from "@/generated/types/core";
 
 /**
- * Every skill, on or off, as its page object lays them out, and the one chosen read beside the list.
+ * Every Skills page: the list of skills, and beside it what the page names for its slot, such as one skill's page.
  */
-defineProps<SkillsPage>();
+defineOptions({ inheritAttrs: false });
+defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(shown)" data-skills>
-        <template v-if="shown" #reader><SkillReader :reader="shown" /></template>
-    </ListPageLayout>
+    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs }" data-skills />
 </template>

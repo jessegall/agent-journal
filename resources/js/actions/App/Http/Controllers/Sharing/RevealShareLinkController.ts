@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\RevealShareLinkController::__invoke
-* @see Http/Controllers/Sharing/RevealShareLinkController.php:25
+* @see Http/Controllers/Sharing/RevealShareLinkController.php:22
 * @route '/sharing/shares/{share}/link'
 */
 const RevealShareLinkController = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RevealShareLinkController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\RevealShareLinkController::__invoke
-* @see Http/Controllers/Sharing/RevealShareLinkController.php:25
+* @see Http/Controllers/Sharing/RevealShareLinkController.php:22
 * @route '/sharing/shares/{share}/link'
 */
 RevealShareLinkController.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RevealShareLinkController.url = (args: { share: string | number } | [share: stri
 
 /**
 * @see \App\Http\Controllers\Sharing\RevealShareLinkController::__invoke
-* @see Http/Controllers/Sharing/RevealShareLinkController.php:25
+* @see Http/Controllers/Sharing/RevealShareLinkController.php:22
 * @route '/sharing/shares/{share}/link'
 */
 RevealShareLinkController.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RevealShareLinkController.post = (args: { share: string | number } | [share: str
 
 /**
 * @see \App\Http\Controllers\Sharing\RevealShareLinkController::__invoke
-* @see Http/Controllers/Sharing/RevealShareLinkController.php:25
+* @see Http/Controllers/Sharing/RevealShareLinkController.php:22
 * @route '/sharing/shares/{share}/link'
 */
 const RevealShareLinkControllerForm = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RevealShareLinkControllerForm = (args: { share: string | number } | [share
 
 /**
 * @see \App\Http\Controllers\Sharing\RevealShareLinkController::__invoke
-* @see Http/Controllers/Sharing/RevealShareLinkController.php:25
+* @see Http/Controllers/Sharing/RevealShareLinkController.php:22
 * @route '/sharing/shares/{share}/link'
 */
 RevealShareLinkControllerForm.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

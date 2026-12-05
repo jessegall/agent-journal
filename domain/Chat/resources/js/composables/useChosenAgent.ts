@@ -5,7 +5,7 @@ import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
  * show the same agent's controls; an agent no longer in the chat is forgotten there.
  */
 export function useChosenAgent(viewerId: string, inboxId: string) {
-    return storedForThisTab(`journal.chosen-agent.${viewerId}.${inboxId}`);
+    return storedForTab(`journal.chosen-agent.${viewerId}.${inboxId}`);
 }
 
 /**
@@ -13,13 +13,13 @@ export function useChosenAgent(viewerId: string, inboxId: string) {
  * it follows, come back after switching chats or a reload; closing the dialog forgets it.
  */
 export function useOpenSessionDialog(viewerId: string, agentId: string) {
-    return storedForThisTab(`journal.session-dialog-open.${viewerId}.${agentId}`);
+    return storedForTab(`journal.session-dialog-open.${viewerId}.${agentId}`);
 }
 
 /**
  * One text kept under a key for this tab: read it, keep a new one, or forget it.
  */
-function storedForThisTab(key: string) {
+function storedForTab(key: string) {
     return {
         read: () => readStored("session", key),
         keep: (text: string) => keepStored("session", key, text),

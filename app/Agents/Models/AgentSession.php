@@ -488,6 +488,20 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * The resource of the agent's newest running session; none when it runs none.
+     */
+    public static function resolveLiveResourceOf(string $agentId): AgentSessionResource|null
+    {
+        $session = self::findLiveOf($agentId);
+
+        if ($session === null) {
+            return null;
+        }
+
+        return $session->asResource();
+    }
+
+    /**
      * The agent's most recent running session when it is this session, or null.
      */
     public static function findLiveSession(string $agentId, string $sessionId): self|null

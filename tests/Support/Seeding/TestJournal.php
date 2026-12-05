@@ -501,7 +501,7 @@ final class TestJournal
      *
      * @param  array<string, string>  $folders
      */
-    public function askFolders(array $folders): self
+    public function requestFolders(array $folders): self
     {
         $list = 'storage/framework/testing/asked-exports-'.Str::lower(Str::random(8)).'.list';
         $lines = array_map(fn (string $id, string $path) => "{$id} {$path}\n", array_keys($folders), $folders);
@@ -514,7 +514,7 @@ final class TestJournal
     /**
      * The updater refused the asked folders the last time it read them, for this reason.
      */
-    public function refuseAskedFolders(string $reason): self
+    public function refuseRequestedFolders(string $reason): self
     {
         $refusal = 'storage/framework/testing/export-refusal-'.Str::lower(Str::random(8)).'.txt';
         $this->app->make(Files::class)->write(FilePath::in(Place::Project, $refusal), "{$reason}\n");

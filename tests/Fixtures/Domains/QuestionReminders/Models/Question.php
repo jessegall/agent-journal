@@ -60,7 +60,7 @@ final class Question extends Model implements ReadableModel
         $this->save();
     }
 
-    public static function ask(string $text): self
+    public static function request(string $text): self
     {
         return self::query()->create(['text' => $text]);
     }

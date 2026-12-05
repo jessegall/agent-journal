@@ -6,10 +6,10 @@ namespace Domain\Documents\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Projects\Contracts\ProjectDestination;
 use App\Records\Contracts\RecordRepository;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
+use Domain\Documents\Http\Resolvers\ReportProjectResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -20,10 +20,10 @@ final readonly class CreateReportPageController
         CreateRecordRequest $request,
         CommandBus $commands,
         RecordRepository $records,
-        ProjectDestination $destination,
+        ReportProjectResolver $project,
         Redirector $redirect,
     ): RedirectResponse {
-        $project = $destination->projectFor($request->chosenProject());
+        $projectId = $project->resolve();
         $about = $request->about($records);
 
         $created = $commands->run(
@@ -31,7 +31,7 @@ final readonly class CreateReportPageController
                 $request->title(),
                 $request->abstract(),
                 $request->body(),
-                $project,
+                $projectId,
                 $about,
             ),
         );

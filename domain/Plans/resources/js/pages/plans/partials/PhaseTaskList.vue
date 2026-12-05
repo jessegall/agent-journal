@@ -17,7 +17,7 @@ const emit = defineEmits<{ loadMore: []; retry: []; ended: [] }>();
 
 const items = useTemplateRef<HTMLElement[]>("items");
 const isWaitingForMore = ref(false);
-function askMore(): void {
+function requestMore(): void {
     isWaitingForMore.value = true;
     emit("loadMore");
 }
@@ -79,7 +79,7 @@ watch(
         </template>
         <template v-else-if="pages.nextAfter !== undefined">
             <div>
-                <Button size="small" variant="bordered" :pending="pages.status === 'loading'" @click="askMore"
+                <Button size="small" variant="bordered" :pending="pages.status === 'loading'" @click="requestMore"
                     >Load more</Button
                 >
             </div>

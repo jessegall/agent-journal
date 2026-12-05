@@ -1,17 +1,20 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import Stack from "@components/layout/Stack.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Button from "@components/button/Button.vue";
 import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
 import Reader from "@components/reader/Reader.vue";
-import type { PlanTaskView } from "@generated/types/plans";
+import type { PlanTaskPageTargetData } from "@generated/types/plans";
 
 /**
  * A task of a plan beside the plans: the way back to the plan, its title and brief, its number and state, and Open
  * task for the task's own page.
  */
-defineProps<{ task: PlanTaskView }>();
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ target: PlanTaskPageTargetData }>();
+const task = computed(() => props.target);
 </script>
 
 <template>

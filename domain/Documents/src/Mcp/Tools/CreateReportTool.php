@@ -39,7 +39,7 @@ final class CreateReportTool extends JournalWriteTool
     {
         $title = $arguments->text('title');
         $abstract = $arguments->text('abstract');
-        $body = $arguments->optionalText('body');
+        $body = $arguments->optionalString('body');
 
         $projectId = $this->selectedProject();
         $relatedRecords = $this->sources($arguments);

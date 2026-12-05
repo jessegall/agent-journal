@@ -59,7 +59,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
         $this->assertNull(IntegrationAccount::findGithubOf($journal->actorCalled('Owner')));
     }
 
-    public function test_a_code_no_handover_waits_on_is_refused_before_github_is_asked(): void
+    public function test_a_code_no_handover_waits_on_is_refused_before_github_is_requested(): void
     {
         $this->journal->owner();
         Http::fake();

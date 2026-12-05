@@ -29,7 +29,7 @@ final class AgentRestartResource extends Resource
         public readonly string $sessionId,
         public readonly array $settings,
         public readonly RestartStage $stage,
-        public readonly CarbonImmutable $askedAt,
+        public readonly CarbonImmutable $requestedAt,
         public readonly CarbonImmutable $killDueAt,
         public readonly CarbonImmutable|null $appliedAt,
         public readonly CarbonImmutable|null $settledAt,

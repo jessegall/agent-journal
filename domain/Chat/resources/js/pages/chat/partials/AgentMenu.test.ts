@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
@@ -8,14 +9,14 @@ type VisitOptions = { onError: (errors: Record<string, string>) => void; onFinis
 const visits: Array<{ url: string; options: VisitOptions }> = [];
 const posts: Array<{ url: string; data: unknown }> = [];
 
+const pageProps: Record<string, unknown> = reactive({
+    viewer: { id: "owner", type: "owner" },
+    drivers: [],
+    chat: { selectedInboxId: "inbox-1" },
+});
+
 vi.mock("@inertiajs/vue3", async () => ({
-    usePage: () => ({
-        url: "/",
-        props: {
-            viewer: { id: "owner", type: "owner" },
-            drivers: [],
-        },
-    }),
+    usePage: () => ({ url: "/", props: pageProps }),
     router: {
         reload: () => undefined,
         on: () => () => undefined,
@@ -36,7 +37,6 @@ vi.mock("@shared/sessionStarts", () => ({
 }));
 
 const { default: AgentMenu } = await import("./AgentMenu.vue");
-const { useChatSplit } = await import("../../../composables/useChatSplit");
 
 const STOP = { type: "stop", label: "End session" } as const;
 
@@ -76,7 +76,6 @@ describe("AgentMenu", () => {
         posts.length = 0;
         projectReads.length = 0;
         document.body.innerHTML = "";
-        useChatSplit().close();
     });
 
     it("holds only the agent: its header and clock, Switch driver and End session, with no chat list", async () => {
@@ -138,25 +137,22 @@ describe("AgentMenu", () => {
         expect(stopped.get("[data-end-session]").attributes("disabled")).toBeDefined();
     });
 
-    it("shows the recent activity beside the chat from the clock and closes the menu, pressed while shown", async () => {
+    it("visits the agent's recent activity page from the clock, and the chat again while it is shown", async () => {
         const menu = await openMenu();
         const clock = () => menu.get("[data-tool-log-button]");
 
         expect(clock().attributes("aria-pressed")).toBe("false");
         await clock().trigger("click");
-        await flushPromises();
-        expect(useChatSplit().shown.value).toEqual({
-            recordType: "chat.agent-tool-log",
-            recordKey: "agent-1",
-            label: "Recent activity",
-        });
+        expect(visits.at(-1)?.url).toBe("/chat/inbox-1/agents/agent-1/activity");
         expect(menu.find("[data-agent-menu]").exists()).toBe(false);
 
+        pageProps.panel = { key: "activity", agentId: "agent-1" };
         await menu.get("[data-agent-menu-trigger]").trigger("click");
         await flushPromises();
         expect(clock().attributes("aria-pressed")).toBe("true");
         await clock().trigger("click");
-        expect(useChatSplit().shown.value).toBeNull();
+        expect(visits.at(-1)?.url).toBe("/chat/inbox-1");
+        delete pageProps.panel;
     });
 
     it("asks before ending: Cancel ends nothing, End session sends one end, and a refusal stays in the dialog", async () => {

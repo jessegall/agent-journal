@@ -235,9 +235,9 @@ final readonly class AgentStack implements HookDecider
     {
         foreach (array_reverse($this->frames) as $frame) {
             $state = $frame->state;
-            $isAsked = $frame->isLive() && $state instanceof WaitingState && $state->isWaitingOnAgent();
+            $isRequested = $frame->isLive() && $state instanceof WaitingState && $state->isWaitingOnAgent();
 
-            if ($isAsked && $state instanceof InstructingState) {
+            if ($isRequested && $state instanceof InstructingState) {
                 return Some::create($state->instruction());
             }
         }

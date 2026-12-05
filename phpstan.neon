@@ -43,6 +43,15 @@ parameters:
         - tests/Fixtures/InlineArguments/*
         - tests/Fixtures/SupportHelpers/*
         - tests/Fixtures/NestedClosures/*
+        # The child page and registered type fixtures break the page rules on purpose; their architecture tests read their syntax trees.
+        - tests/Fixtures/ChildPages/*
+        - tests/Fixtures/ClosedHookPoints/*
+        - tests/Fixtures/PageComponentLoads/*
+        - tests/Fixtures/HttpServiceQueries/*
+        - tests/Fixtures/ResolverNames/*
+        - tests/Fixtures/ResolverOnlyMethods/*
+        - tests/Fixtures/ResolverValues/*
+        - tests/Fixtures/RegisteredTypesChecked/*
         # The model Resource fixture holds a model without asResource() on purpose; ModelResourcesTest reads its syntax.
         - tests/Fixtures/ModelResources/Models/Bulb.php
         - tests/Fixtures/DataExits/*

@@ -27,7 +27,6 @@ use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\AgentProjectsLoader;
-use Domain\Chat\Http\Loaders\AgentTerminalLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
 use Domain\Chat\Http\Loaders\EarlierOutputLoader;
@@ -134,7 +133,6 @@ final class ChatDomain extends Domain implements
             Loader::make('subagents', SubagentsLoader::class),
             Loader::make('subagent-chat', SubagentChatLoader::class),
             Loader::make('agent-projects', AgentProjectsLoader::class)->visibleWhen(ConnectionsOwnerCheck::class),
-            Loader::make('agent-terminal', AgentTerminalLoader::class),
             Loader::make('terminal-output', TerminalOutputLoader::class),
             Loader::make('earlier-output', EarlierOutputLoader::class),
             Loader::make('later-output', LaterOutputLoader::class),

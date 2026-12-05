@@ -41,17 +41,17 @@ final readonly class DeclaredSearch
 
     public function search(ToolArguments $arguments): ToolResult
     {
-        $continuation = $arguments->optionalText('continuation');
+        $continuation = $arguments->optionalString('continuation');
 
         if ($continuation !== null && self::isSignedCursor($continuation)) {
             return $this->signedCursor($continuation);
         }
 
-        $query = $arguments->optionalText('query');
-        $within = $arguments->optionalText('within');
+        $query = $arguments->optionalString('query');
+        $within = $arguments->optionalString('within');
         $limit = $arguments->optionalPositiveInteger('limit');
         $shouldDiscover = $arguments->flag('discover');
-        $prefix = $arguments->optionalText('prefix');
+        $prefix = $arguments->optionalString('prefix');
 
         $request = SearchRequest::parse(
             query: $query,

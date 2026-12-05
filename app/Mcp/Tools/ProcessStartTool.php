@@ -50,7 +50,7 @@ final class ProcessStartTool extends JournalWriteTool
     protected function command(ToolArguments $arguments): Command
     {
         $line = $arguments->text('command');
-        $folder = $arguments->optionalText('folder');
+        $folder = $arguments->optionalString('folder');
         $name = $arguments->text('name');
         $group = $arguments->enum('group', ShellCommandGroup::class);
         $reader = $arguments->optionalData('reader', ReaderDefinition::class);

@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * The journal reads the installation's export list as the updater wrote its binds: each id with its machine folder,
  * a path with spaces whole, and where the daemon sees it; no list exports nothing. A folder the owner asks for waits
- * until the updater bound it, a name asked twice is refused, and the updater's refusal is read back.
+ * until the updater bound it, and a name asked twice is refused.
  */
 #[TestsMachinery(ProjectExportCatalogue::class)]
 final class ProjectExportCatalogueTest extends TestCase
@@ -43,27 +43,22 @@ final class ProjectExportCatalogueTest extends TestCase
         $this->assertSame([], $this->app->make(ProjectExportCatalogue::class)->all());
     }
 
-    public function test_an_asked_folder_waits_until_the_updater_bound_it(): void
+    public function test_an_requested_folder_waits_until_the_updater_bound_it(): void
     {
-        $this->journal->exportFolders(['orchard' => '/srv/orchard'])->askFolders(['orchard' => '/srv/orchard']);
+        $this->journal->exportFolders(['orchard' => '/srv/orchard'])->requestFolders(['orchard' => '/srv/orchard']);
         $catalogue = $this->app->make(ProjectExportCatalogue::class);
 
-        $catalogue->ask('books', self::BOOKS);
+        $catalogue->request('books', self::BOOKS);
 
         $this->assertEquals([new ProjectExport('books', self::BOOKS, '/srv/journal/project-exports/books')], $catalogue->waiting());
     }
 
-    public function test_a_name_asked_twice_is_refused(): void
+    public function test_a_name_requested_twice_is_refused(): void
     {
-        $this->journal->askFolders(['books' => self::BOOKS]);
+        $this->journal->requestFolders(['books' => self::BOOKS]);
 
-        $this->expectExceptionObject(ProjectFolderRefused::exportAsked('books'));
+        $this->expectExceptionObject(ProjectFolderRefused::exportRequested('books'));
 
-        $this->app->make(ProjectExportCatalogue::class)->ask('books', '/srv/other');
-    }
-
-    public function test_no_refusal_while_the_updater_binds_every_folder(): void
-    {
-        $this->assertTrue($this->app->make(ProjectExportCatalogue::class)->refusal()->isEmpty());
+        $this->app->make(ProjectExportCatalogue::class)->request('books', '/srv/other');
     }
 }

@@ -5,14 +5,14 @@ import Select from "@components/form/Select.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import { newRequestId } from "@shared/requestId";
 import { changeAgentEffort, changeAgentModel } from "@shared/sessionStarts";
-import type { AgentReader, RestartSetting } from "@/generated/types/core";
+import type { AgentRunFacts, RestartSetting } from "@/generated/types/core";
 import { computed, ref } from "vue";
 
 /**
  * The Model and Effort of the agent's session, in its chat menu and on its page: only the models and efforts its driver
  * offers, and a change says only what changed.
  */
-type RunningAgent = Pick<AgentReader, "id" | "name" | "sessionId" | "sessionDriver" | "sessionModel" | "sessionEffort">;
+type RunningAgent = Pick<AgentRunFacts, "id" | "name" | "sessionId" | "sessionDriver" | "sessionModel" | "sessionEffort">;
 
 const props = defineProps<{ agent: RunningAgent & { pendingRestart?: readonly RestartSetting[] } }>();
 const emit = defineEmits<{ chose: [setting: "model" | "effort", value: string] }>();

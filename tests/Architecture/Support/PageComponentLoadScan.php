@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node\Scalar\String_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * A component a page names, for its slot, a tab or a row, that reads its own data through a loader instead of drawing
+ * what its page sent: the page embeds the data its components draw, read by the page's own resolvers.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class PageComponentLoadScan implements FileScan
+{
+    private const array COMPONENT_FOLDERS = ['pages/', 'panels/', 'components/'];
+
+    private const string LOADER_IMPORT
+        = '/import\s*\{[^}]*\b(load|loadAfter)\b[^}]*\}\s*from\s*["\']@(shared|kit)\/loaders["\']/';
+
+    public function key(): string
+    {
+        return 'page-component-loads-3';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        if (! str_contains($file->path, '/Http/Pages/')) {
+            return [];
+        }
+
+        $results = [];
+
+        $strings = new NodeFinder()->findInstanceOf($file->statements, String_::class);
+
+        foreach (array_filter($strings, self::isComponentPath(...)) as $path) {
+            $component = self::componentFileOf($file->path, $path->value);
+
+            if (self::readsThroughALoader($component)) {
+                $fault = "{$path->value} reads its data through a loader: send it from the page's own resolver";
+                $results[] = ['line' => $path->getStartLine(), 'fault' => $fault];
+            }
+        }
+
+        return $results;
+    }
+
+    public static function isComponentPath(String_ $node): bool
+    {
+        if (str_contains($node->value, ' ')) {
+            return false;
+        }
+
+        return array_any(self::COMPONENT_FOLDERS, fn (string $folder): bool => str_starts_with($node->value, $folder));
+    }
+
+    /**
+     * The Vue file a component path names, from the resources/js folder of the page's owner.
+     */
+    public static function componentFileOf(string $pagePath, string $componentPath): string
+    {
+        $ownerFolder = preg_match('#^(.*/(?:domain|tests/Fixtures)/[^/]+)/#', $pagePath, $match) === 1
+            ? $match[1].'/resources/js'
+            : base_path('resources/js');
+
+        return "{$ownerFolder}/{$componentPath}.vue";
+    }
+
+    /**
+     * Whether the component itself reads through a loader. A component it imports may still read on demand, such as a
+     * command's output when its line is opened, which is no part of what the page shows.
+     */
+    private static function readsThroughALoader(string $component): bool
+    {
+        return is_file($component) && preg_match(self::LOADER_IMPORT, (string) file_get_contents($component)) === 1;
+    }
+}

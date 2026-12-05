@@ -24,7 +24,7 @@
     "@state-events => App\\Events\\Sessions\\DriverRequestResolvedAsNotApplied|App\\Sessions\\States\\ChangeModelState|App\\Sessions\\States\\ChangeModelState|onDriverRequestResolvedAsNotApplied|Core",
     "@state-events => App\\Events\\Sessions\\DriverRequestSuperseded|App\\Sessions\\States\\ChangeEffortState|App\\Sessions\\States\\ChangeEffortState|onDriverRequestSuperseded|Core",
     "@state-events => App\\Events\\Sessions\\DriverRequestSuperseded|App\\Sessions\\States\\ChangeModelState|App\\Sessions\\States\\ChangeModelState|onDriverRequestSuperseded|Core",
-    "@state-events => App\\Skills\\Events\\SkillReadAsked|App\\States\\ReadSkillState|App\\States\\ReadSkillState|onSkillReadAsked|Core",
+    "@state-events => App\\Skills\\Events\\SkillReadRequested|App\\States\\ReadSkillState|App\\States\\ReadSkillState|onSkillReadAsked|Core",
     "@state-events => App\\Skills\\Events\\SkillRead|App\\States\\ReadSkillState|App\\States\\ReadSkillState|onSkillRead|Core",
     "@state-events => Domain\\Plans\\Events\\PlanCancelled|Domain\\Plans\\Support\\States\\WorkOnPlanState|Domain\\Plans\\Support\\States\\WorkOnPlanState|onPlanCancelled|Plans",
     "@state-events => Domain\\Plans\\Events\\PlanFinished|Domain\\Plans\\Support\\States\\WorkOnPlanState|Domain\\Plans\\Support\\States\\WorkOnPlanState|onPlanFinished|Plans",

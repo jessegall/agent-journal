@@ -78,9 +78,9 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
 
     private bool $isTold = false;
 
-    private CarbonImmutable|null $killAskedAt = null;
+    private CarbonImmutable|null $killRequestedAt = null;
 
-    private CarbonImmutable|null $applyAskedAt = null;
+    private CarbonImmutable|null $applyRequestedAt = null;
 
     private bool $isLeft = false;
 
@@ -134,15 +134,15 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
      */
     public function onTick(TickContext $tick): TickCommands
     {
-        if ($this->applyAskedAt !== null) {
-            return $this->applyAgainWhenDue($this->applyAskedAt, $tick->now);
+        if ($this->applyRequestedAt !== null) {
+            return $this->applyAgainWhenDue($this->applyRequestedAt, $tick->now);
         }
 
         if (! $this->isKillDue($tick->now)) {
             return TickCommands::none();
         }
 
-        $this->killAskedAt = $tick->now;
+        $this->killRequestedAt = $tick->now;
 
         return TickCommands::of(new KillAgentRunCommand($this->restartId));
     }
@@ -151,24 +151,24 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
     {
         $this->countRan($input->identity());
 
-        return $this->askToStop();
+        return $this->requestToStop();
     }
 
     public function onSkillLoaded(SkillLoaded $input): ContextLine|Decision
     {
-        return $this->askToStop();
+        return $this->requestToStop();
     }
 
     public function onPromptSubmitted(PromptSubmitted $input): ContextLine|Decision
     {
-        return $this->askToStop();
+        return $this->requestToStop();
     }
 
     public function onContextCompacted(ContextCompacted $input): ContextLine|Decision
     {
         $this->isTold = false;
 
-        return $this->askToStop();
+        return $this->requestToStop();
     }
 
     // ----------[ Events ]----------
@@ -180,11 +180,11 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
      */
     public function onSessionTurnRecorded(SessionTurnRecorded $event): Generator
     {
-        if ($event->turnId !== $this->turnId || $event->status->isLive() || $this->applyAskedAt !== null) {
+        if ($event->turnId !== $this->turnId || $event->status->isLive() || $this->applyRequestedAt !== null) {
             return;
         }
 
-        $this->applyAskedAt = CarbonImmutable::now();
+        $this->applyRequestedAt = CarbonImmutable::now();
 
         yield new ApplyAgentRestartCommand($this->restartId);
     }
@@ -206,7 +206,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
      */
     public function onAgentSessionEnded(AgentSessionEnded $event): Generator
     {
-        if ($event->sessionId !== $this->sessionId || $this->applyAskedAt !== null) {
+        if ($event->sessionId !== $this->sessionId || $this->applyRequestedAt !== null) {
             return;
         }
 
@@ -255,7 +255,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
     /**
      * The ask to stop, as a line the next reply carries, until a reply held it.
      */
-    private function askToStop(): ContextLine|Decision
+    private function requestToStop(): ContextLine|Decision
     {
         if ($this->isTold) {
             return Decision::delegate();
@@ -266,30 +266,30 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
 
     private function isKillDue(CarbonImmutable $now): bool
     {
-        $killAt = $this->killAskedAt?->addSeconds(self::RETRY_SECOND_LIMIT) ?? $this->killDueAt;
+        $killAt = $this->killRequestedAt?->addSeconds(self::RETRY_SECOND_LIMIT) ?? $this->killDueAt;
 
         return $killAt->lessThanOrEqualTo($now);
     }
 
-    private function applyAgainWhenDue(CarbonImmutable $askedAt, CarbonImmutable $now): TickCommands
+    private function applyAgainWhenDue(CarbonImmutable $requestedAt, CarbonImmutable $now): TickCommands
     {
-        if (! $this->isDue($askedAt, $now)) {
+        if (! $this->isDue($requestedAt, $now)) {
             return TickCommands::none();
         }
 
-        return $this->askApply($now);
+        return $this->requestApply($now);
     }
 
-    private function askApply(CarbonImmutable $now): TickCommands
+    private function requestApply(CarbonImmutable $now): TickCommands
     {
-        $this->applyAskedAt = $now;
+        $this->applyRequestedAt = $now;
 
         return TickCommands::of(new ApplyAgentRestartCommand($this->restartId));
     }
 
-    private function isDue(CarbonImmutable $askedAt, CarbonImmutable $now): bool
+    private function isDue(CarbonImmutable $requestedAt, CarbonImmutable $now): bool
     {
-        return $askedAt->addSeconds(self::RETRY_SECOND_LIMIT)->lessThanOrEqualTo($now);
+        return $requestedAt->addSeconds(self::RETRY_SECOND_LIMIT)->lessThanOrEqualTo($now);
     }
 
     private function leaveFor(string $restartId): void

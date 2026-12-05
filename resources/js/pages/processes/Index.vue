@@ -8,19 +8,19 @@ import type { RunListPage } from "@shared/CoreTypes";
 /**
  * The caller's newest process runs, each with the operations it ran, its mode and when it started.
  */
-defineProps<{ runs: NonNullable<RunListPage["runs"]> }>();
+defineProps<{ items: NonNullable<RunListPage["items"]> }>();
 
 </script>
 
 <template>
     <div class="h-full overflow-y-auto" scroll-region>
         <PageHeader title="Runs" />
-        <template v-if="runs.length === 0">
+        <template v-if="items.length === 0">
             <EmptyState title="No run yet." />
         </template>
         <template v-else>
             <ul role="list" data-process-runs>
-                <template v-for="run in runs" :key="run.id">
+                <template v-for="run in items" :key="run.id">
                     <LinkedListRow :href="runRoute.url(run.id)" :status="run.lifecycle">
                         <template #title>Run {{ run.id }}</template>
                         <template #subline

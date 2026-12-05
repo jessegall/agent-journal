@@ -16,7 +16,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'integrations.github-handover-script')]
 final class GithubHandoverScriptControllerGithubHandoverScriptGetTest extends RouteEntryTestCase
 {
-    public function test_the_script_of_a_waiting_handover_carries_its_code_and_hands_over_to_this_journal(): void
+    public function test_the_script_of_a_waiting_handover_carries_its_code_and_hands_over_to_the_journal(): void
     {
         $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
         $address = route('integrations.github-handover-script', ['code' => IntegrationFixtures::HANDOVER_CODE]);

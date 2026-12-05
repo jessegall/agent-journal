@@ -8,15 +8,13 @@ use App\Agents\Data\AgentRecordPageData;
 use App\Support\NumberedPage;
 
 /**
- * One list of the records an agent works with, such as the tasks it holds, which the agent's page shows as a tab.
- * A domain offers one by tagging its class with TAG.
+ * One list of the records an agent works with, such as the tasks it holds, which a tab of the agent's page shows; the
+ * domain registers that tab as a child page of the agent's page.
  */
 interface AgentRecordList
 {
-    public const string TAG = 'agents.record-lists';
-
     /**
-     * The list's key, the same in the page's tab and in the loader's input.
+     * The list's key, the same in the page's tab and its address.
      */
     public function key(): string;
 

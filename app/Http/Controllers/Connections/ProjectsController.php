@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections;
 
-use App\Http\Pages\Projects\ProjectsPage;
+use App\Http\Pages\Projects\ProjectShowPage;
+use App\Http\Pages\Projects\ProjectsIndexPage;
 
 /**
  * The Projects page, rendered from its page object: the projects with the one shown, or at its link address the
@@ -12,10 +13,13 @@ use App\Http\Pages\Projects\ProjectsPage;
  */
 final readonly class ProjectsController
 {
-    public const string PAGE = ProjectsPage::COMPONENT;
-
-    public function index(): ProjectsPage
+    public function index(): ProjectsIndexPage
     {
-        return ProjectsPage::from();
+        return ProjectsIndexPage::from();
+    }
+
+    public function project(): ProjectShowPage
+    {
+        return ProjectShowPage::from();
     }
 }

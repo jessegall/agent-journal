@@ -30,8 +30,8 @@ final class TasksControllerTaskEntryGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task-entry', ['task' => $task->number, 'entry' => self::GONE_LINE]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.tab', 'logs')
-                ->has('reader.task.logs')
+                ->where('tab', 'logs')
+                ->has('logs')
                 ->etc());
     }
 

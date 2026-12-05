@@ -11,7 +11,7 @@ use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
-use Domain\Questions\Events\QuestionAsked;
+use Domain\Questions\Events\QuestionRequested;
 
 /**
  * Every question asked in an inbox shows in its chat as a question card.
@@ -21,7 +21,7 @@ final readonly class RecordChatQuestion implements Listener
 {
     public function __construct(private CommandBus $commands) {}
 
-    public function handle(QuestionAsked $event): void
+    public function handle(QuestionRequested $event): void
     {
         $source = new RecordIdentity(QuestionNotificationKeys::target(), $event->questionId);
 

@@ -34,7 +34,7 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
      * @throws StartSettingMissing
      * @throws SessionTokenRefused
      */
-    public function forThisStart(): AgentClientSettings
+    public function forCurrentStart(): AgentClientSettings
     {
         $journalUrl = rtrim($this->usable(AgentClientSettings::JOURNAL_URL), '/');
         $token = $this->usable(AgentClientSettings::START_TOKEN);

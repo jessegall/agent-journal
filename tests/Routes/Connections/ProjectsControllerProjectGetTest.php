@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Http\Controllers\Connections\ProjectsController;
+use App\Http\Pages\Projects\ProjectsPage;
 use App\Http\View\Projects\LinkedFolderSection;
 use App\Http\View\Projects\ProjectAgentRow;
 use Inertia\Testing\AssertableInertia;
@@ -27,14 +27,14 @@ final class ProjectsControllerProjectGetTest extends GuardedRouteEntryTestCase
         $shop = $journal->projectCalled('Shop');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.project', ['project' => $shop->id]))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
                 ->where('layout.title', 'Projects')
                 ->where('layout.actions.primary.label', 'Add project')
                 ->where('layout.actions.primary.dialog', 'add-project')
                 ->where('layout.selectedKey', $shop->id)
-                ->where('shown.project.id', $shop->id)
-                ->where('shown.assigned.agents.0.name', 'Reader')
-                ->where('shown.assigned.agents.0.line', ProjectAgentRow::SCRATCH_LINE)
+                ->where('target.project.id', $shop->id)
+                ->where('target.assigned.agents.0.name', 'Reader')
+                ->where('target.assigned.agents.0.line', ProjectAgentRow::SCRATCH_LINE)
                 ->etc(),
         );
     }
@@ -45,11 +45,11 @@ final class ProjectsControllerProjectGetTest extends GuardedRouteEntryTestCase
         $linked = $journal->linkedFolder('/Users/lee/tunler', 'lees-mac');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.project', ['project' => $linked->project_id]))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('shown.hasReadyFolder', false)
-                ->where('shown.isDisconnectable', true)
-                ->where('shown.linkedFolder.hostMachineName', 'lees-mac')
-                ->where('shown.linkedFolder.path', '/Users/lee/tunler')
-                ->where('shown.linkedFolder.line', LinkedFolderSection::LINE)
+            fn (AssertableInertia $page) => $page->where('target.hasReadyFolder', false)
+                ->where('target.isDisconnectable', true)
+                ->where('target.linkedFolder.hostMachineName', 'lees-mac')
+                ->where('target.linkedFolder.path', '/Users/lee/tunler')
+                ->where('target.linkedFolder.line', LinkedFolderSection::LINE)
                 ->etc(),
         );
     }

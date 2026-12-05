@@ -3,7 +3,7 @@ import { readerPage } from "@shared/listPageTesting";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import type { PlanCardData, PlanReaderData } from "@generated/types/plans";
+import type { PlanCardData, PlanTasksTabData } from "@generated/types/plans";
 import { progressText } from "./planLooks";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -53,7 +53,7 @@ describe("counted progress", () => {
                         isInsideResults: true,
                         brief: "",
                         outline: { phases: [], phasesAfter: "0" },
-                    } as PlanReaderData,
+                    } as PlanTasksTabData,
                 },
             }),
         ];
@@ -76,7 +76,7 @@ describe("counted progress", () => {
                     isInsideResults: true,
                     brief: "",
                     outline: { phases: [], phasesAfter: "0" },
-                } as PlanReaderData,
+                } as PlanTasksTabData,
             },
         });
 

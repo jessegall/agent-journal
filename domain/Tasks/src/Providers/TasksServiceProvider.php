@@ -7,7 +7,7 @@ namespace Domain\Tasks\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\ReadEntitlement;
-use App\Agents\Contracts\AgentRecordList;
+use App\Http\Pages\Agents\AgentShowPage;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
@@ -16,6 +16,13 @@ use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Contracts\TaskWaitRepository as TaskWaitResolverContract;
+use Domain\Tasks\Http\Pages\Agents\AgentTasksPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskBriefPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskCommentsPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskShowPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
 use Domain\Tasks\Listeners\BindTaskCheckResults;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
@@ -26,7 +33,6 @@ use Domain\Tasks\Repositories\TaskActivityRepository;
 use Domain\Tasks\Repositories\TaskAssignmentRepository;
 use Domain\Tasks\Repositories\TaskRepository;
 use Domain\Tasks\Repositories\TaskWaitRepository;
-use Domain\Tasks\Support\AgentTasksList;
 use Domain\Tasks\Support\TaskSummaries;
 use Illuminate\Support\ServiceProvider;
 
@@ -59,7 +65,12 @@ final class TasksServiceProvider extends ServiceProvider
         $reads->declare('tasks_list', $readGrant);
         $reads->declare('tasks_assigned', $readGrant);
         $systemEntries->allow(BindTaskCheckResults::ENTRY, TaskPolicy::class);
+        AgentShowPage::registerChild(AgentTasksPage::class);
+        TaskShowPage::registerChild(TaskWaitsPage::class);
+        TaskShowPage::registerChild(TaskLogsPage::class);
+        TaskShowPage::registerChild(TaskProofsPage::class);
+        TaskShowPage::registerChild(TaskCommentsPage::class);
+        TaskShowPage::registerChild(TaskBriefPage::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $this->app->tag([AgentTasksList::class], AgentRecordList::TAG);
     }
 }

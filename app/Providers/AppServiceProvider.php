@@ -6,6 +6,11 @@ namespace App\Providers;
 
 use App\Data\Validation\BuiltValueRules;
 use App\Domains\Bootstrap\TraitRequirements;
+use App\Http\Pages\Agents\AgentGeneralPage;
+use App\Http\Pages\Agents\AgentSessionsPage;
+use App\Http\Pages\Agents\AgentShowPage;
+use App\Http\Pages\Agents\AgentSubagentsPage;
+use App\Http\Pages\ChildPages\ChildPageRegistry;
 use App\Installation\AppContext;
 use App\Installation\Contracts\AppContext as AppContextContract;
 use App\Projects\Exceptions\ModelMissing;
@@ -29,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TraitRequirements::class);
+        $this->app->singleton(ChildPageRegistry::class);
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
 
@@ -52,6 +58,17 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->refuseDestructiveCommandsOutsideTestDatabases();
         $this->enforceMorphAliases();
+        $this->registerAgentTabs();
+    }
+
+    /**
+     * The tabs of an agent's page that core has; domains add their own as they boot.
+     */
+    private function registerAgentTabs(): void
+    {
+        AgentShowPage::registerChild(AgentGeneralPage::class);
+        AgentShowPage::registerChild(AgentSessionsPage::class);
+        AgentShowPage::registerChild(AgentSubagentsPage::class);
     }
 
     /**

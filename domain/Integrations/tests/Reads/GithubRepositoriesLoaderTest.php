@@ -19,7 +19,7 @@ final class GithubRepositoriesLoaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_without_a_connected_account_there_is_no_repository_and_github_is_not_asked(): void
+    public function test_without_a_connected_account_there_is_no_repository_and_github_is_not_requested(): void
     {
         $this->journal->owner()->actAs('Owner');
         Http::fake();

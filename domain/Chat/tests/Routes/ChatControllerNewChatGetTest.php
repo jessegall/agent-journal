@@ -46,7 +46,7 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
                 ->has('chat.agents', 1)
                 ->missing('chat.conversation')
                 ->where('chat.chats', [])
-                ->where('selectedProfileKey', ProfileBase::agent()->key)
+                ->where('defaultProfileKey', ProfileBase::agent()->key)
                 ->where('profiles.0.key', ProfileBase::agent()->key)
                 ->missing('exports')
                 ->missing('githubAccount')

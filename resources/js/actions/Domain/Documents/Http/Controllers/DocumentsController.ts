@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::index
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:20
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:27
 * @route '/documents'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::index
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:20
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:27
 * @route '/documents'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::index
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:20
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:27
 * @route '/documents'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::index
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:20
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:27
 * @route '/documents'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::index
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:20
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:27
 * @route '/documents'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::index
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:20
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:27
 * @route '/documents'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::index
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:20
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:27
 * @route '/documents'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,25 +82,25 @@ index.form = indexForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:32
 * @route '/documents/docs/{document}'
 */
-const document1d5399439b05dd7ba3a31939ac647885 = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: document1d5399439b05dd7ba3a31939ac647885.url(args, options),
+export const document = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: document.url(args, options),
     method: 'get',
 })
 
-document1d5399439b05dd7ba3a31939ac647885.definition = {
+document.definition = {
     methods: ["get","head"],
     url: '/documents/docs/{document}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:32
 * @route '/documents/docs/{document}'
 */
-document1d5399439b05dd7ba3a31939ac647885.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
+document.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { document: args }
     }
@@ -117,58 +117,58 @@ document1d5399439b05dd7ba3a31939ac647885.url = (args: { document: string | numbe
         document: args.document,
     }
 
-    return document1d5399439b05dd7ba3a31939ac647885.definition.url
+    return document.definition.url
             .replace('{document}', parsedArgs.document.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:32
 * @route '/documents/docs/{document}'
 */
-document1d5399439b05dd7ba3a31939ac647885.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: document1d5399439b05dd7ba3a31939ac647885.url(args, options),
+document.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: document.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:32
 * @route '/documents/docs/{document}'
 */
-document1d5399439b05dd7ba3a31939ac647885.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: document1d5399439b05dd7ba3a31939ac647885.url(args, options),
+document.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: document.url(args, options),
     method: 'head',
 })
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:32
 * @route '/documents/docs/{document}'
 */
-const document1d5399439b05dd7ba3a31939ac647885Form = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: document1d5399439b05dd7ba3a31939ac647885.url(args, options),
+const documentForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: document.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:32
 * @route '/documents/docs/{document}'
 */
-document1d5399439b05dd7ba3a31939ac647885Form.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: document1d5399439b05dd7ba3a31939ac647885.url(args, options),
+documentForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: document.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:32
 * @route '/documents/docs/{document}'
 */
-document1d5399439b05dd7ba3a31939ac647885Form.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: document1d5399439b05dd7ba3a31939ac647885.url(args, {
+documentForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: document.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -177,32 +177,36 @@ document1d5399439b05dd7ba3a31939ac647885Form.head = (args: { document: string | 
     method: 'get',
 })
 
-document1d5399439b05dd7ba3a31939ac647885.form = document1d5399439b05dd7ba3a31939ac647885Form
+document.form = documentForm
+
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
-* @route '/documents/docs/{document}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:37
+* @route '/documents/docs/{document}/history'
 */
-const document94d8b449e5eaad6143540ecfc195a042 = (args: { document: string | number, tab: string | number } | [document: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: document94d8b449e5eaad6143540ecfc195a042.url(args, options),
+export const documentHistory = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: documentHistory.url(args, options),
     method: 'get',
 })
 
-document94d8b449e5eaad6143540ecfc195a042.definition = {
+documentHistory.definition = {
     methods: ["get","head"],
-    url: '/documents/docs/{document}/{tab}',
+    url: '/documents/docs/{document}/history',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
-* @route '/documents/docs/{document}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:37
+* @route '/documents/docs/{document}/history'
 */
-document94d8b449e5eaad6143540ecfc195a042.url = (args: { document: string | number, tab: string | number } | [document: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+documentHistory.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { document: args }
+    }
+
     if (Array.isArray(args)) {
         args = {
             document: args[0],
-            tab: args[1],
         }
     }
 
@@ -210,62 +214,60 @@ document94d8b449e5eaad6143540ecfc195a042.url = (args: { document: string | numbe
 
     const parsedArgs = {
         document: args.document,
-        tab: args.tab,
     }
 
-    return document94d8b449e5eaad6143540ecfc195a042.definition.url
+    return documentHistory.definition.url
             .replace('{document}', parsedArgs.document.toString())
-            .replace('{tab}', parsedArgs.tab.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
-* @route '/documents/docs/{document}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:37
+* @route '/documents/docs/{document}/history'
 */
-document94d8b449e5eaad6143540ecfc195a042.get = (args: { document: string | number, tab: string | number } | [document: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: document94d8b449e5eaad6143540ecfc195a042.url(args, options),
+documentHistory.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: documentHistory.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
-* @route '/documents/docs/{document}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:37
+* @route '/documents/docs/{document}/history'
 */
-document94d8b449e5eaad6143540ecfc195a042.head = (args: { document: string | number, tab: string | number } | [document: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: document94d8b449e5eaad6143540ecfc195a042.url(args, options),
+documentHistory.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: documentHistory.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
-* @route '/documents/docs/{document}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:37
+* @route '/documents/docs/{document}/history'
 */
-const document94d8b449e5eaad6143540ecfc195a042Form = (args: { document: string | number, tab: string | number } | [document: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: document94d8b449e5eaad6143540ecfc195a042.url(args, options),
+const documentHistoryForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentHistory.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
-* @route '/documents/docs/{document}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:37
+* @route '/documents/docs/{document}/history'
 */
-document94d8b449e5eaad6143540ecfc195a042Form.get = (args: { document: string | number, tab: string | number } | [document: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: document94d8b449e5eaad6143540ecfc195a042.url(args, options),
+documentHistoryForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentHistory.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::document
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:25
-* @route '/documents/docs/{document}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentHistory
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:37
+* @route '/documents/docs/{document}/history'
 */
-document94d8b449e5eaad6143540ecfc195a042Form.head = (args: { document: string | number, tab: string | number } | [document: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: document94d8b449e5eaad6143540ecfc195a042.url(args, {
+documentHistoryForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentHistory.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -274,107 +276,97 @@ document94d8b449e5eaad6143540ecfc195a042Form.head = (args: { document: string | 
     method: 'get',
 })
 
-document94d8b449e5eaad6143540ecfc195a042.form = document94d8b449e5eaad6143540ecfc195a042Form
+documentHistory.form = documentHistoryForm
 
 /**
-* Multiple routes resolve to \Domain\Documents\Http\Controllers\DocumentsController::document, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `document['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:42
+* @route '/documents/docs/{document}/links'
 */
-export const document = {
-    '/documents/docs/{document}': document1d5399439b05dd7ba3a31939ac647885,
-    '/documents/docs/{document}/{tab}': document94d8b449e5eaad6143540ecfc195a042,
-}
-
-/**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}/{tab}'
-*/
-const report2d79a401958ef9a0d35e97711d638a89 = (args: { report: string | number, tab: string | number } | [report: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: report2d79a401958ef9a0d35e97711d638a89.url(args, options),
+export const documentLinks = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: documentLinks.url(args, options),
     method: 'get',
 })
 
-report2d79a401958ef9a0d35e97711d638a89.definition = {
+documentLinks.definition = {
     methods: ["get","head"],
-    url: '/documents/reports/{report}/{tab}',
+    url: '/documents/docs/{document}/links',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:42
+* @route '/documents/docs/{document}/links'
 */
-report2d79a401958ef9a0d35e97711d638a89.url = (args: { report: string | number, tab: string | number } | [report: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+documentLinks.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { document: args }
+    }
+
     if (Array.isArray(args)) {
         args = {
-            report: args[0],
-            tab: args[1],
+            document: args[0],
         }
     }
 
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        report: args.report,
-        tab: args.tab,
+        document: args.document,
     }
 
-    return report2d79a401958ef9a0d35e97711d638a89.definition.url
-            .replace('{report}', parsedArgs.report.toString())
-            .replace('{tab}', parsedArgs.tab.toString())
+    return documentLinks.definition.url
+            .replace('{document}', parsedArgs.document.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:42
+* @route '/documents/docs/{document}/links'
 */
-report2d79a401958ef9a0d35e97711d638a89.get = (args: { report: string | number, tab: string | number } | [report: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: report2d79a401958ef9a0d35e97711d638a89.url(args, options),
+documentLinks.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: documentLinks.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:42
+* @route '/documents/docs/{document}/links'
 */
-report2d79a401958ef9a0d35e97711d638a89.head = (args: { report: string | number, tab: string | number } | [report: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: report2d79a401958ef9a0d35e97711d638a89.url(args, options),
+documentLinks.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: documentLinks.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:42
+* @route '/documents/docs/{document}/links'
 */
-const report2d79a401958ef9a0d35e97711d638a89Form = (args: { report: string | number, tab: string | number } | [report: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: report2d79a401958ef9a0d35e97711d638a89.url(args, options),
+const documentLinksForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentLinks.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:42
+* @route '/documents/docs/{document}/links'
 */
-report2d79a401958ef9a0d35e97711d638a89Form.get = (args: { report: string | number, tab: string | number } | [report: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: report2d79a401958ef9a0d35e97711d638a89.url(args, options),
+documentLinksForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentLinks.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}/{tab}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:42
+* @route '/documents/docs/{document}/links'
 */
-report2d79a401958ef9a0d35e97711d638a89Form.head = (args: { report: string | number, tab: string | number } | [report: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: report2d79a401958ef9a0d35e97711d638a89.url(args, {
+documentLinksForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentLinks.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -383,28 +375,128 @@ report2d79a401958ef9a0d35e97711d638a89Form.head = (args: { report: string | numb
     method: 'get',
 })
 
-report2d79a401958ef9a0d35e97711d638a89.form = report2d79a401958ef9a0d35e97711d638a89Form
+documentLinks.form = documentLinksForm
+
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:47
+* @route '/documents/docs/{document}/details'
 */
-const report473d2330e76a76f3442ad11d5a1ea4d8 = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: report473d2330e76a76f3442ad11d5a1ea4d8.url(args, options),
+export const documentDetails = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: documentDetails.url(args, options),
     method: 'get',
 })
 
-report473d2330e76a76f3442ad11d5a1ea4d8.definition = {
+documentDetails.definition = {
     methods: ["get","head"],
-    url: '/documents/reports/{report}',
+    url: '/documents/docs/{document}/details',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:47
+* @route '/documents/docs/{document}/details'
 */
-report473d2330e76a76f3442ad11d5a1ea4d8.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
+documentDetails.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { document: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            document: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        document: args.document,
+    }
+
+    return documentDetails.definition.url
+            .replace('{document}', parsedArgs.document.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:47
+* @route '/documents/docs/{document}/details'
+*/
+documentDetails.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: documentDetails.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:47
+* @route '/documents/docs/{document}/details'
+*/
+documentDetails.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: documentDetails.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:47
+* @route '/documents/docs/{document}/details'
+*/
+const documentDetailsForm = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentDetails.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:47
+* @route '/documents/docs/{document}/details'
+*/
+documentDetailsForm.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentDetails.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::documentDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:47
+* @route '/documents/docs/{document}/details'
+*/
+documentDetailsForm.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: documentDetails.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+documentDetails.form = documentDetailsForm
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:57
+* @route '/documents/reports/{report}/links'
+*/
+export const reportLinks = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: reportLinks.url(args, options),
+    method: 'get',
+})
+
+reportLinks.definition = {
+    methods: ["get","head"],
+    url: '/documents/reports/{report}/links',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:57
+* @route '/documents/reports/{report}/links'
+*/
+reportLinks.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { report: args }
     }
@@ -421,58 +513,58 @@ report473d2330e76a76f3442ad11d5a1ea4d8.url = (args: { report: string | number } 
         report: args.report,
     }
 
-    return report473d2330e76a76f3442ad11d5a1ea4d8.definition.url
+    return reportLinks.definition.url
             .replace('{report}', parsedArgs.report.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:57
+* @route '/documents/reports/{report}/links'
 */
-report473d2330e76a76f3442ad11d5a1ea4d8.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: report473d2330e76a76f3442ad11d5a1ea4d8.url(args, options),
+reportLinks.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: reportLinks.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:57
+* @route '/documents/reports/{report}/links'
 */
-report473d2330e76a76f3442ad11d5a1ea4d8.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: report473d2330e76a76f3442ad11d5a1ea4d8.url(args, options),
+reportLinks.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: reportLinks.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:57
+* @route '/documents/reports/{report}/links'
 */
-const report473d2330e76a76f3442ad11d5a1ea4d8Form = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: report473d2330e76a76f3442ad11d5a1ea4d8.url(args, options),
+const reportLinksForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportLinks.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:57
+* @route '/documents/reports/{report}/links'
 */
-report473d2330e76a76f3442ad11d5a1ea4d8Form.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: report473d2330e76a76f3442ad11d5a1ea4d8.url(args, options),
+reportLinksForm.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportLinks.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Documents\Http\Controllers\DocumentsController::report
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:30
-* @route '/documents/reports/{report}'
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportLinks
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:57
+* @route '/documents/reports/{report}/links'
 */
-report473d2330e76a76f3442ad11d5a1ea4d8Form.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: report473d2330e76a76f3442ad11d5a1ea4d8.url(args, {
+reportLinksForm.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportLinks.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -481,22 +573,110 @@ report473d2330e76a76f3442ad11d5a1ea4d8Form.head = (args: { report: string | numb
     method: 'get',
 })
 
-report473d2330e76a76f3442ad11d5a1ea4d8.form = report473d2330e76a76f3442ad11d5a1ea4d8Form
+reportLinks.form = reportLinksForm
 
 /**
-* Multiple routes resolve to \Domain\Documents\Http\Controllers\DocumentsController::report, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `report['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:62
+* @route '/documents/reports/{report}/details'
 */
-export const report = {
-    '/documents/reports/{report}/{tab}': report2d79a401958ef9a0d35e97711d638a89,
-    '/documents/reports/{report}': report473d2330e76a76f3442ad11d5a1ea4d8,
+export const reportDetails = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: reportDetails.url(args, options),
+    method: 'get',
+})
+
+reportDetails.definition = {
+    methods: ["get","head"],
+    url: '/documents/reports/{report}/details',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:62
+* @route '/documents/reports/{report}/details'
+*/
+reportDetails.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { report: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            report: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        report: args.report,
+    }
+
+    return reportDetails.definition.url
+            .replace('{report}', parsedArgs.report.toString())
+            .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:62
+* @route '/documents/reports/{report}/details'
+*/
+reportDetails.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: reportDetails.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:62
+* @route '/documents/reports/{report}/details'
+*/
+reportDetails.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: reportDetails.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:62
+* @route '/documents/reports/{report}/details'
+*/
+const reportDetailsForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportDetails.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:62
+* @route '/documents/reports/{report}/details'
+*/
+reportDetailsForm.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportDetails.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::reportDetails
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:62
+* @route '/documents/reports/{report}/details'
+*/
+reportDetailsForm.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportDetails.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+reportDetails.form = reportDetailsForm
+
+/**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:35
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:67
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 export const revision = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -511,7 +691,7 @@ revision.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:35
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:67
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revision.url = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions) => {
@@ -537,7 +717,7 @@ revision.url = (args: { document: string | number, revision: string | number } |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:35
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:67
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revision.get = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -547,7 +727,7 @@ revision.get = (args: { document: string | number, revision: string | number } |
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:35
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:67
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revision.head = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -557,7 +737,7 @@ revision.head = (args: { document: string | number, revision: string | number } 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:35
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:67
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 const revisionForm = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -567,7 +747,7 @@ const revisionForm = (args: { document: string | number, revision: string | numb
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:35
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:67
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revisionForm.get = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -577,7 +757,7 @@ revisionForm.get = (args: { document: string | number, revision: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::revision
-* @see domain/Documents/src/Http/Controllers/DocumentsController.php:35
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:67
 * @route '/documents/docs/{document}/revisions/{revision}'
 */
 revisionForm.head = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -592,6 +772,105 @@ revisionForm.head = (args: { document: string | number, revision: string | numbe
 
 revision.form = revisionForm
 
-const DocumentsController = { index, document, report, revision }
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::report
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:52
+* @route '/documents/reports/{report}'
+*/
+export const report = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: report.url(args, options),
+    method: 'get',
+})
+
+report.definition = {
+    methods: ["get","head"],
+    url: '/documents/reports/{report}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::report
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:52
+* @route '/documents/reports/{report}'
+*/
+report.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { report: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            report: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        report: args.report,
+    }
+
+    return report.definition.url
+            .replace('{report}', parsedArgs.report.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::report
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:52
+* @route '/documents/reports/{report}'
+*/
+report.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: report.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::report
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:52
+* @route '/documents/reports/{report}'
+*/
+report.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: report.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::report
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:52
+* @route '/documents/reports/{report}'
+*/
+const reportForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: report.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::report
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:52
+* @route '/documents/reports/{report}'
+*/
+reportForm.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: report.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\DocumentsController::report
+* @see domain/Documents/src/Http/Controllers/DocumentsController.php:52
+* @route '/documents/reports/{report}'
+*/
+reportForm.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: report.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+report.form = reportForm
+
+const DocumentsController = { index, document, documentHistory, documentLinks, documentDetails, reportLinks, reportDetails, revision, report }
 
 export default DocumentsController

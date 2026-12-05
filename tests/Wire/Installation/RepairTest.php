@@ -46,7 +46,7 @@ final class RepairTest extends TestCase
         $repair = $this->installation->repair();
 
         $this->assertSame(0, $repair->getExitCode(), $repair->getOutput().$repair->getErrorOutput());
-        $this->assertFalse($this->installation->docker->wasAsked('up -d'));
+        $this->assertFalse($this->installation->docker->wasRequested('up -d'));
         $snapshot = json_decode($this->installation->faultsSnapshot(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(1, $snapshot['version']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $snapshot['observedAt']);
@@ -76,7 +76,7 @@ final class RepairTest extends TestCase
 
         $this->installation->repair();
 
-        $this->assertTrue($this->installation->docker->wasAsked(self::START_SERVICE));
+        $this->assertTrue($this->installation->docker->wasRequested(self::START_SERVICE));
         $this->assertSame(
             [
                 'state' => 'failing',
@@ -108,7 +108,7 @@ final class RepairTest extends TestCase
 
         $this->installation->repair();
 
-        $this->assertTrue($this->installation->docker->wasAsked('up -d --wait --wait-timeout 120 drivers'));
+        $this->assertTrue($this->installation->docker->wasRequested('up -d --wait --wait-timeout 120 drivers'));
     }
 
     public function test_an_unhealthy_service_is_started_again(): void
@@ -117,7 +117,7 @@ final class RepairTest extends TestCase
 
         $this->installation->repair();
 
-        $this->assertTrue($this->installation->docker->wasAsked(self::START_SERVICE));
+        $this->assertTrue($this->installation->docker->wasRequested(self::START_SERVICE));
         $this->assertSame('unhealthy', $this->failing(self::WEB)['code']);
     }
 
@@ -127,8 +127,8 @@ final class RepairTest extends TestCase
 
         $this->installation->repair();
 
-        $this->assertTrue($this->installation->docker->wasAsked(self::RUN_STEP));
-        $this->assertTrue($this->installation->docker->wasAsked('wait container-'.self::STEP));
+        $this->assertTrue($this->installation->docker->wasRequested(self::RUN_STEP));
+        $this->assertTrue($this->installation->docker->wasRequested('wait container-'.self::STEP));
     }
 
     public function test_a_fault_that_does_not_repair_is_tried_five_times_and_then_shown_with_its_reason(): void

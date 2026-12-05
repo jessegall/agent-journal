@@ -8,7 +8,7 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Http\Pages\Projects\Resolvers\ListedProjectsResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
@@ -46,7 +46,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
     {
         $this->app->bind(ProjectDirectoryContract::class, ProjectDirectory::class);
         $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckouts::class);
-        $this->app->scoped(ListedProjectsResolver::class);
+        $this->app->scoped(ProjectsResolver::class);
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
         $this->app->bind(ProjectRowLabelContract::class, ProjectRowLabel::class);

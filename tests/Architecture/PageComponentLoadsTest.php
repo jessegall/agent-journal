@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\PageComponentLoadScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * A component a page names draws what its page sent and never reads its own data through a loader: every page embeds
+ * the data its components need, from its own resolvers (owner 52545, 52547).
+ */
+final class PageComponentLoadsTest extends TestCase
+{
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_component_a_page_names_reads_through_a_loader(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->faultsIn($folders), 'Send it from the page: ');
+    }
+
+    public function test_a_named_component_that_loads_is_listed_and_one_that_draws_its_props_is_not(): void
+    {
+        $faults = $this->faultsIn([base_path('tests/Fixtures/PageComponentLoads')]);
+        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
+        $this->assertSame(['tests/Fixtures/PageComponentLoads/Http/Pages/NotePage.php:11'], $places);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function faultsIn(array $folders): array
+    {
+        $faults = [];
+
+        foreach (ScanCache::findingsInFolders(new PageComponentLoadScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+            }
+        }
+
+        return $faults;
+    }
+}

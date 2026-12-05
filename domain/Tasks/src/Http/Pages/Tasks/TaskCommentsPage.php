@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Http\Pages\Tasks;
+
+use App\Http\Pages\Attributes\Resolver;
+use Domain\Comments\Data\CommentList;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCommentsResolver;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A task's Comments tab: a page of its comments and the way to add one.
+ */
+#[TypeScript]
+final class TaskCommentsPage extends TaskShowPage
+{
+    public const string ROUTE = 'tasks.comments';
+
+    #[Resolver(TaskCommentsResolver::class)]
+    public CommentList $comments;
+
+    public static function key(): string
+    {
+        return 'comments';
+    }
+
+    public static function label(): string
+    {
+        return 'Comments';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    public static function position(): int
+    {
+        return 30;
+    }
+
+    protected static function tabComponentPath(): string
+    {
+        return 'pages/tasks/TaskCommentsTab';
+    }
+}

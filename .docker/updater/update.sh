@@ -19,7 +19,7 @@ main() {
     if [ -f .docker/updater/php/find-chosen-folder.php ]; then
         php .docker/updater/php/find-chosen-folder.php || true
     fi
-    bind_asked_exports
+    bind_requested_exports
     write_machine_mark
     write_service_logs
     if is_working_copy; then exit 0; fi
@@ -209,7 +209,7 @@ write_whole() {
 
 # A folder the owner asked for on the Projects page is bound between commits too: the export step runs again and the
 # agent daemon starts on the new binds; a refused list keeps the old binds and says why in project-exports.
-bind_asked_exports() {
+bind_requested_exports() {
     has_journal || return 0
     create_managed_exports 2> project-exports/refusal.txt || return 0
     [ -f project-exports/asked.list ] || return 0

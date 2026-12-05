@@ -18,20 +18,24 @@ Route::post('/agents/retire', RetireAgentController::class)
     ->name('agents.retire');
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
-    Route::get('/agents', AgentsController::class)
+    Route::get('/agents', [AgentsController::class, 'index'])
         ->name('agents.list')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('/agents/{agent}', AgentsController::class)
+    // Each tab of an agent's page is a page of its own at its own address; General is the agent's own.
+    Route::get('/agents/{agent}', [AgentsController::class, 'general'])
         ->whereUlid('agent')
         ->name('agents.agent')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    // Each tab of an agent beside the list has its own address; General is the agent's own.
-    Route::get('/agents/{agent}/{tab}', AgentsController::class)
+    Route::get('/agents/{agent}/sessions', [AgentsController::class, 'sessions'])
         ->whereUlid('agent')
-        ->where('tab', '[a-z][a-z-]*')
-        ->name('agents.agent-tab')
+        ->name('agents.sessions')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('/agents/{agent}/subagents', [AgentsController::class, 'subagents'])
+        ->whereUlid('agent')
+        ->name('agents.subagents')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('/agents/{agent}/delete', DeleteAgentController::class)

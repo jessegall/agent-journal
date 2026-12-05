@@ -10,6 +10,9 @@ const domainComponents = import.meta.glob<ComponentModule>([
     "../../../domain/*/resources/js/components/**/*.vue",
 ]);
 
+// Each named component is made once, so a page that names the same one again after a reload keeps it mounted.
+const madeComponents = new Map<string, Component>();
+
 /** A page object named a component its owner does not hold. */
 export class MissingPageComponent extends Error {
     static at(path: string): MissingPageComponent {
@@ -24,5 +27,8 @@ export function pageComponent(named: PageComponentData): Component {
 
     if (load === undefined) throw MissingPageComponent.at(path);
 
-    return defineAsyncComponent(load);
+    const made = madeComponents.get(path) ?? defineAsyncComponent(load);
+    madeComponents.set(path, made);
+
+    return made;
 }

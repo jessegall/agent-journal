@@ -63,7 +63,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-22';
+        return 'data-exits-23';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -354,10 +354,33 @@ final readonly class DataExitScan implements FileScan
         $returns = [];
 
         foreach ($class->getMethods() as $method) {
-            $returns[$method->name->toString()] = self::namesIn($method->returnType);
+            $documented = self::documentedReturnsOf($method, $class);
+            $returns[$method->name->toString()] = [...self::namesIn($method->returnType), ...$documented];
         }
 
         return $returns;
+    }
+
+    /**
+     * The classes a method's @return line names inside a generic, such as list<CandidatesDefinitionData>, resolved
+     * through the file's imports and its own namespace: a value that leaves inside an array is named only there.
+     *
+     * @return list<string>
+     */
+    private static function documentedReturnsOf(ClassMethod $method, Class_ $class): array
+    {
+        $comment = (string) $method->getDocComment()?->getText();
+
+        if (preg_match('/@return\s+(\S+)/', $comment, $returnLine) !== 1) {
+            return [];
+        }
+
+        $className = (string) $class->namespacedName?->toString();
+        $namespace = substr($className, 0, (int) strrpos($className, '\\'));
+        $imports = self::importsAbove($class);
+        preg_match_all('/<([A-Z][A-Za-z0-9_]*)>/', $returnLine[1], $found);
+
+        return array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[1]);
     }
 
     /**

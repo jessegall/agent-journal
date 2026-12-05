@@ -40,10 +40,10 @@ final class TextVersion extends Dto
      *
      * @throws TextVersionUnavailable
      */
-    public static function ofOnlyMarkdown(string|null $askedVersion, string $label, string $text): self
+    public static function ofOnlyMarkdown(string|null $requestedVersion, string $label, string $text): self
     {
-        if ($askedVersion !== null && $askedVersion !== '1') {
-            throw TextVersionUnavailable::named($askedVersion);
+        if ($requestedVersion !== null && $requestedVersion !== '1') {
+            throw TextVersionUnavailable::named($requestedVersion);
         }
 
         return self::ofMarkdown('1', $label, $text);

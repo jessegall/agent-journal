@@ -10,8 +10,8 @@ use App\Skills\Events\SkillDisabled;
 use App\Skills\Events\SkillEnabled;
 use App\Skills\Events\SkillGenerationRetired;
 use App\Skills\Events\SkillRead;
-use App\Skills\Events\SkillReadAsked;
 use App\Skills\Events\SkillReadForgotten;
+use App\Skills\Events\SkillReadRequested;
 use App\Skills\Events\SkillRefreshPublished;
 use App\Skills\Events\SkillsChanged;
 use App\Skills\Models\SkillReadEntry;
@@ -55,7 +55,7 @@ return [
         'producers' => [],
         'sample' => fn () => new SkillReadForgotten('session', 'journal'),
     ],
-    SkillReadAsked::class => [
+    SkillReadRequested::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [

@@ -27,10 +27,10 @@ const MODES: readonly { value: WorkspaceMode; label: string }[] = [
 ];
 
 function giveFolder(mode: WorkspaceMode): void {
-    sendPageAction(choose({ project: props.projectId, agent: props.agent.id }), { mode }, { only: ["shown"] });
+    sendPageAction(choose({ project: props.projectId, agent: props.agent.id }), { mode }, { only: ["target"] });
 }
 function removeFolder(): void {
-    sendPageAction(leave({ project: props.projectId, agent: props.agent.id }), {}, { only: ["shown"] });
+    sendPageAction(leave({ project: props.projectId, agent: props.agent.id }), {}, { only: ["target"] });
 }
 </script>
 

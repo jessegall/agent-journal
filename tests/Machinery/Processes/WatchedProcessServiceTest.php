@@ -48,7 +48,7 @@ final class WatchedProcessServiceTest extends TestCase
         $this->assertSame([LifecycleStatus::Stopped, null], [$run->lifecycle, $run->exec_id]);
     }
 
-    public function test_a_run_asked_to_stop_at_its_claim_never_starts_its_command(): void
+    public function test_a_run_requested_to_stop_at_its_claim_never_starts_its_command(): void
     {
         $this->journal->stopOutputAt($this->number, ProcessRunConsumed::class, 'owner-stop');
 

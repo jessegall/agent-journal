@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resolvers\Text;
+
+use App\Http\Pages\Resolver;
+use App\Http\Requests\Text\TextSectionsRequest;
+use App\Records\Contracts\RecordRepository;
+use App\Records\Data\TextSections;
+use App\Records\Reads\Contracts\TextRepository;
+
+/**
+ * The page of sections of the requested record's text, after the section the request names.
+ *
+ * @extends Resolver<TextSections>
+ */
+final class TextSectionsResolver extends Resolver
+{
+    public function __construct(
+        private readonly TextSectionsRequest $request,
+        private readonly TextRepository $text,
+        private readonly RecordRepository $records,
+    ) {}
+
+    public function resolve(): TextSections
+    {
+        $target = $this->request->target($this->records);
+        $version = $this->request->version();
+
+        return $this->text->sections($target, $version, $this->request->afterSection(), $this->request->pageSize());
+    }
+}

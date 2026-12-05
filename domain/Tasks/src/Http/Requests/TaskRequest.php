@@ -4,26 +4,32 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Requests;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Web\TargetFormRequest;
+use App\Http\RouteNumber;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
 use Domain\Tasks\Models\Task;
-use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The task a record page shows, named by its number in the route; a number no task has is not found. Its query may ask
  * for the task's Logs, with an older page, or a page of its Proofs.
  */
-final class TaskRequest extends FormRequest
+final class TaskRequest extends TargetFormRequest
 {
     use ReadsCommentsPage;
-    use ReadsRouteNumber;
+    use ReadsOptionalInput;
     use ReadsRouteValue;
     use ReadsTaskFilters;
+
+    protected function targetParameter(): string
+    {
+        return 'task';
+    }
 
     /**
      * @return array<string, list<mixed>>
@@ -56,47 +62,11 @@ final class TaskRequest extends FormRequest
     }
 
     /**
-     * The tab the address opens the reader at; Waits when it names none.
-     */
-    public function chosenTab(): string
-    {
-        if ($this->hasRouteValue('tab')) {
-            return $this->routeText('tab');
-        }
-
-        return 'waits';
-    }
-
-    /**
-     * Whether the reader opened its Logs tab, so their newest page is read.
-     */
-    public function isAskingForLogs(): bool
-    {
-        return $this->chosenTab() === 'logs';
-    }
-
-    /**
-     * Whether the reader opened its Waits tab, so the task's direct waits both ways are read.
-     */
-    public function isAskingForWaits(): bool
-    {
-        return $this->chosenTab() === 'waits';
-    }
-
-    /**
      * The words a prerequisite search asks for; '' when the reader searches nothing.
      */
     public function prerequisiteSearch(): string
     {
         return trim($this->string('prerequisite_q')->toString());
-    }
-
-    /**
-     * Whether the reader opened its Proofs tab, so a page of them is read.
-     */
-    public function isAskingForProofs(): bool
-    {
-        return $this->chosenTab() === 'proofs';
     }
 
     /**
@@ -108,26 +78,21 @@ final class TaskRequest extends FormRequest
     }
 
     /**
-     * The proof after which the reader asked for the next page; '' for the newest.
+     * The proof after which the reader asked for the next page; null for the newest.
      */
-    public function proofsAfter(): string
+    public function proofsAfter(): string|null
     {
-        return $this->string('proofs_after')->toString();
+        return $this->optionalString('proofs_after');
     }
 
     /**
-     * The brief excerpt a search opened the task at; ask isAskingForPassage() first.
+     * The place in the brief a search opened the task at.
      *
      * @throws TaskLocationUnavailable
      */
     public function excerpt(): TaskBriefLocation
     {
         return TaskBriefLocation::fromId($this->routeText('excerpt'));
-    }
-
-    public function isAskingForExcerpt(): bool
-    {
-        return $this->hasRouteValue('excerpt');
     }
 
     /**
@@ -147,15 +112,12 @@ final class TaskRequest extends FormRequest
     }
 
     /**
-     * Whether the page's route names a task to read beside the list.
+     * A task's address names its number; a number no task has is not found.
      */
-    public function isForTask(): bool
+    protected function idOf(string $value): string
     {
-        return $this->route('task') !== null;
-    }
+        $number = RouteNumber::of($value);
 
-    public function taskId(): string
-    {
-        return Task::resolveIdOfNumber($this->routeNumber('task')) ?? throw new NotFoundHttpException();
+        return Task::resolveIdOfNumber($number) ?? throw new NotFoundHttpException();
     }
 }

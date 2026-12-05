@@ -28,7 +28,7 @@ final class MoveOutputTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_numbered_run_replies_the_same_number_when_the_move_is_asked_again(): void
+    public function test_a_numbered_run_replies_the_same_number_when_the_move_is_requested_again(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')->createProcessRun('Read', 'cat composer.json');
         $output = ProcessOutput::create($run);

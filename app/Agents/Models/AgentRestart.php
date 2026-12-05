@@ -8,10 +8,10 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Enums\RestartStage;
 use App\Agents\Events\AgentRestartApplied;
-use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
+use App\Agents\Events\AgentRestartRequested;
 use App\Agents\Events\AgentRestartWidened;
-use App\Agents\Events\AgentRunKillAsked;
+use App\Agents\Events\AgentRunKillRequested;
 use App\Agents\Resources\AgentRestartResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -89,7 +89,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
         $restart->kill_due_at = $restart->asked_at->addSeconds(self::KILL_SECOND_LIMIT);
         $restart->saveAndAssert();
 
-        $asked = new AgentRestartAsked(
+        $requested = new AgentRestartRequested(
             $restart->id,
             $restart->agent_id,
             $restart->session_id,
@@ -97,7 +97,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
             $restart->kill_due_at,
         );
 
-        $restart->raise($asked);
+        $restart->raise($requested);
 
         return $restart;
     }
@@ -117,12 +117,12 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     /**
      * The running turn did not end in time, so its run is ended.
      */
-    public function markKillAsked(): void
+    public function markKillRequested(): void
     {
         $this->stage = RestartStage::Stopping;
         $this->kill_asked_at = CarbonImmutable::now();
         $this->saveAndAssert();
-        $this->raise(new AgentRunKillAsked($this->id, $this->agent_id, $this->session_id));
+        $this->raise(new AgentRunKillRequested($this->id, $this->agent_id, $this->session_id));
     }
 
     /**

@@ -2174,7 +2174,7 @@
         ],
         "uri": "problems/help",
         "name": "problems.help",
-        "action": "App\\Http\\Controllers\\Problems\\AskAboutProblemController",
+        "action": "App\\Http\\Controllers\\Problems\\RequestAboutProblemController",
         "middleware": [
             "web",
             "auth",

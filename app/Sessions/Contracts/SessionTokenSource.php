@@ -14,5 +14,5 @@ interface SessionTokenSource
     /**
      * The address and token the started agent reaches the journal with.
      */
-    public function forThisStart(): AgentClientSettings;
+    public function forCurrentStart(): AgentClientSettings;
 }

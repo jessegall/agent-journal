@@ -11,7 +11,7 @@ use RuntimeException;
  */
 final class ProcessorTimeUnreadable extends RuntimeException
 {
-    public static function forThisProcess(): self
+    public static function forCurrentProcess(): self
     {
         return new self('The processor time of this process could not be read, so a shell line cannot be analysed.');
     }

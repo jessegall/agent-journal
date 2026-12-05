@@ -2,21 +2,28 @@
 import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import { useFocusMode } from "@shared/focusMode";
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
-import type { ChatBesidePanel, ChatWindowData } from "@generated/types/chat";
+import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
+import { router } from "@inertiajs/vue3";
+import type { ChatPageTargetData, ChatPanelData, ChatWindowData } from "@generated/types/chat";
+import { conversation } from "@generated/routes/chat";
+import { pageComponent } from "@layouts/pageComponents";
 import PanelContent from "@components/reader/PanelContent.vue";
 import Splitter from "./partials/Splitter.vue";
 import { provideHostProp } from "@shared/hostProp";
 import { offerBeside, provideSidePanel } from "@shared/sidePanels";
-import { agentPanelRecord, useChatSplit } from "../../composables/useChatSplit";
+import { useChatSplit } from "../../composables/useChatSplit";
 import ChatPart from "./ChatPart.vue";
 import ChosenAgent from "./ChosenAgent.vue";
 
 /**
  * One chat as its own page: the chat tabs in the bar on top, each a link to its chat's page, and the shown chat below;
- * a document opened from the chat splits the page, the chat on the left and the document on the right.
+ * a document opened from the chat splits the page, the chat on the left and the document on the right. A child page of
+ * the chat, such as an agent's terminal at its own address, sends its panel and the data it draws.
  */
-const props = defineProps<{ chat: ChatWindowData; beside: ChatBesidePanel | null }>();
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ chat: ChatWindowData; target?: ChatPageTargetData; panel?: ChatPanelData }>();
+const panelView = computed(() => (props.panel === undefined ? null : pageComponent(props.panel.component)));
+const isSplit = computed(() => panelView.value !== null || split.shown.value !== null);
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
 provideHostProp("chat");
@@ -46,10 +53,10 @@ onBeforeUnmount(split.close);
 // Focus mode belongs to the chat: another page shows its bars again.
 onBeforeUnmount(useFocusMode().leave);
 
-// An address that names an agent's panel, such as the Agents page's Terminal, opens it beside the chat.
-onMounted(() => {
-    if (props.beside !== null) split.open(agentPanelRecord(props.beside));
-});
+// Closing a child page's panel goes back to the chat's own address.
+function closePanel(): void {
+    if (props.chat.selectedInboxId !== undefined) router.visit(conversation(props.chat.selectedInboxId).url, { preserveScroll: true });
+}
 </script>
 
 <template>
@@ -69,12 +76,23 @@ onMounted(() => {
             <!-- The conversation keeps the design's reading width, 760 px, centred under the full-width tabs. -->
             <div
                 class="@container relative mx-auto min-h-0 w-full max-w-190"
-                :style="split.shown.value ? { flexBasis: `${share * 100}%`, flexGrow: 0, flexShrink: 0 } : undefined"
-                :class="split.shown.value ? '' : 'flex-1'"
+                :style="isSplit ? { flexBasis: `${share * 100}%`, flexGrow: 0, flexShrink: 0 } : undefined"
+                :class="isSplit ? '' : 'flex-1'"
             >
                 <ChatPart v-bind="chat" />
             </div>
-            <template v-if="split.shown.value">
+            <template v-if="panel && panelView">
+                <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" aria-label="Width of the chat" />
+                <section
+                    class="flex min-w-0 flex-1 flex-col border-l border-border bg-raised"
+                    :aria-label="`${panel.label} beside the chat`"
+                    data-chat-split
+                    @keydown.esc.stop="closePanel"
+                >
+                    <component :is="panelView" v-bind="{ ...$attrs, agentId: panel.agentId }" @close="closePanel" />
+                </section>
+            </template>
+            <template v-else-if="split.shown.value">
                 <Splitter v-model="share" axis="x" :span="page?.clientWidth ?? 1000" aria-label="Width of the chat" />
                 <section
                     class="flex min-w-0 flex-1 flex-col border-l border-border bg-raised"

@@ -56,8 +56,8 @@ retireForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 retire.form = retireForm
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::list
+* @see Http/Controllers/Agents/AgentsController.php:17
 * @route '/agents'
 */
 export const list = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -71,8 +71,8 @@ list.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::list
+* @see Http/Controllers/Agents/AgentsController.php:17
 * @route '/agents'
 */
 list.url = (options?: RouteQueryOptions) => {
@@ -80,8 +80,8 @@ list.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::list
+* @see Http/Controllers/Agents/AgentsController.php:17
 * @route '/agents'
 */
 list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -90,8 +90,8 @@ list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::list
+* @see Http/Controllers/Agents/AgentsController.php:17
 * @route '/agents'
 */
 list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -100,8 +100,8 @@ list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::list
+* @see Http/Controllers/Agents/AgentsController.php:17
 * @route '/agents'
 */
 const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -110,8 +110,8 @@ const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::list
+* @see Http/Controllers/Agents/AgentsController.php:17
 * @route '/agents'
 */
 listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -120,8 +120,8 @@ listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::list
+* @see Http/Controllers/Agents/AgentsController.php:17
 * @route '/agents'
 */
 listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -137,8 +137,8 @@ listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 list.form = listForm
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::agent
+* @see Http/Controllers/Agents/AgentsController.php:22
 * @route '/agents/{agent}'
 */
 export const agent = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -152,8 +152,8 @@ agent.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::agent
+* @see Http/Controllers/Agents/AgentsController.php:22
 * @route '/agents/{agent}'
 */
 agent.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -179,8 +179,8 @@ agent.url = (args: { agent: string | number } | [agent: string | number ] | stri
 }
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::agent
+* @see Http/Controllers/Agents/AgentsController.php:22
 * @route '/agents/{agent}'
 */
 agent.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -189,8 +189,8 @@ agent.get = (args: { agent: string | number } | [agent: string | number ] | stri
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::agent
+* @see Http/Controllers/Agents/AgentsController.php:22
 * @route '/agents/{agent}'
 */
 agent.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -199,8 +199,8 @@ agent.head = (args: { agent: string | number } | [agent: string | number ] | str
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::agent
+* @see Http/Controllers/Agents/AgentsController.php:22
 * @route '/agents/{agent}'
 */
 const agentForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -209,8 +209,8 @@ const agentForm = (args: { agent: string | number } | [agent: string | number ] 
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::agent
+* @see Http/Controllers/Agents/AgentsController.php:22
 * @route '/agents/{agent}'
 */
 agentForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -219,8 +219,8 @@ agentForm.get = (args: { agent: string | number } | [agent: string | number ] | 
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
+* @see \App\Http\Controllers\Agents\AgentsController::agent
+* @see Http/Controllers/Agents/AgentsController.php:22
 * @route '/agents/{agent}'
 */
 agentForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -236,30 +236,33 @@ agentForm.head = (args: { agent: string | number } | [agent: string | number ] |
 agent.form = agentForm
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
-* @route '/agents/{agent}/{tab}'
+* @see \App\Http\Controllers\Agents\AgentsController::sessions
+* @see Http/Controllers/Agents/AgentsController.php:27
+* @route '/agents/{agent}/sessions'
 */
-export const agentTab = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: agentTab.url(args, options),
+export const sessions = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: sessions.url(args, options),
     method: 'get',
 })
 
-agentTab.definition = {
+sessions.definition = {
     methods: ["get","head"],
-    url: '/agents/{agent}/{tab}',
+    url: '/agents/{agent}/sessions',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
-* @route '/agents/{agent}/{tab}'
+* @see \App\Http\Controllers\Agents\AgentsController::sessions
+* @see Http/Controllers/Agents/AgentsController.php:27
+* @route '/agents/{agent}/sessions'
 */
-agentTab.url = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+sessions.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
     if (Array.isArray(args)) {
         args = {
             agent: args[0],
-            tab: args[1],
         }
     }
 
@@ -267,62 +270,60 @@ agentTab.url = (args: { agent: string | number, tab: string | number } | [agent:
 
     const parsedArgs = {
         agent: args.agent,
-        tab: args.tab,
     }
 
-    return agentTab.definition.url
+    return sessions.definition.url
             .replace('{agent}', parsedArgs.agent.toString())
-            .replace('{tab}', parsedArgs.tab.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
-* @route '/agents/{agent}/{tab}'
+* @see \App\Http\Controllers\Agents\AgentsController::sessions
+* @see Http/Controllers/Agents/AgentsController.php:27
+* @route '/agents/{agent}/sessions'
 */
-agentTab.get = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: agentTab.url(args, options),
+sessions.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: sessions.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
-* @route '/agents/{agent}/{tab}'
+* @see \App\Http\Controllers\Agents\AgentsController::sessions
+* @see Http/Controllers/Agents/AgentsController.php:27
+* @route '/agents/{agent}/sessions'
 */
-agentTab.head = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: agentTab.url(args, options),
+sessions.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: sessions.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
-* @route '/agents/{agent}/{tab}'
+* @see \App\Http\Controllers\Agents\AgentsController::sessions
+* @see Http/Controllers/Agents/AgentsController.php:27
+* @route '/agents/{agent}/sessions'
 */
-const agentTabForm = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: agentTab.url(args, options),
+const sessionsForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: sessions.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
-* @route '/agents/{agent}/{tab}'
+* @see \App\Http\Controllers\Agents\AgentsController::sessions
+* @see Http/Controllers/Agents/AgentsController.php:27
+* @route '/agents/{agent}/sessions'
 */
-agentTabForm.get = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: agentTab.url(args, options),
+sessionsForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: sessions.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Agents\AgentsController::__invoke
-* @see Http/Controllers/Agents/AgentsController.php:16
-* @route '/agents/{agent}/{tab}'
+* @see \App\Http\Controllers\Agents\AgentsController::sessions
+* @see Http/Controllers/Agents/AgentsController.php:27
+* @route '/agents/{agent}/sessions'
 */
-agentTabForm.head = (args: { agent: string | number, tab: string | number } | [agent: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: agentTab.url(args, {
+sessionsForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: sessions.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -331,7 +332,106 @@ agentTabForm.head = (args: { agent: string | number, tab: string | number } | [a
     method: 'get',
 })
 
-agentTab.form = agentTabForm
+sessions.form = sessionsForm
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::subagents
+* @see Http/Controllers/Agents/AgentsController.php:32
+* @route '/agents/{agent}/subagents'
+*/
+export const subagents = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: subagents.url(args, options),
+    method: 'get',
+})
+
+subagents.definition = {
+    methods: ["get","head"],
+    url: '/agents/{agent}/subagents',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::subagents
+* @see Http/Controllers/Agents/AgentsController.php:32
+* @route '/agents/{agent}/subagents'
+*/
+subagents.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return subagents.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::subagents
+* @see Http/Controllers/Agents/AgentsController.php:32
+* @route '/agents/{agent}/subagents'
+*/
+subagents.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: subagents.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::subagents
+* @see Http/Controllers/Agents/AgentsController.php:32
+* @route '/agents/{agent}/subagents'
+*/
+subagents.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: subagents.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::subagents
+* @see Http/Controllers/Agents/AgentsController.php:32
+* @route '/agents/{agent}/subagents'
+*/
+const subagentsForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: subagents.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::subagents
+* @see Http/Controllers/Agents/AgentsController.php:32
+* @route '/agents/{agent}/subagents'
+*/
+subagentsForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: subagents.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\AgentsController::subagents
+* @see Http/Controllers/Agents/AgentsController.php:32
+* @route '/agents/{agent}/subagents'
+*/
+subagentsForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: subagents.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+subagents.form = subagentsForm
 
 /**
 * @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
@@ -703,16 +803,217 @@ switchMethodForm.post = (args: { agent: string | number } | [agent: string | num
 
 switchMethod.form = switchMethodForm
 
+/**
+* @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @route '/agents/{agent}/tasks'
+*/
+export const tasks = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: tasks.url(args, options),
+    method: 'get',
+})
+
+tasks.definition = {
+    methods: ["get","head"],
+    url: '/agents/{agent}/tasks',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @route '/agents/{agent}/tasks'
+*/
+tasks.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return tasks.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @route '/agents/{agent}/tasks'
+*/
+tasks.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: tasks.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @route '/agents/{agent}/tasks'
+*/
+tasks.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: tasks.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @route '/agents/{agent}/tasks'
+*/
+const tasksForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: tasks.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @route '/agents/{agent}/tasks'
+*/
+tasksForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: tasks.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @route '/agents/{agent}/tasks'
+*/
+tasksForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: tasks.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+tasks.form = tasksForm
+
+/**
+* @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @route '/agents/{agent}/chats'
+*/
+export const chats = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chats.url(args, options),
+    method: 'get',
+})
+
+chats.definition = {
+    methods: ["get","head"],
+    url: '/agents/{agent}/chats',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @route '/agents/{agent}/chats'
+*/
+chats.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return chats.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @route '/agents/{agent}/chats'
+*/
+chats.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chats.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @route '/agents/{agent}/chats'
+*/
+chats.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: chats.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @route '/agents/{agent}/chats'
+*/
+const chatsForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: chats.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @route '/agents/{agent}/chats'
+*/
+chatsForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: chats.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @route '/agents/{agent}/chats'
+*/
+chatsForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: chats.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+chats.form = chatsForm
+
 const agents = {
     retire: Object.assign(retire, retire),
     list: Object.assign(list, list),
     agent: Object.assign(agent, agent),
-    agentTab: Object.assign(agentTab, agentTab),
+    sessions: Object.assign(sessions, sessions),
+    subagents: Object.assign(subagents, subagents),
     delete: Object.assign(deleteMethod, deleteMethod),
     stop: Object.assign(stop, stop),
     model: Object.assign(model, model),
     effort: Object.assign(effort, effort),
     switch: Object.assign(switchMethod, switchMethod),
+    tasks: Object.assign(tasks, tasks),
+    chats: Object.assign(chats, chats),
 }
 
 export default agents

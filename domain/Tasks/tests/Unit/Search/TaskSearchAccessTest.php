@@ -132,7 +132,7 @@ final class TaskSearchAccessTest extends TestCase
         $this->assertFalse($access->admitsOpen($agent, self::TASK_A));
     }
 
-    public function test_the_tool_and_search_ask_the_same_targeted_read(): void
+    public function test_the_tool_and_search_request_the_same_targeted_read(): void
     {
         $read = TaskReadResult::requestFor(self::TASK_A);
 

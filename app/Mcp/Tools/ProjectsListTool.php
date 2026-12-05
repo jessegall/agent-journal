@@ -84,7 +84,7 @@ final class ProjectsListTool extends JournalReadTool
     {
         if ($cursor === null) {
             return [
-                'after_id' => $arguments->optionalText('after_id'),
+                'after_id' => $arguments->optionalString('after_id'),
                 'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
             ];
         }

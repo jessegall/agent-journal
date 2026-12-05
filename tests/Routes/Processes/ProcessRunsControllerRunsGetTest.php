@@ -24,7 +24,7 @@ final class ProcessRunsControllerRunsGetTest extends GuardedRouteEntryTestCase
     public function test_the_runs_are_sent(): void
     {
         $this->send($this->arrangedCall(), Caller::User)->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProcessRunsController::RUNS_PAGE)->has('runs'),
+            fn (AssertableInertia $page) => $page->component(ProcessRunsController::RUNS_PAGE)->has('items'),
         );
     }
 

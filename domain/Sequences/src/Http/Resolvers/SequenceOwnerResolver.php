@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Http\Resolvers;
+
+use App\Http\Resolvers\Projects\DestinationOwnerResolver;
+use App\Projects\Contracts\ProjectDestination;
+use Domain\Sequences\Http\Requests\SaveSequenceRequest;
+use PhpOption\Option;
+
+/**
+ * The owner a new sequence goes to.
+ */
+final class SequenceOwnerResolver extends DestinationOwnerResolver
+{
+    public function __construct(private readonly SaveSequenceRequest $request, ProjectDestination $destination)
+    {
+        parent::__construct($destination);
+    }
+
+    protected function chosenProject(): Option
+    {
+        return $this->request->chosenProject();
+    }
+}

@@ -59,7 +59,7 @@ final class StopHoldStateTest extends TestCase
                 ));
     }
 
-    public function test_only_the_release_of_this_exact_hold_ends_it(): void
+    public function test_only_the_release_of_the_same_hold_ends_it(): void
     {
         $writer = $this->journal->agentCalled('Writer');
         $session = $this->journal->sessionOf('Writer')->id;

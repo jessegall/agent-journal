@@ -43,7 +43,7 @@ trait ReadsOutlinePages
         ];
     }
 
-    public function outlinePageAsk(): OutlinePageRequest
+    public function outlinePageRequest(): OutlinePageRequest
     {
         return new OutlinePageRequest(
             phasesAfter: $this->integer('phases_after'),

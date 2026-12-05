@@ -16,17 +16,17 @@ final class AgentTextKeyTest extends TestCase
 {
     private const string USE = '/(?:AgentText::of\(\s*|(?:Decision::deny|texts->render|new (?:ContextLine|MessageLine))\(\s*(?=[\'"]))([^\s,)]+)/';
 
-    public function test_every_key_asked_for_is_registered(): void
+    public function test_every_key_requested_for_is_registered(): void
     {
         $this->assertNoResults(array_values(array_diff($this->usedKeys(), $this->registeredKeys())));
     }
 
-    public function test_every_registered_key_is_asked_for(): void
+    public function test_every_registered_key_is_requested_for(): void
     {
         $this->assertNoResults(array_values(array_diff($this->registeredKeys(), $this->usedKeys())));
     }
 
-    public function test_a_key_is_written_out_where_it_is_asked_for(): void
+    public function test_a_key_is_written_out_where_it_is_requested_for(): void
     {
         $built = [];
 

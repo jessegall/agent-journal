@@ -3,6 +3,8 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "@shared/listPageTesting";
 import Index from "./Index.vue";
+import TaskShow from "./partials/TaskShow.vue";
+import type { TaskPageTargetData } from "@generated/types/tasks";
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -36,14 +38,23 @@ vi.mock("@shared/hostProp", async (original) => {
 });
 
 describe("the Tasks page", () => {
-    it("draws the tasks its page object lays out, and keeps the reader reloading after its forms send", () => {
-        const view = mount(Index, {
-            props: { layout: listPageLayout({ rows: [row] }), reader: undefined },
-        });
+    it("draws the tasks its page object lays out", () => {
+        const view = mount(Index, { props: { layout: listPageLayout({ rows: [row] }) } });
 
         expect(view.get("[data-list-page-row='12']").text()).toContain("In focus of Agent 2");
         expect(view.get("[data-tasks] a").attributes("href")).toBe("/tasks/12");
-        // A form in the reader, such as a task's waits, reloads the reader after it sends, so the change shows.
-        expect(provided).toContain("reader");
+    });
+
+    it("keeps the task reloading after a form on one of its tabs sends", () => {
+        const target = { number: "12", tabs: [], waits: { waitsFor: [], holdsUp: [] } } as unknown as TaskPageTargetData;
+        const tabComponent = { owner: "Tasks", path: "pages/tasks/TaskBriefTab" };
+
+        mount(TaskShow, {
+            props: { target, tab: "brief", tabComponent },
+            global: { stubs: { Reader: true } },
+        });
+
+        // A form on a tab, such as a task's waits, reloads the task after it sends, so the change shows.
+        expect(provided).toContain("target");
     });
 });

@@ -104,7 +104,7 @@ async function closePicker(): Promise<void> {
     (row ?? heading.value)?.focus();
 }
 
-function ask(choice: ProblemHelpChoice, note: string): void {
+function request(choice: ProblemHelpChoice, note: string): void {
     problems.ask(choice, note);
 }
 </script>
@@ -234,7 +234,7 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                 :error="error"
                 @read="problems.readPicker"
                 @close="closePicker"
-                @send="ask"
+                @send="request"
             />
         </template>
     </template>

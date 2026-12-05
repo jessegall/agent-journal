@@ -60,7 +60,7 @@ trait ReadsTaskFilters
             'page' => $this->integer('page', 1),
             'state' => $this->enum('state', TaskStateGroup::class),
             'holder' => $this->enum('holder', TaskHolderFilter::class),
-            'task' => $this->optionalText('task'),
+            'task' => $this->optionalString('task'),
         ], fn (mixed $filterValue) => $filterValue !== null);
 
         return TaskFiltersData::from($payloads);

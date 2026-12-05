@@ -13,7 +13,7 @@ import Toast from "@components/feedback/Toast.vue";
 import Toggle from "@components/form/Toggle.vue";
 import { sendPageAction } from "@shared/pageActions";
 import { profile as profileRoute, skillAccess, skillOff, skillOn } from "@generated/routes/accounts";
-import type { SkillAccess, SkillProfileAccess, SkillReader } from "@shared/CoreTypes";
+import type { SkillAccess, SkillPageTargetData, SkillProfileAccess } from "@shared/CoreTypes";
 import { oneOf } from "../../accounts/partials/skillWords";
 import HintText from "@components/Text/HintText.vue";
 
@@ -21,7 +21,8 @@ import HintText from "@components/Text/HintText.vue";
  * The skill read beside the list: where it comes from, its On switch, what each profile gets of it, and its text as
  * agents read it. Turning it off can be undone; a profile that must read it while it is off is named in a note.
  */
-const props = defineProps<{ reader: SkillReader }>();
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ target: SkillPageTargetData }>();
 
 const ACCESS_WORDS: Record<SkillAccess, { label: string; hint: string }> = {
     none: { label: "No access", hint: "Agents cannot use this skill." },
@@ -36,10 +37,10 @@ const CHOICES = (Object.keys(ACCESS_WORDS) as SkillAccess[]).map((value) => ({
 
 const turnedOff = ref(false);
 
-const skill = computed(() => props.reader.skill);
+const skill = computed(() => props.target.skill);
 
 const mandatoryWhileOff = computed(() =>
-    skill.value.isOn ? [] : props.reader.profiles.filter((profile) => profile.access === "mandatory"),
+    skill.value.isOn ? [] : props.target.profiles.filter((profile) => profile.access === "mandatory"),
 );
 
 const offNote = computed(() => {
@@ -51,8 +52,8 @@ const offNote = computed(() => {
 });
 
 const summary = computed(() => {
-    const mandatory = props.reader.profiles.filter((profile) => profile.access === "mandatory").length;
-    const granted = props.reader.profiles.filter((profile) => profile.access === "access").length;
+    const mandatory = props.target.profiles.filter((profile) => profile.access === "mandatory").length;
+    const granted = props.target.profiles.filter((profile) => profile.access === "access").length;
 
     return `${mandatory} mandatory · ${granted} with access`;
 });
@@ -73,20 +74,20 @@ function names(profiles: SkillProfileAccess[]): string {
 
 function turn(isOn: boolean): void {
     sendPageAction(isOn ? skillOn(skill.value.key) : skillOff(skill.value.key), {}, {
-        only: ["skills", "shown"],
+        only: ["layout", "target"],
         onSuccess: () => (turnedOff.value = !isOn),
     });
 }
 
 function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
     sendPageAction(skillAccess({ skill: skill.value.key, profile: profile.profileKey }), { access: chosen }, {
-        only: ["skills", "shown"],
+        only: ["layout", "target"],
     });
 }
 </script>
 
 <template>
-    <Reader :page="reader.reader" compact :data-skill-reader="skill.key">
+    <Reader :page="target.reader" compact :data-skill-reader="skill.key">
         <template #meta><HintText>Skill · {{ skill.source }}</HintText></template>
 
         <SettingGroup>
@@ -117,7 +118,7 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
         <TitledSection title="Profiles" :level="3" compact>
             <template #summary><span class="text-small text-text-3">{{ summary }}</span></template>
             <SettingGroup>
-                <template v-for="profile in reader.profiles" :key="profile.profileKey">
+                <template v-for="profile in target.profiles" :key="profile.profileKey">
                     <SettingRow :title="profile.profileLabel" :hint="ACCESS_WORDS[profile.access].hint">
                         <div class="flex items-center gap-3" :data-skill-profile="profile.profileKey">
                             <TextLink variant="quiet" :href="profileRoute(profile.profileKey)">Open</TextLink>
@@ -135,12 +136,12 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
         </TitledSection>
 
         <TitledSection title="What it says" :level="3" compact>
-            <template v-if="reader.frontMatter !== ''">
+            <template v-if="target.frontMatter !== ''">
                 <CodeBlock data-skill-front-matter framed class="text-text-2">{{
-                    reader.frontMatter
+                    target.frontMatter
                 }}</CodeBlock>
             </template>
-            <RichText :html="reader.bodyHtml" />
+            <RichText :html="target.bodyHtml" />
         </TitledSection>
 
         <Teleport to="body">

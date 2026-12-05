@@ -139,7 +139,7 @@ final readonly class MockDocker
     /**
      * Whether Docker was asked for something that holds every part given, in one call.
      */
-    public function wasAsked(string ...$parts): bool
+    public function wasRequested(string ...$parts): bool
     {
         return array_any(
             $this->calls(),

@@ -17,9 +17,7 @@ use App\Http\Pages\ListPage\Search\TitleSearch;
 use App\Projects\Contracts\ProjectRowLabel;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Enums\TaskListFilter;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskDraftOfferResolver;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskReaderResolver;
-use Domain\Tasks\Http\View\TaskReaderView;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCanDraftResolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Repositories\TaskRepository;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +25,6 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -37,18 +34,19 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPage<Task>
  */
 #[TypeScript]
-final class TasksPage extends ListPage
+abstract class TasksPage extends ListPage
 {
     public const string COMPONENT = 'tasks/Index';
 
     private const string NEW_TASK = 'task';
 
+    /**
+     * The tasks page, with what it reads the tasks from.
+     */
     public function __construct(
         // Whether an agent can plan a new task after asking a few questions.
-        #[Hidden, Resolver(TaskDraftOfferResolver::class)]
+        #[Hidden, Resolver(TaskCanDraftResolver::class)]
         public readonly bool $canDraft,
-        #[Resolver(TaskReaderResolver::class)]
-        public readonly TaskReaderView|Optional $reader,
         #[Hidden, FromContainer(TaskRepository::class)]
         public readonly TaskRepository $tasks,
         #[Hidden, FromContainer(ProjectRowLabel::class)]
@@ -120,15 +118,6 @@ final class TasksPage extends ListPage
         return [$form->draftedAs($noun, 'Plan it with an agent')];
     }
 
-    protected function selectedKey(): string|null
-    {
-        if ($this->reader instanceof TaskReaderView) {
-            return $this->reader->task->number;
-        }
-
-        return null;
-    }
-
     protected function searchLabel(): string
     {
         return 'Search tasks';
@@ -148,7 +137,7 @@ final class TasksPage extends ListPage
     {
         $focusedBy = $card->execution?->focusedBy->getOrElse(null);
         $focus = $focusedBy === null ? '' : " · In focus of {$focusedBy}";
-        $address = route('tasks.task', ['task' => $card->number], false);
+        $address = route(TaskWaitsPage::ROUTE, ['task' => $card->number], false);
         $href = $this->keepingListQuery($address);
         $standing = "{$card->status->standingWord()}{$focus}";
         $line = $this->projectLabels->lineFor($card->owner, $standing);

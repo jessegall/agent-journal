@@ -28,8 +28,8 @@ final class TasksControllerTaskExcerptGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task-excerpt', ['task' => $task->number, 'excerpt' => 'brief-r1-c0']))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.tab', 'brief')
-                ->has('reader.excerpt')
+                ->where('tab', 'brief')
+                ->has('excerpt')
                 ->etc());
     }
 

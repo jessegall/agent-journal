@@ -7,6 +7,7 @@ import FinishTaskPageController from './FinishTaskPageController'
 import AddTaskWaitPageController from './AddTaskWaitPageController'
 import RemoveTaskWaitPageController from './RemoveTaskWaitPageController'
 import SkipTaskWaitPageController from './SkipTaskWaitPageController'
+import AgentTasksController from './AgentTasksController'
 
 const Controllers = {
     TasksController: Object.assign(TasksController, TasksController),
@@ -18,6 +19,7 @@ const Controllers = {
     AddTaskWaitPageController: Object.assign(AddTaskWaitPageController, AddTaskWaitPageController),
     RemoveTaskWaitPageController: Object.assign(RemoveTaskWaitPageController, RemoveTaskWaitPageController),
     SkipTaskWaitPageController: Object.assign(SkipTaskWaitPageController, SkipTaskWaitPageController),
+    AgentTasksController: Object.assign(AgentTasksController, AgentTasksController),
 }
 
 export default Controllers

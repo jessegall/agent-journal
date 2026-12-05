@@ -9,7 +9,7 @@ use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Dtos\LiveListeners;
 use App\Http\Enums\PageData;
-use App\Http\Pages\Resolvers\CurrentUserResolver;
+use App\Http\Pages\Resolvers\UserResolver;
 use Closure;
 use Inertia\LiveProp;
 use Inertia\ResponseFactory;
@@ -23,7 +23,7 @@ use Spatie\LaravelData\Data;
  */
 final readonly class LivePageProps implements LivePagePropsContract
 {
-    public function __construct(private CurrentUserResolver $users, private ResponseFactory $inertia) {}
+    public function __construct(private UserResolver $users, private ResponseFactory $inertia) {}
 
     /**
      * A prop read on every visit that does not leave it out.

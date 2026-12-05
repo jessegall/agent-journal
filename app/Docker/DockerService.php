@@ -43,7 +43,7 @@ final readonly class DockerService implements DockerServiceContract
     public function startContainer(ContainerStart $start): Container
     {
         $container = new Container($this->client->createContainer($start->described()), $start->name);
-        $this->assertMountsAsAsked($container, $start->mounts);
+        $this->assertMountsAsRequested($container, $start->mounts);
         $this->client->startContainer($container->id);
 
         return $container;
@@ -137,16 +137,16 @@ final readonly class DockerService implements DockerServiceContract
      * Compares the mounts Docker made with the ones asked for before the container starts; a missing or unexpected one
      * removes the container, so a command never runs with a folder it was not given or without one it was.
      *
-     * @param  list<Mount>  $asked
+     * @param  list<Mount>  $requested
      *
      * @throws MountsRefused
      */
-    private function assertMountsAsAsked(Container $container, array $asked): void
+    private function assertMountsAsRequested(Container $container, array $requested): void
     {
         $reported = $this->client->inspectContainer($container->id)->mounts;
-        $isEveryAskedMade = array_all($asked, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
+        $isEveryRequestedMade = array_all($requested, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
 
-        if (count($reported) !== count($asked) || ! $isEveryAskedMade) {
+        if (count($reported) !== count($requested) || ! $isEveryRequestedMade) {
             $this->removeContainer($container->id);
 
             throw MountsRefused::forContainer($container->name);

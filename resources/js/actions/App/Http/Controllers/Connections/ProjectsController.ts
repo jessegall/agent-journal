@@ -1,75 +1,75 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see Http/Controllers/Connections/ProjectsController.php:16
 * @route '/connections/projects'
 */
-const indexa404bb26464cb2e5c78ee97f5516d77e = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: indexa404bb26464cb2e5c78ee97f5516d77e.url(options),
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
     method: 'get',
 })
 
-indexa404bb26464cb2e5c78ee97f5516d77e.definition = {
+index.definition = {
     methods: ["get","head"],
     url: '/connections/projects',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see Http/Controllers/Connections/ProjectsController.php:16
 * @route '/connections/projects'
 */
-indexa404bb26464cb2e5c78ee97f5516d77e.url = (options?: RouteQueryOptions) => {
-    return indexa404bb26464cb2e5c78ee97f5516d77e.definition.url + queryParams(options)
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see Http/Controllers/Connections/ProjectsController.php:16
 * @route '/connections/projects'
 */
-indexa404bb26464cb2e5c78ee97f5516d77e.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: indexa404bb26464cb2e5c78ee97f5516d77e.url(options),
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see Http/Controllers/Connections/ProjectsController.php:16
 * @route '/connections/projects'
 */
-indexa404bb26464cb2e5c78ee97f5516d77e.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: indexa404bb26464cb2e5c78ee97f5516d77e.url(options),
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
     method: 'head',
 })
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see Http/Controllers/Connections/ProjectsController.php:16
 * @route '/connections/projects'
 */
-const indexa404bb26464cb2e5c78ee97f5516d77eForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: indexa404bb26464cb2e5c78ee97f5516d77e.url(options),
+const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see Http/Controllers/Connections/ProjectsController.php:16
 * @route '/connections/projects'
 */
-indexa404bb26464cb2e5c78ee97f5516d77eForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: indexa404bb26464cb2e5c78ee97f5516d77e.url(options),
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see Http/Controllers/Connections/ProjectsController.php:16
 * @route '/connections/projects'
 */
-indexa404bb26464cb2e5c78ee97f5516d77eForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: indexa404bb26464cb2e5c78ee97f5516d77e.url({
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -78,28 +78,29 @@ indexa404bb26464cb2e5c78ee97f5516d77eForm.head = (options?: RouteQueryOptions): 
     method: 'get',
 })
 
-indexa404bb26464cb2e5c78ee97f5516d77e.form = indexa404bb26464cb2e5c78ee97f5516d77eForm
+index.form = indexForm
+
 /**
-* @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see \App\Http\Controllers\Connections\ProjectsController::project
+* @see Http/Controllers/Connections/ProjectsController.php:21
 * @route '/connections/projects/{project}'
 */
-const index29f2ecc9a95ce51f484270f24e388362 = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: index29f2ecc9a95ce51f484270f24e388362.url(args, options),
+export const project = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: project.url(args, options),
     method: 'get',
 })
 
-index29f2ecc9a95ce51f484270f24e388362.definition = {
+project.definition = {
     methods: ["get","head"],
     url: '/connections/projects/{project}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see \App\Http\Controllers\Connections\ProjectsController::project
+* @see Http/Controllers/Connections/ProjectsController.php:21
 * @route '/connections/projects/{project}'
 */
-index29f2ecc9a95ce51f484270f24e388362.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
+project.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { project: args }
     }
@@ -116,58 +117,58 @@ index29f2ecc9a95ce51f484270f24e388362.url = (args: { project: string | number } 
         project: args.project,
     }
 
-    return index29f2ecc9a95ce51f484270f24e388362.definition.url
+    return project.definition.url
             .replace('{project}', parsedArgs.project.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see \App\Http\Controllers\Connections\ProjectsController::project
+* @see Http/Controllers/Connections/ProjectsController.php:21
 * @route '/connections/projects/{project}'
 */
-index29f2ecc9a95ce51f484270f24e388362.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: index29f2ecc9a95ce51f484270f24e388362.url(args, options),
+project.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: project.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see \App\Http\Controllers\Connections\ProjectsController::project
+* @see Http/Controllers/Connections/ProjectsController.php:21
 * @route '/connections/projects/{project}'
 */
-index29f2ecc9a95ce51f484270f24e388362.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: index29f2ecc9a95ce51f484270f24e388362.url(args, options),
+project.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: project.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see \App\Http\Controllers\Connections\ProjectsController::project
+* @see Http/Controllers/Connections/ProjectsController.php:21
 * @route '/connections/projects/{project}'
 */
-const index29f2ecc9a95ce51f484270f24e388362Form = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index29f2ecc9a95ce51f484270f24e388362.url(args, options),
+const projectForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: project.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see \App\Http\Controllers\Connections\ProjectsController::project
+* @see Http/Controllers/Connections/ProjectsController.php:21
 * @route '/connections/projects/{project}'
 */
-index29f2ecc9a95ce51f484270f24e388362Form.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index29f2ecc9a95ce51f484270f24e388362.url(args, options),
+projectForm.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: project.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Connections\ProjectsController::index
-* @see Http/Controllers/Connections/ProjectsController.php:17
+* @see \App\Http\Controllers\Connections\ProjectsController::project
+* @see Http/Controllers/Connections/ProjectsController.php:21
 * @route '/connections/projects/{project}'
 */
-index29f2ecc9a95ce51f484270f24e388362Form.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: index29f2ecc9a95ce51f484270f24e388362.url(args, {
+projectForm.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: project.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -176,19 +177,8 @@ index29f2ecc9a95ce51f484270f24e388362Form.head = (args: { project: string | numb
     method: 'get',
 })
 
-index29f2ecc9a95ce51f484270f24e388362.form = index29f2ecc9a95ce51f484270f24e388362Form
+project.form = projectForm
 
-/**
-* Multiple routes resolve to \App\Http\Controllers\Connections\ProjectsController::index, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `index['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
-*/
-export const index = {
-    '/connections/projects': indexa404bb26464cb2e5c78ee97f5516d77e,
-    '/connections/projects/{project}': index29f2ecc9a95ce51f484270f24e388362,
-}
-
-const ProjectsController = { index }
+const ProjectsController = { index, project }
 
 export default ProjectsController

@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\HttpServiceQueryScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * An HTTP class other than a resolver never asks a service for a value with something it read from the request: that
+ * lookup is a resolver (owner 52557, 52559).
+ */
+final class HttpServiceQueriesTest extends TestCase
+{
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_http_class_but_a_resolver_queries_a_service_with_a_request_value(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->faultsIn($folders), 'Move the lookup into a resolver: ');
+    }
+
+    public function test_a_used_query_is_listed_and_a_job_a_command_and_a_resolver_are_not(): void
+    {
+        $faults = $this->faultsIn([base_path('tests/Fixtures/HttpServiceQueries')]);
+        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
+        $this->assertSame(['tests/Fixtures/HttpServiceQueries/Http/Controllers/NoteController.php:26'], $places);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function faultsIn(array $folders): array
+    {
+        $faults = [];
+
+        foreach (ScanCache::findingsInFolders(new HttpServiceQueryScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+            }
+        }
+
+        return $faults;
+    }
+}

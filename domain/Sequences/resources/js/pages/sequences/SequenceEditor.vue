@@ -22,7 +22,7 @@ import HintText from "@components/Text/HintText.vue";
 const props = defineProps<SequenceEditorPartData>();
 // A new sequence belongs to a project, or to none (Global); an existing one keeps its own.
 const projectChoice = useProjectChoice(() => true);
-const { project, isAsked: isProjectAsked, options: projectOptions } = projectChoice;
+const { project, isAsked: isProjectRequested, options: projectOptions } = projectChoice;
 
 const name = ref(props.name);
 const steps = ref([...props.steps]);
@@ -130,7 +130,7 @@ function save(): void {
             <DraftedBanner :agent="draftedBy" />
         </template>
         <FormErrors :errors="Object.fromEntries(parsed.others.map((message, index) => [`other-${index}`, message]))" />
-        <template v-if="method !== 'PATCH' && isProjectAsked">
+        <template v-if="method !== 'PATCH' && isProjectRequested">
             <Select v-model="project" :options="projectOptions" placeholder="Choose a project" data-sequence-project />
         </template>
         <Field v-model="name" label="Name" :error="errors.name" />

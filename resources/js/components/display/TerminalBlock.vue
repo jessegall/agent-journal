@@ -18,7 +18,7 @@ const box = useTemplateRef<HTMLElement>("box");
 let distanceFromBottom = 0;
 let isScrolledUp = false;
 let isPointerOver = false;
-let isEarlierAsked = false;
+let isEarlierRequested = false;
 
 function distanceOf(element: HTMLElement): number {
     return element.scrollHeight - element.scrollTop - element.clientHeight;
@@ -45,7 +45,7 @@ function noticeScroll(): void {
 
     if (box.value.scrollTop > 0) return;
 
-    isEarlierAsked = true;
+    isEarlierRequested = true;
     emit("reachedTop");
 }
 
@@ -57,8 +57,8 @@ function placeLines(): void {
         return;
     }
 
-    if (isEarlierAsked) {
-        isEarlierAsked = false;
+    if (isEarlierRequested) {
+        isEarlierRequested = false;
         keepDistanceFromBottom();
     }
 }

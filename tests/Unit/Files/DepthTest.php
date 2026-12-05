@@ -14,7 +14,7 @@ use Tests\TestCase;
  */
 final class DepthTest extends TestCase
 {
-    public function test_one_level_is_the_default_and_the_limit_itself_can_be_asked(): void
+    public function test_one_level_is_the_default_and_the_limit_itself_can_be_requested(): void
     {
         $this->assertSame(1, Depth::one()->levels);
         $this->assertEquals(Depth::one(), new Depth(1));

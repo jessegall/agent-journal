@@ -10,12 +10,13 @@ import type { WizardRequest } from "../../../profiles/signIn";
  * The Accounts layout's Add account action: the add-account wizard, open at once over the list, which goes back to
  * the plain list when it closes. An address that names an account to sign in again opens on that account's renewal.
  */
-const data = defineProps<AccountListData & { renewed: string | null }>();
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ addForm: AccountListData; renewed?: string }>();
 
 const request = ref<WizardRequest | null>(firstRequest());
 
 function firstRequest(): WizardRequest {
-    const renewed = data.rows.find((row) => row.id === data.renewed);
+    const renewed = props.addForm.rows.find((row) => row.id === props.renewed);
 
     return renewed === undefined ? { kind: "new" } : { kind: "again", driver: renewed.driver, accountId: renewed.id };
 }
@@ -29,9 +30,9 @@ function close(): void {
 <template>
     <AddAccountWizard
         :request="request"
-        :methods="data.methods"
-        :attempts="data.attempts"
-        :rows="data.rows"
+        :methods="addForm.methods"
+        :attempts="addForm.attempts"
+        :rows="addForm.rows"
         @close="close"
     />
 </template>

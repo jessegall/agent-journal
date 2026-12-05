@@ -62,7 +62,7 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_the_settled_filter_leaves_out_records_that_still_ask_for_attention(): void
+    public function test_the_settled_filter_leaves_out_records_that_still_request_for_attention(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');

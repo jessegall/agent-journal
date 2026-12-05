@@ -8,7 +8,7 @@ use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionAnswerNoticeDelivered;
 use Domain\Questions\Events\QuestionAnswerNoticeWritten;
 use Domain\Questions\Events\QuestionAnswerRead;
-use Domain\Questions\Events\QuestionAsked;
+use Domain\Questions\Events\QuestionRequested;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -17,12 +17,12 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    QuestionAsked::class => [
+    QuestionRequested::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Question::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new QuestionAsked('question', 'inbox', ActorReference::ofClass(Agent::class, 'asker'), ActorReference::ofClass(Agent::class, 'target')),
+        'sample' => fn () => new QuestionRequested('question', 'inbox', ActorReference::ofClass(Agent::class, 'asker'), ActorReference::ofClass(Agent::class, 'target')),
     ],
     QuestionAnswered::class => [
         'role' => EventRole::RowFact,

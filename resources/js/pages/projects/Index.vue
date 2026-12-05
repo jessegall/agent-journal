@@ -9,14 +9,14 @@ import type { FolderSearchData } from "@generated/types/connections";
 import type { ProjectsPage } from "@shared/CoreTypes";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
 import FolderReader from "./partials/FolderReader.vue";
-import ProjectReader from "./partials/ProjectReader.vue";
 
 /**
- * The owner's projects, and the one shown beside them: the agents working in it, and the others to assign to it.
+ * Every Projects page: the owner's projects and folders, and beside them what the page names for its slot, such as
+ * one project. A folder that is no project yet is read beside the list on this page alone.
  */
+defineOptions({ inheritAttrs: false });
 const props = defineProps<{
     layout: ProjectsPage["layout"];
-    shown?: ProjectsPage["shown"];
     exports: NonNullable<ProjectsPage["exports"]>;
     exportRefusal?: ProjectsPage["exportRefusal"];
     exportAttempt?: ProjectsPage["exportAttempt"];
@@ -29,7 +29,6 @@ const addProject = useTemplateRef("addProject");
 /** The folder that is no project yet shown in the reader, chosen in the list on this page alone. */
 const shownFolderId = ref<string | null>(null);
 const shownFolder = computed(() => props.exports.find((folder) => folder.id === shownFolderId.value) ?? null);
-const shownProjectFolder = computed(() => props.exports.find((folder) => folder.projectId === props.shown?.project.id) ?? null);
 
 function openProject(projectId: string): void {
     shownFolderId.value = null;
@@ -46,8 +45,8 @@ const ownLayout = computed(() => shownFolderId.value === null
 </script>
 
 <template>
-    <ListPageLayout :layout="ownLayout" :is-reader-shown="Boolean(shown || shownFolder)"
-        data-projects @dialog="addProject?.open()">
+    <ListPageLayout :layout="ownLayout" :is-reader-shown="Boolean(layout.slotComponent || shownFolder)"
+        :page-props="{ ...$attrs, exports }" data-projects @dialog="addProject?.open()">
         <template #row="{ item, selected }">
             <template v-if="exportedRows.has(item.key)">
                 <LinkedFolderRow :folder="exportedRows.get(item.key)!" :label="item.label" :selected="selected"
@@ -61,9 +60,6 @@ const ownLayout = computed(() => shownFolderId.value === null
         </template>
         <template v-if="shownFolder" #reader>
             <FolderReader :folder="shownFolder" />
-        </template>
-        <template v-else-if="shown" #reader>
-            <ProjectReader :reader="shown" :folder="shownProjectFolder" />
         </template>
     </ListPageLayout>
     <AddProjectDialog ref="addProject" :exports="exports" :attempt="exportAttempt ?? null"

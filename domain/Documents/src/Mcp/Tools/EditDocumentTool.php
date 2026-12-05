@@ -36,7 +36,7 @@ final class EditDocumentTool extends DraftWriteTool
     {
         $draft = $this->target($arguments, $arguments->positiveInteger('expected_revision'));
         $section = $arguments->text('section');
-        $body = $arguments->optionalText('body');
+        $body = $arguments->optionalString('body');
         $uploadId = $arguments->optionalUlid('upload_id');
 
         return new EditDocumentCommand(

@@ -53,8 +53,8 @@ final readonly class DocumentSearchProvider implements SearchProvider
             titleOf: fn (Document $document) => (string) $document->getAttribute('title'),
             hitOf: self::hitOf(...),
             admitsOpen: fn (string $documentId) => $this->access->admitsOpen($query->reader, $documentId),
-            referenceOf: fn (SearchQuery $asked, TieredSearchSource $documents): SearchResult|null => $this->tiers
-                ->numberedReference($asked, $this->recognizer, $documents),
+            referenceOf: fn (SearchQuery $requested, TieredSearchSource $documents): SearchResult|null => $this->tiers
+                ->numberedReference($requested, $this->recognizer, $documents),
             body: new SearchableBody('published.body', self::bodyHit(...), self::currentLocation(...)),
         ));
     }

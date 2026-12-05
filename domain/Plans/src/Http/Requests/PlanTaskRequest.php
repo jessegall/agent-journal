@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Http\Requests\Web\TargetFormRequest;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Plan;
-use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A task opened inside its plan, both named by their numbers in the route, with the plan page's own query carried along
  * so Back to the plan restores its page and search.
  */
-final class PlanTaskRequest extends FormRequest
+final class PlanTaskRequest extends TargetFormRequest
 {
     use ReadsPlanFilters;
     use ReadsRouteNumber;
@@ -68,5 +68,10 @@ final class PlanTaskRequest extends FormRequest
         $values = array_map(strval(...), $this->only(self::RETURN_KEYS));
 
         return array_filter($values, fn (string $value) => $value !== '');
+    }
+
+    protected function targetParameter(): string
+    {
+        return 'task';
     }
 }

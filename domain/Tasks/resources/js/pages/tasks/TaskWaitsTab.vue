@@ -4,12 +4,12 @@ import RetryNotice from "@components/feedback/RetryNotice.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import { dateTime } from "@shared/format";
 import { Link } from "@inertiajs/vue3";
-import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { useRecordQuery } from "@shared/useRecordQuery";
 import { task as taskRoute } from "@generated/routes/tasks";
-import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData } from "@generated/types/tasks";
+import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData, TaskPageTargetData } from "@generated/types/tasks";
 import TaskWaitDialog from "./partials/TaskWaitDialog.vue";
 import { rememberFollowedWait, takeFollowedWait } from "../../openedWaits";
 import { taskStateLook } from "../../taskLooks";
@@ -20,21 +20,19 @@ import HintText from "@components/Text/HintText.vue";
  * met, with a link. Removed and hidden tasks and skipped waits say so; Add prerequisite, Remove and Skip appear only
  * when the domain allows them, each in a dialog.
  */
-const props = defineProps<{
-    waits: TaskWaitsData | undefined;
-    actions: TaskWaitActionsData | undefined;
-    number: string;
-}>();
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ target: TaskPageTargetData; waitActions: TaskWaitActionsData }>();
+const actions = computed(() => props.waitActions);
 
 const dialog = ref<{ change: "add" | "remove" | "skip"; prerequisite: string | undefined } | null>(null);
 
 const reload = useRecordQuery();
 const list = useTemplateRef<HTMLElement>("list");
-const status = ref<"loading" | "shown" | "failed">(props.waits === undefined ? "loading" : "shown");
-const shown = ref<TaskWaitsData | undefined>(props.waits);
+const status = ref<"loading" | "shown" | "failed">(props.target.waits === undefined ? "loading" : "shown");
+const shown = ref<TaskWaitsData | undefined>(props.target.waits);
 
 watch(
-    () => props.waits,
+    () => props.target.waits,
     (waits) => {
         if (waits !== undefined) {
             shown.value = waits;
@@ -43,7 +41,7 @@ watch(
     },
 );
 
-function ask(): void {
+function request(): void {
     status.value = "loading";
     reload(
         {},
@@ -64,10 +62,10 @@ function ask(): void {
 
 onMounted(async () => {
     if (shown.value === undefined) {
-        ask();
+        request();
     }
 
-    const followed = takeFollowedWait(props.number);
+    const followed = takeFollowedWait(props.target.number);
 
     if (followed === undefined) {
         return;
@@ -100,8 +98,8 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
     const other = others[item.type];
 
     return direction === "waitsFor"
-        ? `Task ${props.number} waits for ${other}`
-        : `${other.charAt(0).toUpperCase()}${other.slice(1)} waits for task ${props.number}`;
+        ? `Task ${props.target.number} waits for ${other}`
+        : `${other.charAt(0).toUpperCase()}${other.slice(1)} waits for task ${props.target.number}`;
 }
 </script>
 
@@ -111,7 +109,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
             <RetryNotice>
                 The waits could not be read.
                 <template #action>
-                    <Button size="small" variant="bordered" @click="ask">Retry</Button>
+                    <Button size="small" variant="bordered" @click="request">Retry</Button>
                 </template>
             </RetryNotice>
         </template>
@@ -149,7 +147,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
                                             :href="taskRoute.url({ task: item.number ?? '' })"
                                             :data-task-number="item.number"
                                             class="text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text [overflow-wrap:anywhere]"
-                                            @click="rememberFollowedWait(number, item.number ?? '')"
+                                            @click="rememberFollowedWait(target.number, item.number ?? '')"
                                             >Task {{ item.number }} · {{ item.title }}</Link
                                         >
                                         <span class="text-text-3">{{ stateText(item) }}</span>
@@ -187,7 +185,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
         <template v-if="dialog !== null">
             <TaskWaitDialog
                 :change="dialog.change"
-                :number="number"
+                :number="target.number"
                 :prerequisite="dialog.prerequisite"
                 :choices="actions?.choices ?? []"
                 @close="dialog = null"

@@ -59,14 +59,14 @@ final readonly class AgentList
      * The first page, with each agent named after it that the page does not hold, such as the chosen one, so the chat
      * shown is listed.
      *
-     * @param  list<string>  $shownAgentIds
+     * @param  list<string>  $targetAgentIds
      */
-    public function firstPageWith(array $shownAgentIds): AgentPageData
+    public function firstPageWith(array $targetAgentIds): AgentPageData
     {
         $pairIds = $this->pairChatIds();
         $read = $this->pageRows($this->ranked($pairIds));
         $onPage = array_map(fn (RankedAgent $row) => $row->agentId, array_slice($read, 0, self::PAGE_SIZE));
-        $missing = array_values(array_unique(array_diff($shownAgentIds, $onPage)));
+        $missing = array_values(array_unique(array_diff($targetAgentIds, $onPage)));
 
         $extra = $this->extra($missing, $pairIds);
 

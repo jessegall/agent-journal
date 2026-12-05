@@ -41,7 +41,7 @@ final class UpdateTest extends TestCase
 
     private const string DATABASE_VOLUME = 'journal-test_postgres-data';
 
-    private const string ASKED_EXPORTS = 'project-exports/asked.list';
+    private const string REQUESTED_EXPORTS = 'project-exports/asked.list';
 
     private const string BOUND_EXPORTS = 'project-exports/bound.list';
 
@@ -75,9 +75,9 @@ final class UpdateTest extends TestCase
 
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertSame($pushed, $this->installation->installedCommit());
-        $this->assertTrue($this->installation->docker->wasAsked('artisan', 'projects:local-provision'));
-        $this->assertTrue($this->installation->docker->wasAsked('artisan', 'agents:build-images'));
-        $this->assertTrue($this->installation->docker->wasAsked('DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker sh -s'));
+        $this->assertTrue($this->installation->docker->wasRequested('artisan', 'projects:local-provision'));
+        $this->assertTrue($this->installation->docker->wasRequested('artisan', 'agents:build-images'));
+        $this->assertTrue($this->installation->docker->wasRequested('DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker sh -s'));
         $this->assertTrue($this->installation->holdsFile('storage/installation/machine-id'));
         $this->assertTrue($this->installation->holdsFile('storage/installation/root.txt'));
         $this->assertSame([$pushed, 'done'], [$this->installation->updateState()['commit'], $this->installation->updateState()['step']]);
@@ -93,7 +93,7 @@ final class UpdateTest extends TestCase
         $update = $this->installation->update();
 
         $this->assertTrue($update->isSuccessful(), $update->getErrorOutput());
-        $this->assertTrue($this->installation->docker->wasAsked('artisan', self::ACTIVATE_PROFILES));
+        $this->assertTrue($this->installation->docker->wasRequested('artisan', self::ACTIVATE_PROFILES));
     }
 
     public function test_a_round_writes_each_service_s_last_log_lines_the_dispatcher_s_included(): void
@@ -105,7 +105,7 @@ final class UpdateTest extends TestCase
 
         $this->assertTrue($this->installation->holdsFile('storage/installation/service-logs/app.log'));
         $this->assertTrue($this->installation->holdsFile('storage/installation/service-logs/dispatcher.log'));
-        $this->assertTrue($this->installation->docker->wasAsked('logs --no-color --tail 1000'));
+        $this->assertTrue($this->installation->docker->wasRequested('logs --no-color --tail 1000'));
     }
 
     public function test_an_install_whose_front_door_port_another_program_holds_moves_to_the_next_free_one(): void
@@ -147,8 +147,8 @@ final class UpdateTest extends TestCase
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertSame($pushed, $this->installation->installedCommit());
         $this->assertStringStartsWith($pushed, $this->installation->installedVersion());
-        $this->assertFalse($this->installation->docker->wasAsked(self::ROLL));
-        $this->assertFalse($this->installation->docker->wasAsked(self::SAVE_CALL));
+        $this->assertFalse($this->installation->docker->wasRequested(self::ROLL));
+        $this->assertFalse($this->installation->docker->wasRequested(self::SAVE_CALL));
     }
 
     public function test_a_push_that_changes_the_app_image_rolls_the_app_onto_it(): void
@@ -160,8 +160,8 @@ final class UpdateTest extends TestCase
         $update = $this->installation->update();
 
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
-        $this->assertTrue($this->installation->docker->wasAsked(self::ROLL));
-        $this->assertTrue($this->installation->docker->wasAsked('stop app-1'));
+        $this->assertTrue($this->installation->docker->wasRequested(self::ROLL));
+        $this->assertTrue($this->installation->docker->wasRequested('stop app-1'));
     }
 
     public function test_a_php_change_rolls_app_while_the_web_image_stays_cached(): void
@@ -179,7 +179,7 @@ final class UpdateTest extends TestCase
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertSame($firstApp + 1, $docker->buildsOf('journal-app'));
         $this->assertSame($firstWeb, $docker->buildsOf('journal-web'));
-        $this->assertTrue($docker->wasAsked(self::ROLL));
+        $this->assertTrue($docker->wasRequested(self::ROLL));
     }
 
     /**
@@ -217,7 +217,7 @@ final class UpdateTest extends TestCase
 
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertSame([self::DATABASE_VOLUME], $this->installation->docker->volumes());
-        $this->assertTrue($this->installation->docker->wasAsked('volume prune --force'));
+        $this->assertTrue($this->installation->docker->wasRequested('volume prune --force'));
     }
 
     public function test_a_migration_that_fails_keeps_the_installed_commit_and_records_the_failed_one(): void
@@ -268,19 +268,19 @@ final class UpdateTest extends TestCase
 
         $this->installation->update();
 
-        $this->assertFalse($this->installation->docker->wasAsked(self::MIGRATE));
+        $this->assertFalse($this->installation->docker->wasRequested(self::MIGRATE));
     }
 
     public function test_the_updater_replaces_itself_only_when_its_loop_changed(): void
     {
         $this->installation->update();
-        $replacedBefore = $this->installation->docker->wasAsked(self::UPDATER_PROFILE, self::BUILD);
+        $replacedBefore = $this->installation->docker->wasRequested(self::UPDATER_PROFILE, self::BUILD);
         $this->installation->push(['.docker/updater/loop.sh' => '#!/bin/sh']);
 
         $this->installation->update();
 
         $this->assertFalse($replacedBefore);
-        $this->assertTrue($this->installation->docker->wasAsked(self::UPDATER_PROFILE, self::BUILD));
+        $this->assertTrue($this->installation->docker->wasRequested(self::UPDATER_PROFILE, self::BUILD));
     }
 
     public function test_a_changed_migration_rebuilds_the_database(): void
@@ -295,20 +295,20 @@ final class UpdateTest extends TestCase
 
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertSame($pushed, $this->installation->installedCommit());
-        $this->assertTrue($this->installation->docker->wasAsked(self::REBUILD));
+        $this->assertTrue($this->installation->docker->wasRequested(self::REBUILD));
     }
 
-    public function test_a_folder_the_owner_asked_for_is_bound_between_commits(): void
+    public function test_a_folder_the_owner_requested_for_is_bound_between_commits(): void
     {
         $this->installation->update();
         $this->installation->docker->forgetCalls();
-        $this->installation->writeFile(self::ASKED_EXPORTS, "books /srv/journal-test/books\n");
+        $this->installation->writeFile(self::REQUESTED_EXPORTS, "books /srv/journal-test/books\n");
 
         $update = $this->installation->update();
 
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
-        $this->assertTrue($this->installation->docker->wasAsked('source=/srv/journal-test/books'));
-        $this->assertTrue($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertTrue($this->installation->docker->wasRequested('source=/srv/journal-test/books'));
+        $this->assertTrue($this->installation->docker->wasRequested(self::DAEMON_START));
         $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
         $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
     }
@@ -317,18 +317,18 @@ final class UpdateTest extends TestCase
     {
         $this->installation->update();
         $this->installation->docker->forgetCalls();
-        $this->installation->writeFile(self::ASKED_EXPORTS, "books /srv/journal-test/books\n");
+        $this->installation->writeFile(self::REQUESTED_EXPORTS, "books /srv/journal-test/books\n");
 
         $deferred = $this->installation->updateDuringContainerStart();
 
         $this->assertTrue($deferred->isSuccessful(), $deferred->getErrorOutput());
-        $this->assertFalse($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertFalse($this->installation->docker->wasRequested(self::DAEMON_START));
         $this->assertFalse($this->installation->holdsFile(self::BOUND_EXPORTS));
 
         $applied = $this->installation->update();
 
         $this->assertTrue($applied->isSuccessful(), $applied->getErrorOutput());
-        $this->assertTrue($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertTrue($this->installation->docker->wasRequested(self::DAEMON_START));
         $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
     }
 
@@ -343,24 +343,24 @@ final class UpdateTest extends TestCase
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
         $this->assertTrue($this->installation->holdsFile('project-checkouts/clone-1'));
-        $this->assertTrue($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertTrue($this->installation->docker->wasRequested(self::DAEMON_START));
         $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
     }
 
-    public function test_a_working_copy_binds_its_asked_folders_and_never_installs_a_commit(): void
+    public function test_a_working_copy_binds_its_requested_folders_and_never_installs_a_commit(): void
     {
         $this->installation->update();
         $checkedOut = $this->installation->installedCommit();
         $this->installation->deleteFile('.installed-commit');
         $this->installation->deleteFile('storage/installation/service-logs/app.log');
         $this->installation->writeFile('.git/HEAD', "ref: refs/heads/version-6\n");
-        $this->installation->writeFile(self::ASKED_EXPORTS, "books /srv/journal-test/books\n");
+        $this->installation->writeFile(self::REQUESTED_EXPORTS, "books /srv/journal-test/books\n");
         $this->installation->push(['app/Models/Task.php' => '<?php']);
 
         $update = $this->installation->update();
 
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
-        $this->assertTrue($this->installation->docker->wasAsked('source=/srv/journal-test/books'));
+        $this->assertTrue($this->installation->docker->wasRequested('source=/srv/journal-test/books'));
         $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
         $this->assertTrue($this->installation->holdsFile('storage/installation/service-logs/app.log'));
         $this->assertFalse($this->installation->holdsFile('app/Models/Task.php'));
@@ -372,13 +372,13 @@ final class UpdateTest extends TestCase
         $this->installation->update();
         $this->installation->docker->failCallsHolding('source=/srv/journal-test/missing');
         $this->installation->docker->forgetCalls();
-        $this->installation->writeFile(self::ASKED_EXPORTS, "lost /srv/journal-test/missing\n");
+        $this->installation->writeFile(self::REQUESTED_EXPORTS, "lost /srv/journal-test/missing\n");
 
         $this->installation->update();
 
         $this->assertTrue($this->installation->holdsFile(self::EXPORT_REFUSAL));
         $this->assertFalse($this->installation->holdsFile(self::BOUND_EXPORTS));
-        $this->assertFalse($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertFalse($this->installation->docker->wasRequested(self::DAEMON_START));
     }
 
     public function test_a_service_is_restarted_when_a_file_mounted_into_it_changed(): void
@@ -388,13 +388,13 @@ final class UpdateTest extends TestCase
         $this->installation->push(['.docker/web/Caddyfile' => 'changed']);
 
         $this->installation->update();
-        $restartedForItsFile = $this->installation->docker->wasAsked(self::RESTART, self::MOUNTING_SERVICE);
+        $restartedForItsFile = $this->installation->docker->wasRequested(self::RESTART, self::MOUNTING_SERVICE);
         $this->installation->docker->forgetCalls();
         $this->installation->push(['app/Models/Task.php' => '<?php']);
         $this->installation->update();
 
         $this->assertTrue($restartedForItsFile);
-        $this->assertFalse($this->installation->docker->wasAsked(self::RESTART));
+        $this->assertFalse($this->installation->docker->wasRequested(self::RESTART));
     }
 
     public function test_a_round_of_the_loop_fetches_the_update_script_of_the_newest_commit_and_runs_it(): void

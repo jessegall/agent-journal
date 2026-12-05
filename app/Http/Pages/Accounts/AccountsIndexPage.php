@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Accounts;
+
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The Accounts page with no account chosen: the list alone, its slot showing where to start.
+ */
+#[TypeScript]
+final class AccountsIndexPage extends AccountsPage {}

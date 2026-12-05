@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.45}}
+.spin{animation:turn .9s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.truncate{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+a{text-decoration:none;color:inherit}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 880px; box-sizing: border-box; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+  <aside aria-label="Sidebar" style="flex: 1 1 220px; max-width: 220px; background: {{c.side}}; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column; padding: 8px 8px 10px; box-sizing: border-box; gap: 1px">
+    <div style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; margin-bottom: 6px">
+      <span style="width: 20px; height: 20px; border-radius: 6px; background: {{c.brand}}; color: {{c.onBrand}}; display: grid; place-items: center; font-size: 11px; font-weight: 600">a</span>
+      <span style="font-size: 13px; font-weight: 600">agent-journal-6</span>
+    </div>
+    <nav aria-label="Pages" style="display: flex; flex-direction: column; gap: 1px; flex: 1">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="10">
+        <a href="#" aria-current="{{n.current}}" style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 6px; background: {{n.bg}}; color: {{n.color}}; font-size: 12.5px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+          <span style="flex: 1">{{n.label}}</span>
+          <span style="font-size: 11px; color: {{c.text3}}; font-variant-numeric: tabular-nums">{{n.count}}</span>
+        </a>
+      </sc-for>
+    </nav>
+    <a href="#" style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-top: 1px solid {{c.line}}; color: {{c.text2}}; font-size: 12.5px">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.2"></circle><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4"></path></svg>
+      Settings
+    </a>
+  </aside>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-bottom: 1px solid {{c.line}}; box-sizing: border-box">
+      <h1 style="margin: 0; font-size: 16px; font-weight: 600; flex: 1">Home</h1>
+      <button type="button" style="height: 24px; padding: 0 9px; border-radius: 7px; border: 1px solid {{c.border2}}; background: {{c.bg}}; color: {{c.text}}; font: inherit; font-size: 12px">New task</button>
+      <button type="button" style="height: 24px; padding: 0 9px; border-radius: 7px; border: 0; background: {{c.brand}}; color: {{c.onBrand}}; font: inherit; font-size: 12px; font-weight: 500">New chat</button>
+    </header>
+    <div style="width: 100%; max-width: 1000px; box-sizing: border-box; padding: 22px 24px 32px; display: flex; flex-direction: column; gap: 20px">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <div class="pulse" style="height: 17px; width: 380px; max-width: 100%; border-radius: 4px; background: {{c.chip}}"></div>
+      </sc-if>
+      <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+        <p style="margin: 0; font-size: 17px; line-height: 1.4; color: {{c.text}}">{{summary}}</p>
+      </sc-if>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+          <a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid {{c.border2}}; border-radius: 12px; background: {{c.raised}}; min-width: 0">
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{c.text2}}">
+              <span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{s.dot}}"></span>{{s.label}}
+            </span>
+            <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+              <span class="pulse" style="display: block; height: 24px; width: 40px; margin: 4px 0; border-radius: 4px; background: {{c.chip}}"></span>
+              <span class="pulse" style="display: block; height: 10px; width: 90px; border-radius: 4px; background: {{c.chip}}"></span>
+            </sc-if>
+            <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+              <span style="font-size: 24px; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums">{{s.value}}</span>
+              <span class="truncate" style="font-size: 11px; color: {{c.text3}}">{{s.line}}</span>
+            </sc-if>
+          </a>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start">
+        <sc-for list="{{columns}}" as="col" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+            <sc-for list="{{col.sections}}" as="sec" hint-placeholder-count="2">
+              <section aria-label="{{sec.title}}" style="display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; align-items: baseline; gap: 6px; padding: 0 2px">
+                  <h2 style="margin: 0; font-size: 13px; font-weight: 500">{{sec.title}}</h2>
+                  <span style="font-size: 12px; color: {{c.text3}}; font-variant-numeric: tabular-nums">{{sec.count}}</span>
+                  <span style="flex: 1"></span>
+                  <a href="#" style="font-size: 12px; color: {{c.text2}}">{{sec.link}}</a>
+                </div>
+                <div style="border: 1px solid {{c.line}}; border-radius: 12px; overflow: hidden">
+                  <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; gap: 14px; padding: 14px 12px">
+                      <span class="pulse" style="display: block; height: 10px; width: 70%; border-radius: 4px; background: {{c.chip}}"></span>
+                      <span class="pulse" style="display: block; height: 10px; width: 45%; border-radius: 4px; background: {{c.chip}}"></span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{sec.notice}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 26px 16px 22px">
+                      <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="{{c.text3}}" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3.5 14c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"></path></svg>
+                      <span style="font-size: 14px; font-weight: 500">No agent is working</span>
+                      <span style="font-size: 12.5px; color: {{c.text3}}; max-width: 320px">Start a chat to give an agent work, or pick up an open task.</span>
+                      <span style="display: flex; gap: 6px; margin-top: 8px">
+                        <button type="button" style="height: 24px; padding: 0 9px; border-radius: 7px; border: 0; background: {{c.brand}}; color: {{c.onBrand}}; font: inherit; font-size: 12px; font-weight: 500">New chat</button>
+                        <button type="button" style="height: 24px; padding: 0 9px; border-radius: 7px; border: 1px solid {{c.border2}}; background: {{c.bg}}; color: {{c.text}}; font: inherit; font-size: 12px">Open tasks</button>
+                      </span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{sec.quiet}}" hint-placeholder-val="{{ false }}">
+                    <p style="margin: 0; padding: 12px; font-size: 12.5px; color: {{c.text3}}">{{sec.empty}}</p>
+                  </sc-if>
+                  <sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="3">
+                    <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: {{r.height}}; padding: 0 12px; border-top: {{r.top}}; box-sizing: border-box">
+                      <span style="position: relative; flex: none; width: 24px; height: 24px; border-radius: 6px; background: {{c.chip}}; color: {{c.text3}}; display: grid; place-items: center">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg>
+                        <sc-if value="{{r.spin}}" hint-placeholder-val="{{ false }}">
+                          <svg class="spin" width="10" height="10" viewBox="0 0 10 10" aria-label="Working" role="img" style="position: absolute; right: -3px; bottom: -3px; background: {{c.bg}}; border-radius: 50%"><circle cx="5" cy="5" r="3.6" fill="none" stroke="{{c.spinTrack}}" stroke-width="1.6"></circle><path d="M5 1.4a3.6 3.6 0 0 1 3.6 3.6" fill="none" stroke="{{c.work}}" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                        </sc-if>
+                        <sc-if value="{{r.dot}}" hint-placeholder-val="{{ false }}">
+                          <span role="img" aria-label="{{r.dotLabel}}" style="position: absolute; right: -2px; bottom: -2px; width: 8px; height: 8px; border-radius: 50%; background: {{r.dotColor}}; border: 2px solid {{c.bg}}"></span>
+                        </sc-if>
+                      </span>
+                      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 7px 0">
+                        <span class="truncate" style="font-size: 12.5px">{{r.label}}</span>
+                        <span class="truncate" style="font-size: 12px; color: {{c.text3}}">{{r.line}}</span>
+                      </span>
+                      <span style="flex: none; font-size: 11px; color: {{c.text3}}; font-variant-numeric: tabular-nums">{{r.when}}</span>
+                    </a>
+                  </sc-for>
+                </div>
+              </section>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"mode":{"editor":"enum","options":["busy","empty","loading"],"default":"busy"},"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const mode = this.props.mode ?? 'busy';
+    const c = theme === 'dark'
+      ? { bg: '#141312', side: '#0e0d0c', raised: '#1a1817', hover: '#201e1c', sel: '#252220', line: '#252220', border2: '#33302d', chip: '#282523', text: '#e9e6e2', text2: '#b0aaa3', text3: '#a09a93', brand: '#e8e6e3', onBrand: '#100f0e', work: '#82b1f5', spinTrack: 'rgba(130,177,245,0.3)', waiting: '#e7a052', good: '#63b37c', idle: '#7f7972' }
+      : { bg: '#ffffff', side: '#f6f5f3', raised: '#f7f6f4', hover: '#efedea', sel: '#e8e5e1', line: '#e9e6e2', border2: '#dcd8d3', chip: '#edeae6', text: '#1c1a18', text2: '#4a4540', text3: '#625c56', brand: '#262422', onBrand: '#ffffff', work: '#2f6cc9', spinTrack: 'rgba(47,108,201,0.3)', waiting: '#c2650f', good: '#2e8a4e', idle: '#8a847d' };
+    const busy = mode === 'busy';
+    const loading = mode === 'loading';
+    const I = {
+      home: 'M2.5 7.2 8 2.5l5.5 4.7V13.5H9.8V10H6.2v3.5H2.5z',
+      chat: 'M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z',
+      task: 'M3 3.5h10M3 8h10M3 12.5h6',
+      plan: 'M3 3h4v4H3zM9 9h4v4H9zM7 5h3.5v4',
+      doc: 'M4 2h5.5L12 4.5V14H4zM6.5 8h3M6.5 10.5h3',
+      seq: 'M3 4h2M3 8h2M3 12h2M7 4h6M7 8h6M7 12h6',
+      agent: 'M8 2.8a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM3.2 14c.6-2.6 2.5-4 4.8-4s4.2 1.4 4.8 4',
+      script: 'M5 4 2 8l3 4M11 4l3 4-3 4',
+      project: 'M2 4.5h4.5l1.5 1.5H14V13H2z',
+      ask: 'M6 6a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3M8 11.6v.1',
+      check: 'M3.5 8.5 6.5 11.5 12.5 4.5',
+      test: 'M6 2v4.5L2.8 12.4A1 1 0 0 0 3.7 14h8.6a1 1 0 0 0 .9-1.6L10 6.5V2M5.5 2h5',
+      dot: 'M8 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+    };
+    const nav = [['Home', I.home, ''], ['Chats', I.chat, busy ? '3' : ''], ['Tasks', I.task, '18'], ['Plans', I.plan, ''], ['Documents', I.doc, ''], ['Sequences', I.seq, ''], ['Agents', I.agent, busy ? '3' : ''], ['Scripts', I.script, ''], ['Projects', I.project, '']]
+      .map(([label, d, count], i) => ({ label, d, count, current: i === 0 ? 'page' : 'false', bg: i === 0 ? c.sel : 'transparent', color: i === 0 ? c.text : c.text2 }));
+    const stats = busy
+      ? [['Agents working', '3', 'Two more are idle', c.work], ['Waits on you', '2', 'A question and a merge', c.waiting], ['In testing', '5', 'Ready for you to try', c.good], ['Open tasks', '18', 'Four started', c.idle]]
+      : [['Agents working', '0', 'No agent is active', c.idle], ['Waits on you', '0', 'Nothing waits on you', c.idle], ['In testing', '0', 'No task is in testing', c.idle], ['Open tasks', '18', 'None started', c.idle]];
+    const row = (icon, label, line, when, mark) => ({ icon, label, line, when, spin: mark === 'spin', dot: mark === 'wait' || mark === 'good', dotColor: mark === 'wait' ? c.waiting : c.good, dotLabel: mark === 'wait' ? 'Waits on you' : 'Done', height: '48px' });
+    const compact = (icon, label, line, when) => ({ icon, label, line, when, height: '44px' });
+    const waits = busy ? [
+      row(I.ask, 'Should the chats page open the last chat when you come back?', 'Question from Lady Lovelace on task 4931', '4m', 'wait'),
+      row(I.check, 'The work on task 4927 is ready to merge', 'Admiral Hopper waits on your approval', '11m', 'wait'),
+    ] : [];
+    const working = busy ? [
+      row(I.agent, 'Lady Lovelace', 'Task 4931 · Home becomes an overview', '24m', 'spin'),
+      row(I.agent, 'Professor Turing', 'Task 4927 · Chats move to their own page', '9m', 'spin'),
+      row(I.agent, 'Sir Babbage', 'Helps Lady Lovelace · Reads the list page layout', '2m', 'spin'),
+    ] : [];
+    const activity = busy ? [
+      compact(I.check, 'Task 4918 closed', 'Admiral Hopper · The sidebar follows each link’s position', '12m'),
+      compact(I.doc, 'Doc 2210 filed', 'Madame Curie · How live page props reach the shell', '38m'),
+      compact(I.plan, 'Plan 88 ended phase 2', 'Agents page, reader tabs', '1h'),
+      compact(I.task, 'Task 4931 started', 'Lady Lovelace', '1h'),
+    ] : [
+      compact(I.check, 'Task 4918 closed', 'Admiral Hopper · The sidebar follows each link’s position', 'Yesterday'),
+      compact(I.plan, 'Plan 88 ended', 'Agents page', 'Yesterday'),
+      compact(I.doc, 'Doc 2210 filed', 'Madame Curie · How live page props reach the shell', '2 Dec'),
+    ];
+    const testing = busy ? [
+      row(I.test, 'Task 4920 · Sidebar order follows positions', 'Finished by Lady Lovelace', '1h', 'good'),
+      row(I.test, 'Task 4915 · Rows with a menu end in a three-dot button', 'Finished by Mr Brunel', '3h', 'good'),
+      row(I.test, 'Task 4909 · A process run shows Starting', 'Finished by Admiral Hopper', '5h', 'good'),
+    ] : [];
+    const chats = busy ? [
+      compact(I.chat, 'Home page overview', 'Lady Lovelace', 'now'),
+      compact(I.chat, 'Why the merge stopped', 'Admiral Hopper', '11m'),
+      compact(I.chat, 'Docker mock for the updater', 'Dr Nightingale', '3h'),
+    ] : [
+      compact(I.chat, 'Why the merge stopped', 'Admiral Hopper', 'Yesterday'),
+      compact(I.chat, 'Docker mock for the updater', 'Dr Nightingale', '2 Dec'),
+    ];
+    const section = (title, count, link, rows, empty, notice) => ({
+      title, count: loading ? '' : count, link,
+      rows: (loading ? [] : rows).map((r, i) => ({ ...r, top: i === 0 ? '0' : '1px solid ' + c.line })),
+      empty, quiet: !loading && rows.length === 0 && !notice, notice: !loading && rows.length === 0 && Boolean(notice),
+    });
+    const columns = [
+      { sections: [
+        section('Waits on you', busy ? '2' : '', 'All questions', waits, 'Nothing waits on you.'),
+        section('Working now', busy ? '3' : '', 'All agents', working, '', true),
+        section('Recent activity', '', 'All activity', activity, 'Nothing has happened yet.'),
+      ] },
+      { sections: [
+        section('In testing', busy ? '5' : '', 'All tasks in testing', testing, 'No task is in testing.'),
+        section('Recent chats', '', 'All chats', chats, 'No chats yet.'),
+      ] },
+    ];
+    return {
+      c, nav, columns, loading, ready: !loading,
+      stats: stats.map(([label, value, line, dot]) => ({ label, value, line, dot })),
+      summary: busy ? 'Three agents are working. Two things wait on you.' : 'Nothing is running right now.',
+    };
+  }
+}
+</script>
+</body>
+</html>

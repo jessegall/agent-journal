@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\ResolverNameScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * A resolver that fills one property of a page is named for what it fills, the property's type or its name; one that
+ * fills more than one property is shared and named for what they share (owner 52562).
+ */
+final class ResolverNamesTest extends TestCase
+{
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_every_resolver_is_named_for_what_it_fills(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->faultsIn($folders), 'Rename the resolver for what it fills: ');
+    }
+
+    public function test_a_misnamed_resolver_is_listed_and_a_fitting_or_shared_one_is_not(): void
+    {
+        $faults = $this->faultsIn([base_path('tests/Fixtures/ResolverNames')]);
+        $places = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
+
+        $this->assertSame(['tests/Fixtures/ResolverNames/Http/Pages/NotePages.php:15'], $places);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function faultsIn(array $folders): array
+    {
+        $uses = [];
+
+        foreach (ScanCache::findingsInFolders(new ResolverNameScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $uses[$result['resolver']][] = [str_replace(base_path().'/', '', $path), $result];
+            }
+        }
+
+        $faults = [];
+
+        foreach ($uses as $resolver => $places) {
+            $isShared = count($places) > 1;
+
+            foreach ($places as [$path, $result]) {
+                if (! $result['fits'] && ! $isShared) {
+                    $faults[] = "{$path}:{$result['line']}\t{$resolver} fills it: name it {$result['expected']}";
+                }
+            }
+        }
+
+        return $faults;
+    }
+}

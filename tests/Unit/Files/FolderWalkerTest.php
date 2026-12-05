@@ -64,7 +64,7 @@ final class FolderWalkerTest extends TestCase
         );
     }
 
-    public function test_the_depth_asked_is_the_depth_walked(): void
+    public function test_the_depth_requested_is_the_depth_walked(): void
     {
         $entries = $this->relativePaths($this->walker()->walk($this->path('l1'), Depth::levels(3), '*'));
 

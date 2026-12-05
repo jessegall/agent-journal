@@ -8,14 +8,11 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Http\Requests\Sharing\ReadShareRequest;
+use App\Http\Resolvers\Sharing\ReadPermitResolver;
 use App\Http\Responses\Sharing\SharedPageResponses;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
-use App\Sharing\Exceptions\ShareLinkRefused;
-use App\Sharing\Exceptions\ShareReadLimited;
-use App\Sharing\Support\ReadPermit;
 use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\ShareReadLimits;
-use App\Sharing\Support\SourceAddressRule;
 use Illuminate\Http\Response;
 
 /**
@@ -28,17 +25,18 @@ final readonly class ReadShareController
     #[Dispatches(ReadShareCommand::class)]
     public function __invoke(
         ReadShareRequest $request,
+        ReadPermitResolver $permit,
         ReadPermits $permits,
         ShareReadLimits $limits,
         JournalCommands $dispatchers,
         SharedPageResponses $responses,
     ): Response {
         try {
-            $permit = $this->issue($request, $permits, $limits);
-            $limits->admitRead($permit->shareId);
+            $issued = $permit->resolve();
+            $limits->admitRead($issued->shareId);
 
             $read = new ReadShareCommand(
-                $permit->reference,
+                $issued->reference,
                 $request->sharePath(),
                 $request->cursor(),
                 $request->wantsHeadOnly(),
@@ -50,22 +48,5 @@ final readonly class ReadShareController
         }
 
         return $responses->page($page);
-    }
-
-    /**
-     * The permit of the token; a token that leads nowhere is counted against the invalid-link limits first.
-     *
-     * @throws ShareLinkRefused
-     * @throws ShareReadLimited
-     */
-    private function issue(ReadShareRequest $request, ReadPermits $permits, ShareReadLimits $limits): ReadPermit
-    {
-        try {
-            return $permits->issue($request->token());
-        } catch (ShareLinkRefused $refused) {
-            $limits->countInvalid(SourceAddressRule::none()->sourceOf($request));
-
-            throw $refused;
-        }
     }
 }

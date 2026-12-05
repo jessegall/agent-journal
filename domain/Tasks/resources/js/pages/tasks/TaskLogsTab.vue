@@ -18,6 +18,7 @@ import { useTaskLogs } from "../../useTaskLogs";
  * written. Show older reads the page before, new entries wait behind New entries while older ones show, and a line a
  * search opened stands first or is noticed as gone.
  */
+defineOptions({ inheritAttrs: false });
 const props = defineProps<{ logs: TaskLogsData | undefined }>();
 const found = computed(() => props.logs?.selected);
 

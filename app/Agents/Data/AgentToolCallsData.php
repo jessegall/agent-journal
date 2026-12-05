@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
 use Illuminate\Database\Eloquent\Collection;
@@ -25,6 +26,16 @@ final class AgentToolCallsData extends Data
         #[DataCollectionOf(AgentToolCallRowData::class)]
         public readonly array $calls,
     ) {}
+
+    /**
+     * The agent's newest tool calls.
+     */
+    public static function ofAgent(Agent $agent): self
+    {
+        $calls = AgentToolCall::findNewestOf(ActorReference::of($agent));
+
+        return self::fromAgentToolCalls($agent, $calls);
+    }
 
     /**
      * @param  Collection<int, AgentToolCall>  $calls

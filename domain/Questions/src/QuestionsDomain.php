@@ -15,7 +15,7 @@ use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Events\QuestionAnswered;
-use Domain\Questions\Events\QuestionAsked;
+use Domain\Questions\Events\QuestionRequested;
 use Domain\Questions\Support\ShownQuestion;
 use Domain\Questions\Support\States\AwaitQuestionAnswerState;
 use Domain\Questions\Support\States\QuestionRootState;
@@ -41,7 +41,7 @@ final class QuestionsDomain extends Domain implements BaseStateProvider, McpTool
     {
         return Exports::make()
             ->commands(AnswerQuestionCommand::class)
-            ->events(QuestionAsked::class, QuestionAnswered::class)
+            ->events(QuestionRequested::class, QuestionAnswered::class)
             ->contracts(QuestionSummaryReader::class)
             ->values(QuestionNotificationKeys::class, QuestionSummary::class, ShownQuestion::class)
             ->build();

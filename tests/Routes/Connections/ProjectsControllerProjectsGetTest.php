@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\Events\PageChanged;
+use App\Http\Pages\Projects\ProjectsPage;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -20,11 +20,11 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_sends_the_folders_waiting_for_the_updater_and_its_refusal(): void
     {
         $journal = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])
-            ->askFolders(['orchard' => '/srv/orchard', 'books' => '/home/lee/books'])
-            ->refuseAskedFolders('books is no directory');
+            ->requestFolders(['orchard' => '/srv/orchard', 'books' => '/home/lee/books'])
+            ->refuseRequestedFolders('books is no directory');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
                 ->where('exports.0.id', 'orchard')
                 ->where('exports.0.isBound', true)
                 ->where('exports.1.id', 'books')
@@ -41,7 +41,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         $journal->readyFolder('clone-shop-2', 'shop');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
                 ->where('exports.0.name', 'shop')
                 ->where('exports.1.name', 'notes')
                 ->etc(),
@@ -54,7 +54,7 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         $attemptId = $journal->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'));
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(ProjectsPage::COMPONENT)
                 ->where('exportAttempt.id', $attemptId)
                 ->where('exportAttempt.status', 'waiting')
                 ->where('exportAttempt.folderName', 'shop')

@@ -54,7 +54,7 @@ final class ProblemPreferencesTest extends TestCase
         $this->assertFalse($this->preferences()->isIgnored($problem, $this->owner));
     }
 
-    public function test_show_and_show_all_remove_only_this_owners_ignores(): void
+    public function test_show_and_show_all_remove_only_the_owners_ignores(): void
     {
         $first = Problem::create($this->observation());
         $second = Problem::create($this->observation(host: '01JHOST0000000000000000002'));

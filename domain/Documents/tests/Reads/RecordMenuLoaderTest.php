@@ -54,7 +54,7 @@ final class RecordMenuLoaderTest extends TestCase
         $methods = array_map(fn (MenuRouteData $route) => $route->method, $routes);
 
         $this->assertSame(['open', 'edit'], array_map(fn (LayoutMenuGroupData $group) => $group->key, $reply->menu->groups));
-        $links = route('documents.document-tab', ['document' => $this->created->number, 'tab' => 'links'], false);
+        $links = route('documents.document-links', ['document' => $this->created->number], false);
 
         $this->assertContains($links, $hrefs);
         $this->assertContains(ActionMethod::Post, $methods);

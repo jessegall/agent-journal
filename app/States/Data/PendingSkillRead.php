@@ -12,9 +12,9 @@ use Spatie\LaravelData\Data;
 final class PendingSkillRead extends Data
 {
     public function __construct(
-        public readonly string $ask,
+        public readonly string $request,
         public readonly string $skill,
-        public readonly int $askedAt,
+        public readonly int $requestedAt,
     ) {}
 
     /**
@@ -22,6 +22,6 @@ final class PendingSkillRead extends Data
      */
     public function isRepliedBy(string $skillKey, int $atMicroseconds): bool
     {
-        return $this->skill === $skillKey && $this->askedAt <= $atMicroseconds;
+        return $this->skill === $skillKey && $this->requestedAt <= $atMicroseconds;
     }
 }

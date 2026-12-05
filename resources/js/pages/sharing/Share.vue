@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { provideRecordQuery } from "@shared/useRecordQuery";
-import { share, shareTab } from "@generated/routes/sharing";
-import type { SharePage } from "@shared/CoreTypes";
+import type { ShareAuditPage, ShareDetailsPage, SharePageTargetData } from "@shared/CoreTypes";
 import AuditSection from "./partials/AuditSection.vue";
 import RuntimeSection from "./partials/RuntimeSection.vue";
 import ShareControls from "./partials/ShareControls.vue";
@@ -14,49 +13,42 @@ import ShareDetails from "./partials/ShareDetails.vue";
 
 /**
  * One share or proposal: its number, state and record type, what the viewer may do with it, how its tunnel runs, and
- * its Share and Audit tabs, each read when it is chosen.
+ * its Share and Audit tabs, each a page of its own at its own address.
  */
 const props = defineProps<{
-    isProposal: SharePage["isProposal"];
-    number: SharePage["number"];
-    status: SharePage["status"];
-    recordType: SharePage["recordType"];
-    shareId: SharePage["shareId"];
-    tab: SharePage["tab"];
-    controls: NonNullable<SharePage["controls"]>;
-    runtime: NonNullable<SharePage["runtime"]>;
-    details?: SharePage["details"];
-    audit?: SharePage["audit"];
+    target: SharePageTargetData;
+    tab: string;
+    controls: ShareDetailsPage["controls"];
+    runtime: ShareDetailsPage["runtime"];
+    details?: ShareDetailsPage["details"];
+    audit?: ShareAuditPage["audit"];
 }>();
-const title = `${props.isProposal ? "Proposal" : "Share"} ${props.number}`;
+const title = computed(() => `${props.target.isProposal ? "Proposal" : "Share"} ${props.target.number}`);
 const chosen = ref(props.tab);
 provideRecordQuery(["audit"]);
 
+watch(
+    () => props.tab,
+    (tab) => (chosen.value = tab),
+);
 
-const TABS = [
-    { key: "share", label: "Share" },
-    { key: "audit", label: "Audit" },
-];
+watch(chosen, (key) => {
+    const tab = props.target.tabs.find((candidate) => candidate.key === key);
 
-/** Each tab has its own address: the first is the share's own, the others follow it. */
-function choose(tab: string): void {
-    chosen.value = tab;
-    const address = tab === TABS[0].key ? share(props.shareId).url : shareTab({ share: props.shareId, tab }).url;
-
-    router.visit(address, { only: ["tab", "details", "audit"], preserveState: true, preserveScroll: true });
-}
+    if (key !== props.tab && tab !== undefined) router.visit(tab.href, { preserveState: true, preserveScroll: true });
+});
 </script>
 
 <template>
     <div class="h-full overflow-y-auto" scroll-region data-share>
         <PageHeader :title="title">
-            <template #actions><StateBadge :label="status" tone="quiet" /></template>
+            <template #actions><StateBadge :label="target.status" tone="quiet" /></template>
         </PageHeader>
         <div class="flex flex-col gap-4 px-4 pb-4">
-            <p class="text-text-2">A share of a {{ recordType }}.</p>
+            <p class="text-text-2">A share of a {{ target.recordType }}.</p>
             <ShareControls v-bind="controls" />
             <RuntimeSection v-bind="runtime" />
-            <Tabs :model-value="chosen" :tabs="TABS" label="Share" @update:model-value="choose">
+            <Tabs v-model="chosen" :tabs="target.tabs" label="Share">
                 <template #share
                     ><template v-if="details"><ShareDetails :details="details" /></template
                 ></template>

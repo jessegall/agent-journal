@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Text;
 
-use App\Http\Requests\Text\TextVersionRequest;
-use App\Records\Contracts\RecordRepository;
-use App\Records\Reads\Contracts\TextRepository;
+use App\Http\Resolvers\Text\TextVersionResolver;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -14,8 +12,8 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class TextVersionController
 {
-    public function __invoke(TextVersionRequest $request, TextRepository $text, RecordRepository $records): JsonResponse
+    public function __invoke(TextVersionResolver $version): JsonResponse
     {
-        return new JsonResponse($text->version($request->target($records), $request->version()));
+        return new JsonResponse($version->resolve());
     }
 }

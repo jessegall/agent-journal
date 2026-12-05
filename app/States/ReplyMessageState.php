@@ -179,9 +179,9 @@ final class ReplyMessageState extends AgentState implements ConversationFrame, D
     /**
      * Marks the message answered when the event is about it and comes from this state's own agent.
      */
-    private function replyWhen(bool $isAboutThisMessage, ActorReference $actor): void
+    private function replyWhen(bool $isAboutAwaitedMessage, ActorReference $actor): void
     {
-        if ($isAboutThisMessage && $this->isOwnAgent($actor)) {
+        if ($isAboutAwaitedMessage && $this->isOwnAgent($actor)) {
             $this->isReplied = true;
         }
     }

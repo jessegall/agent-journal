@@ -91,7 +91,7 @@ describe("TaskLogsTab", () => {
 describe("TaskProofsTab", () => {
     it("says No proofs yet for an empty read and offers Retry for a failed one", async () => {
         const empty = mount(TaskProofsTab, { props: { proofs: undefined } });
-        await empty.setProps({ proofs: { after: "", proofs: [] } as TaskProofsData });
+        await empty.setProps({ proofs: { after: null, proofs: [] } as TaskProofsData });
         expect(empty.text()).toContain("No proofs yet");
 
         const failed = mount(TaskProofsTab, { props: { proofs: undefined } });
@@ -106,7 +106,7 @@ describe("TaskProofsTab", () => {
         const view = mount(TaskProofsTab, { props: { proofs: undefined } });
         await view.setProps({
             proofs: {
-                after: "",
+                after: null,
                 proofs: [
                     {
                         id: "c1",

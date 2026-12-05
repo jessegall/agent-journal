@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Controllers;
 
-use App\Records\Contracts\RecordRepository;
-use Domain\Comments\Contracts\CommentRepository;
-use Domain\Comments\Http\Requests\ListCommentsRequest;
+use Domain\Comments\Http\Resolvers\CommentListResolver;
 use Illuminate\Http\JsonResponse;
 
 final readonly class ListCommentsController
 {
-    public function __invoke(
-        ListCommentsRequest $request,
-        CommentRepository $comments,
-        RecordRepository $records,
-    ): JsonResponse {
-        return new JsonResponse($comments->list($request->target($records), $request->page()));
+    public function __invoke(CommentListResolver $comments): JsonResponse
+    {
+        return new JsonResponse($comments->resolve());
     }
 }

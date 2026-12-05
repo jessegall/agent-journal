@@ -6,6 +6,7 @@ namespace App\Http\Requests\Assignments\Concerns;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Records\Contracts\RecordRepository;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
@@ -21,6 +22,8 @@ use Illuminate\Validation\Rule;
  */
 trait ReadsAutoAssignmentInput
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -126,10 +129,14 @@ trait ReadsAutoAssignmentInput
      */
     private function target(RecordRepository $records): RecordIdentity|null
     {
-        if (! $this->filled('target')) {
+        $target = $this->optionalString('target');
+
+        if ($target === null) {
             return null;
         }
 
-        return $records->identify(RecordReference::parse($this->string('target')->toString()));
+        $reference = RecordReference::parse($target);
+
+        return $records->identify($reference);
     }
 }

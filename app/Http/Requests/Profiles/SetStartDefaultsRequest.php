@@ -52,7 +52,7 @@ final class SetStartDefaultsRequest extends FormRequest
      */
     public function model(): string|null
     {
-        return $this->optionalText('model');
+        return $this->optionalString('model');
     }
 
     /**
@@ -60,6 +60,6 @@ final class SetStartDefaultsRequest extends FormRequest
      */
     public function effort(): string|null
     {
-        return $this->optionalText('effort');
+        return $this->optionalString('effort');
     }
 }

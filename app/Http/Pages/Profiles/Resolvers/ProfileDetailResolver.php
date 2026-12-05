@@ -32,7 +32,7 @@ final class ProfileDetailResolver extends Resolver
             return Optional::create();
         }
 
-        $key = $this->request->shownKey();
+        $key = $this->request->targetProfileKey();
         $profile = Profile::findByKey($key);
 
         if ($profile->isRetired()) {

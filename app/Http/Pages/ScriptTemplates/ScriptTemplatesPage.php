@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\ScriptTemplates;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
 use App\Http\Pages\ListPage\Data\FormData;
@@ -24,22 +23,22 @@ use App\Scripts\ScriptExampleLibrary;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * @extends ListPage<ScriptTemplate|ScriptExample>
  */
 #[TypeScript]
-final class ScriptTemplatesPage extends ListPage
+abstract class ScriptTemplatesPage extends ListPage
 {
     use MakesRowsOneByOne;
 
     public const string COMPONENT = 'scripts/Templates';
 
+    /**
+     * The script templates page, with what it reads the templates and examples from.
+     */
     public function __construct(
-        #[Resolver(ScriptTemplateReaderResolver::class)]
-        public readonly ScriptTemplateReader|Optional $selected,
         #[Hidden]
         public readonly ScriptTemplatesRequest $request,
         #[Hidden, FromContainer(ScriptExampleLibrary::class)]
@@ -115,20 +114,14 @@ final class ScriptTemplatesPage extends ListPage
         return new PageNoticeData(Icon::File, 'Choose a script', 'Open a template or example to read its source.');
     }
 
-    protected function selectedKey(): string|null
-    {
-        if ($this->selected instanceof Optional) {
-            return null;
-        }
-
-        return $this->selected->key;
-    }
-
     protected function searchLabel(): null
     {
         return null;
     }
 
+    /**
+     * The list row of a saved template or a shipped example.
+     */
     protected function rowOf(ScriptTemplate|ScriptExample $script): ListPageRowData
     {
         if ($script instanceof ScriptExample) {
@@ -155,9 +148,9 @@ final class ScriptTemplatesPage extends ListPage
     private function addressOf(ScriptTemplateChoice $choice): string
     {
         if ($this->request->showsExamples()) {
-            return route('scripts.example', ['example' => $choice->key], false);
+            return route(ScriptExampleShowPage::ROUTE, ['example' => $choice->key], false);
         }
 
-        return route('scripts.template', ['template' => $choice->key], false);
+        return route(ScriptTemplateShowPage::ROUTE, ['template' => $choice->key], false);
     }
 }

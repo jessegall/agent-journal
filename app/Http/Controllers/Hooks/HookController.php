@@ -9,8 +9,6 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\AgentStateMachine;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Exceptions\UnreadablePayload;
-use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
-use App\Drivers\Exceptions\HookProtocolUnknown;
 use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Data\HookFailure;
 use App\Drivers\Hooks\Data\HookResponse;
@@ -18,6 +16,7 @@ use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\Exceptions\HookDigestChanged;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Http\Requests\Hooks\HookRequest;
+use App\Http\Resolvers\Hooks\HookAdapterResolver;
 use App\Scripts\ScriptMomentExecution;
 use App\States\Exceptions\HookIdentityExpired;
 use App\States\Exceptions\IncomingWorkFailed;
@@ -27,7 +26,6 @@ use App\Support\StackOperationDeadline;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Answers one native hook call: the adapter reads the payload, shell commands included, before the state machine
@@ -36,7 +34,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class HookController
 {
     public function __construct(
-        private DriverAdapterRegistryContract $adapters,
         private StackOperationDeadline $deadline,
         private AgentTextRenderer $texts,
     ) {}
@@ -47,16 +44,12 @@ final readonly class HookController
      */
     public function __invoke(
         HookRequest $request,
+        HookAdapterResolver $adapters,
         StackAccess $access,
         AgentStateMachine $machine,
         ScriptMomentExecution $scripts,
     ): JsonResponse {
-        // A hook address names a protocol no adapter reads: there is no such endpoint.
-        if (! $this->adapters->supports($request->driver())) {
-            throw new NotFoundHttpException(HookProtocolUnknown::for($request->driver())->getMessage());
-        }
-
-        $adapter = $this->adapters->for($request->driver());
+        $adapter = $adapters->resolve();
 
         try {
             $hookInput = $request->toData();

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Http\Controllers\Agents\AgentsController;
+use App\Http\Pages\Agents\AgentsPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -14,12 +14,12 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner reads one agent beside the Agents list: what it runs on now, its session history and its subagents.
+ * The owner opens an agent's General tab beside the Agents list: its header with its tabs, and what it runs on now.
  */
 #[TestsRoute('GET', 'agents.agent')]
 final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_reader_sends_the_current_program_the_session_history_and_the_subagents(): void
+    public function test_the_general_tab_sends_the_header_its_tabs_and_what_the_agent_runs_on(): void
     {
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->subagent('Writer', 'Reader');
         $writer = $this->journal->agentCalled('Writer');
@@ -28,15 +28,21 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
         $address = route('agents.agent', ['agent' => $writer->id]);
 
         $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
-            fn (AssertableInertia $page) => $page->component(AgentsController::PAGE)
-                ->where('shown.id', $writer->id)
-                ->where('shown.sessionModel', $session?->model)
-                ->where('shown.sessions.0.id', $session?->id)
-                ->where('shown.subagents.0.label', 'Reader')
-                ->has('shown.lists')
-                ->has('shown.actions')
+            fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
+                ->where('target.id', $writer->id)
+                ->where('target.liveSessionId', $session?->id)
+                ->where('target.tabs.0.key', 'general')
+                ->where('target.tabs.0.href', route('agents.agent', ['agent' => $writer->id], false))
+                ->where('target.tabs.2.key', 'subagents')
+                ->where('target.tabs.2.count', 1)
+                ->has('target.actions')
+                ->where('facts.sessionModel', $session?->model)
                 ->where('layout.selectedKey', $writer->id)
+                ->where('layout.slotComponent.path', 'pages/agents/partials/AgentShow')
                 ->where('tab', 'general')
+                ->where('tabComponent.path', 'pages/agents/partials/AgentGeneralTab')
+                ->missing('sessions')
+                ->missing('subagents')
                 ->etc(),
         );
     }

@@ -11,7 +11,7 @@ use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Sessions\Events\SessionSkillsHanded;
-use App\Skills\Commands\AskSkillRead\AskSkillReadCommand;
+use App\Skills\Commands\RequestSkillRead\RequestSkillReadCommand;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\BaseState;
@@ -58,26 +58,26 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
     // ----------[ Hooks ]----------
 
     /**
-     * @return Generator<int, ContextLine|AskSkillReadCommand>
+     * @return Generator<int, ContextLine|RequestSkillReadCommand>
      */
     public function onSessionStarted(SessionStarted $input): Generator
     {
         yield $this->guide();
 
         if ($this->unaskedMandatoryKeys !== []) {
-            yield $this->mandatoryReadsAsk();
+            yield $this->mandatoryReadsRequest();
         }
     }
 
     /**
      * A turn begins: mandatory skills handed since the last ask are asked for now, in the agent's own name.
      *
-     * @return Generator<int, AskSkillReadCommand|Decision>
+     * @return Generator<int, RequestSkillReadCommand|Decision>
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
         if ($this->unaskedMandatoryKeys !== []) {
-            yield $this->mandatoryReadsAsk();
+            yield $this->mandatoryReadsRequest();
         }
 
         yield Decision::delegate();
@@ -122,12 +122,12 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
     /**
      * The ask for the mandatory skills not asked for yet, which are asked for no more after it.
      */
-    private function mandatoryReadsAsk(): AskSkillReadCommand
+    private function mandatoryReadsRequest(): RequestSkillReadCommand
     {
-        $ask = new AskSkillReadCommand($this->sessionId, $this->unaskedMandatoryKeys);
+        $request = new RequestSkillReadCommand($this->sessionId, $this->unaskedMandatoryKeys);
         $this->unaskedMandatoryKeys = [];
 
-        return $ask;
+        return $request;
     }
 
     private function guide(): ContextLine

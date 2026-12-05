@@ -77,23 +77,45 @@ final class RulesPage extends ListPage
 }
 ```
 
-The Vue page passes the layout on and fills only what is its own, the reader:
+## A page about one record is a child page
+
+A list page is abstract, and every address it has is a page class of its own that extends it: the list alone, one
+record beside the list, and each tab of that record. Nothing picks what it shows from a value: a section, tab, view or
+shown record has its own route and its own class, and only a list's search words, filter and page number stay query
+values (rule 157). `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `{section}`, `{view}` or
+`{panel}`, on a request that reads a chosen tab, and on a child page that does not extend its provider.
+
+- `TasksPage` (abstract) lists; `TasksIndexPage` is the list alone; `TaskShowPage` (abstract) is one task beside the
+  list and implements `ChildPage` and `TabPageProvider` with the `ProvidesChildPages` trait; each tab, such as
+  `TaskLogsPage`, is a final class with `ROUTE`, `key()`, `label()`, `route()`, `position()` and `countFor()`.
+- A tab is registered from its owner's service provider: `TaskShowPage::registerChild(TaskLogsPage::class)`. Any domain
+  or plugin may register a child the same way; the parent never names its children.
+- The record a page is about comes from `<Page>PageTargetResolver` into `<Page>PageTargetData` (`TaskPageTargetData`),
+  sent as the prop `target`, with its tabs from `ChildPageTabData::tabsOf(XShowPage::childPages(), ...)`. A tab's own
+  content is one more prop with its own resolver, read only on that tab's page.
+- The request is a `TargetFormRequest`: `targetParameter()` names the route value, `targetId()` is the one id read,
+  `targetNumber()` reads a numbered record, and a subclass changes only `protected idOf(string $value)`. A request reads
+  optional input only through `ReadsOptionalInput` (`optionalString`, `optionalInteger`), never a `filled()` guard.
+- The page names the component for its slot with `slotComponent()` and the one below its tabs with `tabComponent`,
+  as `relativeComponent('<path>')` from its owner's `resources/js` folder.
+
+The Vue page is one generic Index that passes the layout and every other prop on; the slot component draws the record
+and its tabs, and visits a tab's address when it is chosen:
 
 ```vue
 <script setup lang="ts">
-defineProps<RulesPage>();
+defineOptions({ inheritAttrs: false });
+defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(selected)">
-        <template v-if="selected" #reader><RuleReader :rule="selected" /></template>
-    </ListPageLayout>
+    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs }" />
 </template>
 ```
 
 ## What stays in the frontend
 
 - A component is written only for what data cannot say: a row that draws differently (named by `rowComponent()`,
-  such as a reminder's due time in the viewer's own time), the content of the reader, a form's inputs.
-- The reader is the one slot a list page fills. A page never draws its own header, actions, empty state, search,
+  such as a reminder's due time in the viewer's own time), the record beside the list and its tabs, a form's inputs.
+- The slot beside the list is the one place a list page fills, with the component its page names. A page never draws its own header, actions, empty state, search,
   filters, views, pager, rows or creation dialogs.

@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages\Chat\Resolvers;
+
+use App\Http\Pages\Resolver;
+use App\Processes\Models\ProcessRun;
+use App\Sessions\Contracts\AgentDirectory;
+use Domain\Chat\Data\AgentTerminalData;
+use Domain\Chat\Data\TerminalCommandData;
+use Domain\Chat\Http\Requests\ChatAgentPageRequest;
+
+/**
+ * The terminal of the agent the chat's terminal page is about: the newest commands it ran, oldest first.
+ *
+ * @extends Resolver<AgentTerminalData>
+ */
+final class AgentTerminalResolver extends Resolver
+{
+    /**
+     * The most commands the terminal lists.
+     */
+    private const int MOST_COMMANDS = 50;
+
+    public function __construct(
+        private readonly ChatAgentPageRequest $request,
+        private readonly AgentDirectory $agents,
+    ) {}
+
+    public function resolve(): AgentTerminalData
+    {
+        $agentId = $this->request->targetId();
+        $agent = $this->agents->visibleAgent($agentId);
+        $runs = ProcessRun::findNewestOfActor($agentId, self::MOST_COMMANDS);
+        $commands = array_values(array_map($this->commandOf(...), array_reverse($runs->all())));
+
+        return new AgentTerminalData($agent->name, $commands);
+    }
+
+    private function commandOf(ProcessRun $run): TerminalCommandData
+    {
+        $parts = $run->parts->sortBy(['syntax_node', 'attempt']);
+        $last = $parts->last();
+        $isEnded = $run->areLoadedPartsFinal();
+        $exitCode = $isEnded ? $last?->end_code : null;
+        $startedAt = $parts->first()?->started_at?->toIso8601String();
+
+        return new TerminalCommandData($run->id, $run->command_line, ! $isEnded, $exitCode, $startedAt);
+    }
+}

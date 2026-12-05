@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\ConfirmLocalFolderController::__invoke
-* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:31
+* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:28
 * @route '/connections/projects/folder-search/confirm'
 */
 const ConfirmLocalFolderController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ConfirmLocalFolderController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmLocalFolderController::__invoke
-* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:31
+* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:28
 * @route '/connections/projects/folder-search/confirm'
 */
 ConfirmLocalFolderController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ConfirmLocalFolderController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmLocalFolderController::__invoke
-* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:31
+* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:28
 * @route '/connections/projects/folder-search/confirm'
 */
 ConfirmLocalFolderController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ConfirmLocalFolderController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmLocalFolderController::__invoke
-* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:31
+* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:28
 * @route '/connections/projects/folder-search/confirm'
 */
 const ConfirmLocalFolderControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ConfirmLocalFolderControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\Connections\ConfirmLocalFolderController::__invoke
-* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:31
+* @see Http/Controllers/Connections/ConfirmLocalFolderController.php:28
 * @route '/connections/projects/folder-search/confirm'
 */
 ConfirmLocalFolderControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use Domain\Chat\Enums\AgentPanel;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\None;
 use PhpOption\Option;
@@ -36,28 +35,6 @@ final class ConversationRequest extends FormRequest
     public function chosenInbox(): Option
     {
         return $this->routed('conversation');
-    }
-
-    /**
-     * The agent's panel the address opens beside the chat, or none.
-     */
-    public function besidePanel(): AgentPanel|null
-    {
-        $panel = $this->route('beside');
-
-        if (! is_string($panel)) {
-            return null;
-        }
-
-        return AgentPanel::from($panel);
-    }
-
-    /**
-     * The agent whose panel the address opens beside the chat; ask besidePanel() first.
-     */
-    public function besideAgentId(): string
-    {
-        return (string) $this->route('agent');
     }
 
     /**

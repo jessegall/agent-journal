@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Connections;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Web\TargetFormRequest;
 
 /**
  * The Projects page's request: the project its address shows, and the page of its assigned agents and of the others.
  */
-final class ProjectsRequest extends FormRequest
+final class ProjectsRequest extends TargetFormRequest
 {
-    use ReadsRouteValue;
+    protected function targetParameter(): string
+    {
+        return 'project';
+    }
 
     /**
      * @return array<string, list<string>>
@@ -36,15 +38,6 @@ final class ProjectsRequest extends FormRequest
                 'min:1',
             ],
         ];
-    }
-
-    public function shown(): string|null
-    {
-        if ($this->hasRouteValue('project')) {
-            return $this->routeText('project');
-        }
-
-        return null;
     }
 
     public function assignedPage(): int

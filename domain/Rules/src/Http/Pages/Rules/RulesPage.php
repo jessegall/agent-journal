@@ -11,7 +11,7 @@ use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use Domain\Rules\Data\RuleView;
-use Domain\Rules\Http\Pages\Rules\Resolvers\MissingRuleResolver;
+use Domain\Rules\Http\Pages\Rules\Resolvers\RulesMissingResolver;
 use Domain\Rules\Http\Pages\Rules\Resolvers\RuleViewResolver;
 use Domain\Rules\Http\Requests\RulesRequest;
 use Domain\Rules\Http\View\RuleListSearch;
@@ -38,7 +38,7 @@ final class RulesPage extends ListPage
     public function __construct(
         #[Resolver(RuleViewResolver::class)]
         public readonly RuleView|Optional $selected,
-        #[Resolver(MissingRuleResolver::class)]
+        #[Resolver(RulesMissingResolver::class)]
         public readonly PageNoticeData|Optional $missing,
         #[Hidden, FromContainer(RulesRequest::class)]
         public readonly RulesRequest $request,

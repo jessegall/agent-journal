@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
+use Domain\Tasks\Http\Controllers\AgentTasksController;
 use Domain\Tasks\Http\Controllers\BlockTaskPageController;
 use Domain\Tasks\Http\Controllers\CancelTaskPageController;
 use Domain\Tasks\Http\Controllers\CreateTaskPageController;
@@ -19,24 +21,33 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->grou
         ->name('tasks.list')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('tasks/{task}', [TasksController::class, 'task'])
+    Route::get('tasks/{task}', [TasksController::class, 'waits'])
         ->name('tasks.task')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    // Each tab of a task has its own address, and a search opens the Brief at an excerpt or the Logs at a line.
-    Route::get('tasks/{task}/{tab}', [TasksController::class, 'task'])
-        ->name('tasks.task-tab')
-        ->whereIn('tab', ['waits', 'logs', 'proofs', 'comments', 'brief'])
+    // Each tab of a task is a page of its own, and a search opens the Brief at an excerpt or the Logs at a line.
+    Route::get('tasks/{task}/logs', [TasksController::class, 'logs'])
+        ->name('tasks.logs')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('tasks/{task}/brief/{excerpt}', [TasksController::class, 'task'])
+    Route::get('tasks/{task}/proofs', [TasksController::class, 'proofs'])
+        ->name('tasks.proofs')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('tasks/{task}/comments', [TasksController::class, 'comments'])
+        ->name('tasks.comments')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('tasks/{task}/brief', [TasksController::class, 'brief'])
+        ->name('tasks.brief')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('tasks/{task}/brief/{excerpt}', [TasksController::class, 'briefExcerpt'])
         ->name('tasks.task-excerpt')
-        ->defaults('tab', 'brief')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('tasks/{task}/logs/{entry}', [TasksController::class, 'task'])
+    Route::get('tasks/{task}/logs/{entry}', [TasksController::class, 'logs'])
         ->name('tasks.task-entry')
-        ->defaults('tab', 'logs')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
     Route::post('tasks/create', CreateTaskPageController::class)
@@ -63,3 +74,12 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->grou
     Route::post('tasks/{task}/waits/skip', SkipTaskWaitPageController::class)
         ->name('tasks.skip-wait');
 });
+
+// An agent's Tasks tab, a page of the agent's own that this domain adds.
+Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks', 'journal.check:'.AccountOwnerCheck::class])
+    ->group(function (): void {
+        Route::get('/agents/{agent}/tasks', AgentTasksController::class)
+            ->whereUlid('agent')
+            ->name('agents.tasks')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
+    });

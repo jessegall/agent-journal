@@ -22,7 +22,7 @@ final class StopProcessRunTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_claimed_run_is_asked_to_stop_and_stays_running_until_its_supervisor_reports(): void
+    public function test_a_claimed_run_is_requested_to_stop_and_stays_running_until_its_supervisor_reports(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Read', 'cat composer.json')

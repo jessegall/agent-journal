@@ -12,6 +12,7 @@ import Membership from './Membership'
 import StartScriptEditorChatController from './StartScriptEditorChatController'
 import ReplaceScriptEditorChatController from './ReplaceScriptEditorChatController'
 import RemoveScriptEditorChatController from './RemoveScriptEditorChatController'
+import AgentChatsController from './AgentChatsController'
 
 const Controllers = {
     ChatController: Object.assign(ChatController, ChatController),
@@ -28,6 +29,7 @@ const Controllers = {
     StartScriptEditorChatController: Object.assign(StartScriptEditorChatController, StartScriptEditorChatController),
     ReplaceScriptEditorChatController: Object.assign(ReplaceScriptEditorChatController, ReplaceScriptEditorChatController),
     RemoveScriptEditorChatController: Object.assign(RemoveScriptEditorChatController, RemoveScriptEditorChatController),
+    AgentChatsController: Object.assign(AgentChatsController, AgentChatsController),
 }
 
 export default Controllers

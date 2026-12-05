@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Http\Pages\Plans;
+
+use App\Http\Pages\Attributes\Resolver;
+use Domain\Plans\Http\Pages\Plans\Resolvers\PlanGraphResolver;
+use Domain\Tasks\Data\TaskGraph;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A plan at its Graph tab: its tasks as a graph; a task chosen in it has an address of its own on the same page.
+ */
+#[TypeScript]
+final class PlanGraphPage extends PlanShowPage
+{
+    public const string ROUTE = 'plans.plan-graph';
+
+    #[Resolver(PlanGraphResolver::class)]
+    public TaskGraph $graph;
+
+    public static function key(): string
+    {
+        return 'graph';
+    }
+
+    public static function label(): string
+    {
+        return 'Graph';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    public static function position(): int
+    {
+        return 10;
+    }
+
+    protected static function tabComponentPath(): string
+    {
+        return 'pages/plans/partials/PlanGraphTab';
+    }
+}

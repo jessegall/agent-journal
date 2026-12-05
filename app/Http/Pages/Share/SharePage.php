@@ -5,61 +5,57 @@ declare(strict_types=1);
 namespace App\Http\Pages\Share;
 
 use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ChildPages\Contracts\TabPageProvider;
+use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\Share\Resolvers\ShareAuditResolver;
+use App\Http\Pages\Share\Data\SharePageTargetData;
 use App\Http\Pages\Share\Resolvers\ShareControlsResolver;
-use App\Http\Pages\Share\Resolvers\ShareDetailsResolver;
-use App\Http\Pages\Share\Resolvers\ShareIdResolver;
-use App\Http\Pages\Share\Resolvers\ShareIsProposalResolver;
-use App\Http\Pages\Share\Resolvers\ShareNumberResolver;
-use App\Http\Pages\Share\Resolvers\ShareRecordTypeResolver;
+use App\Http\Pages\Share\Resolvers\SharePageTargetResolver;
 use App\Http\Pages\Share\Resolvers\ShareRuntimeResolver;
-use App\Http\Pages\Share\Resolvers\ShareStatusResolver;
-use App\Http\Pages\Share\Resolvers\ShareTabResolver;
-use App\Http\View\Sharing\ShareDetailsView;
-use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Data\ShareRuntimeData;
-use App\Sharing\Enums\ShareStatus;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Optional;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Spatie\LaravelData\Attributes\Computed;
 
 /**
- * One share on its own page: whether it is a proposal, its number, state and record type, what the viewer may do with
- * it, how its tunnel runs, the tab it was opened at, and that tab's content, its details or a page of its audit.
+ * Every page of one share or proposal: its header, what the viewer may do with it, how its tunnel runs, and its tabs,
+ * each tab a page of its own at its own address.
  */
-#[TypeScript]
-final class SharePage extends PageObject
+abstract class SharePage extends PageObject implements TabPageProvider
 {
+    use ProvidesChildPages;
+
     public const string COMPONENT = 'sharing/Share';
 
-    public function __construct(
-        #[Resolver(ShareIsProposalResolver::class)]
-        public readonly bool $isProposal,
-        #[Resolver(ShareNumberResolver::class)]
-        public readonly int $number,
-        #[Resolver(ShareStatusResolver::class)]
-        public readonly ShareStatus $status,
-        #[Resolver(ShareRecordTypeResolver::class)]
-        public readonly string $recordType,
-        #[Resolver(ShareIdResolver::class), Ulid]
-        public readonly string $shareId,
-        #[Resolver(ShareTabResolver::class)]
-        public readonly string $tab,
-        #[Resolver(ShareControlsResolver::class)]
-        public readonly ShareControlsPartData $controls,
-        #[Resolver(ShareRuntimeResolver::class)]
-        public readonly ShareRuntimeData $runtime,
-        #[Resolver(ShareDetailsResolver::class)]
-        public readonly ShareDetailsView|Optional $details,
-        #[Resolver(ShareAuditResolver::class)]
-        public readonly ShareAuditData|Optional $audit,
-    ) {}
+    #[Resolver(SharePageTargetResolver::class)]
+    public SharePageTargetData $target;
 
+    #[Resolver(ShareControlsResolver::class)]
+    public ShareControlsPartData $controls;
+
+    #[Resolver(ShareRuntimeResolver::class)]
+    public ShareRuntimeData $runtime;
+
+    /**
+     * The key of the tab this page is.
+     */
+    #[Computed]
+    public string $tab {
+        get => $this->tab ??= static::key();
+    }
+
+    /**
+     * The child's key among the share page's tabs.
+     */
+    abstract public static function key(): string;
+
+    /**
+     * The title of a share's page: Share or Proposal with its number.
+     */
     public function title(): string
     {
-        return ($this->isProposal ? 'Proposal ' : 'Share ').$this->number;
+        $noun = $this->target->isProposal ? 'Proposal' : 'Share';
+
+        return "{$noun} {$this->target->number}";
     }
 
     public function component(): string

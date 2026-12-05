@@ -6,10 +6,10 @@ namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
-use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Models\AgentRestart;
 use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Contracts\HomeDestination;
+use App\Http\Pages\Agents\AgentShowPage;
 use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
@@ -25,11 +25,14 @@ use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
+use Domain\Chat\Http\Pages\Agents\AgentChatsPage;
+use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
+use Domain\Chat\Http\Pages\Chat\ChatPage;
+use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
 use Domain\Chat\Listeners\RecordChatMark;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
-use Domain\Chat\Support\AgentChatsList;
 use Domain\Chat\Support\ChatDepartureService;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
@@ -70,7 +73,6 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->singleton(PartMap::class, PartMap::standard(...));
         $this->app->singleton(ChatMarkRegistry::class);
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
-        $this->app->tag([AgentChatsList::class], AgentRecordList::TAG);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(ScriptEditorConversationContribution::class, ScriptEditorChat::class);
@@ -96,6 +98,9 @@ final class ChatServiceProvider extends ServiceProvider
         $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
+        AgentShowPage::registerChild(AgentChatsPage::class);
+        ChatPage::registerChild(ChatTerminalPage::class);
+        ChatPage::registerChild(ChatActivityPage::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }

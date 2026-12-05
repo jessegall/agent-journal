@@ -1,4 +1,4 @@
-import { ReaderPage, RecordCard, LayoutMenuData, ListPageLayoutData } from '../core';
+import { PageComponentData, ListPageLayoutData, ReaderPage, ChildPageTabData, LayoutMenuData, RecordCard } from '../core';
 import { RecordCommentsPartData } from '../comments';
 export type AttentionFilter = 'active' | 'settled' | 'all';
 export type AttentionStatus = 'active' | 'settled';
@@ -52,6 +52,13 @@ readonly threads: DocumentThreadData[],
 readonly recipients: DocumentRecipientData[],
 readonly feedbackAddress?: string,
 };
+export type DocumentDetailsPage = {
+details: RecordInspection,
+target: DocumentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
 export type DocumentDraftResource = {
 readonly id: string,
 readonly documentId: string,
@@ -78,6 +85,28 @@ readonly query: string | null,
 readonly revisions: boolean,
 readonly after: string | null,
 };
+export type DocumentHistoryPage = {
+history: RevisionCard[],
+target: DocumentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type DocumentLinksPage = {
+links: RecordLinksPartData,
+target: DocumentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type DocumentPageTargetData = {
+readonly document: DocumentView,
+readonly editing: DraftState,
+readonly actions: LayoutMenuData,
+readonly feedback: DocumentFeedbackPartData,
+readonly page: ReaderPage,
+readonly tabs: ChildPageTabData[],
+};
 export type DocumentPanelData = {
 readonly number: string,
 readonly title: string,
@@ -91,18 +120,6 @@ readonly recordKey: string,
 export type DocumentRecipientData = {
 readonly id: string,
 readonly name: string,
-};
-export type DocumentRecordView = {
-reader: ReaderPage,
-readonly document: DocumentView,
-readonly editing: DraftState,
-readonly actions: LayoutMenuData,
-readonly feedback: DocumentFeedbackPartData,
-readonly tab: string,
-readonly text?: DocumentTextView,
-readonly history: RevisionCard[] | null,
-readonly links: RecordCard[] | null,
-readonly details?: RecordInspection,
 };
 export type DocumentResource = {
 readonly id: string,
@@ -130,7 +147,14 @@ readonly closedAt: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type DocumentTextView = {
+export type DocumentTextPage = {
+text: DocumentTextTabData,
+target: DocumentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type DocumentTextTabData = {
 readonly isPublic: boolean,
 readonly lines: DocumentCommentsPartData,
 readonly comments: RecordCommentsPartData,
@@ -156,8 +180,10 @@ readonly creatorId: string,
 readonly attention: AttentionStatus,
 readonly createdAt: string,
 };
+export type DocumentsIndexPage = {
+layout: ListPageLayoutData,
+};
 export type DocumentsPage = {
-readonly record?: DocumentRecordView | ReportRecordView,
 layout: ListPageLayoutData,
 };
 export type DraftEditorPartData = {
@@ -245,15 +271,25 @@ readonly number: string,
 readonly holder: string,
 readonly held: DraftView,
 };
-export type ReportRecordView = {
-reader: ReaderPage,
+export type ReportDetailsPage = {
+details: RecordInspection,
+target: ReportPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type ReportLinksPage = {
+links: RecordLinksPartData,
+target: ReportPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type ReportPageTargetData = {
 readonly report: ReportView,
 readonly bodyHtml: string,
-readonly tab: string,
-readonly isPublic: boolean | null,
-readonly comments?: RecordCommentsPartData,
-readonly links: RecordCard[] | null,
-readonly details?: RecordInspection,
+readonly page: ReaderPage,
+readonly tabs: ChildPageTabData[],
 };
 export type ReportResource = {
 readonly id: string,
@@ -269,6 +305,17 @@ readonly filedAt: string,
 readonly attention: AttentionStatus,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+};
+export type ReportTextPage = {
+text: ReportTextTabData,
+target: ReportPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type ReportTextTabData = {
+readonly isPublic: boolean,
+readonly comments: RecordCommentsPartData,
 };
 export type ReportView = {
 readonly id: string,

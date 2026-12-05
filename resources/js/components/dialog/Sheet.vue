@@ -58,7 +58,7 @@ onBeforeUnmount(() => dialog.value?.close());
 /**
  * Escape is the dialog's cancel: the owner decides whether it closes, as with the Close button.
  */
-function askToClose(event: Event): void {
+function requestToClose(event: Event): void {
     event.preventDefault();
     emit("close");
 }
@@ -99,7 +99,7 @@ function keepFocusInside(event: KeyboardEvent): void {
         ref="dialog"
         aria-labelledby="sheet-title"
         class="mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-card border border-border-2 bg-bg p-0 text-body text-text backdrop:bg-black/30"
-        @cancel="askToClose"
+        @cancel="requestToClose"
         @keydown="keepFocusInside"
     >
         <div class="flex max-h-[85dvh] flex-col">

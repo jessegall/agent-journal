@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Http\Pages\Plans\Resolvers;
+
+use App\Http\Pages\Resolver;
+use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
+use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
+use Domain\Tasks\Contracts\TaskGraphQuery;
+use Domain\Tasks\Data\TaskGraph;
+
+/**
+ * The plan's Graph tab: its tasks as a graph, with the node the address chooses and what may be changed in it.
+ *
+ * @extends Resolver<TaskGraph>
+ */
+final class PlanGraphResolver extends Resolver
+{
+    public function __construct(
+        private readonly PlanRequest $request,
+        private readonly TaskGraphQuery $graphs,
+        private readonly PlanGraphEditor $editing,
+    ) {}
+
+    public function resolve(): TaskGraph
+    {
+        $plan = Plan::query()->findOrFail($this->request->targetId());
+        $number = (string) $plan->number;
+        $address = route(PlanGraphPage::ROUTE, ['plan' => $number], false);
+        $graph = $this->graphs->graphOf($plan->id, $plan->taskIds(), $this->request->selectedNode(), $address);
+
+        return $this->editing->offered($graph, $number);
+    }
+}

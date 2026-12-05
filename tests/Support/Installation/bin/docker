@@ -9,7 +9,7 @@ replies=$here/../replies
 
 main() {
     record_call "$@"
-    fail_when_asked "$@"
+    fail_when_listed "$@"
     fail_once_as_docker "$@"
     case "$1" in
         version) echo linux/amd64 ;;
@@ -32,7 +32,7 @@ record_call() {
     printf '%s\n' "$(printf '%s' "$*" | tr '\n' ' ')" >> "$STAND_IN/calls.log"
 }
 
-fail_when_asked() {
+fail_when_listed() {
     local part
     [ -f "$STAND_IN/failing" ] || return 0
     while IFS= read -r part; do
@@ -272,7 +272,7 @@ reply_play() {
     scratch=$(find_scratch_folder)
     printf '%s\n' "$scratch" > "$STAND_IN/play-scratch"
     leave_connected_project "$scratch"
-    [ "$(ask_machine_change start-recorded-terminal claude-code claude-haiku-5-5 low)" = 0 ]
+    [ "$(request_machine_change start-recorded-terminal claude-code claude-haiku-5-5 low)" = 0 ]
     mkdir -p "$STAND_IN/lent"
     for kept in "$scratch"/state/*/kept/1; do
         cp "$kept/.credentials.json" "$kept/.claude.json" "$STAND_IN/lent/"
@@ -297,9 +297,9 @@ leave_connected_project() {
     printf '{"binding": "01mockbinding"}\n' > "$1/project/.journal/connection.json"
 }
 
-# Asks the recording script for a change on the machine through the drafts folder, as the play does, and prints the
+# Requests from the recording script for a change on the machine through the drafts folder, as the play does, and prints the
 # change's exit code once it ends.
-ask_machine_change() {
+request_machine_change() {
     local drafts=storage/recordings/drafts
     mkdir -p "$drafts"
     printf '%s\n' "$@" > "$drafts/machine-change.args.next"

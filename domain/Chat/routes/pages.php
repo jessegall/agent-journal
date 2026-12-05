@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
+use Domain\Chat\Http\Controllers\AgentChatsController;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
 use Domain\Chat\Http\Controllers\ChangeAgentProjectsController;
 use Domain\Chat\Http\Controllers\ChatController;
@@ -41,10 +42,15 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
         ->name('chat.conversation')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    // A chat with one of its agents' panels open beside it, such as the Agents page's Terminal.
-    Route::get('chat/{conversation}/agents/{agent}/{beside}', [ChatController::class, 'conversation'])
-        ->name('chat.agent-panel')
-        ->whereIn('beside', ['terminal', 'activity'])
+    // A chat with one of its agents' pages open beside it: each a child page of the chat at its own address.
+    Route::get('chat/{conversation}/agents/{agent}/terminal', [ChatController::class, 'terminal'])
+        ->whereUlid('agent')
+        ->name('chat.agent-terminal')
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('chat/{conversation}/agents/{agent}/activity', [ChatController::class, 'activity'])
+        ->whereUlid('agent')
+        ->name('chat.agent-activity')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
     Route::post('chat/messages', SendMessageController::class)
@@ -112,4 +118,13 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journa
 
         Route::post('{placement}/remove', RemoveScriptEditorChatController::class)
             ->whereUlid('placement')->name('remove');
+    });
+
+// An agent's Chats tab, a page of the agent's own that this domain adds.
+Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journal.check:'.AccountOwnerCheck::class])
+    ->group(function (): void {
+        Route::get('/agents/{agent}/chats', AgentChatsController::class)
+            ->whereUlid('agent')
+            ->name('agents.chats')
+            ->defaults(DeclaredPages::PAGE_MARK, true);
     });

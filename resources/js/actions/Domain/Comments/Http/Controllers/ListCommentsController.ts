@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Comments\Http\Controllers\ListCommentsController::__invoke
-* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:14
+* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:12
 * @route '/comments/list'
 */
 const ListCommentsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ListCommentsController.definition = {
 
 /**
 * @see \Domain\Comments\Http\Controllers\ListCommentsController::__invoke
-* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:14
+* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:12
 * @route '/comments/list'
 */
 ListCommentsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ListCommentsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Comments\Http\Controllers\ListCommentsController::__invoke
-* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:14
+* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:12
 * @route '/comments/list'
 */
 ListCommentsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ListCommentsController.get = (options?: RouteQueryOptions): RouteDefinition<'get
 
 /**
 * @see \Domain\Comments\Http\Controllers\ListCommentsController::__invoke
-* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:14
+* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:12
 * @route '/comments/list'
 */
 ListCommentsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ListCommentsController.head = (options?: RouteQueryOptions): RouteDefinition<'he
 
 /**
 * @see \Domain\Comments\Http\Controllers\ListCommentsController::__invoke
-* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:14
+* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:12
 * @route '/comments/list'
 */
 const ListCommentsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ListCommentsControllerForm = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \Domain\Comments\Http\Controllers\ListCommentsController::__invoke
-* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:14
+* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:12
 * @route '/comments/list'
 */
 ListCommentsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ListCommentsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \Domain\Comments\Http\Controllers\ListCommentsController::__invoke
-* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:14
+* @see domain/Comments/src/Http/Controllers/ListCommentsController.php:12
 * @route '/comments/list'
 */
 ListCommentsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

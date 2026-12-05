@@ -3,13 +3,13 @@
 # redeemed connection does.
 main() {
     local connect containers
-    connect=$(ask "Connect this folder? Type yes to go on: ")
-    containers=$(ask "Let them run in Docker? Type yes to allow it, anything else to keep them to your terminal: ")
+    connect=$(read_reply "Connect this folder? Type yes to go on: ")
+    containers=$(read_reply "Let them run in Docker? Type yes to allow it, anything else to keep them to your terminal: ")
     printf '%s\n%s\n' "$connect" "$containers" > answers.txt
     exit 2
 }
 
-ask() {
+read_reply() {
     local answer
     printf '%s' "$1" > /dev/tty
     read -r answer < /dev/tty

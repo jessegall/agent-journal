@@ -29,7 +29,7 @@ final class ProfileSkillsResolver extends Resolver
             return Optional::create();
         }
 
-        $accesses = ProfileSkill::resolveAccessesOf(Profile::findByKey($this->request->shownKey())->id);
+        $accesses = ProfileSkill::resolveAccessesOf(Profile::findByKey($this->request->targetProfileKey())->id);
         $given = [];
         $addable = [];
 

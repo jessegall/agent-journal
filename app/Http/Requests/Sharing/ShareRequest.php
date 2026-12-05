@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing;
 
-use App\Http\Requests\Concerns\ReadsChosenTab;
 use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Sharing\Concerns\ReadsShareId;
 use App\Sharing\Exceptions\ShareUnavailable;
@@ -18,7 +17,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ShareRequest extends FormRequest
 {
-    use ReadsChosenTab;
     use ReadsOptionalInput;
     use ReadsShareId;
 
@@ -58,6 +56,6 @@ final class ShareRequest extends FormRequest
      */
     public function auditAfter(): string|null
     {
-        return $this->optionalText('auditAfter');
+        return $this->optionalString('auditAfter');
     }
 }

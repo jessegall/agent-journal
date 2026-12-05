@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Skills;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Web\TargetFormRequest;
 use App\Skills\Dtos\SkillKey;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The Skills page's route: the skill read beside the list, named by its key, or none on the list's own address.
  */
-final class SkillsRequest extends FormRequest
+final class SkillsRequest extends TargetFormRequest
 {
-    use ReadsRouteValue;
+    protected function targetParameter(): string
+    {
+        return 'skill';
+    }
 
     /**
      * @return array<string, list<string>>
@@ -23,13 +25,8 @@ final class SkillsRequest extends FormRequest
         return [];
     }
 
-    public function isShowingOne(): bool
+    public function targetSkillKey(): SkillKey
     {
-        return $this->hasRouteValue('skill');
-    }
-
-    public function shownKey(): SkillKey
-    {
-        return SkillKey::fromString($this->routeText('skill'));
+        return SkillKey::fromString($this->target());
     }
 }

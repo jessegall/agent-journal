@@ -34,10 +34,10 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->askFolders(['my-shop' => '/srv/old/my shop']);
+        $this->journal->owner()->requestFolders(['my-shop' => '/srv/old/my shop']);
     }
 
-    public function test_the_reported_folder_is_asked_for_under_a_free_id_its_name_gives(): void
+    public function test_the_reported_folder_is_requested_for_under_a_free_id_its_name_gives(): void
     {
         $attemptId = $this->reported('/home/lee/My Shop');
 

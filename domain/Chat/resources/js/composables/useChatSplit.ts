@@ -1,29 +1,11 @@
 import { computed, ref } from "vue";
 import type { ComputedRef } from "vue";
 import { useSidePanels } from "@shared/sidePanels";
-import type { AgentPanel, ChatBesidePanel } from "@generated/types/chat";
 
 /**
  * A record shown beside the chat: its record type and key, as a side panel would show it.
  */
 export type SplitRecord = { recordType: string; recordKey: string; label: string };
-
-/**
- * An agent's panels the chat shows beside it, each with its record type and label.
- */
-export const AGENT_PANELS: Record<AgentPanel, { recordType: string; label: string }> = {
-    terminal: { recordType: "chat.agent-terminal", label: "Terminal" },
-    activity: { recordType: "chat.agent-tool-log", label: "Recent activity" },
-};
-
-/**
- * The record of the agent's panel the page's address opens beside the chat, such as the Agents page's Terminal.
- */
-export function agentPanelRecord(beside: ChatBesidePanel): SplitRecord {
-    const panel = AGENT_PANELS[beside.panel];
-
-    return { recordType: panel.recordType, recordKey: beside.agentId, label: panel.label };
-}
 
 const NARROWEST_SPLIT = 760;
 

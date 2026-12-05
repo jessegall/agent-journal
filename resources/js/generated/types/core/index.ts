@@ -4,7 +4,6 @@ import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, AccountRowData, AccountListData, CommandDirectory } from '../accounts';
 import { RecordMenuTargetData } from '../shell';
 import { ServiceGroup } from '../settings';
-import { AgentRecordListData } from '../agents';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
 import { LoginInput } from '../web';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
@@ -21,12 +20,18 @@ readonly markLabel: string | null,
 readonly groupLabel?: string,
 readonly contextMenu?: RecordMenuTargetData,
 };
-export type AccountReader = {
+export type AccountPageTargetData = {
 rename: FormData,
 readonly account: AccountRowData,
 readonly startAccountId: string | null,
 readonly startAccountLabel: string | null,
 readonly hasStartDefault: boolean,
+};
+export type AccountRenewalPage = {
+renewed: string,
+addForm: AccountListData,
+readonly back: string | null,
+layout: ListPageLayoutData,
 };
 export type AccountResource = {
 readonly id: string,
@@ -40,12 +45,22 @@ readonly isStartDefault: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
-export type AccountsPage = {
-readonly chosen: string | null,
+export type AccountShowPage = {
+target: AccountPageTargetData,
 readonly back: string | null,
-readonly reader?: AccountReader,
-readonly addForm?: AccountListData,
-readonly renewed: string | null,
+layout: ListPageLayoutData,
+};
+export type AccountsIndexPage = {
+readonly back: string | null,
+layout: ListPageLayoutData,
+};
+export type AccountsNewPage = {
+addForm: AccountListData,
+readonly back: string | null,
+layout: ListPageLayoutData,
+};
+export type AccountsPage = {
+readonly back: string | null,
 layout: ListPageLayoutData,
 };
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -73,7 +88,22 @@ readonly focusedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type AgentGeneralPage = {
+facts: AgentRunFacts,
+target: AgentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
 export type AgentListFilter = '' | 'all';
+export type AgentPageTargetData = {
+readonly id: string,
+readonly name: string,
+readonly isRetired: boolean,
+readonly liveSessionId: string | null,
+readonly actions: PageActionSetData,
+readonly tabs: ChildPageTabData[],
+};
 export type AgentPresence = 'working' | 'idle' | 'retired';
 export type AgentProjectResource = {
 readonly id: string,
@@ -82,25 +112,6 @@ readonly projectId: string,
 readonly mode: WorkspaceMode,
 readonly isMain: boolean,
 readonly createdAt: string,
-};
-export type AgentReader = {
-readonly id: string,
-readonly name: string,
-readonly isRetired: boolean,
-readonly sessionId: string | null,
-readonly sessionDriver: string | null,
-readonly sessionDriverLabel: string | null,
-readonly sessionModel: string | null,
-readonly sessionEffort: string | null,
-readonly project: string,
-readonly profileKey: string,
-readonly startedBy: string | null,
-readonly createdAt: string | null,
-readonly lastWorkedAt: string | null,
-readonly sessions: AgentSessionRowData[],
-readonly subagents: ListPageRowData[],
-readonly lists: AgentRecordListData[],
-readonly actions: PageActionSetData,
 };
 export type AgentResource = {
 readonly id: string,
@@ -121,11 +132,25 @@ readonly agentId: string,
 readonly sessionId: string,
 readonly settings: RestartSetting[],
 readonly stage: RestartStage,
-readonly askedAt: string,
+readonly requestedAt: string,
 readonly killDueAt: string,
 readonly appliedAt: string | null,
 readonly settledAt: string | null,
 readonly failure: string | null,
+};
+export type AgentRunFacts = {
+readonly id: string,
+readonly name: string,
+readonly sessionId: string | null,
+readonly sessionDriver: string | null,
+readonly sessionDriverLabel: string | null,
+readonly sessionModel: string | null,
+readonly sessionEffort: string | null,
+readonly project: string,
+readonly profileKey: string,
+readonly startedBy: string | null,
+readonly createdAt: string | null,
+readonly lastWorkedAt: string | null,
 };
 export type AgentRunningToolResource = {
 readonly id: string,
@@ -167,6 +192,13 @@ readonly startedAt: string | null,
 readonly endedAt: string | null,
 readonly failure: string | null,
 };
+export type AgentSessionsPage = {
+sessions: AgentSessionRowData[],
+target: AgentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
 export type AgentStackRowResource = {
 readonly id: string,
 readonly agentId: string,
@@ -195,6 +227,13 @@ readonly agentId: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type AgentSubagentsPage = {
+subagents: ListPageRowData[],
+target: AgentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
 export type AgentToolCallResource = {
 readonly id: string,
 readonly actorType: string,
@@ -207,9 +246,10 @@ readonly milliseconds: number,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type AgentsIndexPage = {
+layout: ListPageLayoutData,
+};
 export type AgentsPage = {
-readonly shown?: AgentReader,
-readonly tab: string,
 layout: ListPageLayoutData,
 };
 export type Alignment = 'start' | 'center' | 'end' | 'between';
@@ -239,6 +279,12 @@ export type AutoAssignmentStatus = 'off' | 'inactive' | 'domain_unavailable' | '
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
 export type CandidatesInputType = 'none' | 'target' | 'record_ids';
 export type CandidatesMembersType = 'all' | 'ordered';
+export type ChildPageTabData = {
+readonly key: string,
+readonly label: string,
+readonly count?: number,
+readonly href: string,
+};
 export type ClassificationRuleResource = {
 readonly id: string,
 readonly projectId: string,
@@ -453,6 +499,7 @@ readonly note: string | null,
 readonly empty: PageNoticeData,
 readonly start?: PageNoticeData,
 readonly rowComponent?: PageComponentData,
+readonly slotComponent?: PageComponentData,
 readonly forms: FormData[],
 };
 export type ListPagePagerData = {
@@ -1160,7 +1207,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ProjectFolderStatus = 'preparing' | 'ready' | 'failed' | 'removed';
-export type ProjectReader = {
+export type ProjectPageTargetData = {
 readonly project: ProjectData,
 readonly assigned: ProjectAgentList,
 readonly others: ProjectAgentList,
@@ -1181,6 +1228,16 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ProjectSelectionType = 'all' | 'project' | 'none';
+export type ProjectShowPage = {
+target: ProjectPageTargetData,
+layout: ListPageLayoutData,
+readonly projects: ProjectData[],
+readonly exports: ProjectExportRowData[],
+readonly exportRefusal: string | null,
+readonly exportAttempt?: ProjectExportAttemptData,
+readonly githubAccount: RepositoryAccountData,
+readonly machineFolders: HostMachineFolderResource[],
+};
 export type ProjectWorktreeList = {
 readonly worktrees: ProjectWorktreeRow[],
 readonly page: number,
@@ -1209,10 +1266,18 @@ readonly status: ProjectWorktreeStatus,
 readonly diagnostic: string | null,
 };
 export type ProjectWorktreeStatus = 'preparing' | 'ready' | 'failed' | 'removing' | 'removed';
+export type ProjectsIndexPage = {
+layout: ListPageLayoutData,
+readonly projects: ProjectData[],
+readonly exports: ProjectExportRowData[],
+readonly exportRefusal: string | null,
+readonly exportAttempt?: ProjectExportAttemptData,
+readonly githubAccount: RepositoryAccountData,
+readonly machineFolders: HostMachineFolderResource[],
+};
 export type ProjectsPage = {
 layout: ListPageLayoutData,
 readonly projects: ProjectData[],
-readonly shown?: ProjectReader,
 readonly exports: ProjectExportRowData[],
 readonly exportRefusal: string | null,
 readonly exportAttempt?: ProjectExportAttemptData,
@@ -1367,7 +1432,7 @@ readonly approverId: string,
 readonly approvedAt: string,
 };
 export type RunListPage = {
-readonly runs: RunRowData[],
+readonly items: RunRowData[],
 };
 export type RunOrigin = 'host' | 'watched';
 export type RunOutcomePage = {
@@ -1410,6 +1475,10 @@ readonly title: string,
 readonly source: string,
 readonly scenario: ScriptScenario,
 };
+export type ScriptExampleShowPage = {
+target: ScriptTemplatePageTargetData,
+layout: ListPageLayoutData,
+};
 export type ScriptOperandType = 'command' | 'condition' | 'logic' | 'dispatch' | 'text';
 export type ScriptScenario = {
 readonly protocol: string,
@@ -1446,7 +1515,7 @@ readonly examples: ScriptTemplateChoice[],
 readonly page: number,
 readonly hasMore: boolean,
 };
-export type ScriptTemplateReader = {
+export type ScriptTemplatePageTargetData = {
 readonly key: string,
 readonly template: ScriptTemplateChoice | ScriptTemplateResource,
 readonly source: string,
@@ -1458,8 +1527,14 @@ readonly id: string,
 readonly name: string,
 readonly description: string,
 };
+export type ScriptTemplateShowPage = {
+target: ScriptTemplatePageTargetData,
+layout: ListPageLayoutData,
+};
+export type ScriptTemplatesIndexPage = {
+layout: ListPageLayoutData,
+};
 export type ScriptTemplatesPage = {
-readonly selected?: ScriptTemplateReader,
 layout: ListPageLayoutData,
 };
 export type ScriptTestPanelData = {
@@ -1609,6 +1684,13 @@ readonly revision: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type ShareAuditPage = {
+audit: ShareAuditData,
+target: SharePageTargetData,
+controls: ShareControlsPartData,
+runtime: ShareRuntimeData,
+tab: string,
+};
 export type ShareAuditResource = {
 readonly id: string,
 readonly shareId: string | null,
@@ -1617,6 +1699,13 @@ readonly actorType: string,
 readonly actorId: string,
 readonly reasonCode: string | null,
 readonly createdAt: string,
+};
+export type ShareDetailsPage = {
+details: ShareDetailsView,
+target: SharePageTargetData,
+controls: ShareControlsPartData,
+runtime: ShareRuntimeData,
+tab: string,
 };
 export type ShareDetailsView = {
 readonly state: string,
@@ -1679,17 +1768,13 @@ readonly invalidatedAt: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type SharePage = {
-readonly isProposal: boolean,
+export type SharePageTargetData = {
+readonly id: string,
 readonly number: number,
+readonly isProposal: boolean,
 readonly status: ShareStatus,
 readonly recordType: string,
-readonly shareId: string,
-readonly tab: string,
-readonly controls: ShareControlsPartData,
-readonly runtime: ShareRuntimeData,
-readonly details?: ShareDetailsView,
-readonly audit?: ShareAuditData,
+readonly tabs: ChildPageTabData[],
 };
 export type SharePreviewPage = {
 readonly preview: SharePreviewData,
@@ -1811,6 +1896,13 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type SkillOrigin = 'shipped' | 'stored';
+export type SkillPageTargetData = {
+reader: ReaderPage,
+readonly skill: SkillRow,
+readonly frontMatter: string,
+readonly bodyHtml: string,
+readonly profiles: SkillProfileAccess[],
+};
 export type SkillProfileAccess = {
 readonly profileKey: string,
 readonly profileLabel: string,
@@ -1822,13 +1914,6 @@ readonly agentId: string,
 readonly skillKey: string,
 readonly evidence: ReadEvidence,
 readonly readAt: string,
-};
-export type SkillReader = {
-reader: ReaderPage,
-readonly skill: SkillRow,
-readonly frontMatter: string,
-readonly bodyHtml: string,
-readonly profiles: SkillProfileAccess[],
 };
 export type SkillRequestResource = {
 readonly id: string,
@@ -1871,9 +1956,15 @@ readonly profileCount: number,
 readonly isOn: boolean,
 readonly isAlwaysOn: boolean,
 };
+export type SkillShowPage = {
+target: SkillPageTargetData,
+layout: ListPageLayoutData,
+};
 export type SkillStateFilter = '' | 'on' | 'off';
+export type SkillsIndexPage = {
+layout: ListPageLayoutData,
+};
 export type SkillsPage = {
-readonly shown?: SkillReader,
 layout: ListPageLayoutData,
 };
 export type StackMoment = 'onEnter' | 'onResume' | 'onExit' | 'onWorkAccepted';

@@ -5,31 +5,31 @@ import Input from "@components/form/Input.vue";
 import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import { block, cancel, finish, start } from "@generated/routes/tasks";
-import type { TaskReaderData } from "@generated/types/tasks";
+import type { TaskPageTargetData } from "@generated/types/tasks";
 import HintText from "@components/Text/HintText.vue";
 
 /**
  * What the reader may do with the task: Start, or why it cannot, Block and Cancel with their reason, and Finish with
  * what was done, each when allowed: one keyed change at the revision and run the reader shows, refusals below.
  */
-const props = defineProps<{ task: TaskReaderData }>();
+const props = defineProps<{ task: TaskPageTargetData }>();
 
 const ROUTES = { start, block, cancel, finish } as const;
 type Change = keyof typeof ROUTES;
 
-type AskedChange = Exclude<Change, "start">;
+type RequestedChange = Exclude<Change, "start">;
 
 /**
  * What each change that asks for words before it is sent labels its box with, shows in it and submits as.
  */
-const ASKED: Record<AskedChange, { label: string; placeholder: string; submit: string }> = {
+const REQUESTED: Record<RequestedChange, { label: string; placeholder: string; submit: string }> = {
     block: { label: "Why it is blocked", placeholder: "Reason", submit: "Block" },
     cancel: { label: "Why it is cancelled", placeholder: "Reason", submit: "Cancel task" },
     finish: { label: "What was done", placeholder: "What was done", submit: "Finish task" },
 };
 
 const pending = ref<Change | null>(null);
-const asking = ref<AskedChange | null>(null);
+const asking = ref<RequestedChange | null>(null);
 const reason = ref("");
 const refusal = ref<string | null>(null);
 
@@ -83,10 +83,10 @@ function send(change: Change): void {
             <form class="flex items-center gap-2" @submit.prevent="send(asking)">
                 <Input
                     v-model="reason"
-                    :aria-label="ASKED[asking].label"
-                    :placeholder="ASKED[asking].placeholder"
+                    :aria-label="REQUESTED[asking].label"
+                    :placeholder="REQUESTED[asking].placeholder"
                 />
-                <Button type="submit" size="small" :pending="pending === asking">{{ ASKED[asking].submit }}</Button>
+                <Button type="submit" size="small" :pending="pending === asking">{{ REQUESTED[asking].submit }}</Button>
             </form>
         </template>
         <template v-if="refusal"

@@ -25,7 +25,7 @@ final class ScriptTemplatesControllerExamplesGetTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('layout.rows.0.key', 'review-a-working-tree')
                 ->where('layout.rows.0.href', route('scripts.example', ['example' => 'review-a-working-tree'], false))
-                ->missing('selected'));
+                ->missing('target'));
     }
 
     public function test_another_user_is_refused(): void

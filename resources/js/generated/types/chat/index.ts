@@ -1,4 +1,6 @@
-import { ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
+import { AgentToolCallsData } from '../web';
+import { AgentRecordListData, AgentRecordPageData } from '../agents';
+import { AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { DockCardEnvelope } from '../shared';
 import { OutputStream } from '../processes';
 import { RecordMenuTargetData } from '../shell';
@@ -11,6 +13,14 @@ readonly kind: ActivityMarkKind | null,
 readonly subject: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+};
+export type AgentChatsPage = {
+list: AgentRecordListData,
+records: AgentRecordPageData,
+target: AgentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
 };
 export type AgentDispatchInput = {
 readonly agentId: string,
@@ -65,7 +75,6 @@ export type AgentPageData = {
 readonly agents: AgentOptionData[],
 readonly next?: AgentPageCursorData,
 };
-export type AgentPanel = 'terminal' | 'activity';
 export type AgentProjectsData = {
 readonly agentId: string,
 readonly revision: number,
@@ -91,9 +100,10 @@ readonly agentName: string,
 readonly commands: TerminalCommandData[],
 };
 export type CardWidth = 'fitted' | 'full';
-export type ChatBesidePanel = {
-readonly panel: AgentPanel,
-readonly agentId: string,
+export type ChatActivityPage = {
+activity: AgentToolCallsData,
+target: ChatPageTargetData,
+panel: ChatPanelData,
 };
 export type ChatCandidatesData = {
 readonly candidates: ParticipantData[],
@@ -142,8 +152,16 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
-export type ChatPage = {
-readonly beside: ChatBesidePanel | null,
+export type ChatPage = object;
+export type ChatPageTargetData = {
+readonly id: string,
+readonly name: string,
+};
+export type ChatPanelData = {
+readonly key: string,
+readonly agentId: string,
+readonly label: string,
+readonly component: PageComponentData,
 };
 export type ChatRowsInput = {
 readonly inboxId: string,
@@ -158,6 +176,11 @@ export type ChatSummaryData = {
 readonly inboxId: string,
 readonly label: string,
 readonly unread: number,
+};
+export type ChatTerminalPage = {
+terminal: AgentTerminalData,
+target: ChatPageTargetData,
+panel: ChatPanelData,
 };
 export type ChatWindowData = {
 readonly agents: AgentOptionData[],
@@ -272,9 +295,9 @@ readonly updatedAt: string | null,
 };
 export type NewChatPage = {
 readonly profiles: ProfileResource[],
-readonly selectedProfileKey: string,
+readonly defaultProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
-readonly selectedProjectId: string | null,
+readonly startProjectId: string | null,
 };
 export type OutputBlockData = {
 readonly stream: OutputStream,

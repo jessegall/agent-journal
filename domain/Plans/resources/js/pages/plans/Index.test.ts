@@ -3,6 +3,8 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "@shared/listPageTesting";
 import Index from "./Index.vue";
+import PlanShow from "./partials/PlanShow.vue";
+import type { PlanPageTargetData } from "@generated/types/plans";
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -45,17 +47,22 @@ describe("the Plans page", () => {
             attachTo: document.body,
             props: {
                 layout: listPageLayout({ rows: [row], actions: { primary: newPlan, secondary: [], menu: [], menuLabel: "More" }, forms: [planForm] }),
-                reader: undefined,
-                phase: undefined,
-                planTask: undefined,
             },
         });
 
         expect(view.get("[data-plans] a").attributes("href")).toBe("/plans/7");
-        // A form in the reader, such as Start plan, reloads the reader after it sends, so the plan's new state shows.
-        expect(provided).toContain("reader");
         await view.get("[data-page-primary]").trigger("click");
         expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
         view.unmount();
+    });
+
+    it("keeps the plan's tab reloading after a form on it sends", () => {
+        const target = { card: { number: "7" }, tabs: [] } as unknown as PlanPageTargetData;
+        const tabComponent = { owner: "Plans", path: "pages/plans/partials/PlanTasksTab" };
+
+        mount(PlanShow, { props: { target, tab: "tasks", tabComponent }, global: { stubs: { ShareButton: true } } });
+
+        // A form on the Tasks tab, such as Start plan, reloads the tab after it sends, so the plan's new state shows.
+        expect(provided).toContain("outline");
     });
 });

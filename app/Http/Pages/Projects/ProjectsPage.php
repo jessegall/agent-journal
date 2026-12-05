@@ -11,23 +11,23 @@ use App\Http\Pages\ListPage\Data\ListPageLayoutData;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
+use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Enums\RowMark;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
-use App\Http\Pages\Projects\Resolvers\HostMachineFoldersResolver;
-use App\Http\Pages\Projects\Resolvers\ListedProjectsResolver;
+use App\Http\Pages\Projects\Resolvers\MachineFoldersResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportsResolver;
-use App\Http\Pages\Projects\Resolvers\ProjectReaderResolver;
-use App\Http\View\Projects\ProjectReader;
+use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectExportAttemptData;
 use App\Projects\Data\ProjectExportRowData;
 use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Resources\HostMachineFolderResource;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -35,20 +35,24 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Projects page: every project the owner has, and the one shown read beside them, the first when none was chosen;
- * the folders of the machine, why the updater refused the asked ones, the owner's open request to add a folder by
+ * Every Projects page: every project the owner has, and beside them what each page names for its slot; the folders
+ * of the machine, why the updater refused the asked ones, the owner's open request to add a folder by
  * its script, and whether the journal runs on the browser's machine.
  */
 #[TypeScript]
-final class ProjectsPage extends PageObject
+abstract class ProjectsPage extends PageObject
 {
     public const string COMPONENT = 'projects/Index';
 
     private const string ROUTE = 'connections.projects';
 
-    private const string PROJECT_ROUTE = 'connections.project';
-
-    public ListPageLayoutData $layout;
+    /**
+     * The list of projects and folders, and what the page names for the slot beside it.
+     */
+    #[Computed]
+    public ListPageLayoutData $layout {
+        get => $this->layout ??= $this->layoutOf();
+    }
 
     /**
      * @param  list<ProjectData>  $projects
@@ -56,10 +60,8 @@ final class ProjectsPage extends PageObject
      * @param  list<HostMachineFolderResource>  $machineFolders
      */
     public function __construct(
-        #[DataCollectionOf(ProjectData::class), Resolver(ListedProjectsResolver::class)]
+        #[DataCollectionOf(ProjectData::class), Resolver(ProjectsResolver::class)]
         public readonly array $projects,
-        #[Resolver(ProjectReaderResolver::class)]
-        public readonly ProjectReader|Optional $shown,
         #[DataCollectionOf(ProjectExportRowData::class), Resolver(ProjectExportsResolver::class)]
         public readonly array $exports,
         #[Resolver(ProjectExportRefusalResolver::class)]
@@ -68,23 +70,15 @@ final class ProjectsPage extends PageObject
         public readonly ProjectExportAttemptData|Optional $exportAttempt,
         #[Resolver(GithubAccountResolver::class)]
         public readonly RepositoryAccountData $githubAccount,
-        #[DataCollectionOf(HostMachineFolderResource::class), Resolver(HostMachineFoldersResolver::class)]
+        #[DataCollectionOf(HostMachineFolderResource::class), Resolver(MachineFoldersResolver::class)]
         public readonly array $machineFolders,
         #[Hidden, FromContainer(ProjectDialogProps::class)]
         public readonly ProjectDialogProps $dialog,
-    ) {
-        $this->layout = ListPageLayoutData::forRows(
-            $this->title(),
-            route(self::ROUTE, absolute: false),
-            $this->rows(),
-            new PageNoticeData(Icon::Project, 'No projects', 'Add a folder or repository to get started.'),
-            PageActionSetData::led(PageActionData::dialog('Add project', 'add-project')),
-            $this->shown instanceof ProjectReader ? $this->shown->project->id : null,
-            $this->exportRefusal,
-            new PageNoticeData(Icon::Project, 'Choose a project', 'Choose a project or a connected folder to see it here.'),
-        );
-    }
+    ) {}
 
+    /**
+     * The title of the projects page.
+     */
     public function title(): string
     {
         return 'Projects';
@@ -100,12 +94,28 @@ final class ProjectsPage extends PageObject
      *
      * @return list<string>
      */
+    /**
+     * The key of the row the page is about; none on the list alone.
+     */
+    protected function selectedKey(): string|null
+    {
+        return null;
+    }
+
+    /**
+     * The component drawn beside the list; none for the notice that says where to start.
+     */
+    protected function slotComponent(): PageComponentData|null
+    {
+        return null;
+    }
+
     protected function liveProps(): array
     {
         return [
             'projects',
             'layout',
-            'shown',
+            'target',
             'exports',
             'exportAttempt',
             'exportRefusal',
@@ -177,8 +187,28 @@ final class ProjectsPage extends PageObject
 
     private function projectRow(string $id, string $label, string|null $folderPath): ListPageRowData
     {
-        $href = route(self::PROJECT_ROUTE, ['project' => $id], false);
+        $href = route(ProjectShowPage::ROUTE, ['project' => $id], false);
 
         return ProjectListItem::of($id, $label, $folderPath, $href);
+    }
+
+    private function layoutOf(): ListPageLayoutData
+    {
+        $empty = new PageNoticeData(Icon::Project, 'No projects', 'Add a folder or repository to get started.');
+        $actions = PageActionSetData::led(PageActionData::dialog('Add project', 'add-project'));
+        $start = new PageNoticeData(Icon::Project, 'Choose a project', 'Choose a project or a connected folder to see it here.');
+        $listHref = route(self::ROUTE, absolute: false);
+
+        return ListPageLayoutData::forRows(
+            $this->title(),
+            $listHref,
+            $this->rows(),
+            $empty,
+            $actions,
+            $this->selectedKey(),
+            $this->exportRefusal,
+            $start,
+            $this->slotComponent() ?? Optional::create(),
+        );
     }
 }

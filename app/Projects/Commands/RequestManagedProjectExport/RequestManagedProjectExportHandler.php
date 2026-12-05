@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Commands\RequestManagedProjectExport;
+
+use App\Bus\Contracts\CommandHandler;
+use App\Projects\Project\ProjectExportCatalogue;
+
+final readonly class RequestManagedProjectExportHandler implements CommandHandler
+{
+    public function __construct(private ProjectExportCatalogue $exports) {}
+
+    public function handle(RequestManagedProjectExportCommand $command): string
+    {
+        $exportId = $this->exports->freeIdFor($command->name);
+        $this->exports->requestManaged($exportId);
+
+        return $exportId;
+    }
+}

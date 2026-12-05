@@ -62,7 +62,7 @@ final class StackInspectionQueryTest extends TestCase
         $this->assertSame($stdout, $inspection['lastCall']['stdout']);
     }
 
-    public function test_the_walk_shows_only_the_states_it_asked(): void
+    public function test_the_walk_shows_only_the_states_it_requested(): void
     {
         $this->replyStop();
 

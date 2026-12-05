@@ -135,7 +135,7 @@ final class DockerServiceTest extends DockerTestCase
     }
 
     #[Test]
-    public function a_container_made_but_never_started_reads_as_made_with_its_labels_and_starts_once_asked(): void
+    public function a_container_made_but_never_started_reads_as_made_with_its_labels_and_starts_once_requested(): void
     {
         $name = 'journal-docker-test-made-'.Str::lower(Str::random(8));
         $body = ['Image' => self::IMAGE, 'Cmd' => self::COMMAND, 'Labels' => ['journal.turn' => 'turn-1']];
@@ -155,7 +155,7 @@ final class DockerServiceTest extends DockerTestCase
     }
 
     #[Test]
-    public function a_container_starts_in_its_working_folder_with_its_folder_masked_where_asked(): void
+    public function a_container_starts_in_its_working_folder_with_its_folder_masked_where_requested(): void
     {
         $volume = 'journal-test-mounts-'.Str::lower(Str::random(8));
         $this->engine()->post('/volumes/create', ['Name' => $volume])->throw();

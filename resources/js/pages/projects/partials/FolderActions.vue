@@ -38,13 +38,13 @@ const action = computed(() => {
 
 function act(): void {
     if (props.folder.status === "removed" && props.folder.projectId) {
-        sendPageAction(reattach(props.folder.projectId), {}, { only: ["projects", "exports", "shown"] });
+        sendPageAction(reattach(props.folder.projectId), {}, { only: ["projects", "layout", "exports", "target"] });
 
         return;
     }
 
     const data = { exportId: props.folder.id, label: props.folder.name };
-    sendPageAction(connect(), data, { only: ["projects", "exports", "shown"] });
+    sendPageAction(connect(), data, { only: ["projects", "layout", "exports", "target"] });
 }
 </script>
 

@@ -103,7 +103,7 @@ final class SearchBatchTest extends TestCase
         SearchBatch::exhausted('v1', $hits);
     }
 
-    public function test_a_refresh_replies_what_it_was_asked_and_drops_the_rest(): void
+    public function test_a_refresh_replies_what_it_was_requested_and_drops_the_rest(): void
     {
         $kept = new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID);
         $dropped = new HitIdentity('tasks.task', 'tasks.task', self::SECOND_ID);
@@ -116,7 +116,7 @@ final class SearchBatchTest extends TestCase
         $this->assertNull($batch->currentMatch($dropped));
     }
 
-    public function test_a_refresh_refuses_a_match_it_was_not_asked_about(): void
+    public function test_a_refresh_refuses_a_match_it_was_not_requested_about(): void
     {
         $refresh = $this->searchQuery()->refreshing([new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID)]);
 

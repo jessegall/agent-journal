@@ -51,7 +51,7 @@ final class TestJournalWatchedRunsTest extends TestCase
         $this->assertNull($this->journal->runOfOutput($this->number)->exec_id);
     }
 
-    public function test_a_run_asked_to_stop_at_a_moment_is_asked_when_that_moment_comes(): void
+    public function test_a_run_requested_to_stop_at_a_moment_is_requested_when_that_moment_comes(): void
     {
         $this->journal->stopOutputAt($this->number, ProcessRunConsumed::class, 'owner-stop');
 

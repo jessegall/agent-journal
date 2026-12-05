@@ -76,17 +76,17 @@ final class GuardCommandOriginTest extends TestCase
         $this->assertSame(0, $this->rowCount());
     }
 
-    public function test_the_origin_is_asked_once_for_the_guarded_command_and_never_for_one_it_dispatches(): void
+    public function test_the_origin_is_requested_once_for_the_guarded_command_and_never_for_one_it_dispatches(): void
     {
-        $asked = 0;
+        $requested = 0;
 
-        $this->guarded()->runGuarded(new CopyNoteCommand('nested'), function () use (&$asked): CommandOriginStatus {
-            $asked++;
+        $this->guarded()->runGuarded(new CopyNoteCommand('nested'), function () use (&$requested): CommandOriginStatus {
+            $requested++;
 
             return CommandOriginStatus::Eligible;
         });
 
-        $this->assertSame(1, $asked);
+        $this->assertSame(1, $requested);
         $this->assertGreaterThan(0, $this->rowCount());
     }
 

@@ -65,7 +65,7 @@ final readonly class PublicationLists
             return $this->continuations->open($cursor, $tool, self::SELECTOR);
         }
 
-        $search = $arguments->optionalText('search');
+        $search = $arguments->optionalString('search');
 
         if ($search !== null && mb_strlen($search) > 200) {
             throw ToolArgumentInvalid::for('search', 'at most 200 characters');

@@ -11,11 +11,11 @@ use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Events\AgentProjectsChanged;
 use App\Agents\Events\AgentRestartApplied;
-use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
+use App\Agents\Events\AgentRestartRequested;
 use App\Agents\Events\AgentRestartWidened;
 use App\Agents\Events\AgentRetired;
-use App\Agents\Events\AgentRunKillAsked;
+use App\Agents\Events\AgentRunKillRequested;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Events\AgentStartChoiceMade;
 use App\Agents\Events\AgentStopped;
@@ -66,12 +66,12 @@ use Tests\Support\TestIds;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    AgentRestartAsked::class => [
+    AgentRestartRequested::class => [
         'role' => EventRole::RowFact,
         'owner' => 'AgentRestart::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentRestartAsked('restart', 'agent', 'session', 'turn', CarbonImmutable::now()),
+        'sample' => fn () => new AgentRestartRequested('restart', 'agent', 'session', 'turn', CarbonImmutable::now()),
     ],
     AgentRestartWidened::class => [
         'role' => EventRole::RowFact,
@@ -80,12 +80,12 @@ return [
         'producers' => [],
         'sample' => fn () => new AgentRestartWidened('restart', 'agent'),
     ],
-    AgentRunKillAsked::class => [
+    AgentRunKillRequested::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AgentRestart::markKillAsked',
+        'owner' => 'AgentRestart::markKillRequested',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentRunKillAsked('restart', 'agent', 'session'),
+        'sample' => fn () => new AgentRunKillRequested('restart', 'agent', 'session'),
     ],
     AgentRestartApplied::class => [
         'role' => EventRole::RowFact,

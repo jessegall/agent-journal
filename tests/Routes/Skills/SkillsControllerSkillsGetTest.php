@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Skills;
 
-use App\Http\Controllers\Skills\SkillsController;
+use App\Http\Pages\Skills\SkillsPage;
 use App\Profiles\Models\Profile;
 use App\Skills\Shipped\JournalSkill;
 use Illuminate\Support\Collection;
@@ -27,10 +27,10 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
         $profiles = Profile::query()->listed()->count();
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(SkillsController::PAGE)
+            fn (AssertableInertia $page) => $page->component(SkillsPage::COMPONENT)
                 ->where('layout.rows.0.line', fn (string $line) => str_starts_with($line, "{$profiles} profiles · "))
                 ->where('layout.filters.0.isCurrent', true)
-                ->missing('shown')
+                ->missing('target')
                 ->etc(),
         );
     }

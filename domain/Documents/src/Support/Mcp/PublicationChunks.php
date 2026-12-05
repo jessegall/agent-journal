@@ -21,7 +21,7 @@ final readonly class PublicationChunks
 
     public function range(Continuation $position, MarkdownText $body, ToolArguments $arguments): Continuation
     {
-        $section = $arguments->optionalText('section');
+        $section = $arguments->optionalString('section');
         $firstLine = $arguments->optionalWholeNumber('line_start');
         $lastLine = $arguments->optionalWholeNumber('line_end');
         $offset = $arguments->optionalWholeNumber('character_offset');

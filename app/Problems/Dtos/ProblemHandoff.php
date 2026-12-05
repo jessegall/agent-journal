@@ -6,7 +6,7 @@ namespace App\Problems\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
 use App\Data\Casts\LowercaseCast;
-use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
+use App\Problems\Commands\RequestAboutProblem\RequestAboutProblemCommand;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
@@ -40,11 +40,11 @@ final class ProblemHandoff extends Dto
         public readonly string $note = '',
     ) {}
 
-    public function command(): AskAboutProblemCommand
+    public function command(): RequestAboutProblemCommand
     {
         $problem = new ProblemVersion($this->id, $this->version);
         $recipient = new ProblemHelpRecipient($this->actorId, $this->expectedSessionId);
 
-        return new AskAboutProblemCommand($problem, $recipient, $this->note);
+        return new RequestAboutProblemCommand($problem, $recipient, $this->note);
     }
 }

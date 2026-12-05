@@ -6,9 +6,9 @@ namespace Domain\Tasks\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Projects\Contracts\ProjectDestination;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Http\Requests\CreateTaskRequest;
+use Domain\Tasks\Http\Resolvers\TaskProjectResolver;
 use Domain\Tasks\Models\Task;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -22,12 +22,12 @@ final readonly class CreateTaskPageController
     public function __invoke(
         CreateTaskRequest $request,
         CommandBus $commands,
-        ProjectDestination $destination,
+        TaskProjectResolver $project,
         Redirector $redirect,
     ): RedirectResponse {
         $title = $request->title();
         $brief = $request->brief();
-        $projectId = $destination->projectFor($request->chosenProject());
+        $projectId = $project->resolve();
 
         $id = $commands->run(new CreateTaskCommand(
             $title,

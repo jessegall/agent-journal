@@ -43,7 +43,7 @@ final class DomainRegistrySwitchPagesTest extends TestCase
         $this->switchDomainOff('plans');
 
         $this->actingAs($this->journal->ownerUser())->get('/plans')
-            ->assertRedirect(route('settings.section', ['section' => DomainRegistry::switchKeyOf('Plans')], false));
+            ->assertRedirect(route('settings.group', ['settingGroup' => DomainRegistry::switchKeyOf('Plans')], false));
 
         $this->actingAs($this->journal->ownerUser())->post("/plans/{$plan->number}/start")->assertNotFound();
         $this->actingAs($this->journal->ownerUser())->get('/rules')->assertOk();

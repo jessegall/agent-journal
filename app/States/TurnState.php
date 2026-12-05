@@ -15,8 +15,8 @@ use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
 use App\Agents\Data\AgentText;
 use App\Agents\Events\AgentRestartApplied;
-use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
+use App\Agents\Events\AgentRestartRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\TerminalWorkRequested;
@@ -297,7 +297,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      *
      * @return Generator<int, RestartState>
      */
-    public function onAgentRestartAsked(AgentRestartAsked $event): Generator
+    public function onAgentRestartRequested(AgentRestartRequested $event): Generator
     {
         if ($event->sessionId !== $this->sessionId) {
             return;

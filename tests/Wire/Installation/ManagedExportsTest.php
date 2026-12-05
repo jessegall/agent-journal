@@ -36,9 +36,9 @@ final class ManagedExportsTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_each_managed_id_gets_its_folder_listed_once_among_the_asked_exports(): void
+    public function test_each_managed_id_gets_its_folder_listed_once_among_the_requested_exports(): void
     {
-        File::put($this->asked(), "orchard /srv/orchard\n");
+        File::put($this->requested(), "orchard /srv/orchard\n");
 
         $first = $this->create("clone-1\n# kept aside\n\nclone-2\n");
         File::put("{$this->root()}/clone-1/README.md", 'cloned');
@@ -48,7 +48,7 @@ final class ManagedExportsTest extends TestCase
         $this->assertSame(0, $again->getExitCode(), $again->getErrorOutput());
         $this->assertSame(
             [['orchard', '/srv/orchard'], ['clone-1', "{$this->root()}/clone-1"], ['clone-2', "{$this->root()}/clone-2"]],
-            $this->askedExports(),
+            $this->requestedExports(),
         );
         $this->assertSame('cloned', File::get("{$this->root()}/clone-1/README.md"));
         $this->assertSame('0711', substr(sprintf('%o', fileperms($this->root())), -4));
@@ -92,7 +92,7 @@ final class ManagedExportsTest extends TestCase
     {
         $process = new Process(['sh', base_path('.docker/updater/create-managed-exports.sh')], base_path(), [
             'PROJECT_EXPORTS_MANAGED' => $managed ?? "{$this->folder}/none.list",
-            'PROJECT_EXPORTS_LIST' => $this->asked(),
+            'PROJECT_EXPORTS_LIST' => $this->requested(),
             'PROJECT_CHECKOUTS_ROOT' => $this->root(),
         ]);
         $process->run();
@@ -103,14 +103,14 @@ final class ManagedExportsTest extends TestCase
     /**
      * @return list<list<string>>
      */
-    private function askedExports(): array
+    private function requestedExports(): array
     {
-        $lines = File::lines($this->asked())->filter()->values()->all();
+        $lines = File::lines($this->requested())->filter()->values()->all();
 
         return array_map(fn (string $line) => explode(' ', $line, 2), $lines);
     }
 
-    private function asked(): string
+    private function requested(): string
     {
         return "{$this->folder}/asked.list";
     }

@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Projects;
+
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Data\PageComponentData;
+use App\Http\Pages\Projects\Resolvers\ProjectPageTargetResolver;
+use App\Http\View\Projects\ProjectPageTargetData;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One project beside the Projects list, at its own address: the agents working in it and the others to give it to.
+ */
+#[TypeScript]
+final class ProjectShowPage extends ProjectsPage
+{
+    public const string ROUTE = 'connections.project';
+
+    #[Resolver(ProjectPageTargetResolver::class)]
+    public ProjectPageTargetData $target;
+
+    protected function selectedKey(): string
+    {
+        return $this->target->project->id;
+    }
+
+    protected function slotComponent(): PageComponentData
+    {
+        return new PageComponentData(null, 'pages/projects/partials/ProjectReader');
+    }
+}

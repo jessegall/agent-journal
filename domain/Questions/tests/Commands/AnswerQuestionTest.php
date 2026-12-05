@@ -36,7 +36,7 @@ final class AnswerQuestionTest extends TestCase
 
     public function test_the_target_answers_and_the_answer_is_kept_trimmed_with_its_time(): void
     {
-        $question = $this->asked(QuestionType::Open);
+        $question = $this->requested(QuestionType::Open);
 
         $this->journal->run(new AnswerQuestionCommand($question->id, ' Postgres. '));
 
@@ -46,7 +46,7 @@ final class AnswerQuestionTest extends TestCase
 
     public function test_the_asking_agents_running_session_is_told_of_the_answer_once_it_is_kept(): void
     {
-        $question = $this->asked(QuestionType::Open);
+        $question = $this->requested(QuestionType::Open);
 
         $this->journal->run(new AnswerQuestionCommand($question->id, 'Postgres.'));
 
@@ -57,7 +57,7 @@ final class AnswerQuestionTest extends TestCase
 
     public function test_a_blank_answer_an_answer_from_the_asker_and_a_second_answer_are_refused(): void
     {
-        $question = $this->asked(QuestionType::Open);
+        $question = $this->requested(QuestionType::Open);
 
         $this->assertThrows(
             fn () => $this->journal->run(new AnswerQuestionCommand($question->id, ' ')),
@@ -87,7 +87,7 @@ final class AnswerQuestionTest extends TestCase
 
     public function test_a_choice_answered_outside_its_options_is_refused(): void
     {
-        $question = $this->asked(QuestionType::Choice, ['Postgres', 'SQLite']);
+        $question = $this->requested(QuestionType::Choice, ['Postgres', 'SQLite']);
 
         $this->assertThrows(
             fn () => $this->journal->run(new AnswerQuestionCommand($question->id, 'MySQL')),
@@ -101,7 +101,7 @@ final class AnswerQuestionTest extends TestCase
     /**
      * @param  list<string>  $options
      */
-    private function asked(QuestionType $type, array $options = []): Question
+    private function requested(QuestionType $type, array $options = []): Question
     {
         return $this->journal->fixtures(QuestionFixtures::class)
             ->createQuestion(

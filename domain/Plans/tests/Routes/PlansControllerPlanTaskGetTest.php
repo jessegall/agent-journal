@@ -33,10 +33,10 @@ final class PlansControllerPlanTaskGetTest extends GuardedRouteEntryTestCase
             ->get(route($this->entry()->name, $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(PlansController::PAGE)
-                ->where('planTask.title', 'Ship the dock')
-                ->where('planTask.planUrl', route('plans.plan', ['plan' => $call->parameters['plan']], false))
-                ->where('planTask.taskUrl', route('tasks.task', ['task' => $call->parameters['task']], false))
-                ->missing('reader')
+                ->where('target.title', 'Ship the dock')
+                ->where('target.planUrl', route('plans.plan', ['plan' => $call->parameters['plan']], false))
+                ->where('target.taskUrl', route('tasks.task', ['task' => $call->parameters['task']], false))
+                ->missing('tab')
                 ->etc());
     }
 

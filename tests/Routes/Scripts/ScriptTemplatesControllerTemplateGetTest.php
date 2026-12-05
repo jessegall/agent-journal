@@ -31,7 +31,7 @@ final class ScriptTemplatesControllerTemplateGetTest extends TestCase
         $journal->get('scripts.template', ['template' => $template->id])
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('scripts/Templates')
-                ->where('selected.source', $template->script_source->text));
+                ->where('target.source', $template->script_source->text));
     }
 
     public function test_another_user_is_refused(): void

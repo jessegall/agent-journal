@@ -6,8 +6,8 @@ namespace Domain\Questions\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
 use App\Notifications\Models\NotificationReceipt;
-use Domain\Questions\Commands\AskQuestion\AskQuestionCommand;
 use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificationsCommand;
+use Domain\Questions\Commands\PostQuestion\PostQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
@@ -37,8 +37,8 @@ final class HideLeftInboxNotificationsTest extends TestCase
 
     public function test_the_questions_of_the_left_inbox_lose_their_notifications_and_other_inboxes_stay_notified(): void
     {
-        $this->ask('Planner');
-        $this->ask('Builder');
+        $this->postQuestionAs('Planner');
+        $this->postQuestionAs('Builder');
         $owner = $this->journal->actorCalled('Owner');
 
         $hidden = $this->journal->runAsJournal(
@@ -55,9 +55,9 @@ final class HideLeftInboxNotificationsTest extends TestCase
         $this->assertSame(1, $notificationReceipt);
     }
 
-    private function ask(string $agent): void
+    private function postQuestionAs(string $agent): void
     {
-        $this->journal->actAs($agent)->run(new AskQuestionCommand(
+        $this->journal->actAs($agent)->run(new PostQuestionCommand(
             $this->journal->sharedInboxOf('Owner', $agent)->id,
             $this->journal->actorCalled('Owner'),
             'Which database?',

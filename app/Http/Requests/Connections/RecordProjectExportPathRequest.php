@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Connections;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class RecordProjectExportPathRequest extends FormRequest
 {
+    use ReadsOptionalInput;
+
     /**
      * @return array<string, list<string>>
      */
@@ -54,13 +57,7 @@ final class RecordProjectExportPathRequest extends FormRequest
      */
     public function folderKey(): string|null
     {
-        $key = $this->string('folder_key')->value();
-
-        if ($key === '') {
-            return null;
-        }
-
-        return $key;
+        return $this->optionalString('folder_key');
     }
 
     /**
@@ -68,12 +65,6 @@ final class RecordProjectExportPathRequest extends FormRequest
      */
     public function hostMachineName(): string|null
     {
-        $name = $this->string('machine')->trim()->value();
-
-        if ($name === '') {
-            return null;
-        }
-
-        return $name;
+        return $this->optionalString('machine');
     }
 }

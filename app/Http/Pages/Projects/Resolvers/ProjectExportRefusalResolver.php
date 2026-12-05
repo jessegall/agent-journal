@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Projects\Project\ProjectExportCatalogue;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Place;
+use Illuminate\Container\Attributes\Config;
 
 /**
  * Why the updater last refused the folders the owner asked for, or nothing while it binds every one.
@@ -14,10 +17,16 @@ use App\Projects\Project\ProjectExportCatalogue;
  */
 final class ProjectExportRefusalResolver extends Resolver
 {
-    public function __construct(private readonly ProjectExportCatalogue $catalogue) {}
+    public function __construct(
+        private readonly Files $files,
+        #[Config('project-exports.refusal')]
+        private readonly string $refusal,
+    ) {}
 
     public function resolve(): string|null
     {
-        return $this->catalogue->refusal()->getOrElse(null);
+        $path = FilePath::in(Place::Project, $this->refusal);
+
+        return $this->files->readWhenPresent($path)->getOrElse(null);
     }
 }

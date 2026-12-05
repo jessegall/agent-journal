@@ -6,7 +6,7 @@ namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\Commands\AskProjectExport\AskProjectExportCommand;
+use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
@@ -20,7 +20,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     public function __construct(private ProjectExportCatalogue $exports) {}
 
     /**
-     * @return Generator<int, AskProjectExportCommand, mixed, string>
+     * @return Generator<int, RequestProjectExportCommand, mixed, string>
      *
      * @throws ProjectFolderRefused when the request ended or reported nothing
      */
@@ -36,7 +36,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $path = (string) $attempt->reported_path;
         $exportId = $this->exports->freeIdFor($path);
 
-        yield new AskProjectExportCommand($exportId, $path);
+        yield new RequestProjectExportCommand($exportId, $path);
 
         $attempt->confirm($exportId);
 

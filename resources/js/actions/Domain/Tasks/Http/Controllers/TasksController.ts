@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::index
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:17
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:20
 * @route '/tasks'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::index
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:17
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:20
 * @route '/tasks'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::index
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:17
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:20
 * @route '/tasks'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::index
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:17
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:20
 * @route '/tasks'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::index
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:17
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:20
 * @route '/tasks'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::index
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:17
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:20
 * @route '/tasks'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Tasks\Http\Controllers\TasksController::index
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:17
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:20
 * @route '/tasks'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,26 +81,26 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::waits
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:25
 * @route '/tasks/{task}'
 */
-const taska9210b42b2fb5ac9933186a51e3242ee = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: taska9210b42b2fb5ac9933186a51e3242ee.url(args, options),
+export const waits = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: waits.url(args, options),
     method: 'get',
 })
 
-taska9210b42b2fb5ac9933186a51e3242ee.definition = {
+waits.definition = {
     methods: ["get","head"],
     url: '/tasks/{task}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::waits
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:25
 * @route '/tasks/{task}'
 */
-taska9210b42b2fb5ac9933186a51e3242ee.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+waits.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { task: args }
     }
@@ -117,58 +117,58 @@ taska9210b42b2fb5ac9933186a51e3242ee.url = (args: { task: string | number } | [t
         task: args.task,
     }
 
-    return taska9210b42b2fb5ac9933186a51e3242ee.definition.url
+    return waits.definition.url
             .replace('{task}', parsedArgs.task.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::waits
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:25
 * @route '/tasks/{task}'
 */
-taska9210b42b2fb5ac9933186a51e3242ee.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: taska9210b42b2fb5ac9933186a51e3242ee.url(args, options),
+waits.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: waits.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::waits
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:25
 * @route '/tasks/{task}'
 */
-taska9210b42b2fb5ac9933186a51e3242ee.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: taska9210b42b2fb5ac9933186a51e3242ee.url(args, options),
+waits.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: waits.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::waits
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:25
 * @route '/tasks/{task}'
 */
-const taska9210b42b2fb5ac9933186a51e3242eeForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: taska9210b42b2fb5ac9933186a51e3242ee.url(args, options),
+const waitsForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: waits.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::waits
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:25
 * @route '/tasks/{task}'
 */
-taska9210b42b2fb5ac9933186a51e3242eeForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: taska9210b42b2fb5ac9933186a51e3242ee.url(args, options),
+waitsForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: waits.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::waits
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:25
 * @route '/tasks/{task}'
 */
-taska9210b42b2fb5ac9933186a51e3242eeForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: taska9210b42b2fb5ac9933186a51e3242ee.url(args, {
+waitsForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: waits.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -177,32 +177,36 @@ taska9210b42b2fb5ac9933186a51e3242eeForm.head = (args: { task: string | number }
     method: 'get',
 })
 
-taska9210b42b2fb5ac9933186a51e3242ee.form = taska9210b42b2fb5ac9933186a51e3242eeForm
+waits.form = waitsForm
+
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/{tab}'
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
+* @route '/tasks/{task}/logs'
 */
-const task69eedbcc8afe1b5faa92c147a3f941c0 = (args: { task: string | number, tab: string | number } | [task: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: task69eedbcc8afe1b5faa92c147a3f941c0.url(args, options),
+const logsdb068c726963772d4bcc047a59002d37 = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: logsdb068c726963772d4bcc047a59002d37.url(args, options),
     method: 'get',
 })
 
-task69eedbcc8afe1b5faa92c147a3f941c0.definition = {
+logsdb068c726963772d4bcc047a59002d37.definition = {
     methods: ["get","head"],
-    url: '/tasks/{task}/{tab}',
+    url: '/tasks/{task}/logs',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/{tab}'
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
+* @route '/tasks/{task}/logs'
 */
-task69eedbcc8afe1b5faa92c147a3f941c0.url = (args: { task: string | number, tab: string | number } | [task: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+logsdb068c726963772d4bcc047a59002d37.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
     if (Array.isArray(args)) {
         args = {
             task: args[0],
-            tab: args[1],
         }
     }
 
@@ -210,62 +214,60 @@ task69eedbcc8afe1b5faa92c147a3f941c0.url = (args: { task: string | number, tab: 
 
     const parsedArgs = {
         task: args.task,
-        tab: args.tab,
     }
 
-    return task69eedbcc8afe1b5faa92c147a3f941c0.definition.url
+    return logsdb068c726963772d4bcc047a59002d37.definition.url
             .replace('{task}', parsedArgs.task.toString())
-            .replace('{tab}', parsedArgs.tab.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/{tab}'
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
+* @route '/tasks/{task}/logs'
 */
-task69eedbcc8afe1b5faa92c147a3f941c0.get = (args: { task: string | number, tab: string | number } | [task: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: task69eedbcc8afe1b5faa92c147a3f941c0.url(args, options),
+logsdb068c726963772d4bcc047a59002d37.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: logsdb068c726963772d4bcc047a59002d37.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/{tab}'
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
+* @route '/tasks/{task}/logs'
 */
-task69eedbcc8afe1b5faa92c147a3f941c0.head = (args: { task: string | number, tab: string | number } | [task: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: task69eedbcc8afe1b5faa92c147a3f941c0.url(args, options),
+logsdb068c726963772d4bcc047a59002d37.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: logsdb068c726963772d4bcc047a59002d37.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/{tab}'
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
+* @route '/tasks/{task}/logs'
 */
-const task69eedbcc8afe1b5faa92c147a3f941c0Form = (args: { task: string | number, tab: string | number } | [task: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task69eedbcc8afe1b5faa92c147a3f941c0.url(args, options),
+const logsdb068c726963772d4bcc047a59002d37Form = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: logsdb068c726963772d4bcc047a59002d37.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/{tab}'
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
+* @route '/tasks/{task}/logs'
 */
-task69eedbcc8afe1b5faa92c147a3f941c0Form.get = (args: { task: string | number, tab: string | number } | [task: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task69eedbcc8afe1b5faa92c147a3f941c0.url(args, options),
+logsdb068c726963772d4bcc047a59002d37Form.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: logsdb068c726963772d4bcc047a59002d37.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/{tab}'
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
+* @route '/tasks/{task}/logs'
 */
-task69eedbcc8afe1b5faa92c147a3f941c0Form.head = (args: { task: string | number, tab: string | number } | [task: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task69eedbcc8afe1b5faa92c147a3f941c0.url(args, {
+logsdb068c726963772d4bcc047a59002d37Form.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: logsdb068c726963772d4bcc047a59002d37.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -274,125 +276,28 @@ task69eedbcc8afe1b5faa92c147a3f941c0Form.head = (args: { task: string | number, 
     method: 'get',
 })
 
-task69eedbcc8afe1b5faa92c147a3f941c0.form = task69eedbcc8afe1b5faa92c147a3f941c0Form
+logsdb068c726963772d4bcc047a59002d37.form = logsdb068c726963772d4bcc047a59002d37Form
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/brief/{excerpt}'
-*/
-const task085023fbe97ecbba6832ed2c2eba5aed = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: task085023fbe97ecbba6832ed2c2eba5aed.url(args, options),
-    method: 'get',
-})
-
-task085023fbe97ecbba6832ed2c2eba5aed.definition = {
-    methods: ["get","head"],
-    url: '/tasks/{task}/brief/{excerpt}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/brief/{excerpt}'
-*/
-task085023fbe97ecbba6832ed2c2eba5aed.url = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions) => {
-    if (Array.isArray(args)) {
-        args = {
-            task: args[0],
-            excerpt: args[1],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        task: args.task,
-        excerpt: args.excerpt,
-    }
-
-    return task085023fbe97ecbba6832ed2c2eba5aed.definition.url
-            .replace('{task}', parsedArgs.task.toString())
-            .replace('{excerpt}', parsedArgs.excerpt.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/brief/{excerpt}'
-*/
-task085023fbe97ecbba6832ed2c2eba5aed.get = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: task085023fbe97ecbba6832ed2c2eba5aed.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/brief/{excerpt}'
-*/
-task085023fbe97ecbba6832ed2c2eba5aed.head = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: task085023fbe97ecbba6832ed2c2eba5aed.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/brief/{excerpt}'
-*/
-const task085023fbe97ecbba6832ed2c2eba5aedForm = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task085023fbe97ecbba6832ed2c2eba5aed.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/brief/{excerpt}'
-*/
-task085023fbe97ecbba6832ed2c2eba5aedForm.get = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task085023fbe97ecbba6832ed2c2eba5aed.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
-* @route '/tasks/{task}/brief/{excerpt}'
-*/
-task085023fbe97ecbba6832ed2c2eba5aedForm.head = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task085023fbe97ecbba6832ed2c2eba5aed.url(args, {
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
-})
-
-task085023fbe97ecbba6832ed2c2eba5aed.form = task085023fbe97ecbba6832ed2c2eba5aedForm
-/**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
 * @route '/tasks/{task}/logs/{entry}'
 */
-const task9e4a5d70bdb4c3726ee515276c6b409f = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: task9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
+const logs9e4a5d70bdb4c3726ee515276c6b409f = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: logs9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
     method: 'get',
 })
 
-task9e4a5d70bdb4c3726ee515276c6b409f.definition = {
+logs9e4a5d70bdb4c3726ee515276c6b409f.definition = {
     methods: ["get","head"],
     url: '/tasks/{task}/logs/{entry}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
 * @route '/tasks/{task}/logs/{entry}'
 */
-task9e4a5d70bdb4c3726ee515276c6b409f.url = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions) => {
+logs9e4a5d70bdb4c3726ee515276c6b409f.url = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             task: args[0],
@@ -407,59 +312,59 @@ task9e4a5d70bdb4c3726ee515276c6b409f.url = (args: { task: string | number, entry
         entry: args.entry,
     }
 
-    return task9e4a5d70bdb4c3726ee515276c6b409f.definition.url
+    return logs9e4a5d70bdb4c3726ee515276c6b409f.definition.url
             .replace('{task}', parsedArgs.task.toString())
             .replace('{entry}', parsedArgs.entry.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
 * @route '/tasks/{task}/logs/{entry}'
 */
-task9e4a5d70bdb4c3726ee515276c6b409f.get = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: task9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
+logs9e4a5d70bdb4c3726ee515276c6b409f.get = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: logs9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
 * @route '/tasks/{task}/logs/{entry}'
 */
-task9e4a5d70bdb4c3726ee515276c6b409f.head = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: task9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
+logs9e4a5d70bdb4c3726ee515276c6b409f.head = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: logs9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
 * @route '/tasks/{task}/logs/{entry}'
 */
-const task9e4a5d70bdb4c3726ee515276c6b409fForm = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
+const logs9e4a5d70bdb4c3726ee515276c6b409fForm = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: logs9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
 * @route '/tasks/{task}/logs/{entry}'
 */
-task9e4a5d70bdb4c3726ee515276c6b409fForm.get = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
+logs9e4a5d70bdb4c3726ee515276c6b409fForm.get = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: logs9e4a5d70bdb4c3726ee515276c6b409f.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\TasksController::task
-* @see domain/Tasks/src/Http/Controllers/TasksController.php:22
+* @see \Domain\Tasks\Http\Controllers\TasksController::logs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:30
 * @route '/tasks/{task}/logs/{entry}'
 */
-task9e4a5d70bdb4c3726ee515276c6b409fForm.head = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: task9e4a5d70bdb4c3726ee515276c6b409f.url(args, {
+logs9e4a5d70bdb4c3726ee515276c6b409fForm.head = (args: { task: string | number, entry: string | number } | [task: string | number, entry: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: logs9e4a5d70bdb4c3726ee515276c6b409f.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -468,21 +373,414 @@ task9e4a5d70bdb4c3726ee515276c6b409fForm.head = (args: { task: string | number, 
     method: 'get',
 })
 
-task9e4a5d70bdb4c3726ee515276c6b409f.form = task9e4a5d70bdb4c3726ee515276c6b409fForm
+logs9e4a5d70bdb4c3726ee515276c6b409f.form = logs9e4a5d70bdb4c3726ee515276c6b409fForm
 
 /**
-* Multiple routes resolve to \Domain\Tasks\Http\Controllers\TasksController::task, so this export is a
+* Multiple routes resolve to \Domain\Tasks\Http\Controllers\TasksController::logs, so this export is a
 * dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `task['<key>'](...)`, or import the route by name from your
+* Call a specific route with `logs['<key>'](...)`, or import the route by name from your
 * generated `routes/` directory.
 */
-export const task = {
-    '/tasks/{task}': taska9210b42b2fb5ac9933186a51e3242ee,
-    '/tasks/{task}/{tab}': task69eedbcc8afe1b5faa92c147a3f941c0,
-    '/tasks/{task}/brief/{excerpt}': task085023fbe97ecbba6832ed2c2eba5aed,
-    '/tasks/{task}/logs/{entry}': task9e4a5d70bdb4c3726ee515276c6b409f,
+export const logs = {
+    '/tasks/{task}/logs': logsdb068c726963772d4bcc047a59002d37,
+    '/tasks/{task}/logs/{entry}': logs9e4a5d70bdb4c3726ee515276c6b409f,
 }
 
-const TasksController = { index, task }
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::proofs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:35
+* @route '/tasks/{task}/proofs'
+*/
+export const proofs = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: proofs.url(args, options),
+    method: 'get',
+})
+
+proofs.definition = {
+    methods: ["get","head"],
+    url: '/tasks/{task}/proofs',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::proofs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:35
+* @route '/tasks/{task}/proofs'
+*/
+proofs.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return proofs.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::proofs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:35
+* @route '/tasks/{task}/proofs'
+*/
+proofs.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: proofs.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::proofs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:35
+* @route '/tasks/{task}/proofs'
+*/
+proofs.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: proofs.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::proofs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:35
+* @route '/tasks/{task}/proofs'
+*/
+const proofsForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: proofs.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::proofs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:35
+* @route '/tasks/{task}/proofs'
+*/
+proofsForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: proofs.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::proofs
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:35
+* @route '/tasks/{task}/proofs'
+*/
+proofsForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: proofs.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+proofs.form = proofsForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::comments
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:40
+* @route '/tasks/{task}/comments'
+*/
+export const comments = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: comments.url(args, options),
+    method: 'get',
+})
+
+comments.definition = {
+    methods: ["get","head"],
+    url: '/tasks/{task}/comments',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::comments
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:40
+* @route '/tasks/{task}/comments'
+*/
+comments.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return comments.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::comments
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:40
+* @route '/tasks/{task}/comments'
+*/
+comments.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: comments.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::comments
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:40
+* @route '/tasks/{task}/comments'
+*/
+comments.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: comments.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::comments
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:40
+* @route '/tasks/{task}/comments'
+*/
+const commentsForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: comments.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::comments
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:40
+* @route '/tasks/{task}/comments'
+*/
+commentsForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: comments.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::comments
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:40
+* @route '/tasks/{task}/comments'
+*/
+commentsForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: comments.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+comments.form = commentsForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::brief
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:45
+* @route '/tasks/{task}/brief'
+*/
+export const brief = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: brief.url(args, options),
+    method: 'get',
+})
+
+brief.definition = {
+    methods: ["get","head"],
+    url: '/tasks/{task}/brief',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::brief
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:45
+* @route '/tasks/{task}/brief'
+*/
+brief.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return brief.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::brief
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:45
+* @route '/tasks/{task}/brief'
+*/
+brief.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: brief.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::brief
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:45
+* @route '/tasks/{task}/brief'
+*/
+brief.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: brief.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::brief
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:45
+* @route '/tasks/{task}/brief'
+*/
+const briefForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: brief.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::brief
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:45
+* @route '/tasks/{task}/brief'
+*/
+briefForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: brief.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::brief
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:45
+* @route '/tasks/{task}/brief'
+*/
+briefForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: brief.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+brief.form = briefForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::briefExcerpt
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:50
+* @route '/tasks/{task}/brief/{excerpt}'
+*/
+export const briefExcerpt = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: briefExcerpt.url(args, options),
+    method: 'get',
+})
+
+briefExcerpt.definition = {
+    methods: ["get","head"],
+    url: '/tasks/{task}/brief/{excerpt}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::briefExcerpt
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:50
+* @route '/tasks/{task}/brief/{excerpt}'
+*/
+briefExcerpt.url = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+            excerpt: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+        excerpt: args.excerpt,
+    }
+
+    return briefExcerpt.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace('{excerpt}', parsedArgs.excerpt.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::briefExcerpt
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:50
+* @route '/tasks/{task}/brief/{excerpt}'
+*/
+briefExcerpt.get = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: briefExcerpt.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::briefExcerpt
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:50
+* @route '/tasks/{task}/brief/{excerpt}'
+*/
+briefExcerpt.head = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: briefExcerpt.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::briefExcerpt
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:50
+* @route '/tasks/{task}/brief/{excerpt}'
+*/
+const briefExcerptForm = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: briefExcerpt.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::briefExcerpt
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:50
+* @route '/tasks/{task}/brief/{excerpt}'
+*/
+briefExcerptForm.get = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: briefExcerpt.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::briefExcerpt
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:50
+* @route '/tasks/{task}/brief/{excerpt}'
+*/
+briefExcerptForm.head = (args: { task: string | number, excerpt: string | number } | [task: string | number, excerpt: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: briefExcerpt.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+briefExcerpt.form = briefExcerptForm
+
+const TasksController = { index, waits, logs, proofs, comments, brief, briefExcerpt }
 
 export default TasksController

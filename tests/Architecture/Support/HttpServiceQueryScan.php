@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * An HTTP class other than a resolver or a loader that asks a service for a value with something read from the request
+ * or the route, such as an id, and uses what comes back: that lookup is a resolver, which reads the request itself.
+ * A service called for a job, whose answer is not used, passes, and so does a command the request builds (command()).
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class HttpServiceQueryScan implements FileScan
+{
+    /**
+     * Where the classes a service may not be are: the HTTP layer's own pieces, the framework and the command bus.
+     */
+    private const string NO_SERVICE
+        = '#(^|\\\\)Http\\\\|^Illuminate\\\\|^Inertia\\\\|^Spatie\\\\|Bus\\b|\\\\Models\\\\#';
+
+    public function key(): string
+    {
+        return 'http-service-queries-2';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        if (! str_contains($file->path, '/Http/') || str_contains($file->path, '/Http/Loaders/')) {
+            return [];
+        }
+
+        $finder = new NodeFinder();
+        $results = [];
+
+        foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
+            if (self::isResolver($class)) {
+                continue;
+            }
+
+            $types = self::dependencyTypesOf($class);
+            $requests = array_keys(array_filter($types, self::isRequestType(...)));
+            $services = array_keys(array_filter($types, self::isServiceType(...)));
+            $statementCalls = array_map(spl_object_id(...), self::statementCallsOf($class));
+
+            foreach ($finder->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+                $isUsed = ! in_array(spl_object_id($call), $statementCalls, true);
+                $service = self::receiverName($call->var);
+
+                if ($isUsed && in_array($service, $services, true) && self::passesARequestValue($call, $requests)) {
+                    $type = $types[$service];
+                    $fault = "asks {$type} for a value read from the request: read it in a resolver";
+                    $results[] = ['line' => $call->getStartLine(), 'fault' => $fault];
+                }
+            }
+        }
+
+        return $results;
+    }
+
+    private static function isResolver(Class_ $class): bool
+    {
+        return $class->extends?->getLast() === 'Resolver' || str_ends_with((string) $class->name, 'Resolver');
+    }
+
+    /**
+     * The class type of every property and parameter the class holds, by its name.
+     *
+     * @return array<string, string>
+     */
+    private static function dependencyTypesOf(Class_ $class): array
+    {
+        $finder = new NodeFinder();
+        $types = [];
+
+        foreach ($finder->findInstanceOf($class->stmts, Param::class) as $param) {
+            if ($param->type instanceof Name && $param->var instanceof Variable && is_string($param->var->name)) {
+                $types[$param->var->name] = $param->type->toString();
+            }
+        }
+
+        foreach ($finder->findInstanceOf($class->stmts, Property::class) as $property) {
+            if ($property->type instanceof Name) {
+                $types[$property->props[0]->name->toString()] = $property->type->toString();
+            }
+        }
+
+        return $types;
+    }
+
+    private static function isRequestType(string $type): bool
+    {
+        return str_ends_with($type, 'Request');
+    }
+
+    private static function isServiceType(string $type): bool
+    {
+        return ! self::isRequestType($type) && preg_match(self::NO_SERVICE, $type) !== 1;
+    }
+
+    /**
+     * The calls that are a statement of their own, whose answer nothing uses.
+     *
+     * @return list<Expr>
+     */
+    private static function statementCallsOf(Class_ $class): array
+    {
+        $statements = new NodeFinder()->findInstanceOf($class->stmts, Expression::class);
+
+        return array_values(array_map(fn (Expression $statement): Expr => $statement->expr, $statements));
+    }
+
+    /**
+     * The name a call is made on: a property of the class or a variable.
+     */
+    private static function receiverName(Expr $receiver): string
+    {
+        $isOwnProperty = $receiver instanceof PropertyFetch && $receiver->var instanceof Variable
+            && $receiver->var->name === 'this';
+
+        if ($isOwnProperty && $receiver->name instanceof Identifier) {
+            return $receiver->name->toString();
+        }
+
+        return $receiver instanceof Variable && is_string($receiver->name) ? $receiver->name : '';
+    }
+
+    /**
+     * Whether an argument of the call reads the request, outside a command or value the call is given whole.
+     *
+     * @param  list<string>  $requests
+     */
+    private static function passesARequestValue(MethodCall $call, array $requests): bool
+    {
+        if ($call->isFirstClassCallable()) {
+            return false;
+        }
+
+        foreach ($call->getArgs() as $argument) {
+            $builtWhole = new NodeFinder()->findInstanceOf($argument->value, New_::class) !== [];
+
+            if (self::readsTheRequest($argument->value, $requests) && ! $builtWhole) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a value calls a method of the request anywhere inside it.
+     *
+     * @param  list<string>  $requests
+     */
+    private static function readsTheRequest(Expr $value, array $requests): bool
+    {
+        foreach (new NodeFinder()->findInstanceOf($value, MethodCall::class) as $call) {
+            $buildsCommand = $call->name instanceof Identifier && $call->name->toString() === 'command';
+
+            if (! $buildsCommand && in_array(self::receiverName($call->var), $requests, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

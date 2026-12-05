@@ -20,9 +20,9 @@ final class PendingSkillReads extends Data
         public readonly array $reads = [],
     ) {}
 
-    public function holds(string $ask): bool
+    public function holds(string $request): bool
     {
-        return array_any($this->reads, fn (PendingSkillRead $read) => $read->ask === $ask);
+        return array_any($this->reads, fn (PendingSkillRead $read) => $read->request === $request);
     }
 
     public function adding(PendingSkillRead $read): self
@@ -55,7 +55,7 @@ final class PendingSkillReads extends Data
             fn (PendingSkillRead $read) => $read->isRepliedBy($skillKey, $atMicroseconds),
         );
 
-        return array_values(array_map(fn (PendingSkillRead $read) => $read->ask, $replied));
+        return array_values(array_map(fn (PendingSkillRead $read) => $read->request, $replied));
     }
 
     /**

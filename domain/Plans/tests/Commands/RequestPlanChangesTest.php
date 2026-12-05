@@ -49,7 +49,7 @@ final class RequestPlanChangesTest extends TestCase
         $this->journal->run(new RequestPlanReviewCommand($this->plan->id, [$this->journal->actorCalled('Owner')]));
     }
 
-    public function test_changes_asked_for_keep_the_reason_and_plan_the_plan_again(): void
+    public function test_changes_requested_for_keep_the_reason_and_plan_the_plan_again(): void
     {
         $key = (string) Str::uuid();
 

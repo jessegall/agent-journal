@@ -23,7 +23,7 @@ use App\Agents\Inputs\ToolRequested;
  */
 final class ScriptedState extends AgentState implements FinishingState
 {
-    public int $askedCount = 0;
+    public int $requestedCount = 0;
 
     /**
      * The decision it answers every hook with; a restored one passes every hook on.
@@ -96,7 +96,7 @@ final class ScriptedState extends AgentState implements FinishingState
 
     private function reply(): Decision
     {
-        $this->askedCount++;
+        $this->requestedCount++;
 
         return $this->decision ?? Decision::delegate();
     }

@@ -8,6 +8,7 @@ use ReflectionClass;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FrontendLayout;
+use Tests\Architecture\Support\PageComponentFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -43,8 +44,29 @@ final class PageOwnersTest extends TestCase
     {
         return array_map(
             fn (string $file) => str_starts_with($file, '/') ? substr((string) realpath($file), strlen(base_path()) + 1) : $file,
-            $this->controllerPageFiles(),
+            [...$this->controllerPageFiles(), ...$this->pageObjectFiles()],
         );
+    }
+
+    /**
+     * The file of each page a page object renders by its COMPONENT constant, and of each component it hands on to draw a
+     * part of the page.
+     *
+     * @return list<string>
+     */
+    private function pageObjectFiles(): array
+    {
+        $finder = $this->app->make('inertia.view-finder');
+        $folders = [app_path('Http/Pages'), ...DomainFiles::domainCode()];
+        $files = [];
+
+        foreach (ScanCache::findingsInFolders(new PageComponentFiles(), $folders) as $results) {
+            foreach ($results as $result) {
+                $files[] = $result['page'] === '' ? $result['component'] : $finder->entry($result['page']);
+            }
+        }
+
+        return array_values(array_filter($files, is_file(...)));
     }
 
     /**

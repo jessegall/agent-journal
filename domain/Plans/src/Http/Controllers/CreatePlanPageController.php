@@ -6,9 +6,9 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Projects\Contracts\ProjectDestination;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Http\Requests\CreatePlanRequest;
+use Domain\Plans\Http\Resolvers\PlanProjectResolver;
 use Domain\Plans\Models\Plan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -22,16 +22,16 @@ final readonly class CreatePlanPageController
     public function __invoke(
         CreatePlanRequest $request,
         CommandBus $commands,
-        ProjectDestination $destination,
+        PlanProjectResolver $project,
         Redirector $redirect,
     ): RedirectResponse {
-        $project = $destination->projectFor($request->chosenProject());
+        $projectId = $project->resolve();
 
         $id = $commands->run(new CreatePlanCommand(
             $request->title(),
             $request->brief(),
             $request->type(),
-            $project,
+            $projectId,
         ));
 
         return $redirect->to(route('plans.plan', ['plan' => Plan::query()->findOrFail($id)->number], false), 303);

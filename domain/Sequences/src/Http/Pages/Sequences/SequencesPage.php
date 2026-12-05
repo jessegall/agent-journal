@@ -13,9 +13,9 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use Domain\Sequences\Data\SequenceEditorPartData;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\RunListOfferResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanDraftResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceCanReadRunsResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDetailResolver;
-use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDraftOfferResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceEditorResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceIdResolver;
 use Domain\Sequences\Http\View\SequenceDetail;
@@ -47,9 +47,9 @@ final class SequencesPage extends ListPage
         public readonly SequenceDetail|Optional $chosen,
         #[Resolver(SequenceEditorResolver::class)]
         public readonly SequenceEditorPartData|Optional $editor,
-        #[Hidden, Resolver(SequenceDraftOfferResolver::class)]
+        #[Hidden, Resolver(SequenceCanDraftResolver::class)]
         public readonly bool $canDraft,
-        #[Hidden, Resolver(RunListOfferResolver::class)]
+        #[Hidden, Resolver(SequenceCanReadRunsResolver::class)]
         public readonly bool $canReadRuns,
         #[Ulid]
         #[Hidden, Resolver(SequenceIdResolver::class)]

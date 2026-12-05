@@ -4,43 +4,56 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agents;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteValue;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Web\TargetFormRequest;
+use App\Support\NumberedPage;
 
 /**
  * A visit to the Agents page, which may name the agent read beside the list.
  */
-final class AgentsRequest extends FormRequest
+final class AgentsRequest extends TargetFormRequest
 {
-    use ReadsRouteValue;
+    /**
+     * The most records a record tab of the agent sends at a time.
+     */
+    public const int RECORDS_PER_PAGE = 25;
+
+    protected function targetParameter(): string
+    {
+        return 'agent';
+    }
 
     /**
      * @return array<string, list<string>>
      */
     public function rules(): array
     {
-        return [];
-    }
-
-    public function isShowingOne(): bool
-    {
-        return $this->hasRouteValue('agent');
-    }
-
-    public function shownAgentId(): string
-    {
-        return $this->routeText('agent');
+        return [
+            'search' => [
+                'nullable',
+                'string',
+                'max:200',
+            ],
+            'page' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+        ];
     }
 
     /**
-     * The tab the address opens the agent at, General when it names none.
+     * The words a record tab of the agent searches its list for, none for every record.
      */
-    public function chosenTab(): string
+    public function searchWords(): string
     {
-        if ($this->hasRouteValue('tab')) {
-            return $this->routeText('tab');
-        }
+        return $this->string('search')->trim()->toString();
+    }
 
-        return 'general';
+    /**
+     * The page of a record tab's list asked for, the first when none is named.
+     */
+    public function recordPage(): NumberedPage
+    {
+        return new NumberedPage($this->integer('page', 1), self::RECORDS_PER_PAGE);
     }
 }

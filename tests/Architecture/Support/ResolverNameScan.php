@@ -1,0 +1,195 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node\Attribute;
+use PhpParser\Node\ComplexType;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\NullableType;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\Node\UnionType;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * Each page property filled by #[Resolver(...)], with whether the resolver is named for the property's type without
+ * Data, Resource or Dto, or for the property's name, which may open with words of the page's name (owner 52562).
+ *
+ * @implements FileScan<array{line: int, resolver: string, fits: bool, expected: string}>
+ */
+final readonly class ResolverNameScan implements FileScan
+{
+    private const string VALUE_SUFFIX = '/(Data|Resource|Dto)$/';
+
+    /**
+     * The is, has or can that opens a yes-or-no property: its resolver is named for what follows, since a type never
+     * opens with a verb (isSetupRequired by SetupRequiredResolver).
+     */
+    private const string QUESTION_OPENING = '/^(is|has|can)(?=[A-Z])/';
+
+    private const array LAZY_TYPES = ['Lazy', 'ClosureLazy', 'InertiaLazy', 'InertiaDeferred'];
+
+    public function key(): string
+    {
+        return 'resolver-names-6';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        if (! str_contains($file->path, '/Http/')) {
+            return [];
+        }
+
+        $finder = new NodeFinder();
+        $results = [];
+
+        foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $class) {
+            $pageWords = self::pageWordsOf((string) $class->name);
+            $holders = [
+                ...$finder->findInstanceOf($class->stmts, Param::class),
+                ...$finder->findInstanceOf($class->stmts, Property::class),
+            ];
+
+            foreach ($holders as $holder) {
+                $resolver = self::resolverOf($holder);
+
+                if ($resolver !== '') {
+                    $results[] = self::resultOf($holder, $resolver, $pageWords);
+                }
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param  list<string>  $pageWords
+     * @return array{line: int, resolver: string, fits: bool, expected: string}
+     */
+    private static function resultOf(Param|Property $holder, string $resolver, array $pageWords): array
+    {
+        $names = self::fittingNamesOf($holder);
+        $byOwnName = $names[0];
+        $fits = in_array($resolver, $names, true) || self::fitsWithPagePrefix($resolver, $byOwnName, $pageWords);
+
+        $expected = implode(' or ', $names);
+
+        return ['line' => $holder->getStartLine(), 'resolver' => $resolver, 'fits' => $fits, 'expected' => $expected];
+    }
+
+    /**
+     * Whether the resolver is named for the property, opened by words that all come from the page's name.
+     *
+     * @param  list<string>  $pageWords
+     */
+    private static function fitsWithPagePrefix(string $resolver, string $name, array $pageWords): bool
+    {
+        if (! str_ends_with($resolver, $name)) {
+            return false;
+        }
+
+        $prefix = substr($resolver, 0, strlen($resolver) - strlen($name));
+
+        return array_diff(self::wordsOf($prefix), $pageWords) === [];
+    }
+
+    /**
+     * The words of the page's name, each also as one: Accounts on AccountsPage also gives Account.
+     *
+     * @return list<string>
+     */
+    private static function pageWordsOf(string $pageName): array
+    {
+        $words = self::wordsOf($pageName);
+        $singulars = array_map(fn (string $word): string => preg_replace('/s$/', '', $word), $words);
+
+        return array_values(array_unique([...$words, ...$singulars]));
+    }
+
+    /**
+     * The capitalised words a class name is made of.
+     *
+     * @return list<string>
+     */
+    private static function wordsOf(string $name): array
+    {
+        preg_match_all('/[A-Z][a-z0-9]*/', $name, $matches);
+
+        return $matches[0];
+    }
+
+    /**
+     * The short name of the resolver the holder's #[Resolver(...)] names, empty when it has none.
+     */
+    private static function resolverOf(Param|Property $holder): string
+    {
+        foreach ($holder->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $class = self::resolverClassOf($attribute);
+
+                if ($class !== '') {
+                    return $class;
+                }
+            }
+        }
+
+        return '';
+    }
+
+    private static function resolverClassOf(Attribute $attribute): string
+    {
+        $argument = $attribute->args[0]->value ?? null;
+        $isResolver = $attribute->name->getLast() === 'Resolver';
+
+        if (! $isResolver || ! $argument instanceof ClassConstFetch || ! $argument->class instanceof Name) {
+            return '';
+        }
+
+        return $argument->class->getLast();
+    }
+
+    /**
+     * The resolver names that say what the holder holds: from its value type and from its own name.
+     *
+     * @return list<string>
+     */
+    private static function fittingNamesOf(Param|Property $holder): array
+    {
+        $name = $holder instanceof Param ? (string) ($holder->var->name ?? '') : $holder->props[0]->name->toString();
+        $subject = preg_replace(self::QUESTION_OPENING, '', $name) ?? $name;
+        $names = [ucfirst($name).'Resolver', ucfirst($subject).'Resolver'];
+        $type = self::valueTypeOf($holder->type);
+
+        if ($type !== '') {
+            $names[] = preg_replace(self::VALUE_SUFFIX, '', $type).'Resolver';
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * The short name of the class the holder holds, leaving out Lazy and null; empty for a built-in type.
+     */
+    private static function valueTypeOf(Identifier|Name|ComplexType|null $type): string
+    {
+        $types = match (true) {
+            $type instanceof UnionType => $type->types,
+            $type instanceof NullableType => [$type->type],
+            default => [$type],
+        };
+
+        foreach ($types as $candidate) {
+            if ($candidate instanceof Name && ! in_array($candidate->getLast(), self::LAZY_TYPES, true)) {
+                return $candidate->getLast();
+            }
+        }
+
+        return '';
+    }
+}

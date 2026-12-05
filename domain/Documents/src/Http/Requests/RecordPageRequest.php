@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsChosenTab;
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Support\Reads\Dtos\PageSize;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The number of the document or report a record page shows, from its route, and the comment its list goes on after
- * when the page reads its next comments.
+ * What a document or report page asks of the record's comments and text: the comment its list goes on after, a
+ * comment's place, a version's sections and lines.
  */
 final class RecordPageRequest extends FormRequest
 {
-    use ReadsChosenTab;
     use ReadsCommentsPage;
-    use ReadsRouteNumber;
+    use ReadsOptionalInput;
 
     /**
      * @return array<string, list<mixed>>
@@ -66,13 +64,13 @@ final class RecordPageRequest extends FormRequest
      */
     public function commentIdsToLocate(): array
     {
-        $asked = $this->optionalText('commentLocation');
+        $requested = $this->optionalString('commentLocation');
 
-        if ($asked === null) {
+        if ($requested === null) {
             return [];
         }
 
-        return [$asked];
+        return [$requested];
     }
 
     /**
@@ -82,13 +80,13 @@ final class RecordPageRequest extends FormRequest
      */
     public function sectionsVersions(): array
     {
-        $asked = $this->optionalText('sectionsVersion');
+        $requested = $this->optionalString('sectionsVersion');
 
-        if ($asked === null) {
+        if ($requested === null) {
             return [];
         }
 
-        return [$asked];
+        return [$requested];
     }
 
     /**
@@ -116,32 +114,6 @@ final class RecordPageRequest extends FormRequest
         ]];
     }
 
-    public function documentNumber(): int
-    {
-        return $this->routeNumber('document');
-    }
-
-    public function reportNumber(): int
-    {
-        return $this->routeNumber('report');
-    }
-
-    /**
-     * Whether the page's route names a document or a report to read beside the list.
-     */
-    public function isForRecord(): bool
-    {
-        return $this->route('document') !== null || $this->isForReport();
-    }
-
-    /**
-     * Whether the page's route names a report rather than a document.
-     */
-    public function isForReport(): bool
-    {
-        return $this->route('report') !== null;
-    }
-
     private function firstLine(): int
     {
         if (! $this->filled('firstLine')) {
@@ -153,10 +125,6 @@ final class RecordPageRequest extends FormRequest
 
     private function lastLine(): int|null
     {
-        if (! $this->filled('lastLine')) {
-            return null;
-        }
-
-        return $this->integer('lastLine');
+        return $this->optionalInteger('lastLine');
     }
 }

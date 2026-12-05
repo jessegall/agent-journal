@@ -417,7 +417,7 @@ final readonly class ToolArguments implements Arrayable
         return $this->data($name, $type);
     }
 
-    public function optionalText(string $name): string|null
+    public function optionalString(string $name): string|null
     {
         if (($this->arguments[$name] ?? null) === null) {
             return null;

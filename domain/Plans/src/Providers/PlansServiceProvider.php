@@ -13,6 +13,9 @@ use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;
+use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
+use Domain\Plans\Http\Pages\Plans\PlanShowPage;
+use Domain\Plans\Http\Pages\Plans\PlanTasksPage;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Repositories\PlanRepository;
@@ -64,6 +67,7 @@ final class PlansServiceProvider extends ServiceProvider
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
-
+        PlanShowPage::registerChild(PlanTasksPage::class);
+        PlanShowPage::registerChild(PlanGraphPage::class);
     }
 }

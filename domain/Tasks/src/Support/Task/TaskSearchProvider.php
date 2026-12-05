@@ -57,8 +57,8 @@ final readonly class TaskSearchProvider implements SearchProvider
             titleOf: fn (Task $task): string => $task->title,
             hitOf: self::hitOf(...),
             admitsOpen: fn (string $taskId) => $this->access->admitsOpen($query->reader, $taskId),
-            referenceOf: fn (SearchQuery $asked, TieredSearchSource $tasks): SearchResult|null => $this->tiers
-                ->numberedReference($asked, $this->recognizer, $tasks),
+            referenceOf: fn (SearchQuery $requested, TieredSearchSource $tasks): SearchResult|null => $this->tiers
+                ->numberedReference($requested, $this->recognizer, $tasks),
             body: new SearchableBody('brief', self::briefHit(...), self::currentLocation(...)),
         ));
     }

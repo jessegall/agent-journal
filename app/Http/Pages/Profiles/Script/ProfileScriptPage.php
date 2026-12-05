@@ -14,7 +14,7 @@ use App\Http\Pages\Profiles\Script\Resolvers\ScriptEditorConversationResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptEditorPanelLabelResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptEditorPanelResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesResolver;
-use App\Http\Pages\Profiles\Script\Resolvers\ScriptProfileKeyResolver;
+use App\Http\Pages\Profiles\Script\Resolvers\ScriptProfileResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoicesResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptTestPanelResolver;
 use App\Profiles\Data\ProfileScriptData;
@@ -70,7 +70,7 @@ final class ProfileScriptPage extends PageObject
      * @param  Lazy|list<ScriptExample>  $examples
      */
     public function __construct(
-        #[Resolver(ScriptProfileKeyResolver::class)]
+        #[Resolver(ScriptProfileResolver::class)]
         public readonly string $profile,
         #[Resolver(ProfileScriptResolver::class)]
         public readonly Lazy|ProfileScriptData $script,

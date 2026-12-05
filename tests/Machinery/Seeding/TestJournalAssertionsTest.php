@@ -97,7 +97,7 @@ final class TestJournalAssertionsTest extends TestCase
         $this->journal->assertJournal(fn (Assert $journal) => $journal->has('agents.Writer'));
     }
 
-    public function test_a_fact_is_read_only_when_it_is_asked_for(): void
+    public function test_a_fact_is_read_only_when_it_is_requested_for(): void
     {
         $queries = $this->journal->queriesDuring(
             fn () => $this->journal->assertJournal(fn (Assert $journal) => $journal

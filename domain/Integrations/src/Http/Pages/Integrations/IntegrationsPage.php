@@ -15,7 +15,7 @@ use Domain\Integrations\Data\GithubConnectionData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubAccountResolver;
 use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubConnectionResolver;
-use Domain\Integrations\Http\Pages\Integrations\Resolvers\GithubRepositoriesResolver;
+use Domain\Integrations\Http\Pages\Integrations\Resolvers\RepositoryPageResolver;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -38,7 +38,7 @@ final class IntegrationsPage extends ListPage
     public function __construct(
         #[Resolver(GithubConnectionResolver::class)]
         public readonly GithubConnectionData|Optional $github,
-        #[Resolver(GithubRepositoriesResolver::class)]
+        #[Resolver(RepositoryPageResolver::class)]
         public readonly Lazy|RepositoryPageData|Optional $repositories,
         #[Hidden, FromContainer(IntegrationsRequest::class)]
         public readonly IntegrationsRequest $request,

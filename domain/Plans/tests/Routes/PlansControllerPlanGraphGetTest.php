@@ -28,10 +28,10 @@ final class PlansControllerPlanGraphGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.plan-graph', ['plan' => $plan->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.tab', 'graph')
-                ->where('reader.graph.returnAddress', route('plans.plan-graph', ['plan' => $plan->number], false))
-                ->has('reader.graph.nodes')
-                ->missing('reader.outline')
+                ->where('tab', 'graph')
+                ->where('graph.returnAddress', route('plans.plan-graph', ['plan' => $plan->number], false))
+                ->has('graph.nodes')
+                ->missing('outline')
                 ->etc());
     }
 

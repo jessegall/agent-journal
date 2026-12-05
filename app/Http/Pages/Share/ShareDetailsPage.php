@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Share;
+
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ChildPages\Contracts\ChildPage;
+use App\Http\Pages\Share\Resolvers\ShareDetailsResolver;
+use App\Http\View\Sharing\ShareDetailsView;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A share at its Share tab, the share's own address: its state, record, gateway, end and members.
+ */
+#[TypeScript]
+final class ShareDetailsPage extends SharePage implements ChildPage
+{
+    public const string ROUTE = 'sharing.share';
+
+    #[Resolver(ShareDetailsResolver::class)]
+    public ShareDetailsView $details;
+
+    public static function key(): string
+    {
+        return 'share';
+    }
+
+    public static function label(): string
+    {
+        return 'Share';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    public static function position(): int
+    {
+        return 0;
+    }
+
+    public static function countFor(string $targetId): Optional
+    {
+        return Optional::create();
+    }
+}

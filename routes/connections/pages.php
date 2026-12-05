@@ -31,7 +31,7 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('connections.projects')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('connections/projects/{project}', [ProjectsController::class, 'index'])
+    Route::get('connections/projects/{project}', [ProjectsController::class, 'project'])
         ->name('connections.project')
         ->whereUlid('project')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class)

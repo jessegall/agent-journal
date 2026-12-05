@@ -5,7 +5,7 @@ set -eu
 
 main() {
     managed=${PROJECT_EXPORTS_MANAGED:-project-exports/managed.list}
-    asked=${PROJECT_EXPORTS_LIST:-project-exports/asked.list}
+    requested=${PROJECT_EXPORTS_LIST:-project-exports/asked.list}
     root=${PROJECT_CHECKOUTS_ROOT:-$(pwd -P)/project-checkouts}
     [ -f "$managed" ] || return 0
     ids=$(read_ids "$managed")
@@ -13,7 +13,7 @@ main() {
     make_root "$root"
     for id in $ids; do
         make_checkout "$root/$id"
-        list_checkout "$asked" "$id" "$root/$id"
+        list_checkout "$requested" "$id" "$root/$id"
     done
 }
 

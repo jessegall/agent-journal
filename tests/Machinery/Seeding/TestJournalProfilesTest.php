@@ -40,7 +40,7 @@ final class TestJournalProfilesTest extends TestCase
         $this->journal->owner();
     }
 
-    public function test_the_built_in_profiles_are_installed_only_when_asked(): void
+    public function test_the_built_in_profiles_are_installed_only_when_requested(): void
     {
         $main = ProfileKey::fromString('agent');
         $this->assertThrows(fn () => $this->journal->assertProfileActive($main));

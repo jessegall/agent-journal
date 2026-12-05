@@ -122,7 +122,7 @@ final readonly class RecordSearch implements RecordSearchContract
 
         if ($recognizing !== []) {
             $source = reset($recognizing);
-            $this->ask($reader, $progress, $source, $deadline, $meter, $fresh);
+            $this->request($reader, $progress, $source, $deadline, $meter, $fresh);
             $direct = $this->directHit($reader, $progress->sources[$source->qualifiedKey], $source, $fresh);
 
             if ($direct !== null) {
@@ -205,7 +205,7 @@ final readonly class RecordSearch implements RecordSearchContract
         $batchLimit = max(self::BATCH_LIMIT, self::BATCHES_PER_SOURCE * count($progress->sources));
 
         while (true) {
-            $asked = 0;
+            $requested = 0;
 
             foreach ($progress->sources as $key => $source) {
                 if (! $source->awaitsRefill() || $batches >= $batchLimit || ! self::hasTime($deadline)) {
@@ -213,9 +213,9 @@ final readonly class RecordSearch implements RecordSearchContract
                 }
 
                 $batches++;
-                $asked++;
+                $requested++;
 
-                if ($this->ask($reader, $progress, $sources[$key], $deadline, $meter, $fresh)) {
+                if ($this->request($reader, $progress, $sources[$key], $deadline, $meter, $fresh)) {
                     $source->stalls = 0;
 
                     continue;
@@ -240,9 +240,9 @@ final readonly class RecordSearch implements RecordSearchContract
 
             $pageFull = $bytesFull || count($emitted) >= $progress->limit;
 
-            $canAskAgain = $progress->hasSourceToRefill() && $batches < $batchLimit;
+            $canRequestAgain = $progress->hasSourceToRefill() && $batches < $batchLimit;
 
-            if ($pageFull || ! $canAskAgain || $timedOut || ! self::hasTime($deadline)) {
+            if ($pageFull || ! $canRequestAgain || $timedOut || ! self::hasTime($deadline)) {
                 break;
             }
         }
@@ -267,7 +267,7 @@ final readonly class RecordSearch implements RecordSearchContract
      *
      * @param  array<string, SearchResult>  $fresh
      */
-    private function ask(
+    private function request(
         SearchReader $reader,
         SearchProgress $progress,
         DeclaredSearchable $declared,

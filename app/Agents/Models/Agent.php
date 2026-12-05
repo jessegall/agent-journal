@@ -506,6 +506,18 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The resource of the agent of this id, refused as missing when there is none.
+     *
+     * @throws ModelMissing
+     */
+    public static function resolveResourceOf(string $id): AgentResource
+    {
+        $agent = self::findRequired($id);
+
+        return $agent->asResource();
+    }
+
+    /**
      * The agent with this id, if there is one.
      *
      * @return Option<self>

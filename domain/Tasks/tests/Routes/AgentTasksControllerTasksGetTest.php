@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Routes;
+
+use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Http\Pages\Agents\AgentsPage;
+use App\Support\Data\RecordIdentity;
+use Domain\Tasks\TasksDomain;
+use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner opens an agent's Tasks tab, which the Tasks domain adds to every agent's page, at its own address.
+ */
+#[TestsRoute('GET', 'agents.tasks')]
+final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
+{
+    public function test_the_tab_sends_its_list_and_is_one_of_the_agent_s_tabs(): void
+    {
+        $this->journal->owner()->installProfiles()->idleAgent('Writer');
+        $writer = $this->journal->agentCalled('Writer');
+
+        $address = route('agents.tasks', ['agent' => $writer->id]);
+
+        $this->actingAs($this->journal->ownerUser())->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->component(AgentsPage::COMPONENT)
+                ->where('target.id', $writer->id)
+                ->where('tab', 'tasks')
+                ->where('list.key', 'tasks')
+                ->where('tabComponent.path', 'pages/agents/partials/AgentRecordTab')
+                ->where('target.tabs', fn ($tabs): bool => in_array('tasks', array_column($tabs->all(), 'key'), true))
+                ->missing('facts')
+                ->etc(),
+        );
+    }
+
+    public function test_the_tab_sends_only_the_agent_s_tasks_and_its_search_narrows_them(): void
+    {
+        $this->journal->installInboxes()->owner()->installProfiles()->idleAgent('Reader')->idleAgent('Writer');
+        $tasks = $this->journal->fixtures(TaskFixtures::class)
+            ->task('Read the code')
+            ->task('Read the docs')
+            ->task('Write the docs');
+        $this->assignTo('Reader', $tasks->taskCalled('Read the code')->assignmentIdentity());
+        $this->assignTo('Reader', $tasks->taskCalled('Read the docs')->assignmentIdentity());
+        $this->assignTo('Writer', $tasks->taskCalled('Write the docs')->assignmentIdentity());
+        $reader = $this->journal->agentCalled('Reader')->id;
+        $codeTask = (string) $tasks->taskCalled('Read the code')->number;
+
+        $this->actingAs($this->journal->ownerUser())->get(route('agents.tasks', ['agent' => $reader]))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('records.total', 2)->has('records.rows', 2)->etc(),
+        );
+        $searched = route('agents.tasks', ['agent' => $reader, 'search' => 'code']);
+        $this->actingAs($this->journal->ownerUser())->get($searched)->assertInertia(
+            fn (AssertableInertia $page) => $page->where('records.total', 1)->where('records.rows.0.key', $codeTask)->etc(),
+        );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(TasksDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->installProfiles()->idleAgent('Writer')->user('Member');
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['agent' => $journal->agentCalled('Writer')->id])
+            ->hiddenFrom('Member');
+    }
+
+    private function assignTo(string $agent, RecordIdentity $task): void
+    {
+        $holder = $this->journal->agentCalled($agent)->assigneeIdentity();
+
+        $this->journal->asOwner(new AssignRecordCommand($task, $holder));
+    }
+}

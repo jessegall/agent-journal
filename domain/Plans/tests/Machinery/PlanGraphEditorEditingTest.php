@@ -81,7 +81,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
     public function test_the_graph_read_after_suggest_carries_the_suggestion_and_offers_apply(): void
     {
-        $graph = 'reader.graph';
+        $graph = 'graph';
 
         $this->graphAction('suggest');
 

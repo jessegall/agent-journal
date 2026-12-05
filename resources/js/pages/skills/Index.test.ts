@@ -3,7 +3,8 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { listPageLayout, readerPage } from "@shared/listPageTesting";
 import Skills from "./Index.vue";
-import type { SkillReader, SkillRow } from "@shared/CoreTypes";
+import SkillReader from "./partials/SkillReader.vue";
+import type { SkillPageTargetData, SkillRow } from "@shared/CoreTypes";
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -21,7 +22,7 @@ const shell: SkillRow = {
 };
 const memory: SkillRow = { ...shell, key: "journal-memory", description: "Read before keeping memories.", isOn: false };
 
-const reader: SkillReader = {
+const target: SkillPageTargetData = {
     reader: readerPage("sample"),
     skill: memory,
     frontMatter: "name: journal-memory",
@@ -40,14 +41,14 @@ const layout = listPageLayout({
 
 describe("the Skills page", () => {
     it("draws the skills its page object lays out, each at its own address", () => {
-        const view = mount(Skills, { props: { layout, shown: undefined } });
+        const view = mount(Skills, { props: { layout } });
 
         expect(view.get("[data-skills] a").attributes("href")).toBe("/skills/journal-shell");
         expect(view.get("[data-list-page-row='journal-shell']").text()).toContain("3 profiles");
     });
 
     it("reads a skill that is off but mandatory with a note naming who starts without it", () => {
-        const view = mount(Skills, { props: { layout, shown: reader } });
+        const view = mount(SkillReader, { props: { target } });
 
         expect(view.get("[data-skill-warning]").text()).toContain("an Agent starts without it");
         expect(view.get("[data-skill-front-matter]").text()).toBe("name: journal-memory");

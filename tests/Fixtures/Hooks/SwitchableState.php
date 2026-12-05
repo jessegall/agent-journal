@@ -12,13 +12,13 @@ use App\States\Contracts\Work\ConditionalState;
  */
 final class SwitchableState extends AgentState implements ConditionalState
 {
-    public int $askedCount = 0;
+    public int $requestedCount = 0;
 
     public function __construct(private readonly bool $isEnabled) {}
 
     public function isEnabled(): bool
     {
-        $this->askedCount++;
+        $this->requestedCount++;
 
         return $this->isEnabled;
     }

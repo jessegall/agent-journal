@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Assignments;
 
-use App\Assignments\Contracts\AssignmentProviders;
-use App\Assignments\Data\CandidatesDefinitionData;
-use App\Http\Requests\Assignments\AutoAssignmentCandidatesRequest;
+use App\Http\Resolvers\Assignments\AutoAssignmentCandidatesResolver;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -14,10 +12,8 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class AutoAssignmentCandidatesController
 {
-    public function __invoke(AutoAssignmentCandidatesRequest $request, AssignmentProviders $providers): JsonResponse
+    public function __invoke(AutoAssignmentCandidatesResolver $candidates): JsonResponse
     {
-        $definitions = $providers->candidates($request->assignableType());
-
-        return new JsonResponse(array_map(CandidatesDefinitionData::of(...), $definitions));
+        return new JsonResponse($candidates->resolve());
     }
 }

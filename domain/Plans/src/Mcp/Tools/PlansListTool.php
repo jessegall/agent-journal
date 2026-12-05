@@ -47,7 +47,7 @@ final class PlansListTool extends JournalReadTool
             $this->name(),
             $arguments,
             fn (ToolArguments $initialArguments) => [
-                'search' => $initialArguments->optionalText('search'),
+                'search' => $initialArguments->optionalString('search'),
                 'states' => $initialArguments->stateValues(PlanStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
             ],
@@ -57,7 +57,7 @@ final class PlansListTool extends JournalReadTool
 
     private static function filtersOf(ToolArguments $filters): PlanFilters
     {
-        $search = $filters->optionalText('search');
+        $search = $filters->optionalString('search');
         $page = $filters->positiveInteger('page');
         $states = array_map(PlanStatus::from(...), $filters->list('states'));
 

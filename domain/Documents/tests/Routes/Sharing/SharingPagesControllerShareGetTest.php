@@ -34,7 +34,7 @@ final class SharingPagesControllerShareGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())->get(route('sharing.share', ['share' => $share->id]))->assertInertia(
             fn (AssertableInertia $page) => $page
                 ->component(SharingPagesController::SHARE_PAGE)
-                ->where('number', $share->number)
+                ->where('target.number', $share->number)
                 ->where('tab', 'share')
                 ->has('controls')
                 ->has('runtime')

@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Agents\Resolvers;
+
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Drivers\DriverService;
+use App\Http\Pages\Agents\AgentListItem;
+use App\Http\Pages\Agents\Data\AgentRunFacts;
+use App\Http\Pages\Resolver;
+use App\Http\Requests\Agents\AgentsRequest;
+
+/**
+ * What the agent the address names runs on, and the facts about it, for its General tab.
+ *
+ * @extends Resolver<AgentRunFacts>
+ */
+final class AgentRunFactsResolver extends Resolver
+{
+    public function __construct(
+        private readonly AgentsRequest $request,
+        private readonly DriverService $drivers,
+        private readonly AgentListItem $items,
+    ) {}
+
+    public function resolve(): AgentRunFacts
+    {
+        $agent = Agent::findRequired($this->request->targetId());
+        $agent->loadMissing(['latestSession', 'project']);
+        $resource = $agent->asResource();
+        $session = $agent->latestSession?->asResource();
+        $liveSession = AgentSession::resolveLiveResourceOf($resource->id);
+        $driverLabel = $this->driverLabelOf($session?->driverKey);
+        $project = $this->items->projectOf($agent);
+        $parentName = $this->parentNameOf($agent);
+
+        return new AgentRunFacts(
+            id: $resource->id,
+            name: $resource->name,
+            sessionId: $liveSession?->id,
+            sessionDriver: $session?->driverKey,
+            sessionDriverLabel: $driverLabel,
+            sessionModel: $session?->model,
+            sessionEffort: $session?->effort,
+            project: $project,
+            profileKey: $resource->profileKey,
+            startedBy: $parentName,
+            createdAt: $resource->createdAt,
+            lastWorkedAt: $resource->updatedAt,
+        );
+    }
+
+    private function driverLabelOf(string|null $driverKey): string|null
+    {
+        if ($driverKey === null) {
+            return null;
+        }
+
+        return $this->drivers->get($driverKey)->label();
+    }
+
+    private function parentNameOf(Agent $agent): string|null
+    {
+        if ($agent->parent_agent_id === null) {
+            return null;
+        }
+
+        return Agent::findRequired($agent->parent_agent_id)->name;
+    }
+}

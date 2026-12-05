@@ -62,20 +62,6 @@ final readonly class AccountList
     }
 
     /**
-     * The account the reader shows; none for an account that is gone.
-     */
-    public function reader(string $accountId): AccountRowData|null
-    {
-        $account = Account::query()->whereKey($accountId)->first();
-
-        if ($account === null) {
-            return null;
-        }
-
-        return $this->rowsOf([$account])[0];
-    }
-
-    /**
      * The account new starts of the driver run on: its default, or with none chosen the first signed-in account by
      * label, as a start lists them; none when no account of the driver is signed in.
      */

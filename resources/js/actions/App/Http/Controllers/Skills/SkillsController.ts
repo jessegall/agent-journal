@@ -1,75 +1,75 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::index
+* @see Http/Controllers/Skills/SkillsController.php:15
 * @route '/skills'
 */
-const SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url(options),
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
     method: 'get',
 })
 
-SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.definition = {
+index.definition = {
     methods: ["get","head"],
     url: '/skills',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::index
+* @see Http/Controllers/Skills/SkillsController.php:15
 * @route '/skills'
 */
-SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url = (options?: RouteQueryOptions) => {
-    return SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.definition.url + queryParams(options)
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::index
+* @see Http/Controllers/Skills/SkillsController.php:15
 * @route '/skills'
 */
-SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url(options),
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::index
+* @see Http/Controllers/Skills/SkillsController.php:15
 * @route '/skills'
 */
-SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url(options),
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::index
+* @see Http/Controllers/Skills/SkillsController.php:15
 * @route '/skills'
 */
-const SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url(options),
+const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::index
+* @see Http/Controllers/Skills/SkillsController.php:15
 * @route '/skills'
 */
-SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url(options),
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::index
+* @see Http/Controllers/Skills/SkillsController.php:15
 * @route '/skills'
 */
-SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.url({
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -78,28 +78,29 @@ SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form.head = (options?: RouteQuer
     method: 'get',
 })
 
-SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146.form = SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146Form
+index.form = indexForm
+
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::skill
+* @see Http/Controllers/Skills/SkillsController.php:20
 * @route '/skills/{skill}'
 */
-const SkillsControllerbc852ec7cdfd511d7803b46eb2795db1 = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url(args, options),
+export const skill = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: skill.url(args, options),
     method: 'get',
 })
 
-SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.definition = {
+skill.definition = {
     methods: ["get","head"],
     url: '/skills/{skill}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::skill
+* @see Http/Controllers/Skills/SkillsController.php:20
 * @route '/skills/{skill}'
 */
-SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
+skill.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { skill: args }
     }
@@ -116,58 +117,58 @@ SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url = (args: { skill: string | 
         skill: args.skill,
     }
 
-    return SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.definition.url
+    return skill.definition.url
             .replace('{skill}', parsedArgs.skill.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::skill
+* @see Http/Controllers/Skills/SkillsController.php:20
 * @route '/skills/{skill}'
 */
-SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url(args, options),
+skill.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: skill.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::skill
+* @see Http/Controllers/Skills/SkillsController.php:20
 * @route '/skills/{skill}'
 */
-SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url(args, options),
+skill.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: skill.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::skill
+* @see Http/Controllers/Skills/SkillsController.php:20
 * @route '/skills/{skill}'
 */
-const SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url(args, options),
+const skillForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: skill.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::skill
+* @see Http/Controllers/Skills/SkillsController.php:20
 * @route '/skills/{skill}'
 */
-SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url(args, options),
+skillForm.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: skill.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Skills\SkillsController::__invoke
-* @see Http/Controllers/Skills/SkillsController.php:16
+* @see \App\Http\Controllers\Skills\SkillsController::skill
+* @see Http/Controllers/Skills/SkillsController.php:20
 * @route '/skills/{skill}'
 */
-SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.url(args, {
+skillForm.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: skill.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -176,17 +177,8 @@ SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form.head = (args: { skill: stri
     method: 'get',
 })
 
-SkillsControllerbc852ec7cdfd511d7803b46eb2795db1.form = SkillsControllerbc852ec7cdfd511d7803b46eb2795db1Form
+skill.form = skillForm
 
-/**
-* Multiple routes resolve to \App\Http\Controllers\Skills\SkillsController::SkillsController, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `SkillsController['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
-*/
-const SkillsController = {
-    '/skills': SkillsController959dc9a14e4c2e5eec51ea9e4fbd8146,
-    '/skills/{skill}': SkillsControllerbc852ec7cdfd511d7803b46eb2795db1,
-}
+const SkillsController = { index, skill }
 
 export default SkillsController

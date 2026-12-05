@@ -16,11 +16,11 @@ use Spatie\LaravelData\Optional;
  */
 final class SequenceRunRowResolver extends Resolver
 {
-    public function __construct(private readonly SequenceRunResolver $asked) {}
+    public function __construct(private readonly SequenceRunResolver $requested) {}
 
     public function resolve(): SequenceRunRow|Optional
     {
-        $run = $this->asked->resolve();
+        $run = $this->requested->resolve();
 
         if ($run instanceof SequenceRun) {
             return SequenceRunRow::from($run);

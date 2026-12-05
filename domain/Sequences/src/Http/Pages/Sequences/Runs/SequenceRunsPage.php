@@ -58,7 +58,7 @@ final class SequenceRunsPage extends ListPage
         #[Hidden, FromContainer(ActorLabels::class)]
         public readonly ActorLabels $labels,
         #[Hidden, FromContainer(SequenceRunResolver::class)]
-        public readonly SequenceRunResolver $asked,
+        public readonly SequenceRunResolver $requested,
     ) {}
 
     public function component(): string
@@ -151,12 +151,12 @@ final class SequenceRunsPage extends ListPage
             return null;
         }
 
-        $asked = $this->asked->resolve();
+        $requested = $this->requested->resolve();
 
         try {
             return match (true) {
                 $this->request->hasFollower() => $this->request->follower(),
-                $asked !== null => $asked->owningActor(),
+                $requested !== null => $requested->owningActor(),
                 default => $this->followers()[0] ?? null,
             };
         } catch (InvalidActorText $unknown) {

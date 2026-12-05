@@ -9,7 +9,7 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\ReaderPage\ReaderPage;
 use Domain\Documents\Data\RevisionView;
-use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionBodyResolver;
+use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionBodyHtmlResolver;
 use Domain\Documents\Http\Pages\Revision\Resolvers\RevisionResolver;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -32,7 +32,7 @@ final class RevisionPage extends PageObject
     public function __construct(
         #[Resolver(RevisionResolver::class)]
         public readonly RevisionView $revision,
-        #[Resolver(RevisionBodyResolver::class)]
+        #[Resolver(RevisionBodyHtmlResolver::class)]
         public readonly string $bodyHtml,
     ) {
         $this->reader = ReaderPage::from([

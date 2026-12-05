@@ -10,7 +10,8 @@ use App\Agents\Models\Agent;
 use App\Http\Contracts\AgentConversationOpening;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
-use Domain\Chat\Enums\AgentPanel;
+use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
+use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
 
 /**
  * The viewer's chat with an agent opens on that chat's own page, with the agent's terminal or recent activity beside it
@@ -38,8 +39,8 @@ final readonly class ChatOfAgent implements AgentConversationOpening
         }
 
         $address = route('chat.conversation', ['conversation' => $chat->id], false);
-        $terminal = $this->besideAddress($chat->id, AgentPanel::Terminal, $agentId);
-        $activity = $this->besideAddress($chat->id, AgentPanel::Activity, $agentId);
+        $terminal = $this->childPageAddress(ChatTerminalPage::ROUTE, $chat->id, $agentId);
+        $activity = $this->childPageAddress(ChatActivityPage::ROUTE, $chat->id, $agentId);
 
         $options = [
             PageActionData::visit(self::TERMINAL, $terminal, Icon::Terminal),
@@ -49,14 +50,13 @@ final readonly class ChatOfAgent implements AgentConversationOpening
         return PageActionData::visit(self::OPEN, $address, Icon::Speech)->withOptions($options, self::OPTIONS);
     }
 
-    private function besideAddress(string $chatId, AgentPanel $panel, string $agentId): string
+    private function childPageAddress(string $route, string $chatId, string $agentId): string
     {
         $values = [
             'conversation' => $chatId,
             'agent' => $agentId,
-            'beside' => $panel->value,
         ];
 
-        return route('chat.agent-panel', $values, false);
+        return route($route, $values, false);
     }
 }

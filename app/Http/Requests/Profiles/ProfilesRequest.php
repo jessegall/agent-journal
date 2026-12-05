@@ -28,7 +28,7 @@ final class ProfilesRequest extends FormRequest
         return $this->hasRouteValue('profile');
     }
 
-    public function shownKey(): ProfileKey
+    public function targetProfileKey(): ProfileKey
     {
         return ProfileKey::fromString($this->routeText('profile'));
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Http\Pages\Projects\Resolvers\ProjectExportRefusalResolver;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\Project;
 use App\Projects\Project\ProjectExportCatalogue;
@@ -51,17 +52,17 @@ final class TestJournalProjectsTest extends TestCase
         $this->assertSame('/srv/orchard', $this->app->make(ProjectExportCatalogue::class)->find('orchard')->get()->hostPath);
     }
 
-    public function test_asked_folders_wait_for_the_updater(): void
+    public function test_requested_folders_wait_for_the_updater(): void
     {
-        $this->journal->askFolders(['books' => '/home/lee/books']);
+        $this->journal->requestFolders(['books' => '/home/lee/books']);
 
         $this->assertSame(['books'], array_map(fn ($export) => $export->id, $this->app->make(ProjectExportCatalogue::class)->waiting()));
     }
 
-    public function test_a_refusal_of_the_asked_folders_is_read_back(): void
+    public function test_a_refusal_of_the_requested_folders_is_read_back(): void
     {
-        $this->journal->refuseAskedFolders(self::REFUSAL);
+        $this->journal->refuseRequestedFolders(self::REFUSAL);
 
-        $this->assertSame(self::REFUSAL, $this->app->make(ProjectExportCatalogue::class)->refusal()->get());
+        $this->assertSame(self::REFUSAL, $this->app->make(ProjectExportRefusalResolver::class)->resolve());
     }
 }

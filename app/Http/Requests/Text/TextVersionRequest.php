@@ -31,6 +31,6 @@ final class TextVersionRequest extends RecordTargetRequest
 
     public function version(): string|null
     {
-        return $this->optionalText('version');
+        return $this->optionalString('version');
     }
 }

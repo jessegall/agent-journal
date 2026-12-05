@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::shares
-* @see Http/Controllers/Sharing/SharingPagesController.php:27
+* @see Http/Controllers/Sharing/SharingPagesController.php:29
 * @route '/sharing'
 */
 export const shares = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ shares.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::shares
-* @see Http/Controllers/Sharing/SharingPagesController.php:27
+* @see Http/Controllers/Sharing/SharingPagesController.php:29
 * @route '/sharing'
 */
 shares.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ shares.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::shares
-* @see Http/Controllers/Sharing/SharingPagesController.php:27
+* @see Http/Controllers/Sharing/SharingPagesController.php:29
 * @route '/sharing'
 */
 shares.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ shares.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::shares
-* @see Http/Controllers/Sharing/SharingPagesController.php:27
+* @see Http/Controllers/Sharing/SharingPagesController.php:29
 * @route '/sharing'
 */
 shares.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ shares.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::shares
-* @see Http/Controllers/Sharing/SharingPagesController.php:27
+* @see Http/Controllers/Sharing/SharingPagesController.php:29
 * @route '/sharing'
 */
 const sharesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const sharesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::shares
-* @see Http/Controllers/Sharing/SharingPagesController.php:27
+* @see Http/Controllers/Sharing/SharingPagesController.php:29
 * @route '/sharing'
 */
 sharesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ sharesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::shares
-* @see Http/Controllers/Sharing/SharingPagesController.php:27
+* @see Http/Controllers/Sharing/SharingPagesController.php:29
 * @route '/sharing'
 */
 sharesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,25 +82,25 @@ shares.form = sharesForm
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @see Http/Controllers/Sharing/SharingPagesController.php:44
 * @route '/sharing/shares/{share}'
 */
-const share935b7ac59cf4d2656d338b1fceff9614 = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: share935b7ac59cf4d2656d338b1fceff9614.url(args, options),
+export const share = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: share.url(args, options),
     method: 'get',
 })
 
-share935b7ac59cf4d2656d338b1fceff9614.definition = {
+share.definition = {
     methods: ["get","head"],
     url: '/sharing/shares/{share}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @see Http/Controllers/Sharing/SharingPagesController.php:44
 * @route '/sharing/shares/{share}'
 */
-share935b7ac59cf4d2656d338b1fceff9614.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
+share.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { share: args }
     }
@@ -117,58 +117,58 @@ share935b7ac59cf4d2656d338b1fceff9614.url = (args: { share: string | number } | 
         share: args.share,
     }
 
-    return share935b7ac59cf4d2656d338b1fceff9614.definition.url
+    return share.definition.url
             .replace('{share}', parsedArgs.share.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @see Http/Controllers/Sharing/SharingPagesController.php:44
 * @route '/sharing/shares/{share}'
 */
-share935b7ac59cf4d2656d338b1fceff9614.get = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: share935b7ac59cf4d2656d338b1fceff9614.url(args, options),
+share.get = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: share.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @see Http/Controllers/Sharing/SharingPagesController.php:44
 * @route '/sharing/shares/{share}'
 */
-share935b7ac59cf4d2656d338b1fceff9614.head = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: share935b7ac59cf4d2656d338b1fceff9614.url(args, options),
+share.head = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: share.url(args, options),
     method: 'head',
 })
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @see Http/Controllers/Sharing/SharingPagesController.php:44
 * @route '/sharing/shares/{share}'
 */
-const share935b7ac59cf4d2656d338b1fceff9614Form = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: share935b7ac59cf4d2656d338b1fceff9614.url(args, options),
+const shareForm = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: share.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @see Http/Controllers/Sharing/SharingPagesController.php:44
 * @route '/sharing/shares/{share}'
 */
-share935b7ac59cf4d2656d338b1fceff9614Form.get = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: share935b7ac59cf4d2656d338b1fceff9614.url(args, options),
+shareForm.get = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: share.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
+* @see Http/Controllers/Sharing/SharingPagesController.php:44
 * @route '/sharing/shares/{share}'
 */
-share935b7ac59cf4d2656d338b1fceff9614Form.head = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: share935b7ac59cf4d2656d338b1fceff9614.url(args, {
+shareForm.head = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: share.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -177,32 +177,36 @@ share935b7ac59cf4d2656d338b1fceff9614Form.head = (args: { share: string | number
     method: 'get',
 })
 
-share935b7ac59cf4d2656d338b1fceff9614.form = share935b7ac59cf4d2656d338b1fceff9614Form
+share.form = shareForm
+
 /**
-* @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
-* @route '/sharing/shares/{share}/{tab}'
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareAudit
+* @see Http/Controllers/Sharing/SharingPagesController.php:49
+* @route '/sharing/shares/{share}/audit'
 */
-const share47c8e3ddc2b7812d2ee9806fc1d407de = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: share47c8e3ddc2b7812d2ee9806fc1d407de.url(args, options),
+export const shareAudit = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: shareAudit.url(args, options),
     method: 'get',
 })
 
-share47c8e3ddc2b7812d2ee9806fc1d407de.definition = {
+shareAudit.definition = {
     methods: ["get","head"],
-    url: '/sharing/shares/{share}/{tab}',
+    url: '/sharing/shares/{share}/audit',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
-* @route '/sharing/shares/{share}/{tab}'
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareAudit
+* @see Http/Controllers/Sharing/SharingPagesController.php:49
+* @route '/sharing/shares/{share}/audit'
 */
-share47c8e3ddc2b7812d2ee9806fc1d407de.url = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions) => {
+shareAudit.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { share: args }
+    }
+
     if (Array.isArray(args)) {
         args = {
             share: args[0],
-            tab: args[1],
         }
     }
 
@@ -210,62 +214,60 @@ share47c8e3ddc2b7812d2ee9806fc1d407de.url = (args: { share: string | number, tab
 
     const parsedArgs = {
         share: args.share,
-        tab: args.tab,
     }
 
-    return share47c8e3ddc2b7812d2ee9806fc1d407de.definition.url
+    return shareAudit.definition.url
             .replace('{share}', parsedArgs.share.toString())
-            .replace('{tab}', parsedArgs.tab.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
-* @route '/sharing/shares/{share}/{tab}'
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareAudit
+* @see Http/Controllers/Sharing/SharingPagesController.php:49
+* @route '/sharing/shares/{share}/audit'
 */
-share47c8e3ddc2b7812d2ee9806fc1d407de.get = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: share47c8e3ddc2b7812d2ee9806fc1d407de.url(args, options),
+shareAudit.get = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: shareAudit.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
-* @route '/sharing/shares/{share}/{tab}'
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareAudit
+* @see Http/Controllers/Sharing/SharingPagesController.php:49
+* @route '/sharing/shares/{share}/audit'
 */
-share47c8e3ddc2b7812d2ee9806fc1d407de.head = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: share47c8e3ddc2b7812d2ee9806fc1d407de.url(args, options),
+shareAudit.head = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: shareAudit.url(args, options),
     method: 'head',
 })
 
 /**
-* @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
-* @route '/sharing/shares/{share}/{tab}'
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareAudit
+* @see Http/Controllers/Sharing/SharingPagesController.php:49
+* @route '/sharing/shares/{share}/audit'
 */
-const share47c8e3ddc2b7812d2ee9806fc1d407deForm = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: share47c8e3ddc2b7812d2ee9806fc1d407de.url(args, options),
+const shareAuditForm = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: shareAudit.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
-* @route '/sharing/shares/{share}/{tab}'
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareAudit
+* @see Http/Controllers/Sharing/SharingPagesController.php:49
+* @route '/sharing/shares/{share}/audit'
 */
-share47c8e3ddc2b7812d2ee9806fc1d407deForm.get = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: share47c8e3ddc2b7812d2ee9806fc1d407de.url(args, options),
+shareAuditForm.get = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: shareAudit.url(args, options),
     method: 'get',
 })
 
 /**
-* @see \App\Http\Controllers\Sharing\SharingPagesController::share
-* @see Http/Controllers/Sharing/SharingPagesController.php:42
-* @route '/sharing/shares/{share}/{tab}'
+* @see \App\Http\Controllers\Sharing\SharingPagesController::shareAudit
+* @see Http/Controllers/Sharing/SharingPagesController.php:49
+* @route '/sharing/shares/{share}/audit'
 */
-share47c8e3ddc2b7812d2ee9806fc1d407deForm.head = (args: { share: string | number, tab: string | number } | [share: string | number, tab: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: share47c8e3ddc2b7812d2ee9806fc1d407de.url(args, {
+shareAuditForm.head = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: shareAudit.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -274,22 +276,11 @@ share47c8e3ddc2b7812d2ee9806fc1d407deForm.head = (args: { share: string | number
     method: 'get',
 })
 
-share47c8e3ddc2b7812d2ee9806fc1d407de.form = share47c8e3ddc2b7812d2ee9806fc1d407deForm
-
-/**
-* Multiple routes resolve to \App\Http\Controllers\Sharing\SharingPagesController::share, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `share['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
-*/
-export const share = {
-    '/sharing/shares/{share}': share935b7ac59cf4d2656d338b1fceff9614,
-    '/sharing/shares/{share}/{tab}': share47c8e3ddc2b7812d2ee9806fc1d407de,
-}
+shareAudit.form = shareAuditForm
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
-* @see Http/Controllers/Sharing/SharingPagesController.php:37
+* @see Http/Controllers/Sharing/SharingPagesController.php:39
 * @route '/sharing/gateways'
 */
 export const gateways = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -304,7 +295,7 @@ gateways.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
-* @see Http/Controllers/Sharing/SharingPagesController.php:37
+* @see Http/Controllers/Sharing/SharingPagesController.php:39
 * @route '/sharing/gateways'
 */
 gateways.url = (options?: RouteQueryOptions) => {
@@ -313,7 +304,7 @@ gateways.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
-* @see Http/Controllers/Sharing/SharingPagesController.php:37
+* @see Http/Controllers/Sharing/SharingPagesController.php:39
 * @route '/sharing/gateways'
 */
 gateways.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -323,7 +314,7 @@ gateways.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
-* @see Http/Controllers/Sharing/SharingPagesController.php:37
+* @see Http/Controllers/Sharing/SharingPagesController.php:39
 * @route '/sharing/gateways'
 */
 gateways.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -333,7 +324,7 @@ gateways.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
-* @see Http/Controllers/Sharing/SharingPagesController.php:37
+* @see Http/Controllers/Sharing/SharingPagesController.php:39
 * @route '/sharing/gateways'
 */
 const gatewaysForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -343,7 +334,7 @@ const gatewaysForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
-* @see Http/Controllers/Sharing/SharingPagesController.php:37
+* @see Http/Controllers/Sharing/SharingPagesController.php:39
 * @route '/sharing/gateways'
 */
 gatewaysForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -353,7 +344,7 @@ gatewaysForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::gateways
-* @see Http/Controllers/Sharing/SharingPagesController.php:37
+* @see Http/Controllers/Sharing/SharingPagesController.php:39
 * @route '/sharing/gateways'
 */
 gatewaysForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -370,7 +361,7 @@ gateways.form = gatewaysForm
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::preview
-* @see Http/Controllers/Sharing/SharingPagesController.php:32
+* @see Http/Controllers/Sharing/SharingPagesController.php:34
 * @route '/sharing/{reference}'
 */
 export const preview = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -385,7 +376,7 @@ preview.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::preview
-* @see Http/Controllers/Sharing/SharingPagesController.php:32
+* @see Http/Controllers/Sharing/SharingPagesController.php:34
 * @route '/sharing/{reference}'
 */
 preview.url = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -412,7 +403,7 @@ preview.url = (args: { reference: string | number } | [reference: string | numbe
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::preview
-* @see Http/Controllers/Sharing/SharingPagesController.php:32
+* @see Http/Controllers/Sharing/SharingPagesController.php:34
 * @route '/sharing/{reference}'
 */
 preview.get = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -422,7 +413,7 @@ preview.get = (args: { reference: string | number } | [reference: string | numbe
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::preview
-* @see Http/Controllers/Sharing/SharingPagesController.php:32
+* @see Http/Controllers/Sharing/SharingPagesController.php:34
 * @route '/sharing/{reference}'
 */
 preview.head = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -432,7 +423,7 @@ preview.head = (args: { reference: string | number } | [reference: string | numb
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::preview
-* @see Http/Controllers/Sharing/SharingPagesController.php:32
+* @see Http/Controllers/Sharing/SharingPagesController.php:34
 * @route '/sharing/{reference}'
 */
 const previewForm = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -442,7 +433,7 @@ const previewForm = (args: { reference: string | number } | [reference: string |
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::preview
-* @see Http/Controllers/Sharing/SharingPagesController.php:32
+* @see Http/Controllers/Sharing/SharingPagesController.php:34
 * @route '/sharing/{reference}'
 */
 previewForm.get = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -452,7 +443,7 @@ previewForm.get = (args: { reference: string | number } | [reference: string | n
 
 /**
 * @see \App\Http\Controllers\Sharing\SharingPagesController::preview
-* @see Http/Controllers/Sharing/SharingPagesController.php:32
+* @see Http/Controllers/Sharing/SharingPagesController.php:34
 * @route '/sharing/{reference}'
 */
 previewForm.head = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -467,6 +458,6 @@ previewForm.head = (args: { reference: string | number } | [reference: string | 
 
 preview.form = previewForm
 
-const SharingPagesController = { shares, share, gateways, preview }
+const SharingPagesController = { shares, share, shareAudit, gateways, preview }
 
 export default SharingPagesController

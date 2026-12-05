@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { ScriptTemplatesPage } from "@shared/CoreTypes";
-import ScriptTemplateReader from "./partials/ScriptTemplateReader.vue";
+import type { ListPageLayoutData } from "@/generated/types/core";
 
-defineProps<ScriptTemplatesPage>();
+/**
+ * Every script page: the saved templates or the built-in examples, and beside them what the page names for its slot.
+ */
+defineOptions({ inheritAttrs: false });
+defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(selected)">
-        <template v-if="selected" #reader>
-            <ScriptTemplateReader :key="selected.key" :reader="selected" />
-        </template>
-    </ListPageLayout>
+    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs }" />
 </template>

@@ -1,7 +1,16 @@
-import { ReaderPage, ListPageLayoutData, AssignmentData } from '../core';
+import { PageComponentData, ListPageLayoutData, ReaderPage, ChildPageTabData, AssignmentData, AgentPageTargetData } from '../core';
 import { CommentList } from '../comments';
+import { AgentRecordListData, AgentRecordPageData } from '../agents';
 export type AgentTasksInput = {
 readonly agentId: string,
+};
+export type AgentTasksPage = {
+list: AgentRecordListData,
+records: AgentRecordPageData,
+target: AgentPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
 };
 export type TaskActionsData = {
 readonly offersStart: boolean,
@@ -16,6 +25,19 @@ export type TaskBriefExcerpt = {
 readonly text?: string,
 readonly isGone: boolean,
 };
+export type TaskBriefExcerptPage = {
+excerpt: TaskBriefExcerpt,
+target: TaskPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type TaskBriefPage = {
+target: TaskPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
 export type TaskCheckResource = {
 readonly id: string,
 readonly taskId: string,
@@ -29,6 +51,13 @@ readonly resultReceiptId: string | null,
 readonly outcome: string | null,
 readonly createdAt: string,
 readonly boundAt: string | null,
+};
+export type TaskCommentsPage = {
+comments: CommentList,
+target: TaskPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
 };
 export type TaskFiltersData = {
 readonly q: string | null,
@@ -108,6 +137,34 @@ readonly older?: TaskStreamPageData,
 readonly selected?: TaskStreamEntryData,
 readonly isSelectedGone: boolean,
 };
+export type TaskLogsPage = {
+logs: TaskLogsData,
+target: TaskPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type TaskPageTargetData = {
+readonly page: ReaderPage,
+readonly tabs: ChildPageTabData[],
+readonly waits: TaskWaitsData,
+readonly number: string,
+readonly title: string,
+readonly status: TaskStatus,
+readonly revision: number,
+readonly brief: string,
+readonly briefHtml: string,
+readonly actions: TaskActionsData,
+readonly label: string,
+readonly planLabel?: string,
+readonly holder?: AssignmentData,
+readonly latestRun?: number,
+readonly runningNow?: TaskRunnerData,
+readonly focusedBy?: string,
+readonly blockReason?: string,
+readonly resultNote?: string,
+readonly cancelReason?: string,
+};
 export type TaskProofData = {
 readonly id: string,
 readonly operation: string,
@@ -121,38 +178,16 @@ readonly outcome?: string,
 readonly boundAt?: string,
 };
 export type TaskProofsData = {
-readonly after: string,
+readonly after: string | null,
 readonly proofs: TaskProofData[],
 readonly nextAfter?: string,
 };
-export type TaskReaderData = {
-readonly number: string,
-readonly title: string,
-readonly status: TaskStatus,
-readonly revision: number,
-readonly brief: string,
-readonly briefHtml: string,
-readonly actions: TaskActionsData,
-readonly label: string,
-readonly comments: CommentList,
-readonly planLabel?: string,
-readonly holder?: AssignmentData,
-readonly latestRun?: number,
-readonly runningNow?: TaskRunnerData,
-readonly focusedBy?: string,
-readonly logs?: TaskLogsData,
-readonly proofs?: TaskProofsData,
-readonly waits?: TaskWaitsData,
-readonly waitActions?: TaskWaitActionsData,
-readonly blockReason?: string,
-readonly resultNote?: string,
-readonly cancelReason?: string,
-};
-export type TaskReaderView = {
-reader: ReaderPage,
-readonly task: TaskReaderData,
-readonly tab: string,
-readonly excerpt?: TaskBriefExcerpt,
+export type TaskProofsPage = {
+proofs: TaskProofsData,
+target: TaskPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
 };
 export type TaskResource = {
 readonly id: string,
@@ -272,7 +307,16 @@ export type TaskWaitsData = {
 readonly waitsFor: TaskWaitItemData[],
 readonly holdsUp: TaskWaitItemData[],
 };
+export type TaskWaitsPage = {
+waitActions: TaskWaitActionsData,
+target: TaskPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type TasksIndexPage = {
+layout: ListPageLayoutData,
+};
 export type TasksPage = {
-readonly reader?: TaskReaderView,
 layout: ListPageLayoutData,
 };

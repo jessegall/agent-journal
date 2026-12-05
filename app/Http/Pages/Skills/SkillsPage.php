@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Skills;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -13,8 +12,6 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\ListPage\ListPage;
-use App\Http\Pages\Skills\Resolvers\SkillReaderResolver;
-use App\Http\View\Skills\SkillReader;
 use App\Http\View\Skills\SkillRow;
 use App\Http\View\Skills\SkillRows;
 use App\Http\View\Skills\SkillSearch;
@@ -22,25 +19,25 @@ use App\Skills\Enums\SkillStateFilter;
 use App\Skills\Shipped\JournalSkill;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Skills page: every skill, on or off, searched and filtered, and the one chosen read beside the list, where it is
- * turned on or off and given to profiles as Access or Mandatory (Home v6 steps 49 and 50).
+ * Every Skills page: every skill, on or off, searched and filtered. What fills the slot beside the list is each page's
+ * own: where to start, or one skill's page.
  *
  * @extends ListPage<SkillRow>
  */
 #[TypeScript]
-final class SkillsPage extends ListPage
+abstract class SkillsPage extends ListPage
 {
     use MakesRowsOneByOne;
 
     public const string COMPONENT = 'skills/Index';
 
+    /**
+     * The skills page, with what it reads the skills from.
+     */
     public function __construct(
-        #[Resolver(SkillReaderResolver::class)]
-        public readonly SkillReader|Optional $shown,
         #[Hidden, FromContainer(SkillRows::class)]
         public readonly SkillRows $skills,
     ) {}
@@ -86,15 +83,6 @@ final class SkillsPage extends ListPage
         return PageActionSetData::led(PageActionData::visit('Open journal', $href));
     }
 
-    protected function selectedKey(): string|null
-    {
-        if ($this->shown instanceof SkillReader) {
-            return $this->shown->skill->key;
-        }
-
-        return null;
-    }
-
     protected function searchLabel(): string
     {
         return 'Search skills';
@@ -112,7 +100,7 @@ final class SkillsPage extends ListPage
 
     private function rowOf(SkillRow $row): ListPageRowData
     {
-        $address = route('accounts.skill', ['skill' => $row->key], false);
+        $address = route(SkillShowPage::ROUTE, ['skill' => $row->key], false);
         $href = $this->keepingListQuery($address);
         $line = "{$this->standingOf($row)} · {$row->description}";
 

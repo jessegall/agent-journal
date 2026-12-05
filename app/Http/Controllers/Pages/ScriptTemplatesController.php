@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Http\Pages\ScriptTemplates\ScriptTemplatesPage;
+use App\Http\Pages\ScriptTemplates\ScriptExampleShowPage;
+use App\Http\Pages\ScriptTemplates\ScriptTemplateShowPage;
+use App\Http\Pages\ScriptTemplates\ScriptTemplatesIndexPage;
 use App\Http\Requests\Scripts\ScriptTemplatesRequest;
 
 final readonly class ScriptTemplatesController
 {
-    public const string PAGE = ScriptTemplatesPage::COMPONENT;
-
-    public function __invoke(ScriptTemplatesRequest $request): ScriptTemplatesPage
+    public function index(ScriptTemplatesRequest $request): ScriptTemplatesIndexPage
     {
-        return ScriptTemplatesPage::from(['request' => $request]);
+        return ScriptTemplatesIndexPage::from(['request' => $request]);
+    }
+
+    public function template(ScriptTemplatesRequest $request): ScriptTemplateShowPage
+    {
+        return ScriptTemplateShowPage::from(['request' => $request]);
+    }
+
+    public function example(ScriptTemplatesRequest $request): ScriptExampleShowPage
+    {
+        return ScriptExampleShowPage::from(['request' => $request]);
     }
 }

@@ -20,7 +20,7 @@ use App\Http\Pages\Settings\Resolvers\SettingsLayoutResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
-use App\Http\Pages\Settings\Resolvers\SettingsSetupResolver;
+use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\View\Settings\ServiceListLabels;
 use App\Http\View\Settings\SettingsGroupView;
@@ -39,14 +39,17 @@ final class SettingsPage extends PageObject
 
     public const string ROUTE = 'settings.settings';
 
-    public const string SECTION_ROUTE = 'settings.section';
+    public const string GROUP_ROUTE = 'settings.group';
 
     /**
-     * Every address of the Settings page: its first section, a section, a group of services and a service's log.
+     * Every address of the Settings page: its first section, a group of settings, the services, the request log, a group
+     * of services and a service's log.
      */
     public const array ROUTES = [
         self::ROUTE,
-        self::SECTION_ROUTE,
+        self::GROUP_ROUTE,
+        'settings.services',
+        'settings.request-log',
         'settings.service-group',
         'settings.service',
     ];
@@ -73,7 +76,7 @@ final class SettingsPage extends PageObject
         public readonly ServiceGroup $serviceGroup,
         #[Resolver(SettingsServiceResolver::class)]
         public readonly string $service,
-        #[Resolver(SettingsSetupResolver::class)]
+        #[Resolver(SetupRequiredResolver::class)]
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class, isLazy: true)]
         public readonly Lazy|array $groups,

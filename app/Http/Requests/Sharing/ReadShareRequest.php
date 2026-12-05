@@ -40,7 +40,7 @@ final class ReadShareRequest extends FormRequest
 
     public function cursor(): string|null
     {
-        return $this->optionalText('cursor');
+        return $this->optionalString('cursor');
     }
 
     public function wantsHeadOnly(): bool

@@ -35,7 +35,7 @@ use App\Shell\Events\BundleActivated;
 use App\Shell\Events\ProposedRuleRefused;
 use App\Shell\Events\RuleActivated;
 use App\Shell\Events\RuleRetired;
-use App\Skills\Events\SkillReadAsked;
+use App\Skills\Events\SkillReadRequested;
 use App\Skills\Events\SkillsChanged;
 use App\States\Events\EngineTicked;
 
@@ -220,12 +220,12 @@ final class EventPayloads
                     'share' => 'App\Sharing\Support\ShareFact',
                 ],
             ],
-            SkillReadAsked::class => [
+            SkillReadRequested::class => [
                 'fields' => [
                     'sessionId' => 'string',
                     'skillKeys' => 'array',
-                    'askId' => 'string',
-                    'askedAtMicroseconds' => 'int',
+                    'requestId' => 'string',
+                    'requestedAtMicroseconds' => 'int',
                 ],
             ],
             SkillsChanged::class => [

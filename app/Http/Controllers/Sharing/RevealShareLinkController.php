@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Http\Requests\Sharing\ShareRequest;
+use App\Http\Resolvers\Sharing\ShareLinkResolver;
 use App\Http\Responses\PageActionResponses;
-use App\Sharing\Exceptions\ShareLinkRefused;
-use App\Sharing\Support\ShareLinkReader;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -23,13 +20,9 @@ final readonly class RevealShareLinkController
     public const string REVEALED_LINK = 'revealedLink';
 
     public function __invoke(
-        ShareRequest $request,
-        CurrentActor $actors,
-        ShareLinkReader $links,
+        ShareLinkResolver $link,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $url = $links->linkFor($actors->actor(), $request->shareId())->getOrThrow(ShareLinkRefused::unknown());
-
-        return $responses->backWith(self::REVEALED_LINK, $url);
+        return $responses->backWith(self::REVEALED_LINK, $link->resolve());
     }
 }

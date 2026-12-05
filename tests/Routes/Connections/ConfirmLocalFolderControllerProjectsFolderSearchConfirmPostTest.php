@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Projects\Commands\AskProjectExport\AskProjectExportCommand;
+use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\LocalFolderSearch;
 use App\Support\Files\Contracts\Files;
@@ -58,7 +58,7 @@ final class ConfirmLocalFolderControllerProjectsFolderSearchConfirmPostTest exte
 
         return RouteCall::as(Caller::User)
             ->payload(['id' => $current?->id, 'path' => $path])
-            ->expects(AskProjectExportCommand::class, ['exportId' => 'shop', 'hostPath' => $path])
+            ->expects(RequestProjectExportCommand::class, ['exportId' => 'shop', 'hostPath' => $path])
             ->hiddenFrom('Member');
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Processes;
 
+use App\Http\Requests\Concerns\ReadsOptionalInput;
 use App\Processes\Enums\RequestSort;
 use App\Shell\Enums\RequestStatus;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
  */
 final class ShellRequestsRequest extends FormRequest
 {
+    use ReadsOptionalInput;
+
     public const int LAST_PAGE = 10_000;
 
     /**
@@ -46,13 +49,7 @@ final class ShellRequestsRequest extends FormRequest
 
     public function search(): string|null
     {
-        $words = trim($this->string('search')->toString());
-
-        if ($words === '') {
-            return null;
-        }
-
-        return $words;
+        return $this->optionalString('search');
     }
 
     public function status(): RequestStatus|null

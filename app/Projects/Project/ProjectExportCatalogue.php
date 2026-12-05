@@ -25,9 +25,7 @@ final readonly class ProjectExportCatalogue
         #[Config('project-exports.list')]
         private string $list,
         #[Config('project-exports.asked')]
-        private string $asked,
-        #[Config('project-exports.refusal')]
-        private string $refusal,
+        private string $requested,
         #[Config('project-exports.managed')]
         private string $managed,
         #[Config('project-exports.daemon_root')]
@@ -51,8 +49,8 @@ final readonly class ProjectExportCatalogue
      */
     public function waiting(): array
     {
-        $asked = $this->exportsIn($this->asked);
-        $waiting = array_filter($asked, $this->isUnbound(...));
+        $requested = $this->exportsIn($this->requested);
+        $waiting = array_filter($requested, $this->isUnbound(...));
 
         return array_values($waiting);
     }
@@ -72,16 +70,6 @@ final readonly class ProjectExportCatalogue
     }
 
     /**
-     * Why the updater refused the asked list the last time it read it.
-     *
-     * @return Option<string>
-     */
-    public function refusal(): Option
-    {
-        return $this->files->readWhenPresent(FilePath::in(Place::Project, $this->refusal));
-    }
-
-    /**
      * The id a folder at the path takes: its name in lowercase letters, digits and dashes, with a number added when
      * another folder already has it, or folder when its name gives none.
      */
@@ -92,7 +80,7 @@ final readonly class ProjectExportCatalogue
         $base = substr($slug === '' ? 'folder' : $slug, 0, 60);
 
         $known = [
-            ...$this->exportsIn($this->asked),
+            ...$this->exportsIn($this->requested),
             ...$this->all(),
         ];
 
@@ -115,16 +103,16 @@ final readonly class ProjectExportCatalogue
      *
      * @throws ProjectFolderRefused
      */
-    public function ask(string $id, string $hostPath): void
+    public function request(string $id, string $hostPath): void
     {
-        $asked = array_map(fn (ProjectExport $export) => $export->id, $this->exportsIn($this->asked));
+        $requested = array_map(fn (ProjectExport $export) => $export->id, $this->exportsIn($this->requested));
 
-        if (in_array($id, $asked, true)) {
-            throw ProjectFolderRefused::exportAsked($id);
+        if (in_array($id, $requested, true)) {
+            throw ProjectFolderRefused::exportRequested($id);
         }
 
         foreach ([
-            ...$this->exportsIn($this->asked),
+            ...$this->exportsIn($this->requested),
             ...$this->all(),
         ] as $known) {
             if ($known->hostPath === $hostPath) {
@@ -132,7 +120,7 @@ final readonly class ProjectExportCatalogue
             }
         }
 
-        $this->files->append(FilePath::in(Place::Project, $this->asked), "{$id} {$hostPath}\n");
+        $this->files->append(FilePath::in(Place::Project, $this->requested), "{$id} {$hostPath}\n");
     }
 
     /**
@@ -152,7 +140,7 @@ final readonly class ProjectExportCatalogue
      * Asks for an empty folder the journal manages itself under an id, which the updater makes and binds on its next
      * round; an id asked for before is not asked again.
      */
-    public function askManaged(string $id): void
+    public function requestManaged(string $id): void
     {
         if (in_array($id, $this->managedIds(), true)) {
             return;

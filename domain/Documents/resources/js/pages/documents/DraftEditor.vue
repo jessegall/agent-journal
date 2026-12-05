@@ -75,7 +75,7 @@ function refresh(): void {
     router.reload({ only: recordProps });
 }
 
-function disposesThisEditor(visit: { method: string; url: URL; only: string[] }): boolean {
+function disposesEditor(visit: { method: string; url: URL; only: string[] }): boolean {
     if (visit.method !== "get") {
         return false;
     }
@@ -98,7 +98,7 @@ let stopListening: () => void = () => {};
 onMounted(() => {
     window.addEventListener("beforeunload", warnBeforeUnload);
     stopListening = router.on("before", (event) => {
-        if (!form.isDirty || !disposesThisEditor(event.detail.visit)) {
+        if (!form.isDirty || !disposesEditor(event.detail.visit)) {
             return true;
         }
 

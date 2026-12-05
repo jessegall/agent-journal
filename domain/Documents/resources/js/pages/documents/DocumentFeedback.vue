@@ -11,7 +11,7 @@ import type { DocumentFeedbackPartData } from "@generated/types/documents";
  */
 const props = defineProps<DocumentFeedbackPartData>();
 
-function ask(agentId: string): void {
+function request(agentId: string): void {
     router.post(props.address, { agent: agentId }, { preserveScroll: true });
 }
 </script>
@@ -24,7 +24,7 @@ function ask(agentId: string): void {
     >
         <template #trigger><Icon name="speech" :size="14" />Ask for feedback</template>
         <template v-for="recipient in recipients" :key="recipient.id">
-            <MenuItem @click="ask(recipient.id)">{{ recipient.name }}</MenuItem>
+            <MenuItem @click="request(recipient.id)">{{ recipient.name }}</MenuItem>
         </template>
     </Menu>
 </template>

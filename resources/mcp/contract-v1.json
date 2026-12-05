@@ -1991,7 +1991,7 @@
                 },
                 "name": "questions_ask",
                 "outputSchema": null,
-                "title": "Question Ask Tool"
+                "title": "Question Post Tool"
             },
             "questions_read": {
                 "inputSchema": {
@@ -5157,7 +5157,7 @@
                 },
                 "name": "questions_ask",
                 "outputSchema": null,
-                "title": "Question Ask Tool"
+                "title": "Question Post Tool"
             },
             "questions_read": {
                 "inputSchema": {
@@ -8570,7 +8570,7 @@
                 },
                 "name": "questions_ask",
                 "outputSchema": null,
-                "title": "Question Ask Tool"
+                "title": "Question Post Tool"
             },
             "questions_read": {
                 "inputSchema": {

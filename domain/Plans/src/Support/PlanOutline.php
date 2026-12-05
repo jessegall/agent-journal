@@ -31,25 +31,25 @@ final readonly class PlanOutline
         private TaskWaitRepository $waits,
     ) {}
 
-    public function of(string $planId, int|null $currentPhase, OutlinePageRequest $ask): PlanOutlineData
+    public function of(string $planId, int|null $currentPhase, OutlinePageRequest $page): PlanOutlineData
     {
-        $headings = Phase::findHeadingsIn($planId, $ask->phasesAfter, self::PHASES_PER_PAGE + 1);
+        $headings = Phase::findHeadingsIn($planId, $page->phasesAfter, self::PHASES_PER_PAGE + 1);
         $shown = $headings->take(self::PHASES_PER_PAGE);
 
         $phaseHeadings = $shown->map(fn (Phase $phase) => PhaseHeadingData::ofPhase($phase, $currentPhase));
 
         $fields = [
             'phases' => array_values($phaseHeadings->all()),
-            'phasesAfter' => (string) $ask->phasesAfter,
+            'phasesAfter' => (string) $page->phasesAfter,
         ];
 
         if ($headings->count() > self::PHASES_PER_PAGE) {
             $fields['nextPhasesAfter'] = (string) $headings[self::PHASES_PER_PAGE - 1]->number;
         }
 
-        if ($ask->phase !== null) {
-            $phase = Phase::findNumberedInPlanId($planId, $ask->phase);
-            $fields['phaseTasks'] = $this->tasksOf($phase, $ask->tasksAfter, $ask->revision);
+        if ($page->phase !== null) {
+            $phase = Phase::findNumberedInPlanId($planId, $page->phase);
+            $fields['phaseTasks'] = $this->tasksOf($phase, $page->tasksAfter, $page->revision);
         }
 
         return PlanOutlineData::from($fields);

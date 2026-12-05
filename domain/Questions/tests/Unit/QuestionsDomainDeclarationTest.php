@@ -19,7 +19,7 @@ final class QuestionsDomainDeclarationTest extends TestCase
     {
         $this->assertDeclares(new QuestionsDomain(), [], [
             'AnswerQuestionCommand',
-            'QuestionAsked',
+            'QuestionRequested',
             'QuestionAnswered',
             'QuestionNotificationKeys',
             'QuestionSummaryReader',

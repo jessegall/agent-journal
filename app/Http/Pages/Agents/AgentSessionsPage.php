@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Agents;
+
+use App\Agents\Data\AgentSessionRowData;
+use App\Agents\Models\AgentSession;
+use App\Http\Pages\Agents\Resolvers\AgentSessionsResolver;
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Data\PageComponentData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * An agent's Session history tab: every session it ran under, newest first.
+ */
+#[TypeScript]
+final class AgentSessionsPage extends AgentShowPage
+{
+    public const string ROUTE = 'agents.sessions';
+
+    /**
+     * @var list<AgentSessionRowData>
+     */
+    #[Resolver(AgentSessionsResolver::class), DataCollectionOf(AgentSessionRowData::class)]
+    public array $sessions;
+
+    public static function key(): string
+    {
+        return 'sessions';
+    }
+
+    public static function label(): string
+    {
+        return 'Session history';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    public static function position(): int
+    {
+        return 30;
+    }
+
+    public static function countFor(string $targetId): int
+    {
+        return count(AgentSession::findHistoryOf($targetId));
+    }
+
+    protected function tabComponent(): PageComponentData
+    {
+        return new PageComponentData(null, 'pages/agents/partials/AgentSessionsTab');
+    }
+}

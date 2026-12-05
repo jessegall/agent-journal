@@ -31,11 +31,11 @@ final class DocumentsControllerReportGetTest extends GuardedRouteEntryTestCase
             ->get(route('documents.report', $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(DocumentsController::PAGE)
-                ->where('record.report.title', 'Trace')
-                ->where('record.tab', 'text')
-                ->where('record.bodyHtml', fn (string $html) => str_contains($html, 'Found it.'))
-                ->has('record.comments')
-                ->missing('record.details')
+                ->where('target.report.title', 'Trace')
+                ->where('tab', 'text')
+                ->where('target.bodyHtml', fn (string $html) => str_contains($html, 'Found it.'))
+                ->has('text.comments')
+                ->missing('details')
                 ->etc());
     }
 

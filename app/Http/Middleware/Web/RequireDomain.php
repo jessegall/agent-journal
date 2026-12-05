@@ -6,6 +6,7 @@ namespace App\Http\Middleware\Web;
 
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainRegistry;
+use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Responses\PageActionResponses;
 use Closure;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ final readonly class RequireDomain
             throw new NotFoundHttpException();
         }
 
-        $url = route('settings.section', ['section' => DomainRegistry::switchKeyOf($domain)], false);
+        $url = route(SettingsPage::GROUP_ROUTE, ['settingGroup' => DomainRegistry::switchKeyOf($domain)], false);
 
         return $this->responses->toWithNotice(
             $url,

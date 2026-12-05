@@ -48,7 +48,7 @@ final class ToolWorkRootStateTest extends TestCase
             ->event($numbered, fn (StateAssert $stack) => $stack->pushed($work)));
     }
 
-    public function test_a_skill_loaded_whole_is_recorded_as_read_though_nobody_asked(): void
+    public function test_a_skill_loaded_whole_is_recorded_as_read_though_nobody_requested(): void
     {
         $this->placeInTemporaryFolder(Place::SessionSkills);
         $this->journal->owner()->agent('Reader')->refreshSkills();

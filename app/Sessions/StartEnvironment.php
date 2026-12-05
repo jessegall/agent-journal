@@ -19,7 +19,7 @@ final readonly class StartEnvironment
     /**
      * The environment this process was started with.
      */
-    public static function ofThisProcess(): self
+    public static function ofCurrentProcess(): self
     {
         return new self(array_filter(getenv(), is_string(...)));
     }

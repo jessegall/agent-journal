@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Scripts;
+
+use App\Http\Requests\Web\TargetFormRequest;
+
+/**
+ * The request of one built-in example's page: the example its address names.
+ */
+final class ScriptExamplePageRequest extends TargetFormRequest
+{
+    /**
+     * @return array<string, list<string>>
+     */
+    public function rules(): array
+    {
+        return [];
+    }
+
+    protected function targetParameter(): string
+    {
+        return 'example';
+    }
+}

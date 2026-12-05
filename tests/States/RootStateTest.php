@@ -84,7 +84,7 @@ final class RootStateTest extends TestCase
             ));
     }
 
-    public function test_at_its_next_prompt_the_agent_is_asked_to_read_the_mandatory_skills_handed_whole(): void
+    public function test_at_its_next_prompt_the_agent_is_requested_to_read_the_mandatory_skills_handed_whole(): void
     {
         $this->placeInTemporaryFolder(Place::SessionSkills);
         $this->journal->refreshSkills();

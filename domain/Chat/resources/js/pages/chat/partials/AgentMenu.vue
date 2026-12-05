@@ -7,14 +7,15 @@ import IconButton from "@components/button/IconButton.vue";
 import Popover from "@components/menu/Popover.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import { chatAgentProjects, load, LoaderCancelled } from "@shared/loaders";
-import type { AgentOptionData, AgentProjectsData } from "@generated/types/chat";
+import type { AgentOptionData, AgentProjectsData, ChatPanelData, ChatWindowData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentDispatchSettings from "./AgentDispatchSettings.vue";
 import AgentProjectsDialog from "./AgentProjectsDialog.vue";
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
-import { AGENT_PANELS, useChatSplit } from "../../../composables/useChatSplit";
+import { router, usePage } from "@inertiajs/vue3";
+import { agentActivity, agentTerminal, conversation } from "@generated/routes/chat";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
 import { driverOf } from "../../../sessionLooks";
 
@@ -37,7 +38,7 @@ const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const controls = useTemplateRef<HTMLElement>("controls");
 const isOpen = ref(false);
-const isProjectsAsked = ref(false);
+const isProjectsRequested = ref(false);
 const projects = ref<AgentProjectsData>();
 const projectRefusal = ref<string>();
 let projectRequest = 0;
@@ -48,7 +49,7 @@ const driverLine = computed(() =>
 );
 const canEnd = computed(() => props.agent.status.actions.some((action) => action.type === "stop"));
 const canRemove = computed(() => !canEnd.value && props.removal != null);
-const isRemoveAsked = ref(false);
+const isRemoveRequested = ref(false);
 const isWorking = computed(() => props.agent.status.actions.some((action) => action.type === "interrupt"));
 
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
@@ -61,7 +62,7 @@ function focusables(): HTMLElement[] {
 }
 
 // Opening puts the focus on Model, the first control; closing gives it back to the name, unless a dialog took it.
-let isSwitchAsked = false;
+let isSwitchRequested = false;
 
 watch(isOpen, async (open) => {
     await nextTick();
@@ -72,11 +73,11 @@ watch(isOpen, async (open) => {
         return;
     }
 
-    if (!isEndAsked.value && !isRemoveAsked.value && !isSwitchAsked && !isProjectsAsked.value) {
+    if (!isEndRequested.value && !isRemoveRequested.value && !isSwitchRequested && !isProjectsRequested.value) {
         anchor.value?.focus();
     }
 
-    isSwitchAsked = false;
+    isSwitchRequested = false;
 });
 
 // Up and Down move between the menu's controls; a select that uses them for its own list keeps them.
@@ -93,13 +94,13 @@ function move(event: KeyboardEvent): void {
 }
 
 function switchDriver(): void {
-    isSwitchAsked = true;
+    isSwitchRequested = true;
     isOpen.value = false;
     emit("switchDriver");
 }
 
 function openProjects(reason?: string): void {
-    isProjectsAsked.value = true;
+    isProjectsRequested.value = true;
     isOpen.value = false;
     projects.value = undefined;
     projectRefusal.value = reason;
@@ -127,67 +128,52 @@ function openProjects(reason?: string): void {
 
 function closeProjects(): void {
     projectRequest++;
-    isProjectsAsked.value = false;
+    isProjectsRequested.value = false;
     anchor.value?.focus();
 }
 
-const isEndAsked = ref(false);
+const isEndRequested = ref(false);
 const sessionEnd = useSessionEnd();
-const split = useChatSplit();
-const TOOL_LOG_TYPE = AGENT_PANELS.activity.recordType;
-const isLogShown = computed(
-    () => split.shown.value?.recordType === TOOL_LOG_TYPE && split.shown.value.recordKey === props.agent.id,
-);
+// The terminal and the recent activity are child pages of the chat at their own addresses: the menu visits one, and
+// visits the chat itself to hide the one shown.
+const page = usePage<{ panel?: ChatPanelData; chat?: ChatWindowData }>();
+const shownPanel = computed(() => (page.props.panel?.agentId === props.agent.id ? page.props.panel.key : null));
+const isLogShown = computed(() => shownPanel.value === "activity");
+const isTerminalShown = computed(() => shownPanel.value === "terminal");
 
-// The clock shows the agent's recent activity beside the chat, and hides it again while it is shown; the menu closes
-// either way, as the narrowed chat moves its trigger.
+function visitPanel(isShown: boolean, address: typeof agentTerminal): void {
+    isOpen.value = false;
+    const inboxId = page.props.chat?.selectedInboxId;
+    if (inboxId === undefined) return;
+
+    router.visit(isShown ? conversation(inboxId) : address({ conversation: inboxId, agent: props.agent.id }), { preserveScroll: true });
+}
+
 function toggleLog(): void {
-    isOpen.value = false;
-
-    if (isLogShown.value) {
-        split.close();
-
-        return;
-    }
-
-    split.open({ ...AGENT_PANELS.activity, recordKey: props.agent.id });
+    visitPanel(isLogShown.value, agentActivity);
 }
 
-const TERMINAL_TYPE = AGENT_PANELS.terminal.recordType;
-const isTerminalShown = computed(
-    () => split.shown.value?.recordType === TERMINAL_TYPE && split.shown.value.recordKey === props.agent.id,
-);
-
-// The terminal shows the commands the agent ran beside the chat, in the same place as its recent activity.
 function toggleTerminal(): void {
-    isOpen.value = false;
-
-    if (isTerminalShown.value) {
-        split.close();
-
-        return;
-    }
-
-    split.open({ ...AGENT_PANELS.terminal, recordKey: props.agent.id });
+    visitPanel(isTerminalShown.value, agentTerminal);
 }
 
-function askEnd(): void {
+function requestEnd(): void {
     isOpen.value = false;
-    isEndAsked.value = true;
+    isEndRequested.value = true;
 }
 
-function askRemove(): void {
+function requestRemove(): void {
     isOpen.value = false;
-    isRemoveAsked.value = true;
+    isRemoveRequested.value = true;
 }
 
 function closeRemove(): void {
-    isRemoveAsked.value = false;
+    isRemoveRequested.value = false;
     anchor.value?.focus();
 }
 
 function closeEnd(): void {
-    isEndAsked.value = false;
+    isEndRequested.value = false;
     sessionEnd.refusal.value = null;
     anchor.value?.focus();
 }
@@ -196,7 +182,7 @@ function closeEnd(): void {
 function endSession(): void {
     sessionEnd.end(props.agent, () => {
         if (sessionEnd.refusal.value === null) {
-            isEndAsked.value = false;
+            isEndRequested.value = false;
             emit("ended");
         }
     });
@@ -305,7 +291,7 @@ function endSession(): void {
                             class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10"
                             aria-haspopup="dialog"
                             data-remove-chat
-                            @click="askRemove"
+                            @click="requestRemove"
                         >
                             <Icon name="trash" :size="14" />
                             Remove chat
@@ -318,7 +304,7 @@ function endSession(): void {
                             class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10 disabled:text-text-4 disabled:hover:bg-transparent"
                             :disabled="!canEnd"
                             data-end-session
-                            @click="askEnd"
+                            @click="requestEnd"
                         >
                             <Icon name="power" :size="14" />
                             End session
@@ -327,7 +313,7 @@ function endSession(): void {
                 </div>
             </div>
         </Popover>
-        <template v-if="isProjectsAsked">
+        <template v-if="isProjectsRequested">
             <AgentProjectsDialog
                 :agent="agent"
                 :projects="projects"
@@ -337,10 +323,10 @@ function endSession(): void {
                 @reopen="openProjects"
             />
         </template>
-        <template v-if="isRemoveAsked && removal">
+        <template v-if="isRemoveRequested && removal">
             <RemoveChatDialog :inbox-id="removal.inboxId" :agent-ids="removal.agentIds" @close="closeRemove" />
         </template>
-        <template v-if="isEndAsked">
+        <template v-if="isEndRequested">
             <StopConfirmation
                 :agent-name="agent.name"
                 :is-working="isWorking"

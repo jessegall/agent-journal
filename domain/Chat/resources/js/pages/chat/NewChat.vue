@@ -11,9 +11,9 @@ import NewChatForm from "./partials/NewChatForm.vue";
 const props = defineProps<{
     chat: ChatWindowData;
     profiles: NewChatPage["profiles"];
-    selectedProfileKey: NewChatPage["selectedProfileKey"];
+    defaultProfileKey: NewChatPage["defaultProfileKey"];
     projectChoices: NewChatPage["projectChoices"];
-    selectedProjectId: NewChatPage["selectedProjectId"];
+    startProjectId: NewChatPage["startProjectId"];
 }>();
 const agentName = computed(() => `Agent ${props.chat.agents.length + 1}`);
 
@@ -30,9 +30,9 @@ const agentName = computed(() => `Agent ${props.chat.agents.length + 1}`);
             <NewChatForm
                 :agent-name="agentName"
                 :profiles="profiles"
-                :selected-profile-key="selectedProfileKey"
+                :default-profile-key="defaultProfileKey"
                 :project-choices="projectChoices"
-                :selected-project-id="selectedProjectId"
+                :start-project-id="startProjectId"
             />
         </div>
     </div>

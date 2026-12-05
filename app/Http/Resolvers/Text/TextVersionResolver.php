@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resolvers\Text;
+
+use App\Http\Pages\Resolver;
+use App\Http\Requests\Text\TextVersionRequest;
+use App\Records\Contracts\RecordRepository;
+use App\Records\Data\TextVersionSummary;
+use App\Records\Reads\Contracts\TextRepository;
+
+/**
+ * The requested version of a record's text, the newest when the request names none.
+ *
+ * @extends Resolver<TextVersionSummary>
+ */
+final class TextVersionResolver extends Resolver
+{
+    public function __construct(
+        private readonly TextVersionRequest $request,
+        private readonly TextRepository $text,
+        private readonly RecordRepository $records,
+    ) {}
+
+    public function resolve(): TextVersionSummary
+    {
+        $target = $this->request->target($this->records);
+
+        return $this->text->version($target, $this->request->version());
+    }
+}

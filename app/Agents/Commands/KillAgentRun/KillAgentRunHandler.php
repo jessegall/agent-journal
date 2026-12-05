@@ -29,6 +29,6 @@ final readonly class KillAgentRunHandler implements CommandHandler
 
         $session = AgentSession::findById($restart->session_id);
         $this->drivers->get($session->driver_key)->endRun($turn);
-        $restart->markKillAsked();
+        $restart->markKillRequested();
     }
 }

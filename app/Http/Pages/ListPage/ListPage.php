@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ListPage;
 
+use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
+use App\Http\Pages\ChildPages\ProvidesChildPages;
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
 use App\Http\Pages\ListPage\Contracts\ItemSearch;
 use App\Http\Pages\ListPage\Contracts\ListFilter;
@@ -34,8 +36,10 @@ use Spatie\LaravelData\Optional;
  *
  * @template TItem
  */
-abstract class ListPage extends PageObject
+abstract class ListPage extends PageObject implements ChildPageProvider
 {
+    use ProvidesChildPages;
+
     private const int PAGE_SIZE = 50;
 
     private const string SEARCH_PARAMETER = 'q';
@@ -182,6 +186,14 @@ abstract class ListPage extends PageObject
     }
 
     /**
+     * The component drawn in the reader slot beside the list; null for the start notice. A child page names its own.
+     */
+    protected function slotComponent(): PageComponentData|null
+    {
+        return null;
+    }
+
+    /**
      * A row's address with the list's search and filter kept, so going back shows the same list.
      */
     protected function keepingListQuery(string $href): string
@@ -226,6 +238,7 @@ abstract class ListPage extends PageObject
             empty: $this->emptyNotice(),
             start: $this->startNotice(),
             rowComponent: $this->rowComponentData(),
+            slotComponent: $this->slotComponentData(),
             forms: $this->creationForms(),
         );
     }
@@ -398,7 +411,20 @@ abstract class ListPage extends PageObject
             return Optional::create();
         }
 
+        return $this->relativeComponent($path);
+    }
+
+    /**
+     * A component of the page's owner, core or a domain, by its path from that owner's resources/js folder.
+     */
+    protected function relativeComponent(string $path): PageComponentData
+    {
         return new PageComponentData($this->owner(), $path);
+    }
+
+    private function slotComponentData(): PageComponentData|Optional
+    {
+        return $this->slotComponent() ?? Optional::create();
     }
 
     /**

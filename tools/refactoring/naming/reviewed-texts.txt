@@ -15,7 +15,7 @@ ${option.description} ${option.billingNote}
 7 days
 A note for it (optional)
 A sample run: it shows what the command does and gives no result.
-A share of a {{ recordType }}.
+A share of a {{ target.recordType }}.
 Access
 Account
 Accounts
@@ -244,6 +244,7 @@ Method
 Model
 Module bundles waiting
 More
+More actions
 More agents
 More pages
 NOT
@@ -394,7 +395,7 @@ Remove
 Remove account
 Remove from project
 Remove stored output ({{ storedBytes }} bytes)
-Remove {{ reader.template.name }} from your saved templates?
+Remove {{ target.template.name }} from your saved templates?
 Removed
 Removed, branch kept
 Reported {{ timeOfDayToTheSecond(lastObserved) }}

@@ -23,9 +23,9 @@ final class ScriptTemplatesControllerExampleGetTest extends TestCase
     {
         $this->journal->owner()->get('scripts.example', ['example' => 'review-a-working-tree'])
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('selected.key', 'review-a-working-tree')
-                ->missing('selected.rename')
-                ->missing('selected.remove'));
+                ->where('target.key', 'review-a-working-tree')
+                ->missing('target.rename')
+                ->missing('target.remove'));
     }
 
     public function test_another_user_is_refused(): void

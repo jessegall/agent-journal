@@ -12,12 +12,12 @@ use RuntimeException;
  */
 final class InvalidTextRange extends RuntimeException implements CommandRefusal
 {
-    public static function otherVersion(string $asked, string $read): self
+    public static function otherVersion(string $requested, string $read): self
     {
         return new self(
             sprintf(
                 'The place names version %s, but version %s was read; select the text again on the version you are reading.',
-                $asked,
+                $requested,
                 $read,
             ),
         );

@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Accounts\Resolvers;
+
+use App\Accounts\AccountList;
+use App\Accounts\Models\Account;
+use App\Http\Pages\Resolver;
+use App\Http\Requests\Profiles\AccountPageRequest;
+use App\Http\View\Accounts\AccountPageTargetData;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Routing\Redirector;
+
+/**
+ * The account an account's page is about, with the account new starts of its driver run on; an account that is
+ * gone sends the browser back to the list.
+ *
+ * @extends Resolver<AccountPageTargetData>
+ */
+final class AccountPageTargetResolver extends Resolver
+{
+    public function __construct(
+        private readonly AccountList $list,
+        private readonly AccountPageRequest $request,
+        private readonly Redirector $redirects,
+    ) {}
+
+    public function resolve(): AccountPageTargetData
+    {
+        $account = Account::query()->whereKey($this->request->targetId())->first();
+
+        if ($account === null) {
+            throw new HttpResponseException($this->redirects->route('accounts.accounts'));
+        }
+
+        $row = $this->list->rowsOf([$account])[0];
+
+        $start = $this->list->startAccountOf($row->driver);
+
+        return AccountPageTargetData::from([
+            'account' => $row,
+            'startAccountId' => $start?->id,
+            'startAccountLabel' => $start?->label,
+            'hasStartDefault' => $start !== null && $start->is_start_default,
+        ]);
+    }
+}

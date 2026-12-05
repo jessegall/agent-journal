@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
 use App\Bus\Attributes\AtomicChildren;
-use App\Projects\Commands\AskManagedProjectExport\AskManagedProjectExportCommand;
+use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
@@ -21,7 +21,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     public function __construct(private Dispatcher $jobs, private GithubRepositories $repositories) {}
 
     /**
-     * @return Generator<int, AskManagedProjectExportCommand, string, string>
+     * @return Generator<int, RequestManagedProjectExportCommand, string, string>
      *
      * @throws IntegrationNotConnected when no GitHub account is connected
      */
@@ -35,7 +35,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
             $exportId = $previous->export_id;
         } else {
             $name = 'clone-'.basename($command->fullName);
-            $exportId = yield new AskManagedProjectExportCommand($name);
+            $exportId = yield new RequestManagedProjectExportCommand($name);
         }
 
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId);

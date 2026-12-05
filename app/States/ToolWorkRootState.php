@@ -8,7 +8,7 @@ use App\Agents\Inputs\SkillLoaded;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
-use App\Skills\Events\SkillReadAsked;
+use App\Skills\Events\SkillReadRequested;
 use App\States\Attributes\StateType;
 use App\States\Decisions\Decision;
 use App\States\StartPayloads\ClassifyStart;
@@ -46,20 +46,20 @@ final class ToolWorkRootState extends SessionRootState
     /**
      * @return Generator<int, AgentState>
      */
-    public function onSkillReadAsked(SkillReadAsked $event): Generator
+    public function onSkillReadRequested(SkillReadRequested $event): Generator
     {
         if ($event->sessionId !== $this->target->sessionId
-            || in_array($event->askId, $this->skillReadRequestIds, true)) {
+            || in_array($event->requestId, $this->skillReadRequestIds, true)) {
             return;
         }
 
         $this->skillReadRequestIds = array_slice(
-            [...$this->skillReadRequestIds, $event->askId],
+            [...$this->skillReadRequestIds, $event->requestId],
             -self::REMEMBERED_REQUEST_LIMIT,
         );
 
         $reading = new ReadSkillState(new SessionStart($this->target));
-        $reading->onSkillReadAsked($event);
+        $reading->onSkillReadRequested($event);
 
         yield $reading;
     }

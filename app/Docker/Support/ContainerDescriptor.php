@@ -41,7 +41,7 @@ final readonly class ContainerDescriptor
 
     public static function ofStart(ContainerStart $start): self
     {
-        $mounts = array_map(self::askedMount(...), $start->mounts);
+        $mounts = array_map(self::requestedMount(...), $start->mounts);
 
         return self::described($start->image, $start->command, $start->workingFolder ?? '', $start->labels, $mounts);
     }
@@ -102,7 +102,7 @@ final readonly class ContainerDescriptor
         return str_starts_with($key, self::LABEL_PREFIX) && $key !== self::LABEL;
     }
 
-    private static function askedMount(Mount $mount): string
+    private static function requestedMount(Mount $mount): string
     {
         $source = $mount->type === MountType::Tmpfs ? '' : $mount->source;
         $access = $mount->isReadOnly ? 'ro' : 'rw';

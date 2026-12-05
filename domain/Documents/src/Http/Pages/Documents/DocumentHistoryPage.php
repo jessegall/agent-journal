@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\Pages\Documents;
+
+use App\Http\Pages\Attributes\Resolver;
+use Domain\Documents\Data\RevisionCard;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentHistoryResolver;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A document at its History tab: its closed revisions.
+ */
+#[TypeScript]
+final class DocumentHistoryPage extends DocumentShowPage
+{
+    public const string ROUTE = 'documents.document-history';
+
+    /**
+     * @var list<RevisionCard>
+     */
+    #[Resolver(DocumentHistoryResolver::class), DataCollectionOf(RevisionCard::class)]
+    public array $history;
+
+    public static function key(): string
+    {
+        return 'history';
+    }
+
+    public static function label(): string
+    {
+        return 'History';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    public static function position(): int
+    {
+        return 10;
+    }
+
+    protected static function tabComponentPath(): string
+    {
+        return 'pages/documents/partials/DocumentHistoryTab';
+    }
+}

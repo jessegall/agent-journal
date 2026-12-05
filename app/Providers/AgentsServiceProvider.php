@@ -107,12 +107,12 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
 
         $this->app->bindIf(StartTransaction::class, DatabaseStartTransaction::class);
-        $this->app->bind(StartEnvironment::class, StartEnvironment::ofThisProcess(...));
+        $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));
         $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
 
         $this->app->bind(
             AgentClientSettings::class,
-            fn ($app) => $app->make(SessionTokenSourceContract::class)->forThisStart(),
+            fn ($app) => $app->make(SessionTokenSourceContract::class)->forCurrentStart(),
         );
 
     }

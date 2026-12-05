@@ -22,7 +22,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'reminders.list')]
 final class RemindersControllerListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_sends_the_owners_reminders_on_the_page_asked_for(): void
+    public function test_the_page_sends_the_owners_reminders_on_the_page_requested_for(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 

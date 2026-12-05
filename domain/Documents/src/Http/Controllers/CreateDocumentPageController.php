@@ -6,10 +6,10 @@ namespace Domain\Documents\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Projects\Contracts\ProjectDestination;
 use App\Records\Contracts\RecordRepository;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
+use Domain\Documents\Http\Resolvers\DocumentOwnerResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -20,11 +20,11 @@ final readonly class CreateDocumentPageController
         CreateRecordRequest $request,
         CommandBus $commands,
         RecordRepository $records,
-        ProjectDestination $destination,
+        DocumentOwnerResolver $owner,
         Redirector $redirect,
     ): RedirectResponse {
         $about = $request->about($records);
-        $ownerKey = $destination->ownerFor($request->chosenProject())->key();
+        $ownerKey = $owner->resolve()->key();
 
         $created = $commands->run(
             new CreateDocumentCommand(

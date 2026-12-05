@@ -21,7 +21,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'sequences.run')]
 final class SequenceRunsControllerRunGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_run_asked_for_is_read_beside_its_actors_runs(): void
+    public function test_the_run_requested_for_is_read_beside_its_actors_runs(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $run = $journal->fixtures(SequenceFixtures::class)->createRun('Release', ['Build', 'Ship']);

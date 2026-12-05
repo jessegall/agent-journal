@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Http\Controllers\TasksController;
+use Domain\Tasks\Http\Pages\Tasks\TasksPage;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Inertia\Testing\AssertableInertia;
@@ -30,15 +30,15 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task', ['task' => $task->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(TasksController::PAGE)
+                ->component(TasksPage::COMPONENT)
                 ->has('layout.rows', 1)
-                ->where('reader.task.number', (string) $task->number)
-                ->where('reader.task.title', 'Ship the dock')
-                ->where('reader.tab', 'waits')
-                ->has('reader.task.waitActions')
-                ->missing('reader.task.logs')
-                ->missing('reader.task.proofs')
-                ->missing('reader.excerpt')
+                ->where('target.number', (string) $task->number)
+                ->where('target.title', 'Ship the dock')
+                ->where('tab', 'waits')
+                ->has('waitActions')
+                ->missing('logs')
+                ->missing('proofs')
+                ->missing('excerpt')
                 ->etc());
     }
 
@@ -50,10 +50,10 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task', ['task' => $tasks->taskCalled('Ship the dock')->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.task.actions.offersStart', false)
-                ->where('reader.task.actions.canStart', false)
-                ->where('reader.task.actions.canFinish', true)
-                ->missing('reader.task.actions.startReason')
+                ->where('target.actions.offersStart', false)
+                ->where('target.actions.canStart', false)
+                ->where('target.actions.canFinish', true)
+                ->missing('target.actions.startReason')
                 ->etc());
     }
 
@@ -70,8 +70,8 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task', ['task' => $tasks->taskCalled('Ship')->number]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.task.waits.waitsFor.0.skippedBy', $journal->ownerUser()->name)
-                ->where('reader.task.waits.waitsFor.0.status', TaskStatus::Open->value)
+                ->where('target.waits.waitsFor.0.skippedBy', $journal->ownerUser()->name)
+                ->where('target.waits.waitsFor.0.status', TaskStatus::Open->value)
                 ->etc());
     }
 
@@ -80,7 +80,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(TasksController::PAGE)->missing('reader')->etc(),
+            fn (AssertableInertia $page) => $page->component(TasksPage::COMPONENT)->missing('target')->etc(),
         );
     }
 

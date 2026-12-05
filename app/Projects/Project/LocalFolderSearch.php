@@ -78,16 +78,6 @@ final readonly class LocalFolderSearch
         ]);
     }
 
-    public function permits(string $id, string $path): bool
-    {
-        $search = $this->current();
-
-        return $search instanceof FolderSearchData
-            && $search->id === $id
-            && $search->status === 'finished'
-            && in_array($path, $search->paths, true);
-    }
-
     private function request(): FolderSearchRequest|null
     {
         $bytes = $this->read(self::REQUEST);

@@ -277,92 +277,74 @@ SettingsController783a20f520d2339cdec36f8291eb8ee1.form = SettingsController783a
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-const SettingsControlleradcde40f2504371d9e6bed41464c641e = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: SettingsControlleradcde40f2504371d9e6bed41464c641e.url(args, options),
+const SettingsController576b9eb552441ad33548067b8fe839f1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: SettingsController576b9eb552441ad33548067b8fe839f1.url(options),
     method: 'get',
 })
 
-SettingsControlleradcde40f2504371d9e6bed41464c641e.definition = {
+SettingsController576b9eb552441ad33548067b8fe839f1.definition = {
     methods: ["get","head"],
-    url: '/settings/{section}',
+    url: '/settings/services',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-SettingsControlleradcde40f2504371d9e6bed41464c641e.url = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { section: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            section: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        section: args.section,
-    }
-
-    return SettingsControlleradcde40f2504371d9e6bed41464c641e.definition.url
-            .replace('{section}', parsedArgs.section.toString())
-            .replace(/\/+$/, '') + queryParams(options)
+SettingsController576b9eb552441ad33548067b8fe839f1.url = (options?: RouteQueryOptions) => {
+    return SettingsController576b9eb552441ad33548067b8fe839f1.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-SettingsControlleradcde40f2504371d9e6bed41464c641e.get = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: SettingsControlleradcde40f2504371d9e6bed41464c641e.url(args, options),
+SettingsController576b9eb552441ad33548067b8fe839f1.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: SettingsController576b9eb552441ad33548067b8fe839f1.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-SettingsControlleradcde40f2504371d9e6bed41464c641e.head = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: SettingsControlleradcde40f2504371d9e6bed41464c641e.url(args, options),
+SettingsController576b9eb552441ad33548067b8fe839f1.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: SettingsController576b9eb552441ad33548067b8fe839f1.url(options),
     method: 'head',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-const SettingsControlleradcde40f2504371d9e6bed41464c641eForm = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SettingsControlleradcde40f2504371d9e6bed41464c641e.url(args, options),
+const SettingsController576b9eb552441ad33548067b8fe839f1Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsController576b9eb552441ad33548067b8fe839f1.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-SettingsControlleradcde40f2504371d9e6bed41464c641eForm.get = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SettingsControlleradcde40f2504371d9e6bed41464c641e.url(args, options),
+SettingsController576b9eb552441ad33548067b8fe839f1Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsController576b9eb552441ad33548067b8fe839f1.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-SettingsControlleradcde40f2504371d9e6bed41464c641eForm.head = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: SettingsControlleradcde40f2504371d9e6bed41464c641e.url(args, {
+SettingsController576b9eb552441ad33548067b8fe839f1Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsController576b9eb552441ad33548067b8fe839f1.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -371,7 +353,185 @@ SettingsControlleradcde40f2504371d9e6bed41464c641eForm.head = (args: { section: 
     method: 'get',
 })
 
-SettingsControlleradcde40f2504371d9e6bed41464c641e.form = SettingsControlleradcde40f2504371d9e6bed41464c641eForm
+SettingsController576b9eb552441ad33548067b8fe839f1.form = SettingsController576b9eb552441ad33548067b8fe839f1Form
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+const SettingsController0b380b80ad0d3f1c79b61e65696d86b1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url(options),
+    method: 'get',
+})
+
+SettingsController0b380b80ad0d3f1c79b61e65696d86b1.definition = {
+    methods: ["get","head"],
+    url: '/settings/request-log',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url = (options?: RouteQueryOptions) => {
+    return SettingsController0b380b80ad0d3f1c79b61e65696d86b1.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+SettingsController0b380b80ad0d3f1c79b61e65696d86b1.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+SettingsController0b380b80ad0d3f1c79b61e65696d86b1.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+const SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+SettingsController0b380b80ad0d3f1c79b61e65696d86b1.form = SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+const SettingsControllerdf185d80dba8ee7422d9a286668b1188 = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: SettingsControllerdf185d80dba8ee7422d9a286668b1188.url(args, options),
+    method: 'get',
+})
+
+SettingsControllerdf185d80dba8ee7422d9a286668b1188.definition = {
+    methods: ["get","head"],
+    url: '/settings/{settingGroup}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+SettingsControllerdf185d80dba8ee7422d9a286668b1188.url = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { settingGroup: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            settingGroup: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        settingGroup: args.settingGroup,
+    }
+
+    return SettingsControllerdf185d80dba8ee7422d9a286668b1188.definition.url
+            .replace('{settingGroup}', parsedArgs.settingGroup.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+SettingsControllerdf185d80dba8ee7422d9a286668b1188.get = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: SettingsControllerdf185d80dba8ee7422d9a286668b1188.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+SettingsControllerdf185d80dba8ee7422d9a286668b1188.head = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: SettingsControllerdf185d80dba8ee7422d9a286668b1188.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+const SettingsControllerdf185d80dba8ee7422d9a286668b1188Form = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsControllerdf185d80dba8ee7422d9a286668b1188.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+SettingsControllerdf185d80dba8ee7422d9a286668b1188Form.get = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsControllerdf185d80dba8ee7422d9a286668b1188.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+SettingsControllerdf185d80dba8ee7422d9a286668b1188Form.head = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: SettingsControllerdf185d80dba8ee7422d9a286668b1188.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+SettingsControllerdf185d80dba8ee7422d9a286668b1188.form = SettingsControllerdf185d80dba8ee7422d9a286668b1188Form
 
 /**
 * Multiple routes resolve to \App\Http\Controllers\SettingsController::SettingsController, so this export is a
@@ -383,7 +543,9 @@ const SettingsController = {
     '/settings': SettingsController4b87d2df7e3aa853f6720faea796e36c,
     '/settings/services/{group}': SettingsController4ec945e2988981c9d2e53fda970196ef,
     '/settings/services/{group}/{service}': SettingsController783a20f520d2339cdec36f8291eb8ee1,
-    '/settings/{section}': SettingsControlleradcde40f2504371d9e6bed41464c641e,
+    '/settings/services': SettingsController576b9eb552441ad33548067b8fe839f1,
+    '/settings/request-log': SettingsController0b380b80ad0d3f1c79b61e65696d86b1,
+    '/settings/{settingGroup}': SettingsControllerdf185d80dba8ee7422d9a286668b1188,
 }
 
 export default SettingsController

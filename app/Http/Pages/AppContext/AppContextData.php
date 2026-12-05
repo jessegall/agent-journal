@@ -29,7 +29,7 @@ use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
-use App\Http\Pages\Resolvers\CurrentUserResolver;
+use App\Http\Pages\Resolvers\UserResolver;
 use App\Installation\Contracts\AppContext;
 use App\Problems\Data\ProblemConsoleData;
 use App\Problems\Data\ProblemHelpData;
@@ -145,7 +145,7 @@ final class AppContextData extends Data
         public readonly SettingsRepository $settings,
         #[Hidden, FromContainer(CoreSettings::class)]
         public readonly CoreSettings $core,
-        #[Hidden, Resolver(CurrentUserResolver::class)]
+        #[Hidden, Resolver(UserResolver::class)]
         public readonly Option $user,
         #[Hidden, FromContainer(CurrentActor::class)]
         public readonly CurrentActor $actors,

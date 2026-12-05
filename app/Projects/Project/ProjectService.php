@@ -152,7 +152,7 @@ final readonly class ProjectService
      * @throws ProjectOccupancyUncertain when a holding session did not answer
      * @throws ProjectInUse when an agent still works in the project
      */
-    public function ask(ProjectRemovalRequested $request): void
+    public function request(ProjectRemovalRequested $request): void
     {
         $expected = $this->holderSessionIds($request->projectId);
         $this->events->dispatch($request);

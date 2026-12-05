@@ -13,7 +13,7 @@ use App\Agents\Inputs\ShellCommandRequested;
  */
 final class RewriteState extends AgentState
 {
-    public int $askedCount = 0;
+    public int $requestedCount = 0;
 
     /**
      * @param  array<string, string>  $replacements  a line and the line to run instead
@@ -22,7 +22,7 @@ final class RewriteState extends AgentState
 
     public function onShellCommandRequested(ShellCommandRequested $input): Decision
     {
-        $this->askedCount++;
+        $this->requestedCount++;
         $replacement = $this->replacements[$input->command->source] ?? null;
 
         if ($replacement === null) {

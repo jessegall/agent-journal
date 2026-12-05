@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Http\Controllers\AccountsController;
+use App\Http\Pages\Accounts\AccountsPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -27,10 +27,10 @@ final class AccountsControllerAccountGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('accounts.account', ['account' => $work->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component(AccountsController::PAGE)
+                ->component(AccountsPage::COMPONENT)
                 ->has('layout.rows', 2)
-                ->where('reader.account.id', $work->id)
-                ->where('reader.account.driver', $work->driver)
+                ->where('target.account.id', $work->id)
+                ->where('target.account.driver', $work->driver)
                 ->etc());
     }
 
@@ -42,17 +42,17 @@ final class AccountsControllerAccountGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.account', ['account' => $work->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.startAccountId', $home->id)
-                ->where('reader.hasStartDefault', false)
+                ->where('target.startAccountId', $home->id)
+                ->where('target.hasStartDefault', false)
                 ->etc());
 
         $journal->chooseStartDefault('Work');
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.account', ['account' => $home->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.startAccountId', $work->id)
-                ->where('reader.startAccountLabel', 'Work')
-                ->where('reader.hasStartDefault', true)
+                ->where('target.startAccountId', $work->id)
+                ->where('target.startAccountLabel', 'Work')
+                ->where('target.hasStartDefault', true)
                 ->etc());
     }
 
@@ -62,7 +62,7 @@ final class AccountsControllerAccountGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())
             ->get(route('accounts.account', ['account' => $journal->accountCalled('Home')->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('reader.startAccountId', null)->etc());
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('target.startAccountId', null)->etc());
     }
 
     protected function arrange(TestJournal $journal): RouteCall

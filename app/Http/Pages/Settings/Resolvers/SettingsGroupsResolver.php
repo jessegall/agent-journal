@@ -35,7 +35,7 @@ final class SettingsGroupsResolver extends Resolver
 
     public function __construct(
         private readonly SettingsCatalogue $catalogue,
-        private readonly SettingsSetupResolver $setup,
+        private readonly SetupRequiredResolver $setup,
     ) {}
 
     /**

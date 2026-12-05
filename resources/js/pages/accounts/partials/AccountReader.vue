@@ -15,17 +15,18 @@ import { useAppContext } from "@shared/appContext";
 import { keyedPost } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
 import { remove, renewal, startDefaults } from "@generated/routes/accounts";
-import type { AccountReader } from "@shared/CoreTypes";
+import type { AccountPageTargetData } from "@shared/CoreTypes";
 import { accountTypeOf, dayOf, hasExpired, resetTimeOf, stateToneOf, stateWordOf, windowLabelOf } from "./accountWords";
 
 /**
  * One account read in full: its name, for a signed-in account whether new starts run on it and their model and
  * effort, its sign-in, its usage windows, and its removal. Each change is sent on its own as it is made.
  */
-const props = defineProps<{ reader: AccountReader }>();
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ target: AccountPageTargetData }>();
 const { driverLook, driverLabel } = useAppContext();
 
-const account = computed(() => props.reader.account);
+const account = computed(() => props.target.account);
 // A driver no family declares now offers no models or efforts of its own; the driver's own is then the only choice.
 const choices = computed(() => {
     const shown = driverLook(account.value.driver);
@@ -45,15 +46,15 @@ const summary = computed(() => {
 
 // Where new starts of this driver run, as the server worked it out: this account, the default one or the first signed in.
 const startDefaultHint = computed(() => {
-    const reader = props.reader;
+    const target = props.target;
     if (account.value.isStartDefault) return "New starts run on this account.";
-    if (reader.hasStartDefault) return `New starts run on ${reader.startAccountLabel}, the default.`;
-    if (reader.startAccountId === null) return "No account is the default, and none is signed in.";
-    if (reader.startAccountId === account.value.id) {
+    if (target.hasStartDefault) return `New starts run on ${target.startAccountLabel}, the default.`;
+    if (target.startAccountId === null) return "No account is the default, and none is signed in.";
+    if (target.startAccountId === account.value.id) {
         return "New agents use this account because it was the first one signed in.";
     }
 
-    return `New agents use ${reader.startAccountLabel} because it was the first account signed in.`;
+    return `New agents use ${target.startAccountLabel} because it was the first account signed in.`;
 });
 
 const signInHelp = computed(() => {
@@ -82,7 +83,7 @@ function send(url: string, body: Record<string, string | number>): void {
 function saveName(): void {
     if (name.value.trim() === "" || name.value === account.value.label) return;
     router.patch(
-        props.reader.rename.url,
+        props.target.rename.url,
         { label: name.value, seenRevision: account.value.nameRevision },
         { preserveScroll: true, preserveState: true, headers: { "Idempotency-Key": newRequestId() } },
     );
@@ -118,10 +119,10 @@ const effortOptions = computed(() => [
 <template>
     <Reader compact :title="account.label" :abstract="summary" data-account-reader>
         <SettingGroup label="Account">
-            <SettingRow :title="reader.rename.title" hint="Shown in the account list and the agent bar.">
+            <SettingRow :title="target.rename.title" hint="Shown in the account list and the agent bar.">
                 <Input
                     v-model="name"
-                    :aria-label="reader.rename.title"
+                    :aria-label="target.rename.title"
                     data-account-name
                     @blur="saveName"
                     @keydown.enter="saveName"

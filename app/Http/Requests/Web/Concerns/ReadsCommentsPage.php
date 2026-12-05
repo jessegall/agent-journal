@@ -18,7 +18,7 @@ trait ReadsCommentsPage
 
     public function commentsPage(): IdListPage
     {
-        $after = $this->optionalText('commentsAfter');
+        $after = $this->optionalString('commentsAfter');
 
         return new IdListPage($after, PageSize::of(null)->rows);
     }

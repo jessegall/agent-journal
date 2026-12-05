@@ -26,9 +26,8 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('sharing.share')
         ->middleware('journal.check:'.SharingOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('sharing/shares/{share}/{tab}', [SharingPagesController::class, 'share'])
-        ->name('sharing.share-tab')
-        ->whereIn('tab', ['audit'])
+    Route::get('sharing/shares/{share}/audit', [SharingPagesController::class, 'shareAudit'])
+        ->name('sharing.share-audit')
         ->middleware('journal.check:'.SharingOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('sharing/gateways', [SharingPagesController::class, 'gateways'])

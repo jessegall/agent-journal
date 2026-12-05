@@ -1,9 +1,9 @@
 import ChangeProblemController from './ChangeProblemController'
-import AskAboutProblemController from './AskAboutProblemController'
+import RequestAboutProblemController from './RequestAboutProblemController'
 
 const Problems = {
     ChangeProblemController: Object.assign(ChangeProblemController, ChangeProblemController),
-    AskAboutProblemController: Object.assign(AskAboutProblemController, AskAboutProblemController),
+    RequestAboutProblemController: Object.assign(RequestAboutProblemController, RequestAboutProblemController),
 }
 
 export default Problems

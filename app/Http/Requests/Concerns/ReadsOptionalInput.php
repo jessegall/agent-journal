@@ -10,7 +10,7 @@ namespace App\Http\Requests\Concerns;
  */
 trait ReadsOptionalInput
 {
-    private function optionalText(string $key): string|null
+    private function optionalString(string $key): string|null
     {
         $text = $this->string($key)->toString();
 
@@ -33,9 +33,9 @@ trait ReadsOptionalInput
     /**
      * A text field read in lower case, such as an id a list goes on after; none when it is left out.
      */
-    private function optionalLowercaseText(string $key): string|null
+    private function optionalLowercaseString(string $key): string|null
     {
-        $text = $this->optionalText($key);
+        $text = $this->optionalString($key);
 
         if ($text === null) {
             return null;

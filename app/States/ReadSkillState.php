@@ -12,7 +12,7 @@ use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Events\SkillRead;
-use App\Skills\Events\SkillReadAsked;
+use App\Skills\Events\SkillReadRequested;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Behaviors\RefusesStop;
@@ -40,7 +40,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
     /**
      * How many fulfilled asks the state remembers to turn away their late copies.
      */
-    private const int REMEMBERED_ASK_LIMIT = 50;
+    private const int REMEMBERED_REQUEST_LIMIT = 50;
 
     /**
      * The skills the agent still has to read, in the order they were asked, each once.
@@ -66,7 +66,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
     /**
      * Whether an ask reached the state; before that it is never finished, so it stays live to hear it.
      */
-    private bool $hasBeenAsked = false;
+    private bool $hasBeenRequested = false;
 
     private readonly string $sessionId;
 
@@ -83,7 +83,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
 
     public function isFinished(): bool
     {
-        return $this->hasBeenAsked && $this->skillKeys === [];
+        return $this->hasBeenRequested && $this->skillKeys === [];
     }
 
     public function isWaitingOnAgent(): bool
@@ -128,19 +128,19 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
      * Skills the agent must read: each ask waits for a read of its own made after it, a copy of an ask already seen
      * or fulfilled changes nothing, and skills new to the list start a fresh budget of tool uses.
      */
-    public function onSkillReadAsked(SkillReadAsked $event): void
+    public function onSkillReadRequested(SkillReadRequested $event): void
     {
-        $this->hasBeenAsked = true;
+        $this->hasBeenRequested = true;
 
         foreach ($event->skillKeys as $skillKey) {
-            $ask = "{$event->askId}:{$skillKey}";
+            $request = "{$event->requestId}:{$skillKey}";
 
-            $isKnown = $this->pendingRequests->holds($ask)
-                || in_array($ask, $this->fulfilledRequests, true);
+            $isKnown = $this->pendingRequests->holds($request)
+                || in_array($request, $this->fulfilledRequests, true);
 
             if (! $isKnown) {
                 $this->pendingRequests = $this->pendingRequests->adding(
-                    new PendingSkillRead($ask, $skillKey, $event->askedAtMicroseconds),
+                    new PendingSkillRead($request, $skillKey, $event->requestedAtMicroseconds),
                 );
             }
         }
@@ -166,7 +166,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
             ...$this->pendingRequests->repliedBy($event->skillKey, $readAt),
         ];
 
-        $this->fulfilledRequests = array_slice($fulfilled, -self::REMEMBERED_ASK_LIMIT);
+        $this->fulfilledRequests = array_slice($fulfilled, -self::REMEMBERED_REQUEST_LIMIT);
         $this->pendingRequests = $this->pendingRequests->withoutRepliedBy($event->skillKey, $readAt);
         $this->skillKeys = $this->pendingRequests->skills();
     }

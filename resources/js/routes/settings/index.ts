@@ -280,92 +280,74 @@ service.form = serviceForm
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-export const section = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: section.url(args, options),
+export const services = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: services.url(options),
     method: 'get',
 })
 
-section.definition = {
+services.definition = {
     methods: ["get","head"],
-    url: '/settings/{section}',
+    url: '/settings/services',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-section.url = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { section: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            section: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        section: args.section,
-    }
-
-    return section.definition.url
-            .replace('{section}', parsedArgs.section.toString())
-            .replace(/\/+$/, '') + queryParams(options)
+services.url = (options?: RouteQueryOptions) => {
+    return services.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-section.get = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: section.url(args, options),
+services.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: services.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-section.head = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: section.url(args, options),
+services.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: services.url(options),
     method: 'head',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-const sectionForm = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: section.url(args, options),
+const servicesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: services.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-sectionForm.get = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: section.url(args, options),
+servicesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: services.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
 * @see Http/Controllers/SettingsController.php:16
-* @route '/settings/{section}'
+* @route '/settings/services'
 */
-sectionForm.head = (args: { section: string | number } | [section: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: section.url(args, {
+servicesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: services.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -374,7 +356,187 @@ sectionForm.head = (args: { section: string | number } | [section: string | numb
     method: 'get',
 })
 
-section.form = sectionForm
+services.form = servicesForm
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+export const requestLog = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: requestLog.url(options),
+    method: 'get',
+})
+
+requestLog.definition = {
+    methods: ["get","head"],
+    url: '/settings/request-log',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+requestLog.url = (options?: RouteQueryOptions) => {
+    return requestLog.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+requestLog.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: requestLog.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+requestLog.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: requestLog.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+const requestLogForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: requestLog.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+requestLogForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: requestLog.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/request-log'
+*/
+requestLogForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: requestLog.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+requestLog.form = requestLogForm
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+export const group = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: group.url(args, options),
+    method: 'get',
+})
+
+group.definition = {
+    methods: ["get","head"],
+    url: '/settings/{settingGroup}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+group.url = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { settingGroup: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            settingGroup: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        settingGroup: args.settingGroup,
+    }
+
+    return group.definition.url
+            .replace('{settingGroup}', parsedArgs.settingGroup.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+group.get = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: group.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+group.head = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: group.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+const groupForm = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: group.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+groupForm.get = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: group.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SettingsController::__invoke
+* @see Http/Controllers/SettingsController.php:16
+* @route '/settings/{settingGroup}'
+*/
+groupForm.head = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: group.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+group.form = groupForm
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
@@ -629,7 +791,9 @@ const settingsNamespace = {
     settings: Object.assign(settings, settings),
     serviceGroup: Object.assign(serviceGroup, serviceGroup),
     service: Object.assign(service, service),
-    section: Object.assign(section, section),
+    services: Object.assign(services, services),
+    requestLog: Object.assign(requestLog, requestLog),
+    group: Object.assign(group, group),
     save: Object.assign(save, save),
     reset: Object.assign(reset, reset),
     switch: Object.assign(switchMethod, switchMethod),

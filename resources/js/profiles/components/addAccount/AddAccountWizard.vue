@@ -316,7 +316,7 @@ function close(): void {
 /**
  * The close button and Escape: during the second step they first ask whether to keep the sign-in waiting.
  */
-function askToClose(): void {
+function requestToClose(): void {
     if (step.value === 2 && followed.value !== undefined && !isAskingToClose.value) {
         isAskingToClose.value = true;
 
@@ -346,9 +346,9 @@ function cancelAndClose(): void {
 </script>
 
 <template>
-    <Dialog :open="request !== null" title="Add an account" @close="askToClose">
+    <Dialog :open="request !== null" title="Add an account" @close="requestToClose">
         <template #header>
-            <DialogHeader title="Add an account" @close="askToClose">
+            <DialogHeader title="Add an account" @close="requestToClose">
                 <template #trailing>
                     <StepBars :count="3" :step="step" />
                 </template>

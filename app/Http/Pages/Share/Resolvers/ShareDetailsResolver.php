@@ -6,26 +6,20 @@ namespace App\Http\Pages\Share\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Http\Pages\Resolvers\ShareResolver;
-use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\View\Sharing\ShareDetailsView;
 use App\Sharing\Models\ShareMember;
-use Spatie\LaravelData\Optional;
 
 /**
  * The share's details while the page is at its share tab; none at another tab.
  *
- * @extends Resolver<ShareDetailsView|Optional>
+ * @extends Resolver<ShareDetailsView>
  */
 final class ShareDetailsResolver extends Resolver
 {
-    public function __construct(private readonly ShareResolver $share, private readonly ShareRequest $request) {}
+    public function __construct(private readonly ShareResolver $share) {}
 
-    public function resolve(): ShareDetailsView|Optional
+    public function resolve(): ShareDetailsView
     {
-        if ($this->request->chosenTab('share') !== 'share') {
-            return Optional::create();
-        }
-
         $share = $this->share->resolve();
 
         return ShareDetailsView::from([

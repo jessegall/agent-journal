@@ -31,7 +31,7 @@ return [
     'Agent::placeIn',
     'AgentRestart::create',
     'AgentRestart::widen',
-    'AgentRestart::markKillAsked',
+    'AgentRestart::markKillRequested',
     'AgentRestart::markApplied',
     'AgentRestart::fail',
     'SessionProject::recordGitStart',

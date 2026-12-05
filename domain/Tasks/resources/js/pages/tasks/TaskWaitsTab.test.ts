@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { TaskWaitsData } from "@generated/types/tasks";
+import type { TaskPageTargetData, TaskWaitActionsData, TaskWaitsData } from "@generated/types/tasks";
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { reload: vi.fn() },
@@ -30,9 +30,16 @@ const waits = {
     holdsUp: [{ type: "task", isSatisfied: false, number: "40", title: "Publish records", status: "open" }],
 } as TaskWaitsData;
 
+/** The task the tab is about, with only what the tab reads. */
+function taskOf(waits: TaskWaitsData): TaskPageTargetData {
+    return { number: "31", waits } as TaskPageTargetData;
+}
+
+const NO_ACTIONS = { canEdit: false, canSkip: false, choices: [] } as TaskWaitActionsData;
+
 describe("TaskWaitsTab", () => {
     it("lists the prerequisite under Waits for with its state and the waiting task under Holds up", () => {
-        const view = mount(TaskWaitsTab, { props: { waits, actions: undefined, number: "31" } });
+        const view = mount(TaskWaitsTab, { props: { target: taskOf(waits), waitActions: NO_ACTIONS } });
         const waitsFor = view.get('section[aria-label="Waits for"]');
         const holdsUp = view.get('section[aria-label="Holds up"]');
 
@@ -44,7 +51,7 @@ describe("TaskWaitsTab", () => {
     });
 
     it("shows a hidden prerequisite only as one it cannot see, and a skipped wait with its reason", () => {
-        const items = mount(TaskWaitsTab, { props: { waits, actions: undefined, number: "31" } }).findAll(
+        const items = mount(TaskWaitsTab, { props: { target: taskOf(waits), waitActions: NO_ACTIONS } }).findAll(
             'section[aria-label="Waits for"] li',
         );
 
@@ -58,7 +65,7 @@ describe("TaskWaitsTab", () => {
         rememberFollowedWait("31", "24");
         const view = mount(TaskWaitsTab, {
             attachTo: document.body,
-            props: { waits, actions: undefined, number: "31" },
+            props: { target: taskOf(waits), waitActions: NO_ACTIONS },
         });
         await flushPromises();
 
@@ -69,11 +76,11 @@ describe("TaskWaitsTab", () => {
 
 describe("TaskWaitsTab changes", () => {
     it("offers no change to a caller the domain gives none, and Add, Remove and Skip to an editor", () => {
-        const reader = mount(TaskWaitsTab, { props: { waits, actions: undefined, number: "31" } });
+        const reader = mount(TaskWaitsTab, { props: { target: taskOf(waits), waitActions: NO_ACTIONS } });
         expect(reader.findAll("button").map((button) => button.text())).not.toContain("Add prerequisite");
 
         const editor = mount(TaskWaitsTab, {
-            props: { waits, actions: { canEdit: true, canSkip: true, choices: [] }, number: "31" },
+            props: { target: taskOf(waits), waitActions: { canEdit: true, canSkip: true, choices: [] } },
         });
         const labels = editor.findAll("button").map((button) => button.text());
         expect(labels).toContain("Add prerequisite");

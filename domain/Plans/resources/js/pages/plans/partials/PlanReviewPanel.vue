@@ -70,7 +70,7 @@ function post(url: string, data: Record<string, string>, key: string = crypto.ra
     );
 }
 
-async function askForChanges(reviewNumber: number): Promise<void> {
+async function requestForChanges(reviewNumber: number): Promise<void> {
     if (reason.value.trim() === "") {
         refusal.value = "Say what has to change.";
         await nextTick();
@@ -170,7 +170,7 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 <Textarea :id="id" :aria-describedby="describedBy" :invalid="invalid" ref="reasonField" v-model="reason" :rows="2" />
             </Field>
             <div>
-                <Button size="small" :pending="pending" @click="askForChanges(review.reviewNumber)"
+                <Button size="small" :pending="pending" @click="requestForChanges(review.reviewNumber)"
                     >Request changes</Button
                 >
             </div>

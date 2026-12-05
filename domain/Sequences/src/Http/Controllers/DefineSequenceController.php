@@ -6,9 +6,9 @@ namespace Domain\Sequences\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Projects\Contracts\ProjectDestination;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
+use Domain\Sequences\Http\Resolvers\SequenceOwnerResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -18,12 +18,11 @@ final readonly class DefineSequenceController
     public function __invoke(
         SaveSequenceRequest $request,
         CommandBus $commands,
-        ProjectDestination $destination,
+        SequenceOwnerResolver $owner,
         Redirector $redirect,
     ): RedirectResponse {
-        $owner = $destination->ownerFor($request->chosenProject());
         $edit = $request->toData();
-        $id = $commands->run(new DefineSequenceCommand($edit->name, $edit->steps, $owner->key()));
+        $id = $commands->run(new DefineSequenceCommand($edit->name, $edit->steps, $owner->resolve()->key()));
 
         return $redirect->to(route('sequences.sequence', ['sequence' => $id], false), 303);
     }

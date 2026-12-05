@@ -40,7 +40,7 @@ final class ProjectServiceTest extends TestCase
 
     public function test_a_project_nobody_holds_is_allowed_to_change(): void
     {
-        $this->app->make(ProjectService::class)->ask(new ProjectRemovalRequested(self::PROJECT));
+        $this->app->make(ProjectService::class)->request(new ProjectRemovalRequested(self::PROJECT));
 
         $this->addToAssertionCount(1);
     }
@@ -56,7 +56,7 @@ final class ProjectServiceTest extends TestCase
         )));
 
         $this->assertThrows(
-            fn () => $this->app->make(ProjectService::class)->ask(new ProjectRemovalRequested(self::PROJECT)),
+            fn () => $this->app->make(ProjectService::class)->request(new ProjectRemovalRequested(self::PROJECT)),
             fn (ProjectInUse $refusal) => $refusal->agentNames === ["{$writer->name} ({$writer->id})"],
         );
     }

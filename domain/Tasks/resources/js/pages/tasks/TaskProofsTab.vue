@@ -15,13 +15,14 @@ import { useRecordQuery } from "@shared/useRecordQuery";
  * asked for it and the receipt it was bound to. It notifies loading, an empty read (No proofs yet), a failed read with
  * Retry, never claiming a check passed, and a refused read, which clears the rows.
  */
+defineOptions({ inheritAttrs: false });
 const props = defineProps<{ proofs: TaskProofsData | undefined }>();
 
 const reload = useRecordQuery();
 const state = reactive({
     proofs: [] as TaskProofData[],
     nextAfter: undefined as string | undefined,
-    askedAfter: "",
+    askedAfter: null as string | null,
     status: "idle" as "idle" | "loading" | "shown" | "failed" | "restricted",
 });
 
@@ -34,7 +35,7 @@ watch(
 
         const known = new Set(state.proofs.map((proof) => proof.id));
         state.proofs =
-            page.after === ""
+            page.after === null
                 ? [...page.proofs]
                 : [...state.proofs, ...page.proofs.filter((proof) => !known.has(proof.id))];
         state.nextAfter = page.nextAfter;
@@ -43,10 +44,10 @@ watch(
     { immediate: true },
 );
 
-function ask(after: string): void {
+function request(after: string | null): void {
     state.askedAfter = after;
     state.status = "loading";
-    reload(after === "" ? {} : { proofs_after: after }, {
+    reload(after === null ? {} : { proofs_after: after }, {
         onNetworkError: () => {
             state.status = "failed";
 
@@ -67,7 +68,7 @@ function ask(after: string): void {
 
 onMounted(() => {
     if (state.status === "idle") {
-        ask("");
+        request(null);
     }
 });
 </script>
@@ -82,7 +83,7 @@ onMounted(() => {
                 <RetryNotice>
                     The proofs could not be read.
                     <template #action>
-                        <Button size="small" variant="bordered" @click="ask(state.askedAfter)">Retry</Button>
+                        <Button size="small" variant="bordered" @click="request(state.askedAfter)">Retry</Button>
                     </template>
                 </RetryNotice>
             </template>
@@ -119,7 +120,7 @@ onMounted(() => {
                     size="small"
                     variant="bordered"
                     :pending="state.status === 'loading'"
-                    @click="ask(state.nextAfter)"
+                    @click="request(state.nextAfter)"
                     >Show older proofs</Button
                 >
             </div>

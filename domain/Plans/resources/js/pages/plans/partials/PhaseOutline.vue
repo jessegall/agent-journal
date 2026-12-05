@@ -20,7 +20,7 @@ const reload = useRecordQuery();
 const { phases: pages, open, loadMore, retry, announcement } = usePhasePages(() => props.outline.phaseTasks, true);
 const headings = ref<PhaseHeadingData[]>([]);
 const nextPhasesAfter = ref<string | undefined>(undefined);
-const askedPhasesAfter = ref("0");
+const requestedPhasesAfter = ref("0");
 const isLoadingPhases = ref(false);
 const expanded = reactive(new Set<string>());
 
@@ -35,7 +35,7 @@ watch(
 
         headings.value = [...byNumber.values()].sort((first, second) => Number(first.number) - Number(second.number));
 
-        if (outline.phasesAfter === askedPhasesAfter.value) {
+        if (outline.phasesAfter === requestedPhasesAfter.value) {
             nextPhasesAfter.value = outline.nextPhasesAfter;
             isLoadingPhases.value = false;
         }
@@ -74,7 +74,7 @@ function loadMorePhases(): void {
         return;
     }
 
-    askedPhasesAfter.value = nextPhasesAfter.value;
+    requestedPhasesAfter.value = nextPhasesAfter.value;
     isLoadingPhases.value = true;
     reload({ phases_after: nextPhasesAfter.value }, { onNetworkError: failPhases, onHttpException: failPhases });
 }

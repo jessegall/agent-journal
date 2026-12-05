@@ -24,6 +24,6 @@ final readonly class ShownQuestion
         public array $options,
         public string|null $answer,
         public string|null $answeredAt,
-        public string $askedAt,
+        public string $requestedAt,
     ) {}
 }

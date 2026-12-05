@@ -49,6 +49,6 @@ final class ListAutoAssignmentsRequest extends FormRequest
 
     public function page(): IdListPage
     {
-        return new IdListPage($this->optionalLowercaseText('after'));
+        return new IdListPage($this->optionalLowercaseString('after'));
     }
 }

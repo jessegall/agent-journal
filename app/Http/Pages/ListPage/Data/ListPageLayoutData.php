@@ -41,6 +41,7 @@ final class ListPageLayoutData extends Data
         public readonly PageNoticeData $empty,
         public readonly PageNoticeData|Optional $start,
         public readonly PageComponentData|Optional $rowComponent,
+        public readonly PageComponentData|Optional $slotComponent,
         #[DataCollectionOf(FormData::class)]
         public readonly array $forms,
     ) {}
@@ -57,6 +58,7 @@ final class ListPageLayoutData extends Data
         string|null $selectedKey,
         string|null $note = null,
         PageNoticeData|Optional $start = new Optional(),
+        PageComponentData|Optional $slotComponent = new Optional(),
     ): self {
         $total = count($rows);
 
@@ -76,6 +78,7 @@ final class ListPageLayoutData extends Data
             empty: $empty,
             start: $start,
             rowComponent: Optional::create(),
+            slotComponent: $slotComponent,
             forms: [],
         );
     }

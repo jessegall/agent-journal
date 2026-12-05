@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
 use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Events\QuestionAnswered;
-use Domain\Questions\Events\QuestionAsked;
+use Domain\Questions\Events\QuestionRequested;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Support\ShownQuestion;
@@ -96,7 +96,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         $question->options = $options;
         $question->saveAndAssert();
 
-        $question->raise(new QuestionAsked($question->id, $inboxId, $sender, $target));
+        $question->raise(new QuestionRequested($question->id, $inboxId, $sender, $target));
 
         return $question;
     }

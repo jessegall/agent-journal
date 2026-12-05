@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "@shared/listPageTesting";
 import Accounts from "./Index.vue";
+import AccountReader from "./partials/AccountReader.vue";
 import type { AccountRowData } from "@generated/types/accounts";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -18,7 +19,7 @@ const appContext = vi.hoisted(() => ({
 }));
 vi.mock("@shared/appContext", () => appContext);
 vi.mock("@/framework/appContext", () => appContext);
-vi.mock("./partials/AddAccountPart.vue", () => ({ default: { template: "<div data-add-account-part />" } }));
+vi.mock("./partials/AddAccountPart.vue", () => ({ __esModule: true, default: { template: "<div data-add-account-part />" } }));
 
 const work: AccountRowData = {
     id: "acc-1",
@@ -54,7 +55,7 @@ const actions = { primary: addAccount, secondary: [], menu: [], menuLabel: "More
 const empty = { icon: "accounts", title: "No accounts yet", text: "Add one." } as const;
 const start = { icon: "accounts", title: "Accounts", text: "Choose one." } as const;
 const layout = listPageLayout({ rows: [row], rowComponent, actions, empty, start });
-const base = { chosen: null, back: null, renewed: null, layout, reader: undefined, addForm: undefined };
+const base = { layout };
 
 describe("the Accounts page", () => {
     it("draws each account through the account row with its kind and sign-in state, and asks to choose one", async () => {
@@ -77,11 +78,9 @@ describe("the Accounts page", () => {
     });
 
     it("reads the chosen account with its defaults for new starts", () => {
-        const view = mount(Accounts, {
+        const view = mount(AccountReader, {
             props: {
-                ...base,
-                chosen: "acc-1",
-                reader: {
+                target: {
                     rename: { name: "rename", title: "Name", url: "/accounts/acc-1", fields: [], sendLabel: "Name",
                         confirmation: "", draftNoun: null, guidedWay: "", allowsGlobal: false },
                     account: { ...work, isStartDefault: false }, startAccountId: "acc-2", startAccountLabel: "Home", hasStartDefault: true },
@@ -103,11 +102,9 @@ describe("the Accounts page", () => {
             resetsAt: null,
             observedAt: "2026-12-04T10:00:00Z",
         } as const;
-        const view = mount(Accounts, {
+        const view = mount(AccountReader, {
             props: {
-                ...base,
-                chosen: "acc-1",
-                reader: {
+                target: {
                     rename: { name: "rename", title: "Name", url: "/accounts/acc-1", fields: [], sendLabel: "Name",
                         confirmation: "", draftNoun: null, guidedWay: "", allowsGlobal: false },
                     account: { ...work, usage: { windows: [window] } }, startAccountId: "acc-1", startAccountLabel: "Work", hasStartDefault: true },
@@ -117,8 +114,13 @@ describe("the Accounts page", () => {
         expect(view.get("[data-account-reader] [aria-valuenow]").attributes("aria-valuenow")).toBe("42");
     });
 
-    it("opens the sign-in beside the list while an account is being added", () => {
-        const view = mount(Accounts, { props: { ...base, addForm: { rows: [], attempts: [], methods: [] } } });
+    it("opens the sign-in beside the list while an account is being added", async () => {
+        const slotComponent = { owner: null, path: "pages/accounts/partials/AddAccountPart" };
+        const view = mount(Accounts, {
+            props: { layout: listPageLayout({ slotComponent }) },
+            attrs: { addForm: { rows: [], attempts: [], methods: [] } },
+        });
+        await flushPromises();
 
         expect(view.find("[data-add-account-part]").exists()).toBe(true);
     });

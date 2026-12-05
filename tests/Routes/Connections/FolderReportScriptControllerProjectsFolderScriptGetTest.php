@@ -28,7 +28,7 @@ final class FolderReportScriptControllerProjectsFolderScriptGetTest extends Rout
         return RouteCall::as(Caller::Public)->parameters(['code' => self::CODE]);
     }
 
-    public function test_the_script_of_a_live_request_carries_its_code_and_reports_to_this_journal(): void
+    public function test_the_script_of_a_live_request_carries_its_code_and_reports_to_the_journal(): void
     {
         $this->issueRequestFor(self::CODE);
 

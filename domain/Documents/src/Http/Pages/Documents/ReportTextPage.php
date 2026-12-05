@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\Pages\Documents;
+
+use App\Http\Pages\Attributes\Resolver;
+use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportTextTabResolver;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A report at its Text tab, the report's own address: its text and comments.
+ */
+#[TypeScript]
+final class ReportTextPage extends ReportShowPage
+{
+    public const string ROUTE = 'documents.report';
+
+    #[Resolver(ReportTextTabResolver::class)]
+    public ReportTextTabData $text;
+
+    public static function key(): string
+    {
+        return 'text';
+    }
+
+    public static function label(): string
+    {
+        return 'Text';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    public static function position(): int
+    {
+        return 0;
+    }
+
+    protected static function tabComponentPath(): string
+    {
+        return 'pages/documents/partials/ReportTextTab';
+    }
+}

@@ -46,7 +46,7 @@ final class ReflectorCatalogueTest extends ReflectionTestCase
         $this->assertSame(Parcel::class, Reflector::of('TESTS\FIXTURES\REFLECTION\parcel')->name());
     }
 
-    public function test_an_unknown_name_fails_every_time_it_is_asked(): void
+    public function test_an_unknown_name_fails_every_time_it_is_requested(): void
     {
         foreach ([1, 2] as $attempt) {
             try {

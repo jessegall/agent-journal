@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\Pages\Documents\Resolvers;
+
+use App\Http\Navigation\Contracts\RecordMenus;
+use App\Http\Pages\ChildPages\Data\ChildPageTabData;
+use App\Http\Pages\ReaderPage\ReaderPage;
+use App\Http\Pages\Resolver;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Drafts\DraftRepository;
+use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Pages\Documents\Data\DocumentPageTargetData;
+use Domain\Documents\Http\Pages\Documents\DocumentShowPage;
+use Domain\Documents\Http\Requests\DocumentPageRequest;
+use Domain\Documents\Support\DocumentFeedbackOffer;
+
+/**
+ * The document the page's address names, with who edits it, its actions, its feedback offer and its tabs.
+ *
+ * @extends Resolver<DocumentPageTargetData>
+ */
+final class DocumentPageTargetResolver extends Resolver
+{
+    public function __construct(
+        private readonly DocumentPageRequest $request,
+        private readonly DocumentRepository $documents,
+        private readonly DraftRepository $drafts,
+        private readonly RecordMenus $menus,
+        private readonly DocumentFeedbackOffer $feedback,
+    ) {}
+
+    public function resolve(): DocumentPageTargetData
+    {
+        $number = $this->request->targetNumber();
+        $document = $this->documents->show($number);
+        $editing = $this->drafts->stateOf($number);
+        $actions = $this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number);
+        $feedback = $this->feedback->of($number);
+        $page = ReaderPage::forRecord($document->title, $document->abstract);
+        $routeValues = ['document' => $number];
+        $tabs = ChildPageTabData::tabsOf(DocumentShowPage::childPages(), $routeValues, (string) $number);
+
+        return new DocumentPageTargetData($document, $editing, $actions, $feedback, $page, $tabs);
+    }
+}

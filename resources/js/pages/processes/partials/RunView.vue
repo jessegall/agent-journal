@@ -19,7 +19,7 @@ const running = computed(() => data.snapshot.isRunning);
 /**
  * A stop asked for and taken by the server reads Stopping until the run reports it stopped; a refused stop clears it.
  */
-const isStopAsked = ref(false);
+const isStopRequested = ref(false);
 
 const storedBytes = computed(() =>
     data.snapshot.parts.reduce(
@@ -62,8 +62,8 @@ function stop(): void {
         {
             headers: { "Idempotency-Key": crypto.randomUUID() },
             preserveScroll: true,
-            onStart: () => (isStopAsked.value = true),
-            onError: () => (isStopAsked.value = false),
+            onStart: () => (isStopRequested.value = true),
+            onError: () => (isStopRequested.value = false),
         },
     );
 }
@@ -82,8 +82,8 @@ function stop(): void {
             <p role="alert">{{ refusal }}</p>
         </template>
         <template v-if="running">
-            <Button variant="bordered" :disabled="isStopAsked" @click="stop">
-                {{ isStopAsked ? "Stopping…" : "Stop this run" }}
+            <Button variant="bordered" :disabled="isStopRequested" @click="stop">
+                {{ isStopRequested ? "Stopping…" : "Stop this run" }}
             </Button>
         </template>
         <template v-else>

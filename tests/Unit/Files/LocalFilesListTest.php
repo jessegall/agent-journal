@@ -48,7 +48,7 @@ final class LocalFilesListTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_a_list_gives_one_level_unless_more_is_asked(): void
+    public function test_a_list_gives_one_level_unless_more_is_requested(): void
     {
         $this->assertSame(['app/Tasks', 'app/readme.md'], $this->relativePaths($this->files->list($this->path('app'))));
         $this->assertSame(

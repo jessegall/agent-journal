@@ -7,7 +7,6 @@ namespace Domain\Integrations\Http\Controllers;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
@@ -15,6 +14,7 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Http\Requests\HandOverGithubLoginRequest;
+use Domain\Integrations\Http\Resolvers\HandoverCodeDigestResolver;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Support\GithubApi;
 use Domain\Integrations\Support\IntegrationCredentialStore;
@@ -32,10 +32,10 @@ final readonly class HandOverGithubLoginController
     #[Dispatches(HandOverGithubLoginCommand::class)]
     public function __invoke(
         HandOverGithubLoginRequest $request,
+        HandoverCodeDigestResolver $codeDigest,
         JournalCommands $dispatchers,
-        OneTimeCode $codes,
     ): Response {
-        $digest = $codes->digestOf($request->code());
+        $digest = $codeDigest->resolve();
         $handover = GithubHandover::findWaitingByDigest($digest);
 
         if ($handover === null) {

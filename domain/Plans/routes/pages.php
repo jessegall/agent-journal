@@ -20,30 +20,28 @@ use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Plans'])->group(function (): void {
-    Route::get('plans', PlansController::class)
+    Route::get('plans', [PlansController::class, 'index'])
         ->name('plans.list')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('plans/{plan}/tasks/{task}', PlansController::class)
+    Route::get('plans/{plan}/tasks/{task}', [PlansController::class, 'task'])
         ->name('plans.plan-task')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('plans/{plan}', PlansController::class)
+    Route::get('plans/{plan}', [PlansController::class, 'plan'])
         ->name('plans.plan')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    // The Graph tab and a task chosen in it have their own addresses; the Tasks tab is the plan's own.
-    Route::get('plans/{plan}/graph', PlansController::class)
+    // Each tab has its own address: the Tasks tab is the plan's own, and a task chosen in the graph has one too.
+    Route::get('plans/{plan}/graph', [PlansController::class, 'graph'])
         ->name('plans.plan-graph')
-        ->defaults('tab', 'graph')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('plans/{plan}/graph/{node}', PlansController::class)
+    Route::get('plans/{plan}/graph/{node}', [PlansController::class, 'graph'])
         ->name('plans.plan-graph-node')
-        ->defaults('tab', 'graph')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::get('plans/{plan}/phases/{phase}', PlansController::class)
+    Route::get('plans/{plan}/phases/{phase}', [PlansController::class, 'phase'])
         ->name('plans.phase')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 

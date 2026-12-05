@@ -34,7 +34,7 @@ final class EditMemoryTool extends MemoryWriteTool
     {
         $memoryId = $arguments->ulid('memory_id');
         $expectedRevision = $arguments->positiveInteger('expected_revision');
-        $text = $arguments->optionalText('text');
+        $text = $arguments->optionalString('text');
         $weight = $arguments->optionalWholeNumber('weight');
 
         return new EditMemoryCommand(

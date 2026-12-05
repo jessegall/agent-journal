@@ -10,6 +10,9 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\DomainRegistry;
 use App\Http\Pages\Resolvers\ShareResolver;
+use App\Http\Pages\Share\ShareAuditPage;
+use App\Http\Pages\Share\ShareDetailsPage;
+use App\Http\Pages\Share\SharePage;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Sharing\Contracts\ShareStatusQuery as ShareStatusResolverContract;
@@ -50,6 +53,8 @@ final class SharingServiceProvider extends ServiceProvider
         $policies->register('Core', new PolicyDefinition(ShareRequestPolicy::class, [AccessType::Create]));
         $gateways->register(TunlerGateway::KEY, TunlerGateway::class);
         $gateways->register(NgrokGateway::KEY, NgrokGateway::class);
+        SharePage::registerChild(ShareDetailsPage::class);
+        SharePage::registerChild(ShareAuditPage::class);
 
         foreach ($domains->all() as $entry) {
             $offered = $entry->provided(ShareGatewayProvider::class)

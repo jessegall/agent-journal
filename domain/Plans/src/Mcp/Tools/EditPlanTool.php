@@ -37,8 +37,8 @@ final class EditPlanTool extends PlanWriteTool
     {
         $planId = $arguments->ulid('plan_id');
         $expectedRevision = $arguments->positiveInteger('expected_revision');
-        $title = $arguments->optionalText('title');
-        $brief = $arguments->optionalText('brief');
+        $title = $arguments->optionalString('title');
+        $brief = $arguments->optionalString('brief');
         $type = $arguments->optionalEnum('type', PlanType::class);
 
         return new EditPlanCommand(

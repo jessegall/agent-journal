@@ -10,7 +10,7 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A page of a task's proofs, newest first, read after the proof it names ('' for the newest), with the cursor of the
+ * A page of a task's proofs, newest first, read after the proof it names (null for the newest), with the cursor of the
  * next page while older proofs remain.
  */
 #[TypeScript]
@@ -20,7 +20,7 @@ final class TaskProofsData extends Data
      * @param  list<TaskProofData>  $proofs
      */
     public function __construct(
-        public readonly string $after,
+        public readonly string|null $after,
         #[DataCollectionOf(TaskProofData::class)]
         public readonly array $proofs,
         public readonly string|Optional $nextAfter = new Optional(),

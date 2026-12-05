@@ -32,7 +32,7 @@ final class ScriptTemplatesControllerTemplatesGetTest extends TestCase
                 ->component('scripts/Templates')
                 ->where('layout.rows.0.label', $template->name)
                 ->where('layout.rows.0.href', route('scripts.template', ['template' => $template->id], false))
-                ->missing('selected'));
+                ->missing('target'));
     }
 
     public function test_another_user_is_refused(): void

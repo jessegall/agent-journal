@@ -66,7 +66,7 @@ final class RestartStateTest extends TestCase
         $this->journal->asOwner(new RestartAgentCommand($agentId, [RestartSetting::Model]));
     }
 
-    public function test_the_ask_to_stop_comes_until_a_reply_held_it(): void
+    public function test_the_request_to_stop_comes_until_a_reply_held_it(): void
     {
         $this->journal->stateOn('Writer', $this->restartState(), fn (StateHandle $restart) => $restart
             ->prompt(fn (StateAssert $state) => $state->notifies('core.restart.asked')->where('isTold', true))

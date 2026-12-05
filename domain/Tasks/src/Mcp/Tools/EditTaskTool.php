@@ -37,8 +37,8 @@ final class EditTaskTool extends TaskWriteTool
     {
         $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
         $expectedRevision = $arguments->positiveInteger('expected_revision');
-        $title = $arguments->optionalText('title');
-        $brief = $arguments->optionalText('brief');
+        $title = $arguments->optionalString('title');
+        $brief = $arguments->optionalString('brief');
 
         return new EditTaskCommand(
             $taskId,

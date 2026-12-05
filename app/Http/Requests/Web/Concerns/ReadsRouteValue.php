@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Web\Concerns;
 
+use App\Http\Requests\Web\RouteValues;
+
 /**
- * Reads a route parameter that only some of a page's addresses carry, such as the record read beside a list.
+ * Reads a route parameter of the request's route, such as the record a page is about.
  */
 trait ReadsRouteValue
 {
@@ -16,6 +18,6 @@ trait ReadsRouteValue
 
     protected function routeText(string $parameter): string
     {
-        return (string) $this->route($parameter);
+        return RouteValues::textOf($this, $parameter);
     }
 }

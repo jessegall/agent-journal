@@ -19,9 +19,9 @@ import Select from "@components/form/Select.vue";
  */
 const props = defineProps<{ form: FormData }>();
 
-const { ask } = useGuidedCreation();
+const { ask: request } = useGuidedCreation();
 const choice = useProjectChoice(() => props.form.allowsGlobal);
-const { project, isAsked: isProjectAsked, options: projectOptions } = choice;
+const { project, isAsked: isProjectRequested, options: projectOptions } = choice;
 const toasts = useToasts();
 const isOpen = ref(false);
 const values = ref<Record<string, string>>({});
@@ -45,7 +45,7 @@ function close(): void {
 function startGuided(): void {
     if (props.form.draftNoun === null) return;
     isOpen.value = false;
-    ask({
+    request({
         noun: props.form.draftNoun,
         onDraft: (draft) => {
             values.value = { ...draft.fields };
@@ -100,7 +100,7 @@ function send(): void {
                     />
                 </template>
             </template>
-            <template v-if="form.usesProject !== false && isProjectAsked">
+            <template v-if="form.usesProject !== false && isProjectRequested">
                 <Select v-model="project" :options="projectOptions" placeholder="Choose a project" />
             </template>
             <template v-if="errors.command || errors.project">

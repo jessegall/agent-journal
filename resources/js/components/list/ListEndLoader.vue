@@ -18,13 +18,13 @@ let watcher: IntersectionObserver | null = null;
 onMounted(() => {
     if (!canObserve || row.value === null) return;
 
-    watcher = new IntersectionObserver(askWhenSeen);
+    watcher = new IntersectionObserver(requestWhenSeen);
     watcher.observe(row.value);
 });
 
 onBeforeUnmount(() => watcher?.disconnect());
 
-function askWhenSeen(entries: IntersectionObserverEntry[]): void {
+function requestWhenSeen(entries: IntersectionObserverEntry[]): void {
     if (entries.some((entry) => entry.isIntersecting) && !props.isLoading) emit("load");
 }
 </script>

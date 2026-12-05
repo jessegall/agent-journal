@@ -9,9 +9,3 @@ export type AgentRecordPageData = {
 readonly rows: ListPageRowData[],
 readonly total: number,
 };
-export type AgentRecordsInput = {
-readonly agentId: string,
-readonly list: string,
-readonly search: string,
-readonly page: number,
-};

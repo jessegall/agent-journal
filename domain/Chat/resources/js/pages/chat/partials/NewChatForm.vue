@@ -27,16 +27,16 @@ import NewChatProjectPicker from "./NewChatProjectPicker.vue";
 const props = defineProps<{
     agentName: string;
     profiles: NewChatPage["profiles"];
-    selectedProfileKey: NewChatPage["selectedProfileKey"];
+    defaultProfileKey: NewChatPage["defaultProfileKey"];
     projectChoices: NewChatPage["projectChoices"];
-    selectedProjectId: NewChatPage["selectedProjectId"];
+    startProjectId: NewChatPage["startProjectId"];
 }>();
 
 const TITLE_MAXIMUM = 120;
 
 const { viewer, startAccounts } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
-const profileKey = ref<string | null>(props.selectedProfileKey);
+const profileKey = ref<string | null>(props.defaultProfileKey);
 const choice = useStartDriverChoice(
     () => takeNewChatDraft(viewerId),
     (driver) => props.profiles.find((profile) => profile.key === profileKey.value)
@@ -58,8 +58,8 @@ const title = ref("");
 const projects = useProjectChoices([], null);
 const readyProjects = computed(() => props.projectChoices.filter((project) => project.isReady));
 
-if (props.selectedProjectId !== null && readyProjects.value.some((project) => project.id === props.selectedProjectId)) {
-    projects.toggle(props.selectedProjectId, true);
+if (props.startProjectId !== null && readyProjects.value.some((project) => project.id === props.startProjectId)) {
+    projects.toggle(props.startProjectId, true);
 }
 const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
 const isStarting = ref(false);

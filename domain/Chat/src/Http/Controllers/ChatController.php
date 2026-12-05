@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
+use Domain\Chat\Http\Pages\Chat\ChatActivityPage;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
+use Domain\Chat\Http\Pages\Chat\ChatTerminalPage;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Domain\Chat\Support\ChatDirectory;
 use Illuminate\Http\RedirectResponse;
@@ -39,5 +41,15 @@ final readonly class ChatController
     public function conversation(): ChatPage
     {
         return ChatPage::from();
+    }
+
+    public function terminal(): ChatTerminalPage
+    {
+        return ChatTerminalPage::from();
+    }
+
+    public function activity(): ChatActivityPage
+    {
+        return ChatActivityPage::from();
     }
 }

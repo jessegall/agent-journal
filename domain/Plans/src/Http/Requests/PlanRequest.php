@@ -4,24 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Requests;
 
-use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Http\Requests\Web\TargetFormRequest;
+use App\Http\RouteNumber;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Plan;
-use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The plan a record page shows, named by its route; by the record's number; a number no record has is not found. Its
- * query may ask for a page of the plan's outline.
+ * A page about one plan: its address names the plan's number, and the Graph tab may name a chosen task node.
  */
-final class PlanRequest extends FormRequest
+final class PlanRequest extends TargetFormRequest
 {
     use ReadsOutlinePages;
     use ReadsPlanFilters;
-    use ReadsRouteNumber;
     use ReadsRouteValue;
 
     /**
@@ -41,18 +39,6 @@ final class PlanRequest extends FormRequest
     }
 
     /**
-     * The tab the address opens the reader at, Tasks when it names none.
-     */
-    public function chosenTab(): string
-    {
-        if ($this->hasRouteValue('tab')) {
-            return $this->routeText('tab');
-        }
-
-        return 'tasks';
-    }
-
-    /**
      * The task node the address chooses in the graph; '' when it chooses none.
      */
     public function selectedNode(): string
@@ -64,8 +50,18 @@ final class PlanRequest extends FormRequest
         return '';
     }
 
-    public function planId(): string
+    protected function targetParameter(): string
     {
-        return Plan::resolveIdOfNumber($this->routeNumber('plan')) ?? throw new NotFoundHttpException();
+        return 'plan';
+    }
+
+    /**
+     * A plan's address names its number; a number no plan has is not found.
+     */
+    protected function idOf(string $value): string
+    {
+        $number = RouteNumber::of($value);
+
+        return Plan::resolveIdOfNumber($number) ?? throw new NotFoundHttpException();
     }
 }

@@ -128,8 +128,8 @@ function form() {
         props: {
             agentName: "Agent 4",
             profiles: [{ key: "agent", label: "Main agent", description: "Talks with you." }],
-            selectedProfileKey: "agent",
-            selectedProjectId: null,
+            defaultProfileKey: "agent",
+            startProjectId: null,
             projectChoices: [
                 { id: "project-one", label: "Library", isReady: true, allowsWorktrees: true, item: itemOf("project-one", "Library") },
                 { id: "project-two", label: "Manual", isReady: true, allowsWorktrees: true, item: itemOf("project-two", "Manual") },

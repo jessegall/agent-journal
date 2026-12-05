@@ -6,41 +6,32 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Resolvers\Connections\ConfirmedFolderPathResolver;
 use App\Http\Responses\PageActionResponses;
 use App\Installation\Contracts\AppContext;
-use App\Projects\Commands\AskProjectExport\AskProjectExportCommand;
+use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
 use App\Projects\Project\ConnectFoundFolder;
-use App\Projects\Project\LocalFolderSearch;
 use App\Projects\Project\ProjectExportCatalogue;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 final readonly class ConfirmLocalFolderController
 {
     public function __construct(
         private AppContext $installation,
-        private LocalFolderSearch $search,
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
         private PageActionResponses $responses,
     ) {}
 
-    #[Dispatches(AskProjectExportCommand::class)]
-    public function __invoke(Request $request, CommandBus $commands): RedirectResponse
+    #[Dispatches(RequestProjectExportCommand::class)]
+    public function __invoke(ConfirmedFolderPathResolver $folderPath, CommandBus $commands): RedirectResponse
     {
         abort_if($this->installation->isHosted(), 403);
 
-        $request->validate(['id' => ['required', 'ulid'], 'path' => ['required', 'string', 'max:1000']]);
-        $path = $request->string('path')->value();
-
-        if (! $this->search->permits($request->string('id')->value(), $path)) {
-            throw ValidationException::withMessages(['path' => 'Choose a folder from the current search.']);
-        }
-
+        $path = $folderPath->resolve();
         $id = $this->exports->freeIdFor($path);
-        $commands->run(new AskProjectExportCommand($id, $path));
+        $commands->run(new RequestProjectExportCommand($id, $path));
         $this->jobs->dispatch(new ConnectFoundFolder($id, basename($path)));
 
         return $this->responses->backWith('linkedFolderId', $id);

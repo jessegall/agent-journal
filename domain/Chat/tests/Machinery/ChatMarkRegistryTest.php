@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Events\SkillEvent;
-use App\Skills\Events\SkillReadAsked;
+use App\Skills\Events\SkillReadRequested;
 use Domain\Chat\Exceptions\AmbiguousChatMark;
 use Domain\Chat\Exceptions\InvalidChatMarkRegistration;
 use Domain\Chat\Exceptions\RepeatedChatMark;
@@ -57,7 +57,7 @@ final class ChatMarkRegistryTest extends TestCase
 
         $this->expectException(AmbiguousChatMark::class);
 
-        $registry->factoryFor(SkillReadAsked::class);
+        $registry->factoryFor(SkillReadRequested::class);
     }
 
     public function test_a_key_registered_twice_is_refused(): void

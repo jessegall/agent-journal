@@ -26,7 +26,13 @@ import { pageComponent } from "./pageComponents";
 // The page's own attributes, such as its data marker, go on the list, not on the creation dialogs beside it.
 defineOptions({ inheritAttrs: false });
 
-const props = defineProps<{ layout: ListPageLayoutData; isReaderShown?: boolean; readerWidth?: "settings" | "unrestricted" }>();
+const props = defineProps<{
+    layout: ListPageLayoutData;
+    isReaderShown?: boolean;
+    readerWidth?: "settings" | "unrestricted";
+    /** The page's own props, handed to the component the page names for its slot. */
+    pageProps?: Record<string, unknown>;
+}>();
 const emit = defineEmits<{ dialog: [action: PageActionData] }>();
 
 defineSlots<{ reader?: () => unknown; row?: (props: { item: ListPageRowData; selected: boolean }) => unknown }>();
@@ -58,7 +64,16 @@ const rowComponent = computed(() => {
     return named === undefined ? ListPageRow : pageComponent(named);
 });
 const isSearched = computed(() => (listSearch.value?.words ?? "").trim() !== "");
-const hasReader = computed(() => start.value !== undefined || slots.reader !== undefined);
+// The child page's component the backend names for the reader slot, drawn with the page's own props.
+const slotComponent = computed(() => {
+    const named = props.layout.slotComponent;
+
+    return named === undefined ? null : pageComponent(named);
+});
+// Slots are not reactive, so whether the page fills the reader is asked on each render.
+function hasReader(): boolean {
+    return slotComponent.value !== null || start.value !== undefined || slots.reader !== undefined;
+}
 /**
  * The empty state's one call to action: the primary action alone, as a single button without its options, led by a
  * plus when the action brings no icon of its own.
@@ -155,9 +170,12 @@ function search(words: string | null): void {
                 </template>
             </template>
         </template>
-        <template v-if="hasReader" #reader>
+        <template v-if="hasReader()" #reader>
             <slot name="reader">
-                <template v-if="start">
+                <template v-if="slotComponent">
+                    <component :is="slotComponent" v-bind="pageProps" />
+                </template>
+                <template v-else-if="start">
                     <ReaderStart v-bind="start">
                         <template v-if="primary">
                             <HeaderActions :actions="primaryOnly" is-call-to-action @dialog="openDialog" />

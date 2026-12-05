@@ -38,7 +38,7 @@ final class CreateDocumentTool extends JournalWriteTool
     {
         $title = $arguments->text('title');
         $abstract = $arguments->text('abstract');
-        $body = $arguments->optionalText('body');
+        $body = $arguments->optionalString('body');
 
         $ownerKey = $this->ownerKey();
         $relatedRecords = $this->sources($arguments);

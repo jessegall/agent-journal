@@ -7,9 +7,6 @@ namespace App\Http\Pages\Agents;
 use App\Agents\Enums\AgentListFilter;
 use App\Agents\Models\Agent;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Agents\Resolvers\AgentReaderResolver;
-use App\Http\Pages\Agents\Resolvers\AgentTabResolver;
-use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
@@ -17,31 +14,27 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Agents page: every agent that is not deleted and not a subagent, the active ones first, with an agent read beside
- * the list. Subagents show only under the agent that started them.
+ * Every Agents page: the list of agents that are not deleted and not subagents, the active ones first. Subagents show
+ * only under the agent that started them. What fills the slot beside the list is each page's own.
  *
  * @extends ListPage<Agent>
  */
 #[TypeScript]
-final class AgentsPage extends ListPage
+abstract class AgentsPage extends ListPage
 {
     public const string COMPONENT = 'agents/Index';
 
     public const string ROUTE = 'agents.list';
 
-    public const string AGENT_ROUTE = 'agents.agent';
-
+    /**
+     * The agents page, with what it reads the agents from.
+     */
     public function __construct(
         #[Hidden, FromContainer(AgentListItem::class)]
         public readonly AgentListItem $items,
-        #[Resolver(AgentReaderResolver::class)]
-        public readonly AgentReader|Optional $shown,
-        #[Resolver(AgentTabResolver::class)]
-        public readonly string $tab,
     ) {}
 
     public function component(): string
@@ -83,15 +76,6 @@ final class AgentsPage extends ListPage
         return new PageNoticeData(Icon::Profiles, 'Agents', 'Choose an agent to read what it works on.');
     }
 
-    protected function selectedKey(): string|null
-    {
-        if ($this->shown instanceof AgentReader) {
-            return $this->shown->id;
-        }
-
-        return null;
-    }
-
     protected function rowsOf(Collection $items): array
     {
         return array_values($items->map($this->rowOf(...))->all());
@@ -99,7 +83,7 @@ final class AgentsPage extends ListPage
 
     private function rowOf(Agent $agent): ListPageRowData
     {
-        $href = route(self::AGENT_ROUTE, ['agent' => $agent->id], false);
+        $href = route(AgentGeneralPage::ROUTE, ['agent' => $agent->id], false);
 
         return $this->items->of($agent, $href);
     }

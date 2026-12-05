@@ -24,7 +24,7 @@ const { default: AddAccountPart } = await import("./AddAccountPart.vue");
 
 function part() {
     return mount(AddAccountPart, {
-        props: { rows: [], methods: [], attempts: [], renewed: null } as never,
+        props: { addForm: { rows: [], methods: [], attempts: [] } } as never,
     });
 }
 
@@ -36,10 +36,10 @@ describe("AddAccountPart", () => {
     it("opens on the renewal of the account its page names, and on a new account for one it does not hold", () => {
         const rows = [{ id: "account-1", driver: "claude-code" }];
         const renewing = mount(AddAccountPart, {
-            props: { rows, methods: [], attempts: [], renewed: "account-1" } as never,
+            props: { addForm: { rows, methods: [], attempts: [] }, renewed: "account-1" } as never,
         });
         const unknown = mount(AddAccountPart, {
-            props: { rows, methods: [], attempts: [], renewed: "elsewhere" } as never,
+            props: { addForm: { rows, methods: [], attempts: [] }, renewed: "elsewhere" } as never,
         });
 
         expect([

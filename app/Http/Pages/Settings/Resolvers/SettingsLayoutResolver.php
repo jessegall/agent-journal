@@ -26,7 +26,7 @@ final class SettingsLayoutResolver extends Resolver
     public function __construct(
         private readonly SettingsGroupsResolver $groups,
         private readonly SettingsSectionResolver $section,
-        private readonly SettingsSetupResolver $setup,
+        private readonly SetupRequiredResolver $setup,
     ) {}
 
     public function resolve(): ListPageLayoutData
@@ -35,8 +35,12 @@ final class SettingsLayoutResolver extends Resolver
         $rows = array_map($this->rowOf(...), $groups);
 
         if ($groups !== []) {
-            $rows[] = $this->row('request-log', 'Request log', 'The newest requests the journal served', 'Diagnostics');
-            $rows[] = $this->row('services', 'Services', 'Engine services and agent containers', 'Diagnostics');
+            $requestLog = route('settings.request-log', absolute: false);
+            $requestLogLine = 'The newest requests the journal served';
+            $rows[] = $this->row('request-log', 'Request log', $requestLogLine, 'Diagnostics', $requestLog);
+            $services = route('settings.services', absolute: false);
+            $servicesLine = 'Engine services and agent containers';
+            $rows[] = $this->row('services', 'Services', $servicesLine, 'Diagnostics', $services);
             $rows[] = $this->setupsRow();
         }
 
@@ -56,7 +60,9 @@ final class SettingsLayoutResolver extends Resolver
     private function emptyNotice(): PageNoticeData
     {
         if ($this->setup->resolve()) {
-            return new PageNoticeData(Icon::Settings, 'Settings are being set up', 'They show here once the journal has set them up.');
+            $line = 'They show here once the journal has set them up.';
+
+            return new PageNoticeData(Icon::Settings, 'Settings are being set up', $line);
         }
 
         return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
@@ -73,7 +79,9 @@ final class SettingsLayoutResolver extends Resolver
 
         $mark = $group->isSwitched && ! $group->isOn ? 'Off' : null;
 
-        return $this->row($group->key, $group->label, $line, $heading, $mark);
+        $href = route(SettingsPage::GROUP_ROUTE, ['settingGroup' => $group->key], false);
+
+        return $this->row($group->key, $group->label, $line, $heading, $href, $mark);
     }
 
     /**
@@ -91,10 +99,9 @@ final class SettingsLayoutResolver extends Resolver
         string $label,
         string|null $line,
         string $heading,
+        string $href,
         string|null $mark = null,
     ): ListPageRowData {
-        $href = route(SettingsPage::SECTION_ROUTE, ['section' => $key], false);
-
         return new ListPageRowData(
             $key,
             $label,

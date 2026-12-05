@@ -20385,10 +20385,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4d59b6368c7fa63a5ae28133ca6877cbaa911c28",
-        "old_path": "app/Assignments/Data/CandidatesDefinitionData.php",
-        "old_class": "App\\Assignments\\Data\\CandidatesDefinitionData",
-        "final_path": "app/Assignments/Data/CandidatesDefinitionData.php",
-        "final_class": "App\\Assignments\\Data\\CandidatesDefinitionData",
+        "old_path": "app/Assignments/Dtos/CandidatesDefinitionData.php",
+        "old_class": "App\\Assignments\\Dtos\\CandidatesDefinitionData",
+        "final_path": "app/Assignments/Dtos/CandidatesDefinitionData.php",
+        "final_class": "App\\Assignments\\Dtos\\CandidatesDefinitionData",
         "status": "stay",
         "kind": "class",
         "generator": {

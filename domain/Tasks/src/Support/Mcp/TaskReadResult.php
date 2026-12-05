@@ -45,7 +45,7 @@ final readonly class TaskReadResult
 
     public function read(string $taskId, ToolArguments $arguments): ToolResult
     {
-        $excerpt = $arguments->optionalText('passage');
+        $excerpt = $arguments->optionalString('passage');
 
         if ($excerpt !== null) {
             return $this->readAt($taskId, TaskBriefLocation::fromId($excerpt));

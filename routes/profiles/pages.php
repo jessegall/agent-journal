@@ -24,16 +24,16 @@ use App\Support\Text\StableKey;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
-    Route::get('accounts', AccountsController::class)
+    Route::get('accounts', [AccountsController::class, 'index'])
         ->name('accounts.accounts')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
     // Adding an account and signing one in again have their own addresses, declared before accounts/{account}.
-    Route::get('accounts/new', AccountsController::class)
+    Route::get('accounts/new', [AccountsController::class, 'new'])
         ->name('accounts.new')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('accounts/{account}/sign-in-again', AccountsController::class)
+    Route::get('accounts/{account}/sign-in-again', [AccountsController::class, 'renewal'])
         ->name('accounts.renewal')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
@@ -51,11 +51,11 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::post('accounts/profiles/{profile}/settings/apply', ApplyProfileSettingsController::class)
         ->name('accounts.profile-apply')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
-    Route::get('skills', SkillsController::class)
+    Route::get('skills', [SkillsController::class, 'index'])
         ->name('accounts.skills')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('skills/{skill}', SkillsController::class)
+    Route::get('skills/{skill}', [SkillsController::class, 'skill'])
         ->name('accounts.skill')
         ->where('skill', StableKey::ROUTE_PATTERN)
         ->middleware('journal.check:'.AccountOwnerCheck::class)
@@ -72,7 +72,7 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.skill-access')
         ->where('skill', StableKey::ROUTE_PATTERN)
         ->middleware('journal.check:'.AccountOwnerCheck::class);
-    Route::get('accounts/{account}', AccountsController::class)
+    Route::get('accounts/{account}', [AccountsController::class, 'account'])
         ->name('accounts.account')
         ->whereUlid('account')
         ->middleware('journal.check:'.AccountOwnerCheck::class)

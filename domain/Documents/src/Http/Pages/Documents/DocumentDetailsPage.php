@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\Pages\Documents;
+
+use App\Http\Pages\Attributes\Resolver;
+use Domain\Documents\Data\RecordInspection;
+use Domain\Documents\Http\Pages\Documents\Resolvers\DocumentDetailsResolver;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A document at its Details tab: what needs attention and how it was settled.
+ */
+#[TypeScript]
+final class DocumentDetailsPage extends DocumentShowPage
+{
+    public const string ROUTE = 'documents.document-details';
+
+    #[Resolver(DocumentDetailsResolver::class)]
+    public RecordInspection $details;
+
+    public static function key(): string
+    {
+        return 'details';
+    }
+
+    public static function label(): string
+    {
+        return 'Details';
+    }
+
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    public static function position(): int
+    {
+        return 30;
+    }
+
+    protected static function tabComponentPath(): string
+    {
+        return 'pages/documents/partials/DocumentDetailsTab';
+    }
+}

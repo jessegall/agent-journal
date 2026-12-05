@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\Pages\Documents\Resolvers;
+
+use App\Http\Pages\ChildPages\Data\ChildPageTabData;
+use App\Http\Pages\ReaderPage\ReaderPage;
+use App\Http\Pages\Resolver;
+use App\Support\MarkdownText;
+use Domain\Documents\Contracts\Reports\ReportRepository;
+use Domain\Documents\Http\Pages\Documents\Data\ReportPageTargetData;
+use Domain\Documents\Http\Pages\Documents\ReportShowPage;
+use Domain\Documents\Http\Requests\ReportPageRequest;
+
+/**
+ * The report the page's address names, its text as safe HTML, and its tabs.
+ *
+ * @extends Resolver<ReportPageTargetData>
+ */
+final class ReportPageTargetResolver extends Resolver
+{
+    public function __construct(
+        private readonly ReportPageRequest $request,
+        private readonly ReportRepository $reports,
+    ) {}
+
+    public function resolve(): ReportPageTargetData
+    {
+        $number = $this->request->targetNumber();
+        $report = $this->reports->show($number);
+        $bodyHtml = MarkdownText::body($report->body)->toSafeHtml();
+        $page = ReaderPage::forRecord($report->title, $report->abstract);
+        $routeValues = ['report' => $number];
+        $tabs = ChildPageTabData::tabsOf(ReportShowPage::childPages(), $routeValues, (string) $number);
+
+        return new ReportPageTargetData($report, $bodyHtml, $page, $tabs);
+    }
+}

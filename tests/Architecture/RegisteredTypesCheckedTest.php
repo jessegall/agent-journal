@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\ReadTimeTypeCheckScan;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * What a registry holds is checked when it is registered, so a wrong entry fails at boot: no loop over registered
+ * entries skips the ones of the wrong type when it reads them.
+ */
+final class RegisteredTypesCheckedTest extends TestCase
+{
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_loop_skips_entries_of_the_wrong_type_when_it_reads_them(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->skipsIn($folders), 'Check the type where the entry is registered: ');
+    }
+
+    public function test_a_loop_that_skips_class_names_of_the_wrong_type_is_listed_and_one_that_skips_on_a_value_or_an_object_is_not(): void
+    {
+        $this->assertSame(['tests/Fixtures/RegisteredTypesChecked/TabReader.php:18'], $this->skipsIn([base_path('tests/Fixtures/RegisteredTypesChecked')]));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function skipsIn(array $folders): array
+    {
+        $places = [];
+
+        foreach (ScanCache::findingsInFolders(new ReadTimeTypeCheckScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $places[] = str_replace(base_path().'/', '', $path).":{$result['line']}";
+            }
+        }
+
+        return $places;
+    }
+}

@@ -6,7 +6,7 @@ import SaveDraftPageController from './SaveDraftPageController'
 import CloseDraftPageController from './CloseDraftPageController'
 import SettleDocumentPageController from './SettleDocumentPageController'
 import RecoverDocumentPageController from './RecoverDocumentPageController'
-import AskDocumentFeedbackPageController from './AskDocumentFeedbackPageController'
+import RequestDocumentFeedbackPageController from './RequestDocumentFeedbackPageController'
 import SettleReportPageController from './SettleReportPageController'
 
 const Controllers = {
@@ -18,7 +18,7 @@ const Controllers = {
     CloseDraftPageController: Object.assign(CloseDraftPageController, CloseDraftPageController),
     SettleDocumentPageController: Object.assign(SettleDocumentPageController, SettleDocumentPageController),
     RecoverDocumentPageController: Object.assign(RecoverDocumentPageController, RecoverDocumentPageController),
-    AskDocumentFeedbackPageController: Object.assign(AskDocumentFeedbackPageController, AskDocumentFeedbackPageController),
+    RequestDocumentFeedbackPageController: Object.assign(RequestDocumentFeedbackPageController, RequestDocumentFeedbackPageController),
     SettleReportPageController: Object.assign(SettleReportPageController, SettleReportPageController),
 }
 

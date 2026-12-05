@@ -6,7 +6,7 @@ namespace App\Skills;
 
 use App\Bus\Results\ResultFrames;
 use App\Skills\Contracts\Work\StackTransactionRunner;
-use App\Skills\Events\SkillReadAsked;
+use App\Skills\Events\SkillReadRequested;
 use App\States\Data\StackTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -24,19 +24,19 @@ final readonly class SkillReadRequester
     /**
      * @param  list<string>  $keys
      */
-    public function ask(StackTarget $target, array $keys): void
+    public function request(StackTarget $target, array $keys): void
     {
         if ($keys === []) {
             return;
         }
 
         $this->transactions->run(function () use ($target, $keys): void {
-            $askId = strtolower((string) Str::ulid());
+            $requestId = strtolower((string) Str::ulid());
 
-            $this->replies->afterCommit(new SkillReadAsked(
+            $this->replies->afterCommit(new SkillReadRequested(
                 $target->sessionId,
                 $keys,
-                $askId,
+                $requestId,
                 (int) CarbonImmutable::now()->format('Uu'),
             ));
         });

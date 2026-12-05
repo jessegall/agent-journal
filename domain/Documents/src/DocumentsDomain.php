@@ -89,6 +89,8 @@ use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Http\Loaders\DocumentPanelLoader;
+use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
+use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
@@ -334,15 +336,9 @@ final class DocumentsDomain extends Domain implements
     public function menuItems(): array
     {
         return [
-            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, 'documents.document-tab', ['tab' => 'links'])
+            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, DocumentLinksPage::ROUTE)
                 ->inGroup('open', 10),
-            MenuItem::opens(
-                'document-history',
-                'History',
-                self::DOCUMENT_ACTIONS,
-                'documents.document-tab',
-                ['tab' => 'history'],
-            )
+            MenuItem::opens('document-history', 'History', self::DOCUMENT_ACTIONS, DocumentHistoryPage::ROUTE)
                 ->inGroup('open', 20),
             MenuItem::sends('document-edit', 'Edit', self::DOCUMENT_ACTIONS, 'documents.open-document')
                 ->inGroup('edit', 30),

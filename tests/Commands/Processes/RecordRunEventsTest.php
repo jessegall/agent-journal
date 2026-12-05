@@ -41,7 +41,7 @@ final class RecordRunEventsTest extends TestCase
         $this->assertNotNull($run->refresh()->heartbeat_at);
     }
 
-    public function test_a_run_asked_to_stop_that_then_ends_ended_stopped_whatever_its_status(): void
+    public function test_a_run_requested_to_stop_that_then_ends_ended_stopped_whatever_its_status(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'go build ./...')

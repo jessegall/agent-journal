@@ -10,7 +10,7 @@ namespace Domain\Chat\Enums;
  */
 enum AgentLogLineType: string
 {
-    case StartAsked = 'start-asked';
+    case StartRequested = 'start-asked';
     case StartRefused = 'start-refused';
     case StartEnded = 'start-ended';
     case ProcessStarted = 'process-started';
@@ -39,7 +39,7 @@ enum AgentLogLineType: string
     public function title(): string
     {
         return match ($this) {
-            self::StartAsked => 'Start asked',
+            self::StartRequested => 'Start asked',
             self::StartRefused => 'Start refused',
             self::StartEnded => 'Ended',
             self::ProcessStarted => 'Process started',

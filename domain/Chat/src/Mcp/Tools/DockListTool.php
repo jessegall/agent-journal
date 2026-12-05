@@ -34,7 +34,7 @@ final class DockListTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
-        $inbox = $this->requests->chosenInbox($arguments->optionalText('chat'));
+        $inbox = $this->requests->chosenInbox($arguments->optionalString('chat'));
 
         $largest = DockPageReader::LARGEST_CARD_LIMIT;
         $limit = $arguments->positiveIntegerOr('limit', $largest, $largest);

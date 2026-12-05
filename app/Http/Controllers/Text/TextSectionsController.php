@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Text;
 
-use App\Http\Requests\Text\TextSectionsRequest;
-use App\Records\Contracts\RecordRepository;
-use App\Records\Reads\Contracts\TextRepository;
+use App\Http\Resolvers\Text\TextSectionsResolver;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -14,19 +12,8 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class TextSectionsController
 {
-    public function __invoke(TextSectionsRequest $request, TextRepository $text, RecordRepository $records): JsonResponse
+    public function __invoke(TextSectionsResolver $sections): JsonResponse
     {
-        $target = $request->target($records);
-
-        $sections = $text->sections(
-            $target,
-            $request->version(),
-            $request->afterSection(),
-            $request->pageSize(),
-        );
-
-        return new JsonResponse(
-            $sections,
-        );
+        return new JsonResponse($sections->resolve());
     }
 }

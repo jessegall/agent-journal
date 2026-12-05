@@ -52,8 +52,8 @@ final readonly class ReportSearchProvider implements SearchProvider
             titleOf: fn (Report $report): string => $report->title,
             hitOf: self::hitOf(...),
             admitsOpen: fn (string $reportId) => $this->access->admitsOpen($query->reader, $reportId),
-            referenceOf: fn (SearchQuery $asked, TieredSearchSource $reports): SearchResult|null => $this->tiers
-                ->numberedReference($asked, $this->recognizer, $reports),
+            referenceOf: fn (SearchQuery $requested, TieredSearchSource $reports): SearchResult|null => $this->tiers
+                ->numberedReference($requested, $this->recognizer, $reports),
             body: new SearchableBody('body', self::bodyHit(...), self::currentLocation(...)),
         ));
     }

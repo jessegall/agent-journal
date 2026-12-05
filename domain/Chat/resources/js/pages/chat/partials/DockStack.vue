@@ -28,7 +28,7 @@ const FOLDS = "chat-dock-folds";
 const STACK = "__stack";
 
 const folds = ref<Record<string, boolean>>({});
-const asked = ref(false);
+const requested = ref(false);
 const loaded = ref<DockCardEnvelope[]>([...props.dock.cards]);
 // With more than one card the stack folds to the newest, its edges showing, until Show all fans it out.
 const isOpen = computed(() => folds.value[STACK] ?? false);
@@ -43,7 +43,7 @@ onMounted(() => {
 
 watch(protectedViewGeneration, () => {
     loaded.value = [];
-    asked.value = false;
+    requested.value = false;
 });
 
 watch(
@@ -53,10 +53,10 @@ watch(
             return;
         }
 
-        const known = new Set(asked.value ? loaded.value.map((card) => card.placementId) : []);
-        const earlier = asked.value ? loaded.value : [];
+        const known = new Set(requested.value ? loaded.value.map((card) => card.placementId) : []);
+        const earlier = requested.value ? loaded.value : [];
         loaded.value = [...earlier, ...page.cards.filter((card) => !known.has(card.placementId))];
-        asked.value = false;
+        requested.value = false;
     },
 );
 
@@ -68,7 +68,7 @@ function fold(path: string, open: boolean): void {
 provideDockFolds({ folds, fold });
 
 function more(): void {
-    asked.value = true;
+    requested.value = true;
     props.loadMore(props.dock.more);
 }
 

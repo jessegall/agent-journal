@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import CountedProgress from "./CountedProgress.vue";
 import FactItem from "@components/list/FactItem.vue";
@@ -6,8 +7,10 @@ import FactList from "@components/list/FactList.vue";
 import Reader from "@components/reader/Reader.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import { dateTime } from "@shared/format";
+import { provideHostProp } from "@shared/hostProp";
+import { provideRecordQuery } from "@shared/useRecordQuery";
 import { plan as planRoute } from "@generated/routes/plans";
-import type { PhaseReaderData } from "@generated/types/plans";
+import type { PlanPhasePageTargetData } from "@generated/types/plans";
 import { currentPhaseRule, progressText } from "../../../planLooks";
 import PhaseTasks from "./PhaseTasks.vue";
 
@@ -15,8 +18,14 @@ import PhaseTasks from "./PhaseTasks.vue";
  * One phase beside the plans: where it sits in its plan, whether it is current, whether checks may run, its progress,
  * its latest check receipt and its tasks; a phase without tasks leads back to its plan.
  */
-const props = defineProps<{ phase: PhaseReaderData }>();
-const planUrl = planRoute.url(props.phase.planNumber);
+defineOptions({ inheritAttrs: false });
+const props = defineProps<{ target: PlanPhasePageTargetData }>();
+const phase = computed(() => props.target);
+const planUrl = computed(() => planRoute.url(props.target.planNumber));
+
+// A page of the phase's tasks, or a form drawn in it, reloads the phase.
+provideRecordQuery(["target"]);
+provideHostProp("target");
 </script>
 
 <template>

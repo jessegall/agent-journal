@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\Resolvers;
+
+use App\Http\Resolvers\Projects\DestinationProjectResolver;
+use App\Projects\Contracts\ProjectDestination;
+use Domain\Documents\Http\Requests\CreateRecordRequest;
+use PhpOption\Option;
+
+/**
+ * The project a new report goes to.
+ */
+final class ReportProjectResolver extends DestinationProjectResolver
+{
+    public function __construct(private readonly CreateRecordRequest $request, ProjectDestination $destination)
+    {
+        parent::__construct($destination);
+    }
+
+    protected function chosenProject(): Option
+    {
+        return $this->request->chosenProject();
+    }
+}

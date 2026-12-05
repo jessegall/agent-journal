@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resolvers\Projects;
+
+use App\Http\Pages\Resolver;
+use App\Projects\Contracts\ProjectDestination;
+use App\Projects\Dtos\ProjectOwner;
+use PhpOption\Option;
+
+/**
+ * The owner of a create that may be global: the project or Global its dialog chose, or the one selected. Each create
+ * names the request its dialog sends.
+ *
+ * @extends Resolver<ProjectOwner>
+ */
+abstract class DestinationOwnerResolver extends Resolver
+{
+    /**
+     * Reads the owner from the project the subclass names.
+     */
+    public function __construct(private readonly ProjectDestination $destination) {}
+
+    /**
+     * The project id or Global the dialog's Project field sent; none when the dialog showed no field.
+     *
+     * @return Option<string>
+     */
+    abstract protected function chosenProject(): Option;
+
+    public function resolve(): ProjectOwner
+    {
+        return $this->destination->ownerFor($this->chosenProject());
+    }
+}

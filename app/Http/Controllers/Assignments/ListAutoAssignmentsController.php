@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Assignments;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Contracts\AutoAssignmentRepository;
-use App\Assignments\Data\AutoAssignmentPage;
-use App\Http\Requests\Assignments\ListAutoAssignmentsRequest;
+use App\Http\Resolvers\Assignments\AutoAssignmentPageResolver;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -16,15 +12,8 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ListAutoAssignmentsController
 {
-    public function __invoke(
-        ListAutoAssignmentsRequest $request,
-        CurrentActor $actors,
-        AutoAssignmentAccess $access,
-        AutoAssignmentRepository $assignments,
-    ): JsonResponse {
-        $actor = $request->actor();
-        $access->assertCanRead($actors->actor(), $actor);
-
-        return new JsonResponse(AutoAssignmentPage::of($assignments->listFor($actor, $request->page())));
+    public function __invoke(AutoAssignmentPageResolver $assignments): JsonResponse
+    {
+        return new JsonResponse($assignments->resolve());
     }
 }

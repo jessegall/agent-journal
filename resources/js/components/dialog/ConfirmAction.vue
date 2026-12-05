@@ -23,7 +23,7 @@ const emit = defineEmits<{ confirm: [] }>();
 const asking = ref(false);
 const cancel = ref<InstanceType<typeof Button> | null>(null);
 
-async function ask(): Promise<void> {
+async function request(): Promise<void> {
     asking.value = true;
     await focusAfterRender(cancel);
 }
@@ -40,7 +40,7 @@ function confirm(): void {
 
 <template>
     <template v-if="!asking">
-        <Button variant="danger" size="small" :pending="pending" @click="ask">{{ label }}</Button>
+        <Button variant="danger" size="small" :pending="pending" @click="request">{{ label }}</Button>
     </template>
     <template v-else>
         <div

@@ -31,12 +31,12 @@ final class DocumentsControllerDocumentGetTest extends GuardedRouteEntryTestCase
             ->get(route('documents.document', $call->parameters))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(DocumentsController::PAGE)
-                ->where('record.document.title', 'Design')
-                ->where('record.tab', 'text')
-                ->has('record.text.lines')
-                ->has('record.actions')
-                ->where('record.history', null)
-                ->missing('record.details')
+                ->where('target.document.title', 'Design')
+                ->where('tab', 'text')
+                ->has('text.lines')
+                ->has('target.actions')
+                ->missing('history')
+                ->missing('details')
                 ->etc());
     }
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Sharing;
 
 use App\Http\Pages\Gateways\GatewaysPage;
+use App\Http\Pages\Share\ShareAuditPage;
+use App\Http\Pages\Share\ShareDetailsPage;
 use App\Http\Pages\Share\SharePage;
 use App\Http\Pages\Shares\Preview\SharePreviewPage;
 use App\Http\Pages\Shares\SharesPage;
@@ -39,8 +41,13 @@ final readonly class SharingPagesController
         return GatewaysPage::from();
     }
 
-    public function share(ShareRequest $request): SharePage
+    public function share(ShareRequest $request): ShareDetailsPage
     {
-        return SharePage::from();
+        return ShareDetailsPage::from();
+    }
+
+    public function shareAudit(ShareRequest $request): ShareAuditPage
+    {
+        return ShareAuditPage::from();
     }
 }

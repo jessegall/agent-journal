@@ -19,6 +19,15 @@ use Domain\Documents\Contracts\Drafts\DraftReader as DraftReaderContract;
 use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
+use Domain\Documents\Http\Pages\Documents\DocumentDetailsPage;
+use Domain\Documents\Http\Pages\Documents\DocumentHistoryPage;
+use Domain\Documents\Http\Pages\Documents\DocumentLinksPage;
+use Domain\Documents\Http\Pages\Documents\DocumentShowPage;
+use Domain\Documents\Http\Pages\Documents\DocumentTextPage;
+use Domain\Documents\Http\Pages\Documents\ReportDetailsPage;
+use Domain\Documents\Http\Pages\Documents\ReportLinksPage;
+use Domain\Documents\Http\Pages\Documents\ReportShowPage;
+use Domain\Documents\Http\Pages\Documents\ReportTextPage;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Models\RetainedDraft;
@@ -82,6 +91,13 @@ final class DocumentsServiceProvider extends ServiceProvider
         );
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+        DocumentShowPage::registerChild(DocumentTextPage::class);
+        DocumentShowPage::registerChild(DocumentHistoryPage::class);
+        DocumentShowPage::registerChild(DocumentLinksPage::class);
+        DocumentShowPage::registerChild(DocumentDetailsPage::class);
+        ReportShowPage::registerChild(ReportTextPage::class);
+        ReportShowPage::registerChild(ReportLinksPage::class);
+        ReportShowPage::registerChild(ReportDetailsPage::class);
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
     }
 

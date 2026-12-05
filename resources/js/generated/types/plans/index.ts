@@ -1,5 +1,5 @@
+import { ListPageLayoutData, PageComponentData, ChildPageTabData, ReaderPage, AssignmentData } from '../core';
 import { TaskGraph, TaskStatus } from '../tasks';
-import { ListPageLayoutData, ReaderPage, AssignmentData } from '../core';
 export type PhaseCheckData = {
 readonly operation: string,
 readonly outcome: string,
@@ -23,19 +23,6 @@ readonly finishedTasks: number,
 readonly cancelledTasks: number,
 readonly totalTasks: number,
 readonly isCurrent: boolean,
-};
-export type PhaseReaderData = {
-readonly planNumber: string,
-readonly planTitle: string,
-readonly number: string,
-readonly title: string,
-readonly finishedTasks: number,
-readonly cancelledTasks: number,
-readonly totalTasks: number,
-readonly isCurrent: boolean,
-readonly canRunChecks: boolean,
-readonly tasks: PhaseTaskPageData,
-readonly checkReceipt?: PhaseCheckData,
 };
 export type PhaseResource = {
 readonly id: string,
@@ -90,25 +77,39 @@ readonly page: number,
 readonly plan?: string,
 readonly state?: PlanStateGroup,
 };
+export type PlanGraphPage = {
+graph: TaskGraph,
+target: PlanPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
 export type PlanOutlineData = {
 readonly phases: PhaseHeadingData[],
 readonly phasesAfter: string,
 readonly nextPhasesAfter?: string,
 readonly phaseTasks?: PhaseTaskPageData,
 };
-export type PlanReaderData = {
-reader: ReaderPage,
+export type PlanPageTargetData = {
 readonly card: PlanCardData,
-readonly isInsideResults: boolean,
-readonly brief: string,
-readonly outline: PlanOutlineData,
-readonly review?: PlanReviewData,
+readonly tabs: ChildPageTabData[],
 };
-export type PlanReaderView = {
-readonly card: PlanCardData,
-readonly tab: string,
-readonly outline?: PlanReaderData,
-readonly graph?: TaskGraph,
+export type PlanPhasePage = {
+target: PlanPhasePageTargetData,
+layout: ListPageLayoutData,
+};
+export type PlanPhasePageTargetData = {
+readonly planNumber: string,
+readonly planTitle: string,
+readonly number: string,
+readonly title: string,
+readonly finishedTasks: number,
+readonly cancelledTasks: number,
+readonly totalTasks: number,
+readonly isCurrent: boolean,
+readonly canRunChecks: boolean,
+readonly tasks: PhaseTaskPageData,
+readonly checkReceipt?: PhaseCheckData,
 };
 export type PlanResource = {
 readonly id: string,
@@ -172,7 +173,11 @@ readonly reason?: string,
 export type PlanReviewStatus = 'requested' | 'approved' | 'changes_requested' | 'withdrawn';
 export type PlanStateGroup = 'open' | 'waiting' | 'closed';
 export type PlanStatus = 'planned' | 'reviewing' | 'started' | 'paused' | 'cancelled' | 'done';
-export type PlanTaskView = {
+export type PlanTaskPage = {
+target: PlanTaskPageTargetData,
+layout: ListPageLayoutData,
+};
+export type PlanTaskPageTargetData = {
 readonly planNumber: string,
 readonly planUrl: string,
 readonly taskUrl: string,
@@ -180,6 +185,21 @@ readonly number: string,
 readonly title: string,
 readonly brief: string,
 readonly status: TaskStatus,
+};
+export type PlanTasksPage = {
+outline: PlanTasksTabData,
+target: PlanPageTargetData,
+tab: string,
+tabComponent: PageComponentData,
+layout: ListPageLayoutData,
+};
+export type PlanTasksTabData = {
+reader: ReaderPage,
+readonly card: PlanCardData,
+readonly isInsideResults: boolean,
+readonly brief: string,
+readonly outline: PlanOutlineData,
+readonly review?: PlanReviewData,
 };
 export type PlanTextLimit = 240 | 20000 | 8000;
 export type PlanType = 'build' | 'fix' | 'research' | 'cleanup';
@@ -197,10 +217,10 @@ readonly type: string,
 readonly id: string,
 readonly name: string,
 };
+export type PlansIndexPage = {
+layout: ListPageLayoutData,
+};
 export type PlansPage = {
-readonly reader?: PlanReaderView,
-readonly phase?: PhaseReaderData,
-readonly planTask?: PlanTaskView,
 layout: ListPageLayoutData,
 };
 export type StartPlanData = {

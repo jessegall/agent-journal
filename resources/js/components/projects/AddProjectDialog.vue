@@ -167,7 +167,7 @@ function linkFoundFolder(path: string): void {
         confirmSearch(),
         { id: props.search.id, path },
         {
-            only: ["exports", "projects", "layout", "shown", ...props.refreshProps],
+            only: ["exports", "projects", "layout", "target", ...props.refreshProps],
             onSuccess: finishLink,
             onError: showRefusal,
         },
@@ -215,7 +215,7 @@ function confirmFolder(): void {
                     "projects",
                     "machineFolders",
                     "layout",
-                    "shown",
+                    "target",
                     ...props.refreshProps,
                 ],
                 onSuccess: finishLink,
@@ -240,7 +240,7 @@ function addRepository(): void {
     replacedImport.value = last && last.hasEnded ? last.id : null;
     isImportShown.value = true;
     router.post(address, data, {
-        only: ["projects", "exports", "githubAccount", "layout", "shown", ...props.refreshProps],
+        only: ["projects", "exports", "githubAccount", "layout", "target", ...props.refreshProps],
         preserveScroll: true,
         onError: (errors) => {
             isImportShown.value = false;
@@ -296,7 +296,7 @@ function finishLink(page: Page): void {
 function connectFolder(folder: ProjectExportRowData): void {
     const data = { exportId: folder.id, label: folder.id };
     sendPageAction(connect(), data, {
-        only: ["projects", "exports", "layout", "shown", ...props.refreshProps],
+        only: ["projects", "exports", "layout", "target", ...props.refreshProps],
         onSuccess: () => {
             emit("linked", folder.id);
             close();

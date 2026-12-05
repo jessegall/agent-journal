@@ -28,10 +28,21 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->defaults('section', 'services')
         ->middleware('journal.check:'.SettingsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    // A section of Settings has its own address; Setups is a page of its own under settings/.
-    Route::get('settings/{section}', SettingsController::class)
-        ->name('settings.section')
-        ->where('section', '(?!setups$)[A-Za-z0-9_.-]+')
+    // The services, the request log and each group of settings open by their own addresses; Setups is a page of its
+    // own under settings/.
+    Route::get('settings/services', SettingsController::class)
+        ->name('settings.services')
+        ->defaults('section', 'services')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('settings/request-log', SettingsController::class)
+        ->name('settings.request-log')
+        ->defaults('section', 'request-log')
+        ->middleware('journal.check:'.SettingsOwnerCheck::class)
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::get('settings/{settingGroup}', SettingsController::class)
+        ->name('settings.group')
+        ->where('settingGroup', '(?!setups$)[A-Za-z0-9_.-]+')
         ->middleware('journal.check:'.SettingsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('settings/save', SaveSettingsPageController::class)

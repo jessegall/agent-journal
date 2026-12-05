@@ -5,16 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Pages\Accounts;
 
 use App\Accounts\AccountList;
-use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountRowData;
 use App\Accounts\Models\Account;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
-use App\Http\Pages\Accounts\Resolvers\AccountIdResolver;
-use App\Http\Pages\Accounts\Resolvers\AccountReaderResolver;
-use App\Http\Pages\Accounts\Resolvers\AccountRenewalResolver;
 use App\Http\Pages\Accounts\Resolvers\AccountsBackResolver;
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -22,36 +17,30 @@ use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
 use App\Http\View\Accounts\AccountListRowData;
-use App\Http\View\Accounts\AccountReader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Accounts page: the owner's accounts a page at a time, each drawn by the account row with its driver, usage and
- * sign-in state; Add account opens the sign-in beside the list, and choosing an account reads it there.
+ * Every Accounts page: the owner's accounts a page at a time, each drawn by the account row with its driver, usage and
+ * sign-in state. What fills the slot beside the list is each page's own: where to start, the add-account sign-in, or
+ * one account.
  *
  * @extends ListPage<Account>
  */
 #[TypeScript]
-final class AccountsPage extends ListPage
+abstract class AccountsPage extends ListPage
 {
     public const string COMPONENT = 'accounts/Index';
 
+    /**
+     * The accounts page, with the request and the account list it reads.
+     */
     public function __construct(
-        #[Resolver(AccountIdResolver::class)]
-        public readonly string|null $chosen,
         #[Resolver(AccountsBackResolver::class)]
         public readonly string|null $back,
-        #[Resolver(AccountReaderResolver::class)]
-        public readonly AccountReader|Optional $reader,
-        #[Resolver(AccountAddFormResolver::class)]
-        public readonly AccountListData|Optional $addForm,
-        #[Resolver(AccountRenewalResolver::class)]
-        public readonly string|null $renewed,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accounts,
     ) {}
@@ -71,7 +60,7 @@ final class AccountsPage extends ListPage
     {
         return [
             'accounts',
-            'reader',
+            'target',
         ];
     }
 
@@ -136,11 +125,6 @@ final class AccountsPage extends ListPage
         return [PageActionData::visit('Back to the accounts', $this->back, Icon::Back)];
     }
 
-    protected function selectedKey(): string|null
-    {
-        return $this->chosen;
-    }
-
     protected function rowComponent(): string
     {
         return 'pages/accounts/partials/AccountRow';
@@ -148,7 +132,7 @@ final class AccountsPage extends ListPage
 
     private function rowOf(AccountRowData $account): AccountListRowData
     {
-        $href = route('accounts.account', ['account' => $account->id], false);
+        $href = route(AccountShowPage::ROUTE, ['account' => $account->id], false);
 
         return new AccountListRowData($account->id, $account->label, $href, $account);
     }

@@ -12,8 +12,8 @@ use LogicException;
  */
 final class ProblemCheckMisread extends LogicException
 {
-    public static function asCase(ProblemCheckType $asked, ProblemCheckType $actual): self
+    public static function asCase(ProblemCheckType $requested, ProblemCheckType $actual): self
     {
-        return new self("A {$actual->name} problem check was read as {$asked->name}.");
+        return new self("A {$actual->name} problem check was read as {$requested->name}.");
     }
 }

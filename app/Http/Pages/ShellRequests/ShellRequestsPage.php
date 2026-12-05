@@ -6,12 +6,12 @@ namespace App\Http\Pages\ShellRequests;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Http\Pages\PageObject;
-use App\Http\Pages\ShellRequests\Resolvers\ShellRequestListResolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestBundlesResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestRulesResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSearchResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestSortResolver;
+use App\Http\Pages\ShellRequests\Resolvers\ShellRequestsResolver;
 use App\Http\Pages\ShellRequests\Resolvers\ShellRequestStatusResolver;
-use App\Http\Pages\ShellRequests\Resolvers\UnapprovedBundlesResolver;
 use App\Http\View\Processes\RequestList;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\ClassificationRuleRowData;
@@ -39,11 +39,11 @@ final class ShellRequestsPage extends PageObject
         public readonly RequestStatus|null $status,
         #[Resolver(ShellRequestSortResolver::class)]
         public readonly RequestSort $sort,
-        #[Resolver(ShellRequestListResolver::class, isLazy: true)]
+        #[Resolver(ShellRequestsResolver::class, isLazy: true)]
         public readonly Lazy|RequestList $requests,
         #[DataCollectionOf(ClassificationRuleRowData::class), Resolver(ShellRequestRulesResolver::class, isLazy: true)]
         public readonly Lazy|array $rules,
-        #[Resolver(UnapprovedBundlesResolver::class, isLazy: true)]
+        #[Resolver(ShellRequestBundlesResolver::class, isLazy: true)]
         public readonly Lazy|BundleListPartData $bundles,
     ) {}
 

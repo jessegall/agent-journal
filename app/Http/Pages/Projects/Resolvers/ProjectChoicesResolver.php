@@ -16,7 +16,7 @@ use App\Projects\Project\ProjectExportCatalogue;
 final class ProjectChoicesResolver extends Resolver
 {
     public function __construct(
-        private readonly ListedProjectsResolver $projects,
+        private readonly ProjectsResolver $projects,
         private readonly ProjectExportCatalogue $exports,
     ) {}
 

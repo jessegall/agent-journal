@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { AgentsPage } from "@shared/CoreTypes";
-import AgentReader from "./partials/AgentReader.vue";
+import type { ListPageLayoutData } from "@/generated/types/core";
 
 /**
- * Every agent that is not deleted and not a subagent, as the page object lays them out, and the one the address names
- * read beside them.
+ * Every Agents page: the list of agents, and beside it what the page names for its slot, such as a chosen agent's tab.
  */
-defineProps<AgentsPage>();
+defineOptions({ inheritAttrs: false });
+defineProps<{ layout: ListPageLayoutData }>();
 </script>
 
 <template>
-    <ListPageLayout :layout="layout" :is-reader-shown="Boolean(shown)" data-agents>
-        <template v-if="shown" #reader><AgentReader :agent="shown" :tab="tab" /></template>
-    </ListPageLayout>
+    <ListPageLayout :layout="layout" :is-reader-shown="layout.slotComponent !== undefined" :page-props="{ ...$attrs }" data-agents />
 </template>

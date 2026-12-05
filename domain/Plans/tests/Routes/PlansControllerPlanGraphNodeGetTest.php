@@ -29,8 +29,8 @@ final class PlansControllerPlanGraphNodeGetTest extends GuardedRouteEntryTestCas
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.plan-graph-node', ['plan' => $plan->number, 'node' => $node]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.tab', 'graph')
-                ->where('reader.graph.selectedId', $node)
+                ->where('tab', 'graph')
+                ->where('graph.selectedId', $node)
                 ->etc());
     }
 

@@ -37,7 +37,7 @@ final class ImportGithubRepositoryTest extends TestCase
         Queue::assertPushed(CloneGithubRepository::class, 2);
     }
 
-    public function test_without_a_connected_account_nothing_is_asked_for(): void
+    public function test_without_a_connected_account_nothing_is_requested_for(): void
     {
         Queue::fake();
         $this->journal->owner();
