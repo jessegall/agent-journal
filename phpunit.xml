@@ -64,6 +64,7 @@
     <php>
         <ini name="memory_limit" value="1G"/>
         <env name="APP_ENV" value="testing"/>
+        <env name="INTEGRATION_CREDENTIALS_KEY" value="dGVzdC1jcmVkZW50aWFscy1rZXktMzItYnl0ZXMtISE=" force="true"/>
         <!-- The tests choose their arrangement themselves; a development .env set up for the contained host must not. -->
         <env name="AGENTS_ARRANGEMENT" value="local" force="true"/>
         <env name="AGENTS_PROTECTED_ACCOUNT_TRIAL" value="" force="true"/>

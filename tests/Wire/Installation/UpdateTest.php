@@ -83,6 +83,19 @@ final class UpdateTest extends TestCase
         $this->assertSame([$pushed, 'done'], [$this->installation->updateState()['commit'], $this->installation->updateState()['step']]);
     }
 
+    public function test_an_install_without_a_credentials_key_gets_one_and_keeps_it_after(): void
+    {
+        $this->installation->push(['README.md' => 'first']);
+
+        $this->installation->update();
+        $key = $this->installation->setting('INTEGRATION_CREDENTIALS_KEY');
+        $this->installation->push(['README.md' => 'second']);
+        $this->installation->update();
+
+        $this->assertSame(32, strlen((string) base64_decode($key, true)));
+        $this->assertSame($key, $this->installation->setting('INTEGRATION_CREDENTIALS_KEY'));
+    }
+
     public function test_an_install_forgets_an_owner_password_an_older_installer_kept_and_never_sets_one(): void
     {
         $this->installation->useSetting('JOURNAL_OWNER_PASSWORD', 'older-dummy-secret');

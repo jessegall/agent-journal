@@ -10,6 +10,7 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Exceptions\CredentialKeyMissing;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
@@ -22,18 +23,19 @@ use SensitiveParameter;
  */
 final readonly class IntegrationCredentialStore
 {
-    private const string KEY_ID = 'k1';
-
-    private const string KEY_PURPOSE = 'journal integration credentials';
+    private const string KEY_ID = 'k2';
 
     public function __construct(
         private Files $files,
-        #[Config('app.key')]
-        private string $applicationKey,
+        #[Config('journal.integrations.credentials_key')]
+        #[SensitiveParameter]
+        private string|null $credentialsKey,
     ) {}
 
     /**
      * Seals the credential for its owner and service, and answers the reference that names it.
+     *
+     * @throws CredentialKeyMissing
      */
     public function seal(
         ActorReference $owner,
@@ -55,6 +57,7 @@ final readonly class IntegrationCredentialStore
      * The credential a reference names, opened for its owner and service.
      *
      * @throws CredentialUnreadable
+     * @throws CredentialKeyMissing
      */
     public function open(string $reference, ActorReference $owner, IntegrationProvider $provider): string
     {
@@ -103,23 +106,18 @@ final readonly class IntegrationCredentialStore
     }
 
     /**
-     * The application key's bytes, decoded when it is written in base64 as Laravel writes it.
+     * The credentials key's bytes, refused when the installer wrote none or a key of the wrong size.
+     *
+     * @throws CredentialKeyMissing
      */
-    private function applicationKeyBytes(): string
-    {
-        if (! Str::startsWith($this->applicationKey, 'base64:')) {
-            return $this->applicationKey;
-        }
-
-        $encoded = Str::after($this->applicationKey, 'base64:');
-
-        return (string) base64_decode($encoded, true);
-    }
-
     private function key(): string
     {
-        $keyBytes = $this->applicationKeyBytes();
+        $keyBytes = base64_decode((string) $this->credentialsKey, true);
 
-        return hash_hkdf('sha256', $keyBytes, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, self::KEY_PURPOSE);
+        if ($keyBytes === false || strlen($keyBytes) !== SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES) {
+            throw new CredentialKeyMissing();
+        }
+
+        return $keyBytes;
     }
 }

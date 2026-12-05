@@ -149,6 +149,7 @@ install() {
     prune_docker &&
         build_services &&
         write_update_state installing &&
+        keep_credentials_key &&
         run_migrations &&
         forget_owner_password &&
         artisan run projects:local-provision &&
@@ -160,6 +161,11 @@ install() {
         build_agent_images &&
         artisan exec cache:forget installed-version &&
         check_front_door
+}
+
+# Credentials are sealed with their own key, apart from APP_KEY; an installation made before it gets one here.
+keep_credentials_key() {
+    keep_random_key INTEGRATION_CREDENTIALS_KEY
 }
 
 # The owner's password is made once by the installer and kept only as a hash; an older install kept it in .env.

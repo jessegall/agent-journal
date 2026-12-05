@@ -4,13 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Machinery;
 
+use App\Actors\ActorReference;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
+use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
+use Domain\Integrations\Dtos\VerifiedCredential;
+use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Exceptions\CredentialKeyMissing;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Support\IntegrationCredentialStore;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
 use Domain\Integrations\Tests\TestCase;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
@@ -33,6 +42,32 @@ final class IntegrationCredentialStoreTest extends TestCase
         $this->assertStringNotContainsString(self::TOKEN, $file);
     }
 
+    public function test_a_credential_sealed_with_the_application_key_is_sealed_again_with_the_credentials_key(): void
+    {
+        $owner = $this->journal->owner()->actorCalled('Owner');
+        $applicationKeyReference = $this->sealWithApplicationKey($owner);
+        $credential = new VerifiedCredential('4242424', 'octo-owner', CredentialSource::PastedToken, $applicationKeyReference);
+        $this->journal->runAs('Owner', new ConnectGithubAccountCommand($credential));
+
+        $this->resealMigration()->up();
+
+        $account = $this->journal->fixtures(IntegrationFixtures::class)->githubAccountOf('Owner');
+        $store = $this->journal->service(IntegrationCredentialStore::class);
+        $this->assertNotSame($applicationKeyReference, $account->credential_ref);
+        $this->assertSame(self::TOKEN, $store->open($account->credential_ref, $owner, IntegrationProvider::Github));
+        $applicationKeyFile = FilePath::in(RootFolder::IntegrationCredentials, $applicationKeyReference);
+        $this->assertFalse($this->journal->service(Files::class)->exists($applicationKeyFile));
+    }
+
+    public function test_without_a_credentials_key_nothing_is_sealed(): void
+    {
+        config()->set('journal.integrations.credentials_key', null);
+        $owner = $this->journal->owner()->actorCalled('Owner');
+        $store = $this->journal->service(IntegrationCredentialStore::class);
+
+        $this->assertThrows(fn () => $store->seal($owner, IntegrationProvider::Github, self::TOKEN), CredentialKeyMissing::class);
+    }
+
     public function test_a_sealed_token_does_not_open_for_another_owner_and_is_gone_once_erased(): void
     {
         $journal = $this->journal->user('Colleague')->owner();
@@ -45,5 +80,27 @@ final class IntegrationCredentialStoreTest extends TestCase
 
         $store->erase($reference);
         $this->assertThrows(fn () => $store->open($reference, $owner, IntegrationProvider::Github), CredentialUnreadable::class);
+    }
+
+    /**
+     * A credential sealed the way the journal sealed it before it had a credentials key: with a key drawn from APP_KEY.
+     */
+    private function sealWithApplicationKey(ActorReference $owner): string
+    {
+        $reference = 'k1-'.Str::lower((string) Str::ulid());
+        $applicationKey = base64_decode(Str::after((string) config('app.key'), 'base64:'), true);
+        $key = hash_hkdf('sha256', (string) $applicationKey, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES, 'journal integration credentials');
+        $randomPrefix = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $boundTo = "{$reference}|{$owner->text()}|github";
+        $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(self::TOKEN, $boundTo, $randomPrefix, $key);
+        $file = FilePath::in(RootFolder::IntegrationCredentials, $reference);
+        $this->journal->service(Files::class)->create($file, $randomPrefix.$sealed, Permissions::OwnerOnly);
+
+        return $reference;
+    }
+
+    private function resealMigration(): Migration
+    {
+        return require base_path('domain/Integrations/database/migrations/2026_12_05_160000_reseal_credentials_with_their_own_key.php');
     }
 }

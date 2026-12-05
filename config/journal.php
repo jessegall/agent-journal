@@ -608,6 +608,19 @@ return [
         */
 
         'credentials_dir' => env('INTEGRATION_CREDENTIALS_DIR', env('ACCOUNTS_ROOT', '/srv/journal/accounts').'/.integrations'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Credentials Key
+        |--------------------------------------------------------------------------
+        |
+        | The key the sealed credentials are encrypted with: 32 random bytes in
+        | base64 that the installer writes, apart from the application key, so
+        | the application key alone never opens a credential.
+        |
+        */
+
+        'credentials_key' => env('INTEGRATION_CREDENTIALS_KEY'),
     ],
 
     'sharing' => [
