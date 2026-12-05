@@ -610,6 +610,20 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The value of the constant of this name, its own or one up its lineage; none when no class declares it.
+     *
+     * @return Option<mixed>
+     */
+    public function constantValue(string $name): Option
+    {
+        if (! $this->type->hasConstant($name)) {
+            return None::create();
+        }
+
+        return Some::create($this->type->getConstant($name));
+    }
+
+    /**
      * The property of this name, its own or inherited, read from the kept list.
      *
      * @throws PropertyMissing

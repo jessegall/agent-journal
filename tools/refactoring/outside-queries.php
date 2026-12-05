@@ -121,20 +121,6 @@ const ENDING_READS = [
 const BUILDER_FILTER = '/^(where|orWhere|orderBy|latest|oldest|select|limit|take|skip|offset|join|leftJoin|rightJoin'
     .'|crossJoin|groupBy|having|with|has|doesntHave|distinct|inRandomOrder|reorder)/';
 
-/** The relation types a model method returns, which make a chain from it a query of the related model. */
-const RELATION_TYPES = [
-    'HasMany',
-    'HasOne',
-    'BelongsTo',
-    'BelongsToMany',
-    'MorphMany',
-    'MorphOne',
-    'MorphTo',
-    'MorphToMany',
-    'HasManyThrough',
-    'HasOneThrough',
-];
-
 /**
  * What one file declares that the check needs from every file: each trait's own traits and scopes, and each model's
  * traits, scopes and relations; a domain's tests hold none.

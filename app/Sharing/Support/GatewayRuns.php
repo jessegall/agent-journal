@@ -9,7 +9,6 @@ use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
-use Carbon\CarbonImmutable;
 
 /**
  * The supervisor run that holds the installation's gateways: a run newer than the holder takes them over, after which
@@ -40,9 +39,9 @@ final readonly class GatewayRuns
      */
     private function stopAllButRun(string $runId): void
     {
-        ShareGatewayEndpoint::query()->notOfRun($runId)->stillRunning()->update(
-            ['status' => GatewayEndpointStatus::Closed->value],
-        );
+        foreach (ShareGatewayEndpoint::findLockedRunningOfOtherRuns($runId) as $endpoint) {
+            $endpoint->moveTo(GatewayEndpointStatus::Closed);
+        }
     }
 
     /**
@@ -51,9 +50,8 @@ final readonly class GatewayRuns
      */
     private function releaseAllButRun(string $runId): void
     {
-        ShareGatewayOperation::query()
-            ->unfinished()
-            ->claimedByOtherThan($runId)
-            ->update(['lease_ends_at' => CarbonImmutable::now()]);
+        foreach (ShareGatewayOperation::findLockedUnfinishedClaimedByOtherThan($runId) as $operation) {
+            $operation->releaseLease();
+        }
     }
 }

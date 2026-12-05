@@ -56,10 +56,8 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
      */
     private function cancelOpensOf(ShareGatewayConfiguration $configuration): void
     {
-        ShareGatewayOperation::query()
-            ->unfinished()
-            ->ofConfiguration($configuration->id)
-            ->ofType(GatewayOperationType::Open)
-            ->update(['outcome_code' => GatewayOutcome::Failed->value]);
+        foreach (ShareGatewayOperation::findLockedUnfinishedOpensOf($configuration->id) as $open) {
+            $open->finish(GatewayOutcome::Failed);
+        }
     }
 }

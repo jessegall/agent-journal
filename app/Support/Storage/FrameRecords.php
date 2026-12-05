@@ -117,7 +117,7 @@ final readonly class FrameRecords
     /**
      * @throws InvalidBottomState unless the first frame, and only the first, is the profile bottom state
      */
-    public function checkBottom(): void
+    public function assertBottom(): void
     {
         $first = $this->records[0] ?? null;
 

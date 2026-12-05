@@ -54,7 +54,7 @@ final readonly class CheckCommandMiddleware implements Pipe
                     static fn (string $problem) => MiddlewareDeclarationInvalid::for($class, $problem),
                 );
 
-                self::checkScope($owner, $declaration, $commandOwners, $ownerClasses);
+                self::assertScope($owner, $declaration, $commandOwners, $ownerClasses);
                 $seen[$key] = true;
                 $registered[] = new RegisteredMiddleware($owner->name, $declaration);
             }
@@ -67,7 +67,7 @@ final readonly class CheckCommandMiddleware implements Pipe
      * @param  array<string, CommandOwner>  $owners
      * @param  list<string>  $ownerClasses
      */
-    private static function checkScope(
+    private static function assertScope(
         CommandOwner $owner,
         MiddlewareDeclaration $declaration,
         array $owners,

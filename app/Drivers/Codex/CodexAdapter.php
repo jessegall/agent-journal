@@ -276,7 +276,7 @@ final readonly class CodexAdapter implements DriverAdapter
         }
 
         if ($tool->canReadResources()) {
-            $this->journalTools->requireJournalResource(self::DRIVER, $hookInput);
+            $this->journalTools->assertJournalResource(self::DRIVER, $hookInput);
         }
 
         if ($tool->discoversJournalTools()) {

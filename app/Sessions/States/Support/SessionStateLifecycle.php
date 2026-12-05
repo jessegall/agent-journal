@@ -37,7 +37,7 @@ final readonly class SessionStateLifecycle
         $frames = $this->baseStates->framesFor($states);
         $created = AgentStackRecord::create($target, $frames, $this->types->ticking());
         $record = AgentStackRecord::findLockedAuthorizedFor($target);
-        $record->frames->checkBottom();
+        $record->frames->assertBottom();
 
         if ($created) {
             foreach ($states as $state) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Notifications;
 
 use App\Notifications\Commands\MarkTargetNotificationRead\MarkTargetNotificationReadCommand;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Exceptions\NotificationUnavailable;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -24,11 +25,11 @@ final class MarkTargetNotificationReadTest extends TestCase
     {
         $this->journal->owner()->notifyRunOutcomes('Owner', 1, 2);
 
-        $this->journal->run(new MarkTargetNotificationReadCommand(RunNotificationTargetQuery::KEY, '2'));
+        $this->journal->run(new MarkTargetNotificationReadCommand(new NotificationTarget(RunNotificationTargetQuery::KEY, '2')));
 
         $this->journal->assertNotificationUnread('Run 1')->assertNotificationRead('Run 2')->assertRefused(
             NotificationUnavailable::class,
-            fn () => $this->journal->run(new MarkTargetNotificationReadCommand(RunNotificationTargetQuery::KEY, '9')),
+            fn () => $this->journal->run(new MarkTargetNotificationReadCommand(new NotificationTarget(RunNotificationTargetQuery::KEY, '9'))),
         );
     }
 }

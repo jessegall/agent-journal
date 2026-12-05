@@ -226,20 +226,7 @@ final class ProfileRevision extends JournalModel implements ReadableModel
     #[Scope]
     protected function currentOfProfiles(Builder $query, array $keys): void
     {
-        $query->join('profiles', 'profiles.current_revision_id', '=', 'profile_revisions.id')
-            ->whereIn('profiles.key', $keys);
-    }
-
-    /**
-     * The current revision of each profile not retired, joined to its profile, in id order.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function currentOfUnretiredProfiles(Builder $query): void
-    {
-        $query->join('profiles', 'profiles.current_revision_id', '=', 'profile_revisions.id')
-            ->whereNull('profiles.retired_at')
-            ->orderBy('profile_revisions.id');
+        $profiles = Profile::query()->currentRevisionsOf($keys);
+        $query->joinSub($profiles, 'profiles', 'profiles.current_revision_id', '=', 'profile_revisions.id');
     }
 }

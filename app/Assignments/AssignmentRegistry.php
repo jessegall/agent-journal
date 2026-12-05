@@ -333,7 +333,7 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
      *
      * @throws AutoAssignmentDeclarationRefused
      */
-    public function checkCandidates(): void
+    public function assertCandidates(): void
     {
         foreach ($this->candidates->all() as $key => $candidates) {
             $owner = $this->candidatesOwners->get($key);

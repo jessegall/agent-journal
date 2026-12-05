@@ -289,4 +289,15 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     {
         $query->where('is_start_default', true);
     }
+
+    /**
+     * The account the outer sign-in attempt made.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function resultOfOuterAttempt(Builder $query): void
+    {
+        $query->select('id')->whereColumn('accounts.id', 'sign_in_attempts.result_account_id');
+    }
 }

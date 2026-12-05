@@ -63,6 +63,25 @@ final class Profile extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
+     * Puts the profile back into new starts under the label and description given, when it was retired.
+     */
+    public function activateAs(string $label, string $description): void
+    {
+        $this->name($label, $description);
+        $this->retired_at = null;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Makes the revision the one new starts of the profile run.
+     */
+    public function useRevision(ProfileRevision $revision): void
+    {
+        $this->current_revision_id = $revision->id;
+        $this->saveAndAssert();
+    }
+
+    /**
      * Takes the profile out of new starts; its key and revisions stay.
      */
     public function retire(): void
@@ -148,6 +167,18 @@ final class Profile extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The current revision of each profile named by its key, with the key beside it.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function currentRevisionsOf(Builder $query, array $keys): void
+    {
+        $query->whereIn('key', $keys)->select(['key', 'current_revision_id']);
+    }
 
     /**
      * @param  Builder<self>  $query

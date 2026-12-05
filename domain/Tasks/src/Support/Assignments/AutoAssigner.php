@@ -41,7 +41,7 @@ final readonly class AutoAssigner implements AutoAssignerContract
      * @throws TaskMissing
      * @throws TaskNotOpenForAssignment
      */
-    public function requireCandidate(RecordIdentity $record): void
+    public function assertCandidate(RecordIdentity $record): void
     {
         $task = Task::findLockedById($record->id);
 

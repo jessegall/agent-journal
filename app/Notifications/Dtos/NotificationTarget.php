@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Notifications\Dtos;
 
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -12,9 +11,5 @@ use Spatie\LaravelData\Dto;
  */
 final class NotificationTarget extends Dto
 {
-    public function __construct(
-        public readonly string $key,
-        #[Ulid]
-        public readonly string $id,
-    ) {}
+    public function __construct(public readonly string $key, public readonly string $id) {}
 }

@@ -131,7 +131,7 @@ final readonly class PropertyRules
         $rules = [];
 
         foreach ($attributes as $attribute) {
-            $this->refuseRead($command, $property, $attribute->name());
+            $this->assertReadAllowed($command, $property, $attribute->name());
             $rule = $this->builtRule($command, $property, $attribute);
             $this->refuseUnknownFields($command, $property, $rule);
             array_push($rules, ...$this->denormalized($command, $property, $rule));
@@ -143,7 +143,7 @@ final readonly class PropertyRules
     /**
      * @param  Reflector<object>  $command
      */
-    private function refuseRead(Reflector $command, ReflectedProperty $property, string $attribute): void
+    private function assertReadAllowed(Reflector $command, ReflectedProperty $property, string $attribute): void
     {
         if (! in_array($attribute, self::READ_RULES, true)) {
             return;

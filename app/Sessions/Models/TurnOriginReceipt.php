@@ -81,4 +81,19 @@ final class TurnOriginReceipt extends JournalModel implements ReadableModel
     {
         $query->where('turn_id', $turn->id)->whereIn('origin_key', $keys);
     }
+
+    /**
+     * The receipts of a turn whose origin is the message of the outer query: its key is the hash of the prefix, the
+     * message's id and the suffix.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function originOfOuterMessage(Builder $query, string $turnId, string $prefix, string $suffix): void
+    {
+        $query->select('id')->where('turn_id', $turnId)->whereRaw(
+            "origin_key = encode(sha256(convert_to(concat(?::text, messages.id, ?::text), 'UTF8')), 'hex')",
+            [$prefix, $suffix],
+        );
+    }
 }

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\MakeShareGatewayDefault;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Models\ShareAudit;
 use Generator;
 
 /**
@@ -18,12 +18,13 @@ use Generator;
 final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandler
 {
     /**
-     * @return Generator<int, SetDefaultShareGatewayCommand, null, null>
+     * @return Generator<int, SetDefaultShareGatewayCommand|RecordShareAuditCommand, null, null>
      */
     public function handle(MakeShareGatewayDefaultCommand $command): Generator
     {
         yield new SetDefaultShareGatewayCommand($command->configurationId);
-        ShareAudit::create(null, ShareAuditType::GatewayChanged, $command->dispatchedBy(), 'default');
+
+        yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'default');
 
         return null;
     }

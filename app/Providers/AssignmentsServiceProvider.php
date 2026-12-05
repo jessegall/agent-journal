@@ -93,7 +93,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $registry = $this->app->make(AssignmentRegistry::class);
             $registry->checkRecordModels($this->app->make(LinkTypeRegistry::class));
-            $registry->checkCandidates();
+            $registry->assertCandidates();
         });
     }
 }

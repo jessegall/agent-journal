@@ -21,6 +21,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -127,6 +128,15 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
     }
 
     /**
+     * Ends the lease of the run that holds the operation, so another run claims it at once.
+     */
+    public function releaseLease(): void
+    {
+        $this->lease_ends_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
+    /**
      * The operation finished with the outcome given.
      */
     public function finish(GatewayOutcome $outcome): void
@@ -224,6 +234,27 @@ final class ShareGatewayOperation extends JournalModel implements ReadableModel
             ->all();
 
         return array_values(array_unique($configurationIds));
+    }
+
+    /**
+     * The unfinished requests to open the configuration's endpoint, locked for a change.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findLockedUnfinishedOpensOf(string $configurationId): Collection
+    {
+        return self::query()->unfinished()->ofConfiguration($configurationId)->ofType(GatewayOperationType::Open)
+            ->lockForUpdate()->get();
+    }
+
+    /**
+     * The unfinished operations another run holds, locked for a change.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findLockedUnfinishedClaimedByOtherThan(string $runId): Collection
+    {
+        return self::query()->unfinished()->claimedByOtherThan($runId)->lockForUpdate()->get();
     }
 
     /**

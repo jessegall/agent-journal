@@ -35,7 +35,7 @@ final readonly class JournalTools
      *
      * @throws UnsupportedHook
      */
-    public function requireJournalResource(string $driver, HookPayload $hookInput): void
+    public function assertJournalResource(string $driver, HookPayload $hookInput): void
     {
         $arguments = $hookInput->toolArguments();
         $server = self::argumentOr($arguments, 'server', self::SERVER);

@@ -15,6 +15,7 @@ use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Commands\RecordGatewayHealth\RecordGatewayHealthCommand;
 use App\Sharing\Commands\RecordGatewayOutcome\RecordGatewayOutcomeCommand;
+use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
 use App\Sharing\Commands\RefreshShareScope\RefreshShareScopeCommand;
 use App\Sharing\Commands\ReopenSharedGateways\ReopenSharedGatewaysCommand;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
@@ -58,6 +59,7 @@ final class SharingBoundaryTest extends TestCase
         RecordGatewayHealthCommand::class,
         ReopenSharedGatewaysCommand::class,
         PruneShareAuditCommand::class,
+        RecordShareAuditCommand::class,
     ];
 
     public function test_every_sharing_command_is_registered_through_the_bus_and_none_is_queued(): void

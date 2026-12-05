@@ -15,6 +15,7 @@ return [
     'Share::failActivation',
     'ShareGatewayConfiguration::create',
     'ShareGatewayConfiguration::disable',
+    'ShareGatewayConfiguration::loseDefault',
     'ShareGatewayEndpoint::moveTo',
     'ShareGatewayEndpoint::recordHealthy',
     'ShareGatewayOperation::claimFor',

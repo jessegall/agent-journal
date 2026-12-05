@@ -293,4 +293,17 @@ final class DocumentRevision extends JournalModel implements Numbered, ReadableM
     {
         $query->orderBy('number');
     }
+
+    /**
+     * Each document's published revision: its latest closed one, never a draft.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->whereNotNull('closed_at')->whereRaw(
+            'closed_at = (select max(closed.closed_at) from document_revisions as closed where closed.document_id = document_revisions.document_id and closed.closed_at is not null)',
+        );
+    }
 }

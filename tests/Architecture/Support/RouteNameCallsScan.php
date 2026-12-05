@@ -4,19 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every call that hands a literal name and a literal array keyed by name on, as route() and its wrappers do, as
- * "<name>|<string keys, comma joined>|<path>:<line>"; RouteParametersTest keeps those whose name is a route.
+ * Every call that hands a name and an array keyed by name on, as route() and its wrappers do, each written out or held
+ * in a class constant, as "<name>|<keys, comma joined>|<path>:<line>"; RouteParametersTest keeps those whose name is
+ * a route.
  *
  * @implements FileScan<string>
  */
@@ -24,41 +30,86 @@ final readonly class RouteNameCallsScan implements FileScan
 {
     public function key(): string
     {
-        return 'route-name-calls-1';
+        return 'route-name-calls-2';
     }
 
     public function resultsIn(ParsedFile $file): array
     {
-        $calls = new NodeFinder()->find(
-            $file->statements,
-            fn (Node $node) => ($node instanceof FuncCall || $node instanceof MethodCall || $node instanceof StaticCall)
-                && ! $node->isFirstClassCallable()
-                && count($node->getArgs()) >= 2
-                && $node->getArgs()[0]->value instanceof String_
-                && $node->getArgs()[1]->value instanceof Array_
-                && array_all(
-                    $node->getArgs()[1]->value->items,
-                    fn (Node\ArrayItem $item) => $item->key instanceof String_,
-                ),
-        );
+        $calls = new NodeFinder()->find($file->statements, self::isNamedCall(...));
+        $results = array_map(fn (Node $call) => self::resultOf($file, $call), $calls);
 
-        return array_values(array_map(fn (Node $call) => self::resultOf($file, $call), $calls));
+        return array_values(array_filter($results));
     }
 
-    private static function resultOf(ParsedFile $file, Node $call): string
+    /**
+     * Whether the node calls something with a name and an array as its first two arguments.
+     */
+    private static function isNamedCall(Node $node): bool
+    {
+        $isCall = $node instanceof FuncCall || $node instanceof MethodCall || $node instanceof StaticCall;
+
+        return $isCall && ! $node->isFirstClassCallable() && count($node->getArgs()) >= 2
+            && $node->getArgs()[1]->value instanceof Array_;
+    }
+
+    /**
+     * The call as "<name>|<keys>|<path>:<line>" when its name and every key of its array are text, written out or
+     * held in a class constant; none otherwise.
+     */
+    private static function resultOf(ParsedFile $file, Node $call): string|null
     {
         assert($call instanceof FuncCall || $call instanceof MethodCall || $call instanceof StaticCall);
-        $name = $call->getArgs()[0]->value;
+        $name = self::textOf($call->getArgs()[0]->value, $call);
         $array = $call->getArgs()[1]->value;
-        assert($name instanceof String_ && $array instanceof Array_);
-        $keys = [];
+        assert($array instanceof Array_);
+        $keys = array_map(fn (Node\ArrayItem $item) => $item->key === null ? null : self::textOf($item->key, $call), $array->items);
 
-        foreach ($array->items as $item) {
-            if ($item->key instanceof String_) {
-                $keys[] = $item->key->value;
-            }
+        if ($name === null || in_array(null, $keys, true)) {
+            return null;
         }
 
-        return "{$name->value}|".implode(',', $keys)."|{$file->path}:{$call->getStartLine()}";
+        return "{$name}|".implode(',', $keys)."|{$file->path}:{$call->getStartLine()}";
+    }
+
+    /**
+     * The text an expression holds: a string written out, or the value of a class constant that holds one.
+     */
+    private static function textOf(Node $expression, Node $at): string|null
+    {
+        if ($expression instanceof String_) {
+            return $expression->value;
+        }
+
+        if (! $expression instanceof ClassConstFetch || ! $expression->class instanceof Name || ! $expression->name instanceof Identifier) {
+            return null;
+        }
+
+        $class = self::classNameOf($expression->class, $at);
+
+        if (! Reflector::exists($class)) {
+            return null;
+        }
+
+        $value = Reflector::of($class)->constantValue($expression->name->toString())->getOrElse(null);
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * The full name of the class a constant is read from; self and static name the class the call sits in.
+     */
+    private static function classNameOf(Name $class, Node $at): string
+    {
+        if (! in_array($class->toLowerString(), ['self', 'static'], true)) {
+            return $class->toString();
+        }
+
+        $node = $at;
+
+        while ($node instanceof Node && ! $node instanceof ClassLike) {
+            $node = $node->getAttribute('parent');
+        }
+
+        return $node instanceof ClassLike ? (string) $node->namespacedName : '';
     }
 }

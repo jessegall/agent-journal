@@ -26,21 +26,6 @@ require_once __DIR__.'/php-parse.php';
 const CLAUSE = '/^(where(?!Key(Not)?\b)\w*|orWhere\w*|having\w*|orderBy\w*|latest|oldest|when|unless|join|leftJoin'
     .'|rightJoin|groupBy)$/';
 
-/** The relation types a relation method returns; its constraints are part of the relation. */
-const RELATION_TYPES = [
-    'BelongsTo',
-    'BelongsToMany',
-    'HasMany',
-    'HasOne',
-    'HasManyThrough',
-    'HasOneThrough',
-    'MorphTo',
-    'MorphMany',
-    'MorphOne',
-    'MorphToMany',
-    'MorphedByMany',
-];
-
 /**
  * Whether a method may write clauses: a scope, or a relation that constrains what it relates.
  */

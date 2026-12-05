@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Throw_;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassLike;
@@ -31,7 +33,7 @@ final readonly class ThrowOnlyGuards implements FileScan
 
     public function key(): string
     {
-        return 'throw-only-guards-1';
+        return 'throw-only-guards-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -72,12 +74,20 @@ final readonly class ThrowOnlyGuards implements FileScan
     private static function isThrowOnly(Stmt $statement): bool
     {
         return match (true) {
-            $statement instanceof Expression => $statement->expr instanceof Throw_,
+            $statement instanceof Expression => $statement->expr instanceof Throw_ || self::setsLocal($statement->expr),
             $statement instanceof Return_ => $statement->expr === null,
             $statement instanceof If_ => self::hasThrowOnlyBranches($statement),
             $statement instanceof Foreach_ => self::doesOnlyThrow($statement->stmts),
             default => false,
         };
+    }
+
+    /**
+     * Whether the expression only names a local value the guard's condition reads, which is no work of its own.
+     */
+    private static function setsLocal(Node $expression): bool
+    {
+        return $expression instanceof Assign && $expression->var instanceof Variable && $expression->var->name !== 'this';
     }
 
     private static function hasThrowOnlyBranches(If_ $branch): bool

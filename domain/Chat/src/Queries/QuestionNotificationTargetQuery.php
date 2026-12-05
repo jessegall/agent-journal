@@ -50,7 +50,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
                 continue;
             }
 
-            $url = $this->pages->addressOf(self::CHAT_PAGE, ['inbox' => $question->inboxId]);
+            $url = $this->pages->addressOf(self::CHAT_PAGE, ['chat' => $question->inboxId]);
 
             $links[$question->id] = new NotificationLink(
                 $question->firstLine,

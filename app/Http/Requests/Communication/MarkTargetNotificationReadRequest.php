@@ -4,35 +4,24 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Communication;
 
+use App\Http\Requests\DataFormRequest;
 use App\Notifications\Commands\MarkTargetNotificationRead\MarkTargetNotificationReadCommand;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Notifications\Dtos\NotificationTarget;
 
-final class MarkTargetNotificationReadRequest extends FormRequest
+/**
+ * The viewer marks read its notifications that lead to one target, named by the target's key and id.
+ *
+ * @extends DataFormRequest<NotificationTarget>
+ */
+final class MarkTargetNotificationReadRequest extends DataFormRequest
 {
-    /**
-     * @return array<string, list<mixed>>
-     */
-    public function rules(): array
-    {
-        return [
-            'targetKey' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'targetId' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-        ];
-    }
-
     public function command(): MarkTargetNotificationReadCommand
     {
-        return new MarkTargetNotificationReadCommand(
-            $this->string('targetKey')->toString(),
-            $this->string('targetId')->toString(),
-        );
+        return new MarkTargetNotificationReadCommand($this->toData());
+    }
+
+    protected function dataClass(): string
+    {
+        return NotificationTarget::class;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Boundary\RawRows;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -12,11 +13,14 @@ use Illuminate\Support\Facades\DB;
  */
 final class PlantedQueries
 {
-    public function run(ConnectionInterface $connection): void
+    public function run(ConnectionInterface $connection, Builder $query): void
     {
         DB::table('tasks')->get();
         DB::select('select * from plans');
         $connection->table('rules')->delete();
+        $query->select('id')->from('tasks')->get();
+        $query->join('phases', 'phases.plan_id', '=', 'plans.id')->get();
+        collect(['a', 'b'])->join(', ');
         DB::statement('ALTER TABLE tasks ADD CONSTRAINT tasks_number_positive CHECK (number > 0)');
         DB::transaction(fn () => null);
     }

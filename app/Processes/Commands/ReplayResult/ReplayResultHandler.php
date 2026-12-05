@@ -54,7 +54,7 @@ final readonly class ReplayResultHandler implements CommandHandler
             throw ReplayRefused::noPair($segment->operation);
         }
 
-        $this->checkSameContract($segment, $pairs[0]);
+        $this->assertSameContract($segment, $pairs[0]);
 
         return $this->assessments->assess($segment, $pairs[0]);
     }
@@ -62,7 +62,7 @@ final readonly class ReplayResultHandler implements CommandHandler
     /**
      * @throws ReplayRefused
      */
-    private function checkSameContract(SegmentRun $segment, ApprovedPair $pair): void
+    private function assertSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
         $previous = OutputAssessment::findLatestOf($segment);
 

@@ -242,7 +242,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
         $tool = ClaudeTool::named($hookInput->toolNameText());
 
         if ($tool->canReadResources()) {
-            $this->journalTools->requireJournalResource(self::DRIVER, $hookInput);
+            $this->journalTools->assertJournalResource(self::DRIVER, $hookInput);
         }
 
         if ($tool->discoversJournalTools()) {

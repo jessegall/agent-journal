@@ -23,8 +23,8 @@ final readonly class MarkTargetNotificationReadHandler implements CommandHandler
             $command->dispatchedBy(),
             fn (string $scopeId) => NotificationReceipt::findForTarget(
                 $scopeId,
-                $command->targetKey,
-                $command->targetId,
+                $command->target->key,
+                $command->target->id,
             ),
         );
 

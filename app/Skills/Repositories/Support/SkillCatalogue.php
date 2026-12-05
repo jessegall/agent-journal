@@ -56,7 +56,7 @@ final readonly class SkillCatalogue implements SkillRepository
                  */
                 $skill = $container->make($class);
                 $key = SkillKey::fromString($skill->key());
-                $owner->checkKey($key);
+                $owner->assertKey($key);
 
                 if (array_key_exists($key->key, $skillsByKey)) {
                     throw SkillConflict::between($key->key, $skillsByKey[$key->key]->owner, $owner->name);
