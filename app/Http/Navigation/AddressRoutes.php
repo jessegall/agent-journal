@@ -11,7 +11,6 @@ use Illuminate\Routing\Router;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * The route a journal address opens, matched by the router against its routes.
@@ -25,10 +24,42 @@ final readonly class AddressRoutes implements AddressRoutesContract
      */
     public function routeAt(string $address): Option
     {
-        try {
-            return new Some($this->router->getRoutes()->match(Request::create($address)));
-        } catch (HttpException) {
+        $request = Request::create($address);
+        $matching = array_filter($this->routesInOrder(), fn (Route $route) => $route->matches($request));
+
+        if ($matching === []) {
             return None::create();
         }
+
+        return new Some($this->boundCopyOf(reset($matching), $request));
+    }
+
+    /**
+     * The GET routes in the order the router tries them, the fallback last.
+     *
+     * @return list<Route>
+     */
+    private function routesInOrder(): array
+    {
+        $routes = $this->router->getRoutes()->get(Request::METHOD_GET);
+        $fallbacks = array_filter($routes, fn (Route $route) => $route->isFallback);
+        $others = array_filter($routes, fn (Route $route) => ! $route->isFallback);
+
+        return [
+            ...array_values($others),
+            ...array_values($fallbacks),
+        ];
+    }
+
+    /**
+     * The route bound to the address as a copy: the router's own route stays bound to the request it serves, which a
+     * lookup of another address must never change.
+     */
+    private function boundCopyOf(Route $route, Request $request): Route
+    {
+        $copy = clone $route;
+        $copy->bind($request);
+
+        return $copy;
     }
 }

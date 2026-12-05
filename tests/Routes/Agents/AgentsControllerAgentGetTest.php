@@ -6,6 +6,7 @@ namespace Tests\Routes\Agents;
 
 use App\Agents\Models\AgentSession;
 use App\Http\Layouts\Agents\AgentsPageLayout;
+use App\Http\Pages\ChildPages\ChildPageVisit;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -44,6 +45,22 @@ final class AgentsControllerAgentGetTest extends GuardedRouteEntryTestCase
                 ->missing('sessionItems')
                 ->missing('subagentItems')
                 ->etc(),
+        );
+    }
+
+    public function test_a_visit_from_another_agent_with_the_child_page_placeholder_gets_the_whole_page_of_this_agent(): void
+    {
+        $this->journal->owner()->installProfiles()->installInboxes()->agent('Writer')->agent('Reader');
+        $writer = $this->journal->agentCalled('Writer');
+        $reader = $this->journal->agentCalled('Reader');
+        $shownAddress = route('agents.agent', ['agent' => $writer->id], false);
+        $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':'.$shownAddress;
+
+        $this->actingAs($this->journal->ownerUser())->get(route('agents.agent', ['agent' => $reader->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page->reload(
+                fn (AssertableInertia $whole) => $whole->where('target.id', $reader->id)->has('layout')->etc(),
+                only: $placeholder,
+            ),
         );
     }
 
