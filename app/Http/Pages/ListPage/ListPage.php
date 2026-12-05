@@ -186,11 +186,11 @@ abstract class ListPage extends PageObject implements ChildPageProvider
     }
 
     /**
-     * The component drawn in the reader slot beside the list; null for the start notice. A child page names its own.
+     * The component drawn in the reader slot beside the list; left out for the start notice. A child page names it.
      */
-    protected function slotComponent(): PageComponentData|null
+    protected function slotComponent(): PageComponentData|Optional
     {
-        return null;
+        return Optional::create();
     }
 
     /**
@@ -238,7 +238,7 @@ abstract class ListPage extends PageObject implements ChildPageProvider
             empty: $this->emptyNotice(),
             start: $this->startNotice(),
             rowComponent: $this->rowComponentData(),
-            slotComponent: $this->slotComponentData(),
+            slotComponent: $this->slotComponent(),
             forms: $this->creationForms(),
         );
     }
@@ -420,11 +420,6 @@ abstract class ListPage extends PageObject implements ChildPageProvider
     protected function relativeComponent(string $path): PageComponentData
     {
         return new PageComponentData($this->owner(), $path);
-    }
-
-    private function slotComponentData(): PageComponentData|Optional
-    {
-        return $this->slotComponent() ?? Optional::create();
     }
 
     /**

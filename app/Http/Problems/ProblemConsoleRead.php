@@ -115,7 +115,7 @@ final readonly class ProblemConsoleRead
      *
      * @throws ProblemRefused
      */
-    public function transitions(ActorReference $owner, ProblemCursor $cursor): ProblemTransitionsData
+    public function transitions(ProblemCursor $cursor): ProblemTransitionsData
     {
         $this->assertOwner();
         $changes = ProblemChange::query()->afterSequence($cursor->after)->limit(ProblemPage::SIZE + 1)->get();

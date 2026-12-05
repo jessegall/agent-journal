@@ -11,7 +11,6 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
-use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\Enums\RowMark;
 use App\Http\Pages\PageObject;
@@ -98,14 +97,6 @@ abstract class ProjectsPage extends PageObject
      * The key of the row the page is about; none on the list alone.
      */
     protected function selectedKey(): string|null
-    {
-        return null;
-    }
-
-    /**
-     * The component drawn beside the list; none for the notice that says where to start.
-     */
-    protected function slotComponent(): PageComponentData|null
     {
         return null;
     }
@@ -209,7 +200,7 @@ abstract class ProjectsPage extends PageObject
             $this->selectedKey(),
             $this->exportRefusal,
             $start,
-            $this->slotComponent() ?? Optional::create(),
+            Optional::create(),
         );
     }
 }

@@ -56,7 +56,7 @@ final class SharePreviewResolver extends Resolver
             ->candidates($candidateData)
             ->savedPreview(SavedSharePreviewData::optionalOrMissing($saved->getOrElse(null)))
             ->liveShare(RootShareData::optionalOrMissing($live->getOrElse(null)))
-            ->openProposals(array_map(RootShareData::from(...), Share::findOpenProposalsFor($root)))
+            ->openProposals(array_values(RootShareData::collect(Share::findOpenProposalsFor($root))))
             ->finish();
     }
 }

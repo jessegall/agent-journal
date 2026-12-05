@@ -502,18 +502,11 @@ final readonly class RecordSearch implements RecordSearchContract
             }
 
             $current = $this->refreshed($reader, $progress, $sources[$key], $source->buffer);
-            $kept = [];
 
-            foreach ($source->buffer as $held) {
-                $match = $current->currentMatch($held->identity);
-
-                if ($match !== null && $match->score === $held->score) {
-                    $kept[] = $held;
-                    $fresh[$held->identity->key()] = $match;
-                }
-            }
-
-            $source->buffer = $kept;
+            $fresh = [
+                ...$fresh,
+                ...$source->keepStillMatching($current),
+            ];
         }
 
         return $fresh;

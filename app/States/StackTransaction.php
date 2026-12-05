@@ -13,7 +13,6 @@ use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\Transaction;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
-use App\Sessions\Contracts\StartTransaction;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTransactionRequired;
@@ -27,7 +26,7 @@ use Illuminate\Database\QueryException;
  * Runs one stack operation in one transaction with a lock and statement time limit set first, before any write.
  * Inside a transaction that already has its limits it joins that transaction and leaves the limits as they are.
  */
-final readonly class StackTransaction implements StackTransactionContract, StackTransactionRunner, StartTransaction
+final readonly class StackTransaction implements StackTransactionContract, StackTransactionRunner
 {
     private const string LOCK_NOT_AVAILABLE = '55P03';
 
@@ -55,6 +54,14 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         return $this->runWithin($this->deadline, $work);
     }
 
+    /**
+     * Runs the work for one session's stack, admitted to that stack first.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
     public function runForSession(string $sessionId, Closure $work): mixed
     {
         return $this->runAdmitted($sessionId, $this->deadline, $work);

@@ -11,7 +11,6 @@ use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Marks\MarkContents;
 
@@ -37,6 +36,6 @@ final readonly class DockedActivityMark implements Dockable
         $pieces = $this->contents->elementsOf($shown);
         $inspected = $this->contents->destinationOf($shown);
 
-        return DockCard::named($header, Stack::root(...$pieces), $inspected);
+        return DockCard::ofElements($header, ...$pieces)->opening($inspected);
     }
 }

@@ -57,8 +57,6 @@ use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
-use App\Sessions\Contracts\StartTransaction;
-use App\Sessions\DatabaseStartTransaction;
 use App\Sessions\Exceptions\AgentContextMissing;
 use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
@@ -106,7 +104,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
         $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
 
-        $this->app->bindIf(StartTransaction::class, DatabaseStartTransaction::class);
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));
         $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
 

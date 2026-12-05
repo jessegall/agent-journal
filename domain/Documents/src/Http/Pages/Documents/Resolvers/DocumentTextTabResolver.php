@@ -56,12 +56,8 @@ final class DocumentTextTabResolver extends Resolver
             $feedback->address,
         );
 
-        $recordComments = RecordCommentsSectionData::from([
-            'comments' => $comments,
-            'target' => $label,
-            'reads' => $this->reads->resolve(),
-            'version' => $document->revision,
-        ]);
+        $reads = $this->reads->resolve();
+        $recordComments = RecordCommentsSectionData::ofVersion($comments, $label, $reads, $document->revision);
 
         return new DocumentTextTabData($this->shares->isPubliclyShared($identity), $lines, $recordComments);
     }

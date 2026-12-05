@@ -33,7 +33,6 @@ use App\Processes\Repositories\Support\StopEvidence;
 use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Scripts\NoStopPreparation;
-use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\Exceptions\InvalidBaseState;
 use App\Sessions\Models\StopCheck;
 use App\Sessions\States\Support\SessionBaseStates;
@@ -108,7 +107,6 @@ final class HooksServiceProvider extends ServiceProvider
             ->needs('$baseStates')
             ->give(self::baseStatesOf($this->app->make(Repository::class)->array('journal.sessions.base_states')));
 
-        $this->app->bind(StartTransaction::class, StackTransaction::class);
         $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
         $this->app->bind(WorkProgressContract::class, WorkProgress::class);
 

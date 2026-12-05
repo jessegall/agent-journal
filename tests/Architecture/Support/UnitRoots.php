@@ -10,7 +10,6 @@ use App\Bus\Contracts\CommandTransaction;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Projects\Contracts\Work\StackTransaction;
-use App\Sessions\Contracts\StartTransaction;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\AgentState;
 use App\States\StackTransaction as StackTransactionOwner;
@@ -40,7 +39,6 @@ final readonly class UnitRoots
         StackTransactionOwner::class,
         StackTransaction::class,
         StackTransactionRunner::class,
-        StartTransaction::class,
         UnitOfWork::class,
     ];
 

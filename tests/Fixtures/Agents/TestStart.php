@@ -9,7 +9,7 @@ use App\Agents\SignedCall;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\StartProfilePin;
-use App\Sessions\Contracts\StartTransaction;
+use App\States\StackTransaction;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Actors\ActorReference;
 use App\Agents\AgentContext;
@@ -52,7 +52,7 @@ final readonly class TestStart
     {
         $target = new StackTarget($this->agent->id, $this->session->id);
         $stacks = $app->make(SessionStateLifecycle::class);
-        $app->make(StartTransaction::class)->runForSession($target->sessionId, fn () => $stacks->open($target));
+        $app->make(StackTransaction::class)->runForSession($target->sessionId, fn () => $stacks->open($target));
     }
 
     /**

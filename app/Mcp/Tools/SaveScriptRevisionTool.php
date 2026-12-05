@@ -28,7 +28,7 @@ final class SaveScriptRevisionTool extends ScriptTool
 
     protected function command(ToolArguments $arguments): Command
     {
-        $profile = $arguments->profileKey('profile');
+        $profile = $arguments->profileKey();
         $workingVersion = $arguments->wholeNumber('working_version');
         $savedRevision = $arguments->wholeNumber('saved_revision');
 

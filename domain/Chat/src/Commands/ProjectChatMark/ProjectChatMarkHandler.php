@@ -47,7 +47,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
         if ($change->docksSource()) {
             yield from $this->locationCard($change);
         } elseif ($mark->wasRecentlyCreated) {
-            yield new ShowProjectedTranscriptSourceCommand($change->address->inbox->id, $shown, ChatMessageType::Event);
+            yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $shown, ChatMessageType::Event);
         }
 
         return $shown;
@@ -61,13 +61,13 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
      */
     private function locationCard(MarkChange $change): Generator
     {
-        $chatId = $change->address->inbox->id;
+        $chatId = $change->chatId();
         $entry = ChatMessage::findForSourceKey($change->source->type, $change->source->id);
 
         if ($entry === null) {
             $source = DockIdentity::of($change->source);
 
-            yield new DockProjectedSourceCommand($chatId, $source, $change->address->recipient);
+            yield new DockProjectedSourceCommand($chatId, $source, $change->recipient());
 
             yield new ShowProjectedTranscriptSourceCommand($chatId, $change->source, ChatMessageType::Event);
 

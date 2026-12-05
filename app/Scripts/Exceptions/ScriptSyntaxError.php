@@ -8,23 +8,31 @@ use App\Profiles\Data\ScriptDiagnostic;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Data\ScriptRange;
 use RuntimeException;
+use Throwable;
 
 final class ScriptSyntaxError extends RuntimeException
 {
-    private function __construct(public readonly ScriptDiagnostic $diagnostic)
+    private function __construct(public readonly ScriptDiagnostic $diagnostic, Throwable|null $cause = null)
     {
-        parent::__construct($diagnostic->message);
+        parent::__construct($diagnostic->message, 0, $cause);
     }
 
-    public static function at(DiagnosticCode $code, ScriptRange $range, string $message, string $expected = ''): self
-    {
-        return new self(ScriptDiagnostic::from([
+    public static function at(
+        DiagnosticCode $code,
+        ScriptRange $range,
+        string $message,
+        string $expected = '',
+        Throwable|null $cause = null,
+    ): self {
+        $diagnostic = ScriptDiagnostic::from([
             'code' => $code->value,
             'message' => $message,
             'line' => $range->line,
             'column' => $range->column,
             'length' => $range->length,
             'expectedForm' => $expected,
-        ]));
+        ]);
+
+        return new self($diagnostic, $cause);
     }
 }

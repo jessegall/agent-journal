@@ -61,7 +61,9 @@ final readonly class DockerService implements DockerServiceContract
 
     public function isRunning(string $containerId): bool
     {
-        return $this->client->inspectContainer($containerId)->state->isRunning;
+        $inspection = $this->client->inspectContainer($containerId);
+
+        return $inspection->isRunning();
     }
 
     public function stopContainer(string $containerId): void

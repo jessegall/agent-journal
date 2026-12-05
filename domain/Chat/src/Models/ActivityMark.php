@@ -91,7 +91,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
     public static function createForChange(MarkChange $change): self
     {
         $mark = new self();
-        $mark->chat_id = $change->address->inbox->id;
+        $mark->chat_id = $change->chatId();
         $mark->source_type = $change->source->type;
         $mark->source_id = $change->source->id;
         $mark->actor_type = $change->origin->actor->actorType();
@@ -167,7 +167,7 @@ final class ActivityMark extends JournalModel implements AuthoredModel, Readable
      */
     public static function findLockedForChange(MarkChange $change): self|null
     {
-        return self::query()->inChat($change->address->inbox->id)->forSource($change->source)->lockForUpdate()->first();
+        return self::query()->inChat($change->chatId())->forSource($change->source)->lockForUpdate()->first();
     }
 
     /**

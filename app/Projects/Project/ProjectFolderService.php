@@ -13,6 +13,7 @@ use App\Drivers\AgentContainerService;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Data\ProjectCloneReceiptData;
 use App\Projects\Data\ProjectFolderReceiptData;
+use App\Projects\Dtos\FolderOperation;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -78,17 +79,17 @@ final readonly class ProjectFolderService
     public function run(
         ProjectFolderOperationType $type,
         string $source,
-        string $folderId,
-        string $operationId,
-        int $generation,
+        FolderOperation $operation,
     ): ProjectFolderReceiptData {
         $command = [
             self::PROJECT_HELPER_FOLDER.'/prepare.php',
             $type->value,
-            $folderId,
-            $operationId,
-            (string) $generation,
+            $operation->folderId,
+            $operation->operationId,
+            (string) $operation->generation,
         ];
+
+        $operationId = $operation->operationId;
 
         return $this->runProjectHelper($command, $source, self::EXPORT, $operationId, ProjectFolderReceiptData::class);
     }

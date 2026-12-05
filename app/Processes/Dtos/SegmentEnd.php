@@ -39,6 +39,19 @@ final class SegmentEnd extends Dto
         return new self(SegmentEndType::Unavailable, 0, $reason);
     }
 
+    /**
+     * The end a run event or a stored row describes by its type and the fields that type fills.
+     */
+    public static function described(SegmentEndType $type, int|null $code, string|null $reason): self
+    {
+        return match ($type) {
+            SegmentEndType::NotYet => self::notYet(),
+            SegmentEndType::Exited => self::exited((int) $code),
+            SegmentEndType::Signalled => self::signalled((int) $code),
+            SegmentEndType::Unavailable => self::unavailable((string) $reason),
+        };
+    }
+
     public function hasEnded(): bool
     {
         return $this->type !== SegmentEndType::NotYet;

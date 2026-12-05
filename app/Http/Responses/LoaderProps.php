@@ -83,18 +83,35 @@ final readonly class LoaderProps
      */
     private function isOpen(Request $request, RegisteredLoader $loader): bool
     {
-        if (! $this->owners->isAvailable($loader->owner) || ! $this->actors->hasActor()
-            || ($this->actors->authority() instanceof InboxMemberAuthority
-                && ! $this->memberRoutes->admits($loader->key))
-        ) {
-            return false;
+        return $this->owners->isAvailable($loader->owner)
+            && $this->actors->hasActor()
+            && $this->isAdmittedMember($loader)
+            && $this->isOnLoaderPage($request, $loader)
+            && $this->visibility->allow(array_filter([$loader->visibility]));
+    }
+
+    /**
+     * Whether an inbox member, who sees only keys opened to members, may call this one; anyone else may.
+     */
+    private function isAdmittedMember(RegisteredLoader $loader): bool
+    {
+        if (! $this->actors->authority() instanceof InboxMemberAuthority) {
+            return true;
         }
 
-        if ($loader->pageRoutes !== [] && ! $request->routeIs(...$loader->pageRoutes)) {
-            return false;
+        return $this->memberRoutes->admits($loader->key);
+    }
+
+    /**
+     * Whether the request comes from a page the loader is kept to; a loader kept to none answers every page.
+     */
+    private function isOnLoaderPage(Request $request, RegisteredLoader $loader): bool
+    {
+        if ($loader->pageRoutes === []) {
+            return true;
         }
 
-        return $this->visibility->allow(array_filter([$loader->visibility]));
+        return $request->routeIs(...$loader->pageRoutes);
     }
 
     /**

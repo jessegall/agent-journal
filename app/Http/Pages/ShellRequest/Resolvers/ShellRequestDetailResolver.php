@@ -110,7 +110,7 @@ final class ShellRequestDetailResolver extends Resolver
     {
         $proposalResource = $proposal->asResource();
 
-        $classes = $active === null ? ShellClassSet::none() : $active->activeRevision->payload->classes;
+        $classes = $active === null ? ShellClassSet::none() : $active->active_classes;
         $revisions = $proposal->revisions()->newestRevisionFirst()->limit(self::REVISIONS)->get();
 
         $declarations = $revisions->map(

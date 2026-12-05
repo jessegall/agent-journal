@@ -53,6 +53,6 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
         string $source,
         ProjectFolder $folder,
     ): ProjectFolderReceiptData {
-        return $service->run($type, $source, $folder->id, $folder->operation_id, $folder->generation);
+        return $service->run($type, $source, $folder->operation);
     }
 }

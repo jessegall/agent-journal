@@ -6,7 +6,6 @@ namespace App\States;
 
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentText;
-use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\Agent;
 use App\Inboxes\Events\InboxLeft;
@@ -15,10 +14,10 @@ use App\Messages\Commands\RecordInboxDelivery\RecordInboxDeliveryCommand;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
-use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Behaviors\RefusesStop;
+use App\States\Concerns\AddressesInboxConversation;
 use App\States\Contracts\ConversationFrame;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
@@ -26,7 +25,6 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
-use App\States\Data\FactAddress;
 use App\States\Data\ReplyBudget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
@@ -43,6 +41,8 @@ use Generator;
 #[StateType('core.messages.read', schemaVersion: 1)]
 final class ReadMessageState extends AgentState implements ConversationFrame, DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
+    use AddressesInboxConversation;
+
     private const int UNREAD_PAGE_LIMIT = 20;
 
     /**
@@ -108,14 +108,6 @@ final class ReadMessageState extends AgentState implements ConversationFrame, Du
         ];
     }
 
-    /**
-     * The agent itself in this inbox: where what it does while this frame is on its stack is addressed.
-     */
-    public function conversationAddress(): FactAddress
-    {
-        return FactAddress::agentIn($this->agentId, $this->inboxId);
-    }
-
     // ----------[ Lifecycle ]----------
 
     /**
@@ -130,21 +122,6 @@ final class ReadMessageState extends AgentState implements ConversationFrame, Du
     }
 
     // ----------[ Hooks ]----------
-
-    /**
-     * The agent read a skill while working in this inbox: the read is recorded with this conversation as where it came
-     * from, and no state below records it again.
-     *
-     * @return Generator<int, RecordSkillReadCommand|Decision>
-     */
-    public function onSkillLoaded(SkillLoaded $input): Generator
-    {
-        $address = $this->conversationAddress();
-
-        yield new RecordSkillReadCommand($input->hook->sessionId, $input->skillKey, $input->evidence, $address);
-
-        yield Decision::allow();
-    }
 
     public function onToolFinished(ToolFinished $input): Decision
     {

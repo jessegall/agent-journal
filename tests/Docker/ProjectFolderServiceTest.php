@@ -6,6 +6,7 @@ namespace Tests\Docker;
 
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
+use App\Projects\Dtos\FolderOperation;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Project\ProjectFolderService;
 use Illuminate\Support\Str;
@@ -42,8 +43,16 @@ final class ProjectFolderServiceTest extends DockerTestCase
     {
         $folderService = $this->app->make(ProjectFolderService::class);
 
-        $prepared = $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
-        $readBack = $folderService->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
+        $prepared = $folderService->run(
+            ProjectFolderOperationType::Prepare,
+            $this->volume,
+            new FolderOperation('folder-1', 'operation-1', 1),
+        );
+        $readBack = $folderService->run(
+            ProjectFolderOperationType::Inspect,
+            $this->volume,
+            new FolderOperation('folder-1', 'operation-1', 1),
+        );
 
         $this->assertTrue($prepared->replies('folder-1', 'operation-1', 1));
         $this->assertNull($prepared->diagnostic);
@@ -65,7 +74,11 @@ final class ProjectFolderServiceTest extends DockerTestCase
             .' && git -c user.email=owner@example.com -c user.name=Owner commit -q -m first');
 
         $prepared = $this->app->make(ProjectFolderService::class)
-            ->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+            ->run(
+                ProjectFolderOperationType::Prepare,
+                $this->volume,
+                new FolderOperation('folder-1', 'operation-1', 1),
+            );
 
         $this->assertSame([true, null], [$prepared->capabilities->allowsLinkedRead, $prepared->worktreeDiagnostic]);
     }
@@ -76,7 +89,11 @@ final class ProjectFolderServiceTest extends DockerTestCase
     private function inExport(string $line): void
     {
         $this->app->make(ProjectFolderService::class)
-            ->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-0', 'operation-0', 1);
+            ->run(
+                ProjectFolderOperationType::Inspect,
+                $this->volume,
+                new FolderOperation('folder-0', 'operation-0', 1),
+            );
         $container = $this->docker()->startContainer(new ContainerStart(
             ProjectFolderService::PROJECT_HELPER_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
@@ -91,10 +108,18 @@ final class ProjectFolderServiceTest extends DockerTestCase
     public function a_probe_file_another_run_of_the_operation_left_does_not_read_as_unwritable(): void
     {
         $folderService = $this->app->make(ProjectFolderService::class);
-        $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+        $folderService->run(
+            ProjectFolderOperationType::Prepare,
+            $this->volume,
+            new FolderOperation('folder-1', 'operation-1', 1),
+        );
         $this->inExport('touch /export/.journal-write-probe-operation-1');
 
-        $again = $folderService->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
+        $again = $folderService->run(
+            ProjectFolderOperationType::Inspect,
+            $this->volume,
+            new FolderOperation('folder-1', 'operation-1', 1),
+        );
 
         $this->assertSame([true, null], [$again->capabilities->allowsDirectWrite, $again->writeDiagnostic]);
     }
@@ -103,9 +128,17 @@ final class ProjectFolderServiceTest extends DockerTestCase
     public function a_folder_marked_for_another_folder_is_refused(): void
     {
         $folderService = $this->app->make(ProjectFolderService::class);
-        $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+        $folderService->run(
+            ProjectFolderOperationType::Prepare,
+            $this->volume,
+            new FolderOperation('folder-1', 'operation-1', 1),
+        );
 
-        $other = $folderService->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-2', 'operation-2', 1);
+        $other = $folderService->run(
+            ProjectFolderOperationType::Prepare,
+            $this->volume,
+            new FolderOperation('folder-2', 'operation-2', 1),
+        );
 
         $this->assertSame('marker_of_another_folder', $other->diagnostic);
     }
@@ -114,7 +147,11 @@ final class ProjectFolderServiceTest extends DockerTestCase
     public function a_folder_never_prepared_reads_back_as_unmarked(): void
     {
         $readBack = $this->app->make(ProjectFolderService::class)
-            ->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
+            ->run(
+                ProjectFolderOperationType::Inspect,
+                $this->volume,
+                new FolderOperation('folder-1', 'operation-1', 1),
+            );
 
         $this->assertSame('marker_missing', $readBack->diagnostic);
     }

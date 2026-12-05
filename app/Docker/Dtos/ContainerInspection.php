@@ -29,6 +29,11 @@ final class ContainerInspection extends Dto
         public readonly array $mounts = [],
     ) {}
 
+    public function isRunning(): bool
+    {
+        return $this->state->isRunning;
+    }
+
     /**
      * Whether the container is still what it was asked to be when it was made: the digest it carries matches what
      * Docker reports of it now.

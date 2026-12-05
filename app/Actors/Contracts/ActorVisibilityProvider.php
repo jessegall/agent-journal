@@ -35,6 +35,11 @@ interface ActorVisibilityProvider
     public function readAcrossOwners(Builder $query, string $ownerScope): void;
 
     /**
+     * Whether the actor may read the rows of every owner.
+     */
+    public function canReadAcrossOwners(): bool;
+
+    /**
      * Narrows a read of ordinary content to the acting actor's own rows, by the narrowing the caller gives; an actor
      * that sees no ordinary content gets none.
      *

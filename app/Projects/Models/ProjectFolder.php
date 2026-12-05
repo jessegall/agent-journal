@@ -6,6 +6,7 @@ namespace App\Projects\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Projects\Dtos\FolderOperation;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Enums\WorkspaceMode;
@@ -16,12 +17,14 @@ use App\Projects\Events\ProjectFolderRemoved;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectFolderResource;
 use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
@@ -36,6 +39,7 @@ use Illuminate\Support\Str;
  * @property string|null $source_identity
  * @property int $generation
  * @property string $operation_id
+ * @property-read FolderOperation $operation
  * @property ProjectFolderStatus $status
  * @property string|null $diagnostic
  * @property bool $allows_direct_write
@@ -219,6 +223,18 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     public function asResource(): ProjectFolderResource
     {
         return ProjectFolderResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The preparation under way, whose answer alone may settle the folder.
+     *
+     * @return Attribute<FolderOperation, never>
+     */
+    protected function operation(): Attribute
+    {
+        return Accessor::get(fn () => new FolderOperation($this->id, $this->operation_id, $this->generation));
     }
 
     // ----------[ Asserts ]----------

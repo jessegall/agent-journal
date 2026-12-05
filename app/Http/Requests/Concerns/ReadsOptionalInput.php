@@ -43,4 +43,20 @@ trait ReadsOptionalInput
 
         return strtolower($text);
     }
+
+    /**
+     * A text field as a list of none or one, for a read that takes several.
+     *
+     * @return list<string>
+     */
+    private function optionalStringList(string $key): array
+    {
+        $text = $this->optionalString($key);
+
+        if ($text === null) {
+            return [];
+        }
+
+        return [$text];
+    }
 }

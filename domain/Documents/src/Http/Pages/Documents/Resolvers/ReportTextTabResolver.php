@@ -22,6 +22,11 @@ use Domain\Documents\Http\Resolvers\ReportReadsResolver;
  */
 final class ReportTextTabResolver extends Resolver
 {
+    /**
+     * A report is never revised, so its comments are all on its one version.
+     */
+    private const string REPORT_VERSION = '1';
+
     public function __construct(
         private readonly ReportPageRequest $request,
         private readonly RecordPageRequest $page,
@@ -37,12 +42,10 @@ final class ReportTextTabResolver extends Resolver
         $reference = RecordReference::of('report', $number);
         $identity = $this->records->identify($reference);
 
-        $comments = RecordCommentsSectionData::from([
-            'comments' => $this->comments->list($identity, $this->page->commentsPage()),
-            'target' => "report {$number}",
-            'reads' => $this->reads->resolve(),
-            'version' => '1',
-        ]);
+        $list = $this->comments->list($identity, $this->page->commentsPage());
+        $target = "report {$number}";
+        $reads = $this->reads->resolve();
+        $comments = RecordCommentsSectionData::ofVersion($list, $target, $reads, self::REPORT_VERSION);
 
         return new ReportTextTabData($this->shares->isPubliclyShared($identity), $comments);
     }

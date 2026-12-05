@@ -46,14 +46,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
         [$annotation, $source] = parent::resolvePropertyAnnotation($phpPropertyNode, $phpClassNode, $parsedClass);
         $type = $annotation?->type;
 
-        if (! $type instanceof GenericTypeNode || ! in_array((string) $type->type, ['list', 'non-empty-list'], true)) {
-            return [
-                $annotation,
-                $source,
-            ];
-        }
-
-        if (! $this->attributes->carries($phpPropertyNode, DataCollectionOf::class)) {
+        if (! $this->isListOfData($type, $phpPropertyNode)) {
             return [
                 $annotation,
                 $source,
@@ -70,6 +63,20 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
             new ParsedNameAndType($phpPropertyNode->getName(), $list),
             $source,
         ];
+    }
+
+    /**
+     * Whether the property is a list typed by its DataCollectionOf attribute.
+     *
+     * @phpstan-assert-if-true GenericTypeNode $type
+     */
+    private function isListOfData(mixed $type, PhpPropertyNode $phpPropertyNode): bool
+    {
+        if (! $type instanceof GenericTypeNode || ! in_array((string) $type->type, ['list', 'non-empty-list'], true)) {
+            return false;
+        }
+
+        return $this->attributes->carries($phpPropertyNode, DataCollectionOf::class);
     }
 
     protected function isPropertyHidden(

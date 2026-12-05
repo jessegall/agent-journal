@@ -365,7 +365,7 @@ final class SegmentRun extends JournalModel implements ReadableModel
      */
     private function assertEndReasonKept(): void
     {
-        if ($this->end_reason === null) {
+        if ($this->end_type === SegmentEndType::Unavailable && $this->end_reason === null) {
             throw SegmentTransitionRefused::unavailableWithoutReason();
         }
     }
@@ -377,17 +377,9 @@ final class SegmentRun extends JournalModel implements ReadableModel
      */
     private function endOfRow(): SegmentEnd
     {
-        if ($this->end_type !== SegmentEndType::Unavailable) {
-            return match ($this->end_type) {
-                SegmentEndType::NotYet => SegmentEnd::notYet(),
-                SegmentEndType::Exited => SegmentEnd::exited($this->end_code),
-                SegmentEndType::Signalled => SegmentEnd::signalled($this->end_code),
-            };
-        }
-
         $this->assertEndReasonKept();
 
-        return SegmentEnd::unavailable((string) $this->end_reason);
+        return SegmentEnd::described($this->end_type, $this->end_code, $this->end_reason);
     }
 
     private function shownRangeOf(OutputStream $stream): EvidenceRange

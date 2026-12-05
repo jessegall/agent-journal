@@ -6,6 +6,8 @@ namespace App\Search;
 
 use App\Bus\Contracts\BatchOutcome;
 use App\Search\Dtos\BufferedHit;
+use App\Search\Dtos\SearchBatch;
+use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourcePosition;
 
 /**
@@ -37,6 +39,30 @@ final class SourceProgress
     public function isDone(): bool
     {
         return $this->isExhausted && $this->buffer === [];
+    }
+
+    /**
+     * Keeps only the held hits the refresh still matches at the same score, and answers their current matches by key.
+     *
+     * @return array<string, SearchResult>
+     */
+    public function keepStillMatching(SearchBatch $current): array
+    {
+        $fresh = [];
+        $kept = [];
+
+        foreach ($this->buffer as $held) {
+            $match = $current->currentMatch($held->identity);
+
+            if ($match !== null && $match->score === $held->score) {
+                $kept[] = $held;
+                $fresh[$held->identity->key()] = $match;
+            }
+        }
+
+        $this->buffer = $kept;
+
+        return $fresh;
     }
 
     public function head(): BufferedHit|null

@@ -124,8 +124,8 @@ final class ProblemConsoleReadTest extends TestCase
             ProblemChange::create($sequence, new ProblemTransition(null, ProblemTransitionType::Preferences, ''));
         }
 
-        $after = $this->read()->transitions($this->owner, new ProblemCursor(5, 'read-1'));
-        $gap = $this->read()->transitions($this->owner, new ProblemCursor(2, 'read-2'));
+        $after = $this->read()->transitions(new ProblemCursor(5, 'read-1'));
+        $gap = $this->read()->transitions(new ProblemCursor(2, 'read-2'));
 
         $this->assertSame([[6, 7], 7, false, false], [
             array_map(fn ($entry) => $entry->sequence, $after->entries),

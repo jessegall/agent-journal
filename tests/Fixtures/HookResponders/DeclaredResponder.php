@@ -13,6 +13,8 @@ use App\Agents\Data\AgentText;
  */
 final class DeclaredResponder implements HookResponder
 {
+    use RequiresResponder;
+
     public function line(): MessageLine
     {
         return new MessageLine('core.stop.checks_running');

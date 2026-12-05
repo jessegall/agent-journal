@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\HookResponders;
+
+use App\Agents\Data\AgentText;
+use App\Drivers\Hooks\Contracts\HookResponder;
+use App\States\Decisions\Decision;
+
+/**
+ * A refusal a trait gives for the responders that use it, which the hook answer test admits.
+ *
+ * @phpstan-require-implements HookResponder
+ */
+trait RequiresResponder
+{
+    public function refuse(): Decision
+    {
+        return Decision::deny(AgentText::of('core.stop.refused', ['conditions' => '']));
+    }
+}

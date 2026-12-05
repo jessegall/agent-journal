@@ -31,7 +31,7 @@ final class RunScriptTestTool extends ScriptTool
 
     protected function command(ToolArguments $arguments): Command
     {
-        $profile = $arguments->profileKey('profile');
+        $profile = $arguments->profileKey();
         $version = $arguments->wholeNumber('working_version');
         $scenario = $arguments->data('scenario', ScriptScenario::class);
 

@@ -57,15 +57,15 @@ final class ChatDomain extends Domain implements
     PolicyProvider,
     SkillProvider
 {
-    public function description(): string
-    {
-        return 'The conversation product: the chat window, composer, chosen agent and the sources docked in a conversation, built on Core messaging.';
-    }
-
     /**
      * The full key of a chat message's context menu.
      */
     public const string MESSAGE_MENU = 'chat.message';
+
+    public function description(): string
+    {
+        return 'The conversation product: the chat window, composer, chosen agent and the sources docked in a conversation, built on Core messaging.';
+    }
 
     /**
      * A chat message's context menu, which inbox members may open for Reply, React and Copy.

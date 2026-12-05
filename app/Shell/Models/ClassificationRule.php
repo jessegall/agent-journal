@@ -11,6 +11,7 @@ use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Concerns\NamedByRuleScope;
 use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ClassificationStatus;
 use App\Shell\Events\ClassificationRuleActivated;
@@ -19,11 +20,13 @@ use App\Shell\Events\ClassificationRuleRetired;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Resources\ClassificationRuleResource;
 use App\Shell\Support\Casts\RuleScopeCast;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -41,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $updated_at
  * @property RuleScope $scope
  * @property-read RuleRevision $activeRevision
+ * @property-read ShellClassSet $active_classes
  *
  * @mixin \Eloquent
  */
@@ -139,6 +143,18 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Rea
     public function asResource(): ClassificationRuleResource
     {
         return ClassificationRuleResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The command classes the rule's active revision sorts commands into.
+     *
+     * @return Attribute<ShellClassSet, never>
+     */
+    protected function activeClasses(): Attribute
+    {
+        return Accessor::get(fn () => $this->activeRevision->payload->classes);
     }
 
     // ----------[ Relations ]----------

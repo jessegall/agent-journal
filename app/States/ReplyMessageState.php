@@ -8,17 +8,16 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
 use App\Agents\Data\AgentText;
 use App\Agents\Dtos\TaggedReply;
-use App\Agents\Inputs\SkillLoaded;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Inboxes\Events\InboxLeft;
 use App\Messages\Commands\RecordReplyDelivery\RecordReplyDeliveryCommand;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
-use App\Skills\Commands\RecordSkillRead\RecordSkillReadCommand;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
 use App\States\Behaviors\RefusesStop;
+use App\States\Concerns\AddressesInboxConversation;
 use App\States\Contracts\ConversationFrame;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
@@ -27,7 +26,6 @@ use App\States\Contracts\Work\RecordsWorkAcceptance;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
-use App\States\Data\FactAddress;
 use App\States\Data\ReplyBudget;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
@@ -44,6 +42,8 @@ use Generator;
 #[StateType('core.messages.answer', schemaVersion: 1)]
 final class ReplyMessageState extends AgentState implements ConversationFrame, DurableState, FinishingState, InstructingState, RecordsWorkAcceptance, SubjectState, UniqueSubjectState, WaitingState
 {
+    use AddressesInboxConversation;
+
     private bool $isReplied = false;
 
     private int $toolUses = 0;
@@ -101,14 +101,6 @@ final class ReplyMessageState extends AgentState implements ConversationFrame, D
         ];
     }
 
-    /**
-     * The agent itself in this inbox: where what it does while this frame is on its stack is addressed.
-     */
-    public function conversationAddress(): FactAddress
-    {
-        return FactAddress::agentIn($this->agentId, $this->inboxId);
-    }
-
     public function onWorkAccepted(): RecordReplyDeliveryCommand
     {
         $reader = ActorReference::forAgent($this->agentId);
@@ -132,21 +124,6 @@ final class ReplyMessageState extends AgentState implements ConversationFrame, D
 
             yield new ShareClosingWordsCommand($stack, $closingWords);
         }
-    }
-
-    /**
-     * The agent read a skill while working in this inbox: the read is recorded with this conversation as where it came
-     * from, and no state below records it again.
-     *
-     * @return Generator<int, RecordSkillReadCommand|Decision>
-     */
-    public function onSkillLoaded(SkillLoaded $input): Generator
-    {
-        $address = $this->conversationAddress();
-
-        yield new RecordSkillReadCommand($input->hook->sessionId, $input->skillKey, $input->evidence, $address);
-
-        yield Decision::allow();
     }
 
     public function onToolFinished(ToolFinished $input): Decision

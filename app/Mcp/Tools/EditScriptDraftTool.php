@@ -33,6 +33,6 @@ final class EditScriptDraftTool extends ScriptTool
     {
         $change = DraftReplacement::validateAndCreate($arguments);
 
-        return new EditScriptDraftCommand($arguments->profileKey('profile'), $change);
+        return new EditScriptDraftCommand($arguments->profileKey(), $change);
     }
 }

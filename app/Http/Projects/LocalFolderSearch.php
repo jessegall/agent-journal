@@ -10,9 +10,11 @@ use App\Projects\Dtos\FolderSearchResult;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 use JsonException;
+use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
 
@@ -80,21 +82,30 @@ final readonly class LocalFolderSearch
 
     private function request(): FolderSearchRequest|null
     {
-        $bytes = $this->read(self::REQUEST);
+        $json = $this->read(self::REQUEST);
 
-        try {
-            return FolderSearchRequest::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
-        } catch (JsonException|CannotCreateData|TypeError) {
-            return null;
-        }
+        return self::readable(fn () => FolderSearchRequest::from(json_decode($json, true, flags: JSON_THROW_ON_ERROR)));
     }
 
     private function result(): FolderSearchResult|null
     {
-        $bytes = $this->read(self::RESULT);
+        $json = $this->read(self::RESULT);
 
+        return self::readable(fn () => FolderSearchResult::from(json_decode($json, true, flags: JSON_THROW_ON_ERROR)));
+    }
+
+    /**
+     * The value a search file holds; none while the file is missing, half written or of another shape.
+     *
+     * @template TValue of Dto
+     *
+     * @param  Closure(): TValue  $decode
+     * @return TValue|null
+     */
+    private static function readable(Closure $decode): Dto|null
+    {
         try {
-            return FolderSearchResult::from(json_decode($bytes, true, flags: JSON_THROW_ON_ERROR));
+            return $decode();
         } catch (JsonException|CannotCreateData|TypeError) {
             return null;
         }

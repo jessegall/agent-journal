@@ -93,10 +93,10 @@ final readonly class RecordMenus implements RecordMenusContract
         $itemsByGroup = $grouped;
 
         uksort($grouped, fn (int|string $one, int|string $other) => [
-            $itemsByGroup[$one][0]->item->menuItem->position,
+            $itemsByGroup[$one][0]->position(),
             (string) $one,
         ] <=> [
-            $itemsByGroup[$other][0]->item->menuItem->position,
+            $itemsByGroup[$other][0]->position(),
             (string) $other,
         ]);
 
@@ -190,13 +190,7 @@ final readonly class RecordMenus implements RecordMenusContract
      */
     private static function inOrder(array $items): array
     {
-        usort($items, fn (ChosenMenuItem $one, ChosenMenuItem $other) => [
-            $one->item->menuItem->position,
-            $one->item->key,
-        ] <=> [
-            $other->item->menuItem->position,
-            $other->item->key,
-        ]);
+        usort($items, fn (ChosenMenuItem $one, ChosenMenuItem $other) => $one->order() <=> $other->order());
 
         return $items;
     }
@@ -209,10 +203,10 @@ final readonly class RecordMenus implements RecordMenusContract
         $choice = $chosen->choice;
 
         return LayoutMenuItemData::build()
-            ->key($chosen->item->key)
-            ->label($chosen->item->menuItem->label)
+            ->key($chosen->key())
+            ->label($chosen->label())
             ->operation($this->operationOf($choice, $routeValues))
-            ->icon($chosen->item->menuItem->icon)
+            ->icon($chosen->icon())
             ->disabledReason($choice->disabledReason)
             ->confirmation($choice->confirmation)
             ->finish();

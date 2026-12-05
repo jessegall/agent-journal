@@ -64,13 +64,7 @@ final class RecordPageRequest extends FormRequest
      */
     public function commentIdsToLocate(): array
     {
-        $requested = $this->optionalString('commentLocation');
-
-        if ($requested === null) {
-            return [];
-        }
-
-        return [$requested];
+        return $this->optionalStringList('commentLocation');
     }
 
     /**
@@ -80,13 +74,7 @@ final class RecordPageRequest extends FormRequest
      */
     public function sectionsVersions(): array
     {
-        $requested = $this->optionalString('sectionsVersion');
-
-        if ($requested === null) {
-            return [];
-        }
-
-        return [$requested];
+        return $this->optionalStringList('sectionsVersion');
     }
 
     /**

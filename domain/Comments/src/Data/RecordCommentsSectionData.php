@@ -21,4 +21,16 @@ final class RecordCommentsSectionData extends Data
         public readonly RecordReadsData|Optional $reads = new Optional(),
         public readonly string|Optional $version = new Optional(),
     ) {}
+
+    /**
+     * The comments of one version of a record, with who read it.
+     */
+    public static function ofVersion(
+        CommentList $comments,
+        string $target,
+        RecordReadsData $reads,
+        string $version,
+    ): self {
+        return new self($comments, $target, $reads, $version);
+    }
 }

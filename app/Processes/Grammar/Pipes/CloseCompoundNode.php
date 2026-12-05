@@ -15,7 +15,7 @@ final readonly class CloseCompoundNode implements Pipe
 {
     public function handle(CompoundProgress $segments): NodeRead
     {
-        $segments->toParse->draft()->finish($segments->node, $segments->range, [], $segments->redirects);
+        $segments->finishDraft();
 
         return new NodeRead($segments->node);
     }

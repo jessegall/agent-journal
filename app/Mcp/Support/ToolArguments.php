@@ -353,13 +353,13 @@ final readonly class ToolArguments implements Arrayable
     }
 
     /**
-     * A profile the caller names by its key.
+     * The profile the caller names by its key, in the argument every profile tool calls profile.
      *
      * @throws ToolArgumentInvalid
      */
-    public function profileKey(string $name): ProfileKey
+    public function profileKey(): ProfileKey
     {
-        return ProfileKey::fromString($this->text($name));
+        return ProfileKey::fromString($this->text('profile'));
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Support\Reflection\Reflector;
+use ReflectionClass;
 use Tests\Architecture\Support\HookReplyScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -47,7 +48,7 @@ final class HookRespondersTest extends TestCase
             foreach ($found as $result) {
                 [$line, $class, $what] = explode(' ', $result, 3);
 
-                if (! Reflector::exists($class) || ! Reflector::of($class)->is(HookResponder::class)) {
+                if (! self::isResponder($class)) {
                     $faults[] = substr($path, strlen(base_path()) + 1).":{$line} {$class} {$what}";
                 }
             }
@@ -56,5 +57,19 @@ final class HookRespondersTest extends TestCase
         sort($faults);
 
         return $faults;
+    }
+
+    /**
+     * A class that is a HookResponder, or a trait that only such a class may use.
+     */
+    private static function isResponder(string $class): bool
+    {
+        if (trait_exists($class)) {
+            $comment = (string) new ReflectionClass($class)->getDocComment();
+
+            return preg_match('/@phpstan-require-implements\s+HookResponder\b/', $comment) === 1;
+        }
+
+        return Reflector::exists($class) && Reflector::of($class)->is(HookResponder::class);
     }
 }

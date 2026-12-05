@@ -15,10 +15,12 @@ use App\Scripts\Exceptions\ScriptSyntaxError;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use BackedEnum;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
+use Throwable;
 
 final readonly class ScriptDispatch
 {
@@ -78,8 +80,8 @@ final readonly class ScriptDispatch
     {
         try {
             return ScriptLiteral::from('{"value":'.$json.'}')->value;
-        } catch (CannotCreateData) {
-            throw self::invalid($range);
+        } catch (CannotCreateData $unreadable) {
+            throw self::invalid($range, $unreadable);
         }
     }
 
@@ -195,12 +197,20 @@ final readonly class ScriptDispatch
                 }
             }
 
-            if (is_array($value) && ($declaration->isSubclassOf(Data::class) || $declaration->isSubclassOf(Dto::class))) {
+            if (is_array($value) && self::isValueClass($declaration)) {
                 return $class::from($value);
             }
         }
 
         throw self::invalid($range);
+    }
+
+    /**
+     * @param  Reflector<object>  $declaration
+     */
+    private static function isValueClass(Reflector $declaration): bool
+    {
+        return $declaration->isSubclassOf(Data::class) || $declaration->isSubclassOf(Dto::class);
     }
 
     private function isInputTypeAccepted(DeclaredType|null $type, string $given, bool $allowsNull): bool
@@ -224,8 +234,8 @@ final readonly class ScriptDispatch
             || (! $type->isBuiltin() && $this->reflectors->is($given, $type->className()));
     }
 
-    private static function invalid(ScriptRange $range): ScriptSyntaxError
+    private static function invalid(ScriptRange $range, Throwable|null $cause = null): ScriptSyntaxError
     {
-        return ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $range, 'Invalid command arguments.');
+        return ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $range, 'Invalid command arguments.', cause: $cause);
     }
 }

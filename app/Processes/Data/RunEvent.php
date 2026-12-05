@@ -61,11 +61,8 @@ final class RunEvent extends Data
 
     private function segmentEnd(): SegmentEnd
     {
-        return match ($this->end ?? SegmentEndType::NotYet) {
-            SegmentEndType::Exited => SegmentEnd::exited((int) $this->code),
-            SegmentEndType::Signalled => SegmentEnd::signalled((int) $this->code),
-            SegmentEndType::Unavailable => SegmentEnd::unavailable((string) $this->reason),
-            SegmentEndType::NotYet => SegmentEnd::notYet(),
-        };
+        $type = $this->end ?? SegmentEndType::NotYet;
+
+        return SegmentEnd::described($type, $this->code, $this->reason);
     }
 }

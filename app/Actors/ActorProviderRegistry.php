@@ -175,8 +175,8 @@ final class ActorProviderRegistry implements
 
         $type = $actors->actor()->actorType();
 
-        if ($this->visibilityProviders->has($type)) {
-            Container::getInstance()->make($this->visibilityProviders->get($type))->ownedRead($query, $ownerScope);
+        foreach ($this->visibilityOf($type) as $provider) {
+            $provider->ownedRead($query, $ownerScope);
         }
     }
 
@@ -190,17 +190,12 @@ final class ActorProviderRegistry implements
      */
     public function readAcrossOwners(Builder $query, string $scope): void
     {
-        $type = $this->currentActors()->actor()->actorType();
-        $providerClass = $this->visibilityProviders->get($type);
-
-        Container::getInstance()->make($providerClass)->readAcrossOwners($query, $scope);
+        $this->currentVisibility()->readAcrossOwners($query, $scope);
     }
 
     public function canReadAcrossOwners(): bool
     {
-        $type = $this->currentActors()->actor()->actorType();
-
-        return Container::getInstance()->make($this->visibilityProviders->get($type))->canReadAcrossOwners();
+        return $this->currentVisibility()->canReadAcrossOwners();
     }
 
     /**
@@ -285,6 +280,29 @@ final class ActorProviderRegistry implements
     private function stackSessionsOf(string $type): Option
     {
         return $this->stackSessionProviders->find($type)
+            ->map(fn (string $providerClass) => Container::getInstance()->make($providerClass));
+    }
+
+    /**
+     * The visibility provider of the current actor's type.
+     *
+     * @throws CrossOwnerReadRefused when the type has none
+     */
+    private function currentVisibility(): ActorVisibilityProvider
+    {
+        $type = $this->currentActors()->actor()->actorType();
+
+        return $this->visibilityOf($type)->getOrThrow(CrossOwnerReadRefused::forActor($type));
+    }
+
+    /**
+     * The visibility provider of the actor type, built for this call; a type with no provider keeps its own rows.
+     *
+     * @return Option<ActorVisibilityProvider>
+     */
+    private function visibilityOf(string $type): Option
+    {
+        return $this->visibilityProviders->find($type)
             ->map(fn (string $providerClass) => Container::getInstance()->make($providerClass));
     }
 

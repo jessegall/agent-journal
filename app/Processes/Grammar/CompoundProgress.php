@@ -24,6 +24,14 @@ final readonly class CompoundProgress
         public array $redirects,
     ) {}
 
+    /**
+     * Ends the compound's draft at its node, with the range and the redirects read so far.
+     */
+    public function finishDraft(): void
+    {
+        $this->toParse->draft()->finish($this->node, $this->range, [], $this->redirects);
+    }
+
     public function isAtRedirect(): bool
     {
         return $this->toParse->cursor()->is(TokenType::Redirect);

@@ -27,7 +27,7 @@ final class CheckScriptDraftTool extends ScriptTool
 
     protected function command(ToolArguments $arguments): Command
     {
-        $profile = $arguments->profileKey('profile');
+        $profile = $arguments->profileKey();
         $version = $arguments->wholeNumber('working_version');
 
         return new CheckScriptDraftCommand($profile, $version);

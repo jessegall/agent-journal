@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos;
 
+use App\Actors\ActorReference;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
@@ -34,6 +35,22 @@ final class MarkChange extends Dto
         public readonly MarkSnapshot $snapshot,
         public readonly MarkPosition $position,
     ) {}
+
+    /**
+     * The chat the change shows in.
+     */
+    public function chatId(): string
+    {
+        return $this->address->inbox->id;
+    }
+
+    /**
+     * Who in that chat the change is addressed to.
+     */
+    public function recipient(): ActorReference
+    {
+        return $this->address->recipient;
+    }
 
     /**
      * A line of its own for one occurrence, such as a skill read: its one version shows when it happened.

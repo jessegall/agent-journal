@@ -52,6 +52,14 @@ final readonly class DockCard
     }
 
     /**
+     * The same card, opening the place it shows when it is clicked.
+     */
+    public function opening(DockDestination|null $open): self
+    {
+        return clone ($this, ['open' => $open]);
+    }
+
+    /**
      * The elements under and including this one, refusing two siblings that share a key.
      */
     private static function checkedNodeCount(DockElement $element): int

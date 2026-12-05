@@ -128,7 +128,7 @@ final class AppContextData extends Data
     private bool $isStale;
 
     // Each viewer keeps its own copy: a sign-in or a sign-out never shows the one kept for another.
-    private readonly string $viewerKey;
+    private string $viewerKey;
 
     /**
      * @param  Option<CurrentUser>  $user
@@ -469,10 +469,10 @@ final class AppContextData extends Data
         );
     }
 
-    private function problemTransitions(ActorReference $owner): ContextLazy
+    private function problemTransitions(): ContextLazy
     {
         return ContextLazy::optional(
-            fn () => $this->problems->transitions($owner, ProblemCursor::fromRequest($this->request)),
+            fn () => $this->problems->transitions(ProblemCursor::fromRequest($this->request)),
         );
     }
 }

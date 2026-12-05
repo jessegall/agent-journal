@@ -26,6 +26,6 @@ final class ReadScriptDraftTool extends ScriptTool
 
     protected function command(ToolArguments $arguments): Command
     {
-        return new ReadScriptDraftCommand($arguments->profileKey('profile'));
+        return new ReadScriptDraftCommand($arguments->profileKey());
     }
 }
