@@ -358,12 +358,7 @@ final class AppContextData extends Data
 
     private function readInstallationUpdate(): InstallationUpdateNoticeData
     {
-        $last = $this->updates->last();
-
-        return InstallationUpdateNoticeData::from([
-            'isAvailable' => $last->isDefined(),
-            'current' => $last->getOrElse(Optional::create()),
-        ]);
+        return $this->updates->notice();
     }
 
     private function liveNavigation(CurrentUser $signedIn): ContextLazy

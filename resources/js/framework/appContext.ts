@@ -19,6 +19,7 @@ import type {
 export type AppContext = {
     installation: ComputedRef<InstallationData>;
     update: ComputedRef<InstallationUpdateData | undefined>;
+    isUpdateInvalid: ComputedRef<boolean>;
     viewer: ComputedRef<ViewerData>;
     drivers: ComputedRef<DriverLookData[]>;
     driverLook: (driver: string) => DriverLook;
@@ -46,6 +47,7 @@ export function useAppContext(): AppContext {
 
             return update?.isAvailable ? update.current : undefined;
         }),
+        isUpdateInvalid: computed(() => page.props.update?.isInvalid === true),
         viewer: computed(() => page.props.viewer),
         drivers: computed(() => page.props.drivers),
         driverLook: (driver) => lookOf(page.props.drivers, driver),

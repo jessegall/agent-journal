@@ -309,6 +309,34 @@ final class UpdateTest extends TestCase
         );
     }
 
+    public function test_an_unreadable_migration_diff_fails_the_installation(): void
+    {
+        $this->installation->update();
+        $installed = $this->installation->installedCommit();
+        $pushed = $this->installation->push(['README.md' => 'changed']);
+        $this->installation->docker->forgetCalls();
+        $this->installation->failMigrationDiff();
+
+        $update = $this->installation->update();
+
+        $this->assertNotSame(0, $update->getExitCode());
+        $this->assertSame($installed, $this->installation->installedCommit());
+        $this->assertSame($pushed, $this->installation->failedCommit());
+        $this->assertSame('failed-installing', $this->installation->updateState()['step']);
+        $this->assertFalse($this->installation->docker->wasRequested(self::MIGRATE));
+    }
+
+    public function test_status_preserves_a_commit_subject_with_controls_and_template_syntax(): void
+    {
+        $subject = "Keep \"quotes\", backslash \\, \t and {{step}}";
+        $this->installation->push(['README.md' => 'changed'], $subject);
+
+        $update = $this->installation->update();
+
+        $this->assertSame(0, $update->getExitCode());
+        $this->assertSame($subject, $this->installation->updateState()['subject']);
+    }
+
     public function test_a_file_a_failed_install_left_goes_once_a_later_commit_no_longer_holds_it(): void
     {
         $this->installation->push(['.gitignore' => "/resources/js/generated/\n"]);

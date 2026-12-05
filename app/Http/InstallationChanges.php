@@ -25,7 +25,7 @@ final readonly class InstallationChanges
 
     public function observe(): void
     {
-        $update = $this->updates->last()->map(fn ($data) => $data->toArray())->getOrElse([]);
+        $update = $this->updates->notice()->toArray();
         $this->publishWhenChanged(PageData::InstallationUpdate, $update);
 
         $serviceStates = [];

@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Data\InstallationUpdateData;
+use App\Http\Data\InstallationUpdateNoticeData;
+use App\Http\Exceptions\InstallationUpdateInvalid;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use JsonException;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
+use Spatie\LaravelData\Optional;
+use TypeError;
 use ValueError;
 
 /**
  * Reads the updater's last update for the update bar, storage/installation/update.json, which the updater replaces
- * whole at each step; none on a journal no updater installs, and none when the file cannot be read as an update.
+ * whole at each step.
  */
 final readonly class InstallationUpdates
 {
@@ -30,22 +32,41 @@ final readonly class InstallationUpdates
 
     /**
      * @return Option<InstallationUpdateData>
+     *
+     * @throws InstallationUpdateInvalid
      */
     public function last(): Option
     {
         return $this->files->readWhenPresent(FilePath::in(RootFolder::Project, $this->update))
-            ->flatMap($this->updateOf(...));
+            ->map($this->updateOf(...));
     }
 
-    /**
-     * @return Option<InstallationUpdateData>
-     */
-    private function updateOf(string $text): Option
+    public function notice(): InstallationUpdateNoticeData
     {
         try {
-            return Some::create(InstallationUpdateData::from(json_decode($text, true, flags: JSON_THROW_ON_ERROR)));
-        } catch (JsonException|CannotCreateData|ValueError) {
-            return None::create();
+            $last = $this->last();
+        } catch (InstallationUpdateInvalid) {
+            return InstallationUpdateNoticeData::from([
+                'isAvailable' => false,
+                'current' => Optional::create(),
+                'isInvalid' => true,
+            ]);
+        }
+
+        return InstallationUpdateNoticeData::from([
+            'isAvailable' => $last->isDefined(),
+            'current' => $last->getOrElse(Optional::create()),
+        ]);
+    }
+
+    private function updateOf(string $text): InstallationUpdateData
+    {
+        try {
+            $status = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
+
+            return InstallationUpdateData::from($status);
+        } catch (JsonException|CannotCreateData|TypeError|ValueError $cause) {
+            throw InstallationUpdateInvalid::because($cause);
         }
     }
 }

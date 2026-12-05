@@ -5,7 +5,8 @@ import { reactive } from "vue";
 import type { InstallationUpdateData } from "@shared/CoreTypes";
 import InstallationUpdateBar from "./InstallationUpdateBar.vue";
 
-const props = reactive<{ update?: InstallationUpdateData; viewer: { type: string } }>({
+const props = reactive<{ update?: InstallationUpdateData; isUpdateInvalid: boolean; viewer: { type: string } }>({
+    isUpdateInvalid: false,
     viewer: { type: "owner" },
 });
 const building = {
@@ -21,7 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({
         props: {
             get update() {
-                return { isAvailable: props.update !== undefined, current: props.update };
+                return { isAvailable: props.update !== undefined, current: props.update, isInvalid: props.isUpdateInvalid };
             },
             viewer: props.viewer,
         },
@@ -32,6 +33,7 @@ vi.mock("@inertiajs/vue3", () => ({
 afterEach(() => {
     vi.useRealTimers();
     sessionStorage.clear();
+    props.isUpdateInvalid = false;
 });
 
 describe("InstallationUpdateBar", () => {
@@ -62,6 +64,15 @@ describe("InstallationUpdateBar", () => {
         props.update = { ...building, step: "failed-installing", commit: "next-commit" };
         await view.vm.$nextTick();
         expect(view.get("[data-update-bar]").attributes("data-update-bar")).toBe("failed-installing");
+        view.unmount();
+    });
+
+    it("shows a notice for an invalid updater status", () => {
+        props.update = undefined;
+        props.isUpdateInvalid = true;
+        const view = mount(InstallationUpdateBar);
+
+        expect(view.get("[data-update-bar]").attributes("data-update-bar")).toBe("invalid");
         view.unmount();
     });
 });

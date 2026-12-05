@@ -70,6 +70,7 @@ readonly installedCommit: string,
 export type InstallationUpdateNoticeData = {
 readonly isAvailable: boolean,
 readonly current?: InstallationUpdateData,
+readonly isInvalid: boolean,
 };
 export type InstallationUpdateStep = 'building' | 'installing' | 'restarting' | 'done' | 'failed-building' | 'failed-installing' | 'failed-restarting';
 export type LoaderReplyData = {

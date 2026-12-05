@@ -13,7 +13,7 @@ import TopBand from "@components/shell/TopBand.vue";
 const DONE_DURATION = 10_000;
 const DISMISSED_UPDATE = "journal-dismissed-update";
 
-const { update, viewer } = useAppContext();
+const { update, isUpdateInvalid, viewer } = useAppContext();
 const now = ref(Date.now());
 const dismissed = ref<string | null>(null);
 const completed = ref<string | null>(null);
@@ -88,7 +88,16 @@ watch(
 </script>
 
 <template>
-    <template v-if="update && progress && visible">
+    <TopBand v-if="isUpdateInvalid" edge="border-t-danger" data-update-bar="invalid">
+        <template #lead>
+            <Icon name="alert" :size="14" class="shrink-0 text-danger" />
+            <strong class="font-semibold text-text">The updater status is invalid.</strong>
+        </template>
+        <template v-if="viewer.type === 'owner'" #end>
+            <TextLink :href="updaterLog" class="shrink-0"> Read the updater’s log </TextLink>
+        </template>
+    </TopBand>
+    <template v-else-if="update && progress && visible">
         <TopBand :edge="progress.edge" :data-update-bar="update.step">
             <template #lead>
                 <template v-if="progress.step">

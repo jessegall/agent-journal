@@ -32,7 +32,6 @@ main() {
     fetch_commit
     extract_files
     . scripts/lib/settings.sh
-    . scripts/lib/templates.sh
     started_at=$(now)
     write_update_state building
 
@@ -121,19 +120,17 @@ changed_files() {
     git -C "$mirror" diff --name-only "$@" "$installed" "$newest"
 }
 
-# Whether a migration is among the changed files; options narrow the kind of change, as for changed_files.
-find_migrations() {
-    changed_files "$@" | grep -qE '(^|/)(Database/Migrations|database/migrations)/'
-}
-
-# A first install always migrates.
-has_new_migrations() {
-    ! has_installed_commit || find_migrations
-}
-
-# Nothing is released yet, so a migration that changed or went away rebuilds the database.
-schema_changed() {
-    has_installed_commit && find_migrations --diff-filter=MDR
+# Matches migration paths only after Git returned a complete diff.
+includes_migrations() {
+    local path
+    while IFS= read -r path; do
+        case "$path" in
+            database/migrations/* | Database/Migrations/* | */database/migrations/* | */Database/Migrations/*) return 0 ;;
+        esac
+    done <<EOF
+$1
+EOF
+    return 1
 }
 
 has_updater_changed() {
@@ -212,17 +209,13 @@ write_machine_mark() {
 # The update bar on every page reads this: the commit, its subject, the step it is at and since when; a failed one
 # names the step it failed in (failed-building, failed-installing, failed-restarting).
 write_update_state() {
-    local subject folder=storage/installation
-    subject=$(git --git-dir="$mirror" log -1 --format=%s "$newest" 2>/dev/null | sed 's/[\\"]/\\&/g') || subject=
+    local subject changed_at folder=storage/installation
+    update_step=$1
+    subject=$(git --git-dir="$mirror" log -1 --format=%s "$newest") || return
+    changed_at=$(now)
     mkdir -p "$folder"
-    fill_template .docker/updater/templates/update.json "commit=$newest" "subject=$subject" "step=$1" \
-        "startedAt=$started_at" "changedAt=$(now)" "installedCommit=${installed:-}" > "$folder/update.json.next" &&
-        mv "$folder/update.json.next" "$folder/update.json"
-}
-
-# The step the update was at, as the update bar last read it.
-read_update_step() {
-    sed -n 's/.*"step":"\([a-z]*\)".*/\1/p' storage/installation/update.json 2>/dev/null
+    write_whole "$folder/update.json" php .docker/updater/php/encode-update-status.php \
+        "$newest" "$subject" "$update_step" "$started_at" "$changed_at" "$installed"
 }
 
 # A reader never sees a half-written file: the command writes beside it, and the whole file then takes its place.
@@ -334,9 +327,20 @@ move_sealed_credentials() {
 
 # Migrations run on the new image before the switch, so the running image must still work with them.
 run_migrations() {
-    if schema_changed; then
+    local changed
+    if [ -z "$installed" ]; then
+        artisan run migrate --force
+        return
+    fi
+
+    changed=$(changed_files --diff-filter=MDR) || return
+    if includes_migrations "$changed"; then
         artisan run migrate:fresh --force
-    elif has_new_migrations; then
+        return
+    fi
+
+    changed=$(changed_files) || return
+    if includes_migrations "$changed"; then
         artisan run migrate --force
     fi
 }
@@ -463,7 +467,7 @@ record_installed() {
 
 record_failed() {
     echo "$newest" > .failed-commit
-    write_update_state "failed-$(read_update_step)"
+    write_update_state "failed-$update_step"
     echo "$(now) $newest failed to install; the next commit is tried"
 }
 
