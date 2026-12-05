@@ -129,12 +129,42 @@ function mentionedDomain(string $line, array $domains): string|null
     foreach ($domains as $domain) {
         $lower = strtolower($domain);
 
+        if ($domain === 'Chat' && namesChatWord($line)) {
+            return $domain;
+        }
+
         if (preg_match('#Domain\\\\+'.$domain.'\b|domain/'.$domain.'\b|@domain/'.$lower.'\b#', $line) === 1) {
             return $domain;
         }
     }
 
     return null;
+}
+
+function namesChatWord(string $text): bool
+{
+    return preg_match('/chat(?!gpt)|conversation/i', $text) === 1;
+}
+
+/**
+ * @param  list<Node>  $tree
+ * @return list<string>
+ */
+function coreChatFaultsIn(string $file, string $code, array $tree): array
+{
+    $faults = [];
+
+    if (namesChatWord($file)) {
+        $faults[] = "1\tcore file names Chat";
+    }
+
+    foreach (explode("\n", $code) as $index => $line) {
+        if (namesChatWord($line)) {
+            $faults[] = ($index + 1)."\t".trim($line);
+        }
+    }
+
+    return $faults;
 }
 
 // Run as a command, not when another tool loads these functions.

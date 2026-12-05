@@ -4,34 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ToolFileScan;
 
 /**
- * Nothing in core's backend names chat: no file, class, method, comment or string of app holds the word. Chat is the
- * picture of inboxes and lives in the chat domain alone. The product name ChatGPT is not the word.
+ * Core's backend names neither chat nor conversation in files, declarations, comments or strings.
  */
 final class NoChatInCoreTest extends TestCase
 {
-    private const string CHAT = '/chat(?!gpt)/i';
-
     public function test_no_core_file_names_chat(): void
     {
-        $faults = [];
-
-        foreach (DomainFiles::in([app_path()]) as $file) {
-            $relative = str_replace(base_path().'/', '', $file);
-
-            if (preg_match(self::CHAT, $relative) === 1) {
-                $faults[] = $relative;
-            }
-
-            foreach (file($file) ?: [] as $index => $line) {
-                if (preg_match(self::CHAT, $line) === 1) {
-                    $faults[] = $relative.':'.($index + 1).' '.trim($line);
-                }
-            }
-        }
+        $scan = ToolFileScan::text('core-domain-text.php', 'coreChatFaultsIn');
+        $faults = self::faultLines(self::scannedFindings($scan, ['app']));
 
         $this->assertNoResults($faults, 'Move these into domain/Chat or name what they are.');
+    }
+
+    public function test_conversation_words_are_found_in_file_names_declarations_comments_and_text(): void
+    {
+        $fixture = 'tests/Fixtures/CoreDomainText/app/Support/ConversationItem.php';
+        $scan = ToolFileScan::text('core-domain-text.php', 'coreChatFaultsIn');
+        $faults = self::scannedFindings($scan, [$fixture]);
+
+        $this->assertSame(
+            ["{$fixture}:1", "{$fixture}:7", "{$fixture}:8", "{$fixture}:10", "{$fixture}:12"],
+            self::locationsOf(explode("\n", self::faultLines($faults))),
+        );
     }
 }
