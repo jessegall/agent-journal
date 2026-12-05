@@ -52,7 +52,10 @@ final class DriverToolInput extends Data
      */
     public function presentTexts(string ...$names): array
     {
-        return array_values(array_filter(array_map($this->textArgument(...), $names), is_string(...)));
+        $arguments = array_map($this->textArgument(...), $names);
+        $texts = array_filter($arguments, is_string(...));
+
+        return array_values($texts);
     }
 
     /**

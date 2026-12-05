@@ -37,6 +37,21 @@ final readonly class MoveOutputHandler implements CommandHandler
             return null;
         }
 
+        $this->assertWaitElapsed($run);
+
+        return $this->moveNumberedOutput($run, $numbered);
+    }
+
+    private function moveNumberedOutput(ProcessRun $run, ProcessOutput|null $numbered): int
+    {
+        $output = $numbered ?? ProcessOutput::create($run);
+        $output->moveOn($run->foreground_seconds);
+
+        return $output->number;
+    }
+
+    private function assertWaitElapsed(ProcessRun $run): void
+    {
         if (! $run->isTimed()) {
             throw MoveRefused::foreground($run->id);
         }
@@ -45,10 +60,5 @@ final readonly class MoveOutputHandler implements CommandHandler
             || $run->started_at->addSeconds($run->foreground_seconds)->isAfter(CarbonImmutable::now())) {
             throw MoveRefused::beforeDeadline($run->id, $run->foreground_seconds);
         }
-
-        $output = $numbered ?? ProcessOutput::create($run);
-        $output->moveOn($run->foreground_seconds);
-
-        return $output->number;
     }
 }

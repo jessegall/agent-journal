@@ -26,44 +26,13 @@ final readonly class ShellExpansionScanner
         $start = $cursor->position;
 
         if ($cursor->source[$start] === '`') {
-            $close = $start + 1;
-
-            while (true) {
-                $close = strpos($cursor->source, '`', $close);
-
-                if ($close === false) {
-                    throw ShellLineUnreadable::unfinished('a backtick substitution', $start);
-                }
-
-                if ($cursor->source[$close - 1] !== '\\') {
-                    break;
-                }
-
-                $close++;
-            }
-
-            $cursor->position = $close + 1;
-            $text = substr($cursor->source, $start + 1, $close - $start - 1);
-
-            return new WordSegment(
-                WordSegmentType::Expansion,
-                $text,
-                new SourceRange($start, $cursor->position),
-            );
+            return $this->readBackticks($cursor, $start);
         }
 
         $next = $cursor->at($start + 1);
 
         if ($next === "'" && $cursor->dialect !== ShellDialect::Sh) {
-            $close = $this->closingQuote($cursor, "'", $start + 2, $start, 'an ANSI-C quoted string');
-            $cursor->position = $close + 1;
-            $text = stripcslashes(substr($cursor->source, $start + 2, $close - $start - 2));
-
-            return new WordSegment(
-                WordSegmentType::SingleQuoted,
-                $text,
-                new SourceRange($start, $cursor->position),
-            );
+            return $this->readAnsiQuote($cursor, $start);
         }
 
         if ($next === '(') {
@@ -71,47 +40,10 @@ final readonly class ShellExpansionScanner
         }
 
         if ($next === '{') {
-            $nameStart = $cursor->at($start + 2);
-            $zshFlags = $cursor->dialect === ShellDialect::Zsh && $nameStart === '(';
-
-            $isNameCharacter = $zshFlags || ctype_alnum($nameStart) || str_contains('_@*#?$!-', $nameStart);
-
-            if ($nameStart === '' || ! $isNameCharacter) {
-                throw ShellLineUnreadable::badSubstitution($start);
-            }
-
-            $cursor->position = $this->closingBrace($cursor, $start) + 1;
-            $text = substr($cursor->source, $start, $cursor->position - $start);
-
-            return new WordSegment(
-                WordSegmentType::Expansion,
-                $text,
-                new SourceRange($start, $cursor->position),
-            );
+            return $this->readBraced($cursor, $start);
         }
 
-        $nameLength = strspn(
-            $cursor->source,
-            'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_',
-            $start + 1,
-        );
-
-        if ($nameLength === 0 && $next !== '' && str_contains('@*#?$!-0123456789', $next)) {
-            $nameLength = 1;
-        }
-
-        if ($nameLength === 0) {
-            return null;
-        }
-
-        $cursor->position = $start + 1 + $nameLength;
-        $text = substr($cursor->source, $start, $cursor->position - $start);
-
-        return new WordSegment(
-            WordSegmentType::Expansion,
-            $text,
-            new SourceRange($start, $cursor->position),
-        );
+        return $this->readName($cursor, $start, $next);
     }
 
     /**
@@ -415,5 +347,94 @@ final readonly class ShellExpansionScanner
         }
 
         throw ShellLineUnreadable::unfinished($what, $start);
+    }
+
+    private function readBackticks(LexerCursor $cursor, int $start): WordSegment
+    {
+        $close = $start + 1;
+
+        while (true) {
+            $close = strpos($cursor->source, '`', $close);
+
+            if ($close === false) {
+                throw ShellLineUnreadable::unfinished('a backtick substitution', $start);
+            }
+
+            if ($cursor->source[$close - 1] !== '\\') {
+                break;
+            }
+
+            $close++;
+        }
+
+        $cursor->position = $close + 1;
+        $text = substr($cursor->source, $start + 1, $close - $start - 1);
+
+        return new WordSegment(
+            WordSegmentType::Expansion,
+            $text,
+            new SourceRange($start, $cursor->position),
+        );
+    }
+
+    private function readAnsiQuote(LexerCursor $cursor, int $start): WordSegment
+    {
+        $close = $this->closingQuote($cursor, "'", $start + 2, $start, 'an ANSI-C quoted string');
+        $cursor->position = $close + 1;
+        $quoted = substr($cursor->source, $start + 2, $close - $start - 2);
+        $text = stripcslashes($quoted);
+
+        return new WordSegment(
+            WordSegmentType::SingleQuoted,
+            $text,
+            new SourceRange($start, $cursor->position),
+        );
+    }
+
+    private function readBraced(LexerCursor $cursor, int $start): WordSegment
+    {
+        $nameStart = $cursor->at($start + 2);
+        $zshFlags = $cursor->dialect === ShellDialect::Zsh && $nameStart === '(';
+
+        $isNameCharacter = $zshFlags || ctype_alnum($nameStart) || str_contains('_@*#?$!-', $nameStart);
+
+        if ($nameStart === '' || ! $isNameCharacter) {
+            throw ShellLineUnreadable::badSubstitution($start);
+        }
+
+        $cursor->position = $this->closingBrace($cursor, $start) + 1;
+        $text = substr($cursor->source, $start, $cursor->position - $start);
+
+        return new WordSegment(
+            WordSegmentType::Expansion,
+            $text,
+            new SourceRange($start, $cursor->position),
+        );
+    }
+
+    private function readName(LexerCursor $cursor, int $start, string $next): WordSegment|null
+    {
+        $nameLength = strspn(
+            $cursor->source,
+            'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_',
+            $start + 1,
+        );
+
+        if ($nameLength === 0 && $next !== '' && str_contains('@*#?$!-0123456789', $next)) {
+            $nameLength = 1;
+        }
+
+        if ($nameLength === 0) {
+            return null;
+        }
+
+        $cursor->position = $start + 1 + $nameLength;
+        $text = substr($cursor->source, $start, $cursor->position - $start);
+
+        return new WordSegment(
+            WordSegmentType::Expansion,
+            $text,
+            new SourceRange($start, $cursor->position),
+        );
     }
 }

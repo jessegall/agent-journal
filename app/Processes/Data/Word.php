@@ -69,7 +69,9 @@ final class Word extends Data
             return null;
         }
 
-        return implode('', array_map(fn (WordSegment $segment) => $segment->text, $this->segments));
+        $segmentTexts = array_map(fn (WordSegment $segment) => $segment->text, $this->segments);
+
+        return implode('', $segmentTexts);
     }
 
     /**

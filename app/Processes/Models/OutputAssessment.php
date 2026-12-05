@@ -87,16 +87,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
         $previous = self::findLatestOf($segment);
 
         $outputAssessment = new self();
-        $outputAssessment->project_id = $run->project_id;
-        $outputAssessment->segment_run_id = $segment->id;
-        $outputAssessment->reader_revision_id = $reader->id;
-        $outputAssessment->rule_revision_id = $declaration->id;
-        $outputAssessment->interpretation = self::interpretationOf($validation->problems);
-        $outputAssessment->outcome = $validation->outcome;
-        $outputAssessment->problems = OutputProblem::collect($validation->problems, DataCollection::class);
-        $outputAssessment->counts = $replayed->result->counts;
-        $outputAssessment->final_offsets = $replayed->consumed->offsets;
-        $outputAssessment->replaces_assessment_id = $previous?->id;
+        $outputAssessment->setAssessment($run, $segment, $declaration, $reader, $replayed, $validation, $previous);
         $outputAssessment->save();
 
         return $outputAssessment;
@@ -147,6 +138,27 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
         }
 
         return InterpretationStatus::Invalid;
+    }
+
+    private function setAssessment(
+        ProcessRun $run,
+        SegmentRun $segment,
+        RuleRevision $declaration,
+        ReaderRevision $reader,
+        ReplayedOutput $replayed,
+        OutputValidation $validation,
+        self|null $previous,
+    ): void {
+        $this->project_id = $run->project_id;
+        $this->segment_run_id = $segment->id;
+        $this->reader_revision_id = $reader->id;
+        $this->rule_revision_id = $declaration->id;
+        $this->interpretation = self::interpretationOf($validation->problems);
+        $this->outcome = $validation->outcome;
+        $this->problems = OutputProblem::collect($validation->problems, DataCollection::class);
+        $this->counts = $replayed->result->counts;
+        $this->final_offsets = $replayed->consumed->offsets;
+        $this->replaces_assessment_id = $previous?->id;
     }
 
     // ----------[ Queries ]----------

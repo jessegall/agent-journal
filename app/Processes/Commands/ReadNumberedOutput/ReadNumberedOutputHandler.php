@@ -18,6 +18,7 @@ use App\Processes\OutputSummaries;
 use App\Processes\ProcessOutputAccess;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads a numbered output for its agent: the last lines of one stream of the segment that started last, which records
@@ -45,14 +46,21 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         }
 
         $segments = $run->segments()->bySyntaxNodeThenAttempt()->limit(ProcessRun::SEGMENT_LIMIT)->get();
-        $envelopes = array_values($segments->map($this->messageOf(...))->all());
-        $shown = RunOutcome::resolveVersionOf($run->id);
 
-        yield new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
+        yield $this->evidenceReadOf($run, $segments);
 
         $lines = array_values($segments->map(fn (SegmentRun $segment) => $this->describe($run, $segment))->all());
 
         return NumberedOutputRead::from(['run' => $run->id, 'segments' => $lines, 'tail' => $tail]);
+    }
+
+    /** @param Collection<int, SegmentRun> $segments */
+    private function evidenceReadOf(ProcessRun $run, Collection $segments): RecordEvidenceReadsCommand
+    {
+        $envelopes = array_values($segments->map($this->messageOf(...))->all());
+        $shown = RunOutcome::resolveVersionOf($run->id);
+
+        return new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
     }
 
     private function messageOf(SegmentRun $segment): EvidenceRange

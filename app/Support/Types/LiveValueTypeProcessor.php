@@ -29,7 +29,8 @@ final class LiveValueTypeProcessor implements ClassPropertyProcessor
             return $property;
         }
 
-        $types = array_values(array_filter($property->type->types, self::isValueType(...)));
+        $valueTypes = array_filter($property->type->types, self::isValueType(...));
+        $types = array_values($valueTypes);
         $property->type = self::typeOf($types);
 
         return $property;

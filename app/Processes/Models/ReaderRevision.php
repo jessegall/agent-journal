@@ -76,14 +76,7 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, Readabl
         ActorReference $author,
     ): self {
         $readerRevision = new self();
-        $readerRevision->project_id = $request->project_id;
-        $readerRevision->shell_request_id = $request->id;
-        $readerRevision->declaration_revision = $declarationRevision;
-        $readerRevision->operation = $request->operation;
-        $readerRevision->contract_label = $contractLabel;
-        $readerRevision->definition = $definition;
-        $readerRevision->actor_type = $author->type;
-        $readerRevision->actor_id = $author->id;
+        $readerRevision->setDefinition($request, $declarationRevision, $contractLabel, $definition, $author);
         $readerRevision->save();
 
         return $readerRevision;
@@ -132,6 +125,25 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, Readabl
     private function assertUnedited(): never
     {
         throw RevisionImmutable::reader($this->id);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setDefinition(
+        ShellRequest $request,
+        int $declarationRevision,
+        string $contractLabel,
+        ReaderDefinition $definition,
+        ActorReference $author,
+    ): void {
+        $this->project_id = $request->project_id;
+        $this->shell_request_id = $request->id;
+        $this->declaration_revision = $declarationRevision;
+        $this->operation = $request->operation;
+        $this->contract_label = $contractLabel;
+        $this->definition = $definition;
+        $this->actor_type = $author->type;
+        $this->actor_id = $author->id;
     }
 
     // ----------[ Scopes ]----------

@@ -50,7 +50,8 @@ final readonly class ReadHereDocumentBodies implements Pipe
                 fn (WordSegment $segment) => $segment->type !== WordSegmentType::Literal,
             );
 
-            $delimiter = implode('', array_map(fn (WordSegment $segment) => $segment->text, $delimiterWord->segments));
+            $segmentTexts = array_map(fn (WordSegment $segment) => $segment->text, $delimiterWord->segments);
+            $delimiter = implode('', $segmentTexts);
 
             $bodyStart = $cursor->position;
             $lineStart = $cursor->position;

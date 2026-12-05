@@ -117,9 +117,9 @@ final readonly class MarkdownText
      */
     public function sectionsNamed(string $heading): array
     {
-        return array_values(
-            array_filter($this->sections, fn (Section $section) => $section->isNamed($heading)),
-        );
+        $matching = array_filter($this->sections, fn (Section $section) => $section->isNamed($heading));
+
+        return array_values($matching);
     }
 
     /**
@@ -285,35 +285,9 @@ final readonly class MarkdownText
         $section = $this->section($number);
         $lines = explode("\n", $this->text);
 
-        $replacement = explode("\n", str_replace(["\r\n", "\r"], "\n", rtrim($text, "\n")));
+        $replacement = self::replacementLines($section, $number, $text, $lines);
 
-        $newLevel = self::headingLevel($replacement[0]);
-
-        if ($section->level > 0) {
-            if ($newLevel === 0) {
-                $replacement = [
-                    $lines[$section->firstLine - 1],
-                    ...$replacement,
-                ];
-            }
-
-            if ($newLevel > 0 && $newLevel !== $section->level) {
-                throw SectionMissing::levelChanged($number);
-            }
-        }
-
-        $replaced = array_slice($lines, $section->firstLine - 1, $section->lastLine - $section->firstLine + 1);
-        $blankLinesAfter = count($replaced) - count(self::withoutTrailingBlankLines($replaced));
-
-        $offset = $section->firstLine - 1;
-        $length = count($replaced);
-
-        array_splice(
-            $lines,
-            $offset,
-            $length,
-            [...$replacement, ...array_fill(0, $blankLinesAfter, '')],
-        );
+        $lines = self::spliceSection($lines, $section, $replacement);
 
         return self::workingBody(implode("\n", $lines));
     }
@@ -358,7 +332,8 @@ final readonly class MarkdownText
     public static function linesOf(string $text, int $first, int $last): string
     {
         $count = $last - $first + 1;
-        $lines = array_slice(explode("\n", $text), $first - 1, $count);
+        $allLines = explode("\n", $text);
+        $lines = array_slice($allLines, $first - 1, $count);
 
         return implode("\n", $lines);
     }
@@ -622,5 +597,56 @@ final readonly class MarkdownText
         }
 
         return $this->sectionBy($selection->section);
+    }
+
+    /**
+     * @param  list<string>  $lines
+     * @return list<string>
+     */
+    private static function replacementLines(Section $section, int $number, string $text, array $lines): array
+    {
+        $trimmed = rtrim($text, "\n");
+        $normalised = str_replace(["\r\n", "\r"], "\n", $trimmed);
+        $replacement = explode("\n", $normalised);
+
+        $newLevel = self::headingLevel($replacement[0]);
+
+        if ($section->level > 0) {
+            if ($newLevel === 0) {
+                $replacement = [
+                    $lines[$section->firstLine - 1],
+                    ...$replacement,
+                ];
+            }
+
+            if ($newLevel > 0 && $newLevel !== $section->level) {
+                throw SectionMissing::levelChanged($number);
+            }
+        }
+
+        return $replacement;
+    }
+
+    /**
+     * @param  list<string>  $lines
+     * @param  list<string>  $replacement
+     * @return list<string>
+     */
+    private static function spliceSection(array $lines, Section $section, array $replacement): array
+    {
+        $replaced = array_slice($lines, $section->firstLine - 1, $section->lastLine - $section->firstLine + 1);
+        $blankLinesAfter = count($replaced) - count(self::withoutTrailingBlankLines($replaced));
+
+        $offset = $section->firstLine - 1;
+        $length = count($replaced);
+
+        array_splice(
+            $lines,
+            $offset,
+            $length,
+            [...$replacement, ...array_fill(0, $blankLinesAfter, '')],
+        );
+
+        return $lines;
     }
 }

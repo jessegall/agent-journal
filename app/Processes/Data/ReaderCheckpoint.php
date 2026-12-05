@@ -65,7 +65,9 @@ final class ReaderCheckpoint extends Data
      */
     public function recordsOf(RecordRole $role): array
     {
-        return array_values(array_filter($this->records, fn (OutputRecord $record) => $record->role === $role));
+        $matching = array_filter($this->records, fn (OutputRecord $record) => $record->role === $role);
+
+        return array_values($matching);
     }
 
     /**

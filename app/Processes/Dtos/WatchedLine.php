@@ -36,7 +36,9 @@ final class WatchedLine extends Dto
      */
     public static function of(ShellTree $tree): self
     {
-        $commands = array_values(array_filter($tree->children($tree->root), self::isCommand(...)));
+        $children = $tree->children($tree->root);
+        $commandNodes = array_filter($children, self::isCommand(...));
+        $commands = array_values($commandNodes);
 
         if (count($commands) !== 1 || in_array($commands[0]->type, self::LISTS, true)) {
             throw StartProcessRefused::notOneCommand();

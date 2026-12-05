@@ -35,7 +35,8 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
     public function language(): ProfileLanguageData
     {
         $described = array_map(fn (RegisteredKeyword $keyword) => $this->keyword($keyword), $this->keywords->all());
-        $keywords = array_values(array_filter($described));
+        $describedKeywords = array_filter($described);
+        $keywords = array_values($describedKeywords);
 
         $objects = array_map(fn (ObjectDefinition $object) => $this->objectDataOf($object), $this->objects->all());
 

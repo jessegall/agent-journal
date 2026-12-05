@@ -151,9 +151,18 @@ final class ProjectCode
             return $container->make(self::class);
         }
 
-        $root = $container instanceof Application ? $container->basePath() : self::composerRoot();
+        $root = self::rootOf($container);
 
         return self::over($root);
+    }
+
+    private static function rootOf(Container $container): string
+    {
+        if ($container instanceof Application) {
+            return $container->basePath();
+        }
+
+        return self::composerRoot();
     }
 
     private static function composerRoot(): string

@@ -65,11 +65,7 @@ final class ActiveEventUnits
     public function within(ConnectionInterface $connection, Closure $work): mixed
     {
         $name = self::nameOf($connection);
-        $open = array_keys($this->units);
-
-        if ($open !== [] && $open !== [$name]) {
-            throw OverlappingTransactionOwner::on($name, $open[0]);
-        }
+        $this->assertNoOverlappingOwner($name);
 
         $writer = new PendingFactWriter($this->subscribers, $this->codecs);
         $unit = new EventUnit($this->staging, $writer);
@@ -113,5 +109,14 @@ final class ActiveEventUnits
         }
 
         return $connection->getDatabaseName();
+    }
+
+    private function assertNoOverlappingOwner(string $name): void
+    {
+        $open = array_keys($this->units);
+
+        if ($open !== [] && $open !== [$name]) {
+            throw OverlappingTransactionOwner::on($name, $open[0]);
+        }
     }
 }

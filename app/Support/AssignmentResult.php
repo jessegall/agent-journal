@@ -57,7 +57,9 @@ final readonly class AssignmentResult
 
     public function count(AssignmentOutcomeType $type): int
     {
-        return count(array_filter($this->outcomes, fn (AssignmentOutcome $outcome) => $outcome->type === $type));
+        $matching = array_filter($this->outcomes, fn (AssignmentOutcome $outcome) => $outcome->type === $type);
+
+        return count($matching);
     }
 
     public function hasChanges(): bool
@@ -70,15 +72,15 @@ final readonly class AssignmentResult
      */
     public static function combined(array $batches): self
     {
-        $outcomes = array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->outcomes, $batches));
-        $changes = array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->changes, $batches));
-        $requests = array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->requests, $batches));
+        $outcomeLists = array_map(fn (self $batch) => $batch->outcomes, $batches);
+        $changeLists = array_map(fn (self $batch) => $batch->changes, $batches);
+        $requestLists = array_map(fn (self $batch) => $batch->requests, $batches);
 
-        return new self(
-            $outcomes,
-            $changes,
-            $requests,
-        );
+        $outcomes = array_merge(...$outcomeLists);
+        $changes = array_merge(...$changeLists);
+        $requests = array_merge(...$requestLists);
+
+        return new self($outcomes, $changes, $requests);
     }
 
     /**
@@ -86,12 +88,9 @@ final readonly class AssignmentResult
      */
     public function currentAssignments(): AssignmentSet
     {
-        $assignments = array_values(
-            array_filter(array_map(fn (AssignmentOutcome $outcome) => $outcome->current, $this->outcomes)),
-        );
+        $current = array_map(fn (AssignmentOutcome $outcome) => $outcome->current, $this->outcomes);
+        $assignments = array_filter($current);
 
-        return new AssignmentSet(
-            $assignments,
-        );
+        return new AssignmentSet(array_values($assignments));
     }
 }

@@ -80,7 +80,9 @@ final readonly class DeclaredType
     public function classNames(): array
     {
         if ($this->shape === TypeShape::Union) {
-            return array_merge(...array_map(fn (self $member) => $member->classNames(), $this->members));
+            $memberNames = array_map(fn (self $member) => $member->classNames(), $this->members);
+
+            return array_merge(...$memberNames);
         }
 
         if ($this->namesClass()) {

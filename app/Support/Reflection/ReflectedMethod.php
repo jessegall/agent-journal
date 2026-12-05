@@ -108,9 +108,7 @@ final class ReflectedMethod
      */
     public function firstParameterClass(): Option
     {
-        $parameters = $this->parameters();
-
-        return ($parameters === [] ? None::create() : $parameters[0]->type())
+        return $this->firstParameterType()
             ->filter(fn (DeclaredType $type) => $type->namesClass())
             ->map(fn (DeclaredType $type) => $type->name());
     }
@@ -177,6 +175,18 @@ final class ReflectedMethod
     public function declaringClass(): Reflector
     {
         return ($this->reflectorOf)($this->method->getDeclaringClass()->getName());
+    }
+
+    /** @return Option<DeclaredType> */
+    private function firstParameterType(): Option
+    {
+        $parameters = $this->parameters();
+
+        if ($parameters === []) {
+            return None::create();
+        }
+
+        return $parameters[0]->type();
     }
 
     private function declaredAttributes(): DeclarationAttributes

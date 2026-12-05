@@ -112,17 +112,7 @@ final readonly class EvidenceRuns
             $permit->candidate_rules->items(),
         );
 
-        $timing = $classification->hasVerification() ? $this->timing->forCaller() : TimingVerdict::allowed();
-
-        if (! $timing->isAllowed()) {
-            throw PhaseTimingRefused::by($timing, $this->texts);
-        }
-
-        $verdict = $this->outputs->check($classification);
-
-        if (! $verdict->isAllowed()) {
-            throw EvidencePermitRefused::changed();
-        }
+        $this->assertCanStart($classification);
 
         $plan = $this->planner->plan($classification->tree, $classification);
 
@@ -219,5 +209,20 @@ final readonly class EvidenceRuns
     private function digestOf(Classification $classification): string
     {
         return hash('sha256', json_encode($classification->summary(), JSON_THROW_ON_ERROR));
+    }
+
+    private function assertCanStart(Classification $classification): void
+    {
+        $timing = $classification->hasVerification() ? $this->timing->forCaller() : TimingVerdict::allowed();
+
+        if (! $timing->isAllowed()) {
+            throw PhaseTimingRefused::by($timing, $this->texts);
+        }
+
+        $verdict = $this->outputs->check($classification);
+
+        if (! $verdict->isAllowed()) {
+            throw EvidencePermitRefused::changed();
+        }
     }
 }

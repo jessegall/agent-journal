@@ -26,22 +26,9 @@ final readonly class UnsupportedConstructs
     {
         $cursor = $context->cursor;
         $start = $cursor->position();
-        $end = $cursor->currentEnd();
         $opener = $cursor->currentLiteral();
         $construct = new UnsupportedConstruct($terminator);
-        $cursor->advance();
-
-        while (! $cursor->isAtEnd() && ! $construct->endsBefore($cursor->current())) {
-            $end = $cursor->currentEnd();
-            $construct->read($cursor->current());
-            $cursor->advance();
-
-            if ($construct->isClosed()) {
-                $end = $this->endOfTrailingRedirects($context, $end);
-
-                break;
-            }
-        }
+        $end = $this->endOfConstruct($context, $construct);
 
         if ($construct->needsClosing()) {
             $agentText = AgentText::of('core.shell.not_closed_by', ['opener' => $opener, 'terminator' => $terminator]);
@@ -75,5 +62,26 @@ final readonly class UnsupportedConstructs
         }
 
         return $last;
+    }
+
+    private function endOfConstruct(GrammarContext $context, UnsupportedConstruct $construct): int
+    {
+        $cursor = $context->cursor;
+        $end = $cursor->currentEnd();
+        $cursor->advance();
+
+        while (! $cursor->isAtEnd() && ! $construct->endsBefore($cursor->current())) {
+            $end = $cursor->currentEnd();
+            $construct->read($cursor->current());
+            $cursor->advance();
+
+            if ($construct->isClosed()) {
+                $end = $this->endOfTrailingRedirects($context, $end);
+
+                break;
+            }
+        }
+
+        return $end;
     }
 }

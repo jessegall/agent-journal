@@ -34,19 +34,7 @@ final readonly class ReplayResultHandler implements CommandHandler
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
         $run = ProcessRun::findForAnyActor($segment->process_run_id);
-        $actor = $command->dispatchedBy();
-
-        if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {
-            throw ReplayRefused::ofAnotherActor($segment->id);
-        }
-
-        if ($run->mode !== RunMode::Normal) {
-            throw ReplayRefused::evidenceRun($segment->id);
-        }
-
-        if ($segment->lifecycle !== LifecycleStatus::Ended) {
-            throw ReplayRefused::notEnded($segment->id);
-        }
+        $this->assertReplayable($command, $segment, $run);
 
         $pairs = $this->assessments->pairOf($segment);
 
@@ -74,6 +62,23 @@ final readonly class ReplayResultHandler implements CommandHandler
 
         if ($assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest()) {
             throw ReplayRefused::contractChanged($segment->id);
+        }
+    }
+
+    private function assertReplayable(ReplayResultCommand $command, SegmentRun $segment, ProcessRun $run): void
+    {
+        $actor = $command->dispatchedBy();
+
+        if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {
+            throw ReplayRefused::ofAnotherActor($segment->id);
+        }
+
+        if ($run->mode !== RunMode::Normal) {
+            throw ReplayRefused::evidenceRun($segment->id);
+        }
+
+        if ($segment->lifecycle !== LifecycleStatus::Ended) {
+            throw ReplayRefused::notEnded($segment->id);
         }
     }
 }

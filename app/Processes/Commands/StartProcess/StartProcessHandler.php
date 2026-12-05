@@ -48,18 +48,10 @@ final readonly class StartProcessHandler implements CommandHandler
      */
     public function handle(StartProcessCommand $command): Generator
     {
-        $session = AgentSession::findById($this->session->sessionId());
-
-        if ($session->container_id === null) {
-            throw StartProcessRefused::noContainer();
-        }
-
-        $folder = $command->folder ?? '.';
+        $session = $this->sessionWithContainer();
 
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
-
-        $tree = $this->syntax->parse($command->line, ShellDialect::Bash);
-        $watched = WatchedLine::of($tree);
+        $watched = $this->watchedLine($command->line);
         $parsed = $this->parser->parse($watched->line, ShellDialect::Bash);
 
         foreach ($parsed->unknownPrograms() as $program) {
@@ -74,20 +66,14 @@ final readonly class StartProcessHandler implements CommandHandler
             yield new WriteShellCommandReaderCommand($program, $command->reader);
         }
 
-        $result = yield new RecordProcessRunCommand($watched->line, ShellDialect::Bash, $folder, $requestKey);
+        $result = yield new RecordProcessRunCommand(
+            $watched->line,
+            ShellDialect::Bash,
+            $command->folder ?? '.',
+            $requestKey,
+        );
 
-        $outcome = $result->outcome;
-
-        if ($outcome instanceof ProcessRefusalData) {
-            return $outcome;
-        }
-
-        $run = ProcessRun::findForAnyActor($outcome->runId);
-        $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
-        $output = ProcessOutput::create($run);
-        $output->moveOn(0);
-
-        return new StartedProcessData($output->number, $this->noticeOf($watched));
+        return $this->presentStart($result, $session, $command, $watched);
     }
 
     /**
@@ -100,5 +86,43 @@ final readonly class StartProcessHandler implements CommandHandler
         }
 
         return $this->texts->render('core.processes.pipe_dropped');
+    }
+
+    private function sessionWithContainer(): AgentSession
+    {
+        $session = AgentSession::findById($this->session->sessionId());
+
+        if ($session->container_id === null) {
+            throw StartProcessRefused::noContainer();
+        }
+
+        return $session;
+    }
+
+    private function watchedLine(string $line): WatchedLine
+    {
+        $tree = $this->syntax->parse($line, ShellDialect::Bash);
+
+        return WatchedLine::of($tree);
+    }
+
+    private function presentStart(
+        RecordedProcessRunData $result,
+        AgentSession $session,
+        StartProcessCommand $command,
+        WatchedLine $watched,
+    ): StartedProcessData|ProcessRefusalData {
+        $outcome = $result->outcome;
+
+        if ($outcome instanceof ProcessRefusalData) {
+            return $outcome;
+        }
+
+        $run = ProcessRun::findForAnyActor($outcome->runId);
+        $run->watchIn($session->id, CarbonImmutable::now(), $command->name);
+        $output = ProcessOutput::create($run);
+        $output->moveOn(0);
+
+        return new StartedProcessData($output->number, $this->noticeOf($watched));
     }
 }

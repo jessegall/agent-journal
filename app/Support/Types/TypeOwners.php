@@ -29,7 +29,8 @@ final readonly class TypeOwners
     public static function of(array $domainNames, ClientDeclarations $declarations): self
     {
         // Core's root namespace, read from one of the types Core publishes.
-        $coreRoot = implode('\\', array_slice(explode('\\', Actor::class), 0, 1)).'\\';
+        $actorNamespace = explode('\\', Actor::class);
+        $coreRoot = $actorNamespace[0].'\\';
         $owners = [$coreRoot => 'core'];
 
         foreach ($domainNames as $namespace => $name) {
@@ -68,7 +69,7 @@ final readonly class TypeOwners
      */
     public function keys(): array
     {
-        $keys = array_values(array_unique([...array_values($this->owners), ...array_values($this->claims), 'shared']));
+        $keys = $this->distinctKeys();
 
         sort($keys);
 
@@ -104,5 +105,13 @@ final readonly class TypeOwners
         }
 
         return $claims;
+    }
+
+    /** @return list<string> */
+    private function distinctKeys(): array
+    {
+        $unique = array_unique([...array_values($this->owners), ...array_values($this->claims), 'shared']);
+
+        return array_values($unique);
     }
 }

@@ -30,19 +30,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
     public function handle(RetryProcessRunCommand $command): Generator
     {
         $lost = ProcessRun::query()->acrossActors()->whereKey($command->runId)->sole();
-        $actor = $command->dispatchedBy();
-
-        if (! $this->administration->isGrantedToCaller() && ! $lost->isByActor($actor)) {
-            throw RetryRefused::ofAnotherActor($lost->id);
-        }
-
-        if ($lost->lifecycle !== LifecycleStatus::Lost) {
-            throw RetryRefused::notLost($lost->id);
-        }
-
-        if (! hash_equals($lost->source_digest, hash('sha256', $command->line))) {
-            throw RetryRefused::otherLine($lost->id);
-        }
+        $this->assertCanRetry($command, $lost);
 
         $result = yield new RecordProcessRunCommand(
             $command->line,
@@ -58,5 +46,22 @@ final readonly class RetryProcessRunHandler implements CommandHandler
         }
 
         return $outcome->runId;
+    }
+
+    private function assertCanRetry(RetryProcessRunCommand $command, ProcessRun $lost): void
+    {
+        $actor = $command->dispatchedBy();
+
+        if (! $this->administration->isGrantedToCaller() && ! $lost->isByActor($actor)) {
+            throw RetryRefused::ofAnotherActor($lost->id);
+        }
+
+        if ($lost->lifecycle !== LifecycleStatus::Lost) {
+            throw RetryRefused::notLost($lost->id);
+        }
+
+        if (! hash_equals($lost->source_digest, hash('sha256', $command->line))) {
+            throw RetryRefused::otherLine($lost->id);
+        }
     }
 }

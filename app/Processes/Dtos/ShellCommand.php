@@ -73,7 +73,10 @@ final class ShellCommand extends Dto
     {
         $unknown = array_filter($this->segments, fn (CommandSegment $segment) => $segment->type === ShellType::Unknown);
 
-        return array_values(array_unique(array_map(fn (CommandSegment $segment) => $segment->program, $unknown)));
+        $programs = array_map(fn (CommandSegment $segment) => $segment->program, $unknown);
+        $unique = array_unique($programs);
+
+        return array_values($unique);
     }
 
     private function hasTestOrBuild(): bool

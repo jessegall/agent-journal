@@ -63,13 +63,7 @@ final class OutputChunk extends JournalModel implements ReadableModel
     public static function create(CapturedChunk $chunk, int $offset, string $storagePath): self
     {
         $outputChunk = new self();
-        $outputChunk->segment_run_id = $chunk->segment->id;
-        $outputChunk->stream = $chunk->stream;
-        $outputChunk->offset = $offset;
-        $outputChunk->length = strlen($chunk->bytes);
-        $outputChunk->checksum = hash('sha256', $chunk->bytes);
-        $outputChunk->captured_at = $chunk->capturedAt;
-        $outputChunk->storage_path = $storagePath;
+        $outputChunk->setCapture($chunk, $offset, $storagePath);
         $outputChunk->save();
 
         return $outputChunk;
@@ -83,6 +77,19 @@ final class OutputChunk extends JournalModel implements ReadableModel
     public function asResource(): OutputChunkResource
     {
         return OutputChunkResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setCapture(CapturedChunk $chunk, int $offset, string $storagePath): void
+    {
+        $this->segment_run_id = $chunk->segment->id;
+        $this->stream = $chunk->stream;
+        $this->offset = $offset;
+        $this->length = strlen($chunk->bytes);
+        $this->checksum = hash('sha256', $chunk->bytes);
+        $this->captured_at = $chunk->capturedAt;
+        $this->storage_path = $storagePath;
     }
 
     // ----------[ Queries ]----------

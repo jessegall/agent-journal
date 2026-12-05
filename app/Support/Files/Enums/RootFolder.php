@@ -26,7 +26,9 @@ enum RootFolder: string
      */
     public static function notPrivate(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $rootFolder) => ! $rootFolder->isPrivate()));
+        $open = array_filter(self::cases(), fn (self $rootFolder) => ! $rootFolder->isPrivate());
+
+        return array_values($open);
     }
 
     public function isPrivate(): bool

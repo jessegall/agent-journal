@@ -52,26 +52,7 @@ final readonly class EvidenceValidator
             return new OutputValidation($problems, ResultOutcome::Unavailable);
         }
 
-        $outcome = $contract->exits->outcomeOf($segment->end_code);
-
-        if ($outcome === Outcome::ExecutionError) {
-            $problems[] = $this->problem(ProblemCode::ExecutionError, "Exit {$segment->end_code} is no declared branch.");
-        } elseif (! $outcome->acceptsClaim($read->claimed)) {
-            $claim = "The output claims {$read->claimed->value} but exit {$segment->end_code} means {$outcome->value}.";
-            $problems[] = $this->problem(ProblemCode::OutcomeConflict, $claim);
-        }
-
-        $empty = $read->records === [];
-
-        if ($empty && $contract->output->isEmptyRefused()) {
-            $problems[] = $this->problem(ProblemCode::OutputMissing, 'The contract does not allow an empty output.');
-        }
-
-        if ($problems !== []) {
-            return new OutputValidation($problems, ResultOutcome::Unavailable);
-        }
-
-        return new OutputValidation([], $this->resultOutcome($empty, $outcome));
+        return $this->validateExit($segment, $read, $contract, $problems);
     }
 
     /**
@@ -128,5 +109,34 @@ final readonly class EvidenceValidator
         }
 
         return ResultOutcome::of($outcome);
+    }
+
+    /** @param list<OutputProblem> $problems */
+    private function validateExit(
+        SegmentRun $segment,
+        ReaderResult $read,
+        VerificationContract $contract,
+        array $problems,
+    ): OutputValidation {
+        $outcome = $contract->exits->outcomeOf($segment->end_code);
+
+        if ($outcome === Outcome::ExecutionError) {
+            $problems[] = $this->problem(ProblemCode::ExecutionError, "Exit {$segment->end_code} is no declared branch.");
+        } elseif (! $outcome->acceptsClaim($read->claimed)) {
+            $claim = "The output claims {$read->claimed->value} but exit {$segment->end_code} means {$outcome->value}.";
+            $problems[] = $this->problem(ProblemCode::OutcomeConflict, $claim);
+        }
+
+        $empty = $read->records === [];
+
+        if ($empty && $contract->output->isEmptyRefused()) {
+            $problems[] = $this->problem(ProblemCode::OutputMissing, 'The contract does not allow an empty output.');
+        }
+
+        if ($problems !== []) {
+            return new OutputValidation($problems, ResultOutcome::Unavailable);
+        }
+
+        return new OutputValidation([], $this->resultOutcome($empty, $outcome));
     }
 }

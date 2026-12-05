@@ -66,13 +66,7 @@ final class ReaderProof extends JournalModel implements ProjectOwned, ReadableMo
         ActorReference $prover,
     ): self {
         $readerProof = new self();
-        $readerProof->project_id = $reader->project_id;
-        $readerProof->shell_request_id = $reader->shell_request_id;
-        $readerProof->reader_revision_id = $reader->id;
-        $readerProof->rule_proposal_revision_id = $declaration->id;
-        $readerProof->proven_branches = ProvenBranch::collect($branches, DataCollection::class);
-        $readerProof->actor_type = $prover->type;
-        $readerProof->actor_id = $prover->id;
+        $readerProof->setProof($reader, $declaration, $branches, $prover);
         $readerProof->save();
 
         return $readerProof;
@@ -98,6 +92,24 @@ final class ReaderProof extends JournalModel implements ProjectOwned, ReadableMo
     private function assertUnedited(): never
     {
         throw RevisionImmutable::proof($this->id);
+    }
+
+    // ----------[ Internals ]----------
+
+    /** @param list<ProvenBranch> $branches */
+    private function setProof(
+        ReaderRevision $reader,
+        RuleProposalRevision $declaration,
+        array $branches,
+        ActorReference $prover,
+    ): void {
+        $this->project_id = $reader->project_id;
+        $this->shell_request_id = $reader->shell_request_id;
+        $this->reader_revision_id = $reader->id;
+        $this->rule_proposal_revision_id = $declaration->id;
+        $this->proven_branches = ProvenBranch::collect($branches, DataCollection::class);
+        $this->actor_type = $prover->type;
+        $this->actor_id = $prover->id;
     }
 
     // ----------[ Scopes ]----------

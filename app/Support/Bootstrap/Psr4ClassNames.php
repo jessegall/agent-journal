@@ -75,7 +75,9 @@ final class Psr4ClassNames
                 continue;
             }
 
-            $class = $namespace.str_replace(DIRECTORY_SEPARATOR, '\\', substr($path, strlen($folder) + 1, -4));
+            $relativeStart = strlen($folder) + 1;
+            $relativeClass = substr($path, $relativeStart, -4);
+            $class = $namespace.str_replace(DIRECTORY_SEPARATOR, '\\', $relativeClass);
 
             if (Reflector::exists($class)) {
                 return $class;

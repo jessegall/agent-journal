@@ -29,15 +29,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         $events = new RunEvents($processRun, $this->recorder);
         $segment = new SegmentKey($command->node, $command->attempt, $command->operation);
         $stored = $events->outputOffset($segment, $command->stream);
-        $bytes = base64_decode($command->bytes, true);
-
-        if ($bytes === false) {
-            throw ChunkRefused::malformed($processRun->id);
-        }
-
-        if ($command->offset > $stored) {
-            throw ChunkRefused::gap($processRun->id, $command->offset, $stored);
-        }
+        $bytes = $this->decodeChunk($command, $processRun, $stored);
 
         // A chunk sent again after a lost acknowledgement overlaps what is held: only its new tail is appended.
         $tail = substr($bytes, $stored - $command->offset);
@@ -47,5 +39,20 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         }
 
         return $stored + strlen($tail);
+    }
+
+    private function decodeChunk(RecordRunChunkCommand $command, ProcessRun $run, int $stored): string
+    {
+        $bytes = base64_decode($command->bytes, true);
+
+        if ($bytes === false) {
+            throw ChunkRefused::malformed($run->id);
+        }
+
+        if ($command->offset > $stored) {
+            throw ChunkRefused::gap($run->id, $command->offset, $stored);
+        }
+
+        return $bytes;
     }
 }

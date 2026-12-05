@@ -46,8 +46,9 @@ final class ExecutionContext extends Dto
 
     public function inScratch(string $root): self
     {
-        $insideScratch = str_starts_with($this->workingFolder, $root.'/')
-            && ! in_array('..', explode('/', $this->workingFolder), true);
+        $prefix = $root.'/';
+        $folders = explode('/', $this->workingFolder);
+        $insideScratch = str_starts_with($this->workingFolder, $prefix) && ! in_array('..', $folders, true);
 
         return clone ($this, [
             'projectRoot' => $root,

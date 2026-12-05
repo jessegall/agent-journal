@@ -156,7 +156,6 @@ final class LexerCursor
     public function readOperator(): bool
     {
         $start = $this->position;
-        $first = $this->source[$start];
         $extended = $this->dialect !== ShellDialect::Sh;
         $digits = strspn($this->source, '0123456789', $start);
         $afterDigits = $this->at($start + $digits);
@@ -170,14 +169,23 @@ final class LexerCursor
             return false;
         }
 
-        if ($first === '(' && $this->at($start + 1) === '(' && $this->isAtCommandStart()) {
+        if ($this->source[$start] === '(' && $this->at($start + 1) === '(' && $this->isAtCommandStart()) {
             $this->readArithmeticCommand($start);
 
             return true;
         }
 
-        foreach ($this->operators($first, $extended) as $text => $type) {
-            if (substr_compare($this->source, $text, $start, strlen($text)) !== 0) {
+        return $this->readNamedOperator($start, $extended);
+    }
+
+    private function readNamedOperator(int $start, bool $isExtended): bool
+    {
+        $first = $this->source[$start];
+
+        foreach ($this->operators($first, $isExtended) as $text => $type) {
+            $length = strlen($text);
+
+            if (substr_compare($this->source, $text, $start, $length) !== 0) {
                 continue;
             }
 
@@ -185,7 +193,7 @@ final class LexerCursor
                 return false;
             }
 
-            $this->position += strlen($text);
+            $this->position += $length;
 
             if ($type === TokenType::Redirect) {
                 $redirect = $text === '&>>' ? RedirectType::Append : RedirectType::Output;

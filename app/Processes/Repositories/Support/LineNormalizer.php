@@ -13,7 +13,8 @@ final readonly class LineNormalizer
 {
     public function normalize(string $line): string
     {
-        $stripped = (string) preg_replace('/\e\[[0-9;]{0,32}m/', '', rtrim($line, "\r"));
+        $trimmed = rtrim($line, "\r");
+        $stripped = (string) preg_replace('/\e\[[0-9;]{0,32}m/', '', $trimmed);
         $carriageReturn = strrpos($stripped, "\r");
 
         if ($carriageReturn === false) {

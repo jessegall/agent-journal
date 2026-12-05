@@ -80,7 +80,9 @@ final class CheckpointBuilder
      */
     public function streamsWithPending(): array
     {
-        return array_keys(array_filter($this->pending, fn (string $bytes) => $bytes !== ''));
+        $pending = array_filter($this->pending, fn (string $bytes) => $bytes !== '');
+
+        return array_keys($pending);
     }
 
     public function build(): ReaderCheckpoint
