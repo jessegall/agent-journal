@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Problems\Contracts;
+namespace App\Inboxes\Contracts;
 
-/** What the Problems console needs from an installed handoff destination. */
+/** An installed destination for asking an agent for help in an inbox. */
 interface ProblemHandoff
 {
     public function isAvailable(): bool;

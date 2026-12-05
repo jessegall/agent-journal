@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -19,6 +20,17 @@ final class StartScriptEditorChatControllerScriptEditorStartPostTest extends Gua
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
+    public function test_the_script_editor_offers_the_installed_panel(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $journal->get('scripts.profile-script', ['profile' => 'agent'])
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('editorPanels', 1)
+                ->reloadOnly('scriptEditorChat', fn (AssertableInertia $loaded) => $loaded
+                    ->has('scriptEditorChat.startAddress')));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

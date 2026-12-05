@@ -128,8 +128,7 @@ final class ProfileScriptPage extends PageObject
     public function with(): array
     {
         return [
-            ...parent::with(),
-            ...$this->children->panelPropertiesOf(self::class),
+            ...$this->propertiesWithPanels(),
             'tests' => $this->live->readOn(PageData::ScriptTests, fn () => $this->tests),
         ];
     }
@@ -137,6 +136,15 @@ final class ProfileScriptPage extends PageObject
     protected function tabTitle(): string
     {
         return $this->title();
+    }
+
+    /** @return array<string, mixed> */
+    private function propertiesWithPanels(): array
+    {
+        $base = parent::with();
+        $panels = $this->children->panelPropertiesOf(self::class);
+
+        return [...$base, ...$panels];
     }
 
     private function draftForm(string $action, string $label, string $route): FormData

@@ -8,6 +8,8 @@ use DeclaredName;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 
+require_once __DIR__.'/../../tools/refactoring/declared-names.php';
+
 final class RouteNamesTest extends TestCase
 {
     public function test_registered_routes_follow_the_project_naming_rules(): void

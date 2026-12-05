@@ -19,7 +19,7 @@ use Tests\Support\Seeding\TestJournal;
  * The owner answers an agent's question in their chat.
  */
 #[TestsRoute('POST', 'chat.reply-to-question')]
-final class AnswerQuestionControllerAnswerPostTest extends GuardedRouteEntryTestCase
+final class AnswerQuestionControllerReplyToQuestionPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {

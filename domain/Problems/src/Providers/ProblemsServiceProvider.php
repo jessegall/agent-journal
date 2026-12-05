@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Providers;
 
 use App\Http\Pages\AppContext\ShellPropsRegistry;
-use Domain\Problems\Contracts\ProblemHandoff;
+use App\Inboxes\Contracts\ProblemHandoff;
 use App\Records\Contracts\RecordProviderRegistration;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Http\Middleware\CheckProblemOwner;

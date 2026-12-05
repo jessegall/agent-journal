@@ -11,6 +11,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
 use Closure;
+use App\Support\WorkerHeartbeat;
 use Illuminate\Process\Factory;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
@@ -96,7 +97,8 @@ final class TurnDispatcherTest extends TestCase
         $processes = $this->app->make(Factory::class);
         $log = $this->app->make(LoggerInterface::class);
         $settings = $this->app->make(TurnDispatchSettings::class);
-        $dispatcher = new TurnDispatcher($commands, $processes, $log, $sleeper, $clock, $settings);
+        $heartbeat = $this->app->make(WorkerHeartbeat::class);
+        $dispatcher = new TurnDispatcher($commands, $processes, $log, $sleeper, $clock, $settings, $heartbeat);
 
         return $dispatcher;
     }

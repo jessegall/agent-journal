@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Hooks;
 
 use App\Drivers\Codex\CodexAdapter;
+use App\Drivers\Codex\CodexDriver;
+use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Support\Files\Enums\RootFolder;
 use Tests\Support\CommitsHookRecords;
@@ -26,6 +28,17 @@ final class CodexAdapterSessionStartTest extends TestCase
     protected const array TABLES = ['agent_stacks', 'hook_calls', 'messages', 'activity_entries', 'skill_generations', 'skill_reads'];
 
     private const string ROUTE = 'hooks.reply';
+
+    public function test_the_driver_launches_a_helper_with_the_boost_server(): void
+    {
+        $driver = $this->app->make(CodexDriver::class);
+        $run = new AgentRun('gpt-6.2-sol', 'medium', 'Read the docs', 'codex', 'agent', false, 'session');
+
+        $command = $driver->command($run);
+
+        $this->assertContains('mcp_servers.laravel-boost.url="http://journal:54700/agent/mcp/boost"', $command);
+        $this->assertContains('mcp_servers.laravel-boost.bearer_token_env_var="JOURNAL_TOKEN"', $command);
+    }
 
     public function test_the_recorded_call_is_replied_to_and_recorded(): void
     {

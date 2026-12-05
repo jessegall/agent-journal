@@ -246,6 +246,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $this->raise(new ProcessRunSpawned($this->id));
     }
 
+    /** Records when the supervisor last reported the run alive. */
     public function recordHeartbeat(): void
     {
         $this->heartbeat_at = CarbonImmutable::now();

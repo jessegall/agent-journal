@@ -30,6 +30,10 @@ final readonly class SwallowedFailureScan implements FileScan
 
     public function resultsIn(ParsedFile $file): array
     {
+        if (stripos($file->code, 'catch') === false) {
+            return [];
+        }
+
         $findings = [];
         $catches = new NodeFinder()->findInstanceOf($file->statements, Stmt\Catch_::class);
 

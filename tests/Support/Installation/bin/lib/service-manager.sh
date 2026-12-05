@@ -1,5 +1,5 @@
 #!/bin/sh
-# The manager stand-ins record zero-delimited argument vectors, UID and status.
+# The manager mocks record zero-delimited argument vectors, UID and status.
 
 record_arguments() {
     local manager=$1

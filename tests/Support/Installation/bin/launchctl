@@ -1,7 +1,7 @@
 #!/bin/sh
-# A launchd user agent stand-in.
+# A launchd user agent mock.
 set -eu
-. "$(dirname "$0")/service-manager.sh"
+. "$(dirname "$0")/lib/service-manager.sh"
 
 main() {
     printf '%s\n' "$*" >> "$STAND_IN/launchctl-calls.log"

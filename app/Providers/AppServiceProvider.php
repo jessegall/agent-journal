@@ -62,21 +62,21 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
+    public function boot(WorkerHeartbeat $heartbeat): void
     {
         $this->configureDefaults();
         $this->refuseDestructiveCommandsOutsideTestDatabases();
         $this->enforceMorphAliases();
         $this->registerAgentTabs();
-        $this->registerWorkerHeartbeats();
+        $this->registerWorkerHeartbeats($heartbeat);
         $this->app->make(HomeSourceRegistry::class)->add(AgentsHomeSource::class);
     }
 
-    private function registerWorkerHeartbeats(): void
+    private function registerWorkerHeartbeats(WorkerHeartbeat $heartbeat): void
     {
-        Event::listen(Looping::class, WorkerHeartbeat::record(...));
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->call(WorkerHeartbeat::record(...))->name('worker-heartbeat')->everyMinute();
+        Event::listen(Looping::class, $heartbeat->record(...));
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) use ($heartbeat): void {
+            $schedule->call($heartbeat->record(...))->name('worker-heartbeat')->everyMinute();
         });
     }
 

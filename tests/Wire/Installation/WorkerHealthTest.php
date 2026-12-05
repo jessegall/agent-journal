@@ -42,7 +42,7 @@ final class WorkerHealthTest extends TestCase
             $probe = array_slice($service['healthcheck']['test'], 1);
             $environment = ['JOURNAL_WORKER_HEARTBEAT' => $heartbeat];
 
-            $this->assertSame('/run/journal-worker/heartbeat', $service['environment']['JOURNAL_WORKER_HEARTBEAT']);
+            $this->assertSame('/tmp/journal-worker/heartbeat', $service['environment']['JOURNAL_WORKER_HEARTBEAT']);
             $this->assertFalse($this->runProbe($name, $probe, $environment));
             touch($heartbeat);
             $this->assertTrue($this->runProbe($name, $probe, $environment));

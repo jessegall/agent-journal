@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Installation;
 
 use Illuminate\Support\Facades\File;
+use RuntimeException;
 use Symfony\Component\Process\Process;
 
 final readonly class MockHostSupervisor
@@ -22,8 +23,9 @@ final readonly class MockHostSupervisor
         $this->generation = $instance.'/policy/first';
         $this->makePrivateFolders($instance);
         $this->installScripts();
+        $this->installMocks();
         $this->writeReservation($instance);
-        $this->configureStandIns($instance);
+        $this->configureMocks($instance);
     }
 
     public function register(string $manager): Process
@@ -38,7 +40,9 @@ final readonly class MockHostSupervisor
     {
         $run = $this->command('register.sh', 'foreground');
         $run->start();
-        $run->waitUntil(fn (string $type, string $text) => $type === Process::OUT && trim($text) !== '');
+        if (! $run->waitUntil(fn (string $type, string $text) => $type === Process::OUT && trim($text) !== '')) {
+            throw new RuntimeException($run->getErrorOutput());
+        }
 
         return $run;
     }
@@ -53,7 +57,7 @@ final readonly class MockHostSupervisor
 
     public function useManager(string $manager): void
     {
-        $this->writePrivate($this->instance().'/manager', __DIR__.'/bin/'.$manager);
+        $this->writePrivate($this->instance().'/manager', $this->home.'/bin/'.$manager);
     }
 
     public function stage(string $stage): void
@@ -66,7 +70,7 @@ final readonly class MockHostSupervisor
         return trim(File::get($this->instance().'/state/'.$name));
     }
 
-    public function setStandIn(string $name, string $value = ''): void
+    public function setMockFile(string $name, string $value = ''): void
     {
         File::put($this->docker->folder.'/'.$name, $value);
     }
@@ -92,16 +96,35 @@ final readonly class MockHostSupervisor
 
     private function installScripts(): void
     {
-        foreach (File::files(base_path('scripts/supervisor')) as $file) {
-            $destination = $this->generation.'/'.$file->getFilename();
+        $source = base_path('scripts/supervisor');
+
+        foreach (File::allFiles($source) as $file) {
+            $destination = $this->generation.'/'.$file->getRelativePathname();
             File::copy($file->getPathname(), $destination);
             chmod($destination, $file->getExtension() === 'sh' ? 0700 : 0600);
         }
     }
 
+    private function installMocks(): void
+    {
+        foreach (['engine', 'loginctl', 'systemctl', 'launchctl', 'lib/service-manager.sh'] as $name) {
+            $destination = $this->home.'/bin/'.$name;
+            File::copy(__DIR__.'/bin/'.$name, $destination);
+            chmod($destination, 0700);
+        }
+    }
+
     private function makePrivateFolders(string $instance): void
     {
-        foreach ([$this->reservation, $this->generation, $instance.'/state', $instance.'/docker-config'] as $directory) {
+        $folders = [
+            $this->reservation,
+            $this->generation.'/lib',
+            $instance.'/state',
+            $instance.'/docker-config',
+            $this->home.'/bin/lib',
+        ];
+
+        foreach ($folders as $directory) {
             File::makeDirectory($directory, 0700, true);
         }
     }
@@ -118,18 +141,18 @@ final readonly class MockHostSupervisor
         $this->writePrivate($instance.'/state/stage', 'ready');
     }
 
-    private function configureStandIns(string $instance): void
+    private function configureMocks(string $instance): void
     {
         $this->writePrivate($instance.'/home', $this->home);
         $this->writePrivate($instance.'/linger', 'yes');
-        $this->writePrivate($instance.'/login-manager', __DIR__.'/bin/loginctl');
-        $this->writePrivate($instance.'/docker', __DIR__.'/bin/docker');
+        $this->writePrivate($instance.'/login-manager', $this->home.'/bin/loginctl');
+        $this->writePrivate($instance.'/docker', $this->home.'/bin/engine');
         $this->writePrivate($instance.'/endpoint', 'unix:///run/mock/docker.sock');
-        $this->writePrivate($instance.'/docker-config/stand-in', $this->docker->folder);
-        $this->setStandIn('engine-id', "enrolled-engine\n");
-        $this->setStandIn('supervisor-manager');
-        $this->setStandIn('supervisor-executable', $this->generation.'/run.sh');
-        $this->setStandIn('supervisor-reservation', $this->reservation);
+        $this->writePrivate($instance.'/docker-config/mock-folder', $this->docker->folder);
+        $this->setMockFile('engine-id', "enrolled-engine\n");
+        $this->setMockFile('supervisor-manager');
+        $this->setMockFile('supervisor-executable', $this->generation.'/run.sh');
+        $this->setMockFile('supervisor-reservation', $this->reservation);
     }
 
     private function instance(): string

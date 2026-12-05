@@ -168,7 +168,7 @@ final readonly class AgentList
         ): AgentOptionData {
             $record = $byAgent[$agent->agentId];
 
-            $unreadCount = $record->inboxId === null ? 0 : Option::fromArraysValue($unread, $record->inboxId)->getOrElse(0);
+            $unreadCount = $this->unreadCount($unread, $record->inboxId);
             $lastActiveAt = $this->lastActiveAt($record);
             $waitsOnYou = $record->inboxId !== null && in_array($record->inboxId, $waiting, true);
 
@@ -180,7 +180,11 @@ final readonly class AgentList
             );
 
             $settings = $restarts[$agent->agentId]->settings ?? null;
-            $pending = $settings === null ? [] : array_values($settings->all());
+            $pending = [];
+
+            if ($settings !== null) {
+                $pending = array_values($settings->all());
+            }
 
             return AgentOptionData::fromAgentOption(
                 $agent,
@@ -191,6 +195,16 @@ final readonly class AgentList
                 $pending,
             );
         }, $agents);
+    }
+
+    /** @param array<string, int> $unread */
+    private function unreadCount(array $unread, string|null $inboxId): int
+    {
+        if ($inboxId === null) {
+            return 0;
+        }
+
+        return Option::fromArraysValue($unread, $inboxId)->getOrElse(0);
     }
 
     /**

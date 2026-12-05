@@ -308,6 +308,10 @@ function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $all
     }
 
     $nameWords = wordsOf($declared->name);
+    if (! array_any($nameWords, fn (string $word) => isset($forbidden[$word]))) {
+        return null;
+    }
+
     $ownerName = (string) preg_replace('/^.*\\\\/', '', $declared->owner);
     $nameOwner = (string) preg_replace('/::.*$/', '', $declared->name);
     $fileName = pathinfo((string) preg_replace('/:\d+$/', '', $declared->location), PATHINFO_FILENAME);
@@ -338,9 +342,13 @@ function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $all
  */
 function betterVerbFault(DeclaredName $declared, array $betterVerbs): string|null
 {
+    if ($declared->role !== 'action') {
+        return null;
+    }
+
     $first = firstWordOf($declared->name);
 
-    if ($declared->role === 'action' && isset($betterVerbs[$first])) {
+    if (isset($betterVerbs[$first])) {
         return "its verb {$first}: {$betterVerbs[$first]}";
     }
 
@@ -366,6 +374,10 @@ function purposeFault(DeclaredName $declared, array $verbs, array $nouns): strin
     }
 
     foreach ($words as $at => $word) {
+        if ($word !== 'to' || $at === 0) {
+            continue;
+        }
+
         $before = $words[$at - 1] ?? '';
         $isState = preg_match('/(ed|ing)$/', $before) === 1;
         $isInterrogative = in_array($before, INTERROGATIVE_WORDS, true);
@@ -378,7 +390,7 @@ function purposeFault(DeclaredName $declared, array $verbs, array $nouns): strin
         // "from a to b" names a mapping between two values (fromRecordToType), not a purpose.
         $isMapping = in_array('from', array_slice($words, 0, $at), true);
 
-        if ($word === 'to' && $at > 0 && ! $isState && ! $isInterrogative && ! $isVerbPhrase && ! $isMapping && isset($words[$at + 1], $verbs[$words[$at + 1]])) {
+        if (! $isState && ! $isInterrogative && ! $isVerbPhrase && ! $isMapping && isset($words[$at + 1], $verbs[$words[$at + 1]])) {
             return "named for what will be done with it ({$words[$at - 1]} to {$words[$at + 1]}): name what it is, "
                 .'a pending, active or waiting one, or its plain noun';
         }
@@ -496,6 +508,10 @@ function stateFault(DeclaredName $declared, array $happenings): string|null
  */
 function resolverFault(DeclaredName $declared): string|null
 {
+    if (! str_ends_with($declared->name, 'Resolver')) {
+        return null;
+    }
+
     $first = firstWordOf($declared->name);
     $stateWords = [
         'shown',
@@ -506,7 +522,7 @@ function resolverFault(DeclaredName $declared): string|null
         'selected',
     ];
 
-    if (str_ends_with($declared->name, 'Resolver') && in_array($first, $stateWords, true)) {
+    if (in_array($first, $stateWords, true)) {
         return "a resolver is named for the value it resolves, not for a state of the page ({$first})";
     }
 
@@ -524,11 +540,19 @@ function resolverFault(DeclaredName $declared): string|null
  */
 function participleOrderFault(DeclaredName $declared, array $verbs, array $nouns, array $happenings): string|null
 {
+    if ($declared->role !== 'action' || preg_match('/(^|::)test/i', $declared->name) === 1) {
+        return null;
+    }
+
     $words = wordsOf($declared->name);
     [$verb, $participle] = [
         $words[0] ?? '',
         $words[1] ?? '',
     ];
+    if (! isset($verbs[$verb]) || ! isParticiple($participle, $verbs)) {
+        return null;
+    }
+
     // a role word at the end (NotifyStoppedHandler) belongs to the class, not to the happening
     $happenedTo = array_slice($words, 2);
 
@@ -541,21 +565,23 @@ function participleOrderFault(DeclaredName $declared, array $verbs, array $nouns
     $last = (string) array_last($happenedTo);
     $isHappeningLast = isParticiple($last, $verbs) || preg_match('/(tion|sion|ment|ance|ence|ure|change)$/', $last) === 1;
 
-    $endsAnEvent = array_any(array_keys($happenings), fn (string $event) => str_ends_with($event, " {$participle}"));
+    if ($happenedTo === [] || $isHappeningLast) {
+        return null;
+    }
 
-    if ($happenedTo === [] || $isHappeningLast || (isset($nouns[$participle]) && ! $endsAnEvent)) {
+    if (isset($nouns[$participle])
+        && ! array_any(array_keys($happenings), fn (string $event) => str_ends_with($event, " {$participle}"))) {
         return null;
     }
 
     // a participle before its noun says which one (restart changed mounts) unless the name notifies of a happening: its
     // verb notifies someone (notify, announce), or the noun with its participle is an event of the code (BookShelved)
-    $isAction = $declared->role === 'action' && preg_match('/(^|::)test/i', $declared->name) !== 1;
     $isHappening = in_array($verb, TELLING_VERBS, true) || isset($happenings[implode(' ', [
         ...$happenedTo,
         $participle,
     ])]);
 
-    if (! $isAction || ! isset($verbs[$verb]) || $happenedTo === [] || ! isParticiple($participle, $verbs) || ! $isHappening) {
+    if (! $isHappening) {
         return null;
     }
 
@@ -604,11 +630,14 @@ function isParticiple(string $word, array $verbs): bool
  */
 function commandMoodFault(DeclaredName $declared, array $verbs): string|null
 {
+    if ($declared->role !== 'action' || ! in_array($declared->declarationType, ['method', 'function'], true)) {
+        return null;
+    }
+
     $first = firstWordOf($declared->name);
-    $isCommand = $declared->role === 'action' && in_array($declared->declarationType, ['method', 'function'], true);
     $stem = in_array($first, QUESTION_WORDS, true) ? null : stemOfThirdPerson($first, $verbs);
 
-    if ($isCommand && $stem !== null) {
+    if ($stem !== null) {
         return "a command is imperative: {$stem}, not {$first}";
     }
 
@@ -624,6 +653,10 @@ function commandMoodFault(DeclaredName $declared, array $verbs): string|null
  */
 function questionFault(DeclaredName $declared, array $verbs): string|null
 {
+    if ($declared->role !== 'question') {
+        return null;
+    }
+
     $first = firstWordOf($declared->name);
 
     $isThirdPerson = stemOfThirdPerson($first, $verbs) !== null || preg_match('/[^s]s$/', $first) === 1;
@@ -632,7 +665,7 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
     // boolean() reads a value as a boolean, as string() and integer() read their own types: a typed accessor.
     $isTypedAccessor = $declared->declarationType === 'method' && wordsOf($declared->name) === ['boolean'];
 
-    if ($declared->role !== 'question' || in_array($first, QUESTION_WORDS, true) || $isThirdPerson || $isCommand || $isTypedAccessor) {
+    if (in_array($first, QUESTION_WORDS, true) || $isThirdPerson || $isCommand || $isTypedAccessor) {
         return null;
     }
 
@@ -645,11 +678,14 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
  */
 function bareWordFault(DeclaredName $declared): string|null
 {
+    if (! in_array($declared->declarationType, ['variable', 'parameter', 'property'], true)) {
+        return null;
+    }
+
     $bareWords = ['by' => 'name who it is, such as dispatcher'];
-    $isValue = in_array($declared->declarationType, ['variable', 'parameter', 'property'], true);
     $word = strtolower(ltrim((string) preg_replace('/^.*::/', '', $declared->name), '$'));
 
-    if ($isValue && isset($bareWords[$word])) {
+    if (isset($bareWords[$word])) {
         return "is only the word {$word}: {$bareWords[$word]}";
     }
 
@@ -662,12 +698,15 @@ function bareWordFault(DeclaredName $declared): string|null
  */
 function getterFault(DeclaredName $declared): string|null
 {
-    $words = wordsOf($declared->name);
     $isFunction = in_array($declared->declarationType, ['method', 'function'], true);
 
-    $isSameName = $declared->role !== 'override';
+    if (! $isFunction || $declared->role === 'override') {
+        return null;
+    }
 
-    if ($isSameName && $isFunction && count($words) > 1 && $words[0] === 'get') {
+    $words = wordsOf($declared->name);
+
+    if (count($words) > 1 && $words[0] === 'get') {
         return 'named for its answer, never get first';
     }
 
@@ -683,12 +722,17 @@ function getterFault(DeclaredName $declared): string|null
  */
 function shellFunctionFault(DeclaredName $declared, array $verbs, array $nouns): string|null
 {
-    $first = firstWordOf($declared->name);
     $isShellFunction = $declared->declarationType === 'function' && str_contains($declared->location, '.sh');
+
+    if (! $isShellFunction || $declared->name === 'main') {
+        return null;
+    }
+
+    $first = firstWordOf($declared->name);
     $isVerb = isset($verbs[$first]) || in_array($first, QUESTION_WORDS, true);
     $isNoun = isset($nouns[$first]) || isset($nouns[rtrim($first, 's')]) || preg_match('/(ed|ing)$/', $first) === 1;
 
-    if (! $isShellFunction || $declared->name === 'main' || $isVerb || ! $isNoun) {
+    if ($isVerb || ! $isNoun) {
         return null;
     }
 

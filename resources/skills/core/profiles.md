@@ -23,4 +23,4 @@ Check in order and stop at the first yes.
 
 1. Does the job require a helper to change files? Choose an available writing-helper profile.
 2. Is the job a review or investigation? Choose an available read-only helper profile.
-3. Is there no suitable profile? Tell the person requesting the work what is missing.
+3. Is there no suitable profile? Tell the user or agent who requested the work what is missing.

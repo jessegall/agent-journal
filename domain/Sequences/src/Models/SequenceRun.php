@@ -88,9 +88,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
      */
     public static function create(string $name, array $steps): self
     {
-        if (! self::hasInstructions($steps)) {
-            throw SequenceRunInvalid::steps();
-        }
+        self::assertInstructions($steps);
 
         $run = new self();
         $run->name = $name;
@@ -121,17 +119,26 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
      */
     public function advance(): void
     {
-        $this->currentStep();
-        $ended = $this->current_step;
+        $ended = $this->stepNumber();
+        $next = $ended + 1;
+        $isLast = $ended === count($this->steps);
 
-        if ($ended === count($this->steps)) {
+        if ($isLast) {
             $this->finish();
+        } else {
+            $this->moveTo($next);
+        }
+
+        $follower = $this->owningActor();
+        $this->raise(new SequenceStepEnded($this->id, $follower, $ended));
+
+        if ($isLast) {
+            $this->raise(new SequenceEnded($this->id, $follower, $this->status));
 
             return;
         }
 
-        $next = $ended + 1;
-        $this->moveTo($next);
+        $this->raise(new SequenceStepReached($this->id, $follower, $next));
     }
 
     /**
@@ -162,24 +169,65 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
         return self::resolveStepAt($this->steps, $this->current_step);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Sequence, $this>
+     */
+    public function sequence(): BelongsTo
+    {
+        return $this->belongsTo(Sequence::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @param  array<array-key, mixed>  $steps
+     * @phpstan-assert non-empty-list<string> $steps
+     */
+    private static function assertInstructions(array $steps): void
+    {
+        if (! self::hasInstructions($steps)) {
+            throw SequenceRunInvalid::steps();
+        }
+    }
+
+    /** @param array<array-key, mixed> $steps */
+    private static function assertStepExists(array $steps, int $position): void
+    {
+        if (! array_is_list($steps) || $position < 1 || $position > count($steps)) {
+            throw SequenceRunInvalid::step($position);
+        }
+    }
+
+    /** @phpstan-assert string $instruction */
+    private static function assertInstruction(mixed $instruction, int $position): void
+    {
+        if (! self::isInstruction($instruction)) {
+            throw SequenceRunInvalid::step($position);
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    private function stepNumber(): int
+    {
+        $this->currentStep();
+
+        return $this->current_step;
+    }
 
     private function finish(): void
     {
         $this->status = SequenceRunStatus::Finished;
         $this->saveAndAssert();
-        $this->raise(new SequenceStepEnded($this->id, $this->owningActor(), $this->current_step));
-        $this->raise(new SequenceEnded($this->id, $this->owningActor(), $this->status));
     }
 
     private function moveTo(int $next): void
     {
         self::resolveStepAt($this->steps, $next);
-        $ended = $this->current_step;
         $this->current_step = $next;
         $this->saveAndAssert();
-        $this->raise(new SequenceStepEnded($this->id, $this->owningActor(), $ended));
-        $this->raise(new SequenceStepReached($this->id, $this->owningActor(), $next));
     }
 
     /**
@@ -207,15 +255,9 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
      */
     public static function resolveStepAt(array $steps, int $position): string
     {
-        if (! array_is_list($steps) || $position < 1 || $position > count($steps)) {
-            throw SequenceRunInvalid::step($position);
-        }
-
+        self::assertStepExists($steps, $position);
         $instruction = $steps[$position - 1];
-
-        if (! self::isInstruction($instruction)) {
-            throw SequenceRunInvalid::step($position);
-        }
+        self::assertInstruction($instruction, $position);
 
         return $instruction;
     }
@@ -236,14 +278,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
             ->get();
 
         return array_values($runs->map(fn (self $run) => $run->owningActor())->all());
-    }
-
-    /**
-     * @return BelongsTo<Sequence, $this>
-     */
-    public function sequence(): BelongsTo
-    {
-        return $this->belongsTo(Sequence::class);
     }
 
     /**
