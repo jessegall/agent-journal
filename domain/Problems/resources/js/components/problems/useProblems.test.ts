@@ -35,9 +35,6 @@ vi.mock("@shared/protectedView", () => ({
 }));
 
 vi.mock("@shared/liveConnection", () => ({ liveGeneration: ref(0) }));
-vi.mock("@shared/usePageChanges", () => ({
-    appliedReadGeneration: ref(0),
-}));
 vi.mock("@shared/pageActions", () => ({ sendPageAction: vi.fn() }));
 vi.mock("@shared/requestId", () => {
     let next = 0;

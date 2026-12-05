@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
+use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallsData;
 use App\Http\Pages\Attributes\Resolver;
 use Domain\Chat\Http\Layouts\Chat\ChatChildPageLayout;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentToolCallsResolver;
+use Domain\Chat\Http\Pages\Chat\Resolvers\ToolCallResolver;
+use Inertia\OptionalProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,6 +23,12 @@ final class ChatActivityPage extends ChatChildPageLayout
 
     #[Resolver(AgentToolCallsResolver::class)]
     public AgentToolCallsData $activity;
+
+    /**
+     * The tool call a line opens, read only by the reload that opens it.
+     */
+    #[Resolver(ToolCallResolver::class)]
+    public OptionalProp|AgentToolCallDetailData $toolCall;
 
     public static function key(): string
     {

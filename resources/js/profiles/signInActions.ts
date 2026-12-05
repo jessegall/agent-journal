@@ -1,7 +1,6 @@
 import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
 import { cancelSignIn, signInAgain, startSignIn, submitCode } from "@generated/routes/accounts";
 import { router, useForm, usePage } from "@inertiajs/vue3";
-import { formSendingHooks } from "@shared/usePageChanges";
 import type { Ref } from "vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { isLiveStatus, readChallenge, readReceipt } from "./signIn";
@@ -178,18 +177,14 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      * The visit options of a start under its key: a reply that never comes reconnects through the receipt.
      */
     function startOptions(key: string, target: ReceiptTarget) {
-        const sending = formSendingHooks();
         let isReplied = false;
 
         return {
             ...keepWizard,
             headers: { "Idempotency-Key": key },
-            ...sending,
             onSuccess: () => (isReplied = true),
             onError: () => (isReplied = true),
             onFinish: () => {
-                sending.onFinish();
-
                 if (!isReplied && lastStart?.key === key) {
                     isReconnecting.value = true;
                     void reconnect(key, target);
@@ -226,7 +221,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      * Sends the code from the provider's page, or the token or key, that the attempt waits for.
      */
     function send(attemptId: string): void {
-        const sending = formSendingHooks();
         let isReplied = false;
         isReplyLost.value = false;
 
@@ -234,7 +228,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
         reply.submit(submitCode({ attempt: attemptId }), {
             ...keepWizard,
             headers: { "Idempotency-Key": crypto.randomUUID() },
-            ...sending,
             onSuccess: () => {
                 isReplied = true;
                 reply.reset();
@@ -244,8 +237,6 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
                 reply.reset("code");
             },
             onFinish: () => {
-                sending.onFinish();
-
                 if (!isReplied) {
                     reply.reset("code");
                     isReplyLost.value = true;
@@ -260,18 +251,15 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>, acco
      * acknowledged, and a refused or lost reply keeps the attempt as it was.
      */
     function cancel(attemptId: string, settled: (isCancelled: boolean) => void = () => {}): void {
-        const sending = formSendingHooks();
         let isCancelled = false;
 
         cancelling.submit(cancelSignIn({ attempt: attemptId }), {
             ...keepWizard,
-            ...sending,
             onSuccess: () => {
                 isCancelled = true;
                 forget();
             },
             onFinish: () => {
-                sending.onFinish();
                 settled(isCancelled);
             },
         });

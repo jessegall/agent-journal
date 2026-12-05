@@ -6,19 +6,17 @@ type Options = Record<string, unknown> & {
 };
 
 const visits: Array<{ url: string; options: Options }> = [];
-const sending = { onStart: vi.fn(), onFinish: vi.fn() };
 
 vi.mock("@inertiajs/vue3", () => ({
     router: {
         visit: (url: string, options: Options) => visits.push({ url, options }),
     },
 }));
-vi.mock("@shared/usePageChanges", () => ({ formSendingHooks: () => sending }));
 
 const { sendPageAction } = await import("@shared/pageActions");
 
 describe("sendPageAction", () => {
-    it("sends by the route method, reloads only the props named, keeps the scroll and the state, and holds page reads while out", () => {
+    it("sends by the route method, reloads only the props named, keeps the scroll and the state, and passes its own start and finish on", () => {
         const ownStart = vi.fn();
         const ownFinish = vi.fn();
 
@@ -39,8 +37,6 @@ describe("sendPageAction", () => {
             preserveScroll: true,
             preserveState: true,
         });
-        expect(sending.onStart).toHaveBeenCalledOnce();
-        expect(sending.onFinish).toHaveBeenCalledOnce();
         expect(ownStart).toHaveBeenCalledOnce();
         expect(ownFinish).toHaveBeenCalledOnce();
     });

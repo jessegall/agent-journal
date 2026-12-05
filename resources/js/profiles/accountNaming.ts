@@ -1,7 +1,6 @@
 import { rename } from "@generated/routes/accounts";
 import type { ListPageLayoutData } from "@shared/CoreTypes";
 import { useForm } from "@inertiajs/vue3";
-import { formSendingHooks } from "@shared/usePageChanges";
 import { computed, ref, watch } from "vue";
 
 /**
@@ -74,7 +73,6 @@ export function useAccountNaming(account: () => { id: string; label: string; nam
                     window.setTimeout(() => (saved.value = false), SAVED_MILLISECONDS);
                     onSaved();
                 },
-                ...formSendingHooks(),
             });
     }
 

@@ -6,17 +6,19 @@ import InlineLoading from "@components/feedback/InlineLoading.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { milliseconds, timeOfDayToTheSecond } from "@shared/format";
-import { load, LoaderCancelled, webAgentToolCall } from "@shared/loaders";
 import type { AgentToolCallDetailData, AgentToolCallListItemData } from "@shared/CoreTypes";
 import { computed, ref } from "vue";
 import JsonView from "@components/Text/JsonView.vue";
 
 /**
  * One line of the tool call log, 34 px high: the tool, a refusal's code, how long the call took and when. Opening it
- * reads the call once and shows the arguments sent and the answer as highlighted JSON; a tool name too long for the
- * line shows whole at the top.
+ * reads the call once, through the read its host gives, and shows the arguments sent and the answer as highlighted JSON;
+ * a tool name too long for the line shows whole at the top.
  */
-const props = defineProps<{ agentId: string; call: AgentToolCallListItemData }>();
+const props = defineProps<{
+    call: AgentToolCallListItemData;
+    readCall: (callId: string) => Promise<AgentToolCallDetailData>;
+}>();
 
 // A name longer than this is cut off on the line, so it shows whole in the opened detail.
 const LONGEST_NAME_ON_THE_LINE = 34;
@@ -35,11 +37,9 @@ function toggle(): void {
 
     if (!isOpen.value || detail.value !== "reading") return;
 
-    load(webAgentToolCall, { agentId: props.agentId, callId: props.call.id }).then(
-        (reply) => (detail.value = reply.status === "ok" ? reply.value : "unreadable"),
-        (error: Error) => {
-            if (!(error instanceof LoaderCancelled)) detail.value = "unreadable";
-        },
+    props.readCall(props.call.id).then(
+        (read) => (detail.value = read),
+        () => (detail.value = "unreadable"),
     );
 }
 </script>

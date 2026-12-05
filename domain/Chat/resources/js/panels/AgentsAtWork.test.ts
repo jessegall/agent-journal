@@ -5,7 +5,7 @@ import { reactive } from "vue";
 import type { SessionActivityStatus } from "@shared/CoreTypes";
 import type { SubagentData } from "@generated/types/chat";
 
-const props = reactive({ chat: 0 });
+const props = reactive<{ subagents: { children: SubagentData[] } }>({ subagents: { children: [] } });
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     usePage: () => ({ props }),
@@ -92,28 +92,26 @@ describe("AgentsAtWork", () => {
 });
 
 describe("AgentsAtWorkButton", () => {
-    it("hides while the agent dispatched none and shows how many children it has otherwise", async () => {
-        children = [];
-        const hidden = mount(AgentsAtWorkButton, { props: { agentId: "lead" } });
-        await flushPromises();
-        children = [child("reader", "Reader", "working", "Working")];
-        const shown = mount(AgentsAtWorkButton, { props: { agentId: "lead" } });
-        await flushPromises();
+    it("hides while the chat's agent dispatched none and shows how many children it has otherwise", async () => {
+        props.subagents = { children: [] };
+        const isHiddenShown = mount(AgentsAtWorkButton).find("[data-agents-at-work-button]").exists();
+        props.subagents = { children: [child("reader", "Reader", "working", "Working")] };
+        const shown = mount(AgentsAtWorkButton);
 
-        expect([
-            hidden.find("[data-agents-at-work-button]").exists(),
-            shown.get("[data-agents-at-work-button]").text(),
-        ]).toEqual([false, "Subagents · 1"]);
+        expect(isHiddenShown).toBe(false);
+        expect(shown.get("[data-agents-at-work-button]").text()).toBe("Subagents · 1");
     });
 
-    it("appears once a child is dispatched after the chat opened", async () => {
-        children = [];
-        const button = mount(AgentsAtWorkButton, { props: { agentId: "lead" } });
-        await flushPromises();
-        children = [child("reader", "Reader", "working", "Working")];
-        props.chat++;
+    it("appears once the page's live subagents name a child, reading nothing of its own", async () => {
+        props.subagents = { children: [] };
+        reads.length = 0;
+        const button = mount(AgentsAtWorkButton);
+        expect(button.find("[data-agents-at-work-button]").exists()).toBe(false);
+
+        props.subagents = { children: [child("reader", "Reader", "working", "Working")] };
         await flushPromises();
 
         expect(button.get("[data-agents-at-work-button]").text()).toBe("Subagents · 1");
+        expect(reads).toEqual([]);
     });
 });

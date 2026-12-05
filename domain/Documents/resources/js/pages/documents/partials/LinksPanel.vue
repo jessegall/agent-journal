@@ -6,7 +6,6 @@ import type { RecordCard } from "@shared/CoreTypes";
 import Button from "@components/button/Button.vue";
 import { addLink, removeLink } from "@shared/linkRoutes";
 import FormErrors from "@components/form/FormErrors.vue";
-import { formSendingHooks } from "@shared/usePageChanges";
 
 /**
  * The records this one is linked to that you may see, each opening its own page, and the picker that links another
@@ -20,7 +19,6 @@ function add(): void {
     form.post(addLink.url(), {
         preserveScroll: true,
         onSuccess: () => form.reset("target"),
-        ...formSendingHooks(),
     });
 }
 

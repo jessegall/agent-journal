@@ -4,7 +4,6 @@ import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
 import { useHostKey } from "@shared/hostKey";
-import { formSendingHooks } from "@shared/usePageChanges";
 import { start as startRoute } from "@generated/routes/plans";
 import type { StartPlanData } from "@generated/types/plans";
 
@@ -31,7 +30,6 @@ function submit(): void {
     }
 
     form.submit(startRoute({ plan: props.start.planNumber }), {
-        ...formSendingHooks(),
         only: refresh,
         preserveState: true,
         preserveScroll: true,

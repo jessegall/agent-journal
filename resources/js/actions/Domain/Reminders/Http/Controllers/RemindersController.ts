@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Reminders\Http\Controllers\RemindersController::__invoke
-* @see domain/Reminders/src/Http/Controllers/RemindersController.php:14
+* @see domain/Reminders/src/Http/Controllers/RemindersController.php:16
 * @route '/reminders'
 */
 const RemindersController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ RemindersController.definition = {
 
 /**
 * @see \Domain\Reminders\Http\Controllers\RemindersController::__invoke
-* @see domain/Reminders/src/Http/Controllers/RemindersController.php:14
+* @see domain/Reminders/src/Http/Controllers/RemindersController.php:16
 * @route '/reminders'
 */
 RemindersController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RemindersController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Reminders\Http\Controllers\RemindersController::__invoke
-* @see domain/Reminders/src/Http/Controllers/RemindersController.php:14
+* @see domain/Reminders/src/Http/Controllers/RemindersController.php:16
 * @route '/reminders'
 */
 RemindersController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ RemindersController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> 
 
 /**
 * @see \Domain\Reminders\Http\Controllers\RemindersController::__invoke
-* @see domain/Reminders/src/Http/Controllers/RemindersController.php:14
+* @see domain/Reminders/src/Http/Controllers/RemindersController.php:16
 * @route '/reminders'
 */
 RemindersController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ RemindersController.head = (options?: RouteQueryOptions): RouteDefinition<'head'
 
 /**
 * @see \Domain\Reminders\Http\Controllers\RemindersController::__invoke
-* @see domain/Reminders/src/Http/Controllers/RemindersController.php:14
+* @see domain/Reminders/src/Http/Controllers/RemindersController.php:16
 * @route '/reminders'
 */
 const RemindersControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const RemindersControllerForm = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \Domain\Reminders\Http\Controllers\RemindersController::__invoke
-* @see domain/Reminders/src/Http/Controllers/RemindersController.php:14
+* @see domain/Reminders/src/Http/Controllers/RemindersController.php:16
 * @route '/reminders'
 */
 RemindersControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ RemindersControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \Domain\Reminders\Http\Controllers\RemindersController::__invoke
-* @see domain/Reminders/src/Http/Controllers/RemindersController.php:14
+* @see domain/Reminders/src/Http/Controllers/RemindersController.php:16
 * @route '/reminders'
 */
 RemindersControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

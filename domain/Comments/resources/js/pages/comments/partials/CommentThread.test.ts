@@ -42,7 +42,6 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 vi.mock("@generated/routes/comments", () => ({ post: { url: () => "/comments" } }));
-vi.mock("@shared/usePageChanges", () => ({ formSendingHooks: () => ({ onStart: () => {}, onFinish: () => {} }) }));
 vi.mock("./SourcePane.vue", () => ({ default: { template: "<div />" } }));
 
 const { default: CommentComposer } = await import("./CommentComposer.vue");

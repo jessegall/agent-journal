@@ -28,7 +28,8 @@ class NotificationFollowing {
     private presentArrivals: (arrivals: NotificationItem[]) => void = () => undefined;
 
     /**
-     * A tab shown again checks its lease before it paints anything, then reads again.
+     * A tab shown again checks its lease before it paints anything; what changed meanwhile arrived as live changes, and
+     * a reconnect reads it again.
      */
     private readonly followVisibility = (): void => {
         if (document.visibilityState !== "visible") {
@@ -39,11 +40,6 @@ class NotificationFollowing {
 
         this.snapshot.checkLease();
         this.startTimers();
-        void this.snapshot.refresh();
-    };
-
-    private readonly refreshOnFocus = (): void => {
-        void this.snapshot.refresh();
     };
 
     constructor(private readonly snapshot: NotificationStore) {}
@@ -60,7 +56,7 @@ class NotificationFollowing {
     }
 
     /**
-     * A component starts showing the snapshot: the first one starts following the tab's visibility and focus.
+     * A component starts showing the snapshot: the first one reads it and starts following the tab's visibility.
      */
     join(): void {
         this.users++;
@@ -70,8 +66,8 @@ class NotificationFollowing {
         }
 
         document.addEventListener("visibilitychange", this.followVisibility);
-        window.addEventListener("focus", this.refreshOnFocus);
         this.followVisibility();
+        void this.snapshot.refresh();
     }
 
     /**
@@ -85,7 +81,6 @@ class NotificationFollowing {
         }
 
         document.removeEventListener("visibilitychange", this.followVisibility);
-        window.removeEventListener("focus", this.refreshOnFocus);
         this.stopTimers();
     }
 
@@ -129,7 +124,7 @@ export function stopFollowingNotifications(): void {
 }
 
 /**
- * The shell's notification snapshot: read on mount, on focus, on changes and when the tab is shown again. Every component that mounts it shares the one store.
+ * The shell's notification snapshot: read on mount, on live changes and after a reconnect. Every component that mounts it shares the one store.
  */
 export function useNotifications(): NotificationStore {
     onMounted(() => following.join());

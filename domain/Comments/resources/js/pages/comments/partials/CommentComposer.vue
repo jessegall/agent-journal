@@ -7,7 +7,6 @@ import type { Section } from "@shared/CoreTypes";
 import { post } from "@generated/routes/comments";
 import Button from "@components/button/Button.vue";
 import SwitchItem from "./SwitchItem.vue";
-import { formSendingHooks } from "@shared/usePageChanges";
 import SourcePane from "./SourcePane.vue";
 import TextComposer from "./TextComposer.vue";
 import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from "@shared/textRange";
@@ -127,7 +126,6 @@ function check(): void {
 }
 
 function send(): void {
-    const sending = formSendingHooks();
     const fields = {
         target: form.target,
         body: form.body,
@@ -153,10 +151,7 @@ function send(): void {
                 props.thread.isChecked = false;
             }
         },
-        onStart: sending.onStart,
         onFinish: () => {
-            sending.onFinish();
-
             if (!form.wasSuccessful && !form.hasErrors && props.thread === undefined) {
                 router.reload();
             }

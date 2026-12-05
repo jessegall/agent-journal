@@ -10,6 +10,7 @@ use App\Agents\Events\AgentToolCallDropped;
 use App\Agents\Resources\AgentToolCallResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Projects\Exceptions\ModelMissing;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -18,7 +19,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\Option;
 
 /**
  * One MCP tool call of an agent, kept in its rolling log of the newest calls: the arguments it sent and the answer it
@@ -150,13 +150,14 @@ final class AgentToolCall extends JournalModel implements ReadableModel
     }
 
     /**
-     * One of the agent's logged calls.
-     *
-     * @return Option<self>
+     * One call of an agent's log, by its id; a call of another agent is missing.
      */
-    public static function findOf(ActorReference $agent, string $id): Option
+    public static function findRequiredOf(string $agentId, string $id): self
     {
-        return self::query()->ownedBy($agent)->whereKey($id)->firstOption();
+        $agent = ActorReference::of(Agent::findRequired($agentId));
+
+        return self::query()->ownedBy($agent)->whereKey($id)->firstOption()
+            ->getOrThrow(ModelMissing::for(self::class, $id));
     }
 
     // ----------[ Scopes ]----------

@@ -4,13 +4,14 @@ import IconButton from "@components/button/IconButton.vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Tabs from "@components/tabs/Tabs.vue";
-import { load, chatSubagentChat, webAgentToolCalls } from "@shared/loaders";
-import type { AgentToolCallsData } from "@shared/CoreTypes";
+import { load, chatSubagentChat, webAgentToolCall, webAgentToolCalls } from "@shared/loaders";
+import type { AgentToolCallDetailData, AgentToolCallsData } from "@shared/CoreTypes";
 import type { ChatItemsPageData, SubagentData } from "@generated/types/chat";
 import { router } from "@inertiajs/vue3";
 import { startPair } from "@generated/routes/chat";
 import { ref, watch } from "vue";
 import ToolCallLine from "../toolLog/ToolCallLine.vue";
+import { ToolCallUnreadable } from "../toolLog/ToolCallUnreadable";
 import SubagentChat from "./SubagentChat.vue";
 import AgentTaskList from "@domain/tasks/exports/AgentTaskList";
 
@@ -54,6 +55,17 @@ function readActivity(): void {
     });
 }
 
+/**
+ * Reads one opened call of the child's activity.
+ */
+async function readCall(callId: string): Promise<AgentToolCallDetailData> {
+    const reply = await load(webAgentToolCall, { agentId: props.child.id, callId });
+
+    if (reply.status !== "ok") throw new ToolCallUnreadable(callId);
+
+    return reply.value;
+}
+
 function openChat(): void {
     router.post(startPair().url, { agentId: props.child.id });
 }
@@ -94,7 +106,7 @@ function openChat(): void {
                 </template>
                 <template v-else>
                     <template v-for="call in activity.items" :key="call.id">
-                        <ToolCallLine :agent-id="child.id" :call="call" />
+                        <ToolCallLine :call="call" :read-call="readCall" />
                     </template>
                 </template>
             </template>

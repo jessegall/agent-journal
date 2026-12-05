@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:16
 * @route '/agents/{agent}/tasks'
 */
 const AgentTasksController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ AgentTasksController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:16
 * @route '/agents/{agent}/tasks'
 */
 AgentTasksController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ AgentTasksController.url = (args: { agent: string | number } | [agent: string | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:16
 * @route '/agents/{agent}/tasks'
 */
 AgentTasksController.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ AgentTasksController.get = (args: { agent: string | number } | [agent: string | 
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:16
 * @route '/agents/{agent}/tasks'
 */
 AgentTasksController.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ AgentTasksController.head = (args: { agent: string | number } | [agent: string |
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:16
 * @route '/agents/{agent}/tasks'
 */
 const AgentTasksControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const AgentTasksControllerForm = (args: { agent: string | number } | [agent: str
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:16
 * @route '/agents/{agent}/tasks'
 */
 AgentTasksControllerForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ AgentTasksControllerForm.get = (args: { agent: string | number } | [agent: strin
 
 /**
 * @see \Domain\Tasks\Http\Controllers\AgentTasksController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:14
+* @see domain/Tasks/src/Http/Controllers/AgentTasksController.php:16
 * @route '/agents/{agent}/tasks'
 */
 AgentTasksControllerForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

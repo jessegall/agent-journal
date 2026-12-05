@@ -42,6 +42,25 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
+    public function test_an_opened_tool_call_is_read_only_by_the_reload_that_opens_it(): void
+    {
+        $this->journal->mcpTool($this->journal->owner()->installProfiles()->signedStart('Agent 2'), 'projects_list', []);
+        $agent = $this->journal->agentCalled('Agent 2');
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
+        $values = ['conversation' => $inbox->id, 'agent' => $agent->id];
+        $callId = $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.agent-activity', $values))
+            ->inertiaProps('activity.items.0.id');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.agent-activity', [...$values, 'call' => $callId]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->missing('toolCall')
+                ->reloadOnly('toolCall', fn (AssertableInertia $reload) => $reload->where('toolCall.arguments', '{}')
+                    ->missing('chat')
+                    ->etc()));
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(ChatDomain::class);

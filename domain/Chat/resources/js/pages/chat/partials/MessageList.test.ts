@@ -27,8 +27,8 @@ function intent(status: ConversationIntent["status"]): ConversationIntent {
         status,
         refusal: null,
         isTransportOpen: status === "sending",
-        confirmedGeneration: 0,
-        checkedGeneration: 0,
+        isReadAfterConfirm: false,
+        isReadAfterCheck: false,
     };
 }
 

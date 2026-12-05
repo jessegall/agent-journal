@@ -6,6 +6,7 @@ import type { LiveHandlers } from "@/echo";
 
 const opened: Array<{ userId: string; handlers: LiveHandlers; leave: ReturnType<typeof vi.fn> }> = [];
 const page = reactive({
+    deferredProps: { default: ["examples"] } as Record<string, string[]>,
     props: {
         viewer: { type: "owner", id: "user-1", canShare: true } as { type: string; id?: string; canShare: boolean },
     },
@@ -20,20 +21,11 @@ vi.mock("@/echo", () => ({
     },
 }));
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page, router: { on: vi.fn(), reload: vi.fn() } }));
-vi.mock("./usePageChanges", () => ({
-    markDirty: vi.fn(),
-    markShownPropsDirty: vi.fn(),
-    restoreDeferredAfterReconnect: vi.fn(),
-    forgetPageChanges: vi.fn(),
-    useLiveVisits: vi.fn(),
-}));
-vi.mock("@/framework/liveTransport", () => ({ attachLiveConnection: vi.fn() }));
 vi.mock("./protectedView", () => ({ clearProtectedViews: vi.fn(), purge: vi.fn() }));
 vi.mock("./useNotifications", () => ({ followNotificationsSignal: vi.fn(), reconcileNotifications: vi.fn(), stopFollowingNotifications: vi.fn() }));
 
 const { liveStage, retryLiveConnection, useLiveConnection } = await import("./useLiveConnection");
-const { markDirty, markShownPropsDirty, restoreDeferredAfterReconnect } = await import("./usePageChanges");
-const { attachLiveConnection } = await import("@/framework/liveTransport");
+const { router } = await import("@inertiajs/vue3");
 const { clearProtectedViews, purge } = await import("./protectedView");
 
 function mountShell() {
@@ -54,30 +46,26 @@ describe("useLiveConnection", () => {
         vi.clearAllMocks();
     });
 
-    it("reads once to catch up when the channel is signed in to after the first render", () => {
+    it("reads nothing of its own when the channel is first signed in to", () => {
         const shell = mountShell();
 
         opened[0].handlers.onSubscribed();
 
-        expect(markDirty).toHaveBeenCalledOnce();
+        expect(router.reload).not.toHaveBeenCalled();
         expect(liveStage.value).toBe("subscribed");
         shell.unmount();
     });
 
-    it("clears protected views on loss and leaves the reconnect live read to Inertia", () => {
+    it("clears protected views on loss and reads only the deferred props again on reconnect, leaving live props to Inertia", () => {
         const shell = mountShell();
         opened[0].handlers.onSubscribed();
-        vi.mocked(markDirty).mockClear();
-        vi.mocked(markShownPropsDirty).mockClear();
 
         opened[0].handlers.onLost();
         expect(clearProtectedViews).toHaveBeenCalledOnce();
         expect(liveStage.value).toBe("connecting");
         opened[0].handlers.onSubscribed();
 
-        expect(markDirty).not.toHaveBeenCalled();
-        expect(markShownPropsDirty).not.toHaveBeenCalled();
-        expect(restoreDeferredAfterReconnect).toHaveBeenCalledOnce();
+        expect(router.reload).toHaveBeenCalledExactlyOnceWith({ only: ["examples"] });
         shell.unmount();
     });
 
@@ -105,15 +93,7 @@ describe("useLiveConnection", () => {
         expect(opened[0].leave).toHaveBeenCalledOnce();
         expect(purge).toHaveBeenCalledOnce();
         expect(opened[1].userId).toBe("user-2");
-        expect(markDirty).not.toHaveBeenCalled();
-        expect(markShownPropsDirty).not.toHaveBeenCalled();
-        // Following a user first lets go of any connection, then attaches the user's own.
-        expect(vi.mocked(attachLiveConnection).mock.calls.map(([attached]) => attached)).toEqual([
-            null,
-            opened[0],
-            null,
-            opened[1],
-        ]);
+        expect(router.reload).not.toHaveBeenCalled();
         shell.unmount();
     });
 
@@ -123,7 +103,7 @@ describe("useLiveConnection", () => {
         opened[0].handlers.onProtectedViewInvalidated();
 
         expect(clearProtectedViews).toHaveBeenCalledOnce();
-        expect(markShownPropsDirty).toHaveBeenCalledOnce();
+        expect(router.reload).toHaveBeenCalledOnce();
         shell.unmount();
     });
 });

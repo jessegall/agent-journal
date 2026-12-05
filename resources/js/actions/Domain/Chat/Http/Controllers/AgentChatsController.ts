@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
-* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:16
 * @route '/agents/{agent}/chats'
 */
 const AgentChatsController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ AgentChatsController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
-* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:16
 * @route '/agents/{agent}/chats'
 */
 AgentChatsController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ AgentChatsController.url = (args: { agent: string | number } | [agent: string | 
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
-* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:16
 * @route '/agents/{agent}/chats'
 */
 AgentChatsController.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ AgentChatsController.get = (args: { agent: string | number } | [agent: string | 
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
-* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:16
 * @route '/agents/{agent}/chats'
 */
 AgentChatsController.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ AgentChatsController.head = (args: { agent: string | number } | [agent: string |
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
-* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:16
 * @route '/agents/{agent}/chats'
 */
 const AgentChatsControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const AgentChatsControllerForm = (args: { agent: string | number } | [agent: str
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
-* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:16
 * @route '/agents/{agent}/chats'
 */
 AgentChatsControllerForm.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ AgentChatsControllerForm.get = (args: { agent: string | number } | [agent: strin
 
 /**
 * @see \Domain\Chat\Http\Controllers\AgentChatsController::__invoke
-* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:14
+* @see domain/Chat/src/Http/Controllers/AgentChatsController.php:16
 * @route '/agents/{agent}/chats'
 */
 AgentChatsControllerForm.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -69,7 +69,7 @@ const settings = computed(() =>
             </template>
         </div>
         <template v-if="!isMenuOnly">
-            <AgentsAtWorkButton :agent-id="agent.id" @open="openSubagents" />
+            <AgentsAtWorkButton @open="openSubagents" />
         </template>
         <AgentMenu
             :agent="shown"

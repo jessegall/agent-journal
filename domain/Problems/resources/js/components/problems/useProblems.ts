@@ -2,7 +2,6 @@ import { router, usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { isRevealed, onPurge, protectedViewGeneration, trackProtectedRead } from "@shared/protectedView";
 import { liveGeneration } from "@shared/liveConnection";
-import { appliedReadGeneration } from "@shared/usePageChanges";
 import { useShellOverlays } from "@shared/shellOverlays";
 import { sendPageAction, type PageActionOptions } from "@shared/pageActions";
 import { newRequestId } from "@shared/requestId";
@@ -335,7 +334,7 @@ export function useProblems() {
         keys.clear();
     });
 
-    watch([summary, opened, liveGeneration, appliedReadGeneration], () => refresh(), { immediate: true });
+    watch([summary, opened, liveGeneration], () => refresh(), { immediate: true });
 
     onBeforeUnmount(() => {
         cancel?.();

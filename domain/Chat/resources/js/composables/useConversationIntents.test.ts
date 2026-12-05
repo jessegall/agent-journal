@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
 import type { ChatEntryData } from "@generated/types/chat";
 
 type PostOptions = {
@@ -15,8 +14,7 @@ type PostOptions = {
     onFinish: () => void;
 };
 
-const applied = ref(0);
-let marked = 0;
+const reloads: Array<{ only?: string[]; onSuccess?: () => void }> = [];
 let keyCount = 0;
 const posts: Array<{
     url: string;
@@ -27,11 +25,8 @@ const posts: Array<{
 vi.mock("@inertiajs/vue3", () => ({
     router: {
         post: (url: string, data: Record<string, unknown>, options: PostOptions) => posts.push({ url, data, options }),
+        reload: (options: { only?: string[]; onSuccess?: () => void }) => reloads.push(options),
     },
-}));
-vi.mock("@shared/usePageChanges", () => ({
-    appliedReadGeneration: applied,
-    markDirty: () => ++marked,
 }));
 vi.mock("@shared/requestId", () => ({ newRequestId: () => `key-${++keyCount}` }));
 vi.mock("@shared/protectedView", () => ({ onPurge: () => () => undefined }));
@@ -73,8 +68,7 @@ describe("useConversationIntents", () => {
     beforeEach(() => {
         scope++;
         posts.length = 0;
-        applied.value = 0;
-        marked = 0;
+        reloads.length = 0;
     });
 
     it("posts through Inertia under its key, reading back only the conversation prop, with no optimistic update", () => {
@@ -130,7 +124,8 @@ describe("useConversationIntents", () => {
 
         expect(intent.status).toBe("confirmed");
         expect(owner.rows([]).map((shown) => shown.kind)).toEqual(["intent"]);
-        applied.value = intent.confirmedGeneration;
+        expect(reloads.at(-1)?.only).toEqual(["chat"]);
+        reloads.at(-1)?.onSuccess?.();
         expect(owner.rows([])).toEqual([]);
         expect(owner.isSending()).toBe(false);
     });
@@ -142,7 +137,7 @@ describe("useConversationIntents", () => {
 
         posts[0].options.onNetworkError();
         expect(lost.status).toBe("uncertain");
-        applied.value = marked;
+        reloads.at(-1)?.onSuccess?.();
         owner.settle();
 
         expect(lost.status).toBe("unknown");

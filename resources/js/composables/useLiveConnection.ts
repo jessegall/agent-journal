@@ -1,20 +1,13 @@
 import { notifyChatAccessEnded } from "@shared/chatAccess";
 import { notifyRunningCommand } from "@shared/runningCommands";
 import { useAppContext } from "@/framework/appContext";
+import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, readonly, ref, shallowRef, watch } from "vue";
 import type { LiveHandlers, UserConnection } from "@/echo";
 import { connectUser } from "@/echo";
-import { attachLiveConnection } from "@/framework/liveTransport";
 import { liveTrace } from "./liveTrace";
 import { clearProtectedViews, purge } from "./protectedView";
 import { followNotificationsSignal, reconcileNotifications, stopFollowingNotifications } from "./useNotifications";
-import {
-    forgetPageChanges,
-    markDirty,
-    markShownPropsDirty,
-    restoreDeferredAfterReconnect,
-    useLiveVisits,
-} from "./usePageChanges";
 
 /**
  * Where the tab's live connection stands: connecting until the transport and the private channel are both signed in
@@ -31,21 +24,16 @@ export class LiveConnectionState {
     private hasSubscribed = false;
 
     /**
-     * The channel is signed in to. The first time, one catch-up read covers what changed before it; after a reconnect
-     * Inertia's own read also restores the deferred views cleared on loss.
+     * The channel is signed in to; whether it was signed in to before, so this is a reconnect.
      */
-    subscribed(): void {
+    subscribed(): boolean {
         this.generation.value++;
         this.stage.value = "subscribed";
 
-        if (!this.hasSubscribed) {
-            this.hasSubscribed = true;
-            markDirty();
+        const isReconnect = this.hasSubscribed;
+        this.hasSubscribed = true;
 
-            return;
-        }
-
-        restoreDeferredAfterReconnect();
+        return isReconnect;
     }
 
     /**
@@ -67,6 +55,17 @@ export class LiveConnectionState {
     changeViewer(): void {
         this.hasSubscribed = false;
         this.restart();
+    }
+}
+
+/**
+ * Reads the page's deferred props again after a reconnect: the loss cleared them, and Inertia reads only the live ones.
+ */
+function readDeferredPropsAgain(deferredProps: Record<string, string[]> | undefined): void {
+    const deferred = Object.values(deferredProps ?? {}).flat();
+
+    if (deferred.length > 0) {
+        router.reload({ only: deferred });
     }
 }
 
@@ -97,8 +96,8 @@ export function retryLiveConnection(): void {
  */
 export function useLiveConnection(): void {
     const { viewer } = useAppContext();
+    const page = usePage();
     let connection: UserConnection | undefined;
-    useLiveVisits();
 
     function handlersFor(isCurrent: () => boolean): LiveHandlers {
         const whileCurrent =
@@ -112,13 +111,16 @@ export function useLiveConnection(): void {
         return {
             onProtectedViewInvalidated: whileCurrent(() => {
                 clearProtectedViews();
-                markShownPropsDirty();
+                router.reload();
             }),
             onNotificationsChanged: whileCurrent(followNotificationsSignal),
             onChatAccessEnded: whileCurrent(notifyChatAccessEnded),
             onRunningCommand: whileCurrent(notifyRunningCommand),
             onSubscribed: whileCurrent(() => {
-                state.subscribed();
+                if (state.subscribed()) {
+                    readDeferredPropsAgain(page.deferredProps);
+                }
+
                 reconcileNotifications();
             }),
             onLost: whileCurrent(() => {
@@ -139,7 +141,6 @@ export function useLiveConnection(): void {
             handlersFor(() => connection === opened),
         );
         connection = opened;
-        attachLiveConnection(opened);
     }
 
     function follow(userId: string | undefined): void {
@@ -154,8 +155,6 @@ export function useLiveConnection(): void {
 
         connection?.leave();
         connection = undefined;
-        attachLiveConnection(null);
-        forgetPageChanges();
         state.changeViewer();
 
         if (userId !== undefined) {
@@ -169,7 +168,6 @@ export function useLiveConnection(): void {
             const userId = connection?.userId;
             connection?.leave();
             connection = undefined;
-            attachLiveConnection(null);
 
             if (userId !== undefined) {
                 open(userId);

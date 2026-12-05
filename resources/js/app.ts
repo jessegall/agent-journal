@@ -1,8 +1,9 @@
 import { createInertiaApp } from "@inertiajs/vue3";
 import type { DefineComponent } from "vue";
-import { liveTransport } from "@/framework/liveTransport";
+import { echoLive } from "@inertiajs/core/echo";
+import { journalEcho } from "@/echo";
 import { pressedButtons } from "@/framework/pressedButtons";
-import { serializeReloads } from "@/framework/serialReloads";
+import { watchRequestBursts } from "@/framework/requestBursts";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 import SetupLayout from "@layouts/SetupLayout.vue";
 import { followProjectChoice } from "@/composables/useProject";
@@ -29,7 +30,10 @@ const pages = Object.fromEntries(
 // The same entry renders pages on the server, where there is no page to watch: these run only in the browser.
 if (!import.meta.env.SSR) {
     pressedButtons.watch();
-    serializeReloads();
+
+    if (import.meta.env.DEV) {
+        watchRequestBursts();
+    }
     followProjectChoice();
     protectVisitResponses();
 }
@@ -52,6 +56,6 @@ void createInertiaApp({
         color: "#5e64c9",
         delay: 0,
     },
-    // Live props listen on the tab's one connection; a hidden tab pauses them and reads them again when shown.
-    live: { transport: liveTransport, pauseWhenHidden: true },
+    // Live props listen through Inertia's own Echo transport, on the tab's one connection.
+    live: echoLive({ echo: journalEcho, echoIsConfigured: () => true }),
 });

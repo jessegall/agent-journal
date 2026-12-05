@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
 import HintText from "@components/Text/HintText.vue";
-import type { AgentToolCallsData } from "@shared/CoreTypes";
+import type { AgentToolCallDetailData, AgentToolCallsData } from "@shared/CoreTypes";
 import ToolCallLine from "./ToolCallLine.vue";
 
 /**
@@ -36,6 +37,22 @@ watch(
         log.value = activity;
     },
 );
+
+/**
+ * Reads one opened call as the page's optional toolCall prop, and nothing else.
+ */
+function readCall(callId: string): Promise<AgentToolCallDetailData> {
+    return new Promise((resolve, refuse) => {
+        router.reload({
+            only: ["toolCall"],
+            data: { call: callId },
+            onSuccess: (page) => resolve(page.props.toolCall as AgentToolCallDetailData),
+            onError: refuse,
+            onHttpException: refuse,
+            onNetworkError: refuse,
+        });
+    });
+}
 
 function showNewCalls(): void {
     log.value = waitingLog.value ?? log.value;
@@ -73,7 +90,7 @@ function showNewCalls(): void {
             </template>
             <ul class="py-1">
                 <template v-for="call in log.items" :key="call.id">
-                    <ToolCallLine :agent-id="agentId" :call="call" />
+                    <ToolCallLine :call="call" :read-call="readCall" />
                 </template>
             </ul>
         </template>

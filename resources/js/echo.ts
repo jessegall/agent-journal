@@ -10,20 +10,13 @@ import { traceLive } from "@/composables/liveTrace";
  */
 export type UserConnection = {
     userId: string;
-    /** The user's private channel, without the private- prefix, as live props name it. */
-    channelName: () => string;
-    /** Listens for an event on the user's channel; the returned stop removes that listener alone, never the channel. */
-    listen: (event: string, handler: (payload: unknown) => void) => () => void;
-    socketId: () => string | null;
-    /** Reports true once the private channel is signed in to, and false when the transport drops. */
-    onStatus: (callback: (connected: boolean) => void) => () => void;
     leave: () => void;
 };
 
 /**
  * What the connection notifies its owner: a protected view to clear, notifications to read again, a chat whose access
  * ended, an agent's new chat line, the private channel signed in to (first and after every reconnect, when changes may have been missed), the
- * transport lost, and a refused sign-in. Page changes reach the live props through the live transport.
+ * transport lost, and a refused sign-in. Page changes reach the live props through Inertia's own Echo transport.
  */
 export type LiveHandlers = {
     onProtectedViewInvalidated: () => void;
@@ -36,12 +29,60 @@ export type LiveHandlers = {
 };
 
 /**
- * Opens the connection for a user and listens on their private channel.
+ * The tab's one Echo connection to Reverb, made when it is first asked for, and the viewer's channel while a user is
+ * signed in: Inertia's live props and the shell's own listeners share them. Signing out forgets both.
  */
-export function connectUser(userId: string, handlers: LiveHandlers): UserConnection {
+class TabConnection {
+    private echo: Echo<"reverb"> | null = null;
+
+    private channelName: string | null = null;
+
+    shared(): Echo<"reverb"> {
+        this.echo ??= newEcho();
+
+        return this.echo;
+    }
+
+    follow(channelName: string): void {
+        this.channelName = channelName;
+    }
+
+    /**
+     * Listens for one event on the viewer's channel until the returned stop is called; nothing while no one is signed in.
+     */
+    listen(event: string, handler: (payload: unknown) => void): () => void {
+        if (this.channelName === null) {
+            return () => undefined;
+        }
+
+        const channel = this.shared().private(this.channelName);
+        channel.listen(`.${event}`, handler);
+
+        return () => channel.stopListening(`.${event}`, handler);
+    }
+
+    forget(): void {
+        if (this.channelName !== null) {
+            this.echo?.leave(this.channelName);
+        }
+
+        this.echo?.disconnect();
+        this.echo = null;
+        this.channelName = null;
+    }
+}
+
+const tab = new TabConnection();
+
+export function journalEcho(): Echo<"reverb"> {
+    return tab.shared();
+}
+
+function newEcho(): Echo<"reverb"> {
     const isSecure = window.location.protocol === "https:";
     const port = Number(window.location.port) || (isSecure ? 443 : 80);
-    const echo = new Echo({
+
+    return new Echo({
         broadcaster: "reverb",
         Pusher,
         key: import.meta.env.VITE_REVERB_APP_KEY,
@@ -60,8 +101,23 @@ export function connectUser(userId: string, handlers: LiveHandlers): UserConnect
             },
         }),
     });
+}
+
+/**
+ * Listens for one event on the viewer's own channel until the returned stop is called.
+ */
+export function listenOnUserChannel(event: string, handler: (payload: unknown) => void): () => void {
+    return tab.listen(event, handler);
+}
+
+/**
+ * Opens the connection for a user and listens on their private channel. Inertia's live props listen on the same
+ * channel through the same connection; the shell's own live props keep it joined on every page.
+ */
+export function connectUser(userId: string, handlers: LiveHandlers): UserConnection {
+    const echo = journalEcho();
     const channelName = `journal.user.${userId}`;
-    const statusListeners = new Set<(connected: boolean) => void>();
+    tab.follow(channelName);
     let isConnected = false;
     const channel = echo.private(channelName);
 
@@ -69,7 +125,6 @@ export function connectUser(userId: string, handlers: LiveHandlers): UserConnect
         .subscribed(() => {
             traceLive("subscription authorized");
             handlers.onSubscribed();
-            statusListeners.forEach((report) => report(true));
         })
         .error(() => {
             traceLive("subscription refused");
@@ -95,28 +150,12 @@ export function connectUser(userId: string, handlers: LiveHandlers): UserConnect
             isConnected = false;
             traceLive("transport lost");
             handlers.onLost();
-            statusListeners.forEach((report) => report(false));
         }
     });
 
     return {
         userId,
-        channelName: () => channelName,
-        listen: (event, handler) => {
-            channel.listen(event, handler);
-
-            return () => channel.stopListening(event, handler);
-        },
-        socketId: () => echo.socketId() ?? null,
-        onStatus: (callback) => {
-            statusListeners.add(callback);
-
-            return () => statusListeners.delete(callback);
-        },
-        leave: () => {
-            echo.leave(channelName);
-            echo.disconnect();
-        },
+        leave: () => tab.forget(),
     };
 }
 

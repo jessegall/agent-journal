@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations'
 */
 export const list = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ list.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations'
 */
 list.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ list.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations'
 */
 list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations'
 */
 list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations'
 */
 const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations'
 */
 listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations'
 */
 listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ list.form = listForm
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations/{integration}'
 */
 export const integration = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ integration.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations/{integration}'
 */
 integration.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ integration.url = (args: { integration: string | number } | [integration: string
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations/{integration}'
 */
 integration.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ integration.get = (args: { integration: string | number } | [integration: string
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations/{integration}'
 */
 integration.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ integration.head = (args: { integration: string | number } | [integration: strin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations/{integration}'
 */
 const integrationForm = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const integrationForm = (args: { integration: string | number } | [integration: 
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations/{integration}'
 */
 integrationForm.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ integrationForm.get = (args: { integration: string | number } | [integration: st
 
 /**
 * @see \Domain\Integrations\Http\Controllers\IntegrationsController::__invoke
-* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:14
+* @see domain/Integrations/src/Http/Controllers/IntegrationsController.php:16
 * @route '/integrations/{integration}'
 */
 integrationForm.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

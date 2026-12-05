@@ -1,4 +1,4 @@
-import { AgentToolCallsData } from '../web';
+import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AccountListData } from '../accounts';
@@ -104,9 +104,11 @@ export type AuthorType = 'agent' | 'user';
 export type CardWidth = 'fitted' | 'full';
 export type ChatActivityPage = {
 activity: AgentToolCallsData,
+toolCall?: AgentToolCallDetailData,
 target: ChatPageTargetData,
 panel: ChatPanelData,
 readonly chat: ChatWindowData,
+readonly subagents: SubagentsData,
 };
 export type ChatCandidatesData = {
 readonly candidates: ParticipantData[],
@@ -167,6 +169,7 @@ readonly updatedAt: string | null,
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
 export type ChatPage = {
 readonly chat: ChatWindowData,
+readonly subagents: SubagentsData,
 };
 export type ChatPageTargetData = {
 readonly id: string,
@@ -188,6 +191,7 @@ terminal: AgentTerminalData,
 target: ChatPageTargetData,
 panel: ChatPanelData,
 readonly chat: ChatWindowData,
+readonly subagents: SubagentsData,
 };
 export type ChatWindowData = {
 readonly agents: AgentOptionData[],

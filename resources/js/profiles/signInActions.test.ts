@@ -36,12 +36,6 @@ vi.mock("@generated/routes/accounts", () => ({
     startSignIn: () => ({}),
     submitCode: () => ({}),
 }));
-vi.mock("@shared/usePageChanges", () => ({
-    formSendingHooks: () => ({
-        onStart: () => undefined,
-        onFinish: () => undefined,
-    }),
-}));
 vi.mock("./signIn", async (importOriginal) => ({
     ...(await importOriginal<typeof import("./signIn")>()),
     readChallenge: () => new Promise((resolve) => challengeAnswers.push(resolve)),

@@ -34,7 +34,6 @@ vi.mock("@inertiajs/vue3", () => ({
 vi.mock("@generated/routes/accounts", () => ({
     rename: (account: unknown) => ({ account }),
 }));
-vi.mock("@shared/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
 
 const { useAccountNaming } = await import("./accountNaming");
 

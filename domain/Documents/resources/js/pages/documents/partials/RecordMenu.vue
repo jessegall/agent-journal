@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { useTemplateRef } from "vue";
-import { formSendingHooks } from "@shared/usePageChanges";
 import { useRecordProps } from "@shared/useRecordQuery";
 import type { LayoutMenuData, MenuRouteData } from "@shared/CoreTypes";
 import { inertiaMethodOf } from "@shared/pageActions";
@@ -24,7 +23,6 @@ function send(route: MenuRouteData): void {
         only: recordProps,
         preserveState: true,
         preserveScroll: true,
-        ...formSendingHooks(),
     });
 }
 

@@ -81,12 +81,6 @@ vi.mock("@shared/loaders", async (importOriginal) => ({
     load: () => Promise.resolve({ status: "ok", value: receipts.shift() ?? { status: "pending" } }),
 }));
 vi.mock("@shared/xsrfToken", () => ({ xsrfToken: () => "token" }));
-vi.mock("@shared/usePageChanges", () => ({
-    formSendingHooks: () => ({
-        onStart: () => undefined,
-        onFinish: () => undefined,
-    }),
-}));
 
 import { declaredStyles } from "@shared/testing/driverStyles";
 

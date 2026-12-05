@@ -7,7 +7,6 @@ import { withChoice } from "@shared/choices";
 import FormErrors from "@components/form/FormErrors.vue";
 import Select from "@components/form/Select.vue";
 import Toggle from "@components/form/Toggle.vue";
-import { formSendingHooks } from "@shared/usePageChanges";
 import { computed, ref } from "vue";
 import UpdateLiveShareButton from "./UpdateLiveShareButton.vue";
 
@@ -36,7 +35,6 @@ function choose(id: string, isChosen: boolean): void {
 function save(): void {
     form.post(saveSharePreview.url({ reference: encodeURIComponent(data.value.rootReference) }), {
         preserveScroll: true,
-        ...formSendingHooks(),
     });
 }
 

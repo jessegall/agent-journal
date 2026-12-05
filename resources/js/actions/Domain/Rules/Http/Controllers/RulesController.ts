@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::index
-* @see domain/Rules/src/Http/Controllers/RulesController.php:15
+* @see domain/Rules/src/Http/Controllers/RulesController.php:17
 * @route '/rules'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::index
-* @see domain/Rules/src/Http/Controllers/RulesController.php:15
+* @see domain/Rules/src/Http/Controllers/RulesController.php:17
 * @route '/rules'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::index
-* @see domain/Rules/src/Http/Controllers/RulesController.php:15
+* @see domain/Rules/src/Http/Controllers/RulesController.php:17
 * @route '/rules'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::index
-* @see domain/Rules/src/Http/Controllers/RulesController.php:15
+* @see domain/Rules/src/Http/Controllers/RulesController.php:17
 * @route '/rules'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::index
-* @see domain/Rules/src/Http/Controllers/RulesController.php:15
+* @see domain/Rules/src/Http/Controllers/RulesController.php:17
 * @route '/rules'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::index
-* @see domain/Rules/src/Http/Controllers/RulesController.php:15
+* @see domain/Rules/src/Http/Controllers/RulesController.php:17
 * @route '/rules'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::index
-* @see domain/Rules/src/Http/Controllers/RulesController.php:15
+* @see domain/Rules/src/Http/Controllers/RulesController.php:17
 * @route '/rules'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::rule
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:22
 * @route '/rules/{rule}'
 */
 export const rule = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ rule.definition = {
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::rule
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:22
 * @route '/rules/{rule}'
 */
 rule.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ rule.url = (args: { rule: string | number } | [rule: string | number ] | string 
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::rule
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:22
 * @route '/rules/{rule}'
 */
 rule.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ rule.get = (args: { rule: string | number } | [rule: string | number ] | string 
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::rule
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:22
 * @route '/rules/{rule}'
 */
 rule.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ rule.head = (args: { rule: string | number } | [rule: string | number ] | string
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::rule
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:22
 * @route '/rules/{rule}'
 */
 const ruleForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const ruleForm = (args: { rule: string | number } | [rule: string | number ] | s
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::rule
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:22
 * @route '/rules/{rule}'
 */
 ruleForm.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ ruleForm.get = (args: { rule: string | number } | [rule: string | number ] | str
 
 /**
 * @see \Domain\Rules\Http\Controllers\RulesController::rule
-* @see domain/Rules/src/Http/Controllers/RulesController.php:20
+* @see domain/Rules/src/Http/Controllers/RulesController.php:22
 * @route '/rules/{rule}'
 */
 ruleForm.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

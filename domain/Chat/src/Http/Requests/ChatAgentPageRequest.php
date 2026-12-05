@@ -7,7 +7,8 @@ namespace Domain\Chat\Http\Requests;
 use App\Http\Requests\Web\TargetFormRequest;
 
 /**
- * The request of a chat's page about one of its agents, such as its terminal: the agent its address names.
+ * The request of a chat's page about one of its agents, such as its terminal: the agent its address names, and on the
+ * Activity page the tool call a reload opens.
  */
 final class ChatAgentPageRequest extends TargetFormRequest
 {
@@ -16,7 +17,15 @@ final class ChatAgentPageRequest extends TargetFormRequest
      */
     public function rules(): array
     {
-        return [];
+        return ['call' => ['sometimes', 'ulid']];
+    }
+
+    /**
+     * The tool call the Activity page's reload opens.
+     */
+    public function toolCallId(): string
+    {
+        return $this->string('call')->toString();
     }
 
     protected function targetParameter(): string

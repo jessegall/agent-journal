@@ -7,7 +7,6 @@ import type { DraftEditorSectionData } from "@generated/types/documents";
 import { useRecordProps } from "@shared/useRecordQuery";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
-import { formSendingHooks } from "@shared/usePageChanges";
 import CopyButton from "@components/button/CopyButton.vue";
 
 /**
@@ -57,7 +56,6 @@ function save(): void {
     form.post(`${base}/save`, {
         preserveScroll: true,
         onSuccess: () => form.defaults(),
-        ...formSendingHooks(),
     });
 }
 
@@ -66,7 +64,7 @@ function close(): void {
         `${base}/close`,
         { token: form.token, version: form.version },
         // A refused close, such as Markdown that cannot be published, shows beside the text it is about.
-        { preserveScroll: true, onError: (errors) => form.setError(errors), ...formSendingHooks() },
+        { preserveScroll: true, onError: (errors) => form.setError(errors) },
     );
 }
 

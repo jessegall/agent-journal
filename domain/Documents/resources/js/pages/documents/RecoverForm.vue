@@ -5,7 +5,6 @@ import { recoverDraft } from "@generated/routes/documents";
 import type { RecoverDraftSectionData } from "@generated/types/documents";
 import Button from "@components/button/Button.vue";
 import FormErrors from "@components/form/FormErrors.vue";
-import { formSendingHooks } from "@shared/usePageChanges";
 
 /**
  * A user recovers someone else's held draft, as a native part of the document's layout: it shows who holds it, when
@@ -22,7 +21,6 @@ const form = useForm({
 function recover(): void {
     form.post(recoverDraft.url(props.number), {
         preserveScroll: true,
-        ...formSendingHooks(),
     });
 }
 </script>

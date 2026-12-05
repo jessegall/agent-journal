@@ -5,8 +5,8 @@ import { onChatAccessEnded } from "@shared/chatAccess";
 import { keyedPost } from "@shared/keyedPost";
 import { onPurge } from "@shared/protectedView";
 import { newRequestId } from "@shared/requestId";
-import { appliedReadGeneration, markDirty } from "@shared/usePageChanges";
 import { send as sendRoute } from "@generated/routes/chat";
+import { reloadChat } from "../chatReload";
 import { useMessageDrafts } from "./useMessageDrafts";
 
 /**
@@ -27,8 +27,9 @@ export type ConversationIntent = {
     status: IntentStatus;
     refusal: string | null;
     isTransportOpen: boolean;
-    confirmedGeneration: number;
-    checkedGeneration: number;
+    // Whether the chat was read again after the server took the send, or after its answer never came.
+    isReadAfterConfirm: boolean;
+    isReadAfterCheck: boolean;
 };
 
 /**
@@ -114,8 +115,8 @@ function createOwner(draftKey: string) {
             status: "sending",
             refusal: null,
             isTransportOpen: true,
-            confirmedGeneration: 0,
-            checkedGeneration: 0,
+            isReadAfterConfirm: false,
+            isReadAfterCheck: false,
         };
         intents.push(intent);
         announcement.value = "Sending";
@@ -220,7 +221,7 @@ function createOwner(draftKey: string) {
     function confirmBy(intent: ConversationIntent): void {
         if (!isPurged && intent.status === "sending") {
             intent.status = "confirmed";
-            intent.confirmedGeneration = markDirty();
+            reloadChat({ onSuccess: () => (intent.isReadAfterConfirm = true) });
             drafts.confirm(intent.key);
             announcement.value = "Sent";
         }
@@ -236,7 +237,8 @@ function createOwner(draftKey: string) {
         }
 
         intent.status = "uncertain";
-        intent.checkedGeneration = markDirty();
+        intent.isReadAfterCheck = false;
+        reloadChat({ onSuccess: () => (intent.isReadAfterCheck = true) });
     }
 
     /**
@@ -268,7 +270,7 @@ function createOwner(draftKey: string) {
      * confirmed send away and a newer one, which shows its entry, removes it.
      */
     function isSettled(intent: ConversationIntent): boolean {
-        return intent.status === "confirmed" && appliedReadGeneration.value >= intent.confirmedGeneration;
+        return intent.status === "confirmed" && intent.isReadAfterConfirm;
     }
 
     /**
@@ -293,7 +295,7 @@ function createOwner(draftKey: string) {
         }
 
         for (const intent of intents.filter((pending) => pending.status === "uncertain")) {
-            if (appliedReadGeneration.value >= intent.checkedGeneration) {
+            if (intent.isReadAfterCheck) {
                 intent.status = "unknown";
             }
         }
