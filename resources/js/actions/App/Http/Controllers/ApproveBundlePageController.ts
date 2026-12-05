@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see Http/Controllers/ApproveBundlePageController.php:19
+* @see app/Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 const ApproveBundlePageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ApproveBundlePageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see Http/Controllers/ApproveBundlePageController.php:19
+* @see app/Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 ApproveBundlePageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ApproveBundlePageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see Http/Controllers/ApproveBundlePageController.php:19
+* @see app/Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 ApproveBundlePageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ApproveBundlePageController.post = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see Http/Controllers/ApproveBundlePageController.php:19
+* @see app/Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 const ApproveBundlePageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ApproveBundlePageControllerForm = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see Http/Controllers/ApproveBundlePageController.php:19
+* @see app/Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 ApproveBundlePageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

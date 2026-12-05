@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see Http/Controllers/ApproveSamplePageController.php:19
+* @see app/Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 const ApproveSamplePageController = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ApproveSamplePageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see Http/Controllers/ApproveSamplePageController.php:19
+* @see app/Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 ApproveSamplePageController.url = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ApproveSamplePageController.url = (args: { request: string | number } | [request
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see Http/Controllers/ApproveSamplePageController.php:19
+* @see app/Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 ApproveSamplePageController.post = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ApproveSamplePageController.post = (args: { request: string | number } | [reques
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see Http/Controllers/ApproveSamplePageController.php:19
+* @see app/Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 const ApproveSamplePageControllerForm = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ApproveSamplePageControllerForm = (args: { request: string | number } | [r
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see Http/Controllers/ApproveSamplePageController.php:19
+* @see app/Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 ApproveSamplePageControllerForm.post = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

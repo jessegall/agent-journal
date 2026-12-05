@@ -75,7 +75,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
         ->name('chat.agent-dispatch');
 
     Route::post('chat/questions/answer', AnswerQuestionController::class)
-        ->name('chat.answer');
+        ->name('chat.reply-to-question');
 
     Route::post('chat/dock/remove', UndockController::class)
         ->name('chat.undock');

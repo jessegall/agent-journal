@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\SharePreviewController::__invoke
-* @see Http/Controllers/Sharing/SharePreviewController.php:21
+* @see app/Http/Controllers/Sharing/SharePreviewController.php:21
 * @route '/sharing/{reference}/previews'
 */
 const SharePreviewController = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SharePreviewController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\SharePreviewController::__invoke
-* @see Http/Controllers/Sharing/SharePreviewController.php:21
+* @see app/Http/Controllers/Sharing/SharePreviewController.php:21
 * @route '/sharing/{reference}/previews'
 */
 SharePreviewController.url = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SharePreviewController.url = (args: { reference: string | number } | [reference:
 
 /**
 * @see \App\Http\Controllers\Sharing\SharePreviewController::__invoke
-* @see Http/Controllers/Sharing/SharePreviewController.php:21
+* @see app/Http/Controllers/Sharing/SharePreviewController.php:21
 * @route '/sharing/{reference}/previews'
 */
 SharePreviewController.post = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SharePreviewController.post = (args: { reference: string | number } | [reference
 
 /**
 * @see \App\Http\Controllers\Sharing\SharePreviewController::__invoke
-* @see Http/Controllers/Sharing/SharePreviewController.php:21
+* @see app/Http/Controllers/Sharing/SharePreviewController.php:21
 * @route '/sharing/{reference}/previews'
 */
 const SharePreviewControllerForm = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SharePreviewControllerForm = (args: { reference: string | number } | [refe
 
 /**
 * @see \App\Http\Controllers\Sharing\SharePreviewController::__invoke
-* @see Http/Controllers/Sharing/SharePreviewController.php:21
+* @see app/Http/Controllers/Sharing/SharePreviewController.php:21
 * @route '/sharing/{reference}/previews'
 */
 SharePreviewControllerForm.post = (args: { reference: string | number } | [reference: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

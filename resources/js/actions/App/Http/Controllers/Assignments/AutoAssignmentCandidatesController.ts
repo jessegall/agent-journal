@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Assignments\AutoAssignmentCandidatesController::__invoke
-* @see Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
+* @see app/Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
 * @route '/assignments/auto/pools'
 */
 const AutoAssignmentCandidatesController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ AutoAssignmentCandidatesController.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\AutoAssignmentCandidatesController::__invoke
-* @see Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
+* @see app/Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
 * @route '/assignments/auto/pools'
 */
 AutoAssignmentCandidatesController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ AutoAssignmentCandidatesController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\AutoAssignmentCandidatesController::__invoke
-* @see Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
+* @see app/Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
 * @route '/assignments/auto/pools'
 */
 AutoAssignmentCandidatesController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ AutoAssignmentCandidatesController.get = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \App\Http\Controllers\Assignments\AutoAssignmentCandidatesController::__invoke
-* @see Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
+* @see app/Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
 * @route '/assignments/auto/pools'
 */
 AutoAssignmentCandidatesController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ AutoAssignmentCandidatesController.head = (options?: RouteQueryOptions): RouteDe
 
 /**
 * @see \App\Http\Controllers\Assignments\AutoAssignmentCandidatesController::__invoke
-* @see Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
+* @see app/Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
 * @route '/assignments/auto/pools'
 */
 const AutoAssignmentCandidatesControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const AutoAssignmentCandidatesControllerForm = (options?: RouteQueryOptions): Ro
 
 /**
 * @see \App\Http\Controllers\Assignments\AutoAssignmentCandidatesController::__invoke
-* @see Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
+* @see app/Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
 * @route '/assignments/auto/pools'
 */
 AutoAssignmentCandidatesControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ AutoAssignmentCandidatesControllerForm.get = (options?: RouteQueryOptions): Rout
 
 /**
 * @see \App\Http\Controllers\Assignments\AutoAssignmentCandidatesController::__invoke
-* @see Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
+* @see app/Http/Controllers/Assignments/AutoAssignmentCandidatesController.php:15
 * @route '/assignments/auto/pools'
 */
 AutoAssignmentCandidatesControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

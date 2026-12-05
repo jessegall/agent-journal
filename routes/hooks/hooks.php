@@ -20,7 +20,7 @@ Route::post('/hooks/journal/terminal-wake', TerminalWakeController::class)
 Route::post('/hooks/{driver}', HookController::class)
     ->where('driver', '[a-z][a-z0-9-]*')
     ->middleware([AuthenticateAgent::class])
-    ->name('hooks.answer');
+    ->name('hooks.reply');
 
 Route::middleware(['web', 'auth'])
     ->get('/hooks/stacks/{agentId}/{sessionId}', StackInspectionController::class)

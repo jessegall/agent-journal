@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\ApproveShareRequestController::__invoke
-* @see Http/Controllers/Sharing/ApproveShareRequestController.php:19
+* @see app/Http/Controllers/Sharing/ApproveShareRequestController.php:19
 * @route '/sharing/shares/{share}/approval'
 */
 const ApproveShareRequestController = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ApproveShareRequestController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\ApproveShareRequestController::__invoke
-* @see Http/Controllers/Sharing/ApproveShareRequestController.php:19
+* @see app/Http/Controllers/Sharing/ApproveShareRequestController.php:19
 * @route '/sharing/shares/{share}/approval'
 */
 ApproveShareRequestController.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ApproveShareRequestController.url = (args: { share: string | number } | [share: 
 
 /**
 * @see \App\Http\Controllers\Sharing\ApproveShareRequestController::__invoke
-* @see Http/Controllers/Sharing/ApproveShareRequestController.php:19
+* @see app/Http/Controllers/Sharing/ApproveShareRequestController.php:19
 * @route '/sharing/shares/{share}/approval'
 */
 ApproveShareRequestController.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ApproveShareRequestController.post = (args: { share: string | number } | [share:
 
 /**
 * @see \App\Http\Controllers\Sharing\ApproveShareRequestController::__invoke
-* @see Http/Controllers/Sharing/ApproveShareRequestController.php:19
+* @see app/Http/Controllers/Sharing/ApproveShareRequestController.php:19
 * @route '/sharing/shares/{share}/approval'
 */
 const ApproveShareRequestControllerForm = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ApproveShareRequestControllerForm = (args: { share: string | number } | [s
 
 /**
 * @see \App\Http\Controllers\Sharing\ApproveShareRequestController::__invoke
-* @see Http/Controllers/Sharing/ApproveShareRequestController.php:19
+* @see app/Http/Controllers/Sharing/ApproveShareRequestController.php:19
 * @route '/sharing/shares/{share}/approval'
 */
 ApproveShareRequestControllerForm.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

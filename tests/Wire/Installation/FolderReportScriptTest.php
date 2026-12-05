@@ -304,7 +304,7 @@ final class FolderReportScriptTest extends TestCase
         $registration = $this->recordTerminal($request);
         $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/codex.json'));
         $hook = $recording['session start'];
-        $response = $this->postJson(route('hooks.answer', ['driver' => 'codex']), $hook, [
+        $response = $this->postJson(route('hooks.reply', ['driver' => 'codex']), $hook, [
             'Authorization' => 'Bearer '.$token,
         ])->assertOk();
         File::put("{$this->folder}/codex-start-hook", json_encode($hook, JSON_THROW_ON_ERROR));
@@ -487,7 +487,7 @@ final class FolderReportScriptTest extends TestCase
     {
         $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/claude-code.json'));
 
-        return $this->postJson(route('hooks.answer', ['driver' => 'claude-code']), $recording[$moment], $headers);
+        return $this->postJson(route('hooks.reply', ['driver' => 'claude-code']), $recording[$moment], $headers);
     }
 
     private function fakeLogin(string $token): string

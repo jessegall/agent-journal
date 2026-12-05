@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 const RecordUserHeartbeatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RecordUserHeartbeatController.definition = {
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 RecordUserHeartbeatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RecordUserHeartbeatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 RecordUserHeartbeatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RecordUserHeartbeatController.post = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 const RecordUserHeartbeatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RecordUserHeartbeatControllerForm = (options?: RouteQueryOptions): RouteFo
 
 /**
 * @see \App\Http\Controllers\Actors\RecordUserHeartbeatController::__invoke
-* @see Http/Controllers/Actors/RecordUserHeartbeatController.php:18
+* @see app/Http/Controllers/Actors/RecordUserHeartbeatController.php:18
 * @route '/presence/heartbeat'
 */
 RecordUserHeartbeatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -34,7 +34,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
 
     protected const array TABLES = ['agent_stacks', 'hook_calls', 'skill_generations', 'skill_reads'];
 
-    private const string ROUTE = 'hooks.answer';
+    private const string ROUTE = 'hooks.reply';
 
     public function test_a_finished_shell_command_with_its_printed_text_is_replied_to(): void
     {

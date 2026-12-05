@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:19
+* @see app/Http/Controllers/Skills/TurnSkillOffController.php:19
 * @route '/skills/{skill}/off'
 */
 const TurnSkillOffController = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ TurnSkillOffController.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:19
+* @see app/Http/Controllers/Skills/TurnSkillOffController.php:19
 * @route '/skills/{skill}/off'
 */
 TurnSkillOffController.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ TurnSkillOffController.url = (args: { skill: string | number } | [skill: string 
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:19
+* @see app/Http/Controllers/Skills/TurnSkillOffController.php:19
 * @route '/skills/{skill}/off'
 */
 TurnSkillOffController.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ TurnSkillOffController.post = (args: { skill: string | number } | [skill: string
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:19
+* @see app/Http/Controllers/Skills/TurnSkillOffController.php:19
 * @route '/skills/{skill}/off'
 */
 const TurnSkillOffControllerForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const TurnSkillOffControllerForm = (args: { skill: string | number } | [skill: s
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOffController::__invoke
-* @see Http/Controllers/Skills/TurnSkillOffController.php:19
+* @see app/Http/Controllers/Skills/TurnSkillOffController.php:19
 * @route '/skills/{skill}/off'
 */
 TurnSkillOffControllerForm.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

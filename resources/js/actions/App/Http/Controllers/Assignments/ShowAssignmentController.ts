@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 const ShowAssignmentController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAssignmentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 ShowAssignmentController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAssignmentController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 ShowAssignmentController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAssignmentController.get = (options?: RouteQueryOptions): RouteDefinition<'g
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 ShowAssignmentController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAssignmentController.head = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 const ShowAssignmentControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAssignmentControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 ShowAssignmentControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAssignmentControllerForm.get = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAssignmentController::__invoke
-* @see Http/Controllers/Assignments/ShowAssignmentController.php:17
+* @see app/Http/Controllers/Assignments/ShowAssignmentController.php:17
 * @route '/assignments/show'
 */
 ShowAssignmentControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

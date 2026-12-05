@@ -25,7 +25,7 @@ final class CodexAdapterSessionStartTest extends TestCase
 
     protected const array TABLES = ['agent_stacks', 'hook_calls', 'messages', 'activity_entries', 'skill_generations', 'skill_reads'];
 
-    private const string ROUTE = 'hooks.answer';
+    private const string ROUTE = 'hooks.reply';
 
     public function test_the_recorded_call_is_replied_to_and_recorded(): void
     {

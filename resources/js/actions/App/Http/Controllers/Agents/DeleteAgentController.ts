@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
-* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @see app/Http/Controllers/Agents/DeleteAgentController.php:22
 * @route '/agents/{agent}/delete'
 */
 const DeleteAgentController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ DeleteAgentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
-* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @see app/Http/Controllers/Agents/DeleteAgentController.php:22
 * @route '/agents/{agent}/delete'
 */
 DeleteAgentController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ DeleteAgentController.url = (args: { agent: string | number } | [agent: string |
 
 /**
 * @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
-* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @see app/Http/Controllers/Agents/DeleteAgentController.php:22
 * @route '/agents/{agent}/delete'
 */
 DeleteAgentController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ DeleteAgentController.post = (args: { agent: string | number } | [agent: string 
 
 /**
 * @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
-* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @see app/Http/Controllers/Agents/DeleteAgentController.php:22
 * @route '/agents/{agent}/delete'
 */
 const DeleteAgentControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const DeleteAgentControllerForm = (args: { agent: string | number } | [agent: st
 
 /**
 * @see \App\Http\Controllers\Agents\DeleteAgentController::__invoke
-* @see Http/Controllers/Agents/DeleteAgentController.php:22
+* @see app/Http/Controllers/Agents/DeleteAgentController.php:22
 * @route '/agents/{agent}/delete'
 */
 DeleteAgentControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

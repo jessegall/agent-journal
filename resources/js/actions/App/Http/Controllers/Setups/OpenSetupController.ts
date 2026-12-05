@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see Http/Controllers/Setups/OpenSetupController.php:20
+* @see app/Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 const OpenSetupController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ OpenSetupController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see Http/Controllers/Setups/OpenSetupController.php:20
+* @see app/Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 OpenSetupController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ OpenSetupController.url = (args: { run: string | number } | [run: string | numbe
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see Http/Controllers/Setups/OpenSetupController.php:20
+* @see app/Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 OpenSetupController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ OpenSetupController.post = (args: { run: string | number } | [run: string | numb
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see Http/Controllers/Setups/OpenSetupController.php:20
+* @see app/Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 const OpenSetupControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const OpenSetupControllerForm = (args: { run: string | number } | [run: string |
 
 /**
 * @see \App\Http\Controllers\Setups\OpenSetupController::__invoke
-* @see Http/Controllers/Setups/OpenSetupController.php:20
+* @see app/Http/Controllers/Setups/OpenSetupController.php:20
 * @route '/setups/{run}/open'
 */
 OpenSetupControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
