@@ -61,16 +61,7 @@ final class CommentAnchor extends JournalModel implements ReadableModel
     public static function create(Comment $comment, TextAnchor $anchor): self
     {
         $record = new self();
-        $record->comment_id = $comment->id;
-        $record->version_id = $anchor->versionId;
-        $record->version_label = $anchor->versionLabel;
-        $record->anchor_type = $anchor->type->value;
-        $record->section_number = $anchor->sectionNumber;
-        $record->first_line = $anchor->firstLine;
-        $record->last_line = $anchor->lastLine;
-        $record->quote = $anchor->quote;
-        $record->start_offset = $anchor->startOffset;
-        $record->end_offset = $anchor->endOffset;
+        $record->setAnchor($comment, $anchor);
 
         $record->save();
 
@@ -160,5 +151,21 @@ final class CommentAnchor extends JournalModel implements ReadableModel
         }
 
         return $type;
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setAnchor(Comment $comment, TextAnchor $anchor): void
+    {
+        $this->comment_id = $comment->id;
+        $this->version_id = $anchor->versionId;
+        $this->version_label = $anchor->versionLabel;
+        $this->anchor_type = $anchor->type->value;
+        $this->section_number = $anchor->sectionNumber;
+        $this->first_line = $anchor->firstLine;
+        $this->last_line = $anchor->lastLine;
+        $this->quote = $anchor->quote;
+        $this->start_offset = $anchor->startOffset;
+        $this->end_offset = $anchor->endOffset;
     }
 }

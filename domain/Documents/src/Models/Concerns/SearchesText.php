@@ -30,17 +30,22 @@ trait SearchesText
      */
     public function excerptFor(string $words): string
     {
+        $term = trim($words);
+
         foreach ([
             $this->body,
             $this->abstract,
             $this->title,
         ] as $text) {
-            $matchOffset = mb_stripos($text, trim($words));
+            $matchOffset = mb_stripos($text, $term);
 
             if ($matchOffset !== false) {
                 $start = max(0, $matchOffset - 60);
 
-                return ($start > 0 ? '…' : '').trim(mb_substr($text, $start, mb_strlen(trim($words)) + 120)).'…';
+                $length = mb_strlen($term) + 120;
+                $excerpt = mb_substr($text, $start, $length);
+
+                return ($start > 0 ? '…' : '').trim($excerpt).'…';
             }
         }
 

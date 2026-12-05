@@ -51,20 +51,7 @@ final readonly class DocumentReader implements DocumentReaderContract
 
         $revision = $this->revision($position, $current, $document);
 
-        $view = PublicationView::from($position->filters['view']);
-        $card = new DocumentReadCard($document->number, $document->id, $revision->number);
-
-        return match ($view) {
-            PublicationView::Summary => $this->summary($revision, $position, $card),
-            PublicationView::Body => $this->body($revision, $position, $arguments, $card),
-            PublicationView::Revisions => $this->revisions($document, $position, $card),
-            PublicationView::Comments => $this->pages->comments(
-                new RecordIdentity(Document::linkType(), $document->id),
-                $position,
-                self::KEY,
-                $card,
-            ),
-        };
+        return $this->presentRevision($document, $revision, $position, $arguments);
     }
 
     private function firstRead(string $selector, int $current, ToolArguments $arguments): Continuation
@@ -182,5 +169,29 @@ final readonly class DocumentReader implements DocumentReaderContract
         }
 
         return $this->continuations->open($cursor, self::TOOL, (string) $id);
+    }
+
+    private function presentRevision(
+        Document $document,
+        DocumentRevision $revision,
+        Continuation $position,
+        ToolArguments $arguments,
+    ): ToolResult {
+        $view = PublicationView::from($position->filters['view']);
+        $publication = $document->asResource();
+        $version = $revision->asResource();
+        $card = new DocumentReadCard($publication->number, $publication->id, $version->number);
+
+        return match ($view) {
+            PublicationView::Summary => $this->summary($revision, $position, $card),
+            PublicationView::Body => $this->body($revision, $position, $arguments, $card),
+            PublicationView::Revisions => $this->revisions($document, $position, $card),
+            PublicationView::Comments => $this->pages->comments(
+                new RecordIdentity(Document::linkType(), $publication->id),
+                $position,
+                self::KEY,
+                $card,
+            ),
+        };
     }
 }

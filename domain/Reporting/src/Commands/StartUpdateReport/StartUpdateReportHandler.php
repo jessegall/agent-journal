@@ -15,6 +15,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Support\ReporterStart;
+use Domain\Reporting\Support\ReporterWindow;
 use Generator;
 
 #[AtomicChildren('The reporter starts with its run and its job, or not at all.')]
@@ -36,17 +37,24 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
         $reporter = ActorReference::forAgent($agentId);
         $run = ReporterRun::create($reporter, $window->from, $window->until);
 
-        $values = [
-            'from' => $window->from->toIso8601String(),
-            'until' => $window->until->toIso8601String(),
-        ];
-
-        $job = $this->texts->render(AgentText::of('reporting.job', $values));
+        $job = $this->jobFor($window);
 
         $inboxId = yield new OpenInboxCommand([$this->actor->actor(), $reporter]);
 
         yield new SendMessageCommand($inboxId, $job);
 
         return $run->id;
+    }
+
+    private function jobFor(ReporterWindow $window): string
+    {
+        $values = [
+            'from' => $window->from->toIso8601String(),
+            'until' => $window->until->toIso8601String(),
+        ];
+
+        $template = AgentText::of('reporting.job', $values);
+
+        return $this->texts->render($template);
     }
 }

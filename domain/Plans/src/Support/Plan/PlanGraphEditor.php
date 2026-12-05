@@ -76,7 +76,8 @@ final readonly class PlanGraphEditor
      */
     public function pairsOnlyIn(array $edges, array $others): array
     {
-        $present = array_flip(array_map(fn (TaskGraphEdge $edge) => self::waitKeyOf($edge), $others));
+        $keys = array_map(fn (TaskGraphEdge $edge) => self::waitKeyOf($edge), $others);
+        $present = array_flip($keys);
 
         $missing = array_filter($edges, fn (TaskGraphEdge $edge) => ! isset($present[self::waitKeyOf($edge)]));
 

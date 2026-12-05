@@ -45,12 +45,7 @@ final readonly class PlanStructureEditor
     {
         $plan = Plan::findLockedForChange($phase->plan_id);
         $phase->refresh();
-        $duplicateTaskIds = array_keys(array_filter(array_count_values($ids), fn (int $count) => $count > 1));
-        $alreadyPlacedTaskId = PhaseTask::query()->ofTasks($ids)->value('task_id');
-
-        if ($duplicateTaskIds !== [] || $alreadyPlacedTaskId !== null) {
-            throw TaskAlreadyInAPhase::forTask((string) ($duplicateTaskIds[0] ?? $alreadyPlacedTaskId));
-        }
+        $this->assertTasksUnassigned($ids);
 
         $next = PhaseTask::query()->ofPhase($phase->id)->count() + 1;
 
@@ -58,10 +53,7 @@ final readonly class PlanStructureEditor
             PhaseTask::create($phase, $taskId, $next + $offset);
         }
 
-        $placed = PlanProgressCount::of($this->taskCounts->progressOfPlaced($ids));
-        $phase->recordProgress($phase->progress->plus($placed));
-        $phase->advanceRevision();
-        $plan->recordProgress($plan->progress->plus($placed));
+        $this->recordAddedProgress($plan, $phase, $ids);
         $this->approvals->retireCurrentOf($plan);
     }
 
@@ -80,5 +72,30 @@ final readonly class PlanStructureEditor
         $phase->refresh();
         $phase->assertAtRevision($expectedRevision);
         $this->addTasks($phase, $ids);
+    }
+
+    /** @param list<string> $ids */
+    private function assertTasksUnassigned(array $ids): void
+    {
+        $counts = array_count_values($ids);
+        $duplicates = array_filter($counts, fn (int $count) => $count > 1);
+        $duplicateTaskIds = array_keys($duplicates);
+        $alreadyPlacedTaskId = PhaseTask::query()->ofTasks($ids)->value('task_id');
+
+        if ($duplicateTaskIds !== [] || $alreadyPlacedTaskId !== null) {
+            throw TaskAlreadyInAPhase::forTask((string) ($duplicateTaskIds[0] ?? $alreadyPlacedTaskId));
+        }
+    }
+
+    /** @param list<string> $ids */
+    private function recordAddedProgress(Plan $plan, Phase $phase, array $ids): void
+    {
+        $count = $this->taskCounts->progressOfPlaced($ids);
+        $added = PlanProgressCount::of($count);
+        $phaseProgress = $phase->progress->plus($added);
+        $phase->recordProgress($phaseProgress);
+        $phase->advanceRevision();
+        $planProgress = $plan->progress->plus($added);
+        $plan->recordProgress($planProgress);
     }
 }

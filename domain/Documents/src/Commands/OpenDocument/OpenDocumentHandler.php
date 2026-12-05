@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\OpenDocument;
 
+use App\Actors\ActorReference;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\RecordReference;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -36,6 +37,12 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         $baseRevision = DocumentRevision::findCurrentOf($document);
 
         $editor = $this->editors->editor();
+
+        return $this->openForEditor($document, $baseRevision, $editor);
+    }
+
+    private function openForEditor(Document $document, DocumentRevision $baseRevision, ActorReference $editor): DraftReference
+    {
         $held = DocumentDraft::query()->ofDocument($document->id)->first();
 
         if ($held !== null) {

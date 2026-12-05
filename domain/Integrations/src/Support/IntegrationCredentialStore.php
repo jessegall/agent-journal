@@ -68,16 +68,8 @@ final readonly class IntegrationCredentialStore
         }
 
         $bytes = $this->files->read($file);
-        $randomPrefix = substr($bytes, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
-        $sealed = substr($bytes, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
-        $boundTo = $this->boundTo($reference, $owner, $provider);
-        $credential = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($sealed, $boundTo, $randomPrefix, $this->key());
 
-        if ($credential === false) {
-            throw CredentialUnreadable::at($reference);
-        }
-
-        return $credential;
+        return $this->decrypt($bytes, $reference, $owner, $provider);
     }
 
     /**
@@ -90,6 +82,25 @@ final readonly class IntegrationCredentialStore
         if ($this->files->exists($file)) {
             $this->files->delete($file);
         }
+    }
+
+    private function decrypt(
+        string $bytes,
+        string $reference,
+        ActorReference $owner,
+        IntegrationProvider $provider,
+    ): string {
+        $randomPrefix = substr($bytes, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $sealed = substr($bytes, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $boundTo = $this->boundTo($reference, $owner, $provider);
+        $key = $this->key();
+        $credential = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($sealed, $boundTo, $randomPrefix, $key);
+
+        if ($credential === false) {
+            throw CredentialUnreadable::at($reference);
+        }
+
+        return $credential;
     }
 
     private function fileOf(string $reference): FilePath

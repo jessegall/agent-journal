@@ -76,7 +76,8 @@ final class CreateRecordRequest extends FormRequest
      */
     public function subjectReferences(): array
     {
-        $names = array_values(array_filter($this->array('about'), is_string(...)));
+        $references = array_filter($this->array('about'), is_string(...));
+        $names = array_values($references);
 
         return array_map(fn (string $name) => RecordReference::parse(trim($name)), $names);
     }

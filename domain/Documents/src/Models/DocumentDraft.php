@@ -69,15 +69,7 @@ final class DocumentDraft extends JournalModel implements ReadableModel
     public static function create(Document $document, DocumentRevision $baseRevision, ActorReference $editor): self
     {
         $draft = new self();
-        $draft->document_id = $document->id;
-        $draft->token = Str::random(40);
-        $draft->author_type = $editor->type;
-        $draft->author_id = $editor->id;
-        $draft->base_revision_number = $baseRevision->number;
-        $draft->title = $baseRevision->title;
-        $draft->abstract = $baseRevision->abstract;
-        $draft->body = $baseRevision->body;
-        $draft->opened_at = CarbonImmutable::now();
+        $draft->setOpening($document, $baseRevision, $editor);
 
         $draft->saveAndAssert();
         $draft->raise(new DocumentOpened($document->id, $document->number, $draft->id, $editor, 1));
@@ -170,6 +162,21 @@ final class DocumentDraft extends JournalModel implements ReadableModel
     public function document(): BelongsTo
     {
         return $this->belongsTo(Document::class);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setOpening(Document $document, DocumentRevision $baseRevision, ActorReference $editor): void
+    {
+        $this->document_id = $document->id;
+        $this->token = Str::random(40);
+        $this->author_type = $editor->type;
+        $this->author_id = $editor->id;
+        $this->base_revision_number = $baseRevision->number;
+        $this->title = $baseRevision->title;
+        $this->abstract = $baseRevision->abstract;
+        $this->body = $baseRevision->body;
+        $this->opened_at = CarbonImmutable::now();
     }
 
     // ----------[ Scopes ]----------

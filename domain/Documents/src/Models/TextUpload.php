@@ -72,11 +72,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
         self::assertDeclarationValid($bytes, $digest);
 
         $textUpload = new self();
-        $textUpload->project_id = $owner->projectId();
-        $textUpload->type = $type;
-        $textUpload->bytes = $bytes;
-        $textUpload->digest = strtolower($digest);
-        $textUpload->expires_at = CarbonImmutable::now()->addDay();
+        $textUpload->setDeclaration($type, $bytes, $digest, $owner);
         $textUpload->saveAndAssert();
 
         return $textUpload;
@@ -267,6 +263,15 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
     private static function isDigest(string $digest): bool
     {
         return strlen($digest) === 64 && ctype_xdigit($digest);
+    }
+
+    private function setDeclaration(UploadType $type, int $bytes, string $digest, ProjectOwner $owner): void
+    {
+        $this->project_id = $owner->projectId();
+        $this->type = $type;
+        $this->bytes = $bytes;
+        $this->digest = strtolower($digest);
+        $this->expires_at = CarbonImmutable::now()->addDay();
     }
 
     // ----------[ Queries ]----------

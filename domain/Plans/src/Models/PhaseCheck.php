@@ -54,12 +54,7 @@ final class PhaseCheck extends JournalModel implements ReadableModel
     public static function create(Phase $phase, PublishedResult $receipt, ActorReference $recorder): self
     {
         $check = new self();
-        $check->phase_id = $phase->id;
-        $check->receipt_id = $receipt->receiptId;
-        $check->operation = $receipt->operation;
-        $check->outcome = $receipt->outcome->value;
-        $check->actor_type = $recorder->type;
-        $check->actor_id = $recorder->id;
+        $check->setReceipt($phase, $receipt, $recorder);
 
         $check->insertIfAbsent();
 
@@ -74,6 +69,18 @@ final class PhaseCheck extends JournalModel implements ReadableModel
     public function asResource(): PhaseCheckResource
     {
         return PhaseCheckResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setReceipt(Phase $phase, PublishedResult $receipt, ActorReference $recorder): void
+    {
+        $this->phase_id = $phase->id;
+        $this->receipt_id = $receipt->receiptId;
+        $this->operation = $receipt->operation;
+        $this->outcome = $receipt->outcome->value;
+        $this->actor_type = $recorder->type;
+        $this->actor_id = $recorder->id;
     }
 
     // ----------[ Queries ]----------

@@ -55,6 +55,7 @@ final readonly class ScriptEditorChat implements ScriptEditorConversationContrib
         string $start,
     ): ScriptEditorChatData {
         $resource = $binding->asResource();
+
         $position = [
             'profile' => $profile->key,
             'placement' => $resource->id,

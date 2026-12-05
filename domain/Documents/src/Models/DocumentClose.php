@@ -76,18 +76,7 @@ final class DocumentClose extends JournalModel implements ReadableModel
         bool $isPublished,
     ): self {
         $close = new self();
-        $close->token = $draft->token;
-        $close->document_id = $draft->document_id;
-        $close->base_revision_number = $draft->base_revision_number;
-        $close->result_revision_number = $resultNumber;
-        $close->author_type = $draft->author_type;
-        $close->author_id = $draft->author_id;
-        $close->cause = $cause;
-        $close->closer_type = $closer?->actorType();
-        $close->closer_id = $closer?->actorId();
-        $close->reason = self::trimmedReason($reason);
-        $close->published = $isPublished;
-        $close->closed_at = CarbonImmutable::now();
+        $close->setOutcome($draft, $resultNumber, $cause, $closer, $reason, $isPublished);
 
         $close->saveAndAssert();
         $close->raise(new DocumentClosed($document->id, $document->number, $resultNumber, $draft->id));
@@ -133,6 +122,30 @@ final class DocumentClose extends JournalModel implements ReadableModel
     private function assertUnedited(): never
     {
         throw RecordImmutable::for('draft close');
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setOutcome(
+        DocumentDraft $draft,
+        int $resultNumber,
+        CloseCause $cause,
+        Actor|null $closer,
+        string|null $reason,
+        bool $isPublished,
+    ): void {
+        $this->token = $draft->token;
+        $this->document_id = $draft->document_id;
+        $this->base_revision_number = $draft->base_revision_number;
+        $this->result_revision_number = $resultNumber;
+        $this->author_type = $draft->author_type;
+        $this->author_id = $draft->author_id;
+        $this->cause = $cause;
+        $this->closer_type = $closer?->actorType();
+        $this->closer_id = $closer?->actorId();
+        $this->reason = self::trimmedReason($reason);
+        $this->published = $isPublished;
+        $this->closed_at = CarbonImmutable::now();
     }
 
     // ----------[ Scopes ]----------

@@ -11,6 +11,7 @@ use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -62,16 +63,7 @@ final readonly class CommentRecordProvider implements RecordProvider
             array_map(fn (RecordIdentity $record) => $record->id, $records),
         )->get(['id', 'target_type', 'target_id']);
 
-        $visibleTargets = [];
-
-        $targetRecords = $targets
-            ->map(fn (Comment $comment) => $comment->target)
-            ->unique(fn (RecordIdentity $target) => $target->type.' '.$target->id)
-            ->all();
-
-        foreach ($this->records->visibleCards(array_values($targetRecords)) as $card) {
-            $visibleTargets["{$card->type} {$card->id}"] = $card;
-        }
+        $visibleTargets = $this->visibleTargets($targets);
 
         $shown = $targets->filter(
             fn (Comment $comment) => isset($visibleTargets[$comment->target_type.' '.$comment->target_id]),
@@ -94,6 +86,25 @@ final readonly class CommentRecordProvider implements RecordProvider
         }
 
         return $cards;
+    }
+
+    /** @param Collection<int, Comment> $targets @return array<string, RecordCard> */
+    private function visibleTargets(Collection $targets): array
+    {
+        $visibleTargets = [];
+
+        $targetRecords = $targets
+            ->map(fn (Comment $comment) => $comment->target)
+            ->unique(fn (RecordIdentity $target) => $target->type.' '.$target->id)
+            ->all();
+
+        $identities = array_values($targetRecords);
+
+        foreach ($this->records->visibleCards($identities) as $card) {
+            $visibleTargets["{$card->type} {$card->id}"] = $card;
+        }
+
+        return $visibleTargets;
     }
 
     private static function cardOf(Comment $comment, RecordCard $target): RecordCard

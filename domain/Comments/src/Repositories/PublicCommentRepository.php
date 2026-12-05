@@ -21,14 +21,7 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
     public function pageOf(RecordIdentity $parent, int $limit, string|null $after): PublicCommentPage
     {
         $size = max(1, min($limit, self::LARGEST_PAGE));
-        $query = Comment::query()->publiclyOrderedOn($parent->type, $parent->id);
-
-        if ($after !== null) {
-            [$writtenAt, $id] = explode('|', $after, 2) + [1 => ''];
-            $query->writtenAfter(CarbonImmutable::parse($writtenAt), $id);
-        }
-
-        $records = $query->excerpts(self::EXCERPT_CHARACTERS)->limit($size + 1)->get();
+        $records = $this->commentsAfter($parent, $after, $size + 1);
         $shown = $records->take($size);
         $last = $shown->last();
 
@@ -42,6 +35,20 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
             $comments,
             $next,
         );
+    }
+
+    /** @return Collection<int, Comment> */
+    private function commentsAfter(RecordIdentity $parent, string|null $after, int $limit): Collection
+    {
+        $query = Comment::query()->publiclyOrderedOn($parent->type, $parent->id);
+
+        if ($after !== null) {
+            [$writtenAt, $id] = explode('|', $after, 2) + [1 => ''];
+            $date = CarbonImmutable::parse($writtenAt);
+            $query->writtenAfter($date, $id);
+        }
+
+        return $query->excerpts(self::EXCERPT_CHARACTERS)->limit($limit)->get();
     }
 
     private static function publicCommentOf(Comment $comment): PublicComment

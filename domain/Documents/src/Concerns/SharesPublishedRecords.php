@@ -42,9 +42,8 @@ trait SharesPublishedRecords
         $cards = $this->publishedCards($read->targets, $budget);
         $eligible = array_map(fn (ShareRecordCard $card) => $card->record, $cards);
 
-        $ineligible = array_values(
-            array_filter($read->targets, fn (RecordIdentity $target) => ! $this->isAmong($target, $eligible)),
-        );
+        $unavailable = array_filter($read->targets, fn (RecordIdentity $target) => ! $this->isAmong($target, $eligible));
+        $ineligible = array_values($unavailable);
 
         return new ShareRecords($cards, $ineligible, null);
     }

@@ -147,7 +147,9 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     {
         $taskIds = PhaseTask::query()->ofPhase($this->id)->inPositionOrder()->pluck('task_id')->all();
 
-        return array_map(strval(...), array_values($taskIds));
+        $ids = array_values($taskIds);
+
+        return array_map(strval(...), $ids);
     }
 
     public function assignmentIdentity(): RecordIdentity

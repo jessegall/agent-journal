@@ -57,11 +57,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
 
     public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecords
     {
-        $planTargets = array_filter($read->targets, fn (RecordIdentity $target) => $target->type === Plan::linkType());
-        $ids = array_values(array_map(fn (RecordIdentity $target) => $target->id, $planTargets));
-
-        $plans = Plan::query()->whereKey($ids)->get(self::SUMMARY_COLUMNS);
-        $cards = array_values($plans->map(fn (Plan $plan) => $plan->share_card)->all());
+        $cards = $this->publishedCards($read);
 
         $publishedPlanIds = array_map(fn (ShareRecordCard $card) => $card->record->id, $cards);
 
@@ -115,5 +111,18 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         $budget->chargeMetadata($plan->title);
 
         return $plan;
+    }
+
+    /** @return list<ShareRecordCard> */
+    private function publishedCards(ShareTargetRequest $read): array
+    {
+        $planTargets = array_filter($read->targets, fn (RecordIdentity $target) => $target->type === Plan::linkType());
+        $planIds = array_map(fn (RecordIdentity $target) => $target->id, $planTargets);
+        $ids = array_values($planIds);
+
+        $plans = Plan::query()->whereKey($ids)->get(self::SUMMARY_COLUMNS);
+        $cards = $plans->map(fn (Plan $plan) => $plan->share_card)->all();
+
+        return array_values($cards);
     }
 }

@@ -80,15 +80,7 @@ final class DocumentRevision extends JournalModel implements Numbered, ReadableM
         string $authorId,
     ): self {
         $revision = new self();
-        $revision->document_id = $document->id;
-        $revision->title = $title;
-        $revision->abstract = $abstract;
-        $revision->body = $body;
-        $revision->author_type = $authorType;
-        $revision->author_id = $authorId;
-        $revision->closed_at = CarbonImmutable::now();
-
-        $revision->setRelation('document', $document);
+        $revision->setVersion($document, $title, $abstract, $body, $authorType, $authorId);
         $revision->save();
 
         return $revision;
@@ -166,6 +158,27 @@ final class DocumentRevision extends JournalModel implements Numbered, ReadableM
     private function assertUnedited(): never
     {
         throw RecordImmutable::for('revision');
+    }
+
+    // ----------[ Internals ]----------
+
+    private function setVersion(
+        Document $document,
+        string $title,
+        string $abstract,
+        string $body,
+        string $authorType,
+        string $authorId,
+    ): void {
+        $this->document_id = $document->id;
+        $this->title = $title;
+        $this->abstract = $abstract;
+        $this->body = $body;
+        $this->author_type = $authorType;
+        $this->author_id = $authorId;
+        $this->closed_at = CarbonImmutable::now();
+
+        $this->setRelation('document', $document);
     }
 
     // ----------[ Queries ]----------
