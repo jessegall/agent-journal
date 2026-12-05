@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive]
-#[Name('assignments_unassign')]
+#[Name('records_unassign')]
 #[Dispatches(UnassignRecordCommand::class)]
 #[Description('Release a record from its current holder using the assignment reference you read.')]
 final class UnassignRecordTool extends AssignmentWriteTool

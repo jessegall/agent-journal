@@ -12,7 +12,7 @@ Every compaction of your session lowers each of your memories by one; at nought 
 
 ## Keeping memories
 
-- `memories_create` keeps a memory; write what to do and when, not what happened, and name where it came from, such as the message or task number. A promise you cannot keep yet is kept at once and weighed high until it is done.
+- `memories_save` keeps a memory; write what to do and when, not what happened, and name where it came from, such as the message or task number. A promise you cannot keep yet is kept at once and weighed high until it is done.
 - `memories_list` lists your memories with their weights.
 - `memories_edit` changes a memory's text or weight; a change made meanwhile is refused rather than overwritten.
 - `memories_remove` removes one that is done or no longer true.

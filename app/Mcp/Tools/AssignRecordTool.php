@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
-#[Name('assignments_assign')]
+#[Name('records_assign')]
 #[Dispatches(AssignRecordCommand::class)]
 #[Description('Give an unheld record to an eligible recipient, or confirm that they already hold it.')]
 final class AssignRecordTool extends AssignmentWriteTool

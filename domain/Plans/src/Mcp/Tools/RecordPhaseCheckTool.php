@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
-#[Name('phases_check')]
+#[Name('phases_record_check')]
 #[Dispatches(RecordPhaseCheckCommand::class)]
 #[Description(
     "Record that a test or check you ran at a phase's end proves the phase: the phase and the result receipt its run "

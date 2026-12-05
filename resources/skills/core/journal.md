@@ -14,9 +14,9 @@ links between them. Every record has a type and a number, such as task 7 or doc 
 
 ## Records
 
-- `docs_list`, `docs_read`, `reports_list` and `reports_read` read documents and reports.
-- `docs_create`, `docs_open`, `docs_edit` and `docs_close` write a document; `reports_create` files a report, which
-  never changes afterwards. `docs_comment` and `reports_comment` comment on one.
+- `documents_list`, `documents_read`, `reports_list` and `reports_read` read documents and reports.
+- `documents_create`, `documents_open`, `documents_edit` and `documents_close` write a document; `reports_create` files a report, which
+  never changes afterwards. `documents_comment` and `reports_comment` comment on one.
 
 ## Runs and their output
 

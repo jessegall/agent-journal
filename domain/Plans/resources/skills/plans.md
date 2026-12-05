@@ -24,7 +24,7 @@ Go down these steps while you hold a started plan. Stop at the first yes.
 
 1. **Is a task of the current phase unfinished?** Work the next one in order, as the tasks skill says.
 2. **Are all its tasks written but its tests not run?** Run them once, together, then record the run that proves
-   the phase with `phases_check`.
+   the phase with `phases_record_check`.
 3. **Did that check fail?** Fix what it found, then rerun only what failed.
 4. **Is the phase a checkpoint?** Stop there and say the phase is ready; the plan goes on after it is looked at.
 5. **Otherwise** go straight on to the next phase. When none is left, finish the plan with `plans_finish`.

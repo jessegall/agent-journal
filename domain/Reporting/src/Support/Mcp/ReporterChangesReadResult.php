@@ -18,7 +18,7 @@ use Domain\Reporting\Models\ReporterRun;
  */
 final readonly class ReporterChangesReadResult
 {
-    public const string TOOL = 'changes_read';
+    public const string TOOL = 'reporter_changes_read';
 
     public const int PER_PAGE = 50;
 

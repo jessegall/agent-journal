@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 final readonly class DocumentReader implements DocumentReaderContract
 {
-    public const string TOOL = 'docs_read';
+    public const string TOOL = 'documents_read';
 
     private const string KEY = 'doc_id';
 

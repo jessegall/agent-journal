@@ -26,7 +26,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 )]
 final class ShellTypeProposeTool extends JournalWriteTool
 {
-    public const string NAME = 'command_types_propose';
+    public const string NAME = 'shell_types_propose';
 
     protected function writeSchema(JsonSchema $schema): array
     {

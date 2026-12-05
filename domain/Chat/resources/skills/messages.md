@@ -17,7 +17,7 @@ notices.
 - Or end your turn with the reply instead: start your last words with `[reply:INBOX_ID:MESSAGE_NUMBER]` and the
   journal sends the rest as your reply to that message. Use one way per message, never both: a tagged reply to a
   message you already replied to is dropped.
-- React with `messages_react` and one emoji when a message needs nothing more. A reaction answers it as fully as a
+- React with `message_reactions` and one emoji when a message needs nothing more. A reaction answers it as fully as a
   reply does.
 - Answer before you do the work a message asks for, then do the work in the same turn.
 - Write a record's type with its number, such as task 7, and say only what the reader needs to know.
@@ -31,7 +31,7 @@ Go down these steps for every message you read. Stop at the first yes.
 3. **Does it ask you something or give you work?** Reply with `messages_send`, then do the work.
 4. **Does it bring an answer you asked for**, such as a subagent's result? Use it: pass it on to whoever is waiting
    for it, once, and react to the message.
-5. **Is it thanks, an acknowledgement, or news that asks nothing?** React with `messages_react`. Never thank back:
+5. **Is it thanks, an acknowledgement, or news that asks nothing?** React with `message_reactions`. Never thank back:
    a reply to a thanks starts a loop of thanks.
 
 ## When you run out of tool uses

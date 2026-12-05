@@ -12,7 +12,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
-#[Name('script_check')]
+#[Name('script_drafts_check')]
 #[Dispatches(CheckScriptDraftCommand::class)]
 #[Description('Check the exact working version of the script for the bound profile.')]
 final class CheckScriptDraftTool extends ScriptTool

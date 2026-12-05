@@ -15,18 +15,18 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 /**
- * command_requests_propose_reader: a draft reader of a held command request's output, which the agent then proves on
- * its own runs of the command with command_requests_prove.
+ * shell_requests_propose_reader: a draft reader of a held command request's output, which the agent then proves on
+ * its own runs of the command with shell_requests_prove.
  */
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(ProposeReaderCommand::class)]
 #[Description(
-    'Propose a reader of a held command request\'s output: the request, the revision of the declaration it reads, and the reader definition, {"rules": [{"role": "...", "pattern": "..."}], "failure_field": "..."}. Prove it next with command_requests_prove on your own runs of the command.',
+    'Propose a reader of a held command request\'s output: the request, the revision of the declaration it reads, and the reader definition, {"rules": [{"role": "...", "pattern": "..."}], "failure_field": "..."}. Prove it next with shell_requests_prove on your own runs of the command.',
 )]
 final class ShellRequestProposeReaderTool extends JournalWriteTool
 {
-    public const string NAME = 'command_requests_propose_reader';
+    public const string NAME = 'shell_requests_propose_reader';
 
     protected function writeSchema(JsonSchema $schema): array
     {

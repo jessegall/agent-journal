@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
-#[Name('docs_list')]
+#[Name('documents_list')]
 #[Description('List published documents by search and page.')]
 final class DocumentsListTool extends PublicationReadTool
 {

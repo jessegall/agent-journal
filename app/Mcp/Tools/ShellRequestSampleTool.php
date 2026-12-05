@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Description('Run the evidence sample a held command request waits on, under the permit its approval gave.')]
 final class ShellRequestSampleTool extends JournalWriteTool
 {
-    public const string NAME = 'command_requests_sample';
+    public const string NAME = 'shell_requests_sample';
 
     protected function writeSchema(JsonSchema $schema): array
     {

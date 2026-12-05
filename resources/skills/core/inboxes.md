@@ -5,7 +5,7 @@ chat with the user is an inbox; and each subagent you dispatch shares one inbox 
 
 ## Dispatching a subagent
 
-- `agents_profiles` lists the profiles you may start a child on, with your session's driver, account, model and effort.
+- `startable_profiles_list` lists the profiles you may start a child on, with your session's driver, account, model and effort.
 - `dispatch_subagent` starts the child with a name, a profile, the driver, account, model and effort, and a brief.
   It answers the child's agent id and the id of the inbox you now share with it; the brief is the first message there.
 - Write the brief as the whole job: what to do, where, and what to send back. The child knows nothing else.
@@ -31,4 +31,4 @@ Go down these steps when something about a subagent reaches you. Stop at the fir
 2. **Is it a stop notice, and you already passed the result on?** Do nothing more.
 3. **Is it a stop notice, and the child sent no result?** Read your shared inbox; send the child what is missing.
 4. **Does the child ask you a question?** Answer it in your shared inbox.
-5. **Is it thanks or an acknowledgement?** React with `messages_react`.
+5. **Is it thanks or an acknowledgement?** React with `message_reactions`.

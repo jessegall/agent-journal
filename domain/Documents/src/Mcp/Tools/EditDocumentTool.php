@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('docs_edit')]
+#[Name('documents_edit')]
 #[IsDestructive(true)]
 #[Dispatches(EditDocumentCommand::class)]
 #[Description('Replace one section of an open edit using text or one sealed upload.')]

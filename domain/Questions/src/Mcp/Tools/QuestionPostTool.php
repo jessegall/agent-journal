@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
-#[Name('questions_ask')]
+#[Name('questions_post')]
 #[Dispatches(PostQuestionCommand::class)]
 #[Description('Ask an actor attached to an inbox a question: open, or a choice between two or more options.')]
 final class QuestionPostTool extends MessageWriteTool

@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
-#[Name('memories_create')]
+#[Name('memories_save')]
 #[Dispatches(SaveMemoryCommand::class)]
 #[Description('Save a memory at a weight from 1 to 10.')]
 final class SaveMemoryTool extends MemoryWriteTool

@@ -119,7 +119,7 @@ final class CheckJobGrantTest extends TestCase
 
     private function assign(TestStart $start, TestStart $recipient, Task $task): TestResponse
     {
-        return $this->journal->mcpRequest($start, 'tools/call', ['name' => 'assignments_assign', 'arguments' => [
+        return $this->journal->mcpRequest($start, 'tools/call', ['name' => 'records_assign', 'arguments' => [
             'record_type' => 'tasks.task',
             'record_id' => $task->id,
             'recipient' => ['type' => 'agent', 'id' => $recipient->agent->id],

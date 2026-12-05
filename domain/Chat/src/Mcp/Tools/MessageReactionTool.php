@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Description('React to a message with one emoji: a reply to it whose whole body is that emoji.')]
 final class MessageReactionTool extends MessageWriteTool
 {
-    public const string NAME = 'messages_react';
+    public const string NAME = 'message_reactions';
 
     /**
      * The most characters an emoji with its modifiers takes.

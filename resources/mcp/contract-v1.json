@@ -2,16 +2,6 @@
     "contract_version": "1.0.0",
     "profiles": {
         "agent": {
-            "agents_profiles": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {},
-                    "type": "object"
-                },
-                "name": "agents_profiles",
-                "outputSchema": null,
-                "title": "List Startable Profiles Tool"
-            },
             "assignees_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -45,56 +35,6 @@
                 "outputSchema": null,
                 "title": "Assignees List Tool"
             },
-            "assignments_assign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "recipient": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                },
-                                "type": {
-                                    "enum": [
-                                        "agent",
-                                        "user"
-                                    ],
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "type",
-                                "id"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "recipient",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_assign",
-                "outputSchema": null,
-                "title": "Assign Record Tool"
-            },
             "assignments_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -119,156 +59,6 @@
                 "outputSchema": null,
                 "title": "Assignment Read Tool"
             },
-            "assignments_reassign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "expected_assignment": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "holder": {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "id": {
-                                            "maxLength": 26,
-                                            "type": "string"
-                                        },
-                                        "type": {
-                                            "enum": [
-                                                "agent",
-                                                "user"
-                                            ],
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "type",
-                                        "id"
-                                    ],
-                                    "type": "object"
-                                },
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "holder"
-                            ],
-                            "type": "object"
-                        },
-                        "recipient": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                },
-                                "type": {
-                                    "enum": [
-                                        "agent",
-                                        "user"
-                                    ],
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "type",
-                                "id"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "expected_assignment",
-                        "recipient",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_reassign",
-                "outputSchema": null,
-                "title": "Reassign Record Tool"
-            },
-            "assignments_unassign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "expected_assignment": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "holder": {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "id": {
-                                            "maxLength": 26,
-                                            "type": "string"
-                                        },
-                                        "type": {
-                                            "enum": [
-                                                "agent",
-                                                "user"
-                                            ],
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "type",
-                                        "id"
-                                    ],
-                                    "type": "object"
-                                },
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "holder"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "expected_assignment",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_unassign",
-                "outputSchema": null,
-                "title": "Unassign Record Tool"
-            },
             "attachments_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -289,167 +79,6 @@
                 "name": "attachments_read",
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
-            },
-            "changes_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        },
-                        "page": {
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "type": "object"
-                },
-                "name": "changes_read",
-                "outputSchema": null,
-                "title": "Reporter Changes Read Tool"
-            },
-            "command_requests_propose_reader": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "declaration_revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "definition": {
-                            "type": "object"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "declaration_revision",
-                        "definition",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_propose_reader",
-                "outputSchema": null,
-                "title": "Shell Request Propose Reader Tool"
-            },
-            "command_requests_prove": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "reader_revision": {
-                            "maxLength": 64,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "runs": {
-                            "items": {
-                                "maxLength": 26,
-                                "type": "string"
-                            },
-                            "maxItems": 20,
-                            "minItems": 1,
-                            "type": "array"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "reader_revision",
-                        "runs",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_prove",
-                "outputSchema": null,
-                "title": "Shell Request Prove Tool"
-            },
-            "command_requests_sample": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "permit": {
-                            "maxLength": 64,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "permit",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_sample",
-                "outputSchema": null,
-                "title": "Shell Request Sample Tool"
-            },
-            "command_requests_show": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_show",
-                "outputSchema": null,
-                "title": "Shell Request Show Tool"
-            },
-            "command_types_propose": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "declaration_file": {
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "declaration_file",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_types_propose",
-                "outputSchema": null,
-                "title": "Shell Type Propose Tool"
             },
             "dispatch_subagent": {
                 "inputSchema": {
@@ -591,7 +220,7 @@
                 "outputSchema": null,
                 "title": "Dock Remove Tool"
             },
-            "docs_close": {
+            "documents_close": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -623,11 +252,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_close",
+                "name": "documents_close",
                 "outputSchema": null,
                 "title": "Close Document Tool"
             },
-            "docs_comment": {
+            "documents_comment": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -658,11 +287,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_comment",
+                "name": "documents_comment",
                 "outputSchema": null,
                 "title": "Comment On Document Tool"
             },
-            "docs_create": {
+            "documents_create": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -701,60 +330,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_create",
+                "name": "documents_create",
                 "outputSchema": null,
                 "title": "Create Document Tool"
             },
-            "docs_drafts_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        },
-                        "draft_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "draft_id"
-                    ],
-                    "type": "object"
-                },
-                "name": "docs_drafts_read",
-                "outputSchema": null,
-                "title": "Read Retained Draft Tool"
-            },
-            "docs_drafts_recover": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "draft_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "expected_revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "draft_id",
-                        "expected_revision",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "docs_drafts_recover",
-                "outputSchema": null,
-                "title": "Recover Draft Tool"
-            },
-            "docs_edit": {
+            "documents_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -803,11 +383,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_edit",
+                "name": "documents_edit",
                 "outputSchema": null,
                 "title": "Edit Document Tool"
             },
-            "docs_list": {
+            "documents_list": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -825,11 +405,11 @@
                     },
                     "type": "object"
                 },
-                "name": "docs_list",
+                "name": "documents_list",
                 "outputSchema": null,
                 "title": "Documents List Tool"
             },
-            "docs_open": {
+            "documents_open": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -861,11 +441,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_open",
+                "name": "documents_open",
                 "outputSchema": null,
                 "title": "Open Document Tool"
             },
-            "docs_read": {
+            "documents_read": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -918,9 +498,37 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_read",
+                "name": "documents_read",
                 "outputSchema": null,
                 "title": "Read Document Tool"
+            },
+            "drafts_recover": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "draft_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "expected_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "draft_id",
+                        "expected_revision",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "drafts_recover",
+                "outputSchema": null,
+                "title": "Recover Draft Tool"
             },
             "inbox_history": {
                 "inputSchema": {
@@ -944,34 +552,6 @@
                 "name": "inbox_history",
                 "outputSchema": null,
                 "title": "Inbox History Tool"
-            },
-            "memories_create": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "text": {
-                            "type": "string"
-                        },
-                        "weight": {
-                            "maximum": 10,
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "text",
-                        "weight",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "memories_create",
-                "outputSchema": null,
-                "title": "Save Memory Tool"
             },
             "memories_edit": {
                 "inputSchema": {
@@ -1071,6 +651,34 @@
                 "outputSchema": null,
                 "title": "Remove Memory Tool"
             },
+            "memories_save": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "text": {
+                            "type": "string"
+                        },
+                        "weight": {
+                            "maximum": 10,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "text",
+                        "weight",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "memories_save",
+                "outputSchema": null,
+                "title": "Save Memory Tool"
+            },
             "memories_weigh": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -1111,7 +719,7 @@
                 "outputSchema": null,
                 "title": "Weigh Memories Tool"
             },
-            "messages_react": {
+            "message_reactions": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -1135,7 +743,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "messages_react",
+                "name": "message_reactions",
                 "outputSchema": null,
                 "title": "Message Reaction Tool"
             },
@@ -1378,34 +986,6 @@
                 "outputSchema": null,
                 "title": "Add Phase Tasks Tool"
             },
-            "phases_check": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "phase_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "receipt_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "phase_id",
-                        "receipt_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "phases_check",
-                "outputSchema": null,
-                "title": "Record Phase Check Tool"
-            },
             "phases_create": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -1454,6 +1034,34 @@
                 "name": "phases_read",
                 "outputSchema": null,
                 "title": "Phase Read Tool"
+            },
+            "phases_record_check": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "phase_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "receipt_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "phase_id",
+                        "receipt_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "phases_record_check",
+                "outputSchema": null,
+                "title": "Record Phase Check Tool"
             },
             "plans_assign_work": {
                 "inputSchema": {
@@ -1958,7 +1566,7 @@
                 "outputSchema": null,
                 "title": "Projects List Tool"
             },
-            "questions_ask": {
+            "questions_post": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -2007,7 +1615,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "questions_ask",
+                "name": "questions_post",
                 "outputSchema": null,
                 "title": "Question Post Tool"
             },
@@ -2033,6 +1641,206 @@
                 "name": "questions_read",
                 "outputSchema": null,
                 "title": "Question Read Tool"
+            },
+            "records_assign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "recipient": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "enum": [
+                                        "agent",
+                                        "user"
+                                    ],
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "recipient",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_assign",
+                "outputSchema": null,
+                "title": "Assign Record Tool"
+            },
+            "records_reassign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "expected_assignment": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "holder": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "maxLength": 26,
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "enum": [
+                                                "agent",
+                                                "user"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "id"
+                                    ],
+                                    "type": "object"
+                                },
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "holder"
+                            ],
+                            "type": "object"
+                        },
+                        "recipient": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "enum": [
+                                        "agent",
+                                        "user"
+                                    ],
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "expected_assignment",
+                        "recipient",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_reassign",
+                "outputSchema": null,
+                "title": "Reassign Record Tool"
+            },
+            "records_unassign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "expected_assignment": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "holder": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "maxLength": 26,
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "enum": [
+                                                "agent",
+                                                "user"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "id"
+                                    ],
+                                    "type": "object"
+                                },
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "holder"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "expected_assignment",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_unassign",
+                "outputSchema": null,
+                "title": "Unassign Record Tool"
             },
             "reminders_create": {
                 "inputSchema": {
@@ -2082,6 +1890,24 @@
                 "name": "reminders_finish",
                 "outputSchema": null,
                 "title": "Finish Reminder Tool"
+            },
+            "reporter_changes_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "page": {
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "reporter_changes_read",
+                "outputSchema": null,
+                "title": "Reporter Changes Read Tool"
             },
             "reports_close": {
                 "inputSchema": {
@@ -2279,6 +2105,27 @@
                 "outputSchema": null,
                 "title": "Read Report Tool"
             },
+            "retained_drafts_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "draft_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "draft_id"
+                    ],
+                    "type": "object"
+                },
+                "name": "retained_drafts_read",
+                "outputSchema": null,
+                "title": "Read Retained Draft Tool"
+            },
             "rules_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -2359,7 +2206,7 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_check": {
+            "script_drafts_check": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -2382,11 +2229,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_check",
+                "name": "script_drafts_check",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
-            "script_edit": {
+            "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -2422,11 +2269,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_edit",
+                "name": "script_drafts_edit",
                 "outputSchema": null,
                 "title": "Edit Script Draft Tool"
             },
-            "script_read": {
+            "script_drafts_read": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -2444,11 +2291,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_read",
+                "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
             },
-            "script_save": {
+            "script_revisions_save": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -2476,11 +2323,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_save",
+                "name": "script_revisions_save",
                 "outputSchema": null,
                 "title": "Save Script Revision Tool"
             },
-            "script_test": {
+            "script_tests_run": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -2508,7 +2355,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_test",
+                "name": "script_tests_run",
                 "outputSchema": null,
                 "title": "Run Script Test Tool"
             },
@@ -2604,6 +2451,149 @@
                 "outputSchema": null,
                 "title": "Shell Command Write Reader Tool"
             },
+            "shell_requests_propose_reader": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "definition": {
+                            "type": "object"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_revision",
+                        "definition",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_propose_reader",
+                "outputSchema": null,
+                "title": "Shell Request Propose Reader Tool"
+            },
+            "shell_requests_prove": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "reader_revision": {
+                            "maxLength": 64,
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "runs": {
+                            "items": {
+                                "maxLength": 26,
+                                "type": "string"
+                            },
+                            "maxItems": 20,
+                            "minItems": 1,
+                            "type": "array"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "reader_revision",
+                        "runs",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_prove",
+                "outputSchema": null,
+                "title": "Shell Request Prove Tool"
+            },
+            "shell_requests_sample": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "permit": {
+                            "maxLength": 64,
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "permit",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_sample",
+                "outputSchema": null,
+                "title": "Shell Request Sample Tool"
+            },
+            "shell_requests_show": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_show",
+                "outputSchema": null,
+                "title": "Shell Request Show Tool"
+            },
+            "shell_types_propose": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_file": {
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_file",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_types_propose",
+                "outputSchema": null,
+                "title": "Shell Type Propose Tool"
+            },
             "start_process": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -2649,6 +2639,16 @@
                 "name": "start_process",
                 "outputSchema": null,
                 "title": "Process Start Tool"
+            },
+            "startable_profiles_list": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "type": "object"
+                },
+                "name": "startable_profiles_list",
+                "outputSchema": null,
+                "title": "List Startable Profiles Tool"
             },
             "tasks_assigned": {
                 "inputSchema": {
@@ -2750,43 +2750,6 @@
                 "name": "tasks_cancel",
                 "outputSchema": null,
                 "title": "Cancel Task Tool"
-            },
-            "tasks_check": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "operation": {
-                            "maxLength": 200,
-                            "type": "string"
-                        },
-                        "process_run_id": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "run_number": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "task_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "task_id",
-                        "run_number",
-                        "process_run_id",
-                        "operation",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "tasks_check",
-                "outputSchema": null,
-                "title": "Run Task Check Tool"
             },
             "tasks_create": {
                 "inputSchema": {
@@ -3035,6 +2998,43 @@
                 "name": "tasks_read",
                 "outputSchema": null,
                 "title": "Task Read Tool"
+            },
+            "tasks_run_check": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "operation": {
+                            "maxLength": 200,
+                            "type": "string"
+                        },
+                        "process_run_id": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_number": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "task_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "task_id",
+                        "run_number",
+                        "process_run_id",
+                        "operation",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_run_check",
+                "outputSchema": null,
+                "title": "Run Task Check Tool"
             },
             "tasks_start": {
                 "inputSchema": {
@@ -3186,16 +3186,6 @@
             }
         },
         "read-only-helper": {
-            "agents_profiles": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {},
-                    "type": "object"
-                },
-                "name": "agents_profiles",
-                "outputSchema": null,
-                "title": "List Startable Profiles Tool"
-            },
             "assignees_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3229,56 +3219,6 @@
                 "outputSchema": null,
                 "title": "Assignees List Tool"
             },
-            "assignments_assign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "recipient": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                },
-                                "type": {
-                                    "enum": [
-                                        "agent",
-                                        "user"
-                                    ],
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "type",
-                                "id"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "recipient",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_assign",
-                "outputSchema": null,
-                "title": "Assign Record Tool"
-            },
             "assignments_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3303,156 +3243,6 @@
                 "outputSchema": null,
                 "title": "Assignment Read Tool"
             },
-            "assignments_reassign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "expected_assignment": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "holder": {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "id": {
-                                            "maxLength": 26,
-                                            "type": "string"
-                                        },
-                                        "type": {
-                                            "enum": [
-                                                "agent",
-                                                "user"
-                                            ],
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "type",
-                                        "id"
-                                    ],
-                                    "type": "object"
-                                },
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "holder"
-                            ],
-                            "type": "object"
-                        },
-                        "recipient": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                },
-                                "type": {
-                                    "enum": [
-                                        "agent",
-                                        "user"
-                                    ],
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "type",
-                                "id"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "expected_assignment",
-                        "recipient",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_reassign",
-                "outputSchema": null,
-                "title": "Reassign Record Tool"
-            },
-            "assignments_unassign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "expected_assignment": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "holder": {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "id": {
-                                            "maxLength": 26,
-                                            "type": "string"
-                                        },
-                                        "type": {
-                                            "enum": [
-                                                "agent",
-                                                "user"
-                                            ],
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "type",
-                                        "id"
-                                    ],
-                                    "type": "object"
-                                },
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "holder"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "expected_assignment",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_unassign",
-                "outputSchema": null,
-                "title": "Unassign Record Tool"
-            },
             "attachments_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3473,167 +3263,6 @@
                 "name": "attachments_read",
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
-            },
-            "changes_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        },
-                        "page": {
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "type": "object"
-                },
-                "name": "changes_read",
-                "outputSchema": null,
-                "title": "Reporter Changes Read Tool"
-            },
-            "command_requests_propose_reader": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "declaration_revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "definition": {
-                            "type": "object"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "declaration_revision",
-                        "definition",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_propose_reader",
-                "outputSchema": null,
-                "title": "Shell Request Propose Reader Tool"
-            },
-            "command_requests_prove": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "reader_revision": {
-                            "maxLength": 64,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "runs": {
-                            "items": {
-                                "maxLength": 26,
-                                "type": "string"
-                            },
-                            "maxItems": 20,
-                            "minItems": 1,
-                            "type": "array"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "reader_revision",
-                        "runs",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_prove",
-                "outputSchema": null,
-                "title": "Shell Request Prove Tool"
-            },
-            "command_requests_sample": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "permit": {
-                            "maxLength": 64,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "permit",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_sample",
-                "outputSchema": null,
-                "title": "Shell Request Sample Tool"
-            },
-            "command_requests_show": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_show",
-                "outputSchema": null,
-                "title": "Shell Request Show Tool"
-            },
-            "command_types_propose": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "declaration_file": {
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "declaration_file",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_types_propose",
-                "outputSchema": null,
-                "title": "Shell Type Propose Tool"
             },
             "dispatch_subagent": {
                 "inputSchema": {
@@ -3775,7 +3404,7 @@
                 "outputSchema": null,
                 "title": "Dock Remove Tool"
             },
-            "docs_close": {
+            "documents_close": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -3807,11 +3436,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_close",
+                "name": "documents_close",
                 "outputSchema": null,
                 "title": "Close Document Tool"
             },
-            "docs_comment": {
+            "documents_comment": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -3842,11 +3471,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_comment",
+                "name": "documents_comment",
                 "outputSchema": null,
                 "title": "Comment On Document Tool"
             },
-            "docs_create": {
+            "documents_create": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -3885,60 +3514,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_create",
+                "name": "documents_create",
                 "outputSchema": null,
                 "title": "Create Document Tool"
             },
-            "docs_drafts_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        },
-                        "draft_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "draft_id"
-                    ],
-                    "type": "object"
-                },
-                "name": "docs_drafts_read",
-                "outputSchema": null,
-                "title": "Read Retained Draft Tool"
-            },
-            "docs_drafts_recover": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "draft_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "expected_revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "draft_id",
-                        "expected_revision",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "docs_drafts_recover",
-                "outputSchema": null,
-                "title": "Recover Draft Tool"
-            },
-            "docs_edit": {
+            "documents_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -3987,11 +3567,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_edit",
+                "name": "documents_edit",
                 "outputSchema": null,
                 "title": "Edit Document Tool"
             },
-            "docs_list": {
+            "documents_list": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -4009,11 +3589,11 @@
                     },
                     "type": "object"
                 },
-                "name": "docs_list",
+                "name": "documents_list",
                 "outputSchema": null,
                 "title": "Documents List Tool"
             },
-            "docs_open": {
+            "documents_open": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -4045,11 +3625,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_open",
+                "name": "documents_open",
                 "outputSchema": null,
                 "title": "Open Document Tool"
             },
-            "docs_read": {
+            "documents_read": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -4102,9 +3682,37 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_read",
+                "name": "documents_read",
                 "outputSchema": null,
                 "title": "Read Document Tool"
+            },
+            "drafts_recover": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "draft_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "expected_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "draft_id",
+                        "expected_revision",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "drafts_recover",
+                "outputSchema": null,
+                "title": "Recover Draft Tool"
             },
             "inbox_history": {
                 "inputSchema": {
@@ -4128,34 +3736,6 @@
                 "name": "inbox_history",
                 "outputSchema": null,
                 "title": "Inbox History Tool"
-            },
-            "memories_create": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "text": {
-                            "type": "string"
-                        },
-                        "weight": {
-                            "maximum": 10,
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "text",
-                        "weight",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "memories_create",
-                "outputSchema": null,
-                "title": "Save Memory Tool"
             },
             "memories_edit": {
                 "inputSchema": {
@@ -4255,6 +3835,34 @@
                 "outputSchema": null,
                 "title": "Remove Memory Tool"
             },
+            "memories_save": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "text": {
+                            "type": "string"
+                        },
+                        "weight": {
+                            "maximum": 10,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "text",
+                        "weight",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "memories_save",
+                "outputSchema": null,
+                "title": "Save Memory Tool"
+            },
             "memories_weigh": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -4295,7 +3903,7 @@
                 "outputSchema": null,
                 "title": "Weigh Memories Tool"
             },
-            "messages_react": {
+            "message_reactions": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -4319,7 +3927,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "messages_react",
+                "name": "message_reactions",
                 "outputSchema": null,
                 "title": "Message Reaction Tool"
             },
@@ -4562,34 +4170,6 @@
                 "outputSchema": null,
                 "title": "Add Phase Tasks Tool"
             },
-            "phases_check": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "phase_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "receipt_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "phase_id",
-                        "receipt_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "phases_check",
-                "outputSchema": null,
-                "title": "Record Phase Check Tool"
-            },
             "phases_create": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -4638,6 +4218,34 @@
                 "name": "phases_read",
                 "outputSchema": null,
                 "title": "Phase Read Tool"
+            },
+            "phases_record_check": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "phase_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "receipt_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "phase_id",
+                        "receipt_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "phases_record_check",
+                "outputSchema": null,
+                "title": "Record Phase Check Tool"
             },
             "plans_assign_work": {
                 "inputSchema": {
@@ -5142,7 +4750,7 @@
                 "outputSchema": null,
                 "title": "Projects List Tool"
             },
-            "questions_ask": {
+            "questions_post": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -5191,7 +4799,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "questions_ask",
+                "name": "questions_post",
                 "outputSchema": null,
                 "title": "Question Post Tool"
             },
@@ -5217,6 +4825,206 @@
                 "name": "questions_read",
                 "outputSchema": null,
                 "title": "Question Read Tool"
+            },
+            "records_assign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "recipient": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "enum": [
+                                        "agent",
+                                        "user"
+                                    ],
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "recipient",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_assign",
+                "outputSchema": null,
+                "title": "Assign Record Tool"
+            },
+            "records_reassign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "expected_assignment": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "holder": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "maxLength": 26,
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "enum": [
+                                                "agent",
+                                                "user"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "id"
+                                    ],
+                                    "type": "object"
+                                },
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "holder"
+                            ],
+                            "type": "object"
+                        },
+                        "recipient": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "enum": [
+                                        "agent",
+                                        "user"
+                                    ],
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "expected_assignment",
+                        "recipient",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_reassign",
+                "outputSchema": null,
+                "title": "Reassign Record Tool"
+            },
+            "records_unassign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "expected_assignment": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "holder": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "maxLength": 26,
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "enum": [
+                                                "agent",
+                                                "user"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "id"
+                                    ],
+                                    "type": "object"
+                                },
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "holder"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "expected_assignment",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_unassign",
+                "outputSchema": null,
+                "title": "Unassign Record Tool"
             },
             "reminders_create": {
                 "inputSchema": {
@@ -5266,6 +5074,24 @@
                 "name": "reminders_finish",
                 "outputSchema": null,
                 "title": "Finish Reminder Tool"
+            },
+            "reporter_changes_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "page": {
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "reporter_changes_read",
+                "outputSchema": null,
+                "title": "Reporter Changes Read Tool"
             },
             "reports_close": {
                 "inputSchema": {
@@ -5463,6 +5289,27 @@
                 "outputSchema": null,
                 "title": "Read Report Tool"
             },
+            "retained_drafts_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "draft_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "draft_id"
+                    ],
+                    "type": "object"
+                },
+                "name": "retained_drafts_read",
+                "outputSchema": null,
+                "title": "Read Retained Draft Tool"
+            },
             "rules_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -5543,7 +5390,7 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_check": {
+            "script_drafts_check": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -5566,11 +5413,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_check",
+                "name": "script_drafts_check",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
-            "script_edit": {
+            "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -5606,11 +5453,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_edit",
+                "name": "script_drafts_edit",
                 "outputSchema": null,
                 "title": "Edit Script Draft Tool"
             },
-            "script_read": {
+            "script_drafts_read": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -5628,11 +5475,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_read",
+                "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
             },
-            "script_save": {
+            "script_revisions_save": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -5660,11 +5507,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_save",
+                "name": "script_revisions_save",
                 "outputSchema": null,
                 "title": "Save Script Revision Tool"
             },
-            "script_test": {
+            "script_tests_run": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -5692,7 +5539,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_test",
+                "name": "script_tests_run",
                 "outputSchema": null,
                 "title": "Run Script Test Tool"
             },
@@ -5788,6 +5635,149 @@
                 "outputSchema": null,
                 "title": "Shell Command Write Reader Tool"
             },
+            "shell_requests_propose_reader": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "definition": {
+                            "type": "object"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_revision",
+                        "definition",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_propose_reader",
+                "outputSchema": null,
+                "title": "Shell Request Propose Reader Tool"
+            },
+            "shell_requests_prove": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "reader_revision": {
+                            "maxLength": 64,
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "runs": {
+                            "items": {
+                                "maxLength": 26,
+                                "type": "string"
+                            },
+                            "maxItems": 20,
+                            "minItems": 1,
+                            "type": "array"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "reader_revision",
+                        "runs",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_prove",
+                "outputSchema": null,
+                "title": "Shell Request Prove Tool"
+            },
+            "shell_requests_sample": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "permit": {
+                            "maxLength": 64,
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "permit",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_sample",
+                "outputSchema": null,
+                "title": "Shell Request Sample Tool"
+            },
+            "shell_requests_show": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_show",
+                "outputSchema": null,
+                "title": "Shell Request Show Tool"
+            },
+            "shell_types_propose": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_file": {
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_file",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_types_propose",
+                "outputSchema": null,
+                "title": "Shell Type Propose Tool"
+            },
             "start_process": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -5833,6 +5823,16 @@
                 "name": "start_process",
                 "outputSchema": null,
                 "title": "Process Start Tool"
+            },
+            "startable_profiles_list": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "type": "object"
+                },
+                "name": "startable_profiles_list",
+                "outputSchema": null,
+                "title": "List Startable Profiles Tool"
             },
             "tasks_assigned": {
                 "inputSchema": {
@@ -5934,43 +5934,6 @@
                 "name": "tasks_cancel",
                 "outputSchema": null,
                 "title": "Cancel Task Tool"
-            },
-            "tasks_check": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "operation": {
-                            "maxLength": 200,
-                            "type": "string"
-                        },
-                        "process_run_id": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "run_number": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "task_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "task_id",
-                        "run_number",
-                        "process_run_id",
-                        "operation",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "tasks_check",
-                "outputSchema": null,
-                "title": "Run Task Check Tool"
             },
             "tasks_create": {
                 "inputSchema": {
@@ -6219,6 +6182,43 @@
                 "name": "tasks_read",
                 "outputSchema": null,
                 "title": "Task Read Tool"
+            },
+            "tasks_run_check": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "operation": {
+                            "maxLength": 200,
+                            "type": "string"
+                        },
+                        "process_run_id": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_number": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "task_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "task_id",
+                        "run_number",
+                        "process_run_id",
+                        "operation",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_run_check",
+                "outputSchema": null,
+                "title": "Run Task Check Tool"
             },
             "tasks_start": {
                 "inputSchema": {
@@ -6462,7 +6462,7 @@
                 },
                 "title": "Overview Read Tool"
             },
-            "script_check": {
+            "script_drafts_check": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -6485,11 +6485,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_check",
+                "name": "script_drafts_check",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
-            "script_edit": {
+            "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -6525,11 +6525,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_edit",
+                "name": "script_drafts_edit",
                 "outputSchema": null,
                 "title": "Edit Script Draft Tool"
             },
-            "script_read": {
+            "script_drafts_read": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -6547,11 +6547,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_read",
+                "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
             },
-            "script_save": {
+            "script_revisions_save": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -6579,11 +6579,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_save",
+                "name": "script_revisions_save",
                 "outputSchema": null,
                 "title": "Save Script Revision Tool"
             },
-            "script_test": {
+            "script_tests_run": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -6611,22 +6611,12 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_test",
+                "name": "script_tests_run",
                 "outputSchema": null,
                 "title": "Run Script Test Tool"
             }
         },
         "writing-helper": {
-            "agents_profiles": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {},
-                    "type": "object"
-                },
-                "name": "agents_profiles",
-                "outputSchema": null,
-                "title": "List Startable Profiles Tool"
-            },
             "assignees_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -6660,56 +6650,6 @@
                 "outputSchema": null,
                 "title": "Assignees List Tool"
             },
-            "assignments_assign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "recipient": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                },
-                                "type": {
-                                    "enum": [
-                                        "agent",
-                                        "user"
-                                    ],
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "type",
-                                "id"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "recipient",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_assign",
-                "outputSchema": null,
-                "title": "Assign Record Tool"
-            },
             "assignments_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -6734,156 +6674,6 @@
                 "outputSchema": null,
                 "title": "Assignment Read Tool"
             },
-            "assignments_reassign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "expected_assignment": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "holder": {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "id": {
-                                            "maxLength": 26,
-                                            "type": "string"
-                                        },
-                                        "type": {
-                                            "enum": [
-                                                "agent",
-                                                "user"
-                                            ],
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "type",
-                                        "id"
-                                    ],
-                                    "type": "object"
-                                },
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "holder"
-                            ],
-                            "type": "object"
-                        },
-                        "recipient": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                },
-                                "type": {
-                                    "enum": [
-                                        "agent",
-                                        "user"
-                                    ],
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "type",
-                                "id"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "expected_assignment",
-                        "recipient",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_reassign",
-                "outputSchema": null,
-                "title": "Reassign Record Tool"
-            },
-            "assignments_unassign": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "expected_assignment": {
-                            "additionalProperties": false,
-                            "properties": {
-                                "holder": {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "id": {
-                                            "maxLength": 26,
-                                            "type": "string"
-                                        },
-                                        "type": {
-                                            "enum": [
-                                                "agent",
-                                                "user"
-                                            ],
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "type",
-                                        "id"
-                                    ],
-                                    "type": "object"
-                                },
-                                "id": {
-                                    "maxLength": 26,
-                                    "type": "string"
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "holder"
-                            ],
-                            "type": "object"
-                        },
-                        "record_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "record_type": {
-                            "maxLength": 100,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "record_type",
-                        "record_id",
-                        "expected_assignment",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "assignments_unassign",
-                "outputSchema": null,
-                "title": "Unassign Record Tool"
-            },
             "attachments_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -6904,167 +6694,6 @@
                 "name": "attachments_read",
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
-            },
-            "changes_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        },
-                        "page": {
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "type": "object"
-                },
-                "name": "changes_read",
-                "outputSchema": null,
-                "title": "Reporter Changes Read Tool"
-            },
-            "command_requests_propose_reader": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "declaration_revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "definition": {
-                            "type": "object"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "declaration_revision",
-                        "definition",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_propose_reader",
-                "outputSchema": null,
-                "title": "Shell Request Propose Reader Tool"
-            },
-            "command_requests_prove": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "reader_revision": {
-                            "maxLength": 64,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "runs": {
-                            "items": {
-                                "maxLength": 26,
-                                "type": "string"
-                            },
-                            "maxItems": 20,
-                            "minItems": 1,
-                            "type": "array"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "reader_revision",
-                        "runs",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_prove",
-                "outputSchema": null,
-                "title": "Shell Request Prove Tool"
-            },
-            "command_requests_sample": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "permit": {
-                            "maxLength": 64,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "permit",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_sample",
-                "outputSchema": null,
-                "title": "Shell Request Sample Tool"
-            },
-            "command_requests_show": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_requests_show",
-                "outputSchema": null,
-                "title": "Shell Request Show Tool"
-            },
-            "command_types_propose": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "declaration_file": {
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "declaration_file",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "command_types_propose",
-                "outputSchema": null,
-                "title": "Shell Type Propose Tool"
             },
             "dispatch_subagent": {
                 "inputSchema": {
@@ -7206,7 +6835,7 @@
                 "outputSchema": null,
                 "title": "Dock Remove Tool"
             },
-            "docs_close": {
+            "documents_close": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7238,11 +6867,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_close",
+                "name": "documents_close",
                 "outputSchema": null,
                 "title": "Close Document Tool"
             },
-            "docs_comment": {
+            "documents_comment": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7273,11 +6902,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_comment",
+                "name": "documents_comment",
                 "outputSchema": null,
                 "title": "Comment On Document Tool"
             },
-            "docs_create": {
+            "documents_create": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7316,60 +6945,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_create",
+                "name": "documents_create",
                 "outputSchema": null,
                 "title": "Create Document Tool"
             },
-            "docs_drafts_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        },
-                        "draft_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "draft_id"
-                    ],
-                    "type": "object"
-                },
-                "name": "docs_drafts_read",
-                "outputSchema": null,
-                "title": "Read Retained Draft Tool"
-            },
-            "docs_drafts_recover": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "draft_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "expected_revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "draft_id",
-                        "expected_revision",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "docs_drafts_recover",
-                "outputSchema": null,
-                "title": "Recover Draft Tool"
-            },
-            "docs_edit": {
+            "documents_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7418,11 +6998,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_edit",
+                "name": "documents_edit",
                 "outputSchema": null,
                 "title": "Edit Document Tool"
             },
-            "docs_list": {
+            "documents_list": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7440,11 +7020,11 @@
                     },
                     "type": "object"
                 },
-                "name": "docs_list",
+                "name": "documents_list",
                 "outputSchema": null,
                 "title": "Documents List Tool"
             },
-            "docs_open": {
+            "documents_open": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7476,11 +7056,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_open",
+                "name": "documents_open",
                 "outputSchema": null,
                 "title": "Open Document Tool"
             },
-            "docs_read": {
+            "documents_read": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7533,9 +7113,37 @@
                     ],
                     "type": "object"
                 },
-                "name": "docs_read",
+                "name": "documents_read",
                 "outputSchema": null,
                 "title": "Read Document Tool"
+            },
+            "drafts_recover": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "draft_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "expected_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "draft_id",
+                        "expected_revision",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "drafts_recover",
+                "outputSchema": null,
+                "title": "Recover Draft Tool"
             },
             "inbox_history": {
                 "inputSchema": {
@@ -7559,34 +7167,6 @@
                 "name": "inbox_history",
                 "outputSchema": null,
                 "title": "Inbox History Tool"
-            },
-            "memories_create": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "text": {
-                            "type": "string"
-                        },
-                        "weight": {
-                            "maximum": 10,
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "text",
-                        "weight",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "memories_create",
-                "outputSchema": null,
-                "title": "Save Memory Tool"
             },
             "memories_edit": {
                 "inputSchema": {
@@ -7686,6 +7266,34 @@
                 "outputSchema": null,
                 "title": "Remove Memory Tool"
             },
+            "memories_save": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "text": {
+                            "type": "string"
+                        },
+                        "weight": {
+                            "maximum": 10,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "text",
+                        "weight",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "memories_save",
+                "outputSchema": null,
+                "title": "Save Memory Tool"
+            },
             "memories_weigh": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -7726,7 +7334,7 @@
                 "outputSchema": null,
                 "title": "Weigh Memories Tool"
             },
-            "messages_react": {
+            "message_reactions": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -7750,7 +7358,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "messages_react",
+                "name": "message_reactions",
                 "outputSchema": null,
                 "title": "Message Reaction Tool"
             },
@@ -7993,34 +7601,6 @@
                 "outputSchema": null,
                 "title": "Add Phase Tasks Tool"
             },
-            "phases_check": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "phase_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "receipt_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "phase_id",
-                        "receipt_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "phases_check",
-                "outputSchema": null,
-                "title": "Record Phase Check Tool"
-            },
             "phases_create": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -8069,6 +7649,34 @@
                 "name": "phases_read",
                 "outputSchema": null,
                 "title": "Phase Read Tool"
+            },
+            "phases_record_check": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "phase_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "receipt_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "phase_id",
+                        "receipt_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "phases_record_check",
+                "outputSchema": null,
+                "title": "Record Phase Check Tool"
             },
             "plans_assign_work": {
                 "inputSchema": {
@@ -8573,7 +8181,7 @@
                 "outputSchema": null,
                 "title": "Projects List Tool"
             },
-            "questions_ask": {
+            "questions_post": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -8622,7 +8230,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "questions_ask",
+                "name": "questions_post",
                 "outputSchema": null,
                 "title": "Question Post Tool"
             },
@@ -8648,6 +8256,206 @@
                 "name": "questions_read",
                 "outputSchema": null,
                 "title": "Question Read Tool"
+            },
+            "records_assign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "recipient": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "enum": [
+                                        "agent",
+                                        "user"
+                                    ],
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "recipient",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_assign",
+                "outputSchema": null,
+                "title": "Assign Record Tool"
+            },
+            "records_reassign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "expected_assignment": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "holder": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "maxLength": 26,
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "enum": [
+                                                "agent",
+                                                "user"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "id"
+                                    ],
+                                    "type": "object"
+                                },
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "holder"
+                            ],
+                            "type": "object"
+                        },
+                        "recipient": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "enum": [
+                                        "agent",
+                                        "user"
+                                    ],
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "expected_assignment",
+                        "recipient",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_reassign",
+                "outputSchema": null,
+                "title": "Reassign Record Tool"
+            },
+            "records_unassign": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "expected_assignment": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "holder": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "maxLength": 26,
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "enum": [
+                                                "agent",
+                                                "user"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "type",
+                                        "id"
+                                    ],
+                                    "type": "object"
+                                },
+                                "id": {
+                                    "maxLength": 26,
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "holder"
+                            ],
+                            "type": "object"
+                        },
+                        "record_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "record_type": {
+                            "maxLength": 100,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "record_type",
+                        "record_id",
+                        "expected_assignment",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "records_unassign",
+                "outputSchema": null,
+                "title": "Unassign Record Tool"
             },
             "reminders_create": {
                 "inputSchema": {
@@ -8697,6 +8505,24 @@
                 "name": "reminders_finish",
                 "outputSchema": null,
                 "title": "Finish Reminder Tool"
+            },
+            "reporter_changes_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "page": {
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "reporter_changes_read",
+                "outputSchema": null,
+                "title": "Reporter Changes Read Tool"
             },
             "reports_close": {
                 "inputSchema": {
@@ -8894,6 +8720,27 @@
                 "outputSchema": null,
                 "title": "Read Report Tool"
             },
+            "retained_drafts_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "draft_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "draft_id"
+                    ],
+                    "type": "object"
+                },
+                "name": "retained_drafts_read",
+                "outputSchema": null,
+                "title": "Read Retained Draft Tool"
+            },
             "rules_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -8974,7 +8821,7 @@
                 "outputSchema": null,
                 "title": "Rule Read Tool"
             },
-            "script_check": {
+            "script_drafts_check": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -8997,11 +8844,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_check",
+                "name": "script_drafts_check",
                 "outputSchema": null,
                 "title": "Check Script Draft Tool"
             },
-            "script_edit": {
+            "script_drafts_edit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -9037,11 +8884,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_edit",
+                "name": "script_drafts_edit",
                 "outputSchema": null,
                 "title": "Edit Script Draft Tool"
             },
-            "script_read": {
+            "script_drafts_read": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -9059,11 +8906,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_read",
+                "name": "script_drafts_read",
                 "outputSchema": null,
                 "title": "Read Script Draft Tool"
             },
-            "script_save": {
+            "script_revisions_save": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -9091,11 +8938,11 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_save",
+                "name": "script_revisions_save",
                 "outputSchema": null,
                 "title": "Save Script Revision Tool"
             },
-            "script_test": {
+            "script_tests_run": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -9123,7 +8970,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "script_test",
+                "name": "script_tests_run",
                 "outputSchema": null,
                 "title": "Run Script Test Tool"
             },
@@ -9219,6 +9066,149 @@
                 "outputSchema": null,
                 "title": "Shell Command Write Reader Tool"
             },
+            "shell_requests_propose_reader": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "definition": {
+                            "type": "object"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_revision",
+                        "definition",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_propose_reader",
+                "outputSchema": null,
+                "title": "Shell Request Propose Reader Tool"
+            },
+            "shell_requests_prove": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "reader_revision": {
+                            "maxLength": 64,
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "runs": {
+                            "items": {
+                                "maxLength": 26,
+                                "type": "string"
+                            },
+                            "maxItems": 20,
+                            "minItems": 1,
+                            "type": "array"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "reader_revision",
+                        "runs",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_prove",
+                "outputSchema": null,
+                "title": "Shell Request Prove Tool"
+            },
+            "shell_requests_sample": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "permit": {
+                            "maxLength": 64,
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "permit",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_sample",
+                "outputSchema": null,
+                "title": "Shell Request Sample Tool"
+            },
+            "shell_requests_show": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_requests_show",
+                "outputSchema": null,
+                "title": "Shell Request Show Tool"
+            },
+            "shell_types_propose": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_file": {
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_file",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "shell_types_propose",
+                "outputSchema": null,
+                "title": "Shell Type Propose Tool"
+            },
             "start_process": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -9264,6 +9254,16 @@
                 "name": "start_process",
                 "outputSchema": null,
                 "title": "Process Start Tool"
+            },
+            "startable_profiles_list": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "type": "object"
+                },
+                "name": "startable_profiles_list",
+                "outputSchema": null,
+                "title": "List Startable Profiles Tool"
             },
             "tasks_assigned": {
                 "inputSchema": {
@@ -9365,43 +9365,6 @@
                 "name": "tasks_cancel",
                 "outputSchema": null,
                 "title": "Cancel Task Tool"
-            },
-            "tasks_check": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "operation": {
-                            "maxLength": 200,
-                            "type": "string"
-                        },
-                        "process_run_id": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "run_number": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "task_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "task_id",
-                        "run_number",
-                        "process_run_id",
-                        "operation",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "tasks_check",
-                "outputSchema": null,
-                "title": "Run Task Check Tool"
             },
             "tasks_create": {
                 "inputSchema": {
@@ -9650,6 +9613,43 @@
                 "name": "tasks_read",
                 "outputSchema": null,
                 "title": "Task Read Tool"
+            },
+            "tasks_run_check": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "operation": {
+                            "maxLength": 200,
+                            "type": "string"
+                        },
+                        "process_run_id": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_number": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "task_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "task_id",
+                        "run_number",
+                        "process_run_id",
+                        "operation",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_run_check",
+                "outputSchema": null,
+                "title": "Run Task Check Tool"
             },
             "tasks_start": {
                 "inputSchema": {

@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('docs_comment')]
+#[Name('documents_comment')]
 #[IsDestructive(false)]
 #[Dispatches(CommentOnDocumentCommand::class)]
 #[Description('Add an attributed comment to a document.')]

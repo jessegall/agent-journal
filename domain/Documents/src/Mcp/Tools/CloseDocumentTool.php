@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Name('docs_close')]
+#[Name('documents_close')]
 #[IsDestructive(false)]
 #[Dispatches(CloseDocumentCommand::class)]
 #[Description('Close an edit and publish a revision if its text changed.')]
