@@ -88,9 +88,11 @@ final class BlankLineAfterBlockFixer implements FixerInterface
 
             $next = $tokens[$index + 2] ?? null;
 
-            $isSameIndent = self::indentOf($gap) === $this->braceIndent($tokens, $index);
+            if ($next === null || $this->keepsItsLocation($next)) {
+                continue;
+            }
 
-            if ($next === null || $this->keepsItsLocation($next) || ! $isSameIndent) {
+            if (self::indentOf($gap) !== $this->braceIndent($tokens, $index)) {
                 continue;
             }
 

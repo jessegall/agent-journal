@@ -42,6 +42,9 @@ final class StateSectionsFixer implements FixerInterface
 
     private Parser $parser;
 
+    /** @var list<string>|null */
+    private ?array $hooks = null;
+
     public function __construct()
     {
         $this->parser = new ParserFactory()->createForNewestSupportedVersion();
@@ -64,7 +67,27 @@ final class StateSectionsFixer implements FixerInterface
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAllTokenKindsFound([T_CLASS, T_EXTENDS, T_FUNCTION]);
+        if (! $tokens->isAllTokenKindsFound([T_CLASS, T_EXTENDS, T_FUNCTION])) {
+            return false;
+        }
+
+        $extensions = $tokens->findGivenKind(T_EXTENDS);
+
+        foreach (array_keys($extensions) as $index) {
+            $parent = $tokens->getNextMeaningfulToken($index);
+
+            if ($parent === null) {
+                continue;
+            }
+
+            $name = $tokens[$parent]->getContent();
+
+            if ($name === 'AgentState' || str_ends_with($name, '\\AgentState')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isRisky(): bool
@@ -85,10 +108,10 @@ final class StateSectionsFixer implements FixerInterface
     public function fix(SplFileInfo $file, Tokens $tokens): void
     {
         $source = $tokens->generateCode();
-        $state = array_values(array_filter(
+        $state = array_find(
             $this->classesOf($source),
             fn (Class_ $class) => $class->extends?->getLast() === 'AgentState',
-        ))[0] ?? null;
+        );
 
         if ($state === null || $this->hasMemberBelowFirstMethod($state)) {
             return;
@@ -107,7 +130,7 @@ final class StateSectionsFixer implements FixerInterface
     private function sorted(string $source, Class_ $state): string
     {
         $methods = $state->getMethods();
-        $hooks = $this->hookMethods();
+        $hooks = $this->hooks ??= $this->hookMethods();
         $sections = [
             '' => [],
             'Lifecycle' => [],
@@ -181,12 +204,10 @@ final class StateSectionsFixer implements FixerInterface
      */
     private function hookMethods(): array
     {
-        $contract = array_values(array_filter(
-            new NodeFinder()->findInstanceOf(
-                $this->parser->parse((string) file_get_contents(dirname(__DIR__, 2).'/'.self::HOOK_CONTRACT)) ?? [],
-                Interface_::class,
-            ),
-        ))[0];
+        $path = dirname(__DIR__, 2).'/'.self::HOOK_CONTRACT;
+        $source = (string) file_get_contents($path);
+        $contract = new NodeFinder()->findFirstInstanceOf($this->parser->parse($source) ?? [], Interface_::class);
+        assert($contract instanceof Interface_);
 
         return array_map(fn (ClassMethod $method) => $method->name->toString(), $contract->getMethods());
     }

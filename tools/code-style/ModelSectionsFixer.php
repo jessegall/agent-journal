@@ -11,9 +11,9 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpParser\Error;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\Parser;
 use PhpParser\ParserFactory;
 use RuntimeException;
 use SplFileInfo;
@@ -27,6 +27,13 @@ require_once dirname(__DIR__).'/refactoring/model-sections.php';
  */
 final class ModelSectionsFixer implements FixerInterface
 {
+    private Parser $parser;
+
+    public function __construct()
+    {
+        $this->parser = new ParserFactory()->createForNewestSupportedVersion();
+    }
+
     public function getName(): string
     {
         return 'Journal/model_sections';
@@ -67,8 +74,10 @@ final class ModelSectionsFixer implements FixerInterface
         $source = $tokens->generateCode();
         $sorted = $source;
 
-        foreach (array_keys($this->modelsOf($source)) as $number) {
-            $model = $this->modelsOf($sorted)[$number] ?? null;
+        foreach ($this->modelsOf($source) as $number => $model) {
+            if ($sorted !== $source) {
+                $model = $this->modelsOf($sorted)[$number] ?? null;
+            }
 
             if ($model === null) {
                 break;
@@ -93,7 +102,7 @@ final class ModelSectionsFixer implements FixerInterface
     private function modelsOf(string $source): array
     {
         try {
-            $ast = new ParserFactory()->createForNewestSupportedVersion()->parse($source) ?? [];
+            $ast = $this->parser->parse($source) ?? [];
         } catch (Error) {
             return [];
         }
@@ -103,6 +112,6 @@ final class ModelSectionsFixer implements FixerInterface
         $traverser->addVisitor(new NameResolver());
         $resolved = $traverser->traverse($ast);
 
-        return array_values(array_filter(new NodeFinder()->findInstanceOf($resolved, Class_::class), \isModel(...)));
+        return \modelsIn($resolved);
     }
 }
