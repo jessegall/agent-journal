@@ -7,11 +7,9 @@ namespace App\Http\Pages\Resolvers;
 use App\Access\Models\User;
 use App\Http\Actors\CurrentUser;
 use App\Http\Pages\PageDataResolver;
+use App\Resolvers\Access\UserResolver as SignedInUser;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Contracts\Auth\Guard;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * @extends PageDataResolver<Option<CurrentUser>>
@@ -19,16 +17,13 @@ use PhpOption\Some;
 #[Scoped]
 final class UserResolver extends PageDataResolver
 {
-    public function __construct(private readonly Guard $auth) {}
-
     protected function resolveValue(): Option
     {
-        $user = $this->auth->user();
+        return SignedInUser::current()->resolve()->map(self::currentUserOf(...));
+    }
 
-        if ($user instanceof User) {
-            return new Some(new CurrentUser($user->id, $user->name));
-        }
-
-        return None::create();
+    private static function currentUserOf(User $user): CurrentUser
+    {
+        return new CurrentUser($user->id, $user->name);
     }
 }
