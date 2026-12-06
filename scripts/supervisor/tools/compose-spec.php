@@ -142,6 +142,47 @@ function verifyMount(string $before, string $after, string $source, string $dest
         && containerPolicy($old) === containerPolicy($new);
 }
 
+/** @param list<string> $protected */
+function verifyBoundary(string $inspection, array $protected): bool
+{
+    $container = json_decode($inspection, true, flags: JSON_THROW_ON_ERROR);
+    $host = $container['HostConfig'];
+
+    if ($host['Privileged'] || ($host['CapAdd'] ?? []) !== []) {
+        return false;
+    }
+
+    foreach (['NetworkMode', 'PidMode', 'IpcMode', 'UTSMode', 'CgroupnsMode'] as $mode) {
+        $namespace = $host[$mode] ?? '';
+
+        if ($namespace === 'host' || str_starts_with($namespace, 'container:')) {
+            return false;
+        }
+    }
+
+    if (($host['UsernsMode'] ?? '') === 'host') {
+        return false;
+    }
+
+    foreach ($container['Mounts'] as $mount) {
+        if ($mount['Type'] !== 'bind') {
+            continue;
+        }
+
+        $source = rtrim($mount['Source'], '/').'/';
+
+        foreach ($protected as $address) {
+            $prefix = rtrim($address, '/').'/';
+
+            if (str_starts_with($prefix, $source) || str_starts_with($source, $prefix)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 $action = $argv[1] ?? '';
 $inputs = explode("\0", stream_get_contents(STDIN));
 
@@ -171,6 +212,9 @@ switch ($action) {
     case 'verify-mount':
         [$before, $after, $source, $destination] = $inputs;
         exit(verifyMount($before, $after, $source, $destination) ? 0 : 1);
+    case 'verify-boundary':
+        $protected = [...array_slice($inputs, 1, 3), '/var/run/docker.sock', '/run/docker.sock'];
+        exit(verifyBoundary($inputs[0], $protected) ? 0 : 1);
     default:
         exit(1);
 }
