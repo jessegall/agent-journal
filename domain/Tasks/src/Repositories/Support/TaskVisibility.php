@@ -6,12 +6,14 @@ namespace Domain\Tasks\Repositories\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\ProjectOwned;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Checks tasks for the actor of this request, all ids in one read. Every agent and the user read every task.
@@ -19,7 +21,11 @@ use Illuminate\Database\Eloquent\Collection;
 #[Scoped]
 final readonly class TaskVisibility implements TaskVisibilityContract
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(
+        private CurrentActor $actors,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+    ) {}
 
     public function requireVisible(string $taskId): void
     {
@@ -35,9 +41,7 @@ final readonly class TaskVisibility implements TaskVisibilityContract
         $unique = array_unique($ids);
         $requestedTaskIds = array_values($unique);
 
-        $foundIds = Task::query()->whereKey($requestedTaskIds)->pluck('id')->all();
-        $idsAsText = array_map(strval(...), $foundIds);
-        $visibleTaskIds = array_values($idsAsText);
+        $visibleTaskIds = $this->taskResolver->existingIdsAmong($requestedTaskIds)->resolve();
 
         $this->assertAllFound($requestedTaskIds, $visibleTaskIds);
     }
@@ -70,7 +74,8 @@ final readonly class TaskVisibility implements TaskVisibilityContract
     {
         $this->actors->actor();
         $requestedTaskIds = array_values(array_unique($ids));
-        $tasks = Task::query()->whereKey($requestedTaskIds)->get()->keyBy('id');
+        $found = $this->taskResolver->manyById(...$requestedTaskIds)->resolve();
+        $tasks = $found->keyBy('id');
         $foundIds = array_map(strval(...), $tasks->keys()->all());
         $this->assertAllFound($requestedTaskIds, array_values($foundIds));
 

@@ -48,6 +48,8 @@ parameters:
         - tests/Fixtures/ArchitectureCodeReads/*
         # The tests boundary fixture is a small project tree of made-up domains; TestsBoundaryTest reads its syntax trees.
         - tests/Fixtures/TestsBoundary/*
+        # The optional domain fixtures name made-up domains on purpose; OptionalDomainsTest reads their syntax trees.
+        - tests/Fixtures/Architecture/OptionalDomains/*
         # The swallowed failures fixture drops failures on purpose; SwallowedFailuresTest reads it by line.
         - tests/Fixtures/Architecture/SwallowedFailures/*
         # The test method fixture names methods against the rules on purpose; TestMethodNamesTest reads it.

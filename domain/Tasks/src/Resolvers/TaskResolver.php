@@ -15,10 +15,12 @@ use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\Generated\TaskResolverMakers;
 use Exception;
+use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -37,6 +39,11 @@ use PhpOption\Option;
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> byId(string $id)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> numbered(int $number)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> blockedLongestFirst(int $limit)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listed(string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedAmong(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedOutside(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedHeld(list<string> $ids, string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> keyShared(string $id)
  */
 class TaskResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -202,5 +209,102 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readProjectIdsOf(JournalBuilder $query, array $ids): array
     {
         return $query->whereKey($ids)->pluck('project_id', 'id')->all();
+    }
+
+    /**
+     * The tasks that match the search and states, by id.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    protected static function scopeListed(string|null $search, array $states): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->matching($search)->inStates($states)->orderBy('id'));
+    }
+
+    /**
+     * The tasks the subquery selects that match the search and states, by id.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    protected static function scopeListedAmong(QueryBuilder $ids, string|null $search, array $states): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->amongSelectedIds($ids)->matching($search)->inStates($states)->orderBy('id'));
+    }
+
+    /**
+     * The tasks the subquery does not select that match the search and states, by id.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    protected static function scopeListedOutside(QueryBuilder $ids, string|null $search, array $states): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->outsideSelectedIds($ids)->matching($search)->inStates($states)->orderBy('id'));
+    }
+
+    /**
+     * These held tasks that match the search and states, by id.
+     *
+     * @param  list<string>  $ids
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    protected static function scopeListedHeld(array $ids, string|null $search, array $states): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->amongIds($ids)->matching($search)->inStates($states)->orderBy('id'));
+    }
+
+    /**
+     * The task read under a key share lock, so it cannot be deleted while it is assigned.
+     *
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    protected static function scopeKeyShared(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->lock('for key share'));
+    }
+
+    /**
+     * The status of each of these tasks, by id, oldest first; an id with no task is left out.
+     *
+     * @param  list<string>  $ids
+     * @return TaskResolver<array<string, TaskStatus>>
+     */
+    public static function statusesById(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readStatusesById($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Task>  $query
+     * @param  list<string>  $ids
+     * @return array<string, TaskStatus>
+     */
+    private static function readStatusesById(JournalBuilder $query, array $ids): array
+    {
+        return $query->whereKey($ids)->oldestFirst()->pluck('status', 'id')->all();
+    }
+
+    /**
+     * Which of these ids name a task.
+     *
+     * @param  list<string>  $ids
+     * @return TaskResolver<list<string>>
+     */
+    public static function existingIdsAmong(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Task>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
+    {
+        return array_values(array_map(strval(...), $query->whereKey($ids)->pluck('id')->all()));
     }
 }

@@ -9,7 +9,9 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -19,15 +21,19 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class TaskAssignmentProvider implements AssignableProvider
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(
+        private CurrentActor $actors,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+    ) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {
         $this->actors->actor();
 
-        return Task::query()->whereKey(
-            $record->id,
-        )->lock('for key share')->firstOr(RecordUnavailable::throwing()->for($record));
+        $unavailable = RecordUnavailable::for($record);
+
+        return $this->taskResolver->keyShared($record->id)->refusing($unavailable)->one()->resolve();
     }
 
     /**
@@ -38,9 +44,8 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
     {
         $this->actors->actor();
 
-        $visibleTaskIds = Task::query()->whereKey(
-            array_map(fn (RecordIdentity $record) => $record->id, $records),
-        )->pluck('id')->all();
+        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $visibleTaskIds = $this->taskResolver->existingIdsAmong($requestedIds)->resolve();
 
         $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visibleTaskIds, true));
 
