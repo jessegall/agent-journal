@@ -23,10 +23,7 @@ use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(InboxMember::class, [
-    new ActorScope('actor'),
-    new InboxScope(),
-])]
+#[Scoped(InboxMember::class, [new ActorScope('actor'), new InboxScope()])]
 
 // ----------[ Class ]----------
 

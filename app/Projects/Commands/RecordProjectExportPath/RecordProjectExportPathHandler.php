@@ -14,9 +14,7 @@ use App\Support\Resolver\Attributes\Scoped;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(ProjectExportAttempt::class, [
-    new WaitingCodeScope('codeDigest'),
-])]
+#[Scoped(ProjectExportAttempt::class, [new WaitingCodeScope('codeDigest')])]
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {

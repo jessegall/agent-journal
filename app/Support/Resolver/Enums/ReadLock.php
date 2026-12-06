@@ -20,6 +20,10 @@ enum ReadLock: string
      */
     public function ofRelated(): self
     {
-        return $this === self::SkipLocked ? self::Update : $this;
+        if ($this === self::SkipLocked) {
+            return self::Update;
+        }
+
+        return $this;
     }
 }

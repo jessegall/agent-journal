@@ -88,7 +88,11 @@ final readonly class StartTurnHandler implements CommandHandler
             return Some::create(TurnAdmission::Busy);
         }
 
-        return $session->isTakingTurns() ? None::create() : Some::create(TurnAdmission::Closed);
+        if ($session->isTakingTurns()) {
+            return None::create();
+        }
+
+        return Some::create(TurnAdmission::Closed);
     }
 
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission

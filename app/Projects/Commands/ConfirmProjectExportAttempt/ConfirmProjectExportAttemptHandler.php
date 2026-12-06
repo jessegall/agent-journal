@@ -24,9 +24,7 @@ use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(HostMachineFolder::class, [
-    new LinkedKeyDigestScope('attemptId'),
-])]
+#[Scoped(HostMachineFolder::class, [new LinkedKeyDigestScope('attemptId')])]
 
 // ----------[ Class ]----------
 

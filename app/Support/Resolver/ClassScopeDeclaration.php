@@ -55,7 +55,10 @@ final readonly class ClassScopeDeclaration
             return $scopes;
         }
 
-        return [...$scopes, $bound->get()->scopeFor($parameter->name())];
+        return [
+            ...$scopes,
+            $bound->get()->scopeFor($parameter->name()),
+        ];
     }
 
     /**
@@ -83,10 +86,16 @@ final readonly class ClassScopeDeclaration
         $loading = self::loadScopesFor($parameter, $target);
 
         foreach ($parameter->attributes(Scoped::class)->first() as $scoped) {
-            return [...$scoped->scopes(), ...$loading];
+            return [
+                ...$scoped->scopes(),
+                ...$loading,
+            ];
         }
 
-        return [...$this->classScopesFor($target), ...$loading];
+        return [
+            ...$this->classScopesFor($target),
+            ...$loading,
+        ];
     }
 
     /**

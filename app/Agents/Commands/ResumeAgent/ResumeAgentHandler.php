@@ -22,10 +22,7 @@ use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(AgentSession::class, [
-    new AgentScope('request.agentId'),
-    new PredicateScope('newestFirst'),
-])]
+#[Scoped(AgentSession::class, [new AgentScope('request.agentId'), new PredicateScope('newestFirst')])]
 
 // ----------[ Class ]----------
 

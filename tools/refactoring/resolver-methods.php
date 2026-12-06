@@ -18,23 +18,117 @@ use Tests\Support\ScanCache\ParsedFile;
 require __DIR__.'/../../vendor/autoload.php';
 
 const CONTEXT_CALLS = [
-    'actor' => ['forActor', 'ownedBy', 'acrossActors', 'ofActor', 'byActor', 'requestedBy', 'heldBy', 'historyOf', 'acrossEveryAgent'],
-    'project' => ['ofProject', 'inProject', 'forProject', 'ofProjects', 'acrossProjects', 'listedWithProject', 'outsideProject', 'workingIn'],
-    'agent' => ['ofAgent', 'ofAgents', 'runningFor', 'childrenOf', 'forAgent', 'ofAgentIn'],
-    'session' => ['ofSession', 'ofSessions', 'liveOf'],
+    'actor' => [
+        'forActor',
+        'ownedBy',
+        'acrossActors',
+        'ofActor',
+        'byActor',
+        'requestedBy',
+        'heldBy',
+        'historyOf',
+        'acrossEveryAgent',
+    ],
+    'project' => [
+        'ofProject',
+        'inProject',
+        'forProject',
+        'ofProjects',
+        'acrossProjects',
+        'listedWithProject',
+        'outsideProject',
+        'workingIn',
+    ],
+    'agent' => [
+        'ofAgent',
+        'ofAgents',
+        'runningFor',
+        'childrenOf',
+        'forAgent',
+        'ofAgentIn',
+    ],
+    'session' => [
+        'ofSession',
+        'ofSessions',
+        'liveOf',
+    ],
 ];
 
 const CONTEXT_PARAMETERS = [
-    'actor' => ['actor', 'owner', 'reader', 'recipient', 'holder', 'caller', 'author', 'follower', 'viewer'],
-    'project' => ['projectId', 'project', 'projectIds', 'projects'],
-    'agent' => ['agentId', 'agent', 'agentIds', 'parent'],
-    'session' => ['sessionId', 'session', 'sessionIds', 'sessions'],
+    'actor' => [
+        'actor',
+        'owner',
+        'reader',
+        'recipient',
+        'holder',
+        'caller',
+        'author',
+        'follower',
+        'viewer',
+    ],
+    'project' => [
+        'projectId',
+        'project',
+        'projectIds',
+        'projects',
+    ],
+    'agent' => [
+        'agentId',
+        'agent',
+        'agentIds',
+        'parent',
+    ],
+    'session' => [
+        'sessionId',
+        'session',
+        'sessionIds',
+        'sessions',
+    ],
 ];
 
-const PLUMBING = ['withScope', 'refusing', 'limit', 'get', 'first', 'firstOrFail', 'sole', 'exists', 'count', 'pluck',
-    'value', 'all', 'keyBy', 'map', 'mapWithKeys', 'values', 'with', 'withCount', 'clone', 'locked', 'lock', 'option',
-    'firstOr', 'findOr', 'findOrFail', 'select', 'chunkById', 'toArray', 'modelKeys', 'max', 'min', 'sum', 'getOrThrow',
-    'oldestFirst', 'newestFirst', 'byCreatedAt', 'inIdOrder', 'byId', 'byName', 'lastWorkedFirst', 'oldestDueFirst'];
+const PLUMBING = [
+    'withScope',
+    'refusing',
+    'limit',
+    'get',
+    'first',
+    'firstOrFail',
+    'sole',
+    'exists',
+    'count',
+    'pluck',
+    'value',
+    'all',
+    'keyBy',
+    'map',
+    'mapWithKeys',
+    'values',
+    'with',
+    'withCount',
+    'clone',
+    'locked',
+    'lock',
+    'option',
+    'firstOr',
+    'findOr',
+    'findOrFail',
+    'select',
+    'chunkById',
+    'toArray',
+    'modelKeys',
+    'max',
+    'min',
+    'sum',
+    'getOrThrow',
+    'oldestFirst',
+    'newestFirst',
+    'byCreatedAt',
+    'inIdOrder',
+    'byId',
+    'byName',
+    'lastWorkedFirst',
+    'oldestDueFirst',
+];
 
 main($argv[1] ?? 'storage/framework/resolver-methods.md');
 
@@ -42,7 +136,10 @@ function main(string $output): void
 {
     $coreResolvers = glob('app/Resolvers/*/*Resolver.php') ?: [];
     $domainResolvers = glob('domain/*/src/Resolvers/*Resolver.php') ?: [];
-    $files = [...$coreResolvers, ...$domainResolvers];
+    $files = [
+        ...$coreResolvers,
+        ...$domainResolvers,
+    ];
     $resolvers = array_filter(array_merge(...array_map(methodsOf(...), $files)));
     file_put_contents($output, resolver_method_list($resolvers));
     $count = array_sum(array_map('count', $resolvers));
@@ -79,7 +176,10 @@ function methodsOf(string $file): array
 
         $selecting = lcfirst(substr($name, 5));
         $read = $byName['read'.ucfirst($selecting)] ?? null;
-        $selections[] = ['method' => signatureOf($selecting, $method), 'narrows' => narrowingOf($method, $read)];
+        $selections[] = [
+            'method' => signatureOf($selecting, $method),
+            'narrows' => narrowingOf($method, $read),
+        ];
     }
 
     return [basename($file, '.php') => $selections];
@@ -165,7 +265,13 @@ function resolver_method_list(array $resolvers): string
             $lines[] = "- {$selecting['method']} | ".($narrowingLines === [] ? 'nothing' : implode(' | ', $narrowingLines));
             $narrowingTypes = array_keys($selecting['narrows']);
 
-            if ($narrowingTypes !== [] && array_diff($narrowingTypes, ['actor', 'project', 'agent', 'session', 'id']) === [] && array_diff($narrowingTypes, ['id']) !== []) {
+            if ($narrowingTypes !== [] && array_diff($narrowingTypes, [
+                'actor',
+                'project',
+                'agent',
+                'session',
+                'id',
+            ]) === [] && array_diff($narrowingTypes, ['id']) !== []) {
                 $contextOnly[] = "- {$resolver}::{$selecting['method']} | ".implode(', ', $narrowingTypes);
             }
         }

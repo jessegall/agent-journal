@@ -76,6 +76,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
         if ($this->retirement->isRetired($profile->key, $revision->revision)->resolve()) {
             throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);
         }
+
         $pin = new StartProfilePin($profile->key, $revision->revision);
         $policy = $revision->start_policy->startPolicyOf($profile->key, $revision->revision);
 
@@ -113,6 +114,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
         foreach ($this->project->desiredWorkspacesFor($agent->id)->resolve() as $index => $workspace) {
             SessionProject::create($session, $workspace, $index === 0);
         }
+
         $agent->adoptRuntime($session);
 
         return $session;

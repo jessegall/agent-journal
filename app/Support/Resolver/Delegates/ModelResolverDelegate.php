@@ -151,7 +151,11 @@ abstract class ModelResolverDelegate extends AbstractResolver
 
         $scope = $this->scope->get();
 
-        return $scope instanceof RefusingScope ? $scope->missing() : ($this->missingInScope)();
+        if ($scope instanceof RefusingScope) {
+            return $scope->missing();
+        }
+
+        return ($this->missingInScope)();
     }
 
     /**

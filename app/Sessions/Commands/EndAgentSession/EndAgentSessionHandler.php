@@ -60,8 +60,8 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         $this->end($session);
 
-        foreach ($successor as $options) {
-            yield new OpenSessionCommand($session->agent_id, $options);
+        if ($successor->isDefined()) {
+            yield new OpenSessionCommand($session->agent_id, $successor->get());
         }
     }
 
