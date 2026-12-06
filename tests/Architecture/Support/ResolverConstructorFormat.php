@@ -33,13 +33,13 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * How a class that injects model resolvers is laid out. Its constructor lists the short-named resolvers under a Resolvers divider, each
  * with its attributes on one line and its doc type, then the dependencies under a Dependencies divider. Above the
- * class stand its #[Scoped] lists under a Resolver Scopes divider, then its doc comment.
+ * class stand its #[Scoped] lists under a Scopes divider, then its doc comment.
  */
 final class ResolverConstructorFormat
 {
     private const string RESOLVERS = '// ----------[ Resolvers ]----------';
 
-    private const string SCOPES = '// ----------[ Resolver Scopes ]----------';
+    private const string SCOPES = '// ----------[ Scopes ]----------';
 
     private const string CLASS_DIVIDER = '// ----------[ Class ]----------';
 
@@ -106,7 +106,7 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * The code with the class's attributes laid out above its class: each #[Scoped] under a Resolver Scopes divider,
+     * The code with the class's attributes laid out above its class: each #[Scoped] under a Scopes divider,
      * one scope to a line and a blank line between them, then its doc comment and other attributes under a Class
      * divider, which is left out when the class has neither.
      */

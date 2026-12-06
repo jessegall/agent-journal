@@ -20,7 +20,7 @@ use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(AgentSession::class, [new AgentScope('request.agentId'), new PredicateScope('newestFirst')])]
 

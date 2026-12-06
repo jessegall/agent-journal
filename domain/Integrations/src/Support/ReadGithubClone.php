@@ -14,7 +14,7 @@ use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(GithubImport::class, [new PredicateScope('acrossActors')])]
 

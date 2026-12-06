@@ -14,7 +14,7 @@ use Domain\Questions\Resolvers\Scopes\WaitingAnswerNoticeScope;
 use Domain\Questions\Support\AnswerNoticeSender;
 use Illuminate\Support\Collection;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(QuestionAnswerNotice::class, [new WaitingAnswerNoticeScope('recipient')])]
 

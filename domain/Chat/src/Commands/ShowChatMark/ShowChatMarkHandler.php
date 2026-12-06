@@ -28,7 +28,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Chat::class, new PredicateScope('attachedTo', new Bind('change.address.recipient')))]
 

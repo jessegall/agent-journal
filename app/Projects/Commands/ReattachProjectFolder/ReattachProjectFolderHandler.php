@@ -14,7 +14,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
 use Generator;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]
 
