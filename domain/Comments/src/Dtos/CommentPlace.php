@@ -35,7 +35,7 @@ final readonly class CommentPlace
     }
 
     /**
-     * The values that tell this place from any other, for a submission's digest.
+     * The values that set this place apart from any other, for a submission's digest.
      *
      * @return list<int|string|null>
      */
