@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandRefusal;
 use InvalidArgumentException;
 
 /**
- * Text that is not valid Markdown for a document: bad encoding or a code fence never closed.
+ * Text that is not valid Markdown for a document: bad encoding or a code block never closed.
  */
 final class MarkdownInvalid extends InvalidArgumentException implements CommandRefusal
 {
@@ -17,8 +17,8 @@ final class MarkdownInvalid extends InvalidArgumentException implements CommandR
         return new self('The text is not valid UTF-8; save it as UTF-8 and send it again.');
     }
 
-    public static function unclosedFence(int $line): self
+    public static function unclosedCodeBlock(int $line): self
     {
-        return new self("The code fence opened on line {$line} is never closed; close it with the same fence.");
+        return new self("The code block opened on line {$line} is never closed; close it with the same marker.");
     }
 }

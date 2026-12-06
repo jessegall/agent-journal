@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Command;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrames;
+use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Container\Container;
 
@@ -28,7 +30,9 @@ final readonly class LazyCommandHandler
     public function handle(Command $command): mixed
     {
         $target = $this->container->make(CommandTargets::class)->targetFor($command);
-        $readers = ResolverFactory::readersFor($this->handler);
+        $signedIn = $this->container->make(CurrentActor::class);
+        $context = ResolverContext::forCommand($command, $signedIn);
+        $readers = ResolverFactory::readersFor($this->handler, $context);
         $handler = $this->container->makeWith($this->handler, $readers);
 
         // Resolved here, not in the bus: the frames' child commands run through the bus again.

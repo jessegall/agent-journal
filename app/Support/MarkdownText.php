@@ -65,11 +65,11 @@ final readonly class MarkdownText
         return self::parseBody($text, false);
     }
 
-    private static function parseBody(string $text, bool $isClosedFence): self
+    private static function parseBody(string $text, bool $isClosedCodeBlock): self
     {
         $normalised = self::checkedText($text, 'body', self::BODY_BYTES);
 
-        return new self($normalised, self::outlineOf($normalised, $isClosedFence));
+        return new self($normalised, self::outlineOf($normalised, $isClosedCodeBlock));
     }
 
     /**
@@ -124,7 +124,7 @@ final readonly class MarkdownText
 
     /**
      * The sections reached by an exact heading path, such as ["Failure", "Retry"]: each heading nested under the one
-     * before it. Headings inside code fences are no headings.
+     * before it. Headings inside code blocks are no headings.
      *
      * @param  list<string>  $path
      * @return list<Section>
@@ -490,32 +490,32 @@ final readonly class MarkdownText
 
     /**
      * The sections of the text: a preamble before the first heading, then one per ATX or setext heading outside
-     * code fences, each running to the next heading of the same or a higher level.
+     * code blocks, each running to the next heading of the same or a higher level.
      *
      * @return list<Section>
      *
      * @throws MarkdownInvalid
      */
-    private static function outlineOf(string $text, bool $isClosedFence): array
+    private static function outlineOf(string $text, bool $isClosedCodeBlock): array
     {
         $lines = explode("\n", $text);
         $headings = [];
-        $fence = null;
-        $fenceLine = 0;
+        $codeBlockMarker = null;
+        $markerLine = 0;
 
         foreach ($lines as $index => $line) {
             if (preg_match('/^ {0,3}(`{3,}|~{3,})(.*)$/', $line, $marker) === 1) {
-                if ($fence === null) {
-                    $fence = $marker[1];
-                    $fenceLine = $index + 1;
-                } elseif (str_starts_with($marker[1], $fence) && trim($marker[2]) === '') {
-                    $fence = null;
+                if ($codeBlockMarker === null) {
+                    $codeBlockMarker = $marker[1];
+                    $markerLine = $index + 1;
+                } elseif (str_starts_with($marker[1], $codeBlockMarker) && trim($marker[2]) === '') {
+                    $codeBlockMarker = null;
                 }
 
                 continue;
             }
 
-            if ($fence !== null) {
+            if ($codeBlockMarker !== null) {
                 continue;
             }
 
@@ -546,8 +546,8 @@ final readonly class MarkdownText
             }
         }
 
-        if ($isClosedFence && $fence !== null) {
-            throw MarkdownInvalid::unclosedFence($fenceLine);
+        if ($isClosedCodeBlock && $codeBlockMarker !== null) {
+            throw MarkdownInvalid::unclosedCodeBlock($markerLine);
         }
 
         return self::sectionsFrom($headings, count($lines));

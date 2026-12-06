@@ -6,13 +6,18 @@ namespace App\Support\Resolver;
 
 use App\Actors\ActorProviderRegistry;
 use App\Actors\Contracts\Actor;
+use App\Actors\Contracts\CurrentActor;
 use App\Actors\Exceptions\ActorContextMissing;
+use App\Bus\Contracts\Command as CommandContract;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Scopes\EntryValue;
 use Illuminate\Container\Container;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What the running entry knows when its resolvers read: its named values (the command, the event, the route, the
@@ -31,6 +36,32 @@ final readonly class ResolverContext
         private Option $project,
         private Option $page,
     ) {}
+
+    /**
+     * An entry that holds no values, signed in as no one and in no project: a scope that needs a value refuses.
+     */
+    public static function empty(): self
+    {
+        return new self([], None::create(), None::create());
+    }
+
+    /**
+     * What a command knows when its handler reads: the command itself, who is signed in, and the project it targets.
+     *
+     * @param  CommandContract<mixed>  $command
+     */
+    public static function forCommand(CommandContract $command, CurrentActor $signedIn): self
+    {
+        $entries = ['command' => $command];
+
+        if ($signedIn->hasActor()) {
+            $entries['authentication'] = new Authentication($signedIn->actor());
+        }
+
+        $project = $command instanceof ProjectTarget ? Some::create($command->owner()) : None::create();
+
+        return new self($entries, $project, None::create());
+    }
 
     /**
      * The actor the entry is signed in as.

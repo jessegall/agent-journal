@@ -57,3 +57,10 @@ Entity
 
 - Every reader, whatever its shape, has `exists()`: one EXISTS query on the records `resolve()` would read, reading none of them. Ask it instead of resolving and counting.
 - A reader made from a scope or from ids answers it; a reader made from a hand-written read closure refuses it with `RecordSelectionRefused`. Give that maker a scope before asking.
+
+## Scopes declared on a class
+
+- A class declares the scopes its resolvers read inside with `#[Scoped(Model::class, [scopes])]`, once per model: `#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]`. Every resolver of that model the class is built with reads only those records, on every query it makes.
+- One resolver parameter that needs other scopes states its full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
+- A scope takes its value from the running command when the handler is built (`ResolverContext::forCommand`): the command, who is signed in, and the project it targets. A value the entry does not hold refuses the read with `EntryValueRefused`; a read never falls back to every record.
+- Each catalogue scope applies itself with `restrict()`, through the subject's own predicate (`restrictToProject`, `restrictToActor` and the rest).

@@ -37,7 +37,7 @@ final class MarkdownExcerptsSectionsTest extends TestCase
         Again.
         TEXT;
 
-    private const string FENCED_HEADING = '## Not a heading';
+    private const string HEADING_IN_CODE_BLOCK = '## Not a heading';
 
     private const string UNREADABLE = 'cannot be read';
 
@@ -110,7 +110,7 @@ final class MarkdownExcerptsSectionsTest extends TestCase
         $this->assertSame([], $this->sections('Shell'));
     }
 
-    public function test_a_subheading_stays_in_its_section_and_a_fenced_heading_is_no_section(): void
+    public function test_a_subheading_stays_in_its_section_and_a_heading_in_a_code_block_is_no_section(): void
     {
         $this->write(<<<'TEXT'
         # Shell
@@ -136,9 +136,9 @@ final class MarkdownExcerptsSectionsTest extends TestCase
             self::RETRY_TEXT,
             $sections[0]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner()),
         );
-        $fenced = $sections[0]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner());
+        $codeBlockSection = $sections[0]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner());
 
-        $this->assertStringContainsString(self::FENCED_HEADING, $fenced);
+        $this->assertStringContainsString(self::HEADING_IN_CODE_BLOCK, $codeBlockSection);
         $this->assertSame('', $sections[1]->body($this->app->make(FileMarkdownExcerptReader::class), $this->owner()));
     }
 

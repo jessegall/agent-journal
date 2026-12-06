@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Resolvers;
 
+use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
+use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
+use PhpOption\None;
 use Tests\Fixtures\Resolvers\EveryUserReader;
+use Tests\Fixtures\Resolvers\PickedUserReader;
 use Tests\Fixtures\Resolvers\UnshapedUserReader;
+use Tests\Fixtures\Resolvers\UserPick;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -23,7 +28,7 @@ final class ResolverFactoryTest extends TestCase
     {
         $ada = $this->journal->createUser('Ada');
 
-        $names = ResolverFactory::build(EveryUserReader::class)->names();
+        $names = ResolverFactory::build(EveryUserReader::class, ResolverContext::empty())->names();
 
         $this->assertContains($ada->name, $names);
     }
@@ -31,9 +36,39 @@ final class ResolverFactoryTest extends TestCase
     public function test_a_subject_resolver_with_no_shape_is_refused_by_its_parameter_name(): void
     {
         $this->assertThrows(
-            fn () => ResolverFactory::build(UnshapedUserReader::class),
+            fn () => ResolverFactory::build(UnshapedUserReader::class, ResolverContext::empty()),
             self::refusesUnshaped('users'),
         );
+    }
+
+    public function test_a_class_scope_keeps_its_readers_to_the_records_the_entry_picks(): void
+    {
+        $ada = $this->journal->createUser('Ada');
+        $this->journal->createUser('Grace');
+        $entry = new ResolverContext(['pick' => new UserPick(strtoupper($ada->id))], None::create(), None::create());
+
+        $reader = ResolverFactory::build(PickedUserReader::class, $entry);
+
+        $this->assertSame([$ada->id], $reader->pickedIds());
+    }
+
+    public function test_scopes_declared_on_a_parameter_replace_the_class_scopes(): void
+    {
+        $ada = $this->journal->createUser('Ada');
+        $this->journal->createUser('Grace');
+        $entry = new ResolverContext(['pick' => new UserPick($ada->id)], None::create(), None::create());
+        $reader = ResolverFactory::build(PickedUserReader::class, $entry);
+
+        $this->assertGreaterThan(1, $reader->everyUserCount());
+    }
+
+    public function test_a_scope_whose_entry_value_is_missing_refuses_the_read(): void
+    {
+        $this->journal->createUser('Ada');
+
+        $reader = ResolverFactory::build(PickedUserReader::class, ResolverContext::empty());
+
+        $this->assertThrows(fn () => $reader->pickedIds(), EntryValueRefused::class);
     }
 
     /**

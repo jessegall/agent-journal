@@ -16,7 +16,7 @@ final readonly class EveryUserReader
     /**
      * @param  UserResolver<mixed> & CollectionResolver<User>  $users
      */
-    public function __construct(private UserResolver & CollectionResolver $users) {}
+    public function __construct(private UserResolver&CollectionResolver $users) {}
 
     /**
      * @return list<string>

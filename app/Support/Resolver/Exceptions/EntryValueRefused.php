@@ -35,4 +35,16 @@ final class EntryValueRefused extends LogicException
     {
         return new self(class_basename($scope).' cannot take its value from '.class_basename($subject).'.');
     }
+
+    public static function unusableValue(string $wanted, string $given): self
+    {
+        return new self("A scope wanted {$wanted} from its source, which gave {$given}.");
+    }
+
+    public static function notOneSourceRecord(string $subject, int $count): self
+    {
+        $records = $count === 0 ? 'no record' : 'several records';
+
+        return new self(class_basename($subject)." gave {$records} as a scope's source, which takes exactly one.");
+    }
 }

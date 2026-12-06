@@ -14,7 +14,9 @@ use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Contracts\ScopeSource;
+use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
+use App\Support\Resolver\Scopes\ScopeCatalogue;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -39,11 +41,6 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     private ResolverOptions $options;
 
     /**
-     * @var Option<ReadLock>
-     */
-    private Option $readLock;
-
-    /**
      * How a made resolver reads its records from the subject's query; a bare subject, made only for its scopes, has none.
      */
     private Closure $read;
@@ -62,7 +59,6 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     final public function __construct(public readonly array $scopes = [])
     {
         $this->options = ResolverOptions::unlocked();
-        $this->readLock = None::create();
         $this->selection = None::create();
     }
 
@@ -91,11 +87,20 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
             return $made->withOptions($this->options);
         }
 
-        if ($made instanceof self && $this->options->lock->isDefined()) {
-            return clone ($made, ['readLock' => $this->options->lock]);
+        if ($made instanceof self) {
+            return $made->carrying($this->options);
         }
 
         return $made;
+    }
+
+    /**
+     * This resolver, reading inside the options' scopes and under their lock: what an injected resolver hands the
+     * readers its makers make.
+     */
+    final public function carrying(ResolverOptions $options): static
+    {
+        return clone ($this, ['options' => $options]);
     }
 
     /**
@@ -145,9 +150,57 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         $refusal = RecordSelectionRefused::withoutSelection(static::class);
         $select = $this->selection->getOrThrow($refusal);
-        $query = static::modelClass()::query();
+        $query = $this->options->restrict(self::subjectQuery(), static::class);
 
         return $select($query)->exists();
+    }
+
+    /**
+     * The one record this subject's scopes keep in the running entry, for a scope that takes its value from it; none or
+     * several are refused, so a source never stands for a set by accident.
+     *
+     * @throws EntryValueRefused
+     */
+    final public function recordIn(ResolverContext $context): Model
+    {
+        $query = self::subjectQuery();
+        self::restrictTo($query, $this->scopes, $context);
+        $records = $query->limit(2)->get();
+
+        if ($records->count() !== 1) {
+            throw EntryValueRefused::notOneSourceRecord(static::class, $records->count());
+        }
+
+        return $records->first();
+    }
+
+    /**
+     * A fresh query of the subject's model, which reads through the journal's builder.
+     *
+     * @return JournalBuilder<Model>
+     */
+    private static function subjectQuery(): JournalBuilder
+    {
+        $query = static::modelClass()::query();
+
+        if (! $query instanceof JournalBuilder) {
+            throw RecordSelectionRefused::outsideJournalBuilder(static::modelClass());
+        }
+
+        return $query;
+    }
+
+    /**
+     * Narrows the query to the records every scope keeps, each checked against this subject first.
+     *
+     * @param  JournalBuilder<*>  $query
+     * @param  list<Scope | class-string<Scope>>  $scopes
+     */
+    final protected static function restrictTo(JournalBuilder $query, array $scopes, ResolverContext $context): void
+    {
+        foreach (ScopeCatalogue::checked(static::class, $scopes) as $scope) {
+            $scope->restrict($query, static::class, $context);
+        }
     }
 
     /**
@@ -196,11 +249,13 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final protected function readQuery(JournalBuilder $query): JournalBuilder
     {
-        if ($this->readLock->isEmpty()) {
-            return $query;
+        $scoped = $this->options->restrict($query, static::class);
+
+        if ($this->options->lock->isEmpty()) {
+            return $scoped;
         }
 
-        return $query->locked($this->readLock->get());
+        return $scoped->locked($this->options->lock->get());
     }
 
     final public function holds(string $id): bool

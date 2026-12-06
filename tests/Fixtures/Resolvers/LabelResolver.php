@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Resolvers;
 
 use App\Support\Resolver\AbstractResolver;
 
-
 /**
  * A resolver of one label from nothing: the resolver classes test passes it.
  *

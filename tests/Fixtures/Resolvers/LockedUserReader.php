@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Resolvers;
 
 use App\Access\Models\User;
-use App\Support\Resolver\Attributes\Locked;
 use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * A class given the user resolver under a lock by the container, reading one user by id and one by a scope maker.

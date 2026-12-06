@@ -31,12 +31,18 @@ final readonly class ScopedRecords
     private Closure|RecordScope $scope;
 
     /**
+     * What the readers made from these records carry: the scopes and lock of the injected resolver that picked them.
+     */
+    private ResolverOptions $options;
+
+    /**
      * @param  class-string<SubjectResolver<M>>  $subject
      * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      */
     public function __construct(private string $subject, callable|RecordScope $scope)
     {
         $this->scope = $scope instanceof RecordScope ? $scope : $scope(...);
+        $this->options = ResolverOptions::unlocked();
     }
 
     /**
@@ -75,7 +81,7 @@ final readonly class ScopedRecords
          */
         $refusing = new RefusingRecordScope($this->scope, $missing);
 
-        return new self($this->subject, $refusing);
+        return clone ($this, ['scope' => $refusing]);
     }
 
     /**
@@ -85,11 +91,7 @@ final readonly class ScopedRecords
      */
     public function withOptions(ResolverOptions $options): self
     {
-        if ($options->lock->isDefined()) {
-            return $this->locked($options->lock->get());
-        }
-
-        return $this;
+        return clone ($this, ['options' => $options]);
     }
 
     /**
@@ -99,7 +101,7 @@ final readonly class ScopedRecords
      */
     public function locked(ReadLock $mode = ReadLock::Update): self
     {
-        return new self($this->subject, $this->lockedScope($mode));
+        return clone ($this, ['scope' => $this->lockedScope($mode)]);
     }
 
     /**
@@ -108,7 +110,7 @@ final readonly class ScopedRecords
     public function one(): mixed
     {
         // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::oneInScope($this->scope);
+        return $this->subject::oneInScope($this->scope)->carrying($this->options);
     }
 
     /**
@@ -117,7 +119,7 @@ final readonly class ScopedRecords
     public function optional(): mixed
     {
         // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::optionalInScope($this->scope);
+        return $this->subject::optionalInScope($this->scope)->carrying($this->options);
     }
 
     /**
@@ -130,7 +132,7 @@ final readonly class ScopedRecords
      */
     public function resolveOrThrow(Exception $missing): Model
     {
-        $found = $this->subject::optionalInScope($this->scope)->resolve();
+        $found = $this->subject::optionalInScope($this->scope)->carrying($this->options)->resolve();
 
         return $found->getOrThrow($missing);
     }
@@ -141,7 +143,7 @@ final readonly class ScopedRecords
     public function many(): mixed
     {
         // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::manyInScope($this->scope);
+        return $this->subject::manyInScope($this->scope)->carrying($this->options);
     }
 
     /**
@@ -150,7 +152,7 @@ final readonly class ScopedRecords
     public function page(RecordPage $page): mixed
     {
         // @phpstan-ignore return.type (the subject's own method answers its own resolver type)
-        return $this->subject::pageInScope($page, $this->scope);
+        return $this->subject::pageInScope($page, $this->scope)->carrying($this->options);
     }
 
     /**

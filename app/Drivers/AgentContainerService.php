@@ -105,8 +105,8 @@ final readonly class AgentContainerService
      */
     public function run(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
-        $fence = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
-        $container = $this->files->sharedLocked($fence, fn () => $this->containerOf($driver, $session, $turn));
+        $exportLock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
+        $container = $this->files->sharedLocked($exportLock, fn () => $this->containerOf($driver, $session, $turn));
 
         return $container->id;
     }
@@ -255,9 +255,9 @@ final readonly class AgentContainerService
 
     public function startDigest(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
-        $fence = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
+        $exportLock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
 
-        return $this->files->sharedLocked($fence, fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
+        return $this->files->sharedLocked($exportLock, fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
     }
 
     /**

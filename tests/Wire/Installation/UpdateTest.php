@@ -412,7 +412,7 @@ final class UpdateTest extends TestCase
         $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
     }
 
-    public function test_an_export_waits_until_the_container_start_releases_its_share_of_the_fence(): void
+    public function test_an_export_waits_until_the_container_start_releases_its_share_of_the_export_lock(): void
     {
         $this->installation->update();
         $this->installation->docker->forgetCalls();

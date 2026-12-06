@@ -10,7 +10,7 @@ use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use PhpOption\Option;
 
 /**
- * Checks a draft's Markdown before it is published: a fence left open, a table row with the wrong number of cells or a
+ * Checks a draft's Markdown before it is published: a code block left open, a table row with the wrong number of cells or a
  * table without its line of dashes refuses the draft with the lines to fix.
  */
 final class MarkdownCheck
@@ -42,21 +42,21 @@ final class MarkdownCheck
     private static function problemLines(array $lines): array
     {
         $problems = [];
-        $fence = '';
+        $codeBlockMarker = '';
         $headingLevel = 0;
         $columns = 0;
 
         foreach ($lines as $index => $line) {
-            if ($fence !== '') {
-                if (str_starts_with(ltrim($line), $fence) && trim($line, " `~\t") === '') {
-                    $fence = '';
+            if ($codeBlockMarker !== '') {
+                if (str_starts_with(ltrim($line), $codeBlockMarker) && trim($line, " `~\t") === '') {
+                    $codeBlockMarker = '';
                 }
 
                 continue;
             }
 
             if (preg_match('/^ {0,3}(`{3,}|~{3,})/', $line, $marker) === 1) {
-                $fence = $marker[1];
+                $codeBlockMarker = $marker[1];
                 $columns = 0;
 
                 continue;

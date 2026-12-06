@@ -22,6 +22,11 @@ use Illuminate\Database\Eloquent\Model;
 interface SubjectResolver
 {
     /**
+     * @return class-string<M>
+     */
+    public static function modelClass(): string;
+
+    /**
      * The first record of the scope; an empty scope is refused by name.
      *
      * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope

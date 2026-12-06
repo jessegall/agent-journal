@@ -9,7 +9,7 @@ use App\Support\MarkdownText;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A document body keeps every character but its line endings, refuses an unclosed fence, reads by sections and
+ * A document body keeps every character but its line endings, refuses an unclosed code block, reads by sections and
  * renders to HTML that runs nothing.
  */
 final class MarkdownTextTest extends TestCase
@@ -43,9 +43,9 @@ final class MarkdownTextTest extends TestCase
         $this->assertSame($body, MarkdownText::body(str_replace("\n", "\r\n", $body))->text);
     }
 
-    public function test_an_unclosed_fence_is_refused_with_its_line(): void
+    public function test_an_unclosed_code_block_is_refused_with_its_line(): void
     {
-        $this->expectExceptionObject(MarkdownInvalid::unclosedFence(3));
+        $this->expectExceptionObject(MarkdownInvalid::unclosedCodeBlock(3));
 
         MarkdownText::body(<<<'TEXT'
         # Title

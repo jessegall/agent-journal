@@ -8,7 +8,10 @@ use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use Closure;
 
-final class Fence implements CommandMiddleware
+/**
+ * A command middleware that passes every call on unchanged.
+ */
+final class PassingMiddleware implements CommandMiddleware
 {
     public function handle(CommandCall $call, Closure $next): mixed
     {

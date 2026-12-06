@@ -9,13 +9,13 @@ use Domain\Documents\Data\DocumentBlockData;
 use Domain\Documents\Enums\DocumentBlockType;
 
 /**
- * A document's Markdown read into the blocks the reader draws: a fenced code block is one block with its fences, a
+ * A document's Markdown read into the blocks the reader draws: a code block is one block with its markers, a
  * line starting with one to three # is a heading, a line starting with "- " a list item, and any other line that is
  * not blank a paragraph. Each block keeps the lines it was read from.
  */
 final readonly class MarkdownBlockParser
 {
-    private const string FENCE = '```';
+    private const string CODE_BLOCK_MARKER = '```';
 
     /**
      * @return list<DocumentBlockData>
@@ -29,8 +29,8 @@ final readonly class MarkdownBlockParser
         while ($index < count($lines)) {
             $line = $lines[$index];
 
-            if (str_starts_with($line, self::FENCE)) {
-                $end = self::fenceEnd($lines, $index);
+            if (str_starts_with($line, self::CODE_BLOCK_MARKER)) {
+                $end = self::codeBlockEnd($lines, $index);
                 $length = max(0, $end - $index - 1);
                 $codeLines = array_slice($lines, $index + 1, $length);
                 $code = implode("\n", $codeLines);
@@ -51,14 +51,14 @@ final readonly class MarkdownBlockParser
     }
 
     /**
-     * The index of the line that closes the fence opened at the given line, or the last line when none closes it.
+     * The index of the line that closes the code block opened at the given line, or the last line when none closes it.
      *
      * @param  list<string>  $lines
      */
-    private static function fenceEnd(array $lines, int $opening): int
+    private static function codeBlockEnd(array $lines, int $opening): int
     {
         for ($index = $opening + 1; $index < count($lines); $index++) {
-            if (str_starts_with($lines[$index], self::FENCE)) {
+            if (str_starts_with($lines[$index], self::CODE_BLOCK_MARKER)) {
                 return $index;
             }
         }

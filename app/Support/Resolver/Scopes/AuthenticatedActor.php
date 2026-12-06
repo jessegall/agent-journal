@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Support\Resolver\ResolverContext;
 
@@ -20,5 +21,10 @@ readonly class AuthenticatedActor extends ActorScope
     public function resolve(ResolverContext $context): Actor
     {
         return $context->authenticatedActor();
+    }
+
+    protected function actorIn(ResolverContext $context): ActorReference
+    {
+        return ActorReference::of($this->resolve($context));
     }
 }

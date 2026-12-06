@@ -150,7 +150,7 @@ install() {
         artisan run projects:local-provision &&
         roll_app &&
         write_update_state restarting &&
-        with_export_fence install &&
+        with_export_lock install &&
         restart_changed_mounts &&
         activate_profiles &&
         build_agent_images &&
@@ -231,14 +231,14 @@ bind_requested_exports() {
     create_managed_exports 2> project-exports/refusal.txt || return 0
     [ -f project-exports/asked.list ] || return 0
     ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
-    [ -f .docker/updater/php/with-export-fence.php ] || return 0
-    with_export_fence bind
+    [ -f .docker/updater/php/with-export-lock.php ] || return 0
+    with_export_lock bind
 }
 
 # Hold the same file the worker shares from mount resolution until Docker starts the turn.
-with_export_fence() {
+with_export_lock() {
     mkdir -p project-exports || return 1
-    php .docker/updater/php/with-export-fence.php "$0" "$1"
+    php .docker/updater/php/with-export-lock.php "$0" "$1"
 }
 
 change_exports() {

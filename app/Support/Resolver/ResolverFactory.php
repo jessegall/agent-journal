@@ -13,10 +13,12 @@ use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use Illuminate\Container\Container;
@@ -44,33 +46,42 @@ final class ResolverFactory
 
     /**
      * Builds a class through the container, giving each constructor parameter typed as a subject resolver and a result
-     * shape, such as ProjectFolderResolver & CollectionResolver, the subject's reader in that shape. A parameter marked
-     * #[Resolver] keeps the attribute's way, and a subject resolver with no shape is refused.
+     * shape, such as ProjectFolderResolver & CollectionResolver, the subject's reader in that shape, inside the scopes
+     * the class declares with #[Scoped] in the running entry. A parameter marked #[Resolver] keeps the attribute's way,
+     * and a subject resolver with no shape is refused.
      *
      * @template C of object
      *
      * @param  class-string<C>  $class
      * @return C
      */
-    public static function build(string $class): object
+    public static function build(string $class, ResolverContext $context): object
     {
-        $readers = self::readersFor($class);
+        $readers = self::readersFor($class, $context);
 
         return Container::getInstance()->makeWith($class, $readers);
     }
 
     /**
-     * The reader of each constructor parameter of the class typed as a subject and a shape, by parameter name, for the
-     * container to build the class with.
+     * The reader of each constructor parameter of the class typed as a subject and a shape, or marked #[Locked], by
+     * parameter name, for the container to build the class with; each reads inside its scopes in the running entry.
      *
      * @param  class-string  $class
      * @return array<string, Resolver<mixed>>
      */
-    public static function readersFor(string $class): array
+    public static function readersFor(string $class, ResolverContext $context): array
     {
-        $constructor = Reflector::of($class)->constructor();
+        $declaration = Reflector::of($class);
+        $constructor = $declaration->constructor();
 
-        return $constructor->map(self::readersOf(...))->getOrElse([]);
+        if ($constructor->isEmpty()) {
+            return [];
+        }
+
+        $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
+        $scopes = new ClassScopes($declared, $context);
+
+        return self::readersOf($constructor->get(), $scopes);
     }
 
     /**
@@ -126,12 +137,12 @@ final class ResolverFactory
      *
      * @return array<string, Resolver<mixed>>
      */
-    private static function readersOf(ReflectedMethod $constructor): array
+    private static function readersOf(ReflectedMethod $constructor, ClassScopes $scopes): array
     {
         $readers = [];
 
         foreach ($constructor->parameters() as $parameter) {
-            $reader = self::readerOf($parameter);
+            $reader = self::readerOf($parameter, $scopes);
 
             if ($reader->isDefined()) {
                 $readers[$parameter->name()] = $reader->get();
@@ -142,17 +153,18 @@ final class ResolverFactory
     }
 
     /**
-     * The subject's reader in the parameter's shape, reading every record the subject gives until scopes restrict it.
+     * The parameter's reader inside its scopes: the subject's reader in the parameter's shape, or for a bare subject
+     * marked #[Locked] the subject whose makers carry the scopes and the lock.
      *
      * @return Option<Resolver<mixed>>
      */
-    private static function readerOf(ReflectedParameter $parameter): Option
+    private static function readerOf(ReflectedParameter $parameter, ClassScopes $scopes): Option
     {
         $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
         $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
         $type = $parameter->type();
 
-        if ($isMarked || $isLocked || $type->isEmpty()) {
+        if ($isMarked || $type->isEmpty()) {
             return None::create();
         }
 
@@ -160,7 +172,17 @@ final class ResolverFactory
         $unshaped = ResolverInjectionRefused::notSubjectAndShape($parameter->name());
 
         if ($declared->namesClass() && self::isSubjectResolver($declared->name())) {
-            throw $unshaped;
+            if (! $isLocked) {
+                throw $unshaped;
+            }
+
+            /**
+             * @var class-string<ModelResolver<mixed> & SubjectResolver<Model>> $bare isSubjectResolver has just checked it
+             */
+            $bare = $declared->name();
+            $options = $scopes->optionsFor($parameter, $bare);
+
+            return Some::create($bare::injected($options));
         }
 
         $subject = self::subjectOf($declared);
@@ -170,15 +192,16 @@ final class ResolverFactory
         }
 
         $shape = self::shapeOf($declared)->getOrThrow($unshaped);
+        $options = $scopes->optionsFor($parameter, $subject->get());
 
-        return Some::create(self::readerInShape($subject->get(), $shape));
+        return Some::create(self::readerInShape($subject->get(), $shape)->carrying($options));
     }
 
     /**
      * @param  class-string<SubjectResolver<Model>>  $subject
-     * @return Resolver<mixed>
+     * @return RecordsResolver<mixed>
      */
-    private static function readerInShape(string $subject, string $shape): Resolver
+    private static function readerInShape(string $subject, string $shape): RecordsResolver
     {
         $everyRecord = self::everyRecord(...);
 

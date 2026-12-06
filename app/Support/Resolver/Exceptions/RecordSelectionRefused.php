@@ -21,6 +21,11 @@ final class RecordSelectionRefused extends RuntimeException
         return new self(class_basename($resolver).' reads through a hand-written closure, so whether its records exist cannot be asked without reading them: give its maker a scope.');
     }
 
+    public static function outsideJournalBuilder(string $model): self
+    {
+        return new self(class_basename($model).' does not read through the journal\'s query builder.');
+    }
+
     public static function scopeNotAccepted(string $model, string $scope): self
     {
         return new self(class_basename($model).' does not accept the scope '.class_basename($scope).'.');

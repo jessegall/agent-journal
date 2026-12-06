@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Contracts;
 
+use App\Support\Resolver\ResolverOptions;
+
 /**
  * A resolver of records, which answers whether a record with a key is among what it resolves and whether any is there.
  *
@@ -22,4 +24,10 @@ interface RecordsResolver extends Resolver
      * Whether any of the records it resolves is there, asked without reading them.
      */
     public function exists(): bool;
+
+    /**
+     * The same reader, reading inside the options' scopes and under their lock; the reader machinery calls it, never a
+     * consumer.
+     */
+    public function carrying(ResolverOptions $options): static;
 }
