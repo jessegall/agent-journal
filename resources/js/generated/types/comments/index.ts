@@ -22,6 +22,7 @@ readonly bodyHtml: string,
 };
 export type CommentList = {
 readonly items: (RecordCommentView| TextCommentView)[],
+readonly after: string | null,
 readonly nextAfter: string | null,
 };
 export type CommentResource = {
@@ -45,7 +46,6 @@ readonly target: RecordCard,
 readonly comment: CommentDetails,
 };
 export type RecordCommentsSectionData = {
-readonly comments: CommentList,
 readonly target: string,
 readonly reads?: RecordReadsData,
 readonly version?: string,

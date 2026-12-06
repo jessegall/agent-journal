@@ -78,7 +78,7 @@ final class DockCardTest extends TestCase
 
     public function test_console_output_names_the_stream_and_subject(): void
     {
-        $selector = TerminalSelectorData::from(['runId' => self::RUN_ID, 'piece' => 3, 'stream' => OutputStream::Stderr]);
+        $selector = new TerminalSelectorData(self::RUN_ID, 3, OutputStream::Stderr);
         $output = new ConsoleOutput('stderr', $selector);
 
         $this->assertSame(ConsoleStream::Stderr, $output->stream);

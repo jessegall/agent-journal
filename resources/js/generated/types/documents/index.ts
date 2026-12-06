@@ -1,5 +1,5 @@
 import { ListPageLayoutData, PageComponentData, ReaderPage, ChildPageTabData, LayoutMenuData, RecordCard } from '../core';
-import { RecordCommentsSectionData } from '../comments';
+import { CommentList, RecordCommentsSectionData } from '../comments';
 export type AttentionFilter = 'active' | 'settled' | 'all';
 export type AttentionStatus = 'active' | 'settled';
 export type CloseCard = {
@@ -152,6 +152,7 @@ readonly updatedAt: string | null,
 };
 export type DocumentTextPage = {
 text: DocumentTextTabData,
+comments: CommentList,
 target: DocumentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -325,6 +326,7 @@ readonly updatedAt: string | null,
 };
 export type ReportTextPage = {
 text: ReportTextTabData,
+comments: CommentList,
 target: ReportPageTargetData,
 tab: string,
 tabComponent: PageComponentData,

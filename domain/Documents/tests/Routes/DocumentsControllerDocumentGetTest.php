@@ -34,6 +34,7 @@ final class DocumentsControllerDocumentGetTest extends GuardedRouteEntryTestCase
                 ->where('target.document.title', 'Design')
                 ->where('tab', 'text')
                 ->has('text.lines')
+                ->has('comments.items')
                 ->has('target.actions')
                 ->missing('history')
                 ->missing('details')

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 const SendMessageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SendMessageController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 SendMessageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SendMessageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 SendMessageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SendMessageController.post = (options?: RouteQueryOptions): RouteDefinition<'pos
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 const SendMessageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SendMessageControllerForm = (options?: RouteQueryOptions): RouteFormDefini
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 SendMessageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

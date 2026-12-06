@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Accounts\Models\Account;
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Http\Pages\Resolver;
 use App\Inboxes\Models\InboxMember;
@@ -47,7 +48,7 @@ final class ChatWindowResolver extends Resolver
         $inbox = $this->chats->attached($chosenInbox->get());
         $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
         $agent = count($members) === 1 ? $this->visibleOrPrivate($members[0]->id) : null;
-        $selected = $this->listing->selected(array_map(fn (Agent $member) => $member->id, $members));
+        $selected = $this->listing->selected(array_map(fn (ActorReference $member) => $member->id, $members));
         $conversation = $this->pages->pageFor($agent, $inbox);
 
         return $this->fillShell($fields)

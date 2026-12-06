@@ -8,15 +8,13 @@ use App\Http\Pages\Resolver;
 use App\Http\Sharing\ShareStatusQuery;
 use App\Records\Contracts\RecordRepository;
 use App\Support\RecordReference;
-use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentsSectionData;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
-use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Requests\ReportPageRequest;
 use Domain\Documents\Http\Resolvers\ReportReadsResolver;
 
 /**
- * A report's Text tab: whether it is shared publicly, and its comments.
+ * A report's Text tab: whether it is shared publicly, and the details its comments are drawn with.
  *
  * @extends Resolver<ReportTextTabData>
  */
@@ -29,8 +27,6 @@ final class ReportTextTabResolver extends Resolver
 
     public function __construct(
         private readonly ReportPageRequest $request,
-        private readonly RecordPageRequest $page,
-        private readonly CommentRepository $comments,
         private readonly RecordRepository $records,
         private readonly ShareStatusQuery $shares,
         private readonly ReportReadsResolver $reads,
@@ -42,10 +38,9 @@ final class ReportTextTabResolver extends Resolver
         $reference = RecordReference::of('report', $number);
         $identity = $this->records->identify($reference);
 
-        $list = $this->comments->list($identity, $this->page->commentsPage());
         $target = "report {$number}";
         $reads = $this->reads->resolve();
-        $comments = RecordCommentsSectionData::ofVersion($list, $target, $reads, self::REPORT_VERSION);
+        $comments = RecordCommentsSectionData::ofVersion($target, $reads, self::REPORT_VERSION);
 
         return new ReportTextTabData($this->shares->isPubliclyShared($identity), $comments);
     }

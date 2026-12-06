@@ -56,6 +56,7 @@ final readonly class CommentRepository implements CommentResolverContract
 
         return CommentList::from([
             'items' => array_values($shown->map(fn (Comment $comment) => self::viewOf($card, $comment, $names))->all()),
+            'after' => $page->afterId,
             'nextAfter' => $comments->count() > $page->limit ? $shown->last()?->id : null,
         ]);
     }

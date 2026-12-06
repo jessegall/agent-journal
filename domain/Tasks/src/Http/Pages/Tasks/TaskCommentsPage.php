@@ -8,7 +8,7 @@ use App\Http\Pages\Attributes\Resolver;
 use Domain\Comments\Data\CommentList;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCommentsResolver;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Inertia\ScrollProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,8 +19,9 @@ final class TaskCommentsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.comments';
 
+    /** @var ScrollProp<CommentList>|CommentList */
     #[Resolver(TaskCommentsResolver::class)]
-    public ClosureLazy|CommentList $comments;
+    public ScrollProp|CommentList $comments;
 
     public static function key(): string
     {

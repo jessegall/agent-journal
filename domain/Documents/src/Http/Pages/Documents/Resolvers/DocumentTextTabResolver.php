@@ -48,7 +48,7 @@ final class DocumentTextTabResolver extends Resolver
         $comments = $this->comments->list($identity, $this->page->commentsPage());
         $lines = $this->commentLines($document, $number, $label, $comments);
 
-        $recordComments = $this->recordComments($comments, $label, $document);
+        $recordComments = $this->recordComments($label, $document);
 
         return new DocumentTextTabData($this->shares->isPubliclyShared($identity), $lines, $recordComments);
     }
@@ -79,13 +79,10 @@ final class DocumentTextTabResolver extends Resolver
         );
     }
 
-    private function recordComments(
-        CommentList $comments,
-        string $label,
-        DocumentView $document,
-    ): RecordCommentsSectionData {
+    private function recordComments(string $label, DocumentView $document): RecordCommentsSectionData
+    {
         $reads = $this->reads->resolve();
 
-        return RecordCommentsSectionData::ofVersion($comments, $label, $reads, $document->revision);
+        return RecordCommentsSectionData::ofVersion($label, $reads, $document->revision);
     }
 }

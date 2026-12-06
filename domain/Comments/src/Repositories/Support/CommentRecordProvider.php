@@ -88,7 +88,10 @@ final readonly class CommentRecordProvider implements RecordProvider
         return $cards;
     }
 
-    /** @param Collection<int, Comment> $targets @return array<string, RecordCard> */
+    /**
+     * @param  Collection<int, Comment>  $targets
+     * @return array<string, RecordCard>
+     */
     private function visibleTargets(Collection $targets): array
     {
         $visibleTargets = [];

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Pages\Attributes\Resolver;
+use Domain\Comments\Data\CommentList;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\Data\ReportTextTabData;
+use Domain\Documents\Http\Pages\Documents\Resolvers\ReportCommentsResolver;
 use Domain\Documents\Http\Pages\Documents\Resolvers\ReportTextTabResolver;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,6 +24,10 @@ final class ReportTextPage extends ReportShowPageLayout
 
     #[Resolver(ReportTextTabResolver::class)]
     public ClosureLazy|ReportTextTabData $text;
+
+    /** @var ScrollProp<CommentList>|CommentList */
+    #[Resolver(ReportCommentsResolver::class)]
+    public ScrollProp|CommentList $comments;
 
     public static function key(): string
     {

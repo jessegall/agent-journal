@@ -459,7 +459,7 @@ agentActivity.form = agentActivityForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 export const send = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -474,7 +474,7 @@ send.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 send.url = (options?: RouteQueryOptions) => {
@@ -483,7 +483,7 @@ send.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 send.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -493,7 +493,7 @@ send.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 const sendForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -503,7 +503,7 @@ const sendForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \Domain\Chat\Http\Controllers\SendMessageController::__invoke
-* @see domain/Chat/src/Http/Controllers/SendMessageController.php:21
+* @see domain/Chat/src/Http/Controllers/SendMessageController.php:22
 * @route '/chat/messages'
 */
 sendForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -11,6 +11,7 @@ export function chatAgentStatus(
         reason,
         isStartRefused: false,
         remedy: null,
+        operation: null,
         commandOutcome: null,
         observationAgeSeconds: null,
         actions: [],

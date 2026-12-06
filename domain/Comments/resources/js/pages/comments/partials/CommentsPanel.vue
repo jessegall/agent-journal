@@ -1,120 +1,44 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
-import { useHostKey } from "@shared/hostKey";
-import { router } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
-import type { CommentList, RecordCommentView, TextCommentView } from "@generated/types/comments";
+import { InfiniteScroll } from "@inertiajs/vue3";
+import { ref } from "vue";
+import type { CommentList } from "@generated/types/comments";
 import type { RecordReadsData } from "@generated/types/comments";
 import Button from "@components/button/Button.vue";
 import CommentComposer from "./CommentComposer.vue";
 import CommentItem from "./CommentItem.vue";
 import CommentLocation from "./CommentLocation.vue";
-import { clearCommentThread, type CommentThread } from "./commentThreads";
-import { onReconnected } from "@shared/retainedPages";
+import type { CommentThread } from "./commentThreads";
 
 /**
- * A record's comments, oldest first, a page at a time, and the form that writes one; without the record's version the
- * form offers no text choices. A refresh puts the first page back by id and keeps later pages, a failed continuation
- * keeps the rows, and a refusal clears them.
+ * A record's comments, oldest first, each later page added below on request through Inertia's infinite scroll of the
+ * page's comments, and the form that writes one; without the record's version the form offers no text choices.
  */
-const props = defineProps<{
+defineProps<{
     target: string;
     comments: CommentList;
     version?: string;
     reads?: RecordReadsData;
     thread?: CommentThread;
 }>();
-const hostKey = useHostKey();
 
-const items = ref<(RecordCommentView | TextCommentView)[]>([...props.comments.items]);
-const nextAfter = ref<string | null>(props.comments.nextAfter);
-const failure = ref("");
 const openedId = ref<string | null>(null);
-
-// Set while the page is read again for the comments after the last one shown, so that read adds to the list.
-let isReadingMore = false;
-
-watch(
-    () => props.comments,
-    (fresh) => {
-        const shownIds = new Set(items.value.map((item) => item.comment.id));
-        const freshIds = new Set(fresh.items.map((item) => item.comment.id));
-        const laterPages = items.value.filter((item) => !freshIds.has(item.comment.id));
-
-        if (isReplacingAfterReconnect) {
-            items.value = [...fresh.items];
-            nextAfter.value = fresh.nextAfter;
-            isReplacingAfterReconnect = false;
-        } else if (isReadingMore) {
-            items.value = [...items.value, ...fresh.items.filter((item) => !shownIds.has(item.comment.id))];
-            nextAfter.value = fresh.nextAfter;
-        } else {
-            items.value = [...fresh.items, ...laterPages];
-            nextAfter.value = laterPages.length === 0 ? fresh.nextAfter : nextAfter.value;
-        }
-
-        isReadingMore = false;
-    },
-);
-
-/**
- * Reads the next comments as the page itself: the page is read again with the comment to go on after, and only the
- * page's own prop comes back.
- */
-// After a reconnect the page's catch-up read brings the first page again; the pages read after it are dropped then,
-// since an allowed first page does not vouch for older rows.
-let isReplacingAfterReconnect = false;
-
-onReconnected(() => {
-    isReplacingAfterReconnect = true;
-});
-
-function readMore(): void {
-    isReadingMore = true;
-    failure.value = "";
-    router.reload({
-        only: [hostKey],
-        data: { commentsAfter: nextAfter.value ?? "" },
-        onError: () => {
-            isReadingMore = false;
-            failure.value = "The next comments could not be read.";
-        },
-        onNetworkError: () => {
-            isReadingMore = false;
-            failure.value = "The next comments could not be read.";
-
-            return false;
-        },
-        onHttpException: (response) => {
-            isReadingMore = false;
-
-            if (response.status === 403 && props.thread !== undefined) {
-                clearCommentThread(props.thread);
-                items.value = [];
-                nextAfter.value = null;
-            }
-
-            failure.value = "The next comments could not be read.";
-
-            return false;
-        },
-    });
-}
 </script>
 
 <template>
     <TitledSection title="Comments">
-        <template v-if="failure">
-            <p class="text-small text-warn">{{ failure }}</p>
-        </template>
-        <template v-for="item in items" :key="item.comment.id">
-            <CommentItem :item="item" :current-version="version" @open="openedId = $event" />
-        </template>
-        <template v-if="nextAfter">
-            <div>
-                <Button @click="readMore">Show more comments</Button>
-            </div>
-        </template>
+        <InfiniteScroll data="comments" manual only-next preserve-url class="flex flex-col gap-2" aria-label="Comments">
+            <template v-for="item in comments.items" :key="item.comment.id">
+                <CommentItem :item="item" :current-version="version" @open="openedId = $event" />
+            </template>
+            <template #next="{ fetch, hasMore, loading }">
+                <template v-if="hasMore">
+                    <div>
+                        <Button :pending="loading" @click="fetch">Show more comments</Button>
+                    </div>
+                </template>
+            </template>
+        </InfiniteScroll>
         <template v-if="openedId">
             <CommentLocation
                 :target="target"

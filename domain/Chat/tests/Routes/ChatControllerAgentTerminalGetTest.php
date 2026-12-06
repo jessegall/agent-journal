@@ -45,7 +45,7 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
 
     public function test_two_visible_runs_receive_independent_output_props(): void
     {
-        $this->journal->owner()->installProfiles()->idleAgent('Builder', 'agent');
+        $this->journal->owner()->installProfiles()->agent('Builder', 'agent');
         $agent = $this->journal->agentCalled('Builder');
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Builder')
             ->pairChatOf('Owner', 'Builder');
