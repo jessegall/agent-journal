@@ -32,14 +32,15 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
     protected function arrange(TestJournal $journal): ToolCall
     {
-        $editor = $journal->owner()->signedStart('Document editor', 'writing-subagent');
-        $session = $editor->session;
+        $journal->owner()->agent('Lead writer')->subagent('Lead writer', 'Document editor', profile: 'writing-subagent');
+        $session = $journal->sessionOf('Document editor');
         $subagent = $journal->agentCalled('Document editor');
 
         $journal->actAsAgentIds($subagent->id, $session->id);
 
+        $owner = TestProjectFactory::ownerOf($subagent);
         $document = $journal->run(
-            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", $owner->key()),
         )->get();
 
         $opened = $journal->run(new OpenDocumentCommand($document->id, 1))->get();
@@ -51,8 +52,16 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
         ));
 
         $journal->asOwner(new StopAgentCommand($subagent->id));
-        $administrator = $journal->signedStart('Journal keeper', 'agent');
+        $this->assertTrue($session->refresh()->hasEnded());
+        return ToolCall::by('Lead writer')->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
+    }
 
-        return ToolCall::by($administrator)->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
+    public function test_an_unrelated_agent_cannot_read_the_retained_draft(): void
+    {
+        $call = $this->arrange($this->journal);
+        $unrelated = $this->journal->signedStart('Other writer');
+        $response = $this->journal->mcpTool($unrelated, 'retained_drafts_read', $call->arguments);
+
+        $this->assertTrue($response->json('result.isError'));
     }
 }

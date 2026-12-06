@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Routines\Actions;
+
+use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
+use App\Bus\Routines\ActionDirection;
+use App\Bus\Routines\ActionIdentity;
+use App\Bus\Routines\ActionResult;
+use App\Drivers\Routines\TurnStartCommandBus;
+use App\Sessions\SessionDriverLock;
+
+final readonly class HandleBindAgentContainer
+{
+    public function __construct(private SessionDriverLock $locks, private TurnStartCommandBus $commands) {}
+
+    public function run(BindAgentContainer $action, ActionIdentity $identity): ActionResult
+    {
+        $command = new BindAgentContainerCommand($action->turn->turnId, $action->container->id);
+        $bound = $this->locks->within(
+            $action->turn->sessionId,
+            fn () => $this->commands->decide($command, $identity),
+        );
+        $creator = $action->container->createdBy;
+
+        if ($bound && $creator !== null) {
+            return ActionResult::discharging(true, new ActionIdentity($creator, ActionDirection::Forward));
+        }
+
+        return ActionResult::returned($bound);
+    }
+}

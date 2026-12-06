@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Agents\Models\AgentSession;
+use App\Bus\Routines\RoutineWriter;
+use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
+use App\Projects\Project\Routines\ProjectCommandService;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
@@ -38,7 +42,8 @@ final readonly class ProjectService
 
         private ProjectExportCatalogue $exports,
         private ProjectWorktreeService $worktrees,
-        private ProjectFolderService $folders,
+        private ProjectCommandService $commands,
+        private RoutineWriter $writer,
 
     ) {}
 
@@ -68,14 +73,14 @@ final readonly class ProjectService
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
         // on since.
-        $this->recordGitStartOf($record, $folder);
-        $mounts = $this->folderMountsOf($record, $folder);
+        $started = $this->recordGitStartOf($record, $folder);
+        $mounts = $this->folderMountsOf($started, $folder);
 
-        if ($record->mode !== WorkspaceMode::Worktree) {
+        if ($started->mode !== WorkspaceMode::Worktree) {
             return $mounts;
         }
 
-        $startCommit = $record->start_commit ?? throw ProjectFolderRefused::noStartCommit($record->project_id);
+        $startCommit = $started->start_commit ?? throw ProjectFolderRefused::noStartCommit($record->project_id);
         $tree = $this->worktrees->checkoutFor($folder, $session->agent_id, $startCommit);
         $tree->assertReady();
 
@@ -88,19 +93,48 @@ final readonly class ProjectService
      *
      * @throws ProjectFolderRefused when the repository cannot be read
      */
-    private function recordGitStartOf(SessionProject $record, ProjectFolder $folder): void
+    private function recordGitStartOf(SessionProject $record, ProjectFolder $folder): SessionProject
     {
         if ($record->hasRecordedGitStart()) {
-            return;
+            return $record;
         }
 
-        $observed = $this->folders->observeGit($folder, '');
+        $observed = $this->observe($record, $folder);
+
+        return $this->writer->write(fn () => $this->saveGitStart($record, $folder, $observed));
+    }
+
+    private function observe(SessionProject $record, ProjectFolder $folder): GitObservationReceiptData
+    {
+        try {
+            return $this->commands->observeGit($folder, $record->id);
+        } catch (ProjectFolderReceiptMissing $failure) {
+            throw ProjectFolderRefused::gitUnreadable('git_observation_unavailable', $failure);
+        }
+    }
+
+    private function saveGitStart(
+        SessionProject $record,
+        ProjectFolder $folder,
+        GitObservationReceiptData $observed,
+    ): SessionProject {
+        $winner = SessionProjectResolver::locking()->one($record->id)->resolve();
+
+        if ($winner->hasRecordedGitStart()) {
+            return $winner;
+        }
+
+        if ($winner->folder_id !== $folder->id) {
+            throw ProjectFolderRefused::notReady($record->project_id);
+        }
 
         if ($observed->diagnostic !== null) {
             throw ProjectFolderRefused::gitUnreadable($observed->diagnostic);
         }
 
-        $record->recordGitStart($observed);
+        $winner->recordGitStart($observed);
+
+        return $winner;
     }
 
     /**

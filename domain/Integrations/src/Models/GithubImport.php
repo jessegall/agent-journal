@@ -28,6 +28,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $export_id
  * @property GithubImportStatus $status
  * @property string|null $credential_digest
+ * @property string|null $clone_run_id
+ * @property string|null $credential_generation
  * @property string|null $failure
  * @property GithubCloneOutputData|null $failure_output
  * @property int|null $progress_percent
@@ -85,6 +87,24 @@ final class GithubImport extends JournalModel implements RootModel
         $this->status = GithubImportStatus::Cloning;
         $this->saveAndAssert();
         $this->raise(new GithubImportChanged($this->id, $this->status));
+    }
+
+    /**
+     * Records the routine and credential generation authorized for this clone.
+     */
+    public function followClone(string $runId, string $generation): void
+    {
+        $this->clone_run_id = $runId;
+        $this->credential_generation = $generation;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Whether the active clone owns this credential generation.
+     */
+    public function isCloningWithGeneration(string $generation): bool
+    {
+        return $this->status === GithubImportStatus::Cloning && $this->credential_generation === $generation;
     }
 
     /**

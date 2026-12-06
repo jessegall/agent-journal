@@ -12,6 +12,9 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Connectors\ConnectionFactory;
 use Illuminate\Database\DatabaseManager;
 use PDO;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 #[Scoped]
 final class SessionDriverLock
@@ -35,12 +38,34 @@ final class SessionDriverLock
      */
     public function within(string $sessionId, Closure $work): mixed
     {
+        return $this->whenAvailable($sessionId, $work)->getOrThrow(SessionDriverBusy::forSession($sessionId));
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return Option<TResult>
+     */
+    public function whenAvailable(string $sessionId, Closure $work): Option
+    {
         if ($this->connection !== null) {
             $this->assertHeld($sessionId);
 
-            return $work();
+            return Some::create($work());
         }
 
+        return $this->take($sessionId, $work);
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return Option<TResult>
+     */
+    private function take(string $sessionId, Closure $work): Option
+    {
         $config = $this->databases->connection()->getConfig();
         $connection = $this->factory->make($config, 'session-driver-lock');
         $name = "session-driver:{$sessionId}";
@@ -52,14 +77,14 @@ final class SessionDriverLock
             );
 
             if ($held !== true) {
-                throw SessionDriverBusy::forSession($sessionId);
+                return None::create();
             }
 
             $this->sessionId = $sessionId;
             $this->connection = $connection;
             $this->pdo = $connection->getPdo();
 
-            return $work();
+            return Some::create($work());
         } finally {
             $this->sessionId = null;
             $this->connection = null;

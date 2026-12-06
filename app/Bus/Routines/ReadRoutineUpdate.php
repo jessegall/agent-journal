@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Routines;
+
+use App\Bus\Routines\Models\RoutineUpdate;
+use App\Resolvers\Bus\RoutineUpdateResolver;
+use App\Resolvers\Bus\Scopes\RoutineUpdateScope;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(RoutineUpdate::class, [
+    new RoutineUpdateScope('selection'),
+])]
+
+final readonly class ReadRoutineUpdate
+{
+    /**
+     * @param  RoutineUpdateResolver<Option<RoutineUpdate>>  $update
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(Resolve::OPTIONAL), Lock]
+        private RoutineUpdateResolver $update,
+
+    ) {}
+
+    /**
+     * @return Option<RoutineUpdate>
+     */
+    public function read(): Option
+    {
+        return $this->update->resolve();
+    }
+}

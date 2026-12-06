@@ -36,6 +36,8 @@ final class SubmitSignInCodeTest extends TestCase
     {
         parent::setUp();
 
+        config(['routines.enabled' => true, 'journal.accounts.agent_user' => posix_geteuid()]);
+
         $this->useTemporaryFolderFor(RootFolder::Accounts);
         $this->journal->owner();
     }

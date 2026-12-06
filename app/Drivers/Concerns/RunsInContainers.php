@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers\Concerns;
 
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Docker\Exceptions\ImageBuildFailed;
-use App\Docker\Exceptions\MountsRefused;
+use App\Bus\Routines\Exceptions\RoutineActionWaiting;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\AgentDriver;
-use App\Drivers\Contracts\ContainerDriver;
+use App\Drivers\Contracts\RoutineContainerDriver;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Enums\WorkAdmission;
+use App\Drivers\Routines\SubmitAgentContainerRoutine;
 use App\Sessions\Models\SessionTurn;
 use PhpOption\Option;
 
@@ -21,11 +20,14 @@ use PhpOption\Option;
  * A driver whose turns the journal runs, each in a container of its image.
  *
  * @phpstan-require-implements AgentDriver
- * @phpstan-require-implements ContainerDriver
+ * @phpstan-require-implements RoutineContainerDriver
  */
 trait RunsInContainers
 {
-    public function __construct(private readonly AgentContainerService $containers) {}
+    public function __construct(
+        private readonly AgentContainerService $containers,
+        private readonly SubmitAgentContainerRoutine $routines,
+    ) {}
 
     public function assertStartableByJournal(): void {}
 
@@ -36,18 +38,23 @@ trait RunsInContainers
         return WorkAdmission::RunByJournal;
     }
 
+    public function queueTurn(AgentSession $session, SessionTurn $turn): bool
+    {
+        return $this->routines->queueTurn($session, $turn);
+    }
+
     public function start(AgentSession $session, SessionTurn $turn, AgentContainerAccess $access): string
     {
-        try {
-            return $this->containers->run($this, $session, $turn, $access);
-        } catch (ImageBuildFailed|MountsRefused $refusal) {
-            throw StartRefused::containerUnavailable($refusal);
-        }
+        $this->queueTurn($session, $turn);
+
+        return $turn->container_id ?? throw RoutineActionWaiting::forRun($turn->id);
     }
 
     public function startDigest(AgentSession $session, SessionTurn $turn): string
     {
-        return $this->containers->startDigest($this, $session, $turn);
+        $start = $this->containers->routineStart($this, $session, $turn);
+
+        return $start->digest();
     }
 
     /**

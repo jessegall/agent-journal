@@ -6,20 +6,45 @@ namespace Tests\Machinery\Drivers;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\TurnStartService;
-use App\Bus\Enums\EffectOutcome;
+use App\Bus\Routines\Jobs\ResumeRoutine;
+use App\Bus\Routines\RoutineRunner;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\Docker\AgentContainerRecording;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 #[TestsMachinery(TurnStartService::class)]
 final class TurnStartServiceTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRecords;
+    use UsesTemporaryRootFolders;
+
+    protected const array TABLES = [
+        'workflows',
+        'workflow_history',
+        'routine_updates',
+        'routine_attempts',
+        'routine_command_receipts',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'routines.enabled' => true,
+            'journal.docker.installation_id' => AgentContainerRecording::INSTALLATION,
+            'journal.docker.daemon_id' => AgentContainerRecording::DAEMON,
+        ]);
+
+        $this->useTemporaryFolderFor(RootFolder::Temporary);
+    }
 
     public function test_a_stopped_container_is_bound_and_claimed_before_one_start(): void
     {
@@ -67,7 +92,10 @@ final class TurnStartServiceTest extends TestCase
     private function start(TurnRequest $request): void
     {
         $service = $this->app->make(TurnStartService::class);
-        $this->journal->withEffectOutcome(EffectOutcome::Committed, fn () => $service->startReserved($request->id));
+        $service->startReserved($request->id);
+        $job = Queue::pushed(ResumeRoutine::class)->first();
+        $this->assertInstanceOf(ResumeRoutine::class, $job);
+        $this->app->make(RoutineRunner::class)->resume($job->runId);
     }
 
     private function assertClaimed(TurnRequest $request): void

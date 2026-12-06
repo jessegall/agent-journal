@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Bus\Scopes;
+
+use App\Bus\Routines\HistoryPosition;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\SourcedScope;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
+
+final readonly class RoutineStreamScope implements SourcedScope
+{
+    use RestrictsBySourceValue;
+
+    public function predicate(): string
+    {
+        return 'inStreamFrom';
+    }
+
+    public function acceptsSourceOf(string $model): bool
+    {
+        return false;
+    }
+
+    public function restrict(JournalBuilder $query, ResolverContext $context): void
+    {
+        $this->restrictBySource($query, $context, HistoryPosition::class);
+    }
+}

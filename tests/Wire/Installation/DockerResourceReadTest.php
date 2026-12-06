@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Wire\Installation;
 
 use App\Docker\Contracts\DockerApi;
-use App\Docker\Dtos\ContainerLimit;
+use App\Docker\Data\ContainerLimit;
 use App\Docker\Dtos\ContainerStart;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

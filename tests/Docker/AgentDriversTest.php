@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Drivers\AgentContainerService;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Dtos\AgentRun;
-use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -73,14 +71,7 @@ final class AgentDriversTest extends DockerTestCase
      */
     private function runOnce(AgentDriver $driver, AgentRun $run): string
     {
-        $container = $this->app->make(AgentContainerService::class)->start(
-            $driver,
-            $run,
-            'turn-'.Str::lower(Str::random(8)),
-            'journal-docker-test-'.Str::lower(Str::random(8)),
-            'no-session',
-            [],
-        );
+        $container = $this->startAgent($driver, $run, []);
         $this->started($container);
 
         $this->assertSame(0, $this->exitCodeOf($container));

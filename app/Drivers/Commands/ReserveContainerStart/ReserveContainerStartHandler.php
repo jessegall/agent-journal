@@ -7,6 +7,7 @@ namespace App\Drivers\Commands\ReserveContainerStart;
 use App\Agents\AgentContainerHandoff;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Routines\RoutineCommandScope;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -24,6 +25,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
     public function __construct(
         private AgentContainerHandoff $handoff,
         private TurnTokenFactory $tokens,
+        private RoutineCommandScope $routine,
     ) {}
 
     /**
@@ -34,6 +36,8 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         $isReserved = $this->handoff->run($command->turnId, fn (SessionTurn $turn) => $this->reserve($turn, $command->digest));
 
         if (! $isReserved) {
+            $this->routine->recordDecision($command, false);
+
             return false;
         }
 
@@ -41,6 +45,8 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         $digest = SessionToken::digestOf($this->tokens->make($turn));
 
         yield new ReplaceSessionTokenCommand($turn->session_id, $digest);
+
+        $this->routine->recordDecision($command, true);
 
         return true;
     }

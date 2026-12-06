@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Project\Routines\Actions;
+
+use App\Bus\Routines\ActionResult;
+use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Docker\Contracts\DockerApi;
+use App\Docker\Exceptions\ImageBuildFailed;
+use App\Projects\Project\ProjectFolderService;
+
+final readonly class HandleBuildProjectImage
+{
+    public function __construct(private DockerApi $docker, private ProjectFolderService $folders) {}
+
+    public function run(BuildProjectImage $action): ActionResult
+    {
+        $image = $this->folders->folderImage();
+
+        if ($image->name() !== $action->image) {
+            throw RoutineActionFailed::withCode('project_image_unavailable');
+        }
+
+        try {
+            $this->docker->buildImage($image);
+        } catch (ImageBuildFailed $failure) {
+            throw RoutineActionFailed::withCode('project_image_unavailable', $failure);
+        }
+
+        return ActionResult::returned(null);
+    }
+}

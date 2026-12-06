@@ -39,8 +39,12 @@ use App\Agents\RunningToolTracker;
 use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
+use App\Bus\Routines\Jobs\RoutineTicker;
+use App\Bus\Routines\RoutineQueue;
+use App\Bus\Routines\RoutineRegistry;
 use App\Drivers\Enums\PruneTrigger;
 use App\Drivers\Jobs\RunOrphanedContainerPruner;
+use App\Drivers\Routines\AgentContainerRegistration;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -97,8 +101,15 @@ final class AgentsServiceProvider extends ServiceProvider
         AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         Dispatcher $events,
+        RoutineQueue $routines,
+        RoutineRegistry $registry,
+        AgentContainerRegistration $containers,
     ): void {
-        $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
+        $containers->register($registry);
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $this->scheduleActivityPruning($schedule, $routines),
+        );
 
         $this->registerAgentPolicies($policies);
 
@@ -149,7 +160,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $app->instance(AgentContext::class, $context->get());
     }
 
-    private function scheduleActivityPruning(Schedule $schedule): void
+    private function scheduleActivityPruning(Schedule $schedule, RoutineQueue $routines): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
         $schedule->call(fn (TurnStartService $turns) => $turns->queueUnwatched())->everyMinute();
@@ -157,6 +168,10 @@ final class AgentsServiceProvider extends ServiceProvider
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
 
         $schedule->job(new RunOrphanedContainerPruner(PruneTrigger::Periodic))->everyTenMinutes();
+
+        if ($routines->isEnabled()) {
+            $schedule->job(new RoutineTicker())->everySecond();
+        }
     }
 
     private function bindAgentReads(): void

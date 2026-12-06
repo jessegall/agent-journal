@@ -7,6 +7,7 @@ namespace App\Support\Reflection;
 use App\Support\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Contracts\TypeReflector;
+use Closure;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -28,6 +29,11 @@ final readonly class CatalogueReflectorFactory implements ReflectorFactory, Type
         }
 
         return $this->makeForClass($type);
+    }
+
+    public function closureSignature(Closure $closure): ReflectedClosure
+    {
+        return Reflector::closureSignature($closure);
     }
 
     public function isSubclassOf(string|object $subject, string $type): bool

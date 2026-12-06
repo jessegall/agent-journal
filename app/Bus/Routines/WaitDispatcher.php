@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Routines;
+
+use App\Bus\Routines\Models\RoutineEntry;
+use App\Bus\Routines\Models\RoutineRun;
+use Carbon\CarbonImmutable;
+
+final readonly class WaitDispatcher
+{
+    public function __construct(private RoutinePayload $payload, private RoutineHistory $history) {}
+
+    public function advance(
+        RoutineRun $run,
+        RoutineEntry $entry,
+        WaitDefinition $wait,
+        bool $hasEvidence,
+    ): RoutineOutcome {
+        return match ($entry->outcome_tag) {
+            OutcomeTag::Returned => RoutineOutcome::returned(true),
+            OutcomeTag::Thrown => RoutineOutcome::failed('timeout'),
+            null => $this->advancePending($run, $entry, $wait, $hasEvidence),
+        };
+    }
+
+    private function advancePending(
+        RoutineRun $run,
+        RoutineEntry $entry,
+        WaitDefinition $wait,
+        bool $hasEvidence,
+    ): RoutineOutcome {
+        $due = $entry->deadline_at;
+        $expired = $due !== null && $due->lessThanOrEqualTo(CarbonImmutable::now());
+
+        $ready = $this->isReady($wait, $expired);
+        $provedInTime = $hasEvidence && $ready;
+
+        if ($expired && $wait->await !== null && ! $provedInTime) {
+            $this->history->expire($run, $entry);
+
+            return RoutineOutcome::failed('timeout');
+        }
+
+        if (! $ready || ($entry->wasRecentlyCreated && ! $provedInTime)) {
+            return RoutineOutcome::pending();
+        }
+
+        $result = $this->payload->freeze(['bool'], 1, true);
+        $this->history->complete($run, $entry, $result, null, null);
+
+        return RoutineOutcome::returned(true);
+    }
+
+    private function isReady(WaitDefinition $wait, bool $isDue): bool
+    {
+        if ($wait->await === null) {
+            return $isDue;
+        }
+
+        return ($wait->await->ready)();
+    }
+}
