@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Http\Contracts\LivePageProps;
 use App\Http\Contracts\LiveSubject;
 use App\Http\Contracts\ScrollPages;
@@ -11,10 +12,16 @@ use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Responses\ScrolledList;
+use App\Projects\CurrentProject;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
+use App\Support\Resolver\Contracts\Resolver as ResolverContract;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use Attribute;
 use Illuminate\Container\Container;
+use Illuminate\Http\Request;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -146,9 +153,23 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
     private function read(): mixed
     {
-        $resolver = Container::getInstance()->make($this->resolver);
+        return $this->builtResolver()->resolve();
+    }
 
-        return $resolver->resolve();
+    /**
+     * The prop's resolver, built for the request that reads it: its resolvers read inside the scopes it declares, with
+     * the values of this page.
+     *
+     * @return ResolverContract<mixed>
+     */
+    private function builtResolver(): ResolverContract
+    {
+        $container = Container::getInstance();
+        $selection = $container->make(CurrentProject::class)->selection();
+        $request = $container->make(Request::class);
+        $context = ResolverContext::forPage($container->make(CurrentActor::class), $selection, RecordPage::fromRequest($request));
+
+        return ResolverFactory::build($this->resolver, $context);
     }
 
     /**
@@ -201,7 +222,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
      */
     private function scrolled(): ScrollProp
     {
-        $resolver = Container::getInstance()->make($this->resolver);
+        $resolver = $this->builtResolver();
 
         if (! $resolver instanceof ScrollPages) {
             throw ResolverRefused::notScrolled($this->resolver);
@@ -222,7 +243,12 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
             return $this->invalidatedBy;
         }
 
-        $resolver = Container::getInstance()->make($this->resolver);
+        $resolver = $this->builtResolver();
+
+        if (! $resolver instanceof LiveSubject) {
+            return $this->invalidatedBy;
+        }
+
         $subject = $resolver->liveSubject();
 
         if ($subject === null) {

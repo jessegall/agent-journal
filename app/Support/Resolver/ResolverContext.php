@@ -10,6 +10,8 @@ use App\Actors\Contracts\CurrentActor;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Bus\Contracts\Command as CommandContract;
 use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Dtos\ProjectSelection;
+use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
@@ -61,6 +63,25 @@ final readonly class ResolverContext
         $project = $command instanceof ProjectTarget ? Some::create($command->owner()) : None::create();
 
         return new self($entries, $project, None::create());
+    }
+
+    /**
+     * What a page knows when its props read: who is signed in, the project selected, none for every project or none
+     * chosen, and the page of records the request asks for.
+     */
+    public static function forPage(CurrentActor $signedIn, ProjectSelection $selection, RecordPage $page): self
+    {
+        $entries = [];
+
+        if ($signedIn->hasActor()) {
+            $entries['authentication'] = new Authentication($signedIn->actor());
+        }
+
+        $project = $selection->type === ProjectSelectionType::Project
+            ? Some::create(ProjectOwner::ofProject($selection->projectId()))
+            : None::create();
+
+        return new self($entries, $project, Some::create($page));
     }
 
     /**
