@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\OpenSession;
 
-use App\Drivers\DriverKey;
+use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\SessionCommand;
 
 /**
@@ -17,9 +17,6 @@ final readonly class OpenSessionCommand extends SessionCommand
 {
     public function __construct(
         public string $agentId,
-        public DriverKey $driver,
-        public string $accountId,
-        public string $model,
-        public string $effort,
+        public SessionOptions $options,
     ) {}
 }

@@ -28,7 +28,8 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\SessionTokenService;
+use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Models\SessionToken;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
@@ -61,7 +62,6 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
-        private SessionTokenService $tokens,
         private SessionSkillService $skills,
 
     ) {}
@@ -91,13 +91,9 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
 
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
-        $sessionId = yield from Child::result(new OpenSessionCommand(
-            $agent->id,
-            $driver->key(),
-            $account->id,
-            $command->model,
-            $command->effort,
-        ));
+        $options = new SessionOptions($driver->key(), $account->id, $command->model, $command->effort);
+
+        $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $options));
 
         $session = AgentSessionResolver::one($sessionId)->resolve();
 
@@ -154,7 +150,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         HostMachineFolder $folder,
     ): TerminalRegistration {
         $session->runInHostFolder($folder->id, $command->terminalName);
-        $this->tokens->issueDigest($session, $command->tokenDigest);
+        SessionToken::issue($session, $command->tokenDigest);
 
         $files = $this->skills->handToTerminal($session);
 

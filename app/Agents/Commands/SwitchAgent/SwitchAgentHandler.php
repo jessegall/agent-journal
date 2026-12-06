@@ -21,6 +21,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
+use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -73,45 +74,38 @@ final readonly class SwitchAgentHandler implements CommandHandler
     public function handle(SwitchAgentCommand $command): Generator
     {
         $agent = $this->agent->resolve()->refuseRetired();
-        [$driver, $account] = $this->startableRuntime($command);
+        $options = $this->startableOptions($command);
 
         $session = $this->changeableSession($agent);
 
         if ($session !== null && ! $session->isDeparting()
-            && $session->driver_key->equals($driver->key()) && $session->account_id === $account->id) {
+            && $session->driver_key->equals($options->driver) && $session->account_id === $options->accountId) {
             yield new ChangeAgentModelCommand($agent->id, $session->id, $command->model);
 
             return;
         }
 
         if ($session !== null) {
-            $this->rememberSwitch($command, $driver, $account, $session);
+            $this->rememberSwitch($options->withEffort($session->effort), $session);
 
             return;
         }
 
-        yield new OpenSessionCommand(
-            $agent->id,
-            $driver->key(),
-            $account->id,
-            $command->model,
-            $driver->defaultEffort(),
-        );
+        yield new OpenSessionCommand($agent->id, $options);
     }
 
     /**
-     * The driver the journal may start a session on and the account of that driver the agent switches to.
-     *
-     * @return array{AgentDriver, Account}
+     * What the agent switches to, on a driver the journal may start a session on, with that driver's usual effort.
      *
      * @throws CommandRefusal when the driver runs its sessions in their own terminal
      */
-    private function startableRuntime(SwitchAgentCommand $command): array
+    private function startableOptions(SwitchAgentCommand $command): SessionOptions
     {
         $driver = $this->drivers->get($command->driver);
         $driver->assertStartableByJournal();
+        $account = $this->accountFor($command, $driver);
 
-        return [$driver, $this->accountFor($command, $driver)];
+        return new SessionOptions($driver->key(), $account->id, $command->model, $driver->defaultEffort());
     }
 
     /**
@@ -146,7 +140,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     /**
      * The running session is asked to stop, and what the agent switches to is remembered for when it has.
      */
-    private function rememberSwitch(SwitchAgentCommand $command, AgentDriver $driver, Account $account, AgentSession $session): void
+    private function rememberSwitch(SessionOptions $options, AgentSession $session): void
     {
         $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
@@ -154,7 +148,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
             static fn () => SessionSwitch::create($departing),
         );
 
-        $switch->remember($driver->key(), $account->id, $command->model, $session->effort);
+        $switch->remember($options);
         $this->stops->stop($departing);
     }
 

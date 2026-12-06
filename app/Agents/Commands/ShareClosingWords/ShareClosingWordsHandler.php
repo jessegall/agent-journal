@@ -84,7 +84,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
     {
         $binding = $this->binding->forInbox($reply->inboxId)->optional()->resolve();
 
-        if ($binding->filter(fn (ScriptEditorBinding $held) => ! $this->isBoundTo($held, $agent))->isDefined()) {
+        if ($binding->filterNot(fn (ScriptEditorBinding $held) => $this->isBoundTo($held, $agent))->isDefined()) {
             return;
         }
 

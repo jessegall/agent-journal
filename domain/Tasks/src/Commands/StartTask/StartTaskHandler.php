@@ -118,7 +118,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         }
 
         $otherHolder = $this->holders->holderOf($task)
-            ->filter(fn (ActorReference $holder) => ! $holder->isSameAs($actor));
+            ->filterNot(fn (ActorReference $holder) => $holder->isSameAs($actor));
 
         if ($otherHolder->isDefined()) {
             throw TaskRunTaken::forTask($task);

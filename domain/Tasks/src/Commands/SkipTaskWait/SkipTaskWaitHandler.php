@@ -59,7 +59,7 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
     private function unskippedWait(Task $dependent, string $prerequisiteTaskId): TaskWait
     {
         $found = $this->wait->between($dependent->id, $prerequisiteTaskId)->optional()->resolve();
-        $unskipped = $found->filter(static fn (TaskWait $open) => ! $open->isSkipped());
+        $unskipped = $found->filterNot(static fn (TaskWait $open) => $open->isSkipped());
 
         if ($unskipped->isEmpty()) {
             $prerequisite = $this->task->numberFor($prerequisiteTaskId)->resolve();

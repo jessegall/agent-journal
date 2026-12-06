@@ -8,7 +8,7 @@ use App\Agents\Concerns\RefusesUnusableSessions;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\SessionTokenService;
+use App\Sessions\Models\SessionToken;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -29,7 +29,7 @@ final readonly class CredentialRepository
 
     public function sessionFor(string $token): AgentSession
     {
-        $digest = SessionTokenService::digestOf($token);
+        $digest = SessionToken::digestOf($token);
         $unknown = CredentialRefused::unknown();
         $session = $this->session->withTokenDigest($digest)->refusing($unknown)->one()->resolve();
 

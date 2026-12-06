@@ -25,13 +25,7 @@ final readonly class OpenSessionHandler implements CommandHandler
      */
     public function handle(OpenSessionCommand $command): Generator
     {
-        $sessionId = yield from Child::result(new ReserveSessionCommand(
-            $command->agentId,
-            $command->driver,
-            $command->accountId,
-            $command->model,
-            $command->effort,
-        ));
+        $sessionId = yield from Child::result(new ReserveSessionCommand($command->agentId, $command->options));
 
         $this->states->open(AgentSessionResolver::one($sessionId)->resolve()->target);
 

@@ -11,6 +11,7 @@ use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\ProfileKey;
 use App\Profiles\StartProfilePin;
+use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
@@ -170,16 +171,10 @@ final class AgentSession extends JournalModel
      * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned;
      * its stack opens on the base states once it is saved.
      */
-    public static function create(
-        Agent $agent,
-        DriverKey $driver,
-        string $accountId,
-        string $model,
-        string $effort,
-        StartProfilePin $pin,
-    ): self {
+    public static function create(Agent $agent, SessionOptions $options, StartProfilePin $pin): self
+    {
         $session = new self();
-        $session->setOpening($agent, $driver, $accountId, $model, $effort, $pin);
+        $session->setOpening($agent, $options, $pin);
 
         $session->saveAndAssert();
         $session->raise(new SessionOpened($agent->id, $session->id));
@@ -315,6 +310,14 @@ final class AgentSession extends JournalModel
     // ----------[ Transformers ]----------
 
     /**
+     * What the session runs on, for a session that follows it.
+     */
+    public function options(): SessionOptions
+    {
+        return new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort);
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): AgentSessionResource
@@ -364,19 +367,13 @@ final class AgentSession extends JournalModel
 
     // ----------[ Internals ]----------
 
-    private function setOpening(
-        Agent $agent,
-        DriverKey $driver,
-        string $accountId,
-        string $model,
-        string $effort,
-        StartProfilePin $pin,
-    ): void {
+    private function setOpening(Agent $agent, SessionOptions $options, StartProfilePin $pin): void
+    {
         $this->agent_id = $agent->id;
-        $this->driver_key = $driver;
-        $this->account_id = $accountId;
-        $this->model = $model;
-        $this->effort = $effort;
+        $this->driver_key = $options->driver;
+        $this->account_id = $options->accountId;
+        $this->model = $options->model;
+        $this->effort = $options->effort;
         $this->profile_key = $pin->key;
         $this->profile_revision = $pin->revision;
         $this->status = SessionStatus::Active;

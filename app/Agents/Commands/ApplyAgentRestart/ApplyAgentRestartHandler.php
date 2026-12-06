@@ -12,15 +12,16 @@ use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 
+#[AtomicChildren('The session follows the agent\'s projects as part of the restart.')]
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
     /**
@@ -35,7 +36,6 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProjectService $projects,
         private AgentProjectAssignment $assignment,
         private AgentNoticeSender $notices,
         private AgentTextRenderer $texts,
@@ -45,53 +45,46 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
     /**
      * Applies an open restart once: its session follows the agent's projects, and an agent whose turn was stopped is
      * woken on the new settings; a project folder that is not ready, or an agent that cannot be woken, fails it.
+     *
+     * @return Generator<int, FollowAgentProjectsCommand, mixed, void>
      */
-    public function handle(ApplyAgentRestartCommand $command): void
+    public function handle(ApplyAgentRestartCommand $command): Generator
     {
-        $agent = $this->agent->resolve();
-        $restart = $agent->restarts()->findOrFail($command->restartId);
+        $restart = $this->agent->resolve()->restarts()->findOrFail($command->restartId);
 
-        if ($restart->stage->isOpen()) {
-            $this->apply($restart);
+        if (! $restart->stage->isOpen()) {
+            return;
         }
-    }
-
-    /**
-     * The session follows the agent's projects and the stopped agent is woken; either failing fails the restart.
-     */
-    private function apply(AgentRestart $restart): void
-    {
-        $session = AgentSessionResolver::one($restart->session_id)->resolve();
 
         try {
-            $this->projects->reconcile($session);
+            yield new FollowAgentProjectsCommand($restart->session_id);
         } catch (ProjectFolderRefused $refused) {
             $restart->fail($refused->getMessage(), $this->restoreProjects($restart));
 
             return;
         }
 
-        if ($restart->turn_id !== null && ! $this->wake($restart)) {
-            $this->failUnwoken($restart, $session);
-
-            return;
+        if ($this->settle($restart)) {
+            yield new FollowAgentProjectsCommand($restart->session_id);
         }
-
-        $restart->markApplied();
     }
 
     /**
-     * Fails the restart of an agent that could not be woken, its session following the projects put back.
+     * Marks the restart applied, or failed when its agent could not be woken; says whether the agent's projects were
+     * put back, so its session has to follow them again.
      */
-    private function failUnwoken(AgentRestart $restart, AgentSession $session): void
+    private function settle(AgentRestart $restart): bool
     {
-        $restored = $this->restoreProjects($restart);
+        if ($restart->turn_id === null || $this->wake($restart)) {
+            $restart->markApplied();
 
-        if ($restored) {
-            $this->projects->reconcile($session);
+            return false;
         }
 
+        $restored = $this->restoreProjects($restart);
         $restart->fail(RestartFailure::NotWoken->sentence(), $restored);
+
+        return $restored;
     }
 
     private function restoreProjects(AgentRestart $restart): bool

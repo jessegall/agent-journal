@@ -21,7 +21,7 @@ use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCom
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\SessionTokenService;
+use App\Sessions\Models\SessionToken;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use Closure;
 use Illuminate\Support\Facades\File;
@@ -321,7 +321,7 @@ final class FolderReportScriptTest extends TestCase
             'command' => 'codex',
             'model' => 'gpt-6.2-sol',
             'effort' => 'high',
-            'token_digest' => SessionTokenService::digestOf($token),
+            'token_digest' => SessionToken::digestOf($token),
         ];
         $registration = $this->recordTerminal($request);
         $recording = File::json(base_path('app/Drivers/ScriptTest/recordings/codex.json'));
@@ -488,7 +488,7 @@ final class FolderReportScriptTest extends TestCase
         $token = 'registered-claude-wake-session';
         $registration = $this->recordTerminal([
             ...self::REGISTRATION,
-            'token_digest' => SessionTokenService::digestOf($token),
+            'token_digest' => SessionToken::digestOf($token),
         ]);
         $headers = ['Authorization' => 'Bearer '.$token];
         $this->recordedClaudeHook('session start', $headers)->assertOk();

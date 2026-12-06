@@ -9,18 +9,17 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
-use App\Drivers\DriverKey;
 use App\Profiles\StartProfilePin;
 use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
+use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
-use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
@@ -62,18 +61,14 @@ final readonly class ReserveSessionHandler implements CommandHandler
     public function handle(ReserveSessionCommand $command): string
     {
         $agent = AgentResolver::one($command->agentId)->resolve();
-        $driver = $command->driver;
-        $accountId = $command->accountId;
-        $model = $command->model;
-        $effort = $command->effort;
 
-        return $this->reserve($agent, $driver, $accountId, $model, $effort)->id;
+        return $this->reserve($agent, $command->options)->id;
     }
 
     /**
      * Opens the session with its frozen policy before its stack becomes available.
      */
-    private function reserve(Agent $agent, DriverKey $driver, string $accountId, string $model, string $effort): AgentSession
+    private function reserve(Agent $agent, SessionOptions $options): AgentSession
     {
         $profile = $this->profile->byKey($agent->profile_key)->one()->resolve();
         $revision = $this->revision->currentFor($profile)->one()->resolve();
@@ -84,7 +79,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
         $pin = new StartProfilePin($profile->key, $revision->revision);
         $policy = $revision->start_policy->startPolicyOf($profile->key, $revision->revision);
 
-        return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $driver, $accountId, $model, $effort, $pin, $policy));
+        return $this->lockForStart($agent, fn (): AgentSession => $this->opened($agent, $options, $pin, $policy));
     }
 
     /**
@@ -110,9 +105,9 @@ final readonly class ReserveSessionHandler implements CommandHandler
     /**
      * Opens the session with its policy and the projects it works in, and makes it the agent's current one.
      */
-    private function opened(Agent $agent, DriverKey $driver, string $accountId, string $model, string $effort, StartProfilePin $pin, StartPolicy $policy): AgentSession
+    private function opened(Agent $agent, SessionOptions $options, StartProfilePin $pin, StartPolicy $policy): AgentSession
     {
-        $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
+        $session = AgentSession::create($agent, $options, $pin);
         SessionPolicy::create($session, $policy);
 
         foreach ($this->project->desiredWorkspacesFor($agent->id)->resolve() as $index => $workspace) {
