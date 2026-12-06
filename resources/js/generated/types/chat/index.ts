@@ -314,20 +314,9 @@ readonly outcome: DockOutcome,
 readonly entryId: string | null,
 };
 export type DockedStatus = 'shown' | 'unavailable';
-export type EarlierOutputData = {
-readonly runId: string,
-readonly segmentId: string,
-readonly streams: OutputStream[],
-readonly before: number,
-};
 export type ElementType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button' | 'rich-text';
 export type FoldedChatsInput = {
 readonly agentIds: string[],
-};
-export type LaterOutputData = {
-readonly runId: string,
-readonly segmentId: string,
-readonly starts: StreamPositionData[],
 };
 export type MarkPosition = 'line' | 'docked';
 export type MarkSubjectType = 'skill';
@@ -377,11 +366,6 @@ agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
-};
-export type OutputBlockData = {
-readonly stream: OutputStream,
-readonly lines: string[],
-readonly isLastLineOpen: boolean,
 };
 export type OversizedDockCardData = {
 readonly entryId: string,
@@ -482,13 +466,6 @@ readonly starts: StreamPositionData[],
 readonly ends: StreamPositionData[],
 readonly earlier: string | null,
 readonly later: string | null,
-};
-export type TerminalOutputData = {
-readonly runId: string,
-readonly blocks: OutputBlockData[],
-readonly stream: ConsoleStream,
-readonly earlier: EarlierOutputData | null,
-readonly later: LaterOutputData | null,
 };
 export type TerminalScrollScopeData = {
 readonly slot: string,
