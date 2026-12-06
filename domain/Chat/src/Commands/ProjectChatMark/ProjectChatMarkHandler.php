@@ -6,7 +6,6 @@ namespace Domain\Chat\Commands\ProjectChatMark;
 
 use App\Bus\Attributes\Atomic;
 use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
@@ -41,9 +40,6 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 
         #[Resolver]
         private ChatMessageResolver $message,
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Lock]
         private InboxResolver $inbox,
@@ -127,6 +123,6 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return false;
         }
 
-        return $this->member->isAttached($chat->get()->id, $address->recipient)->resolve();
+        return $chat->get()->hasActiveMember($address->recipient);
     }
 }

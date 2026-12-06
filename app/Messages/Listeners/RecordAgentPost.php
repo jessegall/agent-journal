@@ -11,7 +11,6 @@ use App\Agents\Enums\ActivityType;
 use App\Bus\Contracts\Events\Listener;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Events\MessageSent;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -24,9 +23,6 @@ final readonly class RecordAgentPost implements Listener
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private InboxResolver $inbox,
@@ -43,7 +39,7 @@ final readonly class RecordAgentPost implements Listener
             return;
         }
 
-        $hasUser = $this->member->hasActiveUserIn($fact->inboxId)->resolve();
+        $hasUser = InboxResolver::one($fact->inboxId)->resolve()->activeActorsOfType(User::class) !== [];
 
         if (! $hasUser) {
             return;
