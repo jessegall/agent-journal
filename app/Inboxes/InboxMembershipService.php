@@ -11,17 +11,13 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
-use Closure;
 
 /**
- * Keeps each exact member set's address on one inbox: opening by members finds or makes it, and a membership change
- * moves it in the same transaction.
+ * Opens the inbox an exact set of members reaches together: it finds the one at their address or makes it.
  */
 final readonly class InboxMembershipService
 {
@@ -32,14 +28,8 @@ final readonly class InboxMembershipService
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private InboxMemberSetResolver $set,
-
         #[Lock]
         private InboxResolver $inbox,
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------
 
@@ -73,33 +63,6 @@ final readonly class InboxMembershipService
         }
 
         return $this->createInbox($members, $title, $key);
-    }
-
-    /**
-     * Runs a join or a leave on the locked inbox and moves its address to its new member set, unless another inbox
-     * already holds that set; an inbox left empty holds no address, and no message moves.
-     *
-     * @param  Closure(): void  $change
-     */
-    public function changeMembers(string $inboxId, Closure $change): void
-    {
-        $inbox = $this->inbox->one($inboxId)->resolve();
-        $address = $this->set->forInbox($inbox->id)->optional()->resolve();
-        $address->forAll(static fn (InboxMemberSet $set) => $set->detach());
-
-        $change();
-
-        $actors = $this->member->activeActorsFor($inbox->id)->resolve();
-
-        if ($actors === []) {
-            return;
-        }
-
-        $key = InboxMemberGroup::of($actors)->key();
-
-        if (! $this->set->isHeld($key)->resolve()) {
-            InboxMemberSet::create($key, $inbox);
-        }
     }
 
     private function labelOf(InboxMemberGroup $members): string

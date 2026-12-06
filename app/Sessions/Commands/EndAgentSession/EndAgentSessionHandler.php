@@ -17,9 +17,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Generator;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Ends a session whose driver has stopped: its live turn exits, its projects are released, its states close and its
@@ -86,9 +84,8 @@ final readonly class EndAgentSessionHandler implements CommandHandler
      */
     private function takenSwitchOf(AgentSession $session, Agent $agent): Option
     {
-        $switch = $session->switch;
-        $switch?->delete();
+        $session->switch?->delete();
 
-        return $switch === null || $agent->isRetired() ? None::create() : Some::create($switch);
+        return Option::fromValue($session->switch)->filterNot($agent->isRetired(...));
     }
 }
