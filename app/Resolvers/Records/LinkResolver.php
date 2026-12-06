@@ -34,6 +34,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touching(Model $record, int $limit)
  * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> fromRecordToType(Model $record, string $type)
  * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touchingKeyOldest(string $type, string $id, int $limit)
+ * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touchingAll(Model $record)
  */
 class LinkResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -90,5 +91,15 @@ class LinkResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeTouchingKeyOldest(string $type, string $id, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touchingKey($type, $id)->oldestFirst()->limit($limit));
+    }
+
+    /**
+     * Every link that touches the record.
+     *
+     * @return ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     */
+    protected static function scopeTouchingAll(Model $record): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->touching($record));
     }
 }

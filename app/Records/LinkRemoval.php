@@ -8,8 +8,9 @@ use App\Bus\Contracts\CommandFacts;
 use App\Bus\Results\ResultFrames;
 use App\Records\Events\LinksRemoved;
 use App\Records\Models\Link;
-use App\Support\Eloquent\JournalBuilder;
+use App\Resolvers\Records\LinkResolver;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * Removes links one at a time and notifies LinksRemoved with their ids through the command's ordered stream, then runs
@@ -29,7 +30,8 @@ final readonly class LinkRemoval
         $removed = [];
 
         foreach ($models as $model) {
-            array_push($removed, ...$this->removeAll(Link::query()->touching($model)));
+            $touching = LinkResolver::touchingAll($model)->many()->resolve();
+            array_push($removed, ...$this->removeAll($touching));
         }
 
         $this->announce($removed);
@@ -40,17 +42,16 @@ final readonly class LinkRemoval
      */
     public function removeBetween(Model $first, Model $second): void
     {
-        $this->announce($this->removeAll(Link::query()->between($first, $second)));
+        $between = LinkResolver::between($first, $second)->many()->resolve();
+        $this->announce($this->removeAll($between));
     }
 
     /**
-     * @param  JournalBuilder<Link>  $query
+     * @param  Collection<int, Link>  $links
      * @return list<string>
      */
-    private function removeAll(JournalBuilder $query): array
+    private function removeAll(Collection $links): array
     {
-        $links = $query->get();
-
         $removedIds = $links->map(function (Link $link): string {
             $link->remove();
 
