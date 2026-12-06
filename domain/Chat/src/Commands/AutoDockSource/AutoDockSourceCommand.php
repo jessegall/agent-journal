@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\DockProjectedSource;
+namespace Domain\Chat\Commands\AutoDockSource;
 
 use App\Actors\ActorReference;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Support\Cards\DockIdentity;
 
 /**
- * Docks a source in a chat a projection already admitted, attributed to the recipient its fact captured; only the
- * mark projection runs it, never a viewer, so it checks no viewer's access.
+ * Docks a record in a chat without anyone asking, when something an agent did shows as a card there. Only showing a
+ * chat mark runs it, never a viewer, so it checks no viewer's access.
  *
  * @extends ChatCommand<string>
  */
-final readonly class DockProjectedSourceCommand extends ChatCommand
+final readonly class AutoDockSourceCommand extends ChatCommand
 {
     public function __construct(
         public string $inboxId,

@@ -50,8 +50,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Req
             return DockResult::of(DockOutcome::Present, $docked->get()->id);
         }
 
-        $owner = $this->requests->ownerOf($source);
-        $entry = DockEntry::create($chat, $source, $owner, $actor, $command->presentation);
+        $entry = DockEntry::create($chat, $source, $actor, $command->presentation);
 
         return DockResult::of(DockOutcome::Added, $entry->id);
     }

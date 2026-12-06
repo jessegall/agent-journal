@@ -8,7 +8,6 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Http\Navigation\Enums\Icon;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -50,13 +49,6 @@ final readonly class TaskSummaryReader implements SummaryProvider
         $task = $this->task->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
 
         return $this->summaries($task->newCollection([$task]))[0];
-    }
-
-    public function ownerOf(string $id): ProjectOwner
-    {
-        $task = $this->task->ofId($id)->refusing(RecordUnavailable::forModel(Task::class, $id))->one()->resolve();
-
-        return $task->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Support;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
@@ -28,11 +27,6 @@ final readonly class NoteSummaryReader implements SummaryProvider
         return self::summary(
             Note::query()->whereKey($id)->firstOr(RecordUnavailable::throwing()->forModel(Note::class, $id)),
         );
-    }
-
-    public function ownerOf(string $id): ProjectOwner
-    {
-        return ProjectOwner::global();
     }
 
     public function visibleSummaries(array $ids): array

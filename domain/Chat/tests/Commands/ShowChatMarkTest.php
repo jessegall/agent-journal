@@ -11,7 +11,7 @@ use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Commands\ProjectChatMark\ProjectChatMarkCommand;
+use Domain\Chat\Commands\ShowChatMark\ShowChatMarkCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\MarkSnapshot;
 use Domain\Chat\Dtos\MarkChange;
@@ -27,8 +27,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
  * A mark's change shown in the chat its fact named: a new mark is one event line, a replay of the same version changes
  * nothing, and a recipient no longer in the chat is shown nothing.
  */
-#[TestsCommand(ProjectChatMarkCommand::class)]
-final class ProjectChatMarkTest extends TestCase
+#[TestsCommand(ShowChatMarkCommand::class)]
+final class ShowChatMarkTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -40,8 +40,8 @@ final class ProjectChatMarkTest extends TestCase
         $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get();
         $change = $this->skillChange($chat, 'Builder');
 
-        $shown = $this->journal->run(new ProjectChatMarkCommand($change))->get();
-        $replayed = $this->journal->run(new ProjectChatMarkCommand($change));
+        $shown = $this->journal->run(new ShowChatMarkCommand($change))->get();
+        $replayed = $this->journal->run(new ShowChatMarkCommand($change));
 
         $mark = ActivityMark::query()->sole();
         $line = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $mark->id)->sole();
@@ -57,7 +57,7 @@ final class ProjectChatMarkTest extends TestCase
         $this->journal->owner()->agent('Builder')->agent('Outsider');
         $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get();
 
-        $shown = $this->journal->run(new ProjectChatMarkCommand($this->skillChange($chat, 'Outsider')));
+        $shown = $this->journal->run(new ShowChatMarkCommand($this->skillChange($chat, 'Outsider')));
 
         $this->assertTrue($shown->isEmpty());
         $this->assertSame(0, ActivityMark::query()->count());

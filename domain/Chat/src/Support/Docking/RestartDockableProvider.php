@@ -6,8 +6,6 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Projects\Dtos\ProjectOwner;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
@@ -18,17 +16,13 @@ use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
 
 /**
- * Reads the restarts an agent's chat docks under their own record type, so the chat mark reads the same card; a
- * restart belongs to its agent's project.
+ * Reads the restarts an agent's chat docks under their own record type, so the chat mark reads the same card.
  */
 final readonly class RestartDockableProvider implements DockableProvider
 {
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentResolver $agent,
 
         #[Resolver]
         private AgentRestartResolver $restart,
@@ -38,14 +32,6 @@ final readonly class RestartDockableProvider implements DockableProvider
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
         return new DockedRestart($this->restartOf($definition, $id));
-    }
-
-    public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
-    {
-        $restart = $this->restartOf($definition, $id);
-        $agent = $this->agent->one($restart->agent_id)->resolve();
-
-        return $agent->projectOwner();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array

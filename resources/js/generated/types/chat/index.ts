@@ -290,7 +290,6 @@ export type DisclosureStatus = 'open' | 'closed';
 export type DockCardEnvelope = {version: 1; entryId: string; source: {type: string; id: string}; accessibleName: string; header: DockHeader; open: DockLink | null; root: DockNode | null};
 export type DockEntryResource = {
 readonly id: string,
-readonly projectId: string | null,
 readonly chatId: string,
 readonly dockableType: string,
 readonly dockableId: string,

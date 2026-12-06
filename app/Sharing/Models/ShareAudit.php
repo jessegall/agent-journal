@@ -81,6 +81,16 @@ final class ShareAudit extends JournalModel
         return $audit;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * The record is past its retention and is removed for good.
+     */
+    public function prune(): void
+    {
+        $this->delete();
+    }
+
     // ----------[ Getters ]----------
 
     /**

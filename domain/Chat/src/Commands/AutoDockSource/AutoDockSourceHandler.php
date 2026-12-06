@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\AutoDockSource;
+
+use App\Support\Resolver\Attributes\Lock;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Models\DockEntry;
+use Domain\Chat\Resolvers\ChatResolver;
+
+final readonly class AutoDockSourceHandler extends ChatCommandHandler
+{
+    /**
+     * @param  ChatResolver<Chat>  $chat
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Lock]
+        private ChatResolver $chat,
+
+    ) {}
+
+    /**
+     * Docks the source in the locked chat, or answers the entry it has there already, kept as it was.
+     */
+    public function handle(AutoDockSourceCommand $command): string
+    {
+        $source = $command->source;
+        $chat = $this->chat->resolve();
+        $docked = $chat->dockEntryOf($source);
+
+        if ($docked->isDefined()) {
+            return $docked->get()->id;
+        }
+
+        $entry = DockEntry::create($chat, $source, $command->assignedBy);
+
+        return $entry->id;
+    }
+}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Records\Contracts;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Projects\Dtos\ProjectOwner;
 use App\Records\Dtos\RecordSummary;
 use App\Records\Exceptions\RecordUnavailable;
 
@@ -26,13 +25,6 @@ interface SummaryProvider
      * @throws RecordUnavailable
      */
     public function requireReadable(string $id): RecordSummary;
-
-    /**
-     * The project the record belongs to, or Global.
-     *
-     * @throws RecordUnavailable
-     */
-    public function ownerOf(string $id): ProjectOwner;
 
     /**
      * The summary of each record the actor may read, in one read; one it may not read has none.
