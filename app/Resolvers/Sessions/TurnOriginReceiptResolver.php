@@ -29,7 +29,7 @@ class TurnOriginReceiptResolver extends ModelResolver implements ResolvesRecords
     use TurnOriginReceiptResolverMakers;
 
     /**
-     * The TurnOriginReceipt answer named matchingKeys.
+     * Which of these origin keys the turn already received.
      *
      * @param  list<string>  $keys
      * @return TurnOriginReceiptResolver<list<string>>
