@@ -7,8 +7,8 @@ namespace App\Processes\Repositories\Support;
 use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
 use App\Processes\Dtos\StopCheckResult;
 use App\Processes\Support\Exceptions\StopCheckMissing;
+use App\Resolvers\Sessions\StopCheckResolver;
 use App\Scripts\Dtos\StopCheckReference;
-use App\Sessions\Models\StopCheck;
 
 /**
  * Reads a stop attempt of the current session and its results from the records the host's command stored.
@@ -17,9 +17,8 @@ final readonly class StopEvidence implements StopEvidenceContract
 {
     public function result(StopCheckReference $attempt): StopCheckResult
     {
-        $record = StopCheck::query()
-            ->withResults()
-            ->findOr($attempt->attemptId, StopCheckMissing::throwing()->for($attempt->attemptId));
+        $missing = StopCheckMissing::for($attempt->attemptId);
+        $record = StopCheckResolver::withResults($attempt->attemptId)->refusing($missing)->one()->resolve();
 
         $statuses = [];
         $summaries = [];

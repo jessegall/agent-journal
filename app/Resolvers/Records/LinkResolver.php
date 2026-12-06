@@ -31,6 +31,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> between(Model $source, Model $target)
  * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touchingKey(Model $source, string $targetType, string $targetId)
+ * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touching(Model $record, int $limit)
  */
 class LinkResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -57,5 +58,15 @@ class LinkResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeTouchingKey(Model $source, string $targetType, string $targetId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touching($source)->touchingKey($targetType, $targetId));
+    }
+
+    /**
+     * The links that touch the record, at most this many.
+     *
+     * @return ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
+     */
+    protected static function scopeTouching(Model $record, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->touching($record)->limit($limit));
     }
 }

@@ -12,11 +12,12 @@ use App\Assignments\Contracts\SharedHolders;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Models\AssignmentRecord;
 use App\Records\RecordIds;
+use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdListPage;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\Resolver\Attributes\Resolver;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -33,6 +34,8 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         private AssignmentProviders $providers,
         private LoggerInterface $log,
         private SharedHolders $shared,
+        #[Resolver]
+        private AssignmentRecordResolver $assignmentRecordResolver,
     ) {}
 
     /**
@@ -54,11 +57,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
 
         $limit = $this->assignmentLimit($visibleIdsByType);
 
-        $assignments = AssignmentRecord::query()
-            ->ofAnyRecords($visibleIdsByType)
-            ->limit($limit)
-            ->oldestFirst()
-            ->get();
+        $assignments = $this->assignmentRecordResolver->ofAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
 
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
 
@@ -72,23 +71,16 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         $examinedUpTo = $page->afterId;
 
         while (true) {
-            $candidates = AssignmentRecord::query()
-                ->heldOrShared($holder, $this->shared->sharedWith($holder))
-                ->withRecordType($type)
-                ->when($examinedUpTo !== null, fn (Builder $query) => $query->recordAfter($examinedUpTo))
-                ->byRecordId()
-                ->limit(self::LARGEST_BATCH)
-                ->pluck('record_id')
-                ->map(fn (mixed $id) => (string) $id)
-                ->values()
-                ->all();
+            $shared = $this->shared->sharedWith($holder);
+            $batch = self::LARGEST_BATCH;
+            $heldIds = $this->assignmentRecordResolver->heldOrSharedRecordIds($holder, $shared, $type, $examinedUpTo, $batch);
+            $candidates = $heldIds->resolve();
 
             if ($candidates === []) {
                 return new RecordIds($ids, null);
             }
 
-            $identities = array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates);
-            $records = array_values($identities);
+            $records = array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates);
 
             $visibleAmong = $this->visibleAmong(
                 $type,

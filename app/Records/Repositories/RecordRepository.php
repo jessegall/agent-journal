@@ -11,6 +11,7 @@ use App\Records\Exceptions\RecordProviderInvalid;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
 use App\Records\Pages\Data\RecordCard;
+use App\Resolvers\Records\LinkResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\RecordReference;
@@ -89,7 +90,7 @@ final class RecordRepository implements RecordProviderRegistration, RecordReposi
 
     public function linkedCards(Model $record): array
     {
-        $links = Link::query()->touching($record)->limit(RecordRepository::MOST_LINKS_SHOWN)->get();
+        $links = LinkResolver::touching($record, RecordRepository::MOST_LINKS_SHOWN)->many()->resolve();
         $linked = [];
 
         foreach ($links as $link) {

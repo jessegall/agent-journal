@@ -18,6 +18,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,6 +35,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecords(string $type, list<string> $ids)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecord(RecordIdentity $record)
+ * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> ofAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
  */
 class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -115,5 +117,69 @@ class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsC
     protected static function scopeForRecord(RecordIdentity $record): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forRecord($record));
+    }
+
+    /**
+     * The assignments of any of these records, oldest first, at most this many.
+     *
+     * @param  array<string, list<string>>  $idsByType
+     * @return ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
+     */
+    protected static function scopeOfAnyRecordsOldest(array $idsByType, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofAnyRecords($idsByType)->limit($limit)->oldestFirst());
+    }
+
+    /**
+     * The ids of the records of this type the holder holds or shares, by id, after this one when given, at most this many.
+     *
+     * @param  array<string, Builder<*>>  $shared
+     * @return AssignmentRecordResolver<list<string>>
+     */
+    public static function heldOrSharedRecordIds(
+        AssigneeIdentity $holder,
+        array $shared,
+        string $type,
+        string|null $after,
+        int $limit,
+    ): self {
+        return new self(
+            static fn (JournalBuilder $query) => self::readHeldOrSharedRecordIds($query, $holder, $shared, $type, $after, $limit),
+        );
+    }
+
+    /**
+     * @param  JournalBuilder<AssignmentRecord>  $query
+     * @param  array<string, Builder<*>>  $shared
+     * @return list<string>
+     */
+    private static function readHeldOrSharedRecordIds(
+        JournalBuilder $query,
+        AssigneeIdentity $holder,
+        array $shared,
+        string $type,
+        string|null $after,
+        int $limit,
+    ): array {
+        $ordered = $query->heldOrShared($holder, $shared)->withRecordType($type)->byRecordId()->limit($limit);
+
+        return self::idsAfter($ordered, $after);
+    }
+
+    /**
+     * The record ids the ordered query reads, past this record id when one is given.
+     *
+     * @param  JournalBuilder<AssignmentRecord>  $ordered
+     * @return list<string>
+     */
+    private static function idsAfter(JournalBuilder $ordered, string|null $after): array
+    {
+        if ($after !== null) {
+            $ordered->recordAfter($after);
+        }
+
+        $ids = $ordered->pluck('record_id')->map(static fn (mixed $id) => (string) $id);
+
+        return array_values($ids->all());
     }
 }

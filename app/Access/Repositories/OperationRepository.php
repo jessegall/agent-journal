@@ -6,7 +6,7 @@ namespace App\Access\Repositories;
 
 use App\Access\Contracts\OperationRepository as OperationResolverContract;
 use App\Access\Exceptions\OperationUnavailable;
-use App\Shell\Models\ShellReceipt;
+use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Support\RecordedWrite;
 
 /**
@@ -16,12 +16,8 @@ final readonly class OperationRepository implements OperationResolverContract
 {
     public function operation(string $requestKey): RecordedWrite
     {
-        $receipt = ShellReceipt::query()->withContractMajor(ShellReceipt::CONTRACT_MAJOR)
-            ->withRequestKey($requestKey)
-            ->newestCreatedFirst()
-            ->firstOr(
-                OperationUnavailable::throwing()->for($requestKey),
-            );
+        $unavailable = OperationUnavailable::for($requestKey);
+        $receipt = ShellReceiptResolver::operationOf($requestKey)->refusing($unavailable)->one()->resolve();
 
         return $receipt->toOperation;
     }

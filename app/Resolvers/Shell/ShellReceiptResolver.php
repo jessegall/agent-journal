@@ -32,6 +32,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
+ * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> operationOf(string $requestKey)
  */
 class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -148,5 +149,15 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
     protected static function scopeWithRequestKey(string $requestKey): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withRequestKey($requestKey));
+    }
+
+    /**
+     * The newest receipt of this request key under the current contract.
+     *
+     * @return ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>>
+     */
+    protected static function scopeOperationOf(string $requestKey): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withContractMajor(ShellReceipt::CONTRACT_MAJOR)->withRequestKey($requestKey)->newestCreatedFirst());
     }
 }

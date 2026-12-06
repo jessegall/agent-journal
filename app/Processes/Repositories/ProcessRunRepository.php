@@ -6,7 +6,7 @@ namespace App\Processes\Repositories;
 
 use App\Actors\ActorReference;
 use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
-use App\Processes\Models\ProcessRun;
+use App\Resolvers\Processes\ProcessRunResolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -18,11 +18,13 @@ final readonly class ProcessRunRepository implements ProcessRunResolverContract
 {
     public function actorOf(string $runId): Option
     {
-        $run = ProcessRun::query()->whereKey($runId)->first();
+        $found = ProcessRunResolver::optionalById($runId)->resolve();
 
-        if ($run === null || $run->actor_type === null || $run->actor_id === null) {
+        if ($found->isEmpty() || $found->get()->actor_type === null || $found->get()->actor_id === null) {
             return None::create();
         }
+
+        $run = $found->get();
 
         return Some::create(ActorReference::fromStored($run->actor_type, $run->actor_id));
     }

@@ -9,6 +9,7 @@ use App\Http\Processes\RunSnapshotReader;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
+use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
@@ -24,6 +25,8 @@ final readonly class RunOutcomeSummaries
         private CurrentActor $actors,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
     ) {}
 
     /**
@@ -31,10 +34,7 @@ final readonly class RunOutcomeSummaries
      */
     public function summaryOf(string $runId): Option
     {
-        $run = ProcessRun::query()
-            ->acrossActors()
-            ->whereKey($runId)
-            ->option();
+        $run = $this->processRunResolver->anyActorWithId($runId)->optional()->resolve();
 
         return $run
             ->filter(fn (ProcessRun $found) => $this->canHearOf($found))
@@ -46,10 +46,7 @@ final readonly class RunOutcomeSummaries
      */
     public function canOpenFullRun(string $runId): bool
     {
-        return ProcessRun::query()
-            ->forActor()
-            ->whereKey($runId)
-            ->exists();
+        return $this->processRunResolver->isOwnRun($runId)->resolve();
     }
 
     private function canHearOf(ProcessRun $run): bool

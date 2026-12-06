@@ -40,6 +40,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ofAdmission(ActorReference $actor, string $requestKey)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> withAllSegmentsAmong(list<string> $ids)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ownedWithId(ActorReference $actor, string $id)
+ * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> anyActorWithId(string $runId)
  */
 class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -212,5 +213,33 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
     protected static function scopeOwnedWithId(ActorReference $actor, string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->whereKey($id));
+    }
+
+    /**
+     * The run with this id whichever actor started it, within the chosen project.
+     *
+     * @return ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>>
+     */
+    protected static function scopeAnyActorWithId(string $runId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($runId));
+    }
+
+    /**
+     * Whether the actor-and-project policy lets the reader read the whole run.
+     *
+     * @return ProcessRunResolver<bool>
+     */
+    public static function isOwnRun(string $runId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsOwnRun($query, $runId));
+    }
+
+    /**
+     * @param  JournalBuilder<ProcessRun>  $query
+     */
+    private static function readIsOwnRun(JournalBuilder $query, string $runId): bool
+    {
+        return $query->forActor()->whereKey($runId)->exists();
     }
 }
