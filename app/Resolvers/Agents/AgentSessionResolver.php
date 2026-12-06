@@ -6,8 +6,6 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentSession;
 use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Agents\Scopes\VisibleSessionScope;
-use App\Resolvers\Agents\Scopes\VisibleSessionsScope;
 use App\Resolvers\Concerns\ResolvesRecords;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
@@ -21,7 +19,6 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver;
-use App\Support\Resolver\ScopeFactory;
 use Closure;
 use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -117,30 +114,6 @@ abstract class AgentSessionResolver extends ModelResolver implements ResolvesRec
         callable|RecordScope $scope,
     ): AgentSessionResolver&PaginatorResolver {
         return self::makePaginator(self::pageInScopeReader($page, $scope));
-    }
-
-    /**
-     * The newest sessions the actor of this request may see.
-     *
-     * @return AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>
-     */
-    public static function visible(): AgentSessionResolver&CollectionResolver
-    {
-        $visibleSessions = ScopeFactory::make(VisibleSessionsScope::class);
-
-        return self::withScope($visibleSessions)->many();
-    }
-
-    /**
-     * One session the actor of this request may see; any other is refused alike.
-     *
-     * @return AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>
-     */
-    public static function oneVisible(string $sessionId): AgentSessionResolver&RecordResolver
-    {
-        $visibleSession = ScopeFactory::make(VisibleSessionScope::class, ['sessionId' => $sessionId]);
-
-        return self::withScope($visibleSession)->one();
     }
 
     /**

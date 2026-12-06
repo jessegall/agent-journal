@@ -7,9 +7,11 @@ namespace Tests\Architecture;
 use DeclaredName;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Tests\Support\TimeLimits\TimeLimit;
 
 require_once __DIR__.'/../../tools/refactoring/declared-names.php';
 
+#[TimeLimit(seconds: 10, reason: 'It loads the name grammar and its word lists before it judges the first route.')]
 final class RouteNamesTest extends TestCase
 {
     public function test_registered_routes_follow_the_project_naming_rules(): void

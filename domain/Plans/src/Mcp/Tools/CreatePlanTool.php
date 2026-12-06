@@ -8,7 +8,6 @@ use App\Bus\Attributes\Dispatches;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
-use App\Projects\Contracts\ProjectDestination;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Enums\PlanTextLimit;
 use Domain\Plans\Enums\PlanType;
@@ -26,8 +25,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 final class CreatePlanTool extends PlanWriteTool
 {
     use CreatesInSelectedProject;
-
-    public function __construct(private readonly ProjectDestination $destination) {}
 
     protected function writeSchema(JsonSchema $schema): array
     {

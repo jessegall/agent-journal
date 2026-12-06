@@ -7,7 +7,6 @@ namespace App\Resolvers\Skills;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
-use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -115,16 +114,6 @@ abstract class SkillReadEntryResolver extends ModelResolver implements ResolvesR
         callable|RecordScope $scope,
     ): SkillReadEntryResolver&PaginatorResolver {
         return self::makePaginator(self::pageInScopeReader($page, $scope));
-    }
-
-    /**
-     * A session's newest skill reads, newest first, up to a number of them.
-     *
-     * @return SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry>
-     */
-    public static function newestOfSession(string $sessionId, int $mostReads): SkillReadEntryResolver&CollectionResolver
-    {
-        return self::withScope(new NewestSessionReadsScope($sessionId, $mostReads))->many();
     }
 
     /**
