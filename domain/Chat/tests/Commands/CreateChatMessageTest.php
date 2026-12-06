@@ -46,7 +46,7 @@ final class CreateChatMessageTest extends TestCase
         $command = CreateChatMessageCommand::of($this->chat->id, $source, ChatMessageType::Message);
 
         $this->assertEquals(RecordIdentity::of($source), $command->source);
-        $chatMessageId = $this->journal->run($command)->get();
+        $chatMessageId = $this->journal->run($command)->get()->id;
 
         $chatMessage = ChatMessage::query()->withoutGlobalScopes()->findOrFail($chatMessageId);
 

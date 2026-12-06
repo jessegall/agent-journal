@@ -15,7 +15,7 @@ use Domain\Chat\Enums\ChatMessageType;
  * Shows a record in an inbox's chat as the type given, once; only the chat domain's own listeners and handlers run
  * it. It carries the record's author, so its handler reads no record.
  *
- * @extends ChatCommand<string>
+ * @extends ChatCommand<RecordIdentity>
  */
 final readonly class CreateChatMessageCommand extends ChatCommand
 {

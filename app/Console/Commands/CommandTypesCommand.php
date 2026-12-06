@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Support\CommandRegistry;
+use App\Support\Data\RecordIdentity;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
 use Generator;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 
 /**
@@ -70,7 +72,7 @@ final class CommandTypesCommand extends Command
     {
         $file = self::projectFileOf($command);
         $source = $files->read($file);
-        $types = $this->resultTypesOf($files, $handler);
+        $types = array_map(self::leavingTypeOf(...), $this->resultTypesOf($files, $handler));
 
         if ($types === [] || preg_match('/(@extends\s+\w*Command<)(.+)(>)/', $source, $tag) !== 1) {
             return false;
@@ -89,6 +91,18 @@ final class CommandTypesCommand extends Command
         }
 
         return true;
+    }
+
+    /**
+     * The type a handler's answer leaves the bus as: a record leaves as its identity.
+     */
+    private static function leavingTypeOf(string $type): string
+    {
+        if (is_subclass_of($type, Model::class)) {
+            return RecordIdentity::class;
+        }
+
+        return $type;
     }
 
     /**
