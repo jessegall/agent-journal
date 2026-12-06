@@ -63,7 +63,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $updated_at
  * @property string|null $host_machine_folder_id
  * @property string|null $terminal_name
- * @property-read Agent|null $agent
+ * @property-read Agent $agent
  * @property-read SessionToken|null $sessionToken
  * @property-read SessionSwitch|null $switch
  * @property-read SessionTurn|null $liveTurn
