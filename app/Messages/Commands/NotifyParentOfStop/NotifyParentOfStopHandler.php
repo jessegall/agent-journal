@@ -32,6 +32,6 @@ final readonly class NotifyParentOfStopHandler implements CommandHandler
 
         $notice = $this->texts->render(AgentText::of('core.subagents.stopped', $values));
 
-        return (yield from Child::run(new SendMessageCommand($inboxId, $notice)))->get();
+        return yield from Child::result(new SendMessageCommand($inboxId, $notice));
     }
 }

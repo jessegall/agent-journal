@@ -42,7 +42,7 @@ final class SystemEntryPolicyRegistry implements SystemEntryPoliciesContract
         'turn failure' => [],
         'turn preparation' => [],
         'turn watch' => [],
-        'finish session stop' => [],
+        'end agent session' => [],
         'continue marking notifications read' => [],
         'folder preparation' => [],
         'folder report' => [],

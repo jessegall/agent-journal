@@ -11,7 +11,7 @@ use App\Bus\EventUnitLifecycle;
 use App\Bus\Results\ResultWork;
 use App\Drivers\Hooks\Pipes\Answer\SaveCall;
 use App\Providers\HooksServiceProvider;
-use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
 use App\States\AddressedStackPush;
 use App\States\AgentStack;
 use App\States\Contracts\Work\StackEditor;
@@ -55,7 +55,7 @@ final readonly class StatePushScan implements FileScan
         HooksServiceProvider::class => ['register'],
         ResultWork::class => ['prepareNextPush', 'persistNextPreparedPush'],
         SaveCall::class => ['handle'],
-        SessionStateLifecycle::class => ['open'],
+        OpenSessionStackHandler::class => ['handle', 'pushInitialChildren'],
         StackStatePushService::class => ['prepare', 'persistNext'],
         StateEventDelivery::class => ['evaluate', 'pushWork', 'recover'],
         StatePush::class => ['push', 'prepare', 'settle', 'persist'],

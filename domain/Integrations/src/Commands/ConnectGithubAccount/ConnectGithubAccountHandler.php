@@ -18,6 +18,6 @@ final readonly class ConnectGithubAccountHandler extends IntegrationCommandHandl
      */
     public function handle(ConnectGithubAccountCommand $command): Generator
     {
-        return (yield from Child::run(new HoldGithubCredentialCommand($command->dispatchedBy(), $command->credential)))->get();
+        return yield from Child::result(new HoldGithubCredentialCommand($command->dispatchedBy(), $command->credential));
     }
 }

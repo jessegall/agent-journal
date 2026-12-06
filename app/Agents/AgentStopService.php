@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Sessions\SessionDriverLock;
 use App\Support\Resolver\Attributes\Resolver;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Records a session's departure and reconciles the driver's stop after commit.
+ * Stops the driver of a session that was asked to leave and settles the session.
  */
 final readonly class AgentStopService
 {
@@ -36,12 +34,6 @@ final readonly class AgentStopService
         private SessionDriverLock $locks,
 
     ) {}
-
-    public function stop(AgentSession $session): void
-    {
-        $session->requestDeparture(CarbonImmutable::now());
-        $this->jobs->dispatch(new StopDepartingSession($session->id));
-    }
 
     public function finish(string $sessionId): void
     {
@@ -67,8 +59,8 @@ final readonly class AgentStopService
 
         $this->commands->runAsJournal(
             CommandEntry::DriverWorker,
-            'finish session stop',
-            new FinishSessionStopCommand($sessionId),
+            'end agent session',
+            new EndAgentSessionCommand($sessionId),
         );
     }
 }

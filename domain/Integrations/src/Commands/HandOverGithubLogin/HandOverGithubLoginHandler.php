@@ -41,6 +41,6 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
 
         $handover->handOver();
 
-        return (yield from Child::run(new HoldGithubCredentialCommand($handover->owningActor(), $command->credential)))->get();
+        return yield from Child::result(new HoldGithubCredentialCommand($handover->owningActor(), $command->credential));
     }
 }

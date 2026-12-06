@@ -22,8 +22,9 @@ use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Http\Hooks\AgentStateMachine;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
+use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
+use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
 use App\Sessions\Enums\TransportProfileType;
-use App\Sessions\States\Support\SessionStateLifecycle;
 use App\States\Data\StackTarget;
 use App\States\StackTransaction;
 use App\Support\Inputs\Data\HookIdentity;
@@ -71,7 +72,7 @@ trait CommittedHookStack
         $this->registerTestState('test.rewriting', RewriteState::class);
         $this->journal->actAsAgentOf($this->target);
         $this->app->make(StackTransaction::class)->run(
-            fn () => $this->app->make(SessionStateLifecycle::class)->open($this->target),
+            fn () => $this->app->make(OpenSessionStackHandler::class)->handle(new OpenSessionStackCommand($this->target->sessionId)),
         );
         $this->journal->installProfiles();
     }

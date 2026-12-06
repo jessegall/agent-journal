@@ -24,8 +24,8 @@ final readonly class PrepareAgentTurnHandler implements CommandHandler
      */
     public function handle(PrepareAgentTurnCommand $command): Generator
     {
-        $request = (yield from Child::run(new ResumeAgentCommand($command->request)))->get();
+        $request = yield from Child::result(new ResumeAgentCommand($command->request));
 
-        return (yield from Child::run(new StartTurnCommand($request)))->get();
+        return yield from Child::result(new StartTurnCommand($request));
     }
 }

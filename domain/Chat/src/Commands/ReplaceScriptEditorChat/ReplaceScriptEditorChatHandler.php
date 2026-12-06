@@ -21,6 +21,6 @@ final readonly class ReplaceScriptEditorChatHandler extends ChatCommandHandler
     {
         yield new RemoveScriptEditorChatCommand($command->profile, $command->position);
 
-        return (yield from Child::run(new StartScriptEditorChatCommand($command->profile)))->get();
+        return yield from Child::result(new StartScriptEditorChatCommand($command->profile));
     }
 }

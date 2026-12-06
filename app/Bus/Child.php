@@ -10,7 +10,7 @@ use PhpOption\Option;
 
 /**
  * Runs a child command from a composing handler and gives back its result typed by the command:
- * $id = (yield from Child::run(new StartAgentCommand($start)))->get().
+ * $id = yield from Child::result(new StartAgentCommand($start)).
  */
 final class Child
 {
@@ -30,5 +30,20 @@ final class Child
         $result = yield $command;
 
         return $result;
+    }
+
+    /**
+     * Runs a child command and gives back its result itself, for a child that always has one:
+     * $id = yield from Child::result(new StartAgentCommand($start)).
+     *
+     * @template TResult
+     * @template TCommand of CommandContract<TResult>
+     *
+     * @param  TCommand  $command
+     * @return Generator<int, TCommand, mixed, TResult>
+     */
+    public static function result(CommandContract $command): Generator
+    {
+        return (yield from self::run($command))->get();
     }
 }

@@ -33,6 +33,6 @@ final readonly class InstallBuiltInProfilesHandler implements CommandHandler
     {
         $proposal = ProfileProposal::fromConfiguration($this->profiles)->withBuiltIns();
 
-        return (yield from Child::run(new ApplyProfileProposalCommand($proposal)))->get();
+        return yield from Child::result(new ApplyProfileProposalCommand($proposal));
     }
 }

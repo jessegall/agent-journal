@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StopAgent;
 
-use App\Agents\AgentStopService;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -14,6 +13,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use Carbon\CarbonImmutable;
 
 final readonly class StopAgentHandler implements CommandHandler
 {
@@ -34,10 +34,6 @@ final readonly class StopAgentHandler implements CommandHandler
         #[Bind, Lock]
         private AgentResolver $agent,
 
-        // ----------[ Dependencies ]----------
-
-        private AgentStopService $stops,
-
     ) {}
 
     /**
@@ -47,6 +43,6 @@ final readonly class StopAgentHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
         $session = $this->agentSessionResolver->liveFor($agent->id)->resolveOrThrow(StartRefused::notRunning($agent->name));
-        $this->stops->stop($this->lockedAgentSessionResolver->one($session->id)->resolve());
+        $this->lockedAgentSessionResolver->one($session->id)->resolve()->requestDeparture(CarbonImmutable::now());
     }
 }

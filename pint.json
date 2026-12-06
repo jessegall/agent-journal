@@ -39,9 +39,7 @@
                 "switch",
                 "throw",
                 "try",
-                "while",
-                "yield",
-                "yield_from"
+                "while"
             ]
         }
     },

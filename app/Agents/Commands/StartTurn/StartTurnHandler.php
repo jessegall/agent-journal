@@ -6,8 +6,9 @@ namespace App\Agents\Commands\StartTurn;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\Project\ProjectService;
+use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Sessions\SessionPolicyResolver;
@@ -21,12 +22,16 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
+use Generator;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Admits the request on its own session only: a session that ended or is to leave closes it, another live turn makes
  * it wait, and a request that was reserved before resumes the same turn.
  */
+#[AtomicChildren('A first turn takes the session\'s projects with it.')]
 final readonly class StartTurnHandler implements CommandHandler
 {
     /**
@@ -49,26 +54,41 @@ final readonly class StartTurnHandler implements CommandHandler
         #[Resolver]
         private SessionPolicyResolver $policy,
 
-        // ----------[ Dependencies ]----------
-
-        private ProjectService $projects,
-
     ) {}
 
-    public function handle(StartTurnCommand $command): TurnAdmission
+    /**
+     * @return Generator<int, AdmitSessionProjectsCommand, mixed, TurnAdmission>
+     */
+    public function handle(StartTurnCommand $command): Generator
     {
-        $request = $command->request;
         $session = $this->session->resolve();
 
+        foreach ($this->refusalOf($session) as $refused) {
+            return $refused;
+        }
+
+        $isNewTurn = ! $this->turn->exists();
+        $admission = $this->reserveTurn($command->request, $session);
+
+        if ($isNewTurn && $admission === TurnAdmission::Admitted) {
+            yield new AdmitSessionProjectsCommand($session->id);
+        }
+
+        return $admission;
+    }
+
+    /**
+     * Why the session takes no turn now, none when it does.
+     *
+     * @return Option<TurnAdmission>
+     */
+    private function refusalOf(AgentSession $session): Option
+    {
         if ($session->isDeparting() && $this->binding->currentForAgent($session->agent_id)->optional()->resolve()->isDefined()) {
-            return TurnAdmission::Busy;
+            return Some::create(TurnAdmission::Busy);
         }
 
-        if (! $session->isTakingTurns()) {
-            return TurnAdmission::Closed;
-        }
-
-        return $this->reserveTurn($request, $session);
+        return $session->isTakingTurns() ? None::create() : Some::create(TurnAdmission::Closed);
     }
 
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
@@ -93,7 +113,6 @@ final readonly class StartTurnHandler implements CommandHandler
         }
 
         $session->startTurn();
-        $this->projects->admit($session);
 
         return TurnAdmission::Admitted;
     }

@@ -53,10 +53,10 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
         $uploadIds = [];
 
         foreach ($command->files as $file) {
-            $uploadIds[] = (yield from Child::run(new StoreUploadCommand($file)))->get();
+            $uploadIds[] = yield from Child::result(new StoreUploadCommand($file));
         }
 
-        $messageId = (yield from Child::run(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber)))->get();
+        $messageId = yield from Child::result(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
 
         if ($uploadIds !== []) {
             yield new AttachUploadsCommand($messageId, $uploadIds);

@@ -48,8 +48,13 @@ final class YieldSpacing
 
         foreach ($lines as $index => $line) {
             $number = $index + 1;
+
+            if (trim($line) === '' && isset($isYieldLine[$number - 1], $isYieldLine[$number + 1])) {
+                continue;
+            }
+
             $isYield = isset($isYieldLine[$number]);
-            $follows = isset($isYieldLine[$number - 1]);
+            $follows = isset($isYieldLine[$number - 1]) || self::followsYieldAcrossBlank($lines, $isYieldLine, $index);
 
             if ($isYield !== $follows && self::needsBlankBetween($written, $line)) {
                 $written[] = '';
@@ -72,6 +77,17 @@ final class YieldSpacing
         $last = trim($written[count($written) - 1] ?? '');
 
         return $last !== '' && ! str_ends_with($last, '{') && trim($next) !== '' && ! str_starts_with(trim($next), '}');
+    }
+
+    /**
+     * Whether the line stands right after a blank line that parted two yields, which is left out.
+     *
+     * @param  list<string>  $lines
+     * @param  array<int, true>  $isYieldLine
+     */
+    private static function followsYieldAcrossBlank(array $lines, array $isYieldLine, int $index): bool
+    {
+        return $index > 0 && trim($lines[$index - 1]) === '' && isset($isYieldLine[$index - 1], $isYieldLine[$index + 1]);
     }
 
     private static function yields(Stmt $statement): bool

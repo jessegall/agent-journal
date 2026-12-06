@@ -22,7 +22,7 @@ final readonly class StartChatHandler extends ChatCommandHandler
      */
     public function handle(StartChatCommand $command): Generator
     {
-        $inboxId = (yield from Child::run(new OpenInboxCommand($command->members, $command->title)))->get();
+        $inboxId = yield from Child::result(new OpenInboxCommand($command->members, $command->title));
 
         if ($command->firstMessage !== null) {
             yield new SendMessageCommand($inboxId, $command->firstMessage);

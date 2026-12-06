@@ -42,9 +42,11 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Sessions\AgentSessionService;
+use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
+use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
+use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Models\SessionToken;
 use App\Sessions\SessionDriverLock;
-use App\Sessions\SessionTokenService;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Commands\DismissSetup\DismissSetupCommand;
@@ -378,7 +380,7 @@ final class TestJournal
         ]);
         $childId = $this->runAs($parent, new DispatchSubagentCommand($dispatch))->get()->agentId;
         $session = AgentSessionResolver::latestFor($childId)->optional()->resolve()->getOrElse(null);
-        $token = $this->tokenFor($session);
+        $token = $this->newTokenFor($session);
         $this->agents[$name] = AgentResolver::one($childId)->resolve();
         $this->starts[$name] = new StartedSession($session, $token);
         $this->startNames[$name] = [$name];
@@ -429,6 +431,17 @@ final class TestJournal
     }
 
     /**
+     * A new token that is the session's one credential from now on.
+     */
+    private function newTokenFor(AgentSession $session): string
+    {
+        $token = Str::random(64);
+        $this->asSystem(new ReplaceSessionTokenCommand($session->id, SessionToken::digestOf($token)));
+
+        return $token;
+    }
+
+    /**
      * One more session of the agent, as startSession opens one but with no stack yet, for a test that builds its own.
      */
     public function openSession(string $agent, string $start, string $driver = self::TEST_DRIVER): self
@@ -441,9 +454,10 @@ final class TestJournal
         $this->installProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
-            $session = $this->app->make(AgentSessionService::class)->reserve($model, DriverKey::fromString($driver), $account->id, 'haiku', 'low');
+            $reserve = new ReserveSessionCommand($model->id, new SessionOptions(DriverKey::fromString($driver), $account->id, 'haiku', 'low'));
+            $session = AgentSessionResolver::one($this->asSystem($reserve)->get())->resolve();
 
-            return new StartedSession($session, $this->tokenFor($session));
+            return new StartedSession($session, $this->newTokenFor($session));
         });
         $this->starts[$start] = $started;
         $this->startNames[$agent][] = $start;
@@ -1134,14 +1148,5 @@ final class TestJournal
         }
 
         return $project === null ? TestProjectFactory::local() : $this->projectCalled($project);
-    }
-
-    private function tokenFor(AgentSession $session): string
-    {
-        $token = Str::random(64);
-        $digest = SessionTokenService::digestOf($token);
-        $this->app->make(SessionTokenService::class)->replaceDigest($session, $digest);
-
-        return $token;
     }
 }

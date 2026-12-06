@@ -153,9 +153,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $this->pending = [];
 
         yield $turn;
-
         yield $this->offerWorkFor($turn->request->id, $offered);
-
         yield StateReplyDecision::deny(AgentText::of('core.messages.terminal_wake', ['work' => $work]));
     }
 
@@ -184,7 +182,6 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         if ($this->pending === []) {
             yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->claimed->turnId());
-
             yield StateReplyDecision::delegate();
 
             return;
@@ -288,7 +285,12 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         if ($event->turnId !== null) {
             $target = new StackTarget($this->agentId, $this->sessionId);
 
-            yield new RestartState(new RestartStart($target, $event->restartId, $event->turnId, $event->killDueAt));
+            yield new RestartState(new RestartStart(
+                $target,
+                $event->restartId,
+                $event->turnId,
+                $event->killDueAt,
+            ));
         }
     }
 

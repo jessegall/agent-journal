@@ -125,7 +125,6 @@ final class MessageRootState extends SessionRootState
         $agent = AgentResolver::one($this->target->agentId)->resolve();
 
         yield from $this->recoverUnread($agent);
-
         yield from $this->recoverReplies($agent);
     }
 

@@ -98,7 +98,6 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             $source = DockIdentity::of($change->source);
 
             yield new DockProjectedSourceCommand($chatId, $source, $change->recipient());
-
             yield new ShowProjectedTranscriptSourceCommand($chatId, $change->source, ChatMessageType::Event);
 
             return;

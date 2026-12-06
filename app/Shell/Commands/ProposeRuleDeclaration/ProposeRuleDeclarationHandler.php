@@ -25,10 +25,10 @@ final readonly class ProposeRuleDeclarationHandler implements CommandHandler
     {
         $declared = $this->declarations->readSentFile($command->declarationFile);
 
-        return (yield from Child::run(new ProposeShellRuleCommand(
+        return yield from Child::result(new ProposeShellRuleCommand(
             $command->shellRequestId,
             $declared->requestId,
             $declared->proposed,
-        )))->get();
+        ));
     }
 }

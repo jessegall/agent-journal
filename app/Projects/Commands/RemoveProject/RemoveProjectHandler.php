@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RemoveProject;
 
 use App\Agents\AgentProjectAssignment;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\Events\ProjectRemovalRequested;
+use App\Projects\Commands\AskProjectHolders\AskProjectHoldersCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\ProjectFolder;
-use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
@@ -18,6 +18,7 @@ use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
+#[AtomicChildren('Asking the sessions that hold the project is part of removing it.')]
 final readonly class RemoveProjectHandler implements CommandHandler
 {
     /**
@@ -42,12 +43,14 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProjectService $projects,
         private AgentProjectAssignment $assignment,
 
     ) {}
 
-    public function handle(RemoveProjectCommand $command): void
+    /**
+     * @return \Generator<int, mixed, mixed, void>
+     */
+    public function handle(RemoveProjectCommand $command): \Generator
     {
         $folder = $this->folder->forProject($command->projectId)->optional()->resolve();
         $linked = $this->machine->linkedForProject($command->projectId)->optional()->resolve();
@@ -56,7 +59,7 @@ final readonly class RemoveProjectHandler implements CommandHandler
             throw ProjectFolderRefused::nothingToRemove($command->projectId);
         }
 
-        $this->projects->request(new ProjectRemovalRequested($command->projectId));
+        yield new AskProjectHoldersCommand($command->projectId);
 
         if ($this->worktree->hasRetainedIn($command->projectId)->resolve()) {
             throw ProjectFolderRefused::worktreesRetained($command->projectId);

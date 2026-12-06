@@ -40,7 +40,7 @@ final readonly class CommentOnReportHandler extends DocumentCommandHandler
             CommentOnReportCommand::class,
         );
 
-        return (yield from Child::run($comment))->get();
+        return yield from Child::result($comment);
     }
 
     private function id(int|string $reference): string

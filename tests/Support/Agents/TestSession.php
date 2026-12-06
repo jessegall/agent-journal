@@ -15,7 +15,6 @@ use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\FinishedToolCallNotifier;
 use App\Drivers\Inputs\Data\SessionStartDetail;
 use App\Drivers\Inputs\Dtos\CompactionDetail;
-use App\Sessions\SessionTokenService;
 use App\States\Data\StackTarget;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
@@ -67,7 +66,7 @@ final class TestSession
      */
     public function revokeToken(): self
     {
-        $this->journal->service(SessionTokenService::class)->revoke($this->session);
+        $this->session->refresh()->sessionToken?->revokeAt(CarbonImmutable::now());
 
         return $this;
     }

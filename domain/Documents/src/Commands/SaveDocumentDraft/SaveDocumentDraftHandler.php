@@ -21,8 +21,8 @@ final readonly class SaveDocumentDraftHandler extends DocumentCommandHandler
      */
     public function handle(SaveDocumentDraftCommand $command): Generator
     {
-        $saved = (yield from Child::run(new ChangeDocumentDetailsCommand($command->draft, $command->title, $command->abstract)))->get();
+        $saved = yield from Child::result(new ChangeDocumentDetailsCommand($command->draft, $command->title, $command->abstract));
 
-        return (yield from Child::run(new ReplaceDocumentBodyCommand($saved->target(), $command->body)))->get();
+        return yield from Child::result(new ReplaceDocumentBodyCommand($saved->target(), $command->body));
     }
 }

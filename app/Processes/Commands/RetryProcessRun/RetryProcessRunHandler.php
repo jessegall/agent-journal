@@ -44,12 +44,12 @@ final readonly class RetryProcessRunHandler implements CommandHandler
         $lost = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
         $this->assertCanRetry($command, $lost);
 
-        $result = (yield from Child::run(new RecordProcessRunCommand(
+        $result = yield from Child::result(new RecordProcessRunCommand(
             $command->line,
             $lost->dialect,
             $lost->working_folder,
             $command->requestKey,
-        )))->get();
+        ));
 
         $outcome = $result->outcome;
 
