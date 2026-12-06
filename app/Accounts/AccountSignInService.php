@@ -166,6 +166,11 @@ final readonly class AccountSignInService
             return null;
         }
 
+        return $this->prepareLogin($attempt);
+    }
+
+    private function prepareLogin(SignInAttempt $attempt): string|null
+    {
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
         if (! $protocol instanceof ContainerSignIn) {
@@ -230,13 +235,7 @@ final readonly class AccountSignInService
     {
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
-        if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
-            throw SignInRefused::notWaiting($attempt->id);
-        }
-
-        if ($attempt->isPreparingSecret()) {
-            throw SignInRefused::preparing($attempt->id);
-        }
+        $this->assertCanSubmit($attempt);
 
         if ($protocol instanceof PastedSignIn) {
             $this->stageSecret($attempt, $protocol, $reply);
@@ -247,6 +246,17 @@ final readonly class AccountSignInService
 
         $attempt->takeReply();
         $this->files->write($this->replyFolder($attempt)->child('code'), $reply, Permission::Shared);
+    }
+
+    private function assertCanSubmit(SignInAttempt $attempt): void
+    {
+        if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
+            throw SignInRefused::notWaiting($attempt->id);
+        }
+
+        if ($attempt->isPreparingSecret()) {
+            throw SignInRefused::preparing($attempt->id);
+        }
     }
 
     private function stageSecret(

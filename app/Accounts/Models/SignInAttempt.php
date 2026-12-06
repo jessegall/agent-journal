@@ -71,8 +71,7 @@ final class SignInAttempt extends JournalModel implements EventSource
     // ----------[ Constructors ]----------
 
     /**
-     * A sign-in of the driver by the method, for the saved account or a new one; a pasted login waits for its secret at
-     * once, a login run in a container starts first.
+     * Opens a sign-in of the driver by the method, for the saved account or a new one.
      */
     public static function create(
         DriverKey $driver,
@@ -167,12 +166,18 @@ final class SignInAttempt extends JournalModel implements EventSource
         $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
+    /**
+     * Records the probe this sign-in waits for before accepting a secret.
+     */
     public function awaitVolumeOwner(string $runId): void
     {
         $this->uid_probe_run_id = $runId;
         $this->saveAndAssert();
     }
 
+    /**
+     * Opens a live pasted sign-in for input with the verified accounts-volume owner.
+     */
     public function acceptVolumeOwner(int $ownerId): void
     {
         if (! $this->isPreparingSecret() || $this->hasExpired(CarbonImmutable::now())) {

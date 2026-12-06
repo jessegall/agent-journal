@@ -46,8 +46,8 @@ final class SlotFixture
     public function register(RoutineRegistry $registry): void
     {
         $registry->inputCodec(SlotInput::class, 1, SlotInputV1::class);
-        $registry->action('slot-available', 1, SlotAvailable::class, SlotInputV1::class, HandleSlotAvailable::class, 'bool');
-        $registry->action('describe-slot', 1, DescribeSlot::class, SlotAvailabilityV1::class, HandleDescribeSlot::class, 'string');
+        $registry->action('slot-available', 1, SlotAvailable::class, HandleSlotAvailable::class, 'bool', SlotInputV1::class);
+        $registry->action('describe-slot', 1, DescribeSlot::class, HandleDescribeSlot::class, 'string', SlotAvailabilityV1::class);
         $registry->routine('check-slot', 1, CheckSlotRoutine::class, SlotInput::class, 'string');
     }
 
@@ -55,7 +55,7 @@ final class SlotFixture
     {
         $this->register($registry);
         $registry->inputCodec(SlotNotice::class, 1, SlotNoticeV1::class);
-        $registry->action('read-slow-slot', 1, ReadSlowSlot::class, SlotInputV1::class, HandleReadSlowSlot::class, 'string');
+        $registry->action('read-slow-slot', 1, ReadSlowSlot::class, HandleReadSlowSlot::class, 'string', SlotInputV1::class);
         $registry->routine('wait-for-slot', 1, WaitForSlotRoutine::class, SlotInput::class, 'string');
         $registry->routine('read-slow-slot', 1, ReadSlowSlotRoutine::class, SlotInput::class, 'string');
         $registry->routine('undo-slot', 1, UndoSlotRoutine::class, SlotInput::class, 'void');

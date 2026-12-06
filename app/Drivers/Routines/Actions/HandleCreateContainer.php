@@ -73,8 +73,11 @@ final readonly class HandleCreateContainer
         }
     }
 
-    private function createForSession(StoredContainerStart $stored, SessionInput $input, ActionIdentity $identity): string
-    {
+    private function createForSession(
+        StoredContainerStart $stored,
+        SessionInput $input,
+        ActionIdentity $identity,
+    ): string {
         return $this->create($stored, $identity, fn () => $this->authorizedTransport($stored, $input));
     }
 

@@ -56,6 +56,9 @@ final class SessionToken extends JournalModel
         return $token;
     }
 
+    /**
+     * Computes the digest compared with the credential stored for a session.
+     */
     public static function digestOf(#[SensitiveParameter] string $token): string
     {
         return hash('sha256', $token);

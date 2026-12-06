@@ -1,9 +1,7 @@
 {
     "app/Access/Data/AccessPolicy.php decide": 1,
     "app/Access/ShellAdmission.php admit": 1,
-    "app/Accounts/AccountSignInService.php submit": 1,
     "app/Accounts/AccountSignInService.php watch": 1,
-    "app/Accounts/AgentUserService.php onVolume": 1,
     "app/Actors/ActorAttention.php request": 1,
     "app/Actors/ActorProviderRegistry.php ownedRecords": 1,
     "app/Agents/AgentContainerHandoff.php run": 1,

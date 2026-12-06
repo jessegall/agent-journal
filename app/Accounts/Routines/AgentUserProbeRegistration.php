@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines;
 
-use App\Accounts\Routines\Actions\BuildProjectImage;
 use App\Accounts\Routines\Actions\CleanProbeFolder;
-use App\Accounts\Routines\Actions\HandleBuildProjectImage;
 use App\Accounts\Routines\Actions\HandleCleanProbeFolder;
 use App\Accounts\Routines\Actions\HandlePrepareProbeFolder;
 use App\Accounts\Routines\Actions\HandleReadProbeOwner;
@@ -24,11 +22,12 @@ use App\Accounts\Routines\Pipes\FinishProbe;
 use App\Accounts\Routines\Pipes\PrepareProbe;
 use App\Accounts\Routines\Pipes\StartProbe;
 use App\Accounts\Routines\Pipes\WaitForProbe;
-use App\Bus\Routines\RoutineDataCodec;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\ScalarType;
 use App\Drivers\Routines\Actions\CleanTemporaryContainer;
 use App\Drivers\Routines\Actions\HandleCleanTemporaryContainer;
+use App\Projects\Project\Routines\Actions\BuildProjectImage;
+use App\Projects\Project\Routines\Actions\HandleBuildProjectImage;
 
 final readonly class AgentUserProbeRegistration
 {
@@ -53,7 +52,7 @@ final readonly class AgentUserProbeRegistration
     {
         $type = AgentUserProbeRoutine::type();
         $this->registerPayloads($registry, $type->version);
-        $this->registerActions($registry, $type->version);
+        $registry->dataActions($type->version, self::ACTIONS);
         $this->registerPipes($registry);
 
         $registry->routine(
@@ -72,16 +71,7 @@ final readonly class AgentUserProbeRegistration
     {
         $payloads = [ProbeInput::class, ProbePlan::class, RunningProbe::class, ProbeNotice::class];
 
-        foreach ($payloads as $payload) {
-            $registry->inputCodec($payload, $version, RoutineDataCodec::class);
-        }
-    }
-
-    private function registerActions(RoutineRegistry $registry, int $version): void
-    {
-        foreach (self::ACTIONS as [$name, $input, $handler, $output]) {
-            $registry->action($name, $version, $input, RoutineDataCodec::class, $handler, $output);
-        }
+        $registry->dataCodecs($version, $payloads);
     }
 
     private function registerPipes(RoutineRegistry $registry): void

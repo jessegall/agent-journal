@@ -20,7 +20,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\SessionTokenService;
+use App\Sessions\TurnTokenFactory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\Bus\Routines\SlotInterrupted;
@@ -58,7 +58,7 @@ final class AgentContainerRoutineTest extends TestCase
     public function test_dispatch_binds_and_claims_before_start_and_watch_turn_keeps_settlement(): void
     {
         $request = $this->reserve();
-        $token = $this->app->make(SessionTokenService::class)->tokenForTurn($this->turn($request));
+        $token = $this->app->make(TurnTokenFactory::class)->make($this->turn($request));
         $recording = new AgentContainerRecording(
             beforeStart: fn () => $this->assertNotNull($this->turn($request)->start_claimed_at),
             afterCreate: fn (Request $sent) => $this->assertContains("JOURNAL_TOKEN={$token}", $sent->data()['Env']),

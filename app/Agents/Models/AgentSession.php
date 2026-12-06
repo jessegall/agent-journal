@@ -187,6 +187,9 @@ final class AgentSession extends JournalModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Publishes the running work container while the session and its generation still match.
+     */
     public function publishWorkContainer(string $containerId, int $generation): bool
     {
         if (! $this->isTakingTurns()) {

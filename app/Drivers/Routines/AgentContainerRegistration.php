@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Routines;
 
 use App\Accounts\Routines\AgentUserProbeRegistration;
-use App\Bus\Routines\RoutineDataCodec;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\ScalarType;
 use App\Drivers\Routines\Actions\AdoptAgentContainer;
@@ -97,13 +96,9 @@ final readonly class AgentContainerRegistration
             ContainerReference::class,
         ];
 
-        foreach ($payloads as $input) {
-            $registry->inputCodec($input, $version, RoutineDataCodec::class);
-        }
+        $registry->dataCodecs($version, $payloads);
 
-        foreach (self::ACTIONS as [$name, $input, $handler, $output]) {
-            $registry->action($name, $version, $input, RoutineDataCodec::class, $handler, $output);
-        }
+        $registry->dataActions($version, self::ACTIONS);
 
         $registry->routine(
             AgentContainerRoutine::NAME,

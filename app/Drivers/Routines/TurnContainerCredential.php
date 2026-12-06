@@ -10,12 +10,13 @@ use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Data\StoredContainerStart;
 use App\Drivers\Routines\Data\TurnInput;
+use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\SessionTokenService;
+use App\Sessions\TurnTokenFactory;
 
 final readonly class TurnContainerCredential
 {
-    public function __construct(private SessionTokenService $tokens, private TurnContainerPreparation $preparation) {}
+    public function __construct(private TurnTokenFactory $tokens, private TurnContainerPreparation $preparation) {}
 
     public function turn(StoredContainerStart $start): TurnInput
     {
@@ -75,9 +76,9 @@ final readonly class TurnContainerCredential
             throw $missing;
         }
 
-        $token = $this->tokens->tokenForTurn($turn);
+        $token = $this->tokens->make($turn);
 
-        if (! hash_equals($credential->token_hash, SessionTokenService::digestOf($token))) {
+        if (! hash_equals($credential->token_hash, SessionToken::digestOf($token))) {
             throw $missing;
         }
 

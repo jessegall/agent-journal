@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Accounts\Routines\Pipes;
 
-use App\Accounts\Routines\Actions\BuildProjectImage;
 use App\Accounts\Routines\Actions\StartProbeContainer;
 use App\Accounts\Routines\Data\ProbePlan;
 use App\Accounts\Routines\Data\RunningProbe;
 use App\Bus\Routines\Routine;
 use App\Drivers\Routines\Actions\CheckMount;
 use App\Drivers\Routines\Actions\CreateContainer;
+use App\Projects\Project\Routines\Actions\BuildProjectImage;
 use Generator;
 
 final readonly class StartProbe

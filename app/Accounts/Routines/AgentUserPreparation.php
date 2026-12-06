@@ -57,6 +57,11 @@ final readonly class AgentUserPreparation
             return;
         }
 
+        $this->submitProbe($attempt);
+    }
+
+    private function submitProbe(SignInAttempt $attempt): void
+    {
         $type = AgentUserProbeRoutine::type();
         $input = ProbeInput::from(['attemptId' => $attempt->id]);
         $run = $this->admission->submit($type, $attempt->id, $input);
@@ -67,9 +72,17 @@ final readonly class AgentUserPreparation
     public function poll(SignInAttempt $attempt): void
     {
         $run = $this->runOf($attempt);
-        $running = $run === null ? null : $this->started($run);
 
-        if ($run === null || $running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now())) {
+        if ($run !== null) {
+            $this->observe($run);
+        }
+    }
+
+    private function observe(RoutineRun $run): void
+    {
+        $running = $this->started($run);
+
+        if ($running === null || $running->deadline()->lessThanOrEqualTo(CarbonImmutable::now())) {
             return;
         }
 
@@ -114,9 +127,11 @@ final readonly class AgentUserPreparation
         $run = $reader->read()->getOrElse(null);
         $type = AgentUserProbeRoutine::type();
 
-        return $run !== null && $run->subject_key === $attempt->id && $run->routineType()->key() === $type->key()
-            ? $run
-            : null;
+        if ($run === null || $run->subject_key !== $attempt->id || $run->routineType()->key() !== $type->key()) {
+            return null;
+        }
+
+        return $run;
     }
 
     private function ownerOf(RoutineRun $run): int|null
@@ -140,8 +155,13 @@ final readonly class AgentUserPreparation
         $reader = RoutineRecord::reader(ReadRoutineEntry::class, $position);
         $entry = $reader->read()->getOrElse(null);
 
-        if ($entry === null || $entry->position !== $position->position || $entry->outcome_tag !== OutcomeTag::Returned
-            || $entry->result === null) {
+        if ($entry === null || $entry->result === null) {
+            return null;
+        }
+
+        $isStart = $entry->position === $position->position && $entry->outcome_tag === OutcomeTag::Returned;
+
+        if (! $isStart) {
             return null;
         }
 

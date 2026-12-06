@@ -56,10 +56,30 @@ final class RoutineRegistry
      * @param  class-string<Data>  $input
      * @param  class-string<PayloadCodec>  $codec
      */
-    public function inputCodec(string $input, int $version, string $codec): void
+    public function inputCodec(string $input, int $version, string $codec = RoutineDataCodec::class): void
     {
         $type = new RoutineType($input, $version);
         $this->codecs->put($type->key(), $codec);
+    }
+
+    /**
+     * @param  list<class-string<Data>>  $payloads
+     */
+    public function dataCodecs(int $version, array $payloads): void
+    {
+        foreach ($payloads as $payload) {
+            $this->inputCodec($payload, $version);
+        }
+    }
+
+    /**
+     * @param  list<array{string, class-string, class-string, string|list<string>}>  $actions
+     */
+    public function dataActions(int $version, array $actions): void
+    {
+        foreach ($actions as [$name, $input, $handler, $output]) {
+            $this->action($name, $version, $input, $handler, $output);
+        }
     }
 
     /**
@@ -106,9 +126,9 @@ final class RoutineRegistry
         string $name,
         int $version,
         string $input,
-        string $codec,
         string $handler,
         string|array $output,
+        string $codec = RoutineDataCodec::class,
     ): void {
         $usesIdentity = $this->actionUsesIdentity($handler, $input);
         $type = new RoutineType($name, $version);

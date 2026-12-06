@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines;
 
-use App\Bus\Routines\RoutineDataCodec;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\ScalarType;
 use App\Drivers\Routines\Actions\AdoptWorkContainer;
@@ -47,7 +46,7 @@ final readonly class SessionWorkRegistration
     {
         $type = SessionWorkContainerRoutine::type();
         $this->registerPayloads($registry, $type->version);
-        $this->registerActions($registry, $type->version);
+        $registry->dataActions($type->version, self::ACTIONS);
 
         $registry->routine(
             $type->name,
@@ -71,15 +70,6 @@ final readonly class SessionWorkRegistration
             WorkHostObservation::class,
         ];
 
-        foreach ($payloads as $payload) {
-            $registry->inputCodec($payload, $version, RoutineDataCodec::class);
-        }
-    }
-
-    private function registerActions(RoutineRegistry $registry, int $version): void
-    {
-        foreach (self::ACTIONS as [$name, $input, $handler, $output]) {
-            $registry->action($name, $version, $input, RoutineDataCodec::class, $handler, $output);
-        }
+        $registry->dataCodecs($version, $payloads);
     }
 }

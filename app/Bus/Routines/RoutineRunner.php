@@ -148,7 +148,11 @@ final readonly class RoutineRunner
             return new YieldResult($entry->id, $outcome);
         }
 
-        $hasEvidence = $this->updates->deliverAt($run, $entry, fn (RoutineUpdate $update) => $this->apply($run, $routine, $update));
+        $hasEvidence = $this->updates->deliverAt(
+            $run,
+            $entry,
+            fn (RoutineUpdate $update) => $this->apply($run, $routine, $update),
+        );
         $outcome = $this->waits->advance($run, $entry, $wait, $hasEvidence);
 
         return new YieldResult($entry->id, $outcome);
