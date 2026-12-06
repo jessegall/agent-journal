@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
@@ -43,12 +43,9 @@ final readonly class AddressedStackPush
      */
     private function assertRunning(StackTarget $target): void
     {
-        $session = AgentSession::query()
-            ->whereKey($target->sessionId)
-            ->ofAgent($target->agentId)
-            ->first();
+        $session = AgentSessionResolver::ofAgentWithId($target->agentId, $target->sessionId)->optional()->resolve();
 
-        if ($session === null || ! $session->isActive()) {
+        if ($session->isEmpty() || ! $session->get()->isActive()) {
             throw StackTargetRefused::forTarget($target->description());
         }
     }

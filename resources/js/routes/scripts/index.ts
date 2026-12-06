@@ -806,7 +806,7 @@ profileScript.form = profileScriptForm
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see Http/Controllers/Pages/CheckDraftPageController.php:24
+* @see Http/Controllers/Pages/CheckDraftPageController.php:27
 * @route '/scripts/{profile}/draft/check'
 */
 export const checkDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -821,7 +821,7 @@ checkDraft.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see Http/Controllers/Pages/CheckDraftPageController.php:24
+* @see Http/Controllers/Pages/CheckDraftPageController.php:27
 * @route '/scripts/{profile}/draft/check'
 */
 checkDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -848,7 +848,7 @@ checkDraft.url = (args: { profile: string | number } | [profile: string | number
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see Http/Controllers/Pages/CheckDraftPageController.php:24
+* @see Http/Controllers/Pages/CheckDraftPageController.php:27
 * @route '/scripts/{profile}/draft/check'
 */
 checkDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -858,7 +858,7 @@ checkDraft.post = (args: { profile: string | number } | [profile: string | numbe
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see Http/Controllers/Pages/CheckDraftPageController.php:24
+* @see Http/Controllers/Pages/CheckDraftPageController.php:27
 * @route '/scripts/{profile}/draft/check'
 */
 const checkDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -868,7 +868,7 @@ const checkDraftForm = (args: { profile: string | number } | [profile: string | 
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see Http/Controllers/Pages/CheckDraftPageController.php:24
+* @see Http/Controllers/Pages/CheckDraftPageController.php:27
 * @route '/scripts/{profile}/draft/check'
 */
 checkDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

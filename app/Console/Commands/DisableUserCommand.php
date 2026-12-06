@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Access\Commands\DisableUser\DisableUserCommand as DisableUser;
-use App\Access\Models\User;
 use App\Bus\Contracts\OwnerCommands;
+use App\Resolvers\Access\UserResolver;
 use Illuminate\Console\Command;
 
 final class DisableUserCommand extends Command
@@ -19,7 +19,8 @@ final class DisableUserCommand extends Command
 
     public function handle(OwnerCommands $commands): int
     {
-        $user = User::query()->withEmail((string) $this->argument('email'))->firstOrFail();
+        $email = (string) $this->argument('email');
+        $user = UserResolver::withEmail($email)->one()->resolve();
 
         if ($this->option('enable') === true) {
             $user->enable();

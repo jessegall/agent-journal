@@ -509,7 +509,7 @@ folderReports.form = folderReportsForm
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see Http/Controllers/Connections/FolderReportStatusController.php:23
 * @route '/connections/projects/folder-report-status'
 */
 export const folderReportStatus = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -524,7 +524,7 @@ folderReportStatus.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see Http/Controllers/Connections/FolderReportStatusController.php:23
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatus.url = (options?: RouteQueryOptions) => {
@@ -533,7 +533,7 @@ folderReportStatus.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see Http/Controllers/Connections/FolderReportStatusController.php:23
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatus.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -543,7 +543,7 @@ folderReportStatus.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see Http/Controllers/Connections/FolderReportStatusController.php:23
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatus.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -553,7 +553,7 @@ folderReportStatus.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see Http/Controllers/Connections/FolderReportStatusController.php:23
 * @route '/connections/projects/folder-report-status'
 */
 const folderReportStatusForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -563,7 +563,7 @@ const folderReportStatusForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see Http/Controllers/Connections/FolderReportStatusController.php:23
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatusForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -573,7 +573,7 @@ folderReportStatusForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see Http/Controllers/Connections/FolderReportStatusController.php:23
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatusForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

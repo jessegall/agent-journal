@@ -101,8 +101,7 @@ final class TickCandidates
     {
         $ticking = $this->types->ticking();
 
-        $stackRecords = AgentStackRecord::query()->tickingOpen()->fromKey($progress->stackId)->oldestFirst()
-            ->limit($limit)->get();
+        $stackRecords = AgentStackRecordResolver::tickingOpenFrom($progress->stackId, $limit)->many()->resolve();
 
         $selected = [];
         $last = $progress;

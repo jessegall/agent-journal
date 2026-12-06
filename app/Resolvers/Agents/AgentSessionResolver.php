@@ -43,6 +43,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> failedRecentFirst(int $limit)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> withTokenDigest(string $digest)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> newestRunningFor(string $agentId)
+ * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> ofAgentWithId(string $agentId, string $sessionId)
  */
 class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -568,5 +569,36 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
     protected static function scopeNewestRunningFor(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->runningFor($agentId)->newestFirst());
+    }
+
+    /**
+     * The agent's session with this id.
+     *
+     * @return ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>>
+     */
+    protected static function scopeOfAgentWithId(string $agentId, string $sessionId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($sessionId)->ofAgent($agentId));
+    }
+
+    /**
+     * The ids of the agent's running sessions, oldest first, at most this many.
+     *
+     * @return AgentSessionResolver<list<string>>
+     */
+    public static function runningIdsFor(string $agentId, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readRunningIdsFor($query, $agentId, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentSession>  $query
+     * @return list<string>
+     */
+    private static function readRunningIdsFor(JournalBuilder $query, string $agentId, int $limit): array
+    {
+        $running = $query->runningFor($agentId)->oldestFirst()->limit($limit);
+
+        return self::idsOf($running->pluck('id')->all());
     }
 }

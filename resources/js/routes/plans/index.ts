@@ -648,7 +648,7 @@ start.form = startForm
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 export const createPlan = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -663,7 +663,7 @@ createPlan.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 createPlan.url = (options?: RouteQueryOptions) => {
@@ -672,7 +672,7 @@ createPlan.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 createPlan.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -682,7 +682,7 @@ createPlan.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 const createPlanForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -692,7 +692,7 @@ const createPlanForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 createPlanForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

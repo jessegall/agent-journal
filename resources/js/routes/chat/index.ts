@@ -981,7 +981,7 @@ createGroup.form = createGroupForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 export const startPair = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -996,7 +996,7 @@ startPair.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 startPair.url = (options?: RouteQueryOptions) => {
@@ -1005,7 +1005,7 @@ startPair.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 startPair.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1015,7 +1015,7 @@ startPair.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 const startPairForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1025,7 +1025,7 @@ const startPairForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'>
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 startPairForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1261,7 +1261,7 @@ leave.form = leaveForm
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
 * @route '/chat/chats/close'
 */
 export const close = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1276,7 +1276,7 @@ close.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
 * @route '/chat/chats/close'
 */
 close.url = (options?: RouteQueryOptions) => {
@@ -1285,7 +1285,7 @@ close.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
 * @route '/chat/chats/close'
 */
 close.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1295,7 +1295,7 @@ close.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
 * @route '/chat/chats/close'
 */
 const closeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1305,7 +1305,7 @@ const closeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
 * @route '/chat/chats/close'
 */
 closeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

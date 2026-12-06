@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 const StartPairChatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StartPairChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 StartPairChatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StartPairChatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 StartPairChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ StartPairChatController.post = (options?: RouteQueryOptions): RouteDefinition<'p
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 const StartPairChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const StartPairChatControllerForm = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\StartPairChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:25
+* @see domain/Chat/src/Http/Controllers/Membership/StartPairChatController.php:26
 * @route '/chat/chats/pair'
 */
 StartPairChatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

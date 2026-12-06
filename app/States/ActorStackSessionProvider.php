@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\ActorReference;
-use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\Contracts\Work\ActorStackSessionProvider as ActorStackSessionProviderContract;
 
@@ -33,12 +33,6 @@ final readonly class ActorStackSessionProvider implements ActorStackSessionProvi
 
     public function sessionsOf(ActorReference $actor): array
     {
-        $sessions = AgentSession::query()->runningFor($actor->id)->oldestFirst()
-            ->limit(self::RUNNING_SESSIONS_READ)
-            ->pluck('id')->all();
-
-        $ids = array_map(strval(...), $sessions);
-
-        return array_values($ids);
+        return AgentSessionResolver::runningIdsFor($actor->id, self::RUNNING_SESSIONS_READ)->resolve();
     }
 }

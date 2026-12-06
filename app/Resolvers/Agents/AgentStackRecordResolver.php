@@ -36,6 +36,7 @@ use PhpOption\Some;
  * @implements ResolvesRecordsContract<AgentStackRecord>
  *
  * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
+ * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> tickingOpenFrom(string $stackId, int $limit)
  */
 class AgentStackRecordResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -315,5 +316,19 @@ class AgentStackRecordResolver extends ModelResolver implements ResolvesRecordsC
     protected static function scopeAuthorizedFor(StackTarget $target): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->authorizedFor($target));
+    }
+
+    /**
+     * The open stacks that tick, from this stack on, oldest first, at most this many.
+     *
+     * @return ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
+     */
+    protected static function scopeTickingOpenFrom(string $stackId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->tickingOpen()
+            ->fromKey($stackId)
+            ->oldestFirst()
+            ->limit($limit));
     }
 }

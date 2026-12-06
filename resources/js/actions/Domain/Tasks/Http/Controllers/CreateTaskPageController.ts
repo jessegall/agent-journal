@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:26
 * @route '/tasks/create'
 */
 const CreateTaskPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateTaskPageController.definition = {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:26
 * @route '/tasks/create'
 */
 CreateTaskPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateTaskPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:26
 * @route '/tasks/create'
 */
 CreateTaskPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreateTaskPageController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:26
 * @route '/tasks/create'
 */
 const CreateTaskPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreateTaskPageControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:23
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:26
 * @route '/tasks/create'
 */
 CreateTaskPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

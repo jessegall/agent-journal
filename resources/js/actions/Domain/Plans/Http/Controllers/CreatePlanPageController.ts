@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 const CreatePlanPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreatePlanPageController.definition = {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 CreatePlanPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreatePlanPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 CreatePlanPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CreatePlanPageController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 const CreatePlanPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CreatePlanPageControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \Domain\Plans\Http\Controllers\CreatePlanPageController::__invoke
-* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:22
+* @see domain/Plans/src/Http/Controllers/CreatePlanPageController.php:23
 * @route '/plans/create'
 */
 CreatePlanPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
