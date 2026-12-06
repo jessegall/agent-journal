@@ -19,7 +19,6 @@ use App\Messages\Enums\InboxPermission;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentRunningToolResolver;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
@@ -65,9 +64,6 @@ final readonly class ChatWindowReader
 
         #[Resolver]
         private MessageResolver $message,
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private ChatMessageResolver $chat,
@@ -459,8 +455,8 @@ final readonly class ChatWindowReader
     private function membersOf(Inbox $inbox): array
     {
         return [
-            ...$this->member->attachedTo([$inbox->id], User::class)->resolve(),
-            ...$this->member->attachedTo([$inbox->id], Agent::class)->resolve(),
+            ...$inbox->activeActorsOfType(User::class),
+            ...$inbox->activeActorsOfType(Agent::class),
         ];
     }
 

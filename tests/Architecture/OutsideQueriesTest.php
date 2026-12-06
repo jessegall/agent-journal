@@ -44,6 +44,7 @@ final class OutsideQueriesTest extends TestCase
                 $files[] = substr($path, strlen(base_path()) + 1);
             }
         }
+
         $facts = self::toolFindings('outside-queries.php', 'outsideQueryFactsIn', $files);
         $context = outsideQueryContext($facts);
         $faults = self::toolFindings('outside-queries.php', 'outsideQueryFaultsIn', $files, $context);

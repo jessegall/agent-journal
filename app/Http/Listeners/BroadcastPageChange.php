@@ -18,9 +18,8 @@ use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
 use App\Messages\Contracts\AdmittedAudience;
 use App\Processes\Events\RunChanged;
-use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Scripts\Events\ScriptTestProgressed;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 
@@ -31,12 +30,6 @@ use Psr\Log\LoggerInterface;
 final readonly class BroadcastPageChange implements Listener
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxMemberResolver $member,
-
         // ----------[ Dependencies ]----------
 
         private AdmittedAudience $recipients,
@@ -94,7 +87,7 @@ final readonly class BroadcastPageChange implements Listener
      */
     private function inboxUserIds(InboxScopedFact $fact): array
     {
-        $users = $this->member->attachedTo([$fact->scopedInboxId()], User::class)->resolve();
+        $users = InboxResolver::one($fact->scopedInboxId())->resolve()->activeActorsOfType(User::class);
 
         return array_map(fn (ActorReference $user) => $user->id, $users);
     }

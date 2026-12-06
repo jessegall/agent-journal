@@ -50,7 +50,11 @@ final readonly class DeclaredName
     /** @return list<string> */
     public function words(): array
     {
-        return $this->wordList === '' ? [] : explode(' ', $this->wordList);
+        if ($this->wordList === '') {
+            return [];
+        }
+
+        return explode(' ', $this->wordList);
     }
 
     public function firstWord(): string

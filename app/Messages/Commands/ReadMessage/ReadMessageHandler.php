@@ -13,7 +13,6 @@ use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -42,9 +41,6 @@ final readonly class ReadMessageHandler implements CommandHandler
         #[Resolver]
         private MessageReadEntryResolver $entry,
 
-        #[Resolver]
-        private InboxMemberResolver $member,
-
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
@@ -62,7 +58,7 @@ final readonly class ReadMessageHandler implements CommandHandler
         $reader = $this->participants->reader($command->dispatchedBy());
         $message = $this->message->resolve();
 
-        if (! $this->member->isAttached($message->inbox_id, ActorReference::of($reader))->resolve()) {
+        if (! $message->inbox->hasActiveMember(ActorReference::of($reader))) {
             throw InboxUnavailable::forActor($message->inbox_id);
         }
 

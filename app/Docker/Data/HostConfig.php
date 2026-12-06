@@ -37,7 +37,11 @@ final class HostConfig extends Data
      */
     public static function fromStart(ContainerStart $start): self
     {
-        $config = ['hasInit' => true, 'extraHosts' => $start->hostEntries(), 'mounts' => $start->mounts];
+        $config = [
+            'hasInit' => true,
+            'extraHosts' => $start->hostEntries(),
+            'mounts' => $start->mounts,
+        ];
 
         if ($start->limit !== null) {
             $config['nanoCpus'] = $start->limit->nanoCpus;

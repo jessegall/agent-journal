@@ -6,10 +6,9 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Bus\Attributes\Atomic;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -35,9 +34,6 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
         #[Bind, Lock]
         private QuestionResolver $question,
 
-        #[Resolver]
-        private InboxMemberResolver $member,
-
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
@@ -55,7 +51,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
         $answeredBy = $command->dispatchedBy();
         $question = $this->question->resolve();
 
-        if (! $this->member->isAttached($question->inbox_id, $answeredBy)->resolve()) {
+        if (! InboxResolver::one($question->inbox_id)->resolve()->hasActiveMember($answeredBy)) {
             throw InboxUnavailable::forActor($question->inbox_id);
         }
 

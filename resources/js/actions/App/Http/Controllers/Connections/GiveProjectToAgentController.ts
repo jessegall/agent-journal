@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\GiveProjectToAgentController::__invoke
-* @see app/Http/Controllers/Connections/GiveProjectToAgentController.php:20
+* @see Http/Controllers/Connections/GiveProjectToAgentController.php:20
 * @route '/connections/projects/{project}/agents/{agent}/choose'
 */
 const GiveProjectToAgentController = (args: { project: string | number, agent: string | number } | [project: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ GiveProjectToAgentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\GiveProjectToAgentController::__invoke
-* @see app/Http/Controllers/Connections/GiveProjectToAgentController.php:20
+* @see Http/Controllers/Connections/GiveProjectToAgentController.php:20
 * @route '/connections/projects/{project}/agents/{agent}/choose'
 */
 GiveProjectToAgentController.url = (args: { project: string | number, agent: string | number } | [project: string | number, agent: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ GiveProjectToAgentController.url = (args: { project: string | number, agent: str
 
 /**
 * @see \App\Http\Controllers\Connections\GiveProjectToAgentController::__invoke
-* @see app/Http/Controllers/Connections/GiveProjectToAgentController.php:20
+* @see Http/Controllers/Connections/GiveProjectToAgentController.php:20
 * @route '/connections/projects/{project}/agents/{agent}/choose'
 */
 GiveProjectToAgentController.post = (args: { project: string | number, agent: string | number } | [project: string | number, agent: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ GiveProjectToAgentController.post = (args: { project: string | number, agent: st
 
 /**
 * @see \App\Http\Controllers\Connections\GiveProjectToAgentController::__invoke
-* @see app/Http/Controllers/Connections/GiveProjectToAgentController.php:20
+* @see Http/Controllers/Connections/GiveProjectToAgentController.php:20
 * @route '/connections/projects/{project}/agents/{agent}/choose'
 */
 const GiveProjectToAgentControllerForm = (args: { project: string | number, agent: string | number } | [project: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const GiveProjectToAgentControllerForm = (args: { project: string | number, agen
 
 /**
 * @see \App\Http\Controllers\Connections\GiveProjectToAgentController::__invoke
-* @see app/Http/Controllers/Connections/GiveProjectToAgentController.php:20
+* @see Http/Controllers/Connections/GiveProjectToAgentController.php:20
 * @route '/connections/projects/{project}/agents/{agent}/choose'
 */
 GiveProjectToAgentControllerForm.post = (args: { project: string | number, agent: string | number } | [project: string | number, agent: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

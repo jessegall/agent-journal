@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 const SwitchSettingsGroupPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SwitchSettingsGroupPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 SwitchSettingsGroupPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SwitchSettingsGroupPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 SwitchSettingsGroupPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SwitchSettingsGroupPageController.post = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 const SwitchSettingsGroupPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SwitchSettingsGroupPageControllerForm = (options?: RouteQueryOptions): Rou
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 SwitchSettingsGroupPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

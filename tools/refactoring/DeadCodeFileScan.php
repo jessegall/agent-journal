@@ -92,14 +92,27 @@ final readonly class DeadCodeFileScan implements FileScan
                     $listeners[$event] = $type;
                 }
 
-                if (! str_starts_with($name, '__') && ! in_array($name, ['handle', 'boot', 'register', 'rules'], true)) {
-                    $declarations[] = [$method->getStartLine(), $type, $name];
+                if (! str_starts_with($name, '__') && ! in_array($name, [
+                    'handle',
+                    'boot',
+                    'register',
+                    'rules',
+                ], true)) {
+                    $declarations[] = [
+                        $method->getStartLine(),
+                        $type,
+                        $name,
+                    ];
                 }
             }
         }
 
         foreach ($finder->findInstanceOf($statements, Function_::class) as $function) {
-            $declarations[] = [$function->getStartLine(), '', $function->name->toString()];
+            $declarations[] = [
+                $function->getStartLine(),
+                '',
+                $function->name->toString(),
+            ];
         }
 
         $members = namedMembersIn($file->path, $file->code, $statements);
@@ -164,7 +177,10 @@ final readonly class DeadCodeFileScan implements FileScan
 
             foreach ($call->getArgs() as $argument) {
                 if ($argument->value instanceof Closure) {
-                    $prefixes[] = [$argument->value, self::groupPrefix($call, $groups)];
+                    $prefixes[] = [
+                        $argument->value,
+                        self::groupPrefix($call, $groups),
+                    ];
                 }
             }
         }

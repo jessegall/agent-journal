@@ -80,7 +80,15 @@ exit(1);
  */
 function stagedFiles(): array
 {
-    $staged = commandLines([...projectGit(), 'diff', '--cached', '--name-only', '--diff-filter=ACMR', '--', ...PROJECT_FOLDERS]);
+    $staged = commandLines([
+        ...projectGit(),
+        'diff',
+        '--cached',
+        '--name-only',
+        '--diff-filter=ACMR',
+        '--',
+        ...PROJECT_FOLDERS,
+    ]);
 
     return array_values(array_filter($staged, fn (string $file) => is_file($file) && preg_match(NOT_PROJECT_NAMES, $file) !== 1));
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Resolvers;
 
-use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -26,7 +25,6 @@ use PhpOption\Option;
  * @method CommentResolver option(string $id)
  * @method CommentResolver collection(string ...$ids)
  * @method CommentResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection submittedAs(ActorReference $actor, string $submissionKey)
  * @method ScopedRecordSelection onTarget(string $type, string $id, int $limit)
  * @method ScopedRecordSelection onTargetAfter(string $type, string $id, string $afterId, int $limit)
  * @method ScopedRecordSelection onTargetWithId(string $type, string $id, string $commentId)
@@ -43,16 +41,6 @@ class CommentResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Comment::class;
-    }
-
-    /**
-     * The actor's comment sent under this submission key.
-     *
-     * @return ScopedRecordSelection<Comment>
-     */
-    protected static function scopeSubmittedAs(ActorReference $actor, string $submissionKey): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->submittedAs($actor, $submissionKey));
     }
 
     /**

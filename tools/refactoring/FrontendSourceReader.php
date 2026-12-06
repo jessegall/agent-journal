@@ -47,7 +47,12 @@ final class FrontendSourceReader
 
     private function startLister(): void
     {
-        $command = ['node', '--experimental-strip-types', $this->script, '--stdin'];
+        $command = [
+            'node',
+            '--experimental-strip-types',
+            $this->script,
+            '--stdin',
+        ];
         $this->process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w']], $this->pipes);
 
         if ($this->process === false) {

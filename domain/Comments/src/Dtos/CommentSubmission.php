@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Dtos;
+
+use App\Support\Data\RecordIdentity;
+
+/**
+ * What one submission of a comment says: the record, the place in it and the exact body. Its digest tells a retry of
+ * the same comment from a second comment sent under the same submission key.
+ */
+final readonly class CommentSubmission
+{
+    public function __construct(
+        public RecordIdentity $target,
+        public CommentPlace $place,
+        public string $body,
+    ) {}
+
+    public function digest(): string
+    {
+        $fields = [
+            'comment',
+            $this->place->digestFields(),
+            $this->target->type,
+            $this->target->id,
+            $this->body,
+        ];
+
+        return hash('sha256', (string) json_encode($fields));
+    }
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Models;
 
 use App\Actors\ActorReference;
+use App\Actors\Contracts\StoredActor;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -136,6 +137,13 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, RootM
         return $this->last_message_number;
     }
 
+    // ----------[ Predicates ]----------
+
+    public function hasActiveMember(ActorReference $actor): bool
+    {
+        return $this->activeMemberOf($actor)->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -161,6 +169,20 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, RootM
         $member = $this->activeMembers->first(static fn (InboxMember $member) => $member->actor()->isSameAs($actor));
 
         return Option::fromValue($member);
+    }
+
+    /**
+     * The members of one type of actor who have not left, in the order they joined.
+     *
+     * @param  class-string<StoredActor>  $actorClass
+     * @return list<ActorReference>
+     */
+    public function activeActorsOfType(string $actorClass): array
+    {
+        $type = ActorReference::storedTypeOf($actorClass);
+        $members = $this->activeMembers->filter(static fn (InboxMember $member) => $member->actor_type === $type);
+
+        return array_values($members->map(static fn (InboxMember $member) => $member->actor())->all());
     }
 
     /**

@@ -151,18 +151,6 @@ final class Agent extends JournalModel implements
         return $agent;
     }
 
-    private static function named(string $name, ProfileKey $profileKey, int|null $number): self
-    {
-        $agent = new self();
-        $agent->name = $name;
-        $agent->name_number = $number;
-        $agent->profile_key = $profileKey;
-        $agent->project_revision = 0;
-        $agent->workspace_revision = 0;
-
-        return $agent;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -424,6 +412,18 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Queries ]----------
+
+    private static function named(string $name, ProfileKey $profileKey, int|null $number): self
+    {
+        $agent = new self();
+        $agent->name = $name;
+        $agent->name_number = $number;
+        $agent->profile_key = $profileKey;
+        $agent->project_revision = 0;
+        $agent->workspace_revision = 0;
+
+        return $agent;
+    }
 
     #[Override]
     public static function storedType(): string

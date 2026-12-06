@@ -14,7 +14,13 @@ final readonly class PhpNameScan implements FileScan
 
     public function key(): string
     {
-        $files = ['declared-names.php', 'name-grammar.php', 'name-word-splitting.php', 'php-parse.php', 'promoted-parameters.php'];
+        $files = [
+            'declared-names.php',
+            'name-grammar.php',
+            'name-word-splitting.php',
+            'php-parse.php',
+            'promoted-parameters.php',
+        ];
         $versions = array_map(fn (string $file) => sha1_file(__DIR__."/{$file}"), $files);
 
         return 'php-names-'.sha1(implode('', $versions));

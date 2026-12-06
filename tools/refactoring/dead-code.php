@@ -160,7 +160,10 @@ function deadCodeOf(string $root): array
     }
 
     foreach ($listeners as $event => $eventListeners) {
-        $names[$event] = [...$names[$event] ?? [], ...$eventListeners];
+        $names[$event] = [
+            ...$names[$event] ?? [],
+            ...$eventListeners,
+        ];
     }
 
     foreach ($rootFiles as $file) {
@@ -187,7 +190,10 @@ function deadCodeOf(string $root): array
         'commands' => $commands,
         'artisan' => $artisan,
         'testOnly' => codeOnlyTestsUse($scanned, $testFiles, $files, $rootFiles, $retained, $dead),
-        'frontend' => deadFrontendFiles($root, array_intersect_key($scanned, array_fill_keys([...$files, ...$rootFiles], true))),
+        'frontend' => deadFrontendFiles($root, array_intersect_key($scanned, array_fill_keys([
+            ...$files,
+            ...$rootFiles,
+        ], true))),
         'routes' => unusedRouteNames($scanned, $rootFiles, $wordsByFile),
         'config' => unreadConfigKeys($root, $scanned, $rootFiles, $wordsByFile),
         'settings' => unreadSettings($scanned, [...$files, ...$rootFiles]),
@@ -223,14 +229,20 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
 
     $entries = array_fill_keys($rootFiles, true);
 
-    foreach ([...$files, ...$rootFiles] as $file) {
+    foreach ([
+        ...$files,
+        ...$rootFiles,
+    ] as $file) {
         foreach ($scanned[$file] as $facts) {
             if (isset($entries[$file]) || $facts['types'] === []
                 || array_any($facts['types'], fn (string $type) => isset($retained[$type]))) {
                 $productionMembers += array_fill_keys($facts['members'], true);
 
                 foreach ($facts['names'] as $name) {
-                    $productionTypes[$name] = [...$productionTypes[$name] ?? [], ...$facts['types']];
+                    $productionTypes[$name] = [
+                        ...$productionTypes[$name] ?? [],
+                        ...$facts['types'],
+                    ];
                 }
             }
         }
@@ -523,10 +535,22 @@ function reachedFrom(array $roots, array $names, array $declared): array
 function deadCodeReferences(string $root, array $php): array
 {
     $files = $php;
-    $folders = ['scripts', '.docker', '.agents/skills', '.claude/skills', '.ai/guidelines', 'docs', 'resources/js', 'resources/views'];
+    $folders = [
+        'scripts',
+        '.docker',
+        '.agents/skills',
+        '.claude/skills',
+        '.ai/guidelines',
+        'docs',
+        'resources/js',
+        'resources/views',
+    ];
     $paths = array_map(fn (string $folder) => "{$root}/{$folder}", $folders);
 
-    foreach ([...$paths, ...glob("{$root}/domain/*/resources/js", GLOB_ONLYDIR) ?: []] as $path) {
+    foreach ([
+        ...$paths,
+        ...glob("{$root}/domain/*/resources/js", GLOB_ONLYDIR) ?: [],
+    ] as $path) {
         if (! is_dir($path)) {
             continue;
         }
@@ -538,8 +562,14 @@ function deadCodeReferences(string $root, array $php): array
         }
     }
 
-    $files = [...$files, ...array_filter(glob("{$root}/*") ?: [], isDeadCodeReferenceFile(...))];
-    $files = [...$files, ...packageSourceFiles($root, $php)];
+    $files = [
+        ...$files,
+        ...array_filter(glob("{$root}/*") ?: [], isDeadCodeReferenceFile(...)),
+    ];
+    $files = [
+        ...$files,
+        ...packageSourceFiles($root, $php),
+    ];
     $references = [];
 
     foreach (ScanCache::findingsByFile(new DeadCodeTextScan(), array_values(array_unique($files))) as $file => $words) {
@@ -618,7 +648,10 @@ function unreadSettings(array $scanned, array $paths): array
     foreach ($paths as $path) {
         foreach ($scanned[$path] as $facts) {
             foreach ($facts['settings'] as $setting => $field) {
-                $declarations[$setting] = [$field, $path];
+                $declarations[$setting] = [
+                    $field,
+                    $path,
+                ];
             }
 
             foreach ($facts['members'] as $member) {

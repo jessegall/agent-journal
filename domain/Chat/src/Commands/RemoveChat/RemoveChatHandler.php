@@ -13,7 +13,6 @@ use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -27,9 +26,6 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private AgentResolver $agent,
@@ -57,10 +53,9 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
             yield new DeleteAgentCommand($agent->id);
         }
 
-        $viewers = $this->member->attachedTo([$inbox->id], User::class)->resolve();
+        $viewers = $inbox->activeActorsOfType(User::class);
 
         yield new LeaveInboxCommand($inbox->id, $viewers);
-
         yield AfterCommit::job($this->removalJob($inboxes, $agents));
 
         return null;
@@ -102,7 +97,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     /** @return array<string, Agent> */
     private function lockAgentsOf(Inbox $inbox): array
     {
-        $members = $this->member->attachedTo([$inbox->id], Agent::class)->resolve();
+        $members = $inbox->activeActorsOfType(Agent::class);
         $ids = array_map(fn (ActorReference $member) => $member->id, $members);
 
         return $this->lockAgents($ids);

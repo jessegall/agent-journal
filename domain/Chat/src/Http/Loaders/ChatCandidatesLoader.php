@@ -8,8 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Resolvers\Inboxes\InboxMemberResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ChatCandidatesData;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Support\ChatCatalogue;
@@ -23,12 +22,6 @@ final readonly class ChatCandidatesLoader
     public const int CANDIDATE_LIMIT = 50;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxMemberResolver $member,
-
         // ----------[ Dependencies ]----------
 
         private ChatCatalogue $chats,
@@ -55,7 +48,7 @@ final readonly class ChatCandidatesLoader
     /** @return list<ActorReference> */
     private function candidatesFor(string $inboxId): array
     {
-        $attached = $this->member->attachedTo([$inboxId], User::class)->resolve();
+        $attached = InboxResolver::one($inboxId)->resolve()->activeActorsOfType(User::class);
 
         $members = array_map(
             fn (ActorReference $member) => $member->id,

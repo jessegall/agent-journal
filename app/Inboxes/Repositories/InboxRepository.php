@@ -47,7 +47,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
 
         $inbox = $found->get();
 
-        if (! $this->member->isAttached($inbox->id, $this->actors->actor())->resolve()) {
+        if (! $inbox->hasActiveMember($this->actors->actor())) {
             return null;
         }
 

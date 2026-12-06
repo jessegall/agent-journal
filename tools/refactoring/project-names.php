@@ -111,7 +111,15 @@ function isFrontendNameSource(string $file, array $roots): bool
 
         $folders = explode('/', dirname(substr($file, strlen($prefix))));
 
-        $excluded = ['node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testdata'];
+        $excluded = [
+            'node_modules',
+            'vendor',
+            'generated',
+            'actions',
+            'routes',
+            'wayfinder',
+            'testdata',
+        ];
 
         return array_intersect($folders, $excluded) === [];
     });
@@ -156,7 +164,11 @@ function projectGit(): array
         return ['git'];
     }
 
-    return ['git', '--git-dir='.$gitFolder, '--work-tree='.$root];
+    return [
+        'git',
+        '--git-dir='.$gitFolder,
+        '--work-tree='.$root,
+    ];
 }
 
 /**

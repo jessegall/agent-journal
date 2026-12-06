@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see app/Http/Controllers/Search/SearchHitsController.php:16
+* @see Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 export const hits = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ hits.definition = {
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see app/Http/Controllers/Search/SearchHitsController.php:16
+* @see Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 hits.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ hits.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see app/Http/Controllers/Search/SearchHitsController.php:16
+* @see Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 hits.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ hits.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see app/Http/Controllers/Search/SearchHitsController.php:16
+* @see Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 hits.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ hits.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see app/Http/Controllers/Search/SearchHitsController.php:16
+* @see Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 const hitsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const hitsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see app/Http/Controllers/Search/SearchHitsController.php:16
+* @see Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 hitsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ hitsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see app/Http/Controllers/Search/SearchHitsController.php:16
+* @see Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 hitsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ hits.form = hitsForm
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 export const sources = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ sources.definition = {
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 sources.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ sources.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 sources.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ sources.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 sources.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ sources.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 const sourcesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const sourcesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 sourcesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ sourcesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 sourcesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
