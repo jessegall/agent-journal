@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * One restart of an agent's running session. It waits for the running turn to stop, ends its run when it does not
@@ -78,10 +79,12 @@ final class AgentRestart extends JournalModel implements AuthoredModel
 
     /**
      * The running session is asked to restart on the changed settings, while the turn runs or at once when none does.
+     *
+     * @param  Option<SessionTurn>  $turn
      */
     public static function create(
         AgentSession $session,
-        SessionTurn|null $turn,
+        Option $turn,
         AgentProjectChangeData|null $projectChange,
         RestartSetting ...$settings,
     ): self {
@@ -157,11 +160,14 @@ final class AgentRestart extends JournalModel implements AuthoredModel
 
     // ----------[ Internals ]----------
 
-    private function setRequest(AgentSession $session, SessionTurn|null $turn, RestartSetting ...$settings): void
+    /**
+     * @param  Option<SessionTurn>  $turn
+     */
+    private function setRequest(AgentSession $session, Option $turn, RestartSetting ...$settings): void
     {
         $this->agent_id = $session->agent_id;
         $this->session_id = $session->id;
-        $this->turn_id = $turn?->id;
+        $this->turn_id = $turn->map(static fn (SessionTurn $live) => $live->id)->getOrElse(null);
         $this->settings = collect($settings)->unique()->values();
         $this->stage = RestartStage::Waiting;
         $this->requested_at = CarbonImmutable::now();

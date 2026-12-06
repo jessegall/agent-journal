@@ -200,13 +200,13 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
     private static function readHasSaveMessageReached(ScriptEditorBinding $binding): bool
     {
         $messageId = $binding->save_message_id;
-        $session = AgentSessionResolver::liveOf($binding->agent_id)->optional()->resolve()->getOrElse(null);
+        $session = AgentSessionResolver::liveOf($binding->agent_id)->optional()->resolve();
 
-        if ($messageId === null || $session === null) {
+        if ($messageId === null || $session->isEmpty()) {
             return false;
         }
 
-        $found = SessionTurnResolver::liveOf($session->id)->optional()->resolve();
+        $found = SessionTurnResolver::liveOf($session->get()->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return false;
