@@ -96,7 +96,10 @@ final readonly class ObjectReflection
         return $contexts[0];
     }
 
-    /** @return array<string, ObjectMember> */
+    /**
+     * @param  Reflector<object>  $declaration
+     * @return array<string, ObjectMember>
+     */
     private function membersOf(string $class, Reflector $declaration): array
     {
         $members = [];

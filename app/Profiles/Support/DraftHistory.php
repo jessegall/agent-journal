@@ -45,7 +45,7 @@ final readonly class DraftHistory
             throw ProfileDraftRefused::changedText();
         }
 
-        return array_map(fn (ProfileDraftEdit $edit) => $edit->replacement, $edits);
+        return array_values(array_map(fn (ProfileDraftEdit $edit) => $edit->replacement, $edits));
     }
 
     /** @param list<DraftReplacement> $edits */

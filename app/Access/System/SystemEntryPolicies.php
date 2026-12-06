@@ -62,6 +62,10 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
         $this->policies[$entry][$policy] = null;
     }
 
+    /**
+     * @param  class-string<Policy>  $policy
+     * @param  list<AccessType>  $accesses
+     */
     public function allowAccesses(string $entry, string $policy, array $accesses): void
     {
         $policies = Option::fromArraysValue($this->policies, $entry)->getOrElse([]);
@@ -72,10 +76,10 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
 
         $current = Option::fromArraysValue($policies, $policy)->getOrElse([]);
 
-        $this->policies[$entry][$policy] = [
+        $this->policies[$entry][$policy] = array_values([
             ...$current,
             ...$accesses,
-        ];
+        ]);
     }
 
     public function has(string $entry): bool

@@ -48,6 +48,12 @@ parameters:
         - tests/Fixtures/ArchitectureCodeReads/*
         # The tests boundary fixture is a small project tree of made-up domains; TestsBoundaryTest reads its syntax trees.
         - tests/Fixtures/TestsBoundary/*
+        # The swallowed failures fixture drops failures on purpose; SwallowedFailuresTest reads it by line.
+        - tests/Fixtures/Architecture/SwallowedFailures/*
+        # The test method fixture names methods against the rules on purpose; TestMethodNamesTest reads it.
+        - tests/Fixtures/TestMethods/*
+        # The page component fixture's lines are what PageComponentPathsTest asserts, so it carries no doc comments.
+        - tests/Fixtures/PageComponentPaths/*
         - tests/Fixtures/Placement/*
         # The nested call fixture is read as a syntax tree only; NestedCallsTest reads it.
         - tests/Fixtures/NestedCalls/*

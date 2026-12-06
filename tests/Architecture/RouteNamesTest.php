@@ -15,7 +15,7 @@ final class RouteNamesTest extends TestCase
     public function test_registered_routes_follow_the_project_naming_rules(): void
     {
         $routes = $this->app->make(Router::class)->getRoutes()->getRoutes();
-        $faults = $this->faultsOf($routes);
+        $faults = $this->faultsOf(array_values($routes));
 
         $this->assertSame([], $faults, implode("\n", $faults));
     }

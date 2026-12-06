@@ -288,7 +288,7 @@ final readonly class SkillAuthoringService
     }
 
     /**
-     * @param  list<Section>  $headings
+     * @param  non-empty-list<Section>  $headings
      * @return list<SectionDraft>
      */
     private static function draftTopSections(MarkdownText $text, array $headings): array

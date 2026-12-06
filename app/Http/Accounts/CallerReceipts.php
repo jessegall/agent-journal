@@ -15,6 +15,9 @@ final readonly class CallerReceipts
 {
     public function __construct(private ReceiptCallers $callers) {}
 
+    /**
+     * @return list<ReceiptResult>
+     */
     public function resultFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);

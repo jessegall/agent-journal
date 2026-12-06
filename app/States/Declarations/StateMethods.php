@@ -300,13 +300,16 @@ final class StateMethods
         return $method->isPublic() && ! $method->isStatic() && ! $method->isAbstract();
     }
 
+    /**
+     * @return class-string<Event>
+     */
     private function listenerEvent(ReflectedMethod $method, string|null $parameterClass, bool $takesEvent): string
     {
         $name = $method->name();
 
         if ($parameterClass === null
+            || ! Reflector::extendsType($parameterClass, Event::class)
             || ! $takesEvent
-            || $parameterClass === Event::class
             || ! $this->hasRequiredArgument($method)
             || ! $this->isPublicInstanceMethod($method)) {
             throw InvalidStateMethod::for($method, 'must be a public instance method with one required Event.');

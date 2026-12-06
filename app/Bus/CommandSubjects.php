@@ -114,7 +114,10 @@ final class CommandSubjects
         return $this->authorized($call);
     }
 
-    /** @param Command<mixed> $command */
+    /**
+     * @param  Command<mixed>  $command
+     * @return object|class-string
+     */
     private function authorizationSubject(Command $command, Authorize $authorize): object|string
     {
         if ($command instanceof RecordCommand) {

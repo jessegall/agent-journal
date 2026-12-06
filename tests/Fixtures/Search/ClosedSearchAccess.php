@@ -34,7 +34,7 @@ final class ClosedSearchAccess implements SearchAccess
 
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
-        return $reader->isAgent();
+        return $reader->actor->isAgent();
     }
 
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction

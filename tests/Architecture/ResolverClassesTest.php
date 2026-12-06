@@ -59,7 +59,7 @@ final class ResolverClassesTest extends TestCase
             return true;
         }
 
-        if (! Reflector::matchesType($class, Resolver::class)) {
+        if (! Reflector::extendsType($class, Resolver::class)) {
             return false;
         }
 

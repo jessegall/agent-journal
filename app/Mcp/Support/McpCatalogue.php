@@ -22,7 +22,6 @@ use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Attributes\Name;
-use PhpOption\Option;
 
 /**
  * Every MCP tool, resource and overview contribution class Core and the domains offer, checked as each is added: one
@@ -231,9 +230,27 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
      */
     public function requiredArgumentsOf(string $className): array
     {
-        $schema = $this->schemaToolOf($className)->toArray()['inputSchema'];
+        $tool = $this->schemaToolOf($className)->toArray();
 
-        return Option::fromArraysValue($schema, 'required')->getOrElse([]);
+        if (! isset($tool['inputSchema']['required'])) {
+            return [];
+        }
+
+        return self::argumentNamesIn($tool['inputSchema']['required']);
+    }
+
+    /**
+     * The argument names a schema's required list holds; a schema with no list requires none.
+     *
+     * @return list<string>
+     */
+    private static function argumentNamesIn(mixed $required): array
+    {
+        if (! is_array($required)) {
+            return [];
+        }
+
+        return array_values(array_filter($required, is_string(...)));
     }
 
     /**

@@ -100,7 +100,10 @@ final readonly class StoredPolicyGrant
         return new self(self::POLICIES[$name] ?? $policy, $renamed);
     }
 
-    /** @param array<string, mixed> $properties @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $properties
+     * @return array<string, mixed>
+     */
     public static function fields(array $properties): array
     {
         $policy = $properties['policy'] ?? null;

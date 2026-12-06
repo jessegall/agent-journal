@@ -56,7 +56,7 @@ final readonly class HttpOnlyServiceScan implements FileScan
                 'line' => $class->getStartLine(),
                 'isHttp' => $isHttp,
                 'returnsResponse' => array_any($class->getMethods(), self::returnsResponse(...)),
-                'contracts' => $class instanceof Class_ ? array_map(fn (Name $name) => $name->toString(), $class->implements) : [],
+                'contracts' => $class instanceof Class_ ? array_values(array_map(fn (Name $name) => $name->toString(), $class->implements)) : [],
                 'isWiring' => false,
             ];
         }

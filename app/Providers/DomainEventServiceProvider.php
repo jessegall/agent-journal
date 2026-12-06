@@ -196,7 +196,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         $cache = require $this->app->getCachedEventsPath();
 
-        if (! isset($cache[self::class])) {
+        if (! is_array($cache) || ! isset($cache[self::class])) {
             throw InvalidListener::cacheMissing(self::class);
         }
 
@@ -252,9 +252,11 @@ final class DomainEventServiceProvider extends EventServiceProvider
      */
     private function coreListenerFolders(): array
     {
+        $added = Option::fromValue(self::$eventDiscoveryPaths)->getOrElse([]);
+
         return [
             ...CoreListenerFolders::all(),
-            ...Option::fromValue(self::$eventDiscoveryPaths)->getOrElse([]),
+            ...iterator_to_array($added, false),
         ];
     }
 }

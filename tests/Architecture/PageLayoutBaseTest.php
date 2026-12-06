@@ -112,7 +112,6 @@ final class PageLayoutBaseTest extends TestCase
      * The page object whose component is the given one, found by its COMPONENT constant or its component() answer.
      *
      * @param  list<string>  $sources
-     * @return class-string|null
      */
     private function pageObjectOf(string $component, array $sources): string|null
     {

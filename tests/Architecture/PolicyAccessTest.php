@@ -50,7 +50,10 @@ final class PolicyAccessTest extends TestCase
         return [app_path(), ...$domains];
     }
 
-    /** @param list<string> $folders @return list<string> */
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
     private function accessChecks(array $folders): array
     {
         $checks = [];
@@ -64,7 +67,10 @@ final class PolicyAccessTest extends TestCase
         return $checks;
     }
 
-    /** @param list<string> $folders @return list<string> */
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
     private function repeatedPolicies(array $folders): array
     {
         $models = [];

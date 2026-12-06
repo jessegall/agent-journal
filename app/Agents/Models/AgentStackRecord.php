@@ -509,12 +509,13 @@ final class AgentStackRecord extends JournalModel
     /**
      * The held stack of the agent session of the outer hook call.
      *
-     * @param  Builder<self>  $query
+     * @param  JournalBuilder<self>  $query
      */
     #[Scope]
-    protected function heldForOuterHookCall(Builder $query): void
+    protected function heldForOuterHookCall(JournalBuilder $query): void
     {
-        $query->keys()
+        $query->acrossEveryAgent()
+            ->keys()
             ->whereColumn('agent_stacks.agent_id', 'hook_calls.agent_id')
             ->whereColumn('agent_stacks.session_id', 'hook_calls.session_id')
             ->whereNotNull('agent_stacks.held_at');

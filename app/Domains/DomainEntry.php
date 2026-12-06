@@ -707,6 +707,9 @@ final readonly class DomainEntry
         );
     }
 
+    /**
+     * @param  Reflector<Domain>  $class
+     */
     private static function fromDefinition(string $className, Reflector $class, string $file, Domain $domain): self
     {
         $name = self::nameOf($className);

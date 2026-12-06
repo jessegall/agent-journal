@@ -24,6 +24,7 @@ final class BoostDocumentationServer extends Server
 
     public static function isAvailable(): bool
     {
+        // @phpstan-ignore staticMethod.alreadyNarrowedType (Boost is a development package, absent from an installed journal)
         return Reflector::isExistingClass(SearchDocs::class);
     }
 }
