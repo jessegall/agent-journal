@@ -12,6 +12,7 @@ use App\Drivers\DriverKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\StartProfilePin;
 use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
@@ -22,9 +23,7 @@ use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
 use App\Sessions\States\Support\SessionStateLifecycle;
-use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Resolver;
-use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -53,7 +52,6 @@ final readonly class AgentSessionService
 
         // ----------[ Dependencies ]----------
 
-        private AgentLockService $lifecycle,
         private AdvisoryLock $lock,
         private SessionStateLifecycle $states,
 
@@ -71,17 +69,12 @@ final readonly class AgentSessionService
     public function lockForStart(Agent $agent, Closure $work): mixed
     {
         try {
-            $this->lifecycle->lockShared($agent->id);
+            AgentResolver::locking()->one($agent->id)->resolve()->refuseRetired();
         } catch (AgentNotAvailable $retired) {
             throw StartRefused::forRetiredAgent($agent->id, $retired);
         }
 
         return $this->lock->lock("agent-start:{$agent->id}", $work);
-    }
-
-    public function holdChangeLock(string $agentId): void
-    {
-        $this->lock->lock("agent-change:{$agentId}", static fn () => null);
     }
 
     /**
@@ -143,12 +136,6 @@ final readonly class AgentSessionService
             $agent,
             fn (): AgentSession => $this->opened($agent, $driver, $accountId, $model, $effort, $pin, $policy),
         );
-    }
-
-    public function end(AgentSession $session): void
-    {
-        $this->states->close($session->target);
-        $session->endAt(CarbonImmutable::now());
     }
 
     /**

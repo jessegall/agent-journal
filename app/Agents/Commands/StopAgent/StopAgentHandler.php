@@ -6,11 +6,13 @@ namespace App\Agents\Commands\StopAgent;
 
 use App\Agents\AgentStopService;
 use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\AgentSessionService;
-use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -18,6 +20,7 @@ final readonly class StopAgentHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $lockedAgentSessionResolver
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
@@ -29,11 +32,13 @@ final readonly class StopAgentHandler implements CommandHandler
         #[Lock]
         private AgentSessionResolver $lockedAgentSessionResolver,
 
+        #[Bind, Lock]
+        private AgentResolver $agent,
+
         // ----------[ Dependencies ]----------
 
         private AgentStopService $stops,
-        private AgentLockService $lifecycle,
-        private AgentSessionService $sessions,
+        private AdvisoryLock $locks,
 
     ) {}
 
@@ -42,8 +47,8 @@ final readonly class StopAgentHandler implements CommandHandler
      */
     public function handle(StopAgentCommand $command): void
     {
-        $agent = $this->lifecycle->lockExclusive($command->agentId);
-        $this->sessions->holdChangeLock($agent->id);
+        $agent = $this->agent->resolve();
+        $this->locks->lock("agent-change:{$agent->id}", static fn () => null);
         $session = $this->agentSessionResolver->liveFor($agent->id)->resolveOrThrow(StartRefused::notRunning($agent->name));
         $this->stops->stop($this->lockedAgentSessionResolver->one($session->id)->resolve());
     }

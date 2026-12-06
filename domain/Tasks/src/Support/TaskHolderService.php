@@ -8,12 +8,12 @@ use App\Actors\ActorReference;
 use App\Assignments\AssignmentRelease;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Data\RecordIdentity;
-use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
@@ -40,7 +40,6 @@ final readonly class TaskHolderService
         // ----------[ Dependencies ]----------
 
         private AssignmentStorage $store,
-        private AgentLockService $agents,
         private AssignmentRelease $release,
 
     ) {}
@@ -135,7 +134,7 @@ final readonly class TaskHolderService
             return;
         }
 
-        $agent = $this->agents->lockShared($actor->id);
+        $agent = AgentResolver::locking()->one($actor->id)->resolve()->refuseRetired();
         $this->release->assertJoinable($agent->projectOwner(), $record);
     }
 

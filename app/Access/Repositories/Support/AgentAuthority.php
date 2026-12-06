@@ -11,22 +11,22 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Assignments\Exceptions\AssignmentRefused;
 use App\Records\Models\AssignmentRecord;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Support\Lifecycle\AgentLockService;
 
 /**
  * Reads an agent's authority to give out work: a main agent that is not retired has it.
  */
 final readonly class AgentAuthority implements AgentAuthorityContract
 {
-    public function __construct(private AgentLockService $lifecycle, private TargetAuthorizer $authorizer) {}
+    public function __construct(private TargetAuthorizer $authorizer) {}
 
     public function requireDispatcher(string $agentId): void
     {
         $caller = ActorReference::ofClass(Agent::class, $agentId);
 
         try {
-            $this->lifecycle->lockShared($agentId);
+            AgentResolver::locking()->one($agentId)->resolve()->refuseRetired();
         } catch (AgentNotAvailable $retired) {
             throw AssignmentRefused::forCaller($caller, $retired);
         }

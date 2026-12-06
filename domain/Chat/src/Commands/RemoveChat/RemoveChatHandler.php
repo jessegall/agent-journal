@@ -14,7 +14,6 @@ use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Jobs\FinishChatRemoval;
@@ -41,7 +40,6 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         // ----------[ Dependencies ]----------
 
         private ChatCatalogue $chats,
-        private AgentLockService $locks,
         private Dispatcher $jobs,
 
     ) {}
@@ -85,7 +83,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
                 continue;
             }
 
-            $locked[$agentId] = $this->locks->lockExclusive($agentId);
+            $locked[$agentId] = AgentResolver::locking()->one($agentId)->resolve();
 
             $childIds = $this->agent->childIdsFor($agentId)->resolve();
             array_push($pending, ...$childIds);

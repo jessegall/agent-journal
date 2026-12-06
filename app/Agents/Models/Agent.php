@@ -30,6 +30,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Models\Project;
+use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
@@ -252,6 +253,20 @@ final class Agent extends JournalModel implements
     public function isCurrentRuntime(AgentSession $session): bool
     {
         return $this->current_session_id === $session->id;
+    }
+
+    /**
+     * This agent, refused when it is retired.
+     *
+     * @throws AgentNotAvailable
+     */
+    public function refuseRetired(): static
+    {
+        if ($this->isRetired()) {
+            throw AgentNotAvailable::forAgent($this->id);
+        }
+
+        return $this;
     }
 
     public function isRetired(): bool

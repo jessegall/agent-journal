@@ -1474,7 +1474,6 @@
     "app/States/WorkInbox.php: shape 2: #[Resolver] on AgentStackRecordResolver $record": 1,
     "app/States/WorkInbox.php: shape 6: AgentStackRecordResolver->authorizedFor() is a maker": 1,
     "app/States/WorkInbox.php: shape 6: AgentStackRecordResolver->optional() is a maker": 1,
-    "app/Support/Lifecycle/AgentLockService.php: shape 8: AgentResolver::ofId()": 2,
     "app/Support/ReceiptExpiry.php: shape 6: ShellReceiptResolver->many() is a maker": 1,
     "app/Support/ReceiptExpiry.php: shape 6: ShellReceiptResolver->pastRetention() is a maker": 1,
     "domain/Chat/src/Commands/DockProjectedSource/DockProjectedSourceHandler.php: shape 6: DockEntryResolver->inInboxForSource() is a maker": 1,
