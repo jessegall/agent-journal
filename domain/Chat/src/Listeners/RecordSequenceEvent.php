@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Actors\DefaultInboxes;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
+use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Sequences\Events\SequenceStarted;
@@ -17,13 +17,13 @@ use Domain\Sequences\Events\SequenceStarted;
  */
 final readonly class RecordSequenceEvent implements Listener
 {
-    public function __construct(private CommandBus $commands, private DefaultInboxes $inboxes) {}
+    public function __construct(private CommandBus $commands) {}
 
     public function handle(SequenceStarted $event): void
     {
         $run = $event->run();
 
-        $inboxId = $this->inboxes->idOf($event->follower());
+        $inboxId = DefaultInboxHolderResolver::forActor($event->follower())->resolve()->defaultInboxId();
 
         $this->commands->run(new CreateChatMessageCommand(
             $inboxId,

@@ -6,7 +6,6 @@ namespace Tests\Support\Seeding;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\DefaultInboxProvisioner;
-use App\Actors\DefaultInboxes;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
@@ -14,6 +13,7 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
+use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 
@@ -32,7 +32,7 @@ final readonly class FixtureInboxes
      */
     public function defaultOf(ActorReference $actor): Inbox
     {
-        $holder = $this->app->make(DefaultInboxes::class)->holderOf($actor);
+        $holder = DefaultInboxHolderResolver::forActor($actor)->resolve();
 
         $this->app->make(ConnectionInterface::class)->transaction(fn () => $this->app
             ->make(DefaultInboxProvisioner::class)->provision($holder, 'Own'));

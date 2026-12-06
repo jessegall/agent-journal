@@ -33,7 +33,7 @@ use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Events\TaskWorkAccepted;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Repositories\Support\TaskFinder;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Generator;
@@ -52,7 +52,6 @@ final class WorkOnTasksState extends AgentState implements DurableState, Finishi
     public function __construct(
         TaskWorkStart $start,
         private readonly StateBuilder $states,
-        private readonly TaskFinder $finder,
     ) {
         $this->tasks = TasksInHand::of(TaskInHand::of($start->task));
     }
@@ -207,7 +206,7 @@ final class WorkOnTasksState extends AgentState implements DurableState, Finishi
 
     private function takeIn(string $taskId): FocusTaskCommand
     {
-        $this->tasks = $this->tasks->takenIn(TaskInHand::of($this->finder->get($taskId)));
+        $this->tasks = $this->tasks->takenIn(TaskInHand::of(TaskResolver::oneById($taskId)->resolve()));
 
         return new FocusTaskCommand($taskId);
     }

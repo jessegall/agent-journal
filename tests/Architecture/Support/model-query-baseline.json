@@ -761,10 +761,6 @@
         "App\\Messages\\Commands\\SendMessage\\SendMessageHandler::inboxFor starts Inbox::findLockedById": 1,
         "App\\Messages\\Commands\\SendMessage\\SendMessageHandler::target starts Message::query": 1
     },
-    "Messages/InboxHistoryService.php": {
-        "App\\Messages\\InboxHistoryService::before starts Message::findBeforeOf": 1,
-        "App\\Messages\\InboxHistoryService::newest starts Message::findNewestOf": 1
-    },
     "Messages/Listeners/RecordAgentPost.php": {
         "App\\Messages\\Listeners\\RecordAgentPost::handle starts Inbox::query": 1,
         "App\\Messages\\Listeners\\RecordAgentPost::handle starts InboxMember::query": 1
@@ -790,12 +786,10 @@
         "App\\Messages\\Models\\Message::countUnreadIn starts Message::query": 1,
         "App\\Messages\\Models\\Message::driverKeyOf starts AgentSession::findLiveOf": 1,
         "App\\Messages\\Models\\Message::findAwaitingFor starts Message::locked": 1,
-        "App\\Messages\\Models\\Message::findBeforeOf starts Message::query": 1,
         "App\\Messages\\Models\\Message::findGrantedReply starts Message::query": 1,
         "App\\Messages\\Models\\Message::findGrantedReplyPage starts Message::query": 1,
         "App\\Messages\\Models\\Message::findLockedInIdOrder starts Message::locked": 1,
         "App\\Messages\\Models\\Message::findLockedUnreadPage starts Message::locked": 1,
-        "App\\Messages\\Models\\Message::findNewestOf starts Message::query": 1,
         "App\\Messages\\Models\\Message::findSentBetween starts Message::query": 1,
         "App\\Messages\\Models\\Message::findUnreadIn starts Message::query": 1,
         "App\\Messages\\Models\\Message::findWithId starts Message::query": 1,
@@ -808,12 +802,10 @@
         "App\\Messages\\Models\\Message::resolveUnreadCountsIn starts Message::query": 1,
         "App\\Messages\\Models\\Message::resolveUnreadInboxIds starts Message::query": 1,
         "declares App\\Messages\\Models\\Message::findAwaitingFor": 1,
-        "declares App\\Messages\\Models\\Message::findBeforeOf": 1,
         "declares App\\Messages\\Models\\Message::findGrantedReply": 1,
         "declares App\\Messages\\Models\\Message::findGrantedReplyPage": 1,
         "declares App\\Messages\\Models\\Message::findLockedInIdOrder": 1,
         "declares App\\Messages\\Models\\Message::findLockedUnreadPage": 1,
-        "declares App\\Messages\\Models\\Message::findNewestOf": 1,
         "declares App\\Messages\\Models\\Message::findSentBetween": 1,
         "declares App\\Messages\\Models\\Message::findUnreadIn": 1,
         "declares App\\Messages\\Models\\Message::findWithId": 1
@@ -2847,17 +2839,9 @@
         "Domain\\Sequences\\Models\\SequenceRun::assertInstructions starts SequenceRun::hasInstructions": 1,
         "Domain\\Sequences\\Models\\SequenceRun::create starts SequenceRun::assertInstructions": 1,
         "Domain\\Sequences\\Models\\SequenceRun::hasInstructions starts SequenceRun::isInstruction": 1,
-        "Domain\\Sequences\\Models\\SequenceRun::resolveFollowers starts SequenceRun::query": 1,
         "Domain\\Sequences\\Models\\SequenceRun::resolveStepAt starts SequenceRun::assertInstruction": 1,
         "Domain\\Sequences\\Models\\SequenceRun::resolveStepAt starts SequenceRun::assertStepExists": 1,
         "declares Domain\\Sequences\\Models\\SequenceRun::findLockedById": 1
-    },
-    "domain/Sequences/src/Repositories/Support/SequenceRunReader.php": {
-        "Domain\\Sequences\\Repositories\\Support\\SequenceRunReader::get starts SequenceRun::query": 1,
-        "Domain\\Sequences\\Repositories\\Support\\SequenceRunReader::heldBy starts SequenceRun::query": 1,
-        "Domain\\Sequences\\Repositories\\Support\\SequenceRunReader::many starts SequenceRun::query": 1,
-        "Domain\\Sequences\\Repositories\\Support\\SequenceRunReader::numbered starts SequenceRun::query": 1,
-        "Domain\\Sequences\\Repositories\\Support\\SequenceRunReader::runsOf starts SequenceRun::query": 1
     },
     "domain/Sequences/src/Support/SequenceRunSummaryProvider.php": {
         "Domain\\Sequences\\Support\\SequenceRunSummaryProvider::requireReadable starts SequenceRun::query": 1,
@@ -2994,10 +2978,6 @@
     "domain/Tasks/src/Repositories/Support/TaskAssignmentProvider.php": {
         "Domain\\Tasks\\Repositories\\Support\\TaskAssignmentProvider::requireAssignable starts Task::query": 1,
         "Domain\\Tasks\\Repositories\\Support\\TaskAssignmentProvider::visibleRecords starts Task::query": 1
-    },
-    "domain/Tasks/src/Repositories/Support/TaskFinder.php": {
-        "Domain\\Tasks\\Repositories\\Support\\TaskFinder::get starts Task::query": 1,
-        "Domain\\Tasks\\Repositories\\Support\\TaskFinder::many starts Task::query": 1
     },
     "domain/Tasks/src/Repositories/Support/TaskProgressCounter.php": {
         "Domain\\Tasks\\Repositories\\Support\\TaskProgressCounter::progressByGroup starts Task::query": 1,

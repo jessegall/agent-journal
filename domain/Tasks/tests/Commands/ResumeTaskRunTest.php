@@ -17,7 +17,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Exceptions\TaskRunStale;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Repositories\Support\TaskFinder;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\TaskHolderService;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -92,7 +92,7 @@ final class ResumeTaskRunTest extends TestCase
         $this->runAs($worker, new StartTaskCommand($first->id));
         $this->runAs($worker, new StartTaskCommand($second->id));
         $run = TaskRun::query()->where('task_id', $first->id)->sole();
-        $work = new TaskWorkStart($this->app->make(TaskFinder::class)->get($first->id));
+        $work = new TaskWorkStart(TaskResolver::oneById($first->id)->resolve());
         $working = $this->app->make(StateBuilder::class)->make($work);
         $held = new StateStack($this->app, $worker->target);
         $before = $held->onlyFrameOf($working)->record();

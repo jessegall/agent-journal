@@ -18,7 +18,7 @@ use App\Support\Resolver\ModelResolver;
  *
  * @implements ResolvesRecordsContract<Agent>
  */
-abstract class AgentResolver extends ModelResolver implements ResolvesRecordsContract
+class AgentResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use AgentResolverMakers<T>

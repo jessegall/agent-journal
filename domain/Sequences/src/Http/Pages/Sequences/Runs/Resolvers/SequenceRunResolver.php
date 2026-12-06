@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Repositories\Support\SequenceRunReader;
+use Domain\Sequences\Resolvers\SequenceRunResolver as SequenceRunSubject;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,7 +24,6 @@ final class SequenceRunResolver extends PageDataResolver
     private SequenceRun|null $run = null;
 
     public function __construct(
-        private readonly SequenceRunReader $runs,
         private readonly SequenceRunsRequest $request,
     ) {}
 
@@ -37,7 +36,7 @@ final class SequenceRunResolver extends PageDataResolver
         }
 
         try {
-            return $this->run ??= $this->runs->numbered($number);
+            return $this->run ??= SequenceRunSubject::numbered($number)->resolve();
         } catch (SequenceRunMissing $missing) {
             throw new NotFoundHttpException(previous: $missing);
         }

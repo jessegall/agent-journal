@@ -9,7 +9,6 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Repositories\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\States\WorkOnTasksState;
 use Domain\Tasks\TasksDomain;
@@ -44,7 +43,7 @@ final class ForegroundInstructionsTest extends TestCase
             'status' => TaskStatus::Started,
             'run_number' => 3,
             'project_id' => '01JD8X0G9M3QZ6V4K200000015',
-        ])), app(StateBuilder::class), app(TaskFinder::class));
+        ])), app(StateBuilder::class));
 
         $this->assertSame(Task::linkType(), $state->stateSubject()->type);
         $this->assertStringContainsString('12', TestText::words($state->instruction()));

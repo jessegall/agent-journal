@@ -23,7 +23,8 @@ use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Http\View\SequenceRunItem;
 use Domain\Sequences\Http\View\SequenceViews;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Repositories\Support\SequenceRunReader;
+use Domain\Sequences\Resolvers\FollowerRunQueryResolver;
+use Domain\Sequences\Resolvers\SequenceFollowerResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -54,8 +55,6 @@ final class SequenceRunsPage extends ListPageLayout
         public readonly SequenceRunsRequest $request,
         #[Hidden, FromContainer(SequenceRunResolver::class)]
         public readonly SequenceRunResolver $requestedRun,
-        #[Hidden, FromContainer(SequenceRunReader::class)]
-        public readonly SequenceRunReader $runs,
         #[Hidden, FromContainer(ActorVisibility::class)]
         public readonly ActorVisibility $visibility,
         #[Hidden, FromContainer(ActorBatchLabelProvider::class)]
@@ -82,7 +81,7 @@ final class SequenceRunsPage extends ListPageLayout
             return SequenceRun::query()->whereKey([]);
         }
 
-        return $this->runs->runsOf($follower);
+        return FollowerRunQueryResolver::of($follower)->resolve();
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -135,7 +134,7 @@ final class SequenceRunsPage extends ListPageLayout
     private function followers(): array
     {
         if ($this->visibility->canReadAcrossOwners()) {
-            return $this->runs->followers();
+            return SequenceFollowerResolver::all()->resolve();
         }
 
         return [];

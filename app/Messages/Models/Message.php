@@ -325,30 +325,6 @@ final class Message extends JournalModel implements AuthoredModel
     }
 
     /**
-     * The newest messages of the inbox the reader saw from when it joined, newest first.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findNewestOf(MessageParticipant $reader, string $inboxId, int $limit): Collection
-    {
-        return self::query()->historyOf($reader, $inboxId)->limit($limit)->get();
-    }
-
-    /**
-     * The messages of the inbox the reader saw from when it joined that are numbered below the number, newest first.
-     *
-     * @return Collection<int, self>
-     */
-    public static function findBeforeOf(
-        MessageParticipant $reader,
-        string $inboxId,
-        int $number,
-        int $limit,
-    ): Collection {
-        return self::query()->historyOf($reader, $inboxId)->numberedBelow($number)->limit($limit)->get();
-    }
-
-    /**
      * The reader's unread messages in each of the inboxes, counted in one query; an inbox with none is left out.
      *
      * @param  list<string>  $inboxIds

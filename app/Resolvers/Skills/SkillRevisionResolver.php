@@ -18,7 +18,7 @@ use App\Support\Resolver\ModelResolver;
  *
  * @implements ResolvesRecordsContract<SkillRevision>
  */
-abstract class SkillRevisionResolver extends ModelResolver implements ResolvesRecordsContract
+class SkillRevisionResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use SkillRevisionResolverMakers<T>

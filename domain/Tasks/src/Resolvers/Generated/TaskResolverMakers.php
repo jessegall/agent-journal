@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of TaskResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type TaskRecordResult TaskResolver<Task>&RecordResolver<Task>
+ * @phpstan-type TaskOptionResult TaskResolver<Option<Task>>&OptionResolver<Task>
+ * @phpstan-type TaskCollectionResult TaskResolver<Collection<int, Task>>&CollectionResolver<Task>
+ * @phpstan-type TaskPaginatorResult TaskResolver<LengthAwarePaginator<int, Task>>&PaginatorResolver<Task>
+ */
+trait TaskResolverMakers
+{
+    /**
+     * @use ResolvesRecords<Task, TaskRecordResult, TaskOptionResult, TaskCollectionResult, TaskPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return TaskResolver<Task> & RecordResolver<Task>
+     */
+    public static function oneById(string $id): TaskResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return TaskResolver<Option<Task>> & OptionResolver<Task>
+     */
+    public static function optionalById(string $id): TaskResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return TaskResolver<Collection<int, Task>> & CollectionResolver<Task>
+     */
+    public static function manyById(string ...$ids): TaskResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): TaskResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Task>): mixed) | RecordScope<Task>  $scope
+     * @return TaskResolver<Task> & RecordResolver<Task>
+     */
+    public static function oneInScope(callable|RecordScope $scope): TaskResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Task>): mixed) | RecordScope<Task>  $scope
+     * @return TaskResolver<Option<Task>> & OptionResolver<Task>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): TaskResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Task>): mixed) | RecordScope<Task>  $scope
+     * @return TaskResolver<Collection<int, Task>> & CollectionResolver<Task>
+     */
+    public static function manyInScope(callable|RecordScope $scope): TaskResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<Task>): mixed) | RecordScope<Task>  $scope
+     * @return TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): TaskResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the Task records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<Task>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<Task>
+     */
+    public static function modelClass(): string
+    {
+        return Task::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(Task::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(Task::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Task>): Task  $read
+     * @return TaskResolver<Task>&RecordResolver<Task>
+     */
+    protected static function makeRecord(Closure $read): TaskResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends TaskResolver<Task>
+             *
+             * @implements RecordResolver<Task>
+             */
+            class($read) extends TaskResolver implements RecordResolver
+            {
+                final public function resolve(): Task
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Task>): Option<Task>  $read
+     * @return TaskResolver<Option<Task>>&OptionResolver<Task>
+     */
+    protected static function makeOption(Closure $read): TaskResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends TaskResolver<Option<Task>>
+             *
+             * @implements OptionResolver<Task>
+             */
+            class($read) extends TaskResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Task>): Collection<int, Task>  $read
+     * @return TaskResolver<Collection<int, Task>>&CollectionResolver<Task>
+     */
+    protected static function makeCollection(Closure $read): TaskResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends TaskResolver<Collection<int, Task>>
+             *
+             * @implements CollectionResolver<Task>
+             */
+            class($read) extends TaskResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<Task>): LengthAwarePaginator<int, Task>  $read
+     * @return TaskResolver<LengthAwarePaginator<int, Task>>&PaginatorResolver<Task>
+     */
+    protected static function makePaginator(Closure $read): TaskResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends TaskResolver<LengthAwarePaginator<int, Task>>
+             *
+             * @implements PaginatorResolver<Task>
+             */
+            class($read) extends TaskResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(Task::query());
+    }
+}

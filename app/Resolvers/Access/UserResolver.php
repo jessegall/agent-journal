@@ -24,7 +24,7 @@ use PhpOption\Option;
  *
  * @implements ResolvesRecordsContract<User>
  */
-abstract class UserResolver extends ModelResolver implements ResolvesRecordsContract
+class UserResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use UserResolverMakers<T>

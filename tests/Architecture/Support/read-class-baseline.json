@@ -25,7 +25,5 @@
     "Domain\\Questions\\Support\\QuestionSummaryReader",
     "Domain\\Reminders\\Http\\Support\\ReminderReader",
     "Domain\\Rules\\Support\\ActiveRuleReader",
-    "Domain\\Sequences\\Repositories\\Support\\SequenceRunReader",
-    "Domain\\Tasks\\Queries\\TaskGraphQuery",
-    "Domain\\Tasks\\Repositories\\Support\\TaskFinder"
+    "Domain\\Tasks\\Queries\\TaskGraphQuery"
 ]

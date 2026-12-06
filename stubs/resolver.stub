@@ -19,7 +19,7 @@ use {{ namespace }}\Generated\{{ model }}ResolverMakers;
  *
  * @implements ResolvesRecordsContract<{{ model }}>
  */
-abstract class {{ model }}Resolver extends ModelResolver implements ResolvesRecordsContract
+class {{ model }}Resolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use {{ model }}ResolverMakers<T>

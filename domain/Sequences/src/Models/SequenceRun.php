@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Sequences\Models;
 
 use App\Actors\ActorReference;
-use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\Numbered;
@@ -258,24 +257,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
         self::assertInstruction($instruction, $position);
 
         return $instruction;
-    }
-
-    /**
-     * The actors that follow runs, each once, for a caller that may read every owner's runs.
-     *
-     * @return list<ActorReference>
-     *
-     * @throws CrossOwnerReadRefused
-     */
-    public static function resolveFollowers(): array
-    {
-        $runs = self::query()
-            ->acrossOwners()
-            ->onePerFollower()
-            ->limit(self::FOLLOWER_LIMIT)
-            ->get();
-
-        return array_values($runs->map(fn (self $run) => $run->owningActor())->all());
     }
 
     /**

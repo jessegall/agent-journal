@@ -29,7 +29,7 @@ use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Repositories\Support\TaskFinder;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\StartNamedTask;
@@ -109,7 +109,7 @@ final class StartTaskTest extends TestCase
         $this->tasks->assertStarted('Owned work', holderName: 'First')->withTask('Owned work', fn (TestTask $task) => $task
             ->assertRunCount(1));
 
-        $work = new TaskWorkStart($this->app->make(TaskFinder::class)->get($start->taskId));
+        $work = new TaskWorkStart(TaskResolver::oneById($start->taskId)->resolve());
         $working = $this->app->make(StateBuilder::class)->make($work);
         $this->journal->stateOn('First', $working, fn (StateHandle $state) => $state->steps(
             [],

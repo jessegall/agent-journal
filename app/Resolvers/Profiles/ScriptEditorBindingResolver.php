@@ -18,7 +18,7 @@ use App\Support\Resolver\ModelResolver;
  *
  * @implements ResolvesRecordsContract<ScriptEditorBinding>
  */
-abstract class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecordsContract
+class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use ScriptEditorBindingResolverMakers<T>

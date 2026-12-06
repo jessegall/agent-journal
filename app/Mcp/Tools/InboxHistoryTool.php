@@ -11,9 +11,10 @@ use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\McpReadContinuationCodec;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Contracts\MessageParticipant;
-use App\Messages\InboxHistoryService;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\ShownMessage;
+use App\Resolvers\Messages\MessageResolver;
+use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -36,7 +37,6 @@ final class InboxHistoryTool extends JournalReadTool
         private readonly CurrentActor $actors,
         private readonly McpReadContinuationCodec $continuations,
         private readonly MessageParticipants $participants,
-        private readonly InboxHistoryService $history,
     ) {}
 
     public function schema(JsonSchema $schema): array
@@ -96,10 +96,17 @@ final class InboxHistoryTool extends JournalReadTool
      */
     private function messages(array $filters, MessageParticipant $reader): array
     {
-        if ($filters['before_number'] === null) {
-            return $this->history->newest($reader, $filters['inbox_id'], $filters['limit']);
-        }
+        $inboxId = $filters['inbox_id'];
+        $limit = $filters['limit'];
+        $beforeNumber = $filters['before_number'];
 
-        return $this->history->before($reader, $filters['inbox_id'], $filters['before_number'], $filters['limit']);
+        $history = $beforeNumber === null
+            ? MessageResolver::withScope(fn (JournalBuilder $query) => $query->historyOf($reader, $inboxId)->limit($limit))
+            : MessageResolver::withScope(fn (JournalBuilder $query) => $query
+                ->historyOf($reader, $inboxId)
+                ->numberedBelow($beforeNumber)
+                ->limit($limit));
+
+        return array_values($history->many()->resolve()->map(ShownMessage::of(...))->all());
     }
 }

@@ -18,7 +18,7 @@ use App\Support\Resolver\ModelResolver;
  *
  * @implements ResolvesRecordsContract<DisabledSkill>
  */
-abstract class DisabledSkillResolver extends ModelResolver implements ResolvesRecordsContract
+class DisabledSkillResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use DisabledSkillResolverMakers<T>

@@ -6,22 +6,23 @@ namespace App\Messages\Commands\NotifyParentOfStop;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
-use App\Actors\DefaultInboxes;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use Generator;
 
 final readonly class NotifyParentOfStopHandler implements CommandHandler
 {
-    public function __construct(private AgentTextRendererContract $texts, private DefaultInboxes $inboxes) {}
+    public function __construct(private AgentTextRendererContract $texts) {}
 
     /**
      * @return Generator<int, SendMessageCommand, string, string>
      */
     public function handle(NotifyParentOfStopCommand $command): Generator
     {
-        $inboxId = $this->inboxes->idOf(ActorReference::forAgent($command->parentAgentId));
+        $parent = ActorReference::forAgent($command->parentAgentId);
+        $inboxId = DefaultInboxHolderResolver::forActor($parent)->resolve()->defaultInboxId();
 
         $values = [
             'agent' => $command->childAgentId,

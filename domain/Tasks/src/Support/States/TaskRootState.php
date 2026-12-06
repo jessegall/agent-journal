@@ -15,7 +15,7 @@ use Domain\Tasks\Events\StartWaitRecorded;
 use Domain\Tasks\Events\TaskFocusChanged;
 use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Events\TaskWorkAccepted;
-use Domain\Tasks\Repositories\Support\TaskFinder;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Generator;
@@ -26,7 +26,6 @@ final class TaskRootState extends SessionRootState
     public function __construct(
         SessionStart $start,
         private readonly StateBuilder $states,
-        private readonly TaskFinder $tasks,
     ) {
         parent::__construct($start);
     }
@@ -60,7 +59,7 @@ final class TaskRootState extends SessionRootState
 
     private function workOn(string $taskId): WorkOnTasksState
     {
-        $task = $this->tasks->get($taskId);
+        $task = TaskResolver::oneById($taskId)->resolve();
 
         return $this->states->makeAs(WorkOnTasksState::class, new TaskWorkStart($task));
     }

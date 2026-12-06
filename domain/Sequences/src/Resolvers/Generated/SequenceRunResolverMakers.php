@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Resolvers\Generated;
+
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of SequenceRunResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type SequenceRunRecordResult SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun>
+ * @phpstan-type SequenceRunOptionResult SequenceRunResolver<Option<SequenceRun>>&OptionResolver<SequenceRun>
+ * @phpstan-type SequenceRunCollectionResult SequenceRunResolver<Collection<int, SequenceRun>>&CollectionResolver<SequenceRun>
+ * @phpstan-type SequenceRunPaginatorResult SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>>&PaginatorResolver<SequenceRun>
+ */
+trait SequenceRunResolverMakers
+{
+    /**
+     * @use ResolvesRecords<SequenceRun, SequenceRunRecordResult, SequenceRunOptionResult, SequenceRunCollectionResult, SequenceRunPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>
+     */
+    public static function oneById(string $id): SequenceRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>
+     */
+    public static function optionalById(string $id): SequenceRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>
+     */
+    public static function manyById(string ...$ids): SequenceRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): SequenceRunResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SequenceRun>): mixed) | RecordScope<SequenceRun>  $scope
+     * @return SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>
+     */
+    public static function oneInScope(callable|RecordScope $scope): SequenceRunResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SequenceRun>): mixed) | RecordScope<SequenceRun>  $scope
+     * @return SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): SequenceRunResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SequenceRun>): mixed) | RecordScope<SequenceRun>  $scope
+     * @return SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>
+     */
+    public static function manyInScope(callable|RecordScope $scope): SequenceRunResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<SequenceRun>): mixed) | RecordScope<SequenceRun>  $scope
+     * @return SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): SequenceRunResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the SequenceRun records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<SequenceRun>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<SequenceRun>
+     */
+    public static function modelClass(): string
+    {
+        return SequenceRun::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(SequenceRun::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(SequenceRun::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SequenceRun>): SequenceRun  $read
+     * @return SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun>
+     */
+    protected static function makeRecord(Closure $read): SequenceRunResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends SequenceRunResolver<SequenceRun>
+             *
+             * @implements RecordResolver<SequenceRun>
+             */
+            class($read) extends SequenceRunResolver implements RecordResolver
+            {
+                final public function resolve(): SequenceRun
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SequenceRun>): Option<SequenceRun>  $read
+     * @return SequenceRunResolver<Option<SequenceRun>>&OptionResolver<SequenceRun>
+     */
+    protected static function makeOption(Closure $read): SequenceRunResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends SequenceRunResolver<Option<SequenceRun>>
+             *
+             * @implements OptionResolver<SequenceRun>
+             */
+            class($read) extends SequenceRunResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SequenceRun>): Collection<int, SequenceRun>  $read
+     * @return SequenceRunResolver<Collection<int, SequenceRun>>&CollectionResolver<SequenceRun>
+     */
+    protected static function makeCollection(Closure $read): SequenceRunResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends SequenceRunResolver<Collection<int, SequenceRun>>
+             *
+             * @implements CollectionResolver<SequenceRun>
+             */
+            class($read) extends SequenceRunResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<SequenceRun>): LengthAwarePaginator<int, SequenceRun>  $read
+     * @return SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>>&PaginatorResolver<SequenceRun>
+     */
+    protected static function makePaginator(Closure $read): SequenceRunResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>>
+             *
+             * @implements PaginatorResolver<SequenceRun>
+             */
+            class($read) extends SequenceRunResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(SequenceRun::query());
+    }
+}

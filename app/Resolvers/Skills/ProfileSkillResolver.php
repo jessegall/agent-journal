@@ -18,7 +18,7 @@ use App\Support\Resolver\ModelResolver;
  *
  * @implements ResolvesRecordsContract<ProfileSkill>
  */
-abstract class ProfileSkillResolver extends ModelResolver implements ResolvesRecordsContract
+class ProfileSkillResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use ProfileSkillResolverMakers<T>

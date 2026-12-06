@@ -18,7 +18,7 @@ use App\Support\Resolver\ModelResolver;
  *
  * @implements ResolvesRecordsContract<ProfileDraftEdit>
  */
-abstract class ProfileDraftEditResolver extends ModelResolver implements ResolvesRecordsContract
+class ProfileDraftEditResolver extends ModelResolver implements ResolvesRecordsContract
 {
     /**
      * @use ProfileDraftEditResolverMakers<T>
