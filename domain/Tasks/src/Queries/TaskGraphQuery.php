@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Queries;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskGraphQuery as TaskGraphResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskGraph;
@@ -27,15 +28,19 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
         private TaskVisibility $visibility,
         private TaskWaitGuard $rules,
         private TaskGraphVersion $version,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+        #[Resolver]
+        private TaskWaitResolver $taskWaitResolver,
     ) {}
 
     public function graphOf(string $planId, array $ids, string $selectedId, string $returnAddress): TaskGraph
     {
         $this->visibility->requireAllVisible($ids);
 
-        $tasks = TaskResolver::forIds($ids)->resolve();
+        $tasks = $this->taskResolver->forIds($ids)->resolve();
 
-        $waits = TaskWaitResolver::within($ids)->resolve();
+        $waits = $this->taskWaitResolver->within($ids)->resolve();
 
         $edges = array_map(fn (TaskWait $wait) => self::edgeOf($wait, $tasks), $waits);
 

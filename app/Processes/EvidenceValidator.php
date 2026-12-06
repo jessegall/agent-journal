@@ -22,6 +22,7 @@ use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Enums\Outcome;
 use App\Shell\Models\RuleRevision;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The one boundary between a run and a result: a normal run with its own exit, a complete verified capture, a reader
@@ -30,7 +31,11 @@ use App\Shell\Models\RuleRevision;
  */
 final readonly class EvidenceValidator
 {
-    public function __construct(private ManifestCheck $manifests) {}
+    public function __construct(
+        private ManifestCheck $manifests,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     public function validate(
         SegmentRun $segment,
@@ -38,7 +43,7 @@ final readonly class EvidenceValidator
         ReaderCheckpoint $consumed,
         VerificationContract $contract,
     ): OutputValidation {
-        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
 
         $problems = [
             ...$this->runProblems($run, $segment),
@@ -64,7 +69,7 @@ final readonly class EvidenceValidator
     public function verify(OutputAssessment $result): VerifiedOutput
     {
         $segment = SegmentRun::query()->findOrFail($result->segment_run_id);
-        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
 
         if (! $result->isValid() || $this->runProblems($run, $segment) !== []) {
             throw EvidenceRefused::notValid($result->id);

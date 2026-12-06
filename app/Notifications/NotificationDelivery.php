@@ -14,6 +14,7 @@ use App\Notifications\Models\NotificationOccurrence;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Records one occurrence and one receipt for each distinct recipient, inside the caller's transaction. A replay of
@@ -22,7 +23,11 @@ use App\Resolvers\Notifications\NotificationScopeResolver;
  */
 final readonly class NotificationDelivery implements NotificationDeliveryContract
 {
-    public function __construct(private NotificationScopes $scopes) {}
+    public function __construct(
+        private NotificationScopes $scopes,
+        #[Resolver]
+        private NotificationScopeResolver $notificationScopeResolver,
+    ) {}
 
     /**
      * @param  list<ActorReference>  $recipients
@@ -41,7 +46,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 
         foreach ($this->inLockOrder($recipients) as [$key, $recipient]) {
             NotificationScope::create($key, $recipient);
-            $scope = NotificationScopeResolver::lockedFor($key, $recipient)->resolve();
+            $scope = $this->notificationScopeResolver->lockedFor($key, $recipient)->resolve();
             $receipt = NotificationReceipt::create($occurrence, $scope);
 
             if ($receipt->isNew()) {

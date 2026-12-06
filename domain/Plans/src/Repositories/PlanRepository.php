@@ -13,6 +13,7 @@ use App\States\Contracts\Work\CurrentState;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use App\Support\NumberedPage;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
 use Domain\Plans\Dtos\AssignedPlanFilters;
 use Domain\Plans\Dtos\AssignedPlanList;
@@ -48,6 +49,10 @@ final readonly class PlanRepository implements PlanResolverContract
         private AssigneeRepository $assignees,
         private AssignmentTransaction $transaction,
         private CurrentState $states,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     public function list(PlanFilters $filters): PlanList
@@ -192,7 +197,7 @@ final readonly class PlanRepository implements PlanResolverContract
      */
     private function cardsOf(EloquentCollection $plans, Option $focused): array
     {
-        $currentPhaseOf = PhaseResolver::currentNumbersOf(array_values(array_map(strval(...), $plans->modelKeys())))->resolve();
+        $currentPhaseOf = $this->phaseResolver->currentNumbersOf(array_values(array_map(strval(...), $plans->modelKeys())))->resolve();
 
         $holders = $this->assignees->holdersOfRecords(
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
@@ -221,7 +226,7 @@ final readonly class PlanRepository implements PlanResolverContract
 
         $planPhases = $plan->phases()->get();
 
-        $taskIdsByPhase = PhaseTaskResolver::taskIdsByPhase(
+        $taskIdsByPhase = $this->phaseTaskResolver->taskIdsByPhase(
             array_values(array_map(strval(...), $planPhases->modelKeys())),
         )->resolve();
 

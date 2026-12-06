@@ -14,6 +14,7 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -33,6 +34,10 @@ final readonly class NotificationService implements NotificationServiceContract
         private NotificationReceiptService $receipts,
         private NotificationScopes $scopes,
         private ResultFrames $replies,
+        #[Resolver]
+        private NotificationScopeResolver $notificationScopeResolver,
+        #[Resolver]
+        private NotificationReceiptResolver $notificationReceiptResolver,
     ) {}
 
     public function deliver(
@@ -60,13 +65,13 @@ final readonly class NotificationService implements NotificationServiceContract
 
     public function cancelTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int
     {
-        $scope = NotificationScopeResolver::for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve();
+        $scope = $this->notificationScopeResolver->for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve();
 
         if ($scope->isEmpty()) {
             return 0;
         }
 
-        $receipts = NotificationReceiptResolver::visibleWithTargetIn($scope->get()->id, $targetType, $ids, $limit)->resolve();
+        $receipts = $this->notificationReceiptResolver->visibleWithTargetIn($scope->get()->id, $targetType, $ids, $limit)->resolve();
         $at = CarbonImmutable::now();
 
         foreach ($receipts as $receipt) {
@@ -94,8 +99,8 @@ final readonly class NotificationService implements NotificationServiceContract
      */
     private function receiptsOf(NotificationTarget $target, ActorReference $recipient): array
     {
-        return NotificationScopeResolver::for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve()
-            ->map(fn (NotificationScope $scope) => array_values(NotificationReceiptResolver::allForTarget(
+        return $this->notificationScopeResolver->for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve()
+            ->map(fn (NotificationScope $scope) => array_values($this->notificationReceiptResolver->allForTarget(
                 $scope->id,
                 $target->key,
                 $target->id,

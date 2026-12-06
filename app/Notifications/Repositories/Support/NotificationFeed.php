@@ -17,6 +17,7 @@ use App\Notifications\NotificationScopes;
 use App\Notifications\NotificationTargetRegistry;
 use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -31,6 +32,10 @@ final readonly class NotificationFeed
     public function __construct(
         private NotificationScopes $scopes,
         private NotificationTargetRegistry $targets,
+        #[Resolver]
+        private NotificationScopeResolver $notificationScopeResolver,
+        #[Resolver]
+        private NotificationReceiptResolver $notificationReceiptResolver,
     ) {}
 
     /**
@@ -38,7 +43,7 @@ final readonly class NotificationFeed
      */
     public function page(ActorReference $actor, string|null $cursor): NotificationPage
     {
-        return NotificationScopeResolver::for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        return $this->notificationScopeResolver->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->map(fn (NotificationScope $scope) => $this->pageOf($scope, $cursor))
             ->getOrCall(fn () => NotificationPage::from([
                 'through' => null,
@@ -55,7 +60,7 @@ final readonly class NotificationFeed
         $scopeResource = $scope->asResource();
 
         $before = $this->before($cursor, $scope);
-        $examined = array_values(NotificationReceiptResolver::visibleInScope($scope->id, $before, NotificationPage::SIZE + 1)->many()->resolve()->all());
+        $examined = array_values($this->notificationReceiptResolver->visibleInScope($scope->id, $before, NotificationPage::SIZE + 1)->many()->resolve()->all());
         $receipts = array_slice($examined, 0, NotificationPage::SIZE);
         $last = end($receipts);
         $hasOlder = count($examined) > NotificationPage::SIZE && $last !== false;

@@ -10,6 +10,7 @@ use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Exceptions\MessageMissing;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Models\MessagePin;
 
 /**
@@ -20,6 +21,8 @@ final readonly class MessagePinReader
 {
     public function __construct(
         private CurrentActor $actors,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     /**
@@ -57,7 +60,7 @@ final readonly class MessagePinReader
     {
         $message = Message::query()->inInbox($inboxId)->whereKey($messageId)->first();
 
-        if ($message === null || ! InboxMemberResolver::isAttached($inboxId, $this->actors->actor())->resolve()) {
+        if ($message === null || ! $this->inboxMemberResolver->isAttached($inboxId, $this->actors->actor())->resolve()) {
             throw MessageMissing::forId($messageId);
         }
 

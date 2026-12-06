@@ -8,6 +8,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\NotificationsInvalidated;
 use App\Messages\Events\NotificationsChanged;
 use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -17,11 +18,15 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class BroadcastNotificationChanges implements Listener
 {
-    public function __construct(private Dispatcher $events) {}
+    public function __construct(
+        private Dispatcher $events,
+        #[Resolver]
+        private NotificationScopeResolver $notificationScopeResolver,
+    ) {}
 
     public function handle(NotificationsChanged $fact): void
     {
-        NotificationScopeResolver::userOf($fact->scopeId)->resolve()->forAll(
+        $this->notificationScopeResolver->userOf($fact->scopeId)->resolve()->forAll(
             fn (string $userId) => $this->events->dispatch(new NotificationsInvalidated([$userId])),
         );
     }

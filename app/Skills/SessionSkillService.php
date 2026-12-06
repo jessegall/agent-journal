@@ -17,6 +17,7 @@ use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Hands a session its skills at every start of a run: the skills its profile and context select from the newest ready
@@ -30,6 +31,8 @@ final readonly class SessionSkillService
         private SkillRepository $skills,
         private SkillSelection $selection,
         private DriverService $drivers,
+        #[Resolver]
+        private SkillGenerationResolver $skillGenerationResolver,
     ) {}
 
     /**
@@ -40,7 +43,7 @@ final readonly class SessionSkillService
     {
         $folder = FilePath::in(RootFolder::SessionSkills, $session->id);
         $this->files->makeFolder($folder, Permissions::Shared);
-        $ready = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
+        $ready = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         if ($ready->isEmpty()) {
             return $folder;
@@ -55,7 +58,7 @@ final readonly class SessionSkillService
 
     public function handToTerminal(AgentSession $session): SessionSkillFiles
     {
-        $ready = SkillGenerationResolver::withScope(new ReadyGenerationScope())->optional()->resolve();
+        $ready = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         if ($ready->isEmpty()) {
             return SessionSkillFiles::none();

@@ -23,6 +23,7 @@ use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 use App\Settings\StoredSettings;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Storage\SettingsDocument;
 
 /**
@@ -40,6 +41,8 @@ final readonly class SettingsWriter
         private SettingCodec $codec,
         private SettingsRepository $resolver,
         private ResultFrames $replies,
+        #[Resolver]
+        private SettingsRecordResolver $settingsRecordResolver,
     ) {}
 
     /**
@@ -160,7 +163,7 @@ final readonly class SettingsWriter
     {
         $this->transaction->assertRunning(new SettingsRecord()->getConnection());
         SettingsRecord::create($owner);
-        $record = SettingsRecordResolver::lockedForOwner($owner)->resolve();
+        $record = $this->settingsRecordResolver->lockedForOwner($owner)->resolve();
 
         if ($record->revision !== $expectedRevision) {
             throw SettingsConflict::for($owner, $key, $expectedRevision, $record->revision);

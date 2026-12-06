@@ -16,6 +16,7 @@ use App\Shell\ReceiptCallers;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\CommandRegistry;
+use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 use Throwable;
 
@@ -31,6 +32,8 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
         private ReceiptCallers $callers,
         private CommandRegistry $registry,
         private StackTransactionRunner $transaction,
+        #[Resolver]
+        private ShellReceiptResolver $shellReceiptResolver,
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -47,7 +50,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
         $code = RefusalCode::of($failure);
         $caller = $this->callers->forCommand($call->name(), $call->actor());
         $recovery = $failure instanceof RefusalRecovery ? $failure->recovery() : null;
-        $taken = ShellReceiptResolver::lockedFor($caller, $call->command()::class, $key)->resolve();
+        $taken = $this->shellReceiptResolver->lockedFor($caller, $call->command()::class, $key)->resolve();
 
         if ($taken !== null) {
             $taken->refuse($code, $failure->getMessage(), $recovery);

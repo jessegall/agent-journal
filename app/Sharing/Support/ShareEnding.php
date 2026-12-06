@@ -13,6 +13,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Ends a locked share once, revoked by the owner or expired by the system: its token can no longer be read back, a
@@ -21,6 +22,8 @@ use App\Sharing\Models\ShareGatewayOperation;
  */
 final readonly class ShareEnding
 {
+    public function __construct(#[Resolver] private ShareResolver $shareResolver) {}
+
     /**
      * Revokes a live share or dismisses a proposal; returns whether anything changed.
      */
@@ -64,7 +67,7 @@ final readonly class ShareEnding
 
         $configurationId = $share->share_gateway_configuration_id;
 
-        if ($wasLive && $configurationId !== null && ! ShareResolver::hasAnyLiveOn($configurationId)->resolve()) {
+        if ($wasLive && $configurationId !== null && ! $this->shareResolver->hasAnyLiveOn($configurationId)->resolve()) {
             $configuration = ShareGatewayConfiguration::query()->findOrFail($share->share_gateway_configuration_id);
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }

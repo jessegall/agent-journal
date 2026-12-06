@@ -24,6 +24,7 @@ use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Exceptions\SupervisorInsideTransaction;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
 
@@ -41,6 +42,8 @@ final class SharingSupervisor
         private readonly ShareGatewayRegistry $gateways,
         private readonly LoggerInterface $log,
         private readonly Transaction $transaction,
+        #[Resolver]
+        private readonly ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
     ) {
         $this->runId = Str::ulid()->toBase32();
     }
@@ -89,7 +92,7 @@ final class SharingSupervisor
      */
     public function checkHealth(): void
     {
-        foreach (array_values(ShareGatewayEndpointResolver::openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
+        foreach (array_values($this->shareGatewayEndpointResolver->openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
             $this->assertNoTransaction();
             $healthy = $this->gateways->healthOf($endpoint)->isHealthy();
 
@@ -129,7 +132,7 @@ final class SharingSupervisor
      */
     public function stopAll(): void
     {
-        foreach (array_values(ShareGatewayEndpointResolver::openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
+        foreach (array_values($this->shareGatewayEndpointResolver->openOfRun($this->runId)->many()->resolve()->all()) as $endpoint) {
             $this->gateways->get($endpoint->gatewayKey())->close($endpoint->toGatewayEndpoint);
         }
     }

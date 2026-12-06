@@ -9,6 +9,7 @@ use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
 use App\Resolvers\Http\RequestLogEntryResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -21,8 +22,12 @@ final readonly class RequestLogPages
      */
     public const int PAGE_LIMIT = 50;
 
-    public function __construct(#[Config('journal.request_log.limit')]
-        private int $limit) {}
+    public function __construct(
+        #[Config('journal.request_log.limit')]
+        private int $limit,
+        #[Resolver]
+        private RequestLogEntryResolver $requestLogEntryResolver,
+    ) {}
 
     public function __invoke(RequestLogPageInput $input): RequestLogPageData
     {
@@ -36,14 +41,14 @@ final readonly class RequestLogPages
 
     private function page(RequestLogFilter $filter, string|null $beforeId): RequestLogPageData
     {
-        $entries = array_values(RequestLogEntryResolver::page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->all());
+        $entries = array_values($this->requestLogEntryResolver->page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->all());
         $page = array_slice($entries, 0, self::PAGE_LIMIT);
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
 
         return RequestLogPageData::from([
             'items' => $page,
-            'total' => RequestLogEntryResolver::countAll()->resolve(),
-            'matching' => RequestLogEntryResolver::countMatching($filter)->resolve(),
+            'total' => $this->requestLogEntryResolver->countAll()->resolve(),
+            'matching' => $this->requestLogEntryResolver->countMatching($filter)->resolve(),
             'limit' => $this->limit,
             'slowMs' => RequestLogFilter::SLOW_MS,
             'nextBeforeId' => $this->nextBeforeId($hasOlder, $page),

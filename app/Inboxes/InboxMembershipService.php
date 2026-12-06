@@ -14,6 +14,7 @@ use App\Inboxes\Models\InboxMemberSet;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
 
@@ -27,6 +28,12 @@ final readonly class InboxMembershipService
         private ActorBatchLabelProvider $labels,
         private InboxRepository $inboxes,
         private ServerClock $clock,
+        #[Resolver]
+        private InboxMemberSetResolver $inboxMemberSetResolver,
+        #[Resolver(lock: true)]
+        private InboxResolver $inboxResolver,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     /**
@@ -36,10 +43,10 @@ final readonly class InboxMembershipService
     public function open(InboxMembers $members, string|null $title): Inbox
     {
         $key = $members->key();
-        $address = InboxMemberSetResolver::all($key)->locked()->optional()->resolve()->getOrElse(null);
+        $address = $this->inboxMemberSetResolver->all($key)->locked()->optional()->resolve()->getOrElse(null);
 
         if ($address !== null) {
-            return InboxResolver::byId($address->inbox_id)->locked()->one()->resolve();
+            return $this->inboxResolver->byId($address->inbox_id)->one()->resolve();
         }
 
         $existing = $this->inboxes->oldestWithExactly($members);
@@ -61,13 +68,13 @@ final readonly class InboxMembershipService
      */
     public function changeMembers(string $inboxId, Closure $change): void
     {
-        $inbox = InboxResolver::byId($inboxId)->locked()->one()->resolve();
-        $address = InboxMemberSetResolver::forInbox($inbox->id)->optional()->resolve();
+        $inbox = $this->inboxResolver->byId($inboxId)->one()->resolve();
+        $address = $this->inboxMemberSetResolver->forInbox($inbox->id)->optional()->resolve();
         $address->forAll(static fn (InboxMemberSet $set) => $set->detach());
 
         $change();
 
-        $actors = InboxMemberResolver::activeActorsOf($inbox->id)->resolve();
+        $actors = $this->inboxMemberResolver->activeActorsOf($inbox->id)->resolve();
 
         if ($actors === []) {
             return;
@@ -75,7 +82,7 @@ final readonly class InboxMembershipService
 
         $key = InboxMembers::of($actors)->key();
 
-        if (! InboxMemberSetResolver::isHeld($key)->resolve()) {
+        if (! $this->inboxMemberSetResolver->isHeld($key)->resolve()) {
             InboxMemberSet::create($key, $inbox);
         }
     }

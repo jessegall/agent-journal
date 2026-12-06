@@ -11,6 +11,7 @@ use App\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * What a reader's profile says about the work of a message it read: the explicit choice of the profile revision its
@@ -24,6 +25,15 @@ final class ReaderWorkProfiles
      */
     private array $actions = [];
 
+    public function __construct(
+        #[Resolver]
+        private readonly AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private readonly ProfileResolver $profileResolver,
+        #[Resolver]
+        private readonly ProfileRevisionResolver $profileRevisionResolver,
+    ) {}
+
     public function actionFor(ActorReference $reader): ReaderAction
     {
         return $this->actions[$reader->text()] ??= $this->readActionFor($reader);
@@ -35,15 +45,15 @@ final class ReaderWorkProfiles
             return ReaderAction::Observe;
         }
 
-        $session = AgentSessionResolver::liveOf($reader->id)->optional()->resolve()->getOrElse(null) ?? AgentSessionResolver::latestOf($reader->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->liveOf($reader->id)->optional()->resolve()->getOrElse(null) ?? $this->agentSessionResolver->latestOf($reader->id)->optional()->resolve()->getOrElse(null);
 
         if ($session === null) {
             return ReaderAction::Participate;
         }
 
-        $profile = ProfileResolver::byKey($session->profile_key)->one()->resolve();
+        $profile = $this->profileResolver->byKey($session->profile_key)->one()->resolve();
 
-        return ProfileRevisionResolver::numbered($profile, $session->profile_revision)->resolve()->message_work
+        return $this->profileRevisionResolver->numbered($profile, $session->profile_revision)->resolve()->message_work
             ?? ReaderAction::Participate;
     }
 }

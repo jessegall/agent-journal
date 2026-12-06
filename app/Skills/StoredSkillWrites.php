@@ -17,6 +17,7 @@ use App\Skills\Exceptions\SkillRequestReused;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRequest;
 use App\Skills\Models\SkillRevision;
+use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
 /**
@@ -31,6 +32,12 @@ final readonly class StoredSkillWrites
         private CurrentActor $actors,
         private ConditionTree $conditions,
         private CanonicalRenderer $renderer,
+        #[Resolver]
+        private SkillRequestResolver $skillRequestResolver,
+        #[Resolver]
+        private SkillRevisionResolver $skillRevisionResolver,
+        #[Resolver]
+        private SkillResolver $skillResolver,
     ) {}
 
     public function author(): ActorReference
@@ -48,11 +55,11 @@ final readonly class StoredSkillWrites
     public function once(string $requestId, string $inputDigest, Closure $write): SkillRevisionResult
     {
         $author = $this->author();
-        $earlier = SkillRequestResolver::earlier($author, $requestId)->optional()->resolve()->getOrElse(null);
+        $earlier = $this->skillRequestResolver->earlier($author, $requestId)->optional()->resolve()->getOrElse(null);
 
         if ($earlier !== null) {
             if ($earlier->hasInputDigest($inputDigest)) {
-                $earlierRevision = SkillRevisionResolver::oneById($earlier->skill_revision_id)->resolve();
+                $earlierRevision = $this->skillRevisionResolver->oneById($earlier->skill_revision_id)->resolve();
 
                 return $this->resultOf($earlierRevision, $requestId);
             }
@@ -77,7 +84,7 @@ final readonly class StoredSkillWrites
         string|null $sourceKey = null,
         string|null $sourceDigest = null,
     ): SkillRevision {
-        $number = SkillRevisionResolver::nextRevisionOf($skill)->resolve();
+        $number = $this->skillRevisionResolver->nextRevisionOf($skill)->resolve();
         $revision = SkillRevision::create($skill, $draft, $condition, $author, $sourceKey, $sourceDigest, $number);
         $skill->makeCurrent($revision);
 
@@ -118,7 +125,7 @@ final readonly class StoredSkillWrites
     {
         $revisionResource = $revision->asResource();
 
-        $skill = SkillResolver::oneById($revisionResource->skillId)->resolve();
+        $skill = $this->skillResolver->oneById($revisionResource->skillId)->resolve();
         $skillResource = $skill->asResource();
 
         return new SkillRevisionResult(

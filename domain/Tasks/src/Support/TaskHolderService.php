@@ -14,6 +14,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Data\RecordIdentity;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use PhpOption\None;
@@ -30,6 +31,10 @@ final readonly class TaskHolderService
         private AssignmentStorage $store,
         private AgentLockService $agents,
         private AssignmentRelease $release,
+        #[Resolver]
+        private AssignmentRecordResolver $assignmentRecordResolver,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     /**
@@ -62,7 +67,7 @@ final readonly class TaskHolderService
     public function holdersOf(array $tasks): array
     {
         $taskIds = array_map(fn (Task $task) => $task->id, $tasks);
-        $assignments = array_values(AssignmentRecordResolver::forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
+        $assignments = array_values($this->assignmentRecordResolver->forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
         $holders = [];
 
         foreach ($assignments as $assignment) {
@@ -97,7 +102,7 @@ final readonly class TaskHolderService
             return false;
         }
 
-        return InboxMemberResolver::activeOf($held->holder()->id, $actor)->optional()->resolve()->isDefined();
+        return $this->inboxMemberResolver->activeOf($held->holder()->id, $actor)->optional()->resolve()->isDefined();
     }
 
     /**

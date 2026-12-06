@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GitRelayRefused;
@@ -25,7 +26,11 @@ final readonly class GithubCloneRelay
      */
     private const int BODY_LIMIT = 8 * 1024 * 1024;
 
-    public function __construct(private GithubRepositories $repositories) {}
+    public function __construct(
+        private GithubRepositories $repositories,
+        #[Resolver]
+        private GithubImportResolver $githubImportResolver,
+    ) {}
 
     /**
      * @throws GitRelayRefused
@@ -80,7 +85,7 @@ final readonly class GithubCloneRelay
     private function cloningImport(Request $request, string $importId): GithubImport
     {
         $digest = hash('sha256', (string) $request->bearerToken());
-        $import = GithubImportResolver::cloningByDigest($digest)->optional()->resolve()->getOrElse(null);
+        $import = $this->githubImportResolver->cloningByDigest($digest)->optional()->resolve()->getOrElse(null);
 
         if ($import === null || $import->id !== $importId) {
             throw GitRelayRefused::notCloning();

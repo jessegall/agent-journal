@@ -28,6 +28,7 @@ use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\States\StackTransaction;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Dtos\TimingVerdict;
@@ -49,6 +50,8 @@ final readonly class EvidenceRuns
         private VerificationTiming $timing,
         private AgentTextRenderer $texts,
         private StackTransaction $transaction,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
     ) {}
 
     /**
@@ -103,7 +106,7 @@ final readonly class EvidenceRuns
         $permit->assertUsable($runner, $requestId, $this->digestOf($classification));
 
         if ($permit->wasStartedBy($requestId)) {
-            return ProcessRunResolver::forAnyActor($permit->process_run_id)->one()->resolve();
+            return $this->processRunResolver->forAnyActor($permit->process_run_id)->one()->resolve();
         }
 
         $this->checkedClassification(

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Repositories;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitRepository as TaskWaitResolverContract;
@@ -28,17 +29,21 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     public function __construct(
         private CurrentActor $actors,
         private TaskVisibility $visibility,
+        #[Resolver]
+        private TaskWaitResolver $taskWaitResolver,
+        #[Resolver]
+        private TaskResolver $taskResolver,
     ) {}
 
     public function waitsOf(string $taskId): TaskWaitRelationships
     {
         $this->visibility->requireVisible($taskId);
-        $waits = TaskWaitResolver::waitsOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
-        $holds = TaskWaitResolver::holdersOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
+        $waits = $this->taskWaitResolver->waitsOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
+        $holds = $this->taskWaitResolver->holdersOf($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
 
         $others = $this->relatedTasks($waits, $holds);
 
-        $self = TaskResolver::forId($taskId)->one()->resolve();
+        $self = $this->taskResolver->forId($taskId)->one()->resolve();
 
         $waitsFor = self::prerequisiteLinks($waits, $others);
         $holdsUp = self::dependentLinks($holds, $others, $self);
@@ -53,16 +58,16 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     {
         $this->actors->actor();
 
-        return TaskWaitResolver::dependentIdsAmong($ids)->resolve();
+        return $this->taskWaitResolver->dependentIdsAmong($ids)->resolve();
     }
 
     public function readyAmong(array $ids): array
     {
         $this->actors->actor();
-        $waits = TaskWaitResolver::waitsOfTasks($ids)->many()->resolve();
+        $waits = $this->taskWaitResolver->waitsOfTasks($ids)->many()->resolve();
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
-        $prerequisites = TaskResolver::forIds($idsOfPrerequisites)->resolve();
+        $prerequisites = $this->taskResolver->forIds($idsOfPrerequisites)->resolve();
 
         $blocked = [];
 
@@ -136,7 +141,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         $dependents = array_map(strval(...), $holds->pluck('dependent_task_id')->all());
         $ids = array_values([...$prerequisites, ...$dependents]);
 
-        return TaskResolver::forIds($ids)->resolve();
+        return $this->taskResolver->forIds($ids)->resolve();
     }
 
     /**

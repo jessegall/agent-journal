@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Http\Requests\CreateTaskRequest;
 use Domain\Tasks\Http\Resolvers\TaskProjectResolver;
@@ -19,6 +20,8 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class CreateTaskPageController
 {
+    public function __construct(#[Resolver] private TaskResolver $taskResolver) {}
+
     #[DispatchesCommand(CreateTaskCommand::class)]
     public function __invoke(
         CreateTaskRequest $request,
@@ -36,6 +39,6 @@ final readonly class CreateTaskPageController
             $projectId,
         ));
 
-        return $redirect->to(route('tasks.task', ['task' => TaskResolver::numberOf($id)->resolve()], false), 303);
+        return $redirect->to(route('tasks.task', ['task' => $this->taskResolver->numberOf($id)->resolve()], false), 303);
     }
 }

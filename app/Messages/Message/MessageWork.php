@@ -9,6 +9,7 @@ use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Messages\MessageHandlingResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -17,7 +18,12 @@ use App\Support\Time\Contracts\ServerClock;
  */
 final readonly class MessageWork
 {
-    public function __construct(private MessageWorkAccess $access, private ServerClock $clock) {}
+    public function __construct(
+        private MessageWorkAccess $access,
+        private ServerClock $clock,
+        #[Resolver]
+        private MessageHandlingResolver $messageHandlingResolver,
+    ) {}
 
     /**
      * Whether the reader takes part in the message's work; a replay answers the saved grant and raises nothing more.
@@ -30,7 +36,7 @@ final readonly class MessageWork
             return false;
         }
 
-        if (MessageHandlingResolver::ofReader($message->id, $reader)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($this->messageHandlingResolver->ofReader($message->id, $reader)->optional()->resolve()->getOrElse(null) !== null) {
             return true;
         }
 

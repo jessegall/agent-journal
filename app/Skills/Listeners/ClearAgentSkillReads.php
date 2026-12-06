@@ -10,6 +10,7 @@ use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,6 +19,8 @@ use Illuminate\Support\Collection;
 final readonly class ClearAgentSkillReads implements Listener
 {
     private const int MOST_READS_AT_ONCE = 100;
+
+    public function __construct(#[Resolver] private SkillReadEntryResolver $skillReadEntryResolver) {}
 
     public function handle(ContextStarted $event): void
     {
@@ -42,7 +45,7 @@ final readonly class ClearAgentSkillReads implements Listener
      */
     private function firstReadsOf(string $agentId): Collection
     {
-        return SkillReadEntryResolver::withScope(fn (JournalBuilder $query) => $this->entriesOf($query, $agentId))
+        return $this->skillReadEntryResolver->withScope(fn (JournalBuilder $query) => $this->entriesOf($query, $agentId))
             ->many()
             ->resolve();
     }

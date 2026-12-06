@@ -22,6 +22,7 @@ use App\Sessions\Enums\StartUnavailableReason;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -39,7 +40,16 @@ final readonly class AccountList
 
     private const int ADD_FORM_ACCOUNTS = 100;
 
-    public function __construct(private DriverService $drivers, private FileService $files) {}
+    public function __construct(
+        private DriverService $drivers,
+        private FileService $files,
+        #[Resolver]
+        private SignInAttemptResolver $signInAttemptResolver,
+        #[Resolver]
+        private AccountResolver $accountResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     /**
      * Every account by label, for the Accounts page to page.
@@ -60,7 +70,7 @@ final readonly class AccountList
 
         return AccountListData::from([
             'records' => $this->recordsOf(array_values($accounts)),
-            'attempts' => array_values(SignInAttemptResolver::shown()->many()->resolve()->all()),
+            'attempts' => array_values($this->signInAttemptResolver->shown()->many()->resolve()->all()),
             'methods' => $this->drivers->containerDrivers(),
         ]);
     }
@@ -72,7 +82,7 @@ final readonly class AccountList
     public function startAccountOf(DriverKey $driver): Account|null
     {
         $signedIn = array_filter(
-            array_values(AccountResolver::listed()->many()->resolve()->all()),
+            array_values($this->accountResolver->listed()->many()->resolve()->all()),
             fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account),
         );
 
@@ -92,7 +102,7 @@ final readonly class AccountList
      */
     public function forStarts(): array
     {
-        $accounts = array_values(AccountResolver::listed()->many()->resolve()->all());
+        $accounts = array_values($this->accountResolver->listed()->many()->resolve()->all());
 
         $drivers = $this->drivers->containerDrivers();
 
@@ -129,8 +139,8 @@ final readonly class AccountList
     public function recordsOf(array $accounts): array
     {
         $ids = array_column($accounts, 'id');
-        $running = AgentSessionResolver::runningCountsOf($ids)->resolve();
-        $recent = AgentSessionResolver::recentOfAccounts($ids, self::RECENT_START_LIMIT)->resolve();
+        $running = $this->agentSessionResolver->runningCountsOf($ids)->resolve();
+        $recent = $this->agentSessionResolver->recentOfAccounts($ids, self::RECENT_START_LIMIT)->resolve();
 
         return array_map(fn (Account $account) => $this->recordOf($account, $running, $recent), $accounts);
     }

@@ -9,6 +9,7 @@ use App\Http\Requests\Sharing\Concerns\ReadsShareId;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Exceptions\ShareUnavailable;
 use App\Sharing\Models\Share;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -22,6 +23,8 @@ final class ShareRequest extends FormRequest
 {
     use ReadsOptionalInput;
     use ReadsShareId;
+
+    public function __construct(#[Resolver] private readonly ShareResolver $shareResolver) {}
 
     /**
      * @return array<string, list<string>>
@@ -51,7 +54,7 @@ final class ShareRequest extends FormRequest
             throw new NotFoundHttpException();
         }
 
-        return ShareResolver::byId(strtolower($id))->optional()->resolve()->getOrThrow(ShareUnavailable::for($id));
+        return $this->shareResolver->byId(strtolower($id))->optional()->resolve()->getOrThrow(ShareUnavailable::for($id));
     }
 
     /**

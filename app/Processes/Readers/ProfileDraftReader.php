@@ -10,17 +10,22 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\ScriptSource;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Reads a profile's shared draft with what checking it finds now, the same for the editor, the CLI and MCP.
  */
 final readonly class ProfileDraftReader
 {
-    public function __construct(private ScriptCheckerContract $checks) {}
+    public function __construct(
+        private ScriptCheckerContract $checks,
+        #[Resolver]
+        private ProfileDraftResolver $profileDraftResolver,
+    ) {}
 
     public function draft(ProfileKey $profile): ProfileDraftData
     {
-        $draft = ProfileDraftResolver::forProfile($profile)->resolve();
+        $draft = $this->profileDraftResolver->forProfile($profile)->resolve();
 
         return $this->workingCopy($draft);
     }

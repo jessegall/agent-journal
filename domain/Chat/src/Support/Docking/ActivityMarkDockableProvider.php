@@ -7,6 +7,7 @@ namespace Domain\Chat\Support\Docking;
 use App\Agents\Models\Agent;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -21,7 +22,7 @@ use Domain\Chat\Support\Marks\MarkContents;
  */
 final readonly class ActivityMarkDockableProvider implements DockableProvider
 {
-    public function __construct(private MarkContents $contents) {}
+    public function __construct(private MarkContents $contents, #[Resolver] private AgentResolver $agentResolver) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
@@ -32,7 +33,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $mark = $this->markOf($definition, $id);
 
-        $agent = AgentResolver::oneById($mark->actor_id)->resolve();
+        $agent = $this->agentResolver->oneById($mark->actor_id)->resolve();
 
         return $agent->projectOwner();
     }

@@ -6,6 +6,7 @@ namespace Domain\Rules\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsChosenProject;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -22,6 +23,8 @@ final class ReviewRuleRequest extends FormRequest
     use ReadsChosenProject;
     use ReadsRouteNumber;
 
+    public function __construct(#[Resolver] private readonly RuleResolver $ruleResolver) {}
+
     /**
      * @return array<string, list<string>>
      */
@@ -32,6 +35,6 @@ final class ReviewRuleRequest extends FormRequest
 
     public function ruleId(): string
     {
-        return RuleResolver::numbered($this->routeNumber('rule'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->ruleResolver->numbered($this->routeNumber('rule'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 }

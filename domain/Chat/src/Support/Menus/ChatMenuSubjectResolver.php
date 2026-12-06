@@ -6,6 +6,7 @@ namespace Domain\Chat\Support\Menus;
 
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\ChatCatalogue;
@@ -24,6 +25,8 @@ final class ChatMenuSubjectResolver extends AbstractResolver
     public function __construct(
         private readonly RecordMenuTargetData $target,
         private readonly ChatCatalogue $chats,
+        #[Resolver]
+        private readonly ChatMessageResolver $chatMessageResolver,
     ) {}
 
     /**
@@ -32,7 +35,7 @@ final class ChatMenuSubjectResolver extends AbstractResolver
      */
     protected function resolveValue(): ChatMenuSubject
     {
-        $record = ChatMessageResolver::forMessage($this->target->id)->optional()->resolve()->getOrElse(null);
+        $record = $this->chatMessageResolver->forMessage($this->target->id)->optional()->resolve()->getOrElse(null);
 
         if ($record === null || ! $record->isOrdinaryMessage()) {
             throw new NotFoundHttpException();

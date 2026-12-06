@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Support;
 
 use App\Agents\Data\AgentText;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
 
@@ -13,6 +14,8 @@ use Domain\Rules\Resolvers\RuleResolver;
  */
 final readonly class ActiveRuleReader
 {
+    public function __construct(#[Resolver] private RuleResolver $ruleResolver) {}
+
     /**
      * @return list<AgentText>
      */
@@ -31,6 +34,6 @@ final readonly class ActiveRuleReader
      */
     public function all(): array
     {
-        return RuleResolver::activeOldestFirst()->resolve();
+        return $this->ruleResolver->activeOldestFirst()->resolve();
     }
 }

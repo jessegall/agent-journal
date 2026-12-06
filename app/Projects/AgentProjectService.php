@@ -8,19 +8,22 @@ use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjectServiceContract;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The project owner of each agent, read from the agent's own row.
  */
 final readonly class AgentProjectService implements AgentProjectServiceContract
 {
+    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+
     public function projectOf(string $agentId): ProjectOwner
     {
-        return AgentResolver::oneById($agentId)->resolve()->projectOwner();
+        return $this->agentResolver->oneById($agentId)->resolve()->projectOwner();
     }
 
     public function projectsOf(array $ids): array
     {
-        return AgentResolver::projectOwnersOf($ids)->resolve();
+        return $this->agentResolver->projectOwnersOf($ids)->resolve();
     }
 }

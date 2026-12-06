@@ -6,6 +6,7 @@ namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Http\Requests\Web\TargetFormRequest;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
@@ -26,6 +27,8 @@ final class PhaseRequest extends TargetFormRequest
     use ReadsOutlinePages;
     use ReadsPlanFilters;
     use ReadsRouteNumber;
+
+    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<string>>
@@ -56,7 +59,7 @@ final class PhaseRequest extends TargetFormRequest
 
     public function phase(): Phase
     {
-        $found = PlanResolver::numbered($this->routeNumber('plan'))->optional()->resolve();
+        $found = $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve();
         $plan = $found->getOrThrow(new NotFoundHttpException());
 
         try {

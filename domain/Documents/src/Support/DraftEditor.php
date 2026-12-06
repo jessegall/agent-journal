@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
@@ -21,7 +22,11 @@ final readonly class DraftEditor
 {
     use RefusesOtherDrafts;
 
-    public function __construct(private RequestEditor $editors) {}
+    public function __construct(
+        private RequestEditor $editors,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
+    ) {}
 
     /**
      * @param  callable(DraftText): DraftText  $newText  the draft's text after the edit
@@ -32,7 +37,7 @@ final readonly class DraftEditor
             throw DraftConflict::withoutVersion();
         }
 
-        $document = DocumentResolver::lockedForEditing($target->documentKey())->resolve();
+        $document = $this->documentResolver->lockedForEditing($target->documentKey())->resolve();
 
         $draft = DocumentDraft::query()->ofDocument($document->id)->withToken($target->token)->firstOr(
             DraftMissing::throwing()->forDocument($document->number),

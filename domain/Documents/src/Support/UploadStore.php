@@ -7,6 +7,7 @@ namespace Domain\Documents\Support;
 use App\Bus\Contracts\CommandTransaction;
 use App\Projects\Dtos\ProjectOwner;
 use App\Sessions\Contracts\SessionProvenance;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DocumentBodyMissing;
@@ -25,6 +26,8 @@ final readonly class UploadStore
         private SessionProvenance $provenance,
         private CommandTransaction $transaction,
         private DatabaseManager $database,
+        #[Resolver(lock: true)]
+        private TextUploadResolver $textUploadResolver,
     ) {}
 
     public function begin(UploadType $type, int $bytes, string $digest, ProjectOwner $owner): string
@@ -41,7 +44,7 @@ final readonly class UploadStore
 
     public function append(string $uploadId, int $index, string $text, string $digest): void
     {
-        $upload = TextUploadResolver::all($uploadId)->locked()->one()->resolve();
+        $upload = $this->textUploadResolver->all($uploadId)->one()->resolve();
 
         if ($upload->hasReceivedChunk($index, $text, $digest)) {
             return;
@@ -63,13 +66,13 @@ final readonly class UploadStore
 
     public function seal(string $uploadId): void
     {
-        $textUpload = TextUploadResolver::all($uploadId)->locked()->one()->resolve();
+        $textUpload = $this->textUploadResolver->all($uploadId)->one()->resolve();
         $textUpload->seal();
     }
 
     public function discard(string $uploadId): void
     {
-        $textUpload = TextUploadResolver::all($uploadId)->locked()->one()->resolve();
+        $textUpload = $this->textUploadResolver->all($uploadId)->one()->resolve();
         $textUpload->delete();
     }
 
@@ -77,7 +80,7 @@ final readonly class UploadStore
     {
         $this->transaction->assertRunning($this->database->connection());
 
-        $textUpload = TextUploadResolver::all($uploadId)->locked()->one()->resolve();
+        $textUpload = $this->textUploadResolver->all($uploadId)->one()->resolve();
 
         return $textUpload->consume($type);
     }

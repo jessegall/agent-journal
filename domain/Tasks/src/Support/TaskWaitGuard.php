@@ -6,6 +6,7 @@ namespace Domain\Tasks\Support;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
@@ -22,7 +23,13 @@ final readonly class TaskWaitGuard
 {
     public const int MOST_TASKS_WALKED = 5000;
 
-    public function __construct(private CurrentAuthorizer $authorizer) {}
+    public function __construct(
+        private CurrentAuthorizer $authorizer,
+        #[Resolver]
+        private TaskWaitResolver $taskWaitResolver,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+    ) {}
 
     /**
      * Whether the current actor may change the waits of this task: it may edit it and the task has not ended.
@@ -58,7 +65,7 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentStarted($dependent->number);
         }
 
-        if (TaskWaitResolver::between($dependent->id, $prerequisite->id)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($this->taskWaitResolver->between($dependent->id, $prerequisite->id)->optional()->resolve()->getOrElse(null) !== null) {
             throw TaskWaitRefused::alreadyWaits($dependent->number, $prerequisite->number);
         }
 
@@ -76,10 +83,10 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = TaskWaitResolver::between($dependent->id, $prerequisiteId)->optional()->resolve()->getOrElse(null);
+        $wait = $this->taskWaitResolver->between($dependent->id, $prerequisiteId)->optional()->resolve()->getOrElse(null);
 
         if ($wait === null) {
-            throw TaskWaitRefused::noWait($dependent->number, TaskResolver::numberOf($prerequisiteId)->resolve());
+            throw TaskWaitRefused::noWait($dependent->number, $this->taskResolver->numberOf($prerequisiteId)->resolve());
         }
 
         return $wait;
@@ -94,7 +101,7 @@ final readonly class TaskWaitGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $prerequisiteIds = TaskWaitResolver::prerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED)->resolve();
+            $prerequisiteIds = $this->taskWaitResolver->prerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED)->resolve();
             $next = $this->notSeenYet($prerequisiteIds, $seen);
 
             $this->assertNotCycling($dependent, $prerequisite, $next);

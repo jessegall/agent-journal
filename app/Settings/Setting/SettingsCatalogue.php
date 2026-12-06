@@ -24,6 +24,7 @@ use App\Settings\Enums\SettingSource;
 use App\Settings\Exceptions\SettingsOwnerUnknown;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Storage\EncodedEntry;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Storage\SettingsDocument;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -40,6 +41,8 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
         private SettingsAccessGate $gate,
         private SettingRegistry $registry,
         private SettingCodec $codec,
+        #[Resolver]
+        private SettingsRecordResolver $settingsRecordResolver,
     ) {}
 
     public function owner(string $owner): SettingsCatalogueData
@@ -50,14 +53,14 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
             throw SettingsOwnerUnknown::for($owner);
         }
 
-        return $this->catalogueOf($owner, SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve());
+        return $this->catalogueOf($owner, $this->settingsRecordResolver->sharedRuntimeForOwner($owner)->optional()->resolve());
     }
 
     public function everyOwner(): array
     {
         $this->gate->assertAllowed();
         $owners = array_keys($this->registry->definitions());
-        $records = SettingsRecordResolver::sharedRuntimeForOwners($owners)->resolve();
+        $records = $this->settingsRecordResolver->sharedRuntimeForOwners($owners)->resolve();
 
         return array_map(
             fn (string $owner) => $this->catalogueOf($owner, Option::fromArraysValue($records, $owner)),

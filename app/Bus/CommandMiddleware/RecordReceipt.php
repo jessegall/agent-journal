@@ -15,6 +15,7 @@ use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\CommandRegistry;
+use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
 /**
@@ -29,6 +30,8 @@ final readonly class RecordReceipt implements CommandMiddleware
         private ReceiptCallers $callers,
         private CommandRegistry $registry,
         private AcceptedReceipt $accepted,
+        #[Resolver]
+        private ShellReceiptResolver $shellReceiptResolver,
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -64,7 +67,7 @@ final readonly class RecordReceipt implements CommandMiddleware
     private function runWithReceipt(CommandCall $call, string $key, Closure $next): mixed
     {
         $caller = $this->callers->forCommand($call->name(), $call->actor());
-        $receipt = ShellReceiptResolver::lockedFor($caller, $call->name(), $key)->resolve();
+        $receipt = $this->shellReceiptResolver->lockedFor($caller, $call->name(), $key)->resolve();
 
         if ($receipt !== null) {
             if (! $receipt->admitsCommand($call->command())) {

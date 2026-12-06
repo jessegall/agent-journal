@@ -12,6 +12,7 @@ use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\EnabledSettingsGroup;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Exceptions\ReporterUnavailable;
@@ -32,6 +33,8 @@ final readonly class ReporterStart
         private AccountList $accounts,
         private DriverService $drivers,
         private ServerClock $clock,
+        #[Resolver]
+        private ReporterRunResolver $reporterRunResolver,
     ) {}
 
     /**
@@ -45,7 +48,7 @@ final readonly class ReporterStart
             return false;
         }
 
-        return $this->accountOn($group) !== null && ! ReporterRunResolver::hasStartedSince($this->intervalStart($group))->resolve();
+        return $this->accountOn($group) !== null && ! $this->reporterRunResolver->hasStartedSince($this->intervalStart($group))->resolve();
     }
 
     /**
@@ -53,7 +56,7 @@ final readonly class ReporterStart
      */
     public function window(): ReporterWindow
     {
-        $from = ReporterRunResolver::nextWindowStart($this->intervalStart($this->enabled()))->resolve();
+        $from = $this->reporterRunResolver->nextWindowStart($this->intervalStart($this->enabled()))->resolve();
 
         return new ReporterWindow($from, $this->clock->now());
     }

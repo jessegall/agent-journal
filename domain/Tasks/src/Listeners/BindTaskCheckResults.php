@@ -10,6 +10,7 @@ use App\Bus\Contracts\ResultReceipts;
 use App\Bus\Enums\CommandEntry;
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Resolvers\TaskCheckResolver;
 
@@ -25,11 +26,13 @@ final readonly class BindTaskCheckResults implements Listener
     public function __construct(
         private ResultReceipts $receipts,
         private JournalCommands $journal,
+        #[Resolver]
+        private TaskCheckResolver $taskCheckResolver,
     ) {}
 
     public function handle(RunChanged $event): void
     {
-        $check = TaskCheckResolver::forProcessRun($event->runId)->optional()->resolve()->getOrElse(null);
+        $check = $this->taskCheckResolver->forProcessRun($event->runId)->optional()->resolve()->getOrElse(null);
 
         if ($check === null || $check->isBound()) {
             return;

@@ -8,6 +8,7 @@ use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessOutputResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Finds the run behind an output number for the calling actor: a number that is unknown and one of a run the caller
@@ -15,12 +16,14 @@ use App\Resolvers\Processes\ProcessOutputResolver;
  */
 final readonly class ProcessOutputAccess
 {
+    public function __construct(#[Resolver] private ProcessOutputResolver $processOutputResolver) {}
+
     /**
      * @throws OutputNumberUnknown
      */
     public function runOf(int $number): ProcessRun
     {
-        $output = ProcessOutputResolver::byNumber($number)->optional()->resolve()->getOrElse(null);
+        $output = $this->processOutputResolver->byNumber($number)->optional()->resolve()->getOrElse(null);
         $run = $this->run($output);
 
         return $run ?? throw OutputNumberUnknown::number($number);

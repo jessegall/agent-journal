@@ -8,6 +8,7 @@ use App\Http\Data\RecordPanelData;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionStatus;
@@ -24,11 +25,15 @@ final readonly class UpdateReportHomeSource implements HomeSource
      */
     public const string REPORT_RECORD_TYPE = 'documents.report';
 
-    public function __construct(private ReportRepository $reports) {}
+    public function __construct(
+        private ReportRepository $reports,
+        #[Resolver]
+        private ReporterRunResolver $reporterRunResolver,
+    ) {}
 
     public function needs(): array
     {
-        $run = ReporterRunResolver::newestFiled()->optional()->resolve()->getOrElse(null);
+        $run = $this->reporterRunResolver->newestFiled()->optional()->resolve()->getOrElse(null);
 
         if ($run === null) {
             return [];

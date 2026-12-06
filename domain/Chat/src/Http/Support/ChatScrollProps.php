@@ -10,6 +10,7 @@ use App\Http\LiveEvents;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Http\Responses\ScrolledList;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Data\ChatScrollScopeData;
 use Domain\Chat\Data\ChatScrollScopesData;
@@ -46,6 +47,8 @@ final readonly class ChatScrollProps
         private DockPageReader $dock,
         private TerminalScrollProps $terminals,
         private LivePageProps $live,
+        #[Resolver]
+        private InboxResolver $inboxResolver,
     ) {}
 
     public function scopes(): ChatScrollScopesData
@@ -202,7 +205,7 @@ final readonly class ChatScrollProps
     /** @return ScrollReadFailureData|ScrollProp<DockPageData> */
     private function dockCards(ChatScrollScopeData $scope): ScrollReadFailureData|ScrollProp
     {
-        $inbox = InboxResolver::byId($scope->inboxId)->one()->resolve();
+        $inbox = $this->inboxResolver->byId($scope->inboxId)->one()->resolve();
         $token = $this->request->cursor($scope->dockAfter);
 
         if ($token !== null && ! $this->dock->accepts($inbox, $token)) {

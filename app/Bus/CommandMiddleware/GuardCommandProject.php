@@ -17,6 +17,7 @@ use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
 /**
@@ -29,6 +30,8 @@ final readonly class GuardCommandProject implements CommandMiddleware
         private CurrentProject $projects,
         private CurrentActor $actors,
         private OwnerAuthorizerProvider $owners,
+        #[Resolver]
+        private ProjectResolver $projectResolver,
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -61,7 +64,7 @@ final readonly class GuardCommandProject implements CommandMiddleware
         }
 
         if ($selection->type === ProjectSelectionType::All) {
-            ProjectResolver::oneById($owner->projectId())->resolve();
+            $this->projectResolver->oneById($owner->projectId())->resolve();
 
             return;
         }

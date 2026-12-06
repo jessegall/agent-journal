@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Repositories;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskHistoryPage;
@@ -27,6 +28,12 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
 
     public function __construct(
         private TaskVisibility $visibility,
+        #[Resolver]
+        private TaskLogEntryResolver $taskLogEntryResolver,
+        #[Resolver]
+        private TaskHistoryEntryResolver $taskHistoryEntryResolver,
+        #[Resolver]
+        private TaskCheckResolver $taskCheckResolver,
     ) {}
 
     public function newestLog(string $taskId, int $limit): TaskLogPage
@@ -47,7 +54,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $this->visibility->requireVisible($taskId);
         $size = self::sizeOf($limit);
-        $lines = TaskLogEntryResolver::pageAfter($taskId, $sequence, $size)->many()->resolve();
+        $lines = $this->taskLogEntryResolver->pageAfter($taskId, $sequence, $size)->many()->resolve();
 
         $logLines = array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all());
 
@@ -62,7 +69,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $this->visibility->requireVisible($taskId);
         $size = self::sizeOf($limit);
-        $entries = TaskHistoryEntryResolver::pageOf($taskId, $beforeSequence, $size + 1)->many()->resolve();
+        $entries = $this->taskHistoryEntryResolver->pageOf($taskId, $beforeSequence, $size + 1)->many()->resolve();
         $shown = $entries->take($size);
 
         $transitions = array_values($shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)->all());
@@ -74,7 +81,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $this->visibility->requireVisible($taskId);
         $size = self::sizeOf($limit);
-        $checks = TaskCheckResolver::pageOf($taskId, $afterId, $size + 1)->many()->resolve();
+        $checks = $this->taskCheckResolver->pageOf($taskId, $afterId, $size + 1)->many()->resolve();
         $shown = $checks->take($size);
 
         $proofs = array_values($shown->map(fn (TaskCheck $check) => $check->proof)->all());
@@ -94,7 +101,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $this->visibility->requireVisible($taskId);
         $size = self::sizeOf($limit);
-        $read = TaskLogEntryResolver::pageBefore($taskId, $sequence, $size + 1)->many()->resolve();
+        $read = $this->taskLogEntryResolver->pageBefore($taskId, $sequence, $size + 1)->many()->resolve();
 
         return [
             $read->take($size)->reverse()->values(),

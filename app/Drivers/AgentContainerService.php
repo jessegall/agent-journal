@@ -28,6 +28,7 @@ use App\Sessions\SessionTokenService;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
@@ -88,6 +89,10 @@ final readonly class AgentContainerService
         private string $accounts,
         #[Config('journal.accounts.session_skills_root')]
         private string $sessionSkills,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -140,7 +145,7 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve()->getOrElse(null);
 
         if ($turn !== null && $turn->launch_claimed_at !== null && $turn->container_id === null) {
             $found = $this->docker->inspectNamed($turn->container_name);
@@ -543,7 +548,7 @@ final readonly class AgentContainerService
             return false;
         }
 
-        return ! AgentSessionResolver::isRunningWithId($container->labels[self::SESSION_LABEL])->resolve();
+        return ! $this->agentSessionResolver->isRunningWithId($container->labels[self::SESSION_LABEL])->resolve();
     }
 
     private static function mountDigestOf(ProjectMountConfiguration $project): string

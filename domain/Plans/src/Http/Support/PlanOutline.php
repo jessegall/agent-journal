@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Support;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PhaseHeadingData;
 use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
@@ -30,6 +31,8 @@ final readonly class PlanOutline
     public function __construct(
         private TaskVisibility $tasks,
         private TaskWaitRepository $waits,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     /**
@@ -65,7 +68,7 @@ final readonly class PlanOutline
 
         $isRevisionChanged = $revision !== 0 && $revision !== $phaseResource->revision;
         $after = $isRevisionChanged ? 0 : $afterPosition;
-        $page = PhaseTaskResolver::pageOf($phaseResource->id, $after, self::TASKS_PER_PAGE + 1)->resolve();
+        $page = $this->phaseTaskResolver->pageOf($phaseResource->id, $after, self::TASKS_PER_PAGE + 1)->resolve();
         $shown = array_slice($page, 0, self::TASKS_PER_PAGE, true);
 
         return PhaseTaskPageData::from([

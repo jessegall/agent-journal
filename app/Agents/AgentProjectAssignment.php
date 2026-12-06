@@ -16,6 +16,7 @@ use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The one way an agent's projects change: the agent works in exactly the set given from its next start, each project
@@ -24,6 +25,17 @@ use App\Resolvers\Projects\ProjectFolderResolver;
  */
 final readonly class AgentProjectAssignment
 {
+    public function __construct(
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+        #[Resolver(lock: true)]
+        private AgentResolver $agentResolver,
+        #[Resolver(lock: true)]
+        private ProjectFolderResolver $projectFolderResolver,
+        #[Resolver]
+        private AgentProjectResolver $agentProjectResolver,
+    ) {}
+
     /**
      * The agent works in the project too, in this mode, beside the projects it has; answers whether anything changed.
      *
@@ -57,7 +69,7 @@ final readonly class AgentProjectAssignment
      */
     public function change(Agent $agent, AgentProjectSetData $projects): bool
     {
-        $session = AgentSessionResolver::latestOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->latestOf($agent->id)->optional()->resolve()->getOrElse(null);
 
         if ($session !== null && $session->host_machine_folder_id !== null) {
             throw AgentProjectChangeRefused::terminalFolderIsFixed();
@@ -84,7 +96,7 @@ final readonly class AgentProjectAssignment
 
     public function restore(string $agentId, AgentProjectChangeData $change): bool
     {
-        $agent = AgentResolver::forFolderChange($agentId)->locked()->one()->resolve();
+        $agent = $this->agentResolver->forFolderChange($agentId)->one()->resolve();
 
         if ($agent->project_revision !== $change->revision) {
             return false;
@@ -110,7 +122,7 @@ final readonly class AgentProjectAssignment
      */
     private function assertUsable(AgentProjectChoiceData $choice): void
     {
-        $folder = ProjectFolderResolver::destination($choice->projectId)->locked()->optional()->resolve()->getOrElse(null)
+        $folder = $this->projectFolderResolver->destination($choice->projectId)->optional()->resolve()->getOrElse(null)
             ?? throw ProjectFolderRefused::notReady($choice->projectId);
 
         $folder->assertUsableIn($choice->mode);
@@ -122,7 +134,7 @@ final readonly class AgentProjectAssignment
      */
     private function writeRecords(Agent $agent, AgentProjectSetData $projects): void
     {
-        $records = array_values(AgentProjectResolver::ofAgent($agent->id)->many()->resolve()->all());
+        $records = array_values($this->agentProjectResolver->ofAgent($agent->id)->many()->resolve()->all());
         $kept = [];
 
         foreach ($records as $record) {

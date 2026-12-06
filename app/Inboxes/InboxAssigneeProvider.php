@@ -14,13 +14,18 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Core's inboxes as holders of work: any of them may receive work, and every signed-in actor sees them by their label.
  */
 final readonly class InboxAssigneeProvider implements AssigneeProvider
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(
+        private CurrentActor $actors,
+        #[Resolver(lock: true)]
+        private InboxResolver $inboxResolver,
+    ) {}
 
     /**
      * @throws AssigneeUnavailable
@@ -29,7 +34,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return InboxResolver::assignee($recipient)->locked()->one()->resolve();
+        return $this->inboxResolver->assignee($recipient)->one()->resolve();
     }
 
     /**
@@ -39,7 +44,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return InboxResolver::assignee($recipient)->locked()->one()->resolve();
+        return $this->inboxResolver->assignee($recipient)->one()->resolve();
     }
 
     /**

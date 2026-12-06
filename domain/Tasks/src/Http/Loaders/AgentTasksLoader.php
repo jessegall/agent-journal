@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Loaders;
 
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Dtos\TaskFilters;
@@ -18,11 +19,16 @@ use Domain\Tasks\Http\View\TaskListView;
  */
 final readonly class AgentTasksLoader
 {
-    public function __construct(private TaskRepository $tasks, private TaskListViews $views) {}
+    public function __construct(
+        private TaskRepository $tasks,
+        private TaskListViews $views,
+        #[Resolver]
+        private AgentResolver $agentResolver,
+    ) {}
 
     public function __invoke(AgentTasksInput $input): TaskListView
     {
-        $agent = AgentResolver::oneById($input->agentId)->resolve();
+        $agent = $this->agentResolver->oneById($input->agentId)->resolve();
         $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskFilters());
 
         return $this->views->of($held);

@@ -9,6 +9,7 @@ use App\Assignments\Contracts\AssignmentRepository;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\IdListPage;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Dtos\TimingVerdict;
 use Domain\Plans\Enums\PlanStatus;
@@ -32,6 +33,8 @@ final readonly class PhaseTiming implements VerificationTiming
         private AssignmentRepository $assignments,
         private TaskVisibility $tasks,
         private TaskProgressCounter $taskCounts,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     public function forCaller(): TimingVerdict
@@ -78,7 +81,7 @@ final readonly class PhaseTiming implements VerificationTiming
         do {
             $phases = $plan->phases()->afterNumber($afterNumber)->limit(self::PHASE_BATCH_SIZE)->get();
 
-            $taskIdsByPhase = PhaseTaskResolver::taskIdsByPhase(
+            $taskIdsByPhase = $this->phaseTaskResolver->taskIdsByPhase(
                 array_values(array_map(strval(...), $phases->modelKeys())),
             )->resolve();
 

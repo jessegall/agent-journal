@@ -11,6 +11,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Asks the agent whose command went on past its wait under a number for its attention once that command ended, so an
@@ -19,14 +20,20 @@ use App\Resolvers\Processes\ProcessRunResolver;
 #[InCommandTransaction]
 final readonly class RequestTurnForEndedOutput implements Listener
 {
-    public function __construct(private ActorAttention $attention) {}
+    public function __construct(
+        private ActorAttention $attention,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private ProcessOutputResolver $processOutputResolver,
+    ) {}
 
     public function handle(RunOutcomeRecorded $event): void
     {
-        $run = ProcessRunResolver::forAnyActor($event->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($event->runId)->one()->resolve();
         $actor = $run->owningActor();
 
-        if ($actor->isAgent() && ProcessOutputResolver::hasMovedOnFor($run->id)->resolve()) {
+        if ($actor->isAgent() && $this->processOutputResolver->hasMovedOnFor($run->id)->resolve()) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
     }

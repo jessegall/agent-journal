@@ -16,6 +16,7 @@ use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\HookReply;
 use App\States\StackAccess;
 use App\States\StackRestorer;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\StackOperationDeadline;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
@@ -27,8 +28,11 @@ final readonly class TerminalWake
         private StackRestorer $restorer,
         private AgentStateMachine $machine,
         private StackOperationDeadline $deadline,
-        // The signed call must still be fresh when waiting work is taken.
-        private int $waitSeconds = 240,
+        private int $waitSeconds,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private AgentStackRecordResolver $agentStackRecordResolver,
     ) {}
 
     /**
@@ -48,7 +52,7 @@ final readonly class TerminalWake
     private function wait(): string|null
     {
         $target = $this->access->target();
-        $session = AgentSessionResolver::oneById($target->sessionId)->resolve();
+        $session = $this->agentSessionResolver->oneById($target->sessionId)->resolve();
 
         if ($session->terminal_name === null) {
             return null;
@@ -57,7 +61,7 @@ final readonly class TerminalWake
         $until = hrtime(true) + $this->waitSeconds * 1_000_000_000;
 
         do {
-            $record = AgentStackRecordResolver::activeFor($target)->resolve();
+            $record = $this->agentStackRecordResolver->activeFor($target)->resolve();
 
             if ($record->isEmpty()) {
                 return null;

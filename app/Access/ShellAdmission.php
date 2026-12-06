@@ -46,6 +46,7 @@ use App\States\Data\FactAddress;
 use App\States\StackAccess;
 use App\States\StackTransaction;
 use App\States\WorkInbox;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use Closure;
@@ -79,6 +80,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private StackAccess $stack,
         private SessionPolicyReader $sessionPolicies,
         private WorkInbox $workInbox,
+        #[Resolver]
+        private ShellCommandClassificationResolver $shellCommandClassificationResolver,
     ) {}
 
     public function admit(
@@ -364,7 +367,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $unknown = array_filter($classification->segments, $this->isUnknownProgram(...));
         $programs = array_values(array_unique(array_map($this->programOf(...), $unknown)));
 
-        return array_values(array_diff($programs, ShellCommandClassificationResolver::classifiedAmong($programs)->resolve()));
+        return array_values(array_diff($programs, $this->shellCommandClassificationResolver->classifiedAmong($programs)->resolve()));
     }
 
     private function isUnknownProgram(SegmentClassification $segment): bool

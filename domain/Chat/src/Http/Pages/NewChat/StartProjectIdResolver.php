@@ -8,6 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -16,7 +17,11 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class StartProjectIdResolver extends PageDataResolver
 {
-    public function __construct(private readonly CurrentProject $project) {}
+    public function __construct(
+        private readonly CurrentProject $project,
+        #[Resolver]
+        private readonly ProjectFolderResolver $projectFolderResolver,
+    ) {}
 
     protected function resolveValue(): string|null
     {
@@ -27,7 +32,7 @@ final class StartProjectIdResolver extends PageDataResolver
         }
 
         $projectId = $selection->projectId();
-        $folder = ProjectFolderResolver::readyOfProject($projectId)->optional()->resolve()->getOrElse(null);
+        $folder = $this->projectFolderResolver->readyOfProject($projectId)->optional()->resolve()->getOrElse(null);
 
         return $folder?->project_id;
     }

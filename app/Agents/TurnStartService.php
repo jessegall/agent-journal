@@ -22,6 +22,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\SessionDriverLock;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -40,6 +41,10 @@ final readonly class TurnStartService
         private DriverService $drivers,
         private Dispatcher $jobs,
         private AdvisoryLock $requestLocks,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -53,7 +58,7 @@ final readonly class TurnStartService
 
     public function startReserved(string $turnId): void
     {
-        $turn = SessionTurnResolver::ofRequest($turnId)->optional()->resolve()->getOrElse(null);
+        $turn = $this->sessionTurnResolver->ofRequest($turnId)->optional()->resolve()->getOrElse(null);
 
         if ($turn !== null) {
             $this->locks->within($turn->session_id, fn () => $this->start($turn->id));
@@ -65,7 +70,7 @@ final readonly class TurnStartService
      */
     public function queueUnwatched(): void
     {
-        foreach (SessionTurnResolver::unwatchedIds()->resolve() as $turnId) {
+        foreach ($this->sessionTurnResolver->unwatchedIds()->resolve() as $turnId) {
             $this->jobs->dispatch(new WatchTurn($turnId));
         }
     }
@@ -102,8 +107,8 @@ final readonly class TurnStartService
                 new ReserveContainerStartCommand($turnId),
             );
 
-            $turn = SessionTurnResolver::byId($turnId)->resolve();
-            $session = AgentSessionResolver::oneById($turn->session_id)->resolve();
+            $turn = $this->sessionTurnResolver->byId($turnId)->resolve();
+            $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
             $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused $refusal) {
             $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turnId));

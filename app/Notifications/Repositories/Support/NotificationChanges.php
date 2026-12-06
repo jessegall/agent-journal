@@ -17,6 +17,7 @@ use App\Notifications\Resources\NotificationScopeResource;
 use App\Resolvers\Notifications\NotificationChangeResolver;
 use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -30,6 +31,12 @@ final readonly class NotificationChanges
     public function __construct(
         private NotificationScopes $scopes,
         private NotificationFeed $feed,
+        #[Resolver]
+        private NotificationScopeResolver $notificationScopeResolver,
+        #[Resolver]
+        private NotificationChangeResolver $notificationChangeResolver,
+        #[Resolver]
+        private NotificationReceiptResolver $notificationReceiptResolver,
     ) {}
 
     /**
@@ -37,7 +44,7 @@ final readonly class NotificationChanges
      */
     public function since(ActorReference $actor, string $cursor): NotificationChangePage
     {
-        $scope = NotificationScopeResolver::for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
+        $scope = $this->notificationScopeResolver->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
             ->getOrThrow(NotificationCursorInvalid::create());
 
         $read = NotificationChangeCursor::read($cursor, $scope->id);
@@ -66,7 +73,7 @@ final readonly class NotificationChanges
             return false;
         }
 
-        return NotificationChangeResolver::oldestVersionOf($scope->id)->resolve()
+        return $this->notificationChangeResolver->oldestVersionOf($scope->id)->resolve()
             ->map(fn (int $oldest) => $oldest > $afterVersion + 1)
             ->getOrElse(true);
     }
@@ -91,7 +98,7 @@ final readonly class NotificationChanges
      */
     private function itemsOf(array $changes): array
     {
-        $receipts = NotificationReceiptResolver::withOccurrences(
+        $receipts = $this->notificationReceiptResolver->withOccurrences(
             array_values(array_unique(array_map(fn (NotificationChange $change) => $change->receipt_id, $changes))),
         )->resolve();
 
@@ -136,7 +143,7 @@ final readonly class NotificationChanges
         NotificationChangeCursor $read,
         int $upper,
     ): NotificationChangePage {
-        $examined = array_values(NotificationChangeResolver::between(
+        $examined = array_values($this->notificationChangeResolver->between(
             $scope->id,
             $read->afterVersion,
             $upper,

@@ -11,6 +11,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\VisibleAgentsResolver;
 use App\Sessions\Contracts\AgentRepository as AgentRepositoryContract;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Reads agent labels for the actor of this request: the user sees every agent, an agent only itself. Without an actor
@@ -18,6 +19,8 @@ use App\Support\Eloquent\JournalBuilder;
  */
 final readonly class AgentRepository implements ActorLabelProvider, AgentRepositoryContract
 {
+    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+
     /**
      * @param  array<int, string>  $ids
      * @return array<string, AgentLabel>
@@ -26,7 +29,7 @@ final readonly class AgentRepository implements ActorLabelProvider, AgentReposit
     {
         $distinct = array_unique($ids);
 
-        $named = AgentResolver::withScope(fn (JournalBuilder $query) => $query->whereKey($distinct))
+        $named = $this->agentResolver->withScope(fn (JournalBuilder $query) => $query->whereKey($distinct))
             ->many()
             ->resolve();
 

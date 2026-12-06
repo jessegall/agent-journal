@@ -6,6 +6,7 @@ namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
 use App\Projects\Data\RepositoryPageData;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Dtos\GithubRepository;
@@ -41,7 +42,11 @@ final readonly class GithubRepositories
      */
     private const int SEARCHED_PAGE_LIMIT = 10;
 
-    public function __construct(private GithubCredentialClient $credentials) {}
+    public function __construct(
+        private GithubCredentialClient $credentials,
+        #[Resolver]
+        private IntegrationAccountResolver $integrationAccountResolver,
+    ) {}
 
     /**
      * A page of the repositories the owner's account reads; with words, those of its repositories whose names hold
@@ -167,7 +172,7 @@ final readonly class GithubRepositories
      */
     public function connectedAccountOf(ActorReference $owner): IntegrationAccount
     {
-        return IntegrationAccountResolver::githubOf($owner)->optional()->resolve()->getOrElse(null) ?? throw IntegrationNotConnected::of(IntegrationProvider::Github);
+        return $this->integrationAccountResolver->githubOf($owner)->optional()->resolve()->getOrElse(null) ?? throw IntegrationNotConnected::of(IntegrationProvider::Github);
     }
 
     private function heldOf(ActorReference $owner): HeldCredentialData

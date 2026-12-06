@@ -6,6 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Questions\Events\QuestionAnswered;
 
@@ -15,9 +16,11 @@ use Domain\Questions\Events\QuestionAnswered;
 #[InCommandTransaction]
 final readonly class ReloadQuestionCard implements Listener
 {
+    public function __construct(#[Resolver] private ChatMessageResolver $chatMessageResolver) {}
+
     public function handle(QuestionAnswered $event): void
     {
-        if (! $card = ChatMessageResolver::forQuestion($event->questionId)->optional()->resolve()->getOrElse(null)) {
+        if (! $card = $this->chatMessageResolver->forQuestion($event->questionId)->optional()->resolve()->getOrElse(null)) {
             return;
         }
 

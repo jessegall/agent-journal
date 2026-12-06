@@ -21,6 +21,7 @@ use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\AgentStatus;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\StatusAction;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,6 +42,10 @@ final readonly class ChatAgents
         private AgentCatalogue $catalogue,
         private DriverService $drivers,
         private ProfileRepository $profiles,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private AgentStartChoiceResolver $agentStartChoiceResolver,
     ) {}
 
     /**
@@ -125,8 +130,8 @@ final readonly class ChatAgents
     private function nextStartsOf(EloquentCollection $agents): array
     {
         $ids = $agents->modelKeys();
-        $latestSessions = AgentSessionResolver::latestOfAgents($ids)->resolve();
-        $choices = AgentStartChoiceResolver::forAgents($ids)->resolve();
+        $latestSessions = $this->agentSessionResolver->latestOfAgents($ids)->resolve();
+        $choices = $this->agentStartChoiceResolver->forAgents($ids)->resolve();
 
         $latest = array_map(fn (AgentSession $session) => [
             $session->model,

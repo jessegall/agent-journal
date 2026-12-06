@@ -10,6 +10,7 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PlanReviewData;
 use Domain\Plans\Data\PlanReviewReceiptData;
 use Domain\Plans\Data\PlanWorkPreviewData;
@@ -32,6 +33,8 @@ final readonly class PlanReviewView
     public function __construct(
         private CurrentAuthorizer $authorizer,
         private AssigneeRepository $assignees,
+        #[Resolver]
+        private PlanReviewEditionResolver $planReviewEditionResolver,
     ) {}
 
     public function of(string $planId): PlanReviewData
@@ -40,9 +43,9 @@ final readonly class PlanReviewView
 
         $canEdit = $this->authorizer->isAuthorized($plan, AccessType::Edit);
         $canDecide = $this->authorizer->isAuthorized($plan, AccessType::Admin);
-        $requested = PlanReviewEditionResolver::requestedOf($plan->id)->optional()->resolve()->getOrElse(null);
-        $latest = PlanReviewEditionResolver::latestOf($plan->id)->optional()->resolve()->getOrElse(null);
-        $approval = PlanReviewEditionResolver::latestApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $requested = $this->planReviewEditionResolver->requestedOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $latest = $this->planReviewEditionResolver->latestOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $approval = $this->planReviewEditionResolver->latestApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
 
         return PlanReviewData::from([
             'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,

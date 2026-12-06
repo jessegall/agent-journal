@@ -7,6 +7,7 @@ namespace App\Http\Projects;
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The journal's projects as a browser may choose them, read from the project rows, and the folder an agent with no
@@ -18,6 +19,8 @@ final readonly class ProjectChoices
      * Where an agent with no project works.
      */
     private const string SCRATCH_FOLDER = 'An empty folder of its own, in its container.';
+
+    public function __construct(#[Resolver] private ProjectResolver $projectResolver) {}
 
     public function isListed(string $id): bool
     {
@@ -35,7 +38,7 @@ final readonly class ProjectChoices
      */
     public function listed(): array
     {
-        return array_values(ProjectData::collect(array_values(ProjectResolver::listed()->many()->resolve()->all())));
+        return array_values(ProjectData::collect(array_values($this->projectResolver->listed()->many()->resolve()->all())));
     }
 
     public function scratchFolderDescription(): string

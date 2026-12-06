@@ -26,6 +26,7 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds
@@ -39,6 +40,8 @@ final readonly class RuleProposalApprover
         private ProjectRules $projectRules,
         private ResultFrames $replies,
         private AgentTextRenderer $texts,
+        #[Resolver]
+        private RuleRevisionResolver $ruleRevisionResolver,
     ) {}
 
     /**
@@ -53,7 +56,7 @@ final readonly class RuleProposalApprover
         $classification = $this->classificationFor($proposal, $declaration, $approval);
         $request = $proposal->shellRequest()->locked()->first();
 
-        $number = RuleRevisionResolver::nextRevisionOf($proposal->project, $declaration->payload)->resolve();
+        $number = $this->ruleRevisionResolver->nextRevisionOf($proposal->project, $declaration->payload)->resolve();
         $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
         $this->activateProposal($proposal, $classification, $approved, $approval);
         $this->approveRequest($request, $declaration->payload);

@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -21,6 +22,8 @@ use Domain\Chat\Support\Cards\ComposedCard;
  */
 final readonly class RestartDockableProvider implements DockableProvider
 {
+    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
         return new DockedRestart($this->restartOf($definition, $id));
@@ -29,7 +32,7 @@ final readonly class RestartDockableProvider implements DockableProvider
     public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
     {
         $restart = $this->restartOf($definition, $id);
-        $agent = AgentResolver::oneById($restart->agent_id)->resolve();
+        $agent = $this->agentResolver->oneById($restart->agent_id)->resolve();
 
         return $agent->projectOwner();
     }

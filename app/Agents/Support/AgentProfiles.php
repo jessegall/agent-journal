@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\ProfileRepository;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The profile an agent's rights are weighed against: the pin of the session it runs now, or its profile as it would
@@ -15,11 +16,15 @@ use App\Sessions\Contracts\ProfileRepository;
  */
 final readonly class AgentProfiles
 {
-    public function __construct(private ProfileRepository $profiles) {}
+    public function __construct(
+        private ProfileRepository $profiles,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function profileAuthorizationOf(Agent $agent): ProfileAuthorization
     {
-        $session = AgentSessionResolver::liveOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->liveOf($agent->id)->optional()->resolve()->getOrElse(null);
 
         if ($session === null) {
             $key = $agent->profile_key;

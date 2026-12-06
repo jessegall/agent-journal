@@ -13,6 +13,7 @@ use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\ProcessCardResolver;
@@ -21,6 +22,13 @@ use Domain\Chat\Resolvers\ProcessCardResolver;
 final readonly class PresentProcessCard implements Listener
 {
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
+
+    public function __construct(
+        #[Resolver(lock: true)]
+        private ProcessCardResolver $processCardResolver,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+    ) {}
 
     public function handle(ProcessRunAdmitted $event): void
     {
@@ -39,13 +47,13 @@ final readonly class PresentProcessCard implements Listener
 
     public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
     {
-        $card = ProcessCardResolver::forRun($event->runId)->locked()->optional()->resolve()->getOrElse(null);
+        $card = $this->processCardResolver->forRun($event->runId)->optional()->resolve()->getOrElse(null);
 
         if ($card === null || $card->hasShown()) {
             return;
         }
 
-        $run = ProcessRunResolver::forAnyActor($event->runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($event->runId)->one()->resolve();
         $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
 
         if ($visibleAt !== null && $visibleAt->isPast()) {
@@ -66,7 +74,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function present(string $runId, RunPresentation $next): void
     {
-        $card = ProcessCardResolver::forRun($runId)->locked()->optional()->resolve()->getOrElse(null);
+        $card = $this->processCardResolver->forRun($runId)->optional()->resolve()->getOrElse(null);
 
         if ($card !== null) {
             $this->presentRun($card, $next);
@@ -75,7 +83,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function presentIfShown(string $runId, RunPresentation $next): void
     {
-        $card = ProcessCardResolver::forRun($runId)->locked()->optional()->resolve()->getOrElse(null);
+        $card = $this->processCardResolver->forRun($runId)->optional()->resolve()->getOrElse(null);
 
         if ($card !== null && $card->hasShown()) {
             $this->presentRun($card, $next);
@@ -84,7 +92,7 @@ final readonly class PresentProcessCard implements Listener
 
     private function presentRun(ProcessCard $card, RunPresentation $next): void
     {
-        $run = ProcessRunResolver::forAnyActor($card->id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($card->id)->one()->resolve();
         $card->present($run, $next);
     }
 }

@@ -8,6 +8,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Drivers\AgentContainerService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Events\SessionClosed;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Removes a closed session's work container once the close is committed, ending the watched processes it still ran:
@@ -15,10 +16,14 @@ use App\Sessions\Events\SessionClosed;
  */
 final readonly class EndSessionWorkContainer implements Listener
 {
-    public function __construct(private AgentContainerService $containers) {}
+    public function __construct(
+        private AgentContainerService $containers,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function handle(SessionClosed $event): void
     {
-        $this->containers->endWork(AgentSessionResolver::oneById($event->sessionId)->resolve());
+        $this->containers->endWork($this->agentSessionResolver->oneById($event->sessionId)->resolve());
     }
 }

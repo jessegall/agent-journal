@@ -13,6 +13,7 @@ use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -26,6 +27,12 @@ final readonly class ProjectWorktreeService
         private ProjectFolderService $folders,
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
+        #[Resolver]
+        private ProjectWorktreeResolver $projectWorktreeResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private ProjectFolderResolver $projectFolderResolver,
     ) {}
 
     /**
@@ -34,7 +41,7 @@ final readonly class ProjectWorktreeService
      */
     public function checkoutFor(ProjectFolder $folder, string $agentId, string $startCommit): ProjectWorktree
     {
-        $tree = ProjectWorktreeResolver::ofAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve()->getOrElse(null)
+        $tree = $this->projectWorktreeResolver->ofAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve()->getOrElse(null)
             ?? ProjectWorktree::create($folder, $agentId);
 
         $tree->assertNotRemoving();
@@ -60,9 +67,9 @@ final readonly class ProjectWorktreeService
      */
     public function remove(string $treeId): ProjectWorktree
     {
-        $tree = ProjectWorktreeResolver::all($treeId)->locked()->one()->resolve();
+        $tree = $this->projectWorktreeResolver->all($treeId)->locked()->one()->resolve();
 
-        if (AgentSessionResolver::liveOf($tree->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($this->agentSessionResolver->liveOf($tree->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
         }
 
@@ -77,14 +84,14 @@ final readonly class ProjectWorktreeService
 
     public function removalReceipt(ProjectWorktree $tree): WorktreeReceiptData
     {
-        $folder = ProjectFolderResolver::ofProject($tree->project_id)->one()->resolve();
+        $folder = $this->projectFolderResolver->ofProject($tree->project_id)->one()->resolve();
 
         return $this->receiptOf($folder, $tree, 'remove');
     }
 
     public function queuePendingRemovals(): void
     {
-        foreach (ProjectWorktreeResolver::pendingRemovals()->resolve() as $tree) {
+        foreach ($this->projectWorktreeResolver->pendingRemovals()->resolve() as $tree) {
             $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
         }
     }

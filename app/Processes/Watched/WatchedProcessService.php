@@ -21,6 +21,7 @@ use App\Processes\Support\Docker\ExecFrames;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\States\StackTransaction;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\Sleep;
@@ -63,6 +64,10 @@ final readonly class WatchedProcessService
         private DriverService $drivers,
         #[Config('app.key')]
         private string $appKey,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -98,7 +103,7 @@ final readonly class WatchedProcessService
             return;
         }
 
-        $run = ProcessRunResolver::forAnyActor($runId)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($runId)->one()->resolve();
 
         $command = $run->plan->watchedCommand();
         $report = $this->queueReport($run, $command);
@@ -118,7 +123,7 @@ final readonly class WatchedProcessService
      */
     private function workContainerIdOf(ProcessRun $run): string
     {
-        $session = AgentSessionResolver::oneById($run->watchingSessionId())->resolve();
+        $session = $this->agentSessionResolver->oneById($run->watchingSessionId())->resolve();
         $driver = $this->drivers->containerDriver($session->driver_key);
 
         return $this->containers->workContainerOf($driver, $session)->id;
@@ -130,7 +135,7 @@ final readonly class WatchedProcessService
      */
     private function claim(string $runId): string|null
     {
-        $run = ProcessRunResolver::lockedForAnyActor($runId)->resolve();
+        $run = $this->processRunResolver->lockedForAnyActor($runId)->resolve();
 
         if ($run->isStale()) {
             return null;

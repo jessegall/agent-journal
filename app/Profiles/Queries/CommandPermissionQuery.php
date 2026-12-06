@@ -18,6 +18,7 @@ use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Shell\Dtos\ShellPermissions;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * What an actor may run, read from the profile its session was started under: the caller's own pinned profile, or a
@@ -29,6 +30,10 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
     public function __construct(
         private CurrentActor $actors,
         private ProfileRepository $profiles,
+        #[Resolver]
+        private PermissionRevocationResolver $permissionRevocationResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     public function forCurrentSession(): ShellPermissions
@@ -36,7 +41,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         $authority = $this->actors->authority();
 
         if (! $authority instanceof StartProfileAuthority) {
-            return PermissionRevocationResolver::afterRevocations(
+            return $this->permissionRevocationResolver->afterRevocations(
                 ShellPermissions::granted($authority->description(), ProcessGrants::everything()),
             )->resolve();
         }
@@ -55,7 +60,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
 
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('actor without a live session');
 
-        $session = AgentSessionResolver::withScope(new LiveSessionScope($actor->id))
+        $session = $this->agentSessionResolver->withScope(new LiveSessionScope($actor->id))
             ->optional()
             ->resolve()
             ->getOrThrow($withoutSession);
@@ -83,6 +88,6 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
 
         $granted = ShellPermissions::granted($source, $profile->processGrants());
 
-        return PermissionRevocationResolver::afterRevocations($granted)->resolve();
+        return $this->permissionRevocationResolver->afterRevocations($granted)->resolve();
     }
 }

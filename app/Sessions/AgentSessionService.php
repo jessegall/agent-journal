@@ -22,6 +22,7 @@ use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Closure;
 
@@ -34,6 +35,14 @@ final readonly class AgentSessionService
         private AgentLockService $lifecycle,
         private AdvisoryLock $lock,
         private SessionStateLifecycle $states,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
+        #[Resolver]
+        private ProfileRevisionResolver $profileRevisionResolver,
+        #[Resolver]
+        private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,
+        #[Resolver]
+        private AgentProjectResolver $agentProjectResolver,
     ) {}
 
     /**
@@ -106,10 +115,10 @@ final readonly class AgentSessionService
         string $model,
         string $effort,
     ): AgentSession {
-        $profile = ProfileResolver::byKey($agent->profile_key)->one()->resolve();
-        $revision = ProfileRevisionResolver::currentOf($profile)->one()->resolve();
+        $profile = $this->profileResolver->byKey($agent->profile_key)->one()->resolve();
+        $revision = $this->profileRevisionResolver->currentOf($profile)->one()->resolve();
 
-        if (ProfileRevisionRetirementResolver::isRetired($profile->key, $revision->revision)->resolve()) {
+        if ($this->profileRevisionRetirementResolver->isRetired($profile->key, $revision->revision)->resolve()) {
             throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);
         }
 
@@ -143,7 +152,7 @@ final readonly class AgentSessionService
         $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
         SessionPolicy::create($session, $policy);
 
-        foreach (AgentProjectResolver::desiredWorkspacesOf($agent->id)->resolve() as $index => $workspace) {
+        foreach ($this->agentProjectResolver->desiredWorkspacesOf($agent->id)->resolve() as $index => $workspace) {
             SessionProject::create($session, $workspace, $index === 0);
         }
 

@@ -13,6 +13,7 @@ use App\Processes\Run\SegmentResult;
 use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRules;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Describes each segment of a run: how it ended and its result as the one receipt gate answers it, never a pass read
@@ -24,6 +25,10 @@ final readonly class OutputSummaries
         private ResultReceipts $receipts,
         private ActiveRules $rules,
         private SegmentAssessments $assessments,
+        #[Resolver]
+        private OutputAssessmentResolver $outputAssessmentResolver,
+        #[Resolver]
+        private ShellRequestResolver $shellRequestResolver,
     ) {}
 
     /**
@@ -59,14 +64,14 @@ final readonly class OutputSummaries
             return SegmentResult::recorded($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
-        $result = OutputAssessmentResolver::latestOf($segment)->optional()->resolve()->getOrElse(null);
+        $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
 
         if ($result === null) {
             if ($this->assessments->pairOf($segment) !== []) {
                 return SegmentResult::reading();
             }
 
-            $request = ShellRequestResolver::openOfOperation($segment->operation)->optional()->resolve()->getOrElse(null);
+            $request = $this->shellRequestResolver->openOfOperation($segment->operation)->optional()->resolve()->getOrElse(null);
 
             if ($this->rules->registry()->needsReader($segment->operation) && $request !== null) {
                 return SegmentResult::noReader($request->id);

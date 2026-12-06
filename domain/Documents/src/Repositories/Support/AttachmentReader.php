@@ -7,6 +7,7 @@ namespace Domain\Documents\Repositories\Support;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
 use Domain\Documents\Resolvers\TextUploadResolver;
 use Domain\Documents\Support\Mcp\PublicationChunks;
@@ -15,11 +16,16 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 {
     public const string TOOL = 'attachments_read';
 
-    public function __construct(private ContinuationCodecContract $continuations, private PublicationChunks $chunks) {}
+    public function __construct(
+        private ContinuationCodecContract $continuations,
+        private PublicationChunks $chunks,
+        #[Resolver]
+        private TextUploadResolver $textUploadResolver,
+    ) {}
 
     public function attachment(string $id, string|null $continuation): ToolResult
     {
-        $upload = TextUploadResolver::sealed($id)->one()->resolve();
+        $upload = $this->textUploadResolver->sealed($id)->one()->resolve();
 
         $position = $this->position($continuation, $id);
 

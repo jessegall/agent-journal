@@ -11,6 +11,7 @@ use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Contracts\View\Factory;
 use SensitiveParameter;
@@ -34,6 +35,8 @@ final readonly class FolderReportScript
         private UrlGenerator $urls,
         private FileService $files,
         private OneTimeCode $codes,
+        #[Resolver]
+        private ProjectExportAttemptResolver $projectExportAttemptResolver,
     ) {}
 
     /**
@@ -41,7 +44,7 @@ final readonly class FolderReportScript
      */
     public function text(#[SensitiveParameter] string $code): string
     {
-        if (! ProjectExportAttemptResolver::isWaitingFor($this->codes->digestOf($code))->resolve()) {
+        if (! $this->projectExportAttemptResolver->isWaitingFor($this->codes->digestOf($code))->resolve()) {
             throw ConnectionAddressMissing::oneTimeCode();
         }
 

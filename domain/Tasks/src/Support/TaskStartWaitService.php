@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
@@ -19,7 +20,12 @@ use Domain\Tasks\Resolvers\TaskResolver;
  */
 final readonly class TaskStartWaitService
 {
-    public function __construct(private TaskGraphLock $lock, private TaskWaitRepository $waits) {}
+    public function __construct(
+        private TaskGraphLock $lock,
+        private TaskWaitRepository $waits,
+        #[Resolver]
+        private TaskResolver $taskResolver,
+    ) {}
 
     /**
      * Keeps the wait of an agent whose start was refused, once that start rolled back: the task is read again under
@@ -27,7 +33,7 @@ final readonly class TaskStartWaitService
      */
     public function remember(string $taskId, ActorReference $agent): void
     {
-        $task = $this->lock->lockForStart(TaskResolver::forId($taskId)->one()->resolve());
+        $task = $this->lock->lockForStart($this->taskResolver->forId($taskId)->one()->resolve());
         $unmet = $this->unmetOf($task);
 
         if (! $this->isWaitingToStart($task) || $unmet === []) {
@@ -47,7 +53,7 @@ final readonly class TaskStartWaitService
      */
     public function review(TaskStartWait $wait): void
     {
-        $task = $this->lock->lockForStart(TaskResolver::forId($wait->task_id)->one()->resolve());
+        $task = $this->lock->lockForStart($this->taskResolver->forId($wait->task_id)->one()->resolve());
 
         match (true) {
             $task->status === TaskStatus::Started => $wait->endWith(TaskStartWaitEnd::Started),

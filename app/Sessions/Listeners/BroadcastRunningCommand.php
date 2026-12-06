@@ -12,6 +12,7 @@ use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
 use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -20,7 +21,11 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class BroadcastRunningCommand implements Listener
 {
-    public function __construct(private Dispatcher $events) {}
+    public function __construct(
+        private Dispatcher $events,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
+    ) {}
 
     public function handle(RunningToolChanged $change): void
     {
@@ -33,7 +38,7 @@ final readonly class BroadcastRunningCommand implements Listener
         $ids = array_map(strval(...), $attachedInboxIds);
         $inboxIds = array_values($ids);
 
-        $resolveAttachedTo = InboxMemberResolver::attachedTo($inboxIds, User::class)->resolve();
+        $resolveAttachedTo = $this->inboxMemberResolver->attachedTo($inboxIds, User::class)->resolve();
 
         $userIds = array_map(
             fn (ActorReference $user) => $user->id,

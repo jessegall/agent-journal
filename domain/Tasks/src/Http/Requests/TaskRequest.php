@@ -9,6 +9,7 @@ use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Http\RouteNumber;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
@@ -35,6 +36,8 @@ final class TaskRequest extends TargetFormRequest
     use ReadsOptionalInput;
     use ReadsRouteValue;
     use ReadsTaskFilters;
+
+    public function __construct(#[Resolver] private readonly TaskResolver $taskResolver) {}
 
     protected function targetParameter(): string
     {
@@ -128,6 +131,6 @@ final class TaskRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return TaskResolver::numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->taskResolver->numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 }

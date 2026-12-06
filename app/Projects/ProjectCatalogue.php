@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Projects\Dtos\CataloguePage;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The installation owner's projects as an agent sees them: every project in id order, with the agent's access to
@@ -15,9 +16,11 @@ use App\Resolvers\Projects\ProjectResolver;
  */
 final readonly class ProjectCatalogue
 {
+    public function __construct(#[Resolver] private ProjectResolver $projectResolver) {}
+
     public function pageFor(string $agentId, string|null $afterId, int $limit): CataloguePage
     {
-        $projects = array_values(ProjectResolver::cataloguePage($afterId, $limit + 1)->many()->resolve()->all());
+        $projects = array_values($this->projectResolver->cataloguePage($afterId, $limit + 1)->many()->resolve()->all());
         $page = array_slice($projects, 0, $limit);
         $agent = Agent::query()->findOrFail($agentId);
 

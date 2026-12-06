@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -21,6 +22,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class PlanEndRequest extends FormRequest
 {
     use ReadsRouteNumber;
+
+    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<mixed>>
@@ -47,7 +50,7 @@ final class PlanEndRequest extends FormRequest
 
     public function planId(): string
     {
-        return PlanResolver::numbered($this->routeNumber('plan'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 
     public function expectedRevision(): int

@@ -27,6 +27,7 @@ use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Text\Data\Section;
 use Closure;
 use Illuminate\Support\Str;
@@ -41,6 +42,10 @@ final readonly class SkillAuthoringService
     public function __construct(
         private ConsoleOwner $console,
         private SkillRepository $skills,
+        #[Resolver]
+        private SkillResolver $skillResolver,
+        #[Resolver]
+        private SkillRevisionResolver $skillRevisionResolver,
     ) {}
 
     /**
@@ -69,12 +74,12 @@ final readonly class SkillAuthoringService
         if (ctype_digit($numberOrKey)) {
             $number = (int) $numberOrKey;
 
-            return SkillResolver::numbered($number)->refusing(SkillMissing::forNumber($number))->one()->resolve();
+            return $this->skillResolver->numbered($number)->refusing(SkillMissing::forNumber($number))->one()->resolve();
         }
 
         $key = SkillKey::fromString($numberOrKey);
 
-        $stored = SkillResolver::withScope(fn (JournalBuilder $query) => $query->withKey($key))
+        $stored = $this->skillResolver->withScope(fn (JournalBuilder $query) => $query->withKey($key))
             ->optional()
             ->resolve();
 
@@ -173,7 +178,7 @@ final readonly class SkillAuthoringService
      */
     public function savedLines(SkillRevisionResult $revision): array
     {
-        $skill = SkillResolver::oneById($revision->skillId)->resolve();
+        $skill = $this->skillResolver->oneById($revision->skillId)->resolve();
 
         return [
             "Skill {$revision->number} ({$skill->key}): revision {$revision->revision} saved;"
@@ -189,7 +194,7 @@ final readonly class SkillAuthoringService
      */
     public function receipt(SkillRevisionResult $savedRevision, string $requestId): array
     {
-        $skill = SkillResolver::oneById($savedRevision->skillId)->resolve();
+        $skill = $this->skillResolver->oneById($savedRevision->skillId)->resolve();
 
         return SkillWriteReceipt::from([
             'requestId' => $requestId,
@@ -208,7 +213,7 @@ final readonly class SkillAuthoringService
      */
     public function statusLines(Skill $skill): array
     {
-        $current = SkillRevisionResolver::withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
+        $current = $this->skillRevisionResolver->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
 
         return [
             'Source: stored',
@@ -224,7 +229,7 @@ final readonly class SkillAuthoringService
      */
     public function currentDraft(Skill $skill): SkillDraft
     {
-        $current = SkillRevisionResolver::withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
+        $current = $this->skillRevisionResolver->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
 
         return $current->draft;
     }
@@ -234,7 +239,7 @@ final readonly class SkillAuthoringService
      */
     public function revisionView(Skill $skill, int $number): SkillRevisionView
     {
-        $revision = SkillRevisionResolver::withScope(new NumberedSkillRevisionScope($skill, $number))
+        $revision = $this->skillRevisionResolver->withScope(new NumberedSkillRevisionScope($skill, $number))
             ->one()
             ->resolve();
 
@@ -261,7 +266,7 @@ final readonly class SkillAuthoringService
      */
     public function historyRecords(Skill $skill, int $limit): array
     {
-        $history = SkillRevisionResolver::withScope(fn (JournalBuilder $query) => $this->newest($query, $skill, $limit))
+        $history = $this->skillRevisionResolver->withScope(fn (JournalBuilder $query) => $this->newest($query, $skill, $limit))
             ->many()
             ->resolve();
 

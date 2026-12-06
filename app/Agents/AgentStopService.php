@@ -12,6 +12,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Sessions\SessionDriverLock;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -25,6 +26,8 @@ final readonly class AgentStopService
         private JournalCommands $commands,
         private Dispatcher $jobs,
         private SessionDriverLock $locks,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     public function stop(AgentSession $session): void
@@ -40,14 +43,14 @@ final readonly class AgentStopService
 
     public function queueDeparting(): void
     {
-        foreach (AgentSessionResolver::departingIds()->resolve() as $sessionId) {
+        foreach ($this->agentSessionResolver->departingIds()->resolve() as $sessionId) {
             $this->jobs->dispatch(new StopDepartingSession($sessionId));
         }
     }
 
     private function stopDriver(string $sessionId): void
     {
-        $session = AgentSessionResolver::oneById($sessionId)->resolve();
+        $session = $this->agentSessionResolver->oneById($sessionId)->resolve();
 
         if (! $session->isDeparting()) {
             return;

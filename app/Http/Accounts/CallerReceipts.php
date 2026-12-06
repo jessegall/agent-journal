@@ -7,13 +7,18 @@ namespace App\Http\Accounts;
 use App\Bus\Dtos\ReceiptResult;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\ReceiptCallers;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * The current caller's receipts from the command receipts table, read as the bus receipts the command.
  */
 final readonly class CallerReceipts
 {
-    public function __construct(private ReceiptCallers $callers) {}
+    public function __construct(
+        private ReceiptCallers $callers,
+        #[Resolver]
+        private ShellReceiptResolver $shellReceiptResolver,
+    ) {}
 
     /**
      * @return list<ReceiptResult>
@@ -21,7 +26,7 @@ final readonly class CallerReceipts
     public function resultFor(string $command, string $requestKey, string $target): array
     {
         $caller = $this->callers->forCommand($command, $this->callers->current()->actor);
-        $receipt = ShellReceiptResolver::readFor($caller, $command, $requestKey)->resolve();
+        $receipt = $this->shellReceiptResolver->readFor($caller, $command, $requestKey)->resolve();
 
         if ($receipt === null || ! $receipt->isForTarget($target)) {
             return [];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -18,6 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class PlanGraphRequest extends FormRequest
 {
     use ReadsRouteNumber;
+
+    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<string>>
@@ -45,7 +48,7 @@ final class PlanGraphRequest extends FormRequest
 
     public function plan(): Plan
     {
-        $found = PlanResolver::numbered($this->routeNumber('plan'))->optional()->resolve();
+        $found = $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve();
         $plan = $found->getOrThrow(new NotFoundHttpException());
 
         return $plan;

@@ -11,6 +11,7 @@ use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\States\Engine\Contracts\Work\CommandReceiptEvent;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -18,7 +19,11 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class NotifySignInReceipts implements Listener
 {
-    public function __construct(private Dispatcher $events) {}
+    public function __construct(
+        private Dispatcher $events,
+        #[Resolver]
+        private ShellReceiptResolver $shellReceiptResolver,
+    ) {}
 
     public function handle(CommandReceiptEvent $receipt): void
     {
@@ -26,7 +31,7 @@ final readonly class NotifySignInReceipts implements Listener
             return;
         }
 
-        foreach (ShellReceiptResolver::readableKeysOf([$receipt->receiptId])->resolve() as $requestKey) {
+        foreach ($this->shellReceiptResolver->readableKeysOf([$receipt->receiptId])->resolve() as $requestKey) {
             $this->events->dispatch(new PageDataChanged(PageData::SignInReceipts, $requestKey));
         }
     }

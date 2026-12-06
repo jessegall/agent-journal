@@ -6,6 +6,7 @@ namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Http\Requests\Web\TargetFormRequest;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
 use Domain\Plans\Models\Plan;
@@ -33,6 +34,8 @@ final class PlanTaskRequest extends TargetFormRequest
         'state',
     ];
 
+    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
+
     /**
      * @return array<string, list<string>>
      */
@@ -58,7 +61,7 @@ final class PlanTaskRequest extends TargetFormRequest
 
     public function planId(): string
     {
-        return PlanResolver::numbered($this->planNumber())->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->planResolver->numbered($this->planNumber())->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 
     /**

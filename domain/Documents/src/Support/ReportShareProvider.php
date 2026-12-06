@@ -11,6 +11,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use Domain\Comments\Contracts\PublicCommentRepository;
@@ -33,7 +34,11 @@ final readonly class ReportShareProvider implements ShareRecordProvider
         'filed_at',
     ];
 
-    public function __construct(private PublicCommentRepository $comments) {}
+    public function __construct(
+        private PublicCommentRepository $comments,
+        #[Resolver]
+        private ReportResolver $reportResolver,
+    ) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {
@@ -64,7 +69,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
             RecordUnavailable::throwing()->forActor($read->record),
         );
 
-        $bytes = ReportResolver::bodyBytesOf($report->id)->resolve();
+        $bytes = $this->reportResolver->bodyBytesOf($report->id)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of report {$report->number}", '1 MiB');

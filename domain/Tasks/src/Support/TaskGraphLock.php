@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Bus\AdvisoryLock;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
@@ -15,7 +16,11 @@ use Domain\Tasks\Resolvers\TaskResolver;
  */
 final readonly class TaskGraphLock
 {
-    public function __construct(private AdvisoryLock $advisoryLock) {}
+    public function __construct(
+        private AdvisoryLock $advisoryLock,
+        #[Resolver(lock: true)]
+        private TaskResolver $taskResolver,
+    ) {}
 
     /**
      * @return array{0: Task, 1: Task|null} the dependent and the prerequisite, both locked; no prerequisite when that
@@ -26,7 +31,7 @@ final readonly class TaskGraphLock
         $locked = $this->lockAll([$dependentId, $prerequisiteId]);
 
         return [
-            $locked[$dependentId] ?? TaskResolver::byId($dependentId)->locked()->one()->resolve(),
+            $locked[$dependentId] ?? $this->taskResolver->byId($dependentId)->one()->resolve(),
             $locked[$prerequisiteId] ?? null,
         ];
     }
@@ -63,7 +68,7 @@ final readonly class TaskGraphLock
             $locked = [];
 
             foreach ($sorted as $id) {
-                $locked[$id] = TaskResolver::byId($id)->locked()->one()->resolve();
+                $locked[$id] = $this->taskResolver->byId($id)->one()->resolve();
             }
 
             return $locked;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Resolvers\Shell\ShellReceiptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
 /**
@@ -17,12 +18,14 @@ final readonly class ReceiptExpiry
      */
     private const int BATCH_LIMIT = 200;
 
+    public function __construct(#[Resolver(lock: true)] private ShellReceiptResolver $shellReceiptResolver) {}
+
     public function expirePastRetention(CarbonImmutable $now): int
     {
         $expired = 0;
 
         do {
-            $receipts = ShellReceiptResolver::pastRetention($now, self::BATCH_LIMIT)->locked()->many()->resolve();
+            $receipts = $this->shellReceiptResolver->pastRetention($now, self::BATCH_LIMIT)->many()->resolve();
             $receipts->each->expire();
             $expired += $receipts->count();
         } while ($receipts->count() === self::BATCH_LIMIT);

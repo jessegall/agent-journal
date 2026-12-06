@@ -21,6 +21,7 @@ use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
 use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Enums\SkillAccess;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
 final readonly class ProfileSettingsService
@@ -29,13 +30,19 @@ final readonly class ProfileSettingsService
         private DriverService $drivers,
         private PolicyCatalogue $policies,
         private UrlGenerator $urls,
+        #[Resolver]
+        private ProfileDraftResolver $profileDraftResolver,
+        #[Resolver]
+        private ProfileSkillResolver $profileSkillResolver,
+        #[Resolver]
+        private ProfileRevisionResolver $profileRevisionResolver,
     ) {}
 
     public function editorFor(Profile $profile): ProfileSettingsEditorData
     {
         $resource = $profile->asResource();
         $key = $resource->key;
-        $draft = ProfileDraftResolver::forProfile($key)->resolve();
+        $draft = $this->profileDraftResolver->forProfile($key)->resolve();
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
 
@@ -52,7 +59,7 @@ final readonly class ProfileSettingsService
 
         $this->assertDriverAndGrantsOffered($settings, $active);
 
-        $accesses = ProfileSkillResolver::accessesOf($profile->id)->resolve();
+        $accesses = $this->profileSkillResolver->accessesOf($profile->id)->resolve();
 
         foreach ($settings->skills as $change) {
             if (($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected) {
@@ -64,7 +71,7 @@ final readonly class ProfileSettingsService
     private function activeSnapshot(Profile $profile): ProfileSnapshot
     {
         $key = $profile->key;
-        $revision = ProfileRevisionResolver::withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
+        $revision = $this->profileRevisionResolver->withScope(new CurrentProfileRevisionScope($profile))->one()->resolve();
 
         return $revision->snapshot($key);
     }

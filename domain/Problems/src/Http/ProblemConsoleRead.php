@@ -10,6 +10,7 @@ use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Models\MessageReadEntry;
 use App\Support\ActorNameRegistry;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemConsoleData;
 use Domain\Problems\Data\ProblemListItemData;
@@ -41,6 +42,8 @@ final readonly class ProblemConsoleRead
         private ProblemAccess $access,
         private ProblemHandoff $handoff,
         private ActorBatchLabelProvider $labels,
+        #[Resolver]
+        private ProblemChangeResolver $problemChangeResolver,
     ) {}
 
     /**
@@ -56,7 +59,7 @@ final readonly class ProblemConsoleRead
             'cleared' => Problem::query()->closedAs(ProblemStatus::Cleared)->count(),
             'fixed' => Problem::query()->closedAs(ProblemStatus::Fixed)->count(),
             'ignored' => Problem::query()->active()->hiddenFrom($owner)->count(),
-            'transitionSequence' => ProblemChangeResolver::latestSequence()->resolve(),
+            'transitionSequence' => $this->problemChangeResolver->latestSequence()->resolve(),
         ];
 
         return ProblemSummaryData::from([

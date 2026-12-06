@@ -8,6 +8,7 @@ use App\Access\Contracts\SharePolicy;
 use App\Actors\Contracts\Actor;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
+use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -17,7 +18,7 @@ use PhpOption\Option;
  */
 final readonly class ShareLinkReader
 {
-    public function __construct(private SharePolicy $policy) {}
+    public function __construct(private SharePolicy $policy, #[Resolver] private ShareResolver $shareResolver) {}
 
     /**
      * @return Option<string>
@@ -28,6 +29,6 @@ final readonly class ShareLinkReader
             return None::create();
         }
 
-        return ShareResolver::grantedBy($resolver->actorId(), $shareId)->optional()->resolve()->flatMap(fn (Share $share) => $share->ownerUrl());
+        return $this->shareResolver->grantedBy($resolver->actorId(), $shareId)->optional()->resolve()->flatMap(fn (Share $share) => $share->ownerUrl());
     }
 }

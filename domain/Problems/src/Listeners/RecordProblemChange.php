@@ -7,6 +7,7 @@ namespace Domain\Problems\Listeners;
 use App\Bus\AdvisoryLock;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Contracts\ProblemTransitionEvent;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\ProblemChangeResolver;
@@ -23,13 +24,17 @@ final readonly class RecordProblemChange implements Listener
      */
     private const string LOCK = 'journal.problem-changes';
 
-    public function __construct(private AdvisoryLock $lock) {}
+    public function __construct(
+        private AdvisoryLock $lock,
+        #[Resolver]
+        private ProblemChangeResolver $problemChangeResolver,
+    ) {}
 
     public function handle(ProblemTransitionEvent $event): void
     {
         $this->lock->lock(
             self::LOCK,
-            fn () => ProblemChange::create(ProblemChangeResolver::nextSequence()->resolve(), $event->transition()),
+            fn () => ProblemChange::create($this->problemChangeResolver->nextSequence()->resolve(), $event->transition()),
         );
     }
 }

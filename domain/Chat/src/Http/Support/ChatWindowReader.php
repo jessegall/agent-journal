@@ -23,6 +23,7 @@ use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
@@ -61,6 +62,12 @@ final readonly class ChatWindowReader
         private InboxEligibility $eligibility,
         private MessageParticipants $participants,
         private QuestionSummaryReader $questions,
+        #[Resolver]
+        private AgentRunningToolResolver $agentRunningToolResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     public function pageFor(ChatAgent|null $agent, Inbox $inbox): ConversationData
@@ -93,7 +100,7 @@ final readonly class ChatWindowReader
      */
     private function runningCommandOf(ChatAgent $agent): RunningCommandData|Optional
     {
-        return AgentRunningToolResolver::shownOf($agent->agentId)->optional()->resolve()
+        return $this->agentRunningToolResolver->shownOf($agent->agentId)->optional()->resolve()
             ->map(function (AgentRunningTool $tool) {
                 $toolResource = $tool->asResource();
 
@@ -197,7 +204,7 @@ final readonly class ChatWindowReader
     public function summariesOf(Collection $chats): array
     {
         $inboxIds = array_values($chats->map(fn (Inbox $inbox) => $inbox->id)->all());
-        $unread = MessageResolver::unreadCountsIn($inboxIds, $this->viewerModel())->resolve();
+        $unread = $this->messageResolver->unreadCountsIn($inboxIds, $this->viewerModel())->resolve();
 
         $summaries = $chats->map(fn (Inbox $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
@@ -440,8 +447,8 @@ final readonly class ChatWindowReader
     private function membersOf(Inbox $inbox): array
     {
         return [
-            ...InboxMemberResolver::attachedTo([$inbox->id], User::class)->resolve(),
-            ...InboxMemberResolver::attachedTo([$inbox->id], Agent::class)->resolve(),
+            ...$this->inboxMemberResolver->attachedTo([$inbox->id], User::class)->resolve(),
+            ...$this->inboxMemberResolver->attachedTo([$inbox->id], Agent::class)->resolve(),
         ];
     }
 

@@ -10,6 +10,7 @@ use App\Agents\Models\AgentToolCall;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Resolvers\Agents\AgentToolCallResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -18,13 +19,17 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class AgentToolCallLogService
 {
-    public function __construct(private Dispatcher $events) {}
+    public function __construct(
+        private Dispatcher $events,
+        #[Resolver]
+        private AgentToolCallResolver $agentToolCallResolver,
+    ) {}
 
     public function record(ActorReference $agent, RecordedToolCall $call): void
     {
         AgentToolCall::create($agent, $call);
 
-        foreach (AgentToolCallResolver::pastLimitOf($agent)->resolve() as $older) {
+        foreach ($this->agentToolCallResolver->pastLimitOf($agent)->resolve() as $older) {
             $older->drop();
         }
 

@@ -6,6 +6,7 @@ namespace Domain\Documents\Support\Menus;
 
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Support\Resolver\AbstractResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
@@ -19,13 +20,17 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class DocumentMenuSubjectResolver extends AbstractResolver
 {
-    public function __construct(private readonly RecordMenuTargetData $target) {}
+    public function __construct(
+        private readonly RecordMenuTargetData $target,
+        #[Resolver]
+        private readonly DocumentResolver $documentResolver,
+    ) {}
 
     /**
      * @throws DocumentMissing
      */
     protected function resolveValue(): DocumentMenuSubject
     {
-        return new DocumentMenuSubject(DocumentResolver::numberOf($this->target->id)->resolve());
+        return new DocumentMenuSubject($this->documentResolver->numberOf($this->target->id)->resolve());
     }
 }

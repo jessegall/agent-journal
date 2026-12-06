@@ -6,6 +6,7 @@ namespace Domain\Plans\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -20,6 +21,8 @@ use Domain\Tasks\Contracts\TaskStateEvent;
 #[InCommandTransaction]
 final readonly class CountPhaseTaskStates implements Listener
 {
+    public function __construct(#[Resolver(lock: true)] private PlanResolver $planResolver) {}
+
     public function handle(TaskStateEvent $event): void
     {
         $enteredState = $event->enteredState();
@@ -34,7 +37,7 @@ final readonly class CountPhaseTaskStates implements Listener
             return;
         }
 
-        $plan = PlanResolver::structure((string) $planId)->locked()->one()->resolve();
+        $plan = $this->planResolver->structure((string) $planId)->one()->resolve();
         $phase = Phase::query()->holdingTask($event->taskId)->sole();
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));

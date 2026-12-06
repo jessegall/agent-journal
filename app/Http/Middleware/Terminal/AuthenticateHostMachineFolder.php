@@ -7,6 +7,7 @@ namespace App\Http\Middleware\Terminal;
 use App\Http\Handover\OneTimeCode;
 use App\Projects\Models\HostMachineFolder;
 use App\Resolvers\Projects\HostMachineFolderResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,11 @@ final readonly class AuthenticateHostMachineFolder
      */
     public const string FOLDER = 'host_machine_folder';
 
-    public function __construct(private OneTimeCode $codes) {}
+    public function __construct(
+        private OneTimeCode $codes,
+        #[Resolver]
+        private HostMachineFolderResolver $hostMachineFolderResolver,
+    ) {}
 
     /**
      * @param  Closure(Request): Response  $next
@@ -51,6 +56,6 @@ final readonly class AuthenticateHostMachineFolder
             return null;
         }
 
-        return HostMachineFolderResolver::linkedByKeyDigest($this->codes->digestOf($key))->optional()->resolve()->getOrElse(null);
+        return $this->hostMachineFolderResolver->linkedByKeyDigest($this->codes->digestOf($key))->optional()->resolve()->getOrElse(null);
     }
 }

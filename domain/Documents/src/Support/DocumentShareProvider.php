@@ -12,6 +12,7 @@ use App\Skills\Exceptions\ContentTooLarge;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use Domain\Comments\Contracts\PublicCommentRepository;
@@ -28,7 +29,11 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 {
     use SharesPublishedRecords;
 
-    public function __construct(private PublicCommentRepository $comments) {}
+    public function __construct(
+        private PublicCommentRepository $comments,
+        #[Resolver]
+        private DocumentRevisionResolver $documentRevisionResolver,
+    ) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {
@@ -60,7 +65,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         );
 
         $revisionId = (string) $document->current_revision_id;
-        $bytes = DocumentRevisionResolver::bodyBytesOf($revisionId)->resolve();
+        $bytes = $this->documentRevisionResolver->bodyBytesOf($revisionId)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of doc {$document->number}", '1 MiB');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
@@ -22,11 +23,13 @@ final readonly class PlanStructureEditor
     public function __construct(
         private TaskProgressCounter $taskCounts,
         private PlanReviewChecks $approvals,
+        #[Resolver]
+        private PlanResolver $planResolver,
     ) {}
 
     public function addPhase(Plan $plan, string $title): Phase
     {
-        PlanResolver::lockedForChange($plan->id)->resolve();
+        $this->planResolver->lockedForChange($plan->id)->resolve();
         $this->approvals->retireCurrentOf($plan);
 
         return Phase::create($plan, $title);
@@ -44,7 +47,7 @@ final readonly class PlanStructureEditor
      */
     public function addTasks(Phase $phase, array $ids): void
     {
-        $plan = PlanResolver::lockedForChange($phase->plan_id)->resolve();
+        $plan = $this->planResolver->lockedForChange($phase->plan_id)->resolve();
         $phase->refresh();
         $this->assertTasksUnassigned($ids);
 
@@ -69,7 +72,7 @@ final readonly class PlanStructureEditor
      */
     public function addTasksAtRevision(Phase $phase, int $expectedRevision, array $ids): void
     {
-        PlanResolver::lockedForChange($phase->plan_id)->resolve();
+        $this->planResolver->lockedForChange($phase->plan_id)->resolve();
         $phase->refresh();
         $phase->assertAtRevision($expectedRevision);
         $this->addTasks($phase, $ids);

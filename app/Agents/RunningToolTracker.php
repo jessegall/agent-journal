@@ -9,15 +9,18 @@ use App\Agents\Dtos\ToolLine;
 use App\Agents\Models\AgentRunningTool;
 use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\States\Data\StackTarget;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Keeps each agent's running tool call in its one row, which raises a fact on every write that changes it.
  */
 final readonly class RunningToolTracker implements RunningToolsContract
 {
+    public function __construct(#[Resolver(lock: true)] private AgentRunningToolResolver $agentRunningToolResolver) {}
+
     public function started(StackTarget $target, ToolLine $line): void
     {
-        $tool = AgentRunningToolResolver::for($target->agentId)->locked()->optional()->resolve()->getOrElse(null);
+        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve()->getOrElse(null);
 
         if ($tool === null) {
             AgentRunningTool::create($target->agentId, $line);
@@ -30,13 +33,13 @@ final readonly class RunningToolTracker implements RunningToolsContract
 
     public function finished(StackTarget $target): void
     {
-        $tool = AgentRunningToolResolver::for($target->agentId)->locked()->optional()->resolve()->getOrElse(null);
+        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve()->getOrElse(null);
         $tool?->finish();
     }
 
     public function cleared(StackTarget $target): void
     {
-        $tool = AgentRunningToolResolver::for($target->agentId)->locked()->optional()->resolve()->getOrElse(null);
+        $tool = $this->agentRunningToolResolver->for($target->agentId)->optional()->resolve()->getOrElse(null);
         $tool?->clear();
     }
 }

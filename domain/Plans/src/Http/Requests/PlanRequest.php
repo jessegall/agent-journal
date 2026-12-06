@@ -7,6 +7,7 @@ namespace Domain\Plans\Http\Requests;
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use App\Http\Requests\Web\TargetFormRequest;
 use App\Http\RouteNumber;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Requests\Concerns\ReadsOutlinePages;
 use Domain\Plans\Http\Requests\Concerns\ReadsPlanFilters;
@@ -24,6 +25,8 @@ final class PlanRequest extends TargetFormRequest
     use ReadsOutlinePages;
     use ReadsPlanFilters;
     use ReadsRouteValue;
+
+    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<string>>
@@ -68,6 +71,6 @@ final class PlanRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return PlanResolver::numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->planResolver->numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 }

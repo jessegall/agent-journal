@@ -10,15 +10,18 @@ use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract
 use App\Records\Contracts\DestinationProvider;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Assign\AssigneeIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * An inbox's destination is the inbox itself, as holder and as address.
  */
 final readonly class InboxDestinationProvider implements DestinationProvider
 {
+    public function __construct(#[Resolver(lock: true)] private InboxResolver $inboxResolver) {}
+
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {
-        $inbox = InboxResolver::assignee($requested)->locked()->one()->resolve();
+        $inbox = $this->inboxResolver->assignee($requested)->one()->resolve();
 
         return AssignmentDestination::resolved($inbox, $inbox);
     }

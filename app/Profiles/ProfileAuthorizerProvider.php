@@ -22,6 +22,7 @@ use App\Resolvers\Agents\Scopes\LiveSessionScope;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
@@ -36,6 +37,8 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
         private PolicyCatalogue $catalogue,
         private Gate $gate,
         private ReflectorFactory $reflectors,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -62,7 +65,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
     {
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('agent without a live session');
 
-        $session = AgentSessionResolver::withScope(new LiveSessionScope($target->actorId()))
+        $session = $this->agentSessionResolver->withScope(new LiveSessionScope($target->actorId()))
             ->optional()
             ->resolve()
             ->getOrThrow($withoutSession);

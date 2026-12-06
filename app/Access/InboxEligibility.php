@@ -9,6 +9,7 @@ use App\Actors\ActorReference;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Messages\Enums\InboxPermission;
 use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Inbox eligibility of users: every enabled account takes part in inboxes, the owner with every permission and any
@@ -16,11 +17,11 @@ use App\Resolvers\Access\UserResolver;
  */
 final readonly class InboxEligibility implements InboxEligibilityContract
 {
-    public function __construct(private AccessSettings $settings) {}
+    public function __construct(private AccessSettings $settings, #[Resolver] private UserResolver $userResolver) {}
 
     public function isAdmitted(ActorReference $user): bool
     {
-        return $user->isUser() && UserResolver::isEnabledUser($user->id)->resolve();
+        return $user->isUser() && $this->userResolver->isEnabledUser($user->id)->resolve();
     }
 
     public function holds(ActorReference $user, InboxPermission $permission): bool
@@ -34,7 +35,7 @@ final readonly class InboxEligibility implements InboxEligibilityContract
 
     public function userIdsThatCanBeInvited(int $limit): array
     {
-        return UserResolver::enabledIds($limit)->resolve();
+        return $this->userResolver->enabledIds($limit)->resolve();
     }
 
     private function isOwner(ActorReference $user): bool

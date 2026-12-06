@@ -116,7 +116,7 @@ final class SelectProjectTest extends TestCase
             $request->headers->set($name, $value);
         }
 
-        $middleware = new SelectProject(new ProjectChoices(), $this->store, $this->actors);
+        $middleware = new SelectProject($this->app->make(ProjectChoices::class), $this->store, $this->actors);
         $middleware->handle($request, fn (): Response => new Response());
     }
 }

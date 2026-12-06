@@ -10,6 +10,7 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
@@ -25,14 +26,20 @@ final readonly class ScriptEditorChat
         private UrlGenerator $urls,
         private ChatAgents $agents,
         private ChatWindowReader $pages,
+        #[Resolver]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
+        #[Resolver]
+        private InboxResolver $inboxResolver,
     ) {}
 
     public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
     {
         $owner = $this->actors->actor();
-        $binding = ScriptEditorBindingResolver::currentFor($profile, $owner->id)->optional()->resolve()->getOrElse(null);
+        $binding = $this->scriptEditorBindingResolver->currentFor($profile, $owner->id)->optional()->resolve()->getOrElse(null);
 
-        if ($binding === null || ! InboxMemberResolver::isAttached($binding->inbox_id, $owner)->resolve()) {
+        if ($binding === null || ! $this->inboxMemberResolver->isAttached($binding->inbox_id, $owner)->resolve()) {
             return null;
         }
 
@@ -64,7 +71,7 @@ final readonly class ScriptEditorChat
         ];
 
         $agent = $this->agents->visibleAgent($resource->agentId);
-        $inbox = InboxResolver::byId($resource->inboxId)->one()->resolve();
+        $inbox = $this->inboxResolver->byId($resource->inboxId)->one()->resolve();
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox);

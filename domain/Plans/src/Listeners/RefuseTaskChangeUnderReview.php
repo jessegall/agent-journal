@@ -6,6 +6,7 @@ namespace Domain\Plans\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -19,6 +20,8 @@ use Domain\Tasks\Events\TaskDescribed;
 #[InCommandTransaction]
 final readonly class RefuseTaskChangeUnderReview implements Listener
 {
+    public function __construct(#[Resolver] private PlanResolver $planResolver) {}
+
     /**
      * @throws PlanUnderReview
      */
@@ -30,6 +33,6 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
             return;
         }
 
-        PlanResolver::lockedForChange((string) $planId)->resolve();
+        $this->planResolver->lockedForChange((string) $planId)->resolve();
     }
 }

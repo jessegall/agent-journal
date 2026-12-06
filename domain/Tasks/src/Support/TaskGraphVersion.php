@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -15,6 +16,13 @@ use Domain\Tasks\Resolvers\TaskWaitResolver;
  */
 final readonly class TaskGraphVersion
 {
+    public function __construct(
+        #[Resolver]
+        private TaskResolver $taskResolver,
+        #[Resolver]
+        private TaskWaitResolver $taskWaitResolver,
+    ) {}
+
     /**
      * @param  array<string, Task>  $tasks  the plan's tasks by id, in the graph's order
      * @param  list<TaskWait>  $waits  the waits between them
@@ -46,7 +54,7 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        return $this->of(TaskResolver::forIds($ids)->resolve(), TaskWaitResolver::within($ids)->resolve());
+        return $this->of($this->taskResolver->forIds($ids)->resolve(), $this->taskWaitResolver->within($ids)->resolve());
     }
 
     /**

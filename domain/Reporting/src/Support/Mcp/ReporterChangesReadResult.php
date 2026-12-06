@@ -10,6 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Records\Contracts\ChangeFeed;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Reporting\Exceptions\ReporterRunMissing;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
@@ -27,6 +28,8 @@ final readonly class ReporterChangesReadResult
         private CurrentActor $actor,
         private ChangeFeed $feed,
         private NumberedPageReader $pages,
+        #[Resolver]
+        private ReporterRunResolver $reporterRunResolver,
     ) {}
 
     /**
@@ -35,7 +38,7 @@ final readonly class ReporterChangesReadResult
     public function read(ToolArguments $arguments): ToolResult
     {
         $reporter = $this->actor->actor();
-        $run = ReporterRunResolver::runningOf($reporter)->optional()->resolve()->getOrElse(null);
+        $run = $this->reporterRunResolver->runningOf($reporter)->optional()->resolve()->getOrElse(null);
 
         if ($run === null) {
             throw ReporterRunMissing::forActor($reporter);

@@ -12,6 +12,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Sessions\Contracts\AgentCatalogue;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\AgentProjectsData;
 
@@ -21,19 +22,30 @@ use Domain\Chat\Data\AgentProjectsData;
  */
 final readonly class AgentProjectsLoader
 {
-    public function __construct(private ProjectChoicesResolver $choices, private AgentCatalogue $agents) {}
+    public function __construct(
+        private ProjectChoicesResolver $choices,
+        private AgentCatalogue $agents,
+        #[Resolver]
+        private AgentResolver $agentResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+        #[Resolver]
+        private AgentProjectResolver $agentProjectResolver,
+        #[Resolver]
+        private HostMachineFolderResolver $hostMachineFolderResolver,
+    ) {}
 
     public function __invoke(AgentInput $input): AgentProjectsData
     {
         $this->agents->visibleAgent($input->agentId);
-        $agent = AgentResolver::oneById($input->agentId)->resolve();
-        $session = AgentSessionResolver::latestOf($agent->id)->optional()->resolve()->getOrElse(null);
+        $agent = $this->agentResolver->oneById($input->agentId)->resolve();
+        $session = $this->agentSessionResolver->latestOf($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
-        $assigned = array_values(AgentProjectResolver::ofAgent($agent->id)->many()->resolve()->all());
+        $assigned = array_values($this->agentProjectResolver->ofAgent($agent->id)->many()->resolve()->all());
         $folder = null;
 
         if ($folderId !== null) {
-            $folder = HostMachineFolderResolver::linkedWithId($folderId)->optional()->resolve()->getOrElse(null);
+            $folder = $this->hostMachineFolderResolver->linkedWithId($folderId)->optional()->resolve()->getOrElse(null);
         }
 
         return AgentProjectsData::from([

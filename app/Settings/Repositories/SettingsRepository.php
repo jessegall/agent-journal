@@ -25,6 +25,7 @@ use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingRegistry;
 use App\Settings\SettingsSnapshot;
 use App\Settings\StoredSettings;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Storage\SettingsDocument;
 use BackedEnum;
 use Illuminate\Database\LostConnectionException;
@@ -43,7 +44,12 @@ final class SettingsRepository implements SettingsResolverContract
 
     private bool|null $isStorageReady = null;
 
-    public function __construct(private readonly SettingRegistry $registry, private readonly SettingCodec $codec) {}
+    public function __construct(
+        private readonly SettingRegistry $registry,
+        private readonly SettingCodec $codec,
+        #[Resolver]
+        private readonly SettingsRecordResolver $settingsRecordResolver,
+    ) {}
 
     public function string(StringSetting $setting): string
     {
@@ -120,14 +126,14 @@ final class SettingsRepository implements SettingsResolverContract
      */
     private function read(string $owner): StoredSettings
     {
-        $this->isStorageReady ??= SettingsRecordResolver::isStorageReady()->resolve();
+        $this->isStorageReady ??= $this->settingsRecordResolver->isStorageReady()->resolve();
 
         if (! $this->isStorageReady) {
             return new StoredSettings($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
         }
 
         try {
-            $record = SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve();
+            $record = $this->settingsRecordResolver->sharedRuntimeForOwner($owner)->optional()->resolve();
         } catch (QueryException|LostConnectionException $failure) {
             throw SettingsUnavailable::for($owner, $failure);
         }

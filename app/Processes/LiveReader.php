@@ -13,6 +13,7 @@ use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ReaderPositionResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -37,6 +38,8 @@ final readonly class LiveReader
         private StoredOutput $output,
         private RunUpdates $updates,
         private LoggerInterface $log,
+        #[Resolver]
+        private ReaderPositionResolver $readerPositionResolver,
     ) {}
 
     /**
@@ -55,7 +58,7 @@ final readonly class LiveReader
 
         ReaderPosition::createIfAbsent($segment, $reader, PositionPurpose::Live, new ReaderCheckpoint());
 
-        $position = ReaderPositionResolver::forPurpose($segment, $reader, PositionPurpose::Live)->resolve();
+        $position = $this->readerPositionResolver->forPurpose($segment, $reader, PositionPurpose::Live)->resolve();
 
         if ($position->hasFailed()) {
             return $position->interpretation->value;

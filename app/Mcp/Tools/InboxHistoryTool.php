@@ -15,6 +15,7 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\ShownMessage;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -37,6 +38,8 @@ final class InboxHistoryTool extends JournalReadTool
         private readonly CurrentActor $actors,
         private readonly McpReadContinuationCodec $continuations,
         private readonly MessageParticipants $participants,
+        #[Resolver]
+        private readonly MessageResolver $messageResolver,
     ) {}
 
     public function schema(JsonSchema $schema): array
@@ -101,8 +104,8 @@ final class InboxHistoryTool extends JournalReadTool
         $beforeNumber = $filters['before_number'];
 
         $history = $beforeNumber === null
-            ? MessageResolver::withScope(fn (JournalBuilder $query) => $query->historyOf($reader, $inboxId)->limit($limit))
-            : MessageResolver::withScope(fn (JournalBuilder $query) => $query
+            ? $this->messageResolver->withScope(fn (JournalBuilder $query) => $query->historyOf($reader, $inboxId)->limit($limit))
+            : $this->messageResolver->withScope(fn (JournalBuilder $query) => $query
                 ->historyOf($reader, $inboxId)
                 ->numberedBelow($beforeNumber)
                 ->limit($limit));

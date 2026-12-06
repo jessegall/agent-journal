@@ -10,10 +10,13 @@ use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
 use App\Resolvers\Profiles\ProfileDraftEditResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class DraftHistory
 {
     private const int EDIT_LIMIT = 25;
+
+    public function __construct(#[Resolver] private ProfileDraftEditResolver $profileDraftEditResolver) {}
 
     public function translate(ProfileDraft $draft, DraftReplacement $change): DraftReplacement
     {
@@ -41,7 +44,7 @@ final readonly class DraftHistory
     {
         $since = $change->version;
 
-        $found = ProfileDraftEditResolver::withScope(fn (JournalBuilder $query) => $this->after($query, $draft, $since))
+        $found = $this->profileDraftEditResolver->withScope(fn (JournalBuilder $query) => $this->after($query, $draft, $since))
             ->many()
             ->resolve();
 

@@ -8,6 +8,7 @@ use App\Http\Responses\PageActionResponses;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Dtos\CheckProfileScriptPayload;
 use App\Resolvers\Profiles\ProfileDraftResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,12 +22,14 @@ final readonly class CheckDraftPageController
      */
     public const string CHECKED_DRAFT = 'checkedDraft';
 
+    public function __construct(#[Resolver] private ProfileDraftResolver $profileDraftResolver) {}
+
     public function __invoke(
         CheckProfileScriptPayload $call,
         ProfileDraftReader $drafts,
         PageActionResponses $responses,
     ): RedirectResponse {
-        $revision = ProfileDraftResolver::forProfile($call->profile)->resolve()->revision;
+        $revision = $this->profileDraftResolver->forProfile($call->profile)->resolve()->revision;
 
         $checked = $drafts->checked($call->profile, $revision, $call->scriptSource());
 

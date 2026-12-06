@@ -7,6 +7,7 @@ namespace App\Agents;
 use App\Agents\Contracts\AgentNoticeSender as AgentNoticesContract;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Events\TurnWorkArrived;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -15,11 +16,15 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class AgentNoticeSender implements AgentNoticesContract
 {
-    public function __construct(private Dispatcher $events) {}
+    public function __construct(
+        private Dispatcher $events,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
+    ) {}
 
     public function notify(string $agentId, string $text, string $key): bool
     {
-        $session = AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null);
+        $session = $this->agentSessionResolver->liveOf($agentId)->optional()->resolve()->getOrElse(null);
 
         if ($session === null) {
             return false;

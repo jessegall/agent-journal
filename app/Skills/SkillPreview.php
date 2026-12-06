@@ -18,6 +18,7 @@ use App\Skills\Dtos\SkillEntry;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillRecipientUnavailable;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,6 +31,10 @@ final readonly class SkillPreview
 
     public function __construct(
         private SkillSelection $selection,
+        #[Resolver]
+        private AgentResolver $agentResolver,
+        #[Resolver]
+        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -38,7 +43,7 @@ final readonly class SkillPreview
      */
     public function audience(SkillEntry $skill): array
     {
-        $named = AgentResolver::withScope($this->firstByName(...))->many()->resolve();
+        $named = $this->agentResolver->withScope($this->firstByName(...))->many()->resolve();
         $agents = VisibleAgentsResolver::forAgents($named)->resolve();
         $records = $agents->map(fn (Agent $agent) => $this->recordFor($skill, $agent))->values()->all();
 
@@ -59,7 +64,7 @@ final readonly class SkillPreview
      */
     public function forAgentId(SkillEntry $skill, array $skills, string $agentId): SkillAgentSelection
     {
-        $agent = AgentResolver::oneById($agentId)->resolve();
+        $agent = $this->agentResolver->oneById($agentId)->resolve();
 
         return $this->forAgent($skill, $skills, $agent);
     }
@@ -110,7 +115,7 @@ final readonly class SkillPreview
 
         $agentId = $agent->id;
 
-        $session = AgentSessionResolver::withScope(fn (JournalBuilder $query) => $this->latestOf($query, $agentId))
+        $session = $this->agentSessionResolver->withScope(fn (JournalBuilder $query) => $this->latestOf($query, $agentId))
             ->optional()
             ->resolve()
             ->getOrThrow(SkillRecipientUnavailable::neverStarted($agentId));

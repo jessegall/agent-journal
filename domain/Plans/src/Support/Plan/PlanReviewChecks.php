@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
@@ -18,6 +19,13 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
  */
 final readonly class PlanReviewChecks
 {
+    public function __construct(
+        #[Resolver(lock: true)]
+        private PlanResolver $planResolver,
+        #[Resolver]
+        private PlanReviewEditionResolver $planReviewEditionResolver,
+    ) {}
+
     /**
      * @return array{0: Plan, 1: PlanReviewEdition}
      *
@@ -25,8 +33,8 @@ final readonly class PlanReviewChecks
      */
     public function certified(string $planId, int $editionNumber): array
     {
-        $plan = PlanResolver::structure($planId)->locked()->one()->resolve();
-        $edition = PlanReviewEditionResolver::numberedIn($plan->id, $editionNumber)->optional()->resolve()->getOrElse(null);
+        $plan = $this->planResolver->structure($planId)->one()->resolve();
+        $edition = $this->planReviewEditionResolver->numberedIn($plan->id, $editionNumber)->optional()->resolve()->getOrElse(null);
 
         if ($edition === null) {
             throw PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
@@ -47,7 +55,7 @@ final readonly class PlanReviewChecks
      */
     public function retireCurrentOf(Plan $plan): void
     {
-        $approval = PlanReviewEditionResolver::currentApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $approval = $this->planReviewEditionResolver->currentApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
 
         if ($approval === null) {
             return;

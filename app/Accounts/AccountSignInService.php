@@ -28,6 +28,7 @@ use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Container\Attributes\Config;
@@ -60,6 +61,10 @@ final readonly class AccountSignInService
         private AdvisoryLock $lock,
         #[Config('journal.accounts.root')]
         private string $accounts,
+        #[Resolver]
+        private SignInAttemptResolver $signInAttemptResolver,
+        #[Resolver]
+        private AccountResolver $accountResolver,
     ) {}
 
     /**
@@ -101,10 +106,10 @@ final readonly class AccountSignInService
     private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt|null
     {
         if ($accountId === null) {
-            return SignInAttemptResolver::liveFor($driver, $method, null)->optional()->resolve()->getOrElse(null);
+            return $this->signInAttemptResolver->liveFor($driver, $method, null)->optional()->resolve()->getOrElse(null);
         }
 
-        return SignInAttemptResolver::liveOfAccount($accountId)->optional()->resolve()->getOrElse(null);
+        return $this->signInAttemptResolver->liveOfAccount($accountId)->optional()->resolve()->getOrElse(null);
     }
 
     /**
@@ -120,7 +125,7 @@ final readonly class AccountSignInService
 
     public function prepareContainer(string $attemptId): string|null
     {
-        $attempt = SignInAttemptResolver::byId($attemptId)->resolve();
+        $attempt = $this->signInAttemptResolver->byId($attemptId)->resolve();
 
         if (! $attempt->isLive() || $attempt->container_id !== null || $attempt->hasExpired(CarbonImmutable::now())) {
             return null;
@@ -137,7 +142,7 @@ final readonly class AccountSignInService
 
     public function queuePending(): void
     {
-        foreach (SignInAttemptResolver::watchIds()->resolve() as $attemptId) {
+        foreach ($this->signInAttemptResolver->watchIds()->resolve() as $attemptId) {
             $this->jobs->dispatch(new WatchSignIn($attemptId));
         }
 
@@ -153,7 +158,7 @@ final readonly class AccountSignInService
 
     private function cleanTerminalAttempt(string $attemptId): void
     {
-        $attempt = SignInAttemptResolver::byId($attemptId)->resolve();
+        $attempt = $this->signInAttemptResolver->byId($attemptId)->resolve();
 
         if ($attempt->isLive()) {
             return;
@@ -176,7 +181,7 @@ final readonly class AccountSignInService
     {
         $accountId = $attempt->result_account_id;
 
-        return $accountId !== null && (AccountResolver::isKept($accountId)->resolve()
+        return $accountId !== null && ($this->accountResolver->isKept($accountId)->resolve()
             || AgentSession::query()->ofAccounts([$accountId])->running()->exists());
     }
 
@@ -396,8 +401,8 @@ final readonly class AccountSignInService
     /** @return list<string> */
     private function cleanupAttemptIds(): array
     {
-        $ready = SignInAttemptResolver::cleanupIds()->resolve();
-        $orphaned = SignInAttemptResolver::orphanedGenerationIds()->resolve();
+        $ready = $this->signInAttemptResolver->cleanupIds()->resolve();
+        $orphaned = $this->signInAttemptResolver->orphanedGenerationIds()->resolve();
 
         return [
             ...$ready,

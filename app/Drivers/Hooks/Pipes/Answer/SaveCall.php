@@ -12,6 +12,7 @@ use App\Drivers\Support\Storage\Data\RecordedSteps;
 use App\Records\Models\Link;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\StateTypes;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,
@@ -19,7 +20,11 @@ use App\States\StateTypes;
  */
 final readonly class SaveCall implements Pipe
 {
-    public function __construct(private StateTypes $types) {}
+    public function __construct(
+        private StateTypes $types,
+        #[Resolver]
+        private PendingAgentMessageResolver $pendingAgentMessageResolver,
+    ) {}
 
     public function handle(RenderedCall $rendered): DriverReply
     {
@@ -41,7 +46,7 @@ final readonly class SaveCall implements Pipe
         // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
         foreach ($hookReply->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
             $hookReply->stack->acknowledgeContextLine($receiptKey);
-            $waiting = PendingAgentMessageResolver::lockedOfReceipt($receiptKey)->resolve();
+            $waiting = $this->pendingAgentMessageResolver->lockedOfReceipt($receiptKey)->resolve();
 
             if ($waiting !== null) {
                 $waiting->consume();

@@ -14,6 +14,7 @@ use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -56,6 +57,12 @@ final readonly class AgentList
         private ProjectChoices $projects,
         private JournalAdmission $admission,
         private ConnectionsOwnerAccess $projectAccess,
+        #[Resolver]
+        private ScriptEditorBindingResolver $scriptEditorBindingResolver,
+        #[Resolver]
+        private AgentRestartResolver $agentRestartResolver,
+        #[Resolver]
+        private MessageResolver $messageResolver,
     ) {}
 
     /**
@@ -108,7 +115,7 @@ final readonly class AgentList
     public function suggestedName(): string
     {
         $count = $this->agents->visibleQuery()->notDeleted()
-            ->whereNotIn('agents.id', ScriptEditorBindingResolver::agentIds()->resolve())
+            ->whereNotIn('agents.id', $this->scriptEditorBindingResolver->agentIds()->resolve())
             ->count();
 
         return 'Agent '.($count + 1);
@@ -176,7 +183,7 @@ final readonly class AgentList
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
         $isOwner = $this->admission->isOwner($this->actors->actor());
-        $restarts = AgentRestartResolver::openOfAgents(array_keys($byAgent))->resolve();
+        $restarts = $this->agentRestartResolver->openOfAgents(array_keys($byAgent))->resolve();
         $canEditProjects = $this->projectAccess->isGranted();
 
         return array_map(function (ChatAgent $agent) use (
@@ -248,7 +255,7 @@ final readonly class AgentList
 
         return $this->agents->visibleQuery()
             ->notDeleted()
-            ->whereNotIn('agents.id', ScriptEditorBindingResolver::agentIds()->resolve())
+            ->whereNotIn('agents.id', $this->scriptEditorBindingResolver->agentIds()->resolve())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])
@@ -301,7 +308,7 @@ final readonly class AgentList
      */
     private function unreadIn(array $inboxIds): array
     {
-        return MessageResolver::unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
+        return $this->messageResolver->unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
     }
 
     /**

@@ -19,6 +19,7 @@ use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Shell\ActiveRules;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Assesses an ended segment with the active approved pair of its operation: the reader replayed over the retained bytes
@@ -34,6 +35,10 @@ final readonly class SegmentAssessments
         private ReceiptPublisher $publisher,
         private ResultFrames $replies,
         private RunUpdates $updates,
+        #[Resolver]
+        private ProcessRunResolver $processRunResolver,
+        #[Resolver]
+        private ReaderPositionResolver $readerPositionResolver,
     ) {}
 
     /**
@@ -64,7 +69,7 @@ final readonly class SegmentAssessments
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
-        $run = ProcessRunResolver::forAnyActor($segment->process_run_id)->one()->resolve();
+        $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
         $result = OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation);
         $this->updates->settled($segment);
 
@@ -80,7 +85,7 @@ final readonly class SegmentAssessments
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
     {
         ReaderPosition::createIfAbsent($segment, $pair->reader, PositionPurpose::Replay, $checkpoint);
-        $readerPosition = ReaderPositionResolver::forPurpose($segment, $pair->reader, PositionPurpose::Replay)->resolve();
+        $readerPosition = $this->readerPositionResolver->forPurpose($segment, $pair->reader, PositionPurpose::Replay)->resolve();
         $readerPosition->rewindTo($checkpoint);
     }
 

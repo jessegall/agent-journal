@@ -6,6 +6,7 @@ namespace Domain\Documents\Support;
 
 use App\Actors\Contracts\Actor;
 use App\Sessions\Contracts\SessionProvenance;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Dtos\DraftTarget;
@@ -31,6 +32,8 @@ final readonly class DraftCloser
     public function __construct(
         private RequestEditor $editors,
         private SessionProvenance $provenance,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
     ) {}
 
     /**
@@ -60,7 +63,7 @@ final readonly class DraftCloser
      */
     public function closeEnded(DocumentDraft $draft): void
     {
-        $document = DocumentResolver::lockedForEditing($draft->document->number)->resolve();
+        $document = $this->documentResolver->lockedForEditing($draft->document->number)->resolve();
         $held = DocumentDraft::query()->find($draft->id);
 
         if ($held === null) {
@@ -86,7 +89,7 @@ final readonly class DraftCloser
         Actor|null $closer,
         string|null $reason,
     ): CloseResult {
-        $document = DocumentResolver::lockedForEditing($target->documentKey())->resolve();
+        $document = $this->documentResolver->lockedForEditing($target->documentKey())->resolve();
         $closed = $document->closeOf($target->token);
 
         if ($closed !== null) {

@@ -22,6 +22,7 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionProject;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -36,6 +37,18 @@ final readonly class ProjectService
         private Dispatcher $events,
         private ProjectWorktreeService $worktrees,
         private ProjectFolderService $folders,
+        #[Resolver]
+        private SessionProjectResolver $sessionProjectResolver,
+        #[Resolver]
+        private ProjectFolderResolver $projectFolderResolver,
+        #[Resolver]
+        private AgentProjectResolver $agentProjectResolver,
+        #[Resolver]
+        private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private AgentResolver $agentResolver,
+        #[Resolver]
+        private ProjectResolver $projectResolver,
     ) {}
 
     /**
@@ -49,7 +62,7 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): array
     {
-        $records = array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all());
+        $records = array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all());
 
         return array_map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record), $records);
     }
@@ -59,7 +72,7 @@ final readonly class ProjectService
      */
     private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMountConfiguration
     {
-        $folder = ProjectFolderResolver::readyOfProject($record->project_id)->optional()->resolve()->getOrElse(null)
+        $folder = $this->projectFolderResolver->readyOfProject($record->project_id)->optional()->resolve()->getOrElse(null)
             ?? throw ProjectFolderRefused::notReady($record->project_id);
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
@@ -104,7 +117,7 @@ final readonly class ProjectService
      */
     public function admit(AgentSession $session): void
     {
-        foreach (array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()) as $record) {
+        foreach (array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all()) as $record) {
             $record->admit();
         }
     }
@@ -117,9 +130,9 @@ final readonly class ProjectService
      */
     public function reconcile(AgentSession $session): void
     {
-        $workspaces = AgentProjectResolver::desiredWorkspacesOf($session->agent_id)->resolve();
-        $records = array_column(array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()), null, 'project_id');
-        $hasTaken = SessionTurnResolver::hasTurnsOf($session->id)->resolve();
+        $workspaces = $this->agentProjectResolver->desiredWorkspacesOf($session->agent_id)->resolve();
+        $records = array_column(array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all()), null, 'project_id');
+        $hasTaken = $this->sessionTurnResolver->hasTurnsOf($session->id)->resolve();
 
         foreach ($workspaces as $index => $workspace) {
             $record = $this->followedRecord($session, $records[$workspace->projectId] ?? null, $workspace, $index === 0);
@@ -141,11 +154,11 @@ final readonly class ProjectService
     public function release(AgentSession $session): void
     {
         // A session that never had a turn admitted never took its projects.
-        if (! SessionTurnResolver::hasTurnsOf($session->id)->resolve()) {
+        if (! $this->sessionTurnResolver->hasTurnsOf($session->id)->resolve()) {
             return;
         }
 
-        foreach (array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()) as $record) {
+        foreach (array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all()) as $record) {
             $record->release();
         }
     }
@@ -170,7 +183,7 @@ final readonly class ProjectService
         $blocking = $request->blockingAgentIds();
 
         if ($blocking !== []) {
-            throw ProjectInUse::forAgents($request->projectId, AgentResolver::namesOf($blocking)->resolve());
+            throw ProjectInUse::forAgents($request->projectId, $this->agentResolver->namesOf($blocking)->resolve());
         }
     }
 
@@ -182,9 +195,9 @@ final readonly class ProjectService
      */
     public function holderSessionIds(string $projectId): array
     {
-        $holders = SessionProjectResolver::holderSessionIds($projectId)->resolve();
+        $holders = $this->sessionProjectResolver->holderSessionIds($projectId)->resolve();
 
-        $admitted = SessionTurnResolver::admittedLiveSessionIds()->resolve();
+        $admitted = $this->sessionTurnResolver->admittedLiveSessionIds()->resolve();
         $activeHolders = array_intersect($admitted, $holders);
 
         return array_values($activeHolders);
@@ -199,7 +212,7 @@ final readonly class ProjectService
     {
         $missing = ProjectFolderRefused::unknownExport($folder->export_id);
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
-        $containerFolder = ProjectResolver::oneById($record->project_id)->resolve()->container_folder;
+        $containerFolder = $this->projectResolver->oneById($record->project_id)->resolve()->container_folder;
 
         return new ProjectMountConfiguration(
             $record->project_id,

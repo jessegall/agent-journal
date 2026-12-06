@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -21,6 +22,8 @@ final class TaskWaitRequest extends FormRequest
 {
     use ReadsIdempotencyKey;
     use ReadsRouteNumber;
+
+    public function __construct(#[Resolver] private readonly TaskResolver $taskResolver) {}
 
     /**
      * @return array<string, list<string>>
@@ -44,13 +47,13 @@ final class TaskWaitRequest extends FormRequest
 
     public function taskId(): string
     {
-        return TaskResolver::numbered($this->routeNumber('task'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->taskResolver->numbered($this->routeNumber('task'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
     }
 
     public function prerequisiteId(): string
     {
         $number = (int) $this->string('prerequisite')->toString();
-        $prerequisite = TaskResolver::numbered($number)->optional()->resolve();
+        $prerequisite = $this->taskResolver->numbered($number)->optional()->resolve();
 
         return $prerequisite->getOrThrow(new NotFoundHttpException())->id;
     }

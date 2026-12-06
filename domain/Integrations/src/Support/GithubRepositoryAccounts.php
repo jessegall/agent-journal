@@ -12,6 +12,7 @@ use App\Projects\Data\RepositoryAccountData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
@@ -23,16 +24,22 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 {
-    public function __construct(private GithubRepositories $repositories) {}
+    public function __construct(
+        private GithubRepositories $repositories,
+        #[Resolver]
+        private GithubImportResolver $githubImportResolver,
+        #[Resolver]
+        private IntegrationAccountResolver $integrationAccountResolver,
+    ) {}
 
     public function reservedExports(ActorReference $owner, array $exports): array
     {
-        return GithubImportResolver::reservedExports($owner, $exports)->resolve();
+        return $this->githubImportResolver->reservedExports($owner, $exports)->resolve();
     }
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
-        $account = IntegrationAccountResolver::githubOf($owner)->optional()->resolve()->getOrElse(null);
+        $account = $this->integrationAccountResolver->githubOf($owner)->optional()->resolve()->getOrElse(null);
         $connectHref = route('integrations.list', absolute: false);
 
         if ($account === null) {
@@ -44,7 +51,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
         $importAddress = route('integrations.github-imports', absolute: false);
 
-        $import = GithubImportResolver::latestOf($owner)->optional()->resolve()->getOrElse(null);
+        $import = $this->githubImportResolver->latestOf($owner)->optional()->resolve()->getOrElse(null);
 
         $latest = Optional::create();
 
@@ -58,7 +65,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
     {
-        if (IntegrationAccountResolver::githubOf($owner)->optional()->resolve()->getOrElse(null) === null) {
+        if ($this->integrationAccountResolver->githubOf($owner)->optional()->resolve()->getOrElse(null) === null) {
             return RepositoryPageData::none($input->page, $input->words);
         }
 

@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Support;
 
 use App\Agents\Models\Agent;
 use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Support\ChatAgents;
@@ -16,15 +17,15 @@ use Domain\Chat\Support\ChatAgents;
  */
 final readonly class AgentSubagents
 {
-    public function __construct(private ChatAgents $agents) {}
+    public function __construct(private ChatAgents $agents, #[Resolver] private AgentResolver $agentResolver) {}
 
     public function of(string $agentId): SubagentsData
     {
         $this->agents->visibleAgent($agentId);
-        $parent = AgentResolver::oneById($agentId)->resolve();
+        $parent = $this->agentResolver->oneById($agentId)->resolve();
         $childCounts = [];
 
-        foreach (AgentResolver::listedChildrenOf($parent)->resolve() as $child) {
+        foreach ($this->agentResolver->listedChildrenOf($parent)->resolve() as $child) {
             $childCounts[$child->id] = $child->children_count;
         }
 

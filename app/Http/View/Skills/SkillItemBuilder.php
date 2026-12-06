@@ -12,6 +12,7 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Shipped\JournalSkill;
+use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**
@@ -22,16 +23,24 @@ final readonly class SkillItemBuilder
 {
     public const int PROFILES = 100;
 
-    public function __construct(private SkillRepository $catalogue) {}
+    public function __construct(
+        private SkillRepository $catalogue,
+        #[Resolver]
+        private DisabledSkillResolver $disabledSkillResolver,
+        #[Resolver]
+        private ProfileSkillResolver $profileSkillResolver,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
+    ) {}
 
     /**
      * @return list<SkillItem>
      */
     public function all(): array
     {
-        $disabled = DisabledSkillResolver::keys()->resolve();
-        $refused = ProfileSkillResolver::noAccessCounts()->resolve();
-        $profiles = count(array_values(ProfileResolver::listed(self::PROFILES)->many()->resolve()->all()));
+        $disabled = $this->disabledSkillResolver->keys()->resolve();
+        $refused = $this->profileSkillResolver->noAccessCounts()->resolve();
+        $profiles = count(array_values($this->profileResolver->listed(self::PROFILES)->many()->resolve()->all()));
 
         return array_map(
             fn (SkillEntry $entry) => $this->itemOf($entry, $disabled, $profiles - (Option::fromArraysValue($refused, $entry->key->key)->getOrElse(0))),

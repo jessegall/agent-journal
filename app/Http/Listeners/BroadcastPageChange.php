@@ -20,6 +20,7 @@ use App\Messages\Contracts\AdmittedRecipients;
 use App\Processes\Events\RunChanged;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Scripts\Events\ScriptTestProgressed;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 
@@ -33,6 +34,8 @@ final readonly class BroadcastPageChange implements Listener
         private AdmittedRecipients $recipients,
         private Dispatcher $events,
         private LoggerInterface $log,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     public function handle(ClientUpdate $fact): void
@@ -84,7 +87,7 @@ final readonly class BroadcastPageChange implements Listener
      */
     private function inboxUserIds(InboxScopedFact $fact): array
     {
-        $users = InboxMemberResolver::attachedTo([$fact->scopedInboxId()], User::class)->resolve();
+        $users = $this->inboxMemberResolver->attachedTo([$fact->scopedInboxId()], User::class)->resolve();
 
         return array_map(fn (ActorReference $user) => $user->id, $users);
     }

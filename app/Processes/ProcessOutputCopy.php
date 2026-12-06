@@ -10,6 +10,7 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Brings every recorded chunk into the output disk's root and checks it there against its record, for a move of the
@@ -18,7 +19,11 @@ use App\Support\Files\Enums\RootFolder;
  */
 final readonly class ProcessOutputCopy
 {
-    public function __construct(private FileService $files) {}
+    public function __construct(
+        private FileService $files,
+        #[Resolver]
+        private OutputChunkResolver $outputChunkResolver,
+    ) {}
 
     /**
      * Copies each chunk missing from the root from the old folder, then checks every chunk; the faults it found.
@@ -31,7 +36,7 @@ final readonly class ProcessOutputCopy
         $after = '';
 
         do {
-            $page = OutputChunkResolver::pageAfter($after)->resolve();
+            $page = $this->outputChunkResolver->pageAfter($after)->resolve();
 
             foreach ($page as $chunk) {
                 $fault = $this->bring($chunk, $oldRoot);

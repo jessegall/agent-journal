@@ -7,6 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Messages\Events\MessageRead;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 
 /**
@@ -15,9 +16,11 @@ use Domain\Chat\Resolvers\ChatMessageResolver;
 #[InCommandTransaction]
 final readonly class ReloadMessageRead implements Listener
 {
+    public function __construct(#[Resolver] private ChatMessageResolver $chatMessageResolver) {}
+
     public function handle(MessageRead $event): void
     {
-        $entry = ChatMessageResolver::forMessage($event->messageId)->optional()->resolve()->getOrElse(null);
+        $entry = $this->chatMessageResolver->forMessage($event->messageId)->optional()->resolve()->getOrElse(null);
         $entry?->reload();
     }
 }
