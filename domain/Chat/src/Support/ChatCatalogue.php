@@ -20,6 +20,8 @@ use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * The chats as the chat domain shows them: Core inboxes between their members, the ones the current actor is attached
@@ -42,16 +44,13 @@ final readonly class ChatCatalogue
      * The chat of exactly these members when one was opened; none before.
      *
      * @param  list<ActorReference>  $members
+     * @return Option<Inbox>
      */
-    public function existingOf(array $members): Inbox|null
+    public function existingOf(array $members): Option
     {
-        $inbox = InboxResolver::addressedTo(InboxMembers::of($members))->optional()->resolve()->getOrElse(null);
+        $inbox = InboxResolver::addressedTo(InboxMembers::of($members))->optional()->resolve();
 
-        if ($inbox !== null && ! ScriptEditorBindingResolver::isEditorInbox($inbox->id)->resolve()) {
-            return $inbox;
-        }
-
-        return null;
+        return $inbox->filter(self::isChat(...));
     }
 
     /**
@@ -73,13 +72,9 @@ final readonly class ChatCatalogue
      */
     public function attached(string $inboxId): Inbox
     {
-        $inbox = $this->attachedInbox($inboxId);
+        $notAttached = ChatUnavailable::notAttached($inboxId);
 
-        if ($inbox === null) {
-            throw ChatUnavailable::notAttached($inboxId);
-        }
-
-        return $inbox;
+        return $this->attachedInbox($inboxId)->getOrThrow($notAttached);
     }
 
     /**
@@ -87,7 +82,7 @@ final readonly class ChatCatalogue
      */
     public function isAttached(string $inboxId): bool
     {
-        return $this->attachedInbox($inboxId) !== null;
+        return $this->attachedInbox($inboxId)->isDefined();
     }
 
     /**
@@ -169,15 +164,30 @@ final readonly class ChatCatalogue
             ->withoutIds($agentInboxes)->withoutIds($userInboxes);
     }
 
-    private function attachedInbox(string $inboxId): Inbox|null
+    /**
+     * @return Option<Inbox>
+     */
+    private function attachedInbox(string $inboxId): Option
     {
-        $inbox = InboxResolver::notRemovingWithId($inboxId)->optional()->resolve()->getOrElse(null);
-
-        if ($inbox === null || ScriptEditorBindingResolver::isEditorInbox($inboxId)->resolve()
-            || ! InboxMemberResolver::isAttached($inbox->id, $this->actors->actor())->resolve()) {
-            return null;
+        if (ScriptEditorBindingResolver::isEditorInbox($inboxId)->resolve()) {
+            return None::create();
         }
 
-        return $inbox;
+        $inbox = InboxResolver::notRemovingWithId($inboxId)->optional()->resolve();
+
+        return $inbox->filter($this->isAttachedToCaller(...));
+    }
+
+    /**
+     * Whether the inbox is a chat, not a script editor's inbox.
+     */
+    private static function isChat(Inbox $inbox): bool
+    {
+        return ! ScriptEditorBindingResolver::isEditorInbox($inbox->id)->resolve();
+    }
+
+    private function isAttachedToCaller(Inbox $inbox): bool
+    {
+        return InboxMemberResolver::isAttached($inbox->id, $this->actors->actor())->resolve();
     }
 }

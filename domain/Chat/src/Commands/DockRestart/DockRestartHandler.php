@@ -37,13 +37,13 @@ final readonly class DockRestartHandler extends ChatCommandHandler
     {
         $restart = $this->agentRestartResolver->all($command->restartId)->one()->resolve();
         $agent = ActorReference::forAgent($restart->agent_id);
-        $inbox = $this->chats->existingOf([$this->actors->actor(), $agent]);
+        $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
 
-        if ($inbox === null) {
+        if ($existing->isEmpty()) {
             return null;
         }
 
-        $chat = $inbox->id;
+        $chat = $existing->get()->id;
 
         yield new DockSourceCommand($chat, $restart);
 

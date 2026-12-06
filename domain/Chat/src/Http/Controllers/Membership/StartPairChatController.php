@@ -9,6 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\StartPairInput;
 use Domain\Chat\Support\ChatAgents;
@@ -37,7 +38,8 @@ final readonly class StartPairChatController
             ActorReference::ofClass(Agent::class, $agent->agentId),
         ];
 
-        $inboxId = $chats->existingOf($members)->id ?? $commands->run(new StartChatCommand($members));
+        $existing = $chats->existingOf($members)->map(static fn (Inbox $chat) => $chat->id);
+        $inboxId = $existing->getOrCall(static fn () => $commands->run(new StartChatCommand($members)));
 
         return $redirect->route('chat.show', ['chat' => $inboxId], 303);
     }

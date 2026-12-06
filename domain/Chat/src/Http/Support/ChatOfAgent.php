@@ -33,11 +33,13 @@ final readonly class ChatOfAgent implements PageActionSource
     public function actionsFor(string $targetId): array
     {
         $agent = ActorReference::ofClass(Agent::class, $targetId);
-        $chat = $this->chats->existingOf([$this->actors->actor(), $agent]);
+        $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
 
-        if ($chat === null) {
+        if ($existing->isEmpty()) {
             return [];
         }
+
+        $chat = $existing->get();
 
         $address = route('chat.show', ['chat' => $chat->id], false);
         $terminal = route(AgentTerminalSheetPage::ROUTE, ['agent' => $targetId], false);
