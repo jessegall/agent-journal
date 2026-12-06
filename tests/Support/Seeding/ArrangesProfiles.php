@@ -61,7 +61,7 @@ trait ArrangesProfiles
 
     public function profileDraftOf(ProfileKey $key): ProfileDraft
     {
-        return ProfileDraftResolver::ofProfile($key)->optional()->resolve()->getOrThrow(FixtureRefused::missingAlias(
+        return ProfileDraftResolver::ofProfile($key)->resolveOrThrow(FixtureRefused::missingAlias(
             'profile draft',
             $key->key,
             self::OWNER,

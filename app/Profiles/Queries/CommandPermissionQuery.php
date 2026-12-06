@@ -61,9 +61,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('actor without a live session');
 
         $session = $this->agentSessionResolver->withScope(new LiveSessionScope($actor->id))
-            ->optional()
-            ->resolve()
-            ->getOrThrow($withoutSession);
+            ->resolveOrThrow($withoutSession);
 
         try {
             $profileKey = $session->profile_key;

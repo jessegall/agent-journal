@@ -50,7 +50,7 @@ final class TaskActionRequest extends FormRequest
 
     public function taskId(): string
     {
-        return $this->taskResolver->numbered($this->routeNumber('task'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->taskResolver->numbered($this->routeNumber('task'))->resolveOrThrow(new NotFoundHttpException())->id;
     }
 
     public function reason(): string

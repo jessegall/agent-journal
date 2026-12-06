@@ -20,7 +20,7 @@ final readonly class FailGithubCloneHandler extends IntegrationCommandHandler
     public function handle(FailGithubCloneCommand $command): void
     {
         $refusal = GithubImportRefused::ended($command->importId);
-        $import = $this->githubImportResolver->ofAnyone($command->importId)->optional()->resolve()->getOrThrow($refusal);
+        $import = $this->githubImportResolver->ofAnyone($command->importId)->resolveOrThrow($refusal);
 
         $import->fail($command->failure, $command->details);
     }

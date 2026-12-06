@@ -26,7 +26,7 @@ final class PlanWorkRequest extends DataFormRequest
 
     public function workRoot(): RecordIdentity
     {
-        $planId = PlanResolver::numbered($this->routeNumber('plan'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        $planId = PlanResolver::numbered($this->routeNumber('plan'))->resolveOrThrow(new NotFoundHttpException())->id;
 
         return new RecordIdentity(Plan::linkType(), $planId);
     }

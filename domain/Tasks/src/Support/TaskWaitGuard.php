@@ -83,7 +83,7 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = $this->taskWaitResolver->between($dependent->id, $prerequisiteId)->optional()->resolve()->getOrThrow(TaskWaitRefused::noWait($dependent->number, $this->taskResolver->numberOf($prerequisiteId)->resolve()));
+        $wait = $this->taskWaitResolver->between($dependent->id, $prerequisiteId)->resolveOrThrow(TaskWaitRefused::noWait($dependent->number, $this->taskResolver->numberOf($prerequisiteId)->resolve()));
 
         return $wait;
     }

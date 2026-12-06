@@ -36,6 +36,6 @@ final class ReviewRuleRequest extends FormRequest
 
     public function ruleId(): string
     {
-        return $this->ruleResolver->numbered($this->routeNumber('rule'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->ruleResolver->numbered($this->routeNumber('rule'))->resolveOrThrow(new NotFoundHttpException())->id;
     }
 }

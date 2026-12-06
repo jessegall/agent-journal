@@ -31,6 +31,17 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string CUSTOM_READ = 'public static function newest(): void {}';
 
+    private const string SCOPE_MAKER = <<<'PHP'
+            /**
+             * @param  list<string>  $agentIds
+             */
+            protected static function scopeAmongAgents(array $agentIds, int $limit = 10): ScopedRecords
+            {
+                return self::withScope(static fn ($query) => $query);
+            }
+
+        PHP;
+
     protected function tearDown(): void
     {
         $files = new Filesystem();
@@ -66,6 +77,19 @@ final class MakeResolverCommandTest extends TestCase
 
         $this->assertSame($withCustomRead, file_get_contents(base_path(self::WRITTEN)));
         $this->assertMatchesRegularExpression('/^trait\sActivityEntryResolverMakers$/m', (string) file_get_contents(base_path(self::WRITTEN_MAKERS)));
+    }
+
+    public function test_each_scope_maker_gets_its_method_line_with_its_documented_parameter_types(): void
+    {
+        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
+        $resolver = (string) file_get_contents(base_path(self::WRITTEN));
+        $withScope = str_replace("    use ActivityEntryResolverMakers;\n", "    use ActivityEntryResolverMakers;\n\n".self::SCOPE_MAKER, $resolver);
+        file_put_contents(base_path(self::WRITTEN), $withScope);
+
+        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
+
+        $written = (string) file_get_contents(base_path(self::WRITTEN));
+        $this->assertMatchesRegularExpression('/^ \* @method static ScopedRecords<ActivityEntry, .*> amongAgents\(list<string> \$agentIds, int \$limit = 10\)$/m', $written);
     }
 
     public function test_an_existing_resolver_without_its_makers_gets_the_trait_and_nothing_else(): void

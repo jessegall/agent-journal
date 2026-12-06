@@ -66,9 +66,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
         $withoutSession = ActorNotAllowed::withoutStoredAuthority('agent without a live session');
 
         $session = $this->agentSessionResolver->withScope(new LiveSessionScope($target->actorId()))
-            ->optional()
-            ->resolve()
-            ->getOrThrow($withoutSession);
+            ->resolveOrThrow($withoutSession);
 
         try {
             $profileKey = $session->profile_key;

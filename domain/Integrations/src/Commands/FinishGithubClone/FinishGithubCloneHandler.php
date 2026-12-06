@@ -26,7 +26,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
     public function handle(FinishGithubCloneCommand $command): Generator
     {
         $refusal = GithubImportRefused::ended($command->importId);
-        $import = $this->githubImportResolver->ofAnyone($command->importId)->optional()->resolve()->getOrThrow($refusal);
+        $import = $this->githubImportResolver->ofAnyone($command->importId)->resolveOrThrow($refusal);
 
         $import->finish();
         $label = basename($import->full_name);

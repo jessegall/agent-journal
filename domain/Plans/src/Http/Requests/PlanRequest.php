@@ -72,6 +72,6 @@ final class PlanRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return $this->planResolver->numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->planResolver->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
     }
 }

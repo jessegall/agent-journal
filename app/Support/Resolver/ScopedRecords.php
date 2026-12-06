@@ -121,6 +121,21 @@ final readonly class ScopedRecords
     }
 
     /**
+     * The one record the scope picks out, or the refusal given when it picks out none: optional() and getOrThrow() in
+     * one call.
+     *
+     * @return M
+     *
+     * @throws Exception the refusal given, when no record fits
+     */
+    public function resolveOrThrow(Exception $missing): Model
+    {
+        $found = $this->subject::optionalInScope($this->scope)->resolve();
+
+        return $found->getOrThrow($missing);
+    }
+
+    /**
      * @return CollectionResult
      */
     public function many(): mixed

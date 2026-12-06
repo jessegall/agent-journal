@@ -213,7 +213,7 @@ trait ArrangesProcessRuns
 
     public function runOfOutput(int $number): ProcessRun
     {
-        $output = ProcessOutputResolver::byNumber($number)->optional()->resolve()->getOrThrow(FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER));
+        $output = ProcessOutputResolver::byNumber($number)->resolveOrThrow(FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER));
 
         return ProcessRunResolver::forAnyActor($output->process_run_id)->one()->resolve();
     }

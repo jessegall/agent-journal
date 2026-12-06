@@ -116,9 +116,7 @@ final readonly class SkillPreview
         $agentId = $agent->id;
 
         $session = $this->agentSessionResolver->withScope(fn (JournalBuilder $query) => $this->latestOf($query, $agentId))
-            ->optional()
-            ->resolve()
-            ->getOrThrow(SkillRecipientUnavailable::neverStarted($agentId));
+            ->resolveOrThrow(SkillRecipientUnavailable::neverStarted($agentId));
 
         return SkillRecipientResolver::forSession($session)->resolve();
     }

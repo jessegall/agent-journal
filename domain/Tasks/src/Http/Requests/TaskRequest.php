@@ -132,6 +132,6 @@ final class TaskRequest extends TargetFormRequest
     {
         $number = RouteNumber::of($value);
 
-        return $this->taskResolver->numbered($number)->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->taskResolver->numbered($number)->resolveOrThrow(new NotFoundHttpException())->id;
     }
 }

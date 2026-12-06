@@ -62,7 +62,7 @@ final class PlanTaskRequest extends TargetFormRequest
 
     public function planId(): string
     {
-        return $this->planResolver->numbered($this->planNumber())->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->planResolver->numbered($this->planNumber())->resolveOrThrow(new NotFoundHttpException())->id;
     }
 
     /**

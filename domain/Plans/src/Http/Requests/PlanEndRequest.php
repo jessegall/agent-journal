@@ -51,7 +51,7 @@ final class PlanEndRequest extends FormRequest
 
     public function planId(): string
     {
-        return $this->planResolver->numbered($this->routeNumber('plan'))->optional()->resolve()->getOrThrow(new NotFoundHttpException())->id;
+        return $this->planResolver->numbered($this->routeNumber('plan'))->resolveOrThrow(new NotFoundHttpException())->id;
     }
 
     public function expectedRevision(): int
