@@ -106,6 +106,7 @@ final class ResolverFactory
                 $declared = $scopes->scopesFor($parameter, $target->get());
                 $fitting = new ScopeTargetValidator($target->get())->validate($declared);
                 new ScopeSourceValidator($entries)->validate($fitting);
+                $entries[$parameter->name()] = $target->get()::modelClass();
             }
         }
     }
@@ -122,7 +123,8 @@ final class ResolverFactory
     }
 
     /**
-     * The reader of each model resolver parameter, by parameter name.
+     * The reader of each model resolver parameter, by parameter name; a later parameter's scope may read an earlier
+     * one by its name, such as turn.session_id.
      *
      * @return array<string, Resolver<mixed>>
      */
@@ -135,6 +137,7 @@ final class ResolverFactory
 
             if ($reader->isDefined()) {
                 $readers[$parameter->name()] = $reader->get();
+                $context = $context->with($parameter->name(), $reader->get());
             }
         }
 
@@ -203,6 +206,7 @@ final class ResolverFactory
 
             if ($reader->isDefined()) {
                 $readers[$parameter->name()] = $reader->get();
+                $context = $context->with($parameter->name(), $reader->get());
             }
         }
 

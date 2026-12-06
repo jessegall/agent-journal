@@ -12,6 +12,7 @@ use Closure;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
 use Tests\Fixtures\Resolvers\UnshapedUserReader;
+use Tests\Fixtures\Resolvers\UserBesidePickedUser;
 use Tests\Fixtures\Resolvers\UserPick;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -59,6 +60,18 @@ final class ResolverFactoryTest extends TestCase
         $reader = ResolverFactory::build(PickedUserReader::class, $entry);
 
         $this->assertGreaterThan(1, $reader->everyUserCount());
+    }
+
+    public function test_a_scope_reads_a_column_of_an_earlier_resolver_property_by_its_name(): void
+    {
+        $ada = $this->journal->createUser('Ada');
+        $this->journal->createUser('Grace');
+        $entry = ResolverContext::of(['pick' => new UserPick($ada->id)]);
+
+        $reader = ResolverFactory::build(UserBesidePickedUser::class, $entry);
+        ResolverFactory::checkScopes(UserBesidePickedUser::class, ['pick' => UserPick::class]);
+
+        $this->assertSame([$ada->id, $ada->id], [$reader->pickedId(), $reader->besideId()]);
     }
 
     public function test_a_scope_whose_entry_value_is_missing_refuses_the_read(): void
