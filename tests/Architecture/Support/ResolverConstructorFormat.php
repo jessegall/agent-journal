@@ -543,7 +543,7 @@ final class ResolverConstructorFormat
     {
         $written = array_values(array_filter(self::attributesOf($parameter), fn (Attribute $attribute) => ! self::isKeptAsWritten($attribute)));
         $delegate = self::delegateOf($parameter);
-        $bind = self::bindTextsOf($parameter);
+        $bind = self::bindTextsOf($code, $parameter);
 
         if ($written === [] || $delegate === '' || $bind->isEmpty()) {
             return self::textsOf($code, $written);
@@ -560,11 +560,11 @@ final class ResolverConstructorFormat
      *
      * @return Option<list<string>>
      */
-    private static function bindTextsOf(Param $parameter): Option
+    private static function bindTextsOf(string $code, Param $parameter): Option
     {
         foreach (self::attributesOf($parameter) as $attribute) {
             if ($attribute->name->toString() === Bind::class) {
-                return self::textsOfBind($attribute, self::nameOf($parameter).'Id');
+                return self::textsOfBind($code, $attribute, self::nameOf($parameter).'Id');
             }
         }
 
@@ -574,8 +574,12 @@ final class ResolverConstructorFormat
     /**
      * @return Option<list<string>>
      */
-    private static function textsOfBind(Attribute $bind, string $namedId): Option
+    private static function textsOfBind(string $code, Attribute $bind, string $namedId): Option
     {
+        if (count($bind->args) > 1 || isset($bind->args[0]->name)) {
+            return Option::fromValue([self::attributeText($code, $bind)]);
+        }
+
         $first = $bind->args[0]->value ?? null;
 
         if ($first === null) {
