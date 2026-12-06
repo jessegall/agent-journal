@@ -5,7 +5,7 @@ import { overlayTarget } from "@shared/overlayLayer";
 const props = withDefaults(
     defineProps<{
         open: boolean;
-        position?: "top-64" | "top-72" | "pane";
+        position?: "top-64" | "top-72" | "top-180" | "pane";
         initialFocus?: string;
         returnFocus?: HTMLElement;
         mobileSheet?: boolean;
@@ -32,7 +32,7 @@ const content = useTemplateRef<HTMLElement>("overlay");
 let opener: HTMLElement | null = null;
 
 function dialogElement(): HTMLElement | null {
-    return content.value?.querySelector<HTMLElement>('[role="dialog"]') ?? null;
+    return content.value?.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? null;
 }
 
 function giveFocusBack(): void {
@@ -115,6 +115,7 @@ onBeforeUnmount(() => {
                     {
                         'top-64': 'fixed z-(--z-dialog) items-start pt-16',
                         'top-72': 'fixed z-(--z-dialog) items-start pt-18',
+                        'top-180': 'fixed z-(--z-dialog) items-start pt-[min(180px,20vh)]',
                         pane: 'absolute z-5 items-center',
                     }[position],
                     { 'max-[759px]:items-end max-[759px]:pt-0': mobileSheet },

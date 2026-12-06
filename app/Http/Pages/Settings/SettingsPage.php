@@ -113,6 +113,11 @@ final class SettingsPage extends ListPageLayout
         get => Lazy::closure($this->serviceListLabels(...));
     }
 
+    #[Computed]
+    public ClosureLazy | FactoryResetLabels | null $factoryReset {
+        get => $this->section === 'system' ? Lazy::closure($this->factoryResetLabels(...)) : null;
+    }
+
     /**
      * @param  ClosureLazy|list<SettingsGroupView>  $groups
      * @param  ScrollProp<OlderRequestsData|null>|OlderRequestsData|null  $olderRequests
@@ -158,6 +163,23 @@ final class SettingsPage extends ListPageLayout
     public function component(): string
     {
         return self::COMPONENT;
+    }
+
+    private function factoryResetLabels(): FactoryResetLabels
+    {
+        return FactoryResetLabels::from([
+            'heading' => 'System',
+            'group' => 'Danger zone',
+            'title' => 'Factory reset',
+            'description' => 'Wipes all data and starts the journal fresh',
+            'action' => 'Reset',
+            'question' => 'Reset the journal?',
+            'warning' => 'All data is wiped for good and the journal starts fresh',
+            'cancel' => 'Cancel',
+            'confirm' => 'Reset the journal',
+            'requestedTitle' => 'Resetting the journal',
+            'requestedDescription' => 'This page opens the first setup when it is done',
+        ]);
     }
 
     /**

@@ -91,6 +91,7 @@ const shapes = {
     term: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"/>',
     question:
         '<circle cx="8" cy="8" r="5.75"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3"/><path d="M8 11.2v.1"/>',
+    warning: '<path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1" stroke-linejoin="round"/>',
     alert: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.8v3.8M8 11v.1"/>',
     skill: '<path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/>',
     lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',

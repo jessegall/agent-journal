@@ -7,11 +7,13 @@ import type { ItemMark } from "@/generated/types/core";
  * The icon a list row leads with, in its square tile, with the row's state as a small round mark on its corner,
  * named for a screen reader.
  */
-defineProps<{ name: IconName; mark?: ItemMark | null; markLabel?: string }>();
+defineProps<{ name: IconName; mark?: ItemMark | null; markLabel?: string; tone?: "danger" }>();
 </script>
 
 <template>
-    <span class="relative grid size-8 shrink-0 place-items-center rounded-field border border-line bg-chip text-text-2">
+    <span class="relative grid size-8 shrink-0 place-items-center rounded-field border"
+        :class="tone === 'danger' ? 'border-danger-line bg-danger-soft text-danger' : 'border-line bg-chip text-text-2'"
+    >
         <Icon :name="name" :size="16" />
         <template v-if="mark">
             <IconStatusMark :status="mark" :label="markLabel" data-row-mark />

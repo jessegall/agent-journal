@@ -35,6 +35,7 @@ const props = defineProps<{
     saveForm: SettingsPage["saveForm"];
     switchForm: SettingsPage["switchForm"];
     resetForm: SettingsPage["resetForm"];
+    factoryReset?: SettingsPage["factoryReset"];
     serviceLabels: SettingsPage["serviceLabels"];
     serviceReports: SettingsPage["serviceReports"];
     requestLog: SettingsPage["requestLog"];
@@ -133,7 +134,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                 <ServicesReader :reports="reports" :engine-items="engineItems" :is-updating="isUpdating"
                     :requested-group="serviceGroup" :requested-service="requestedService" :service-log="serviceLog" :last-observed="lastObserved" @refresh="readServices" />
             </template>
-            <template v-else-if="isSystem"><SystemSection /></template>
+            <template v-else-if="isSystem && factoryReset"><SystemSection :labels="factoryReset" /></template>
             <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :older-requests="olderRequests" :opened-request="openedRequest" :opened-request-id="openedRequestId" :filters="requestLogFilters" /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
