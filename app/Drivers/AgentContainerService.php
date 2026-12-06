@@ -559,7 +559,7 @@ final readonly class AgentContainerService
     }
 
     /**
-     * Whether the turn claimed its launch but has no container recorded yet.
+     * Whether the turn claimed its start but has no container recorded yet.
      */
     private static function isStartingWithoutContainer(SessionTurn $turn): bool
     {
