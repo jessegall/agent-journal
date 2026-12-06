@@ -55,13 +55,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             return new AssignmentSet([]);
         }
 
-        $limit = $this->assignmentLimit($visibleIdsByType);
-
-        $assignments = $this->assignmentRecordResolver->forAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
-
-        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
-
-        return new AssignmentSet(array_values($held));
+        return $this->assignmentSetOf($visibleIdsByType);
     }
 
     public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIds
@@ -189,5 +183,19 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         $counts = array_map(count(...), $idsByType);
 
         return array_sum($counts);
+    }
+
+    /**
+     * The assignments of the visible records, oldest first, up to the limit their count allows.
+     *
+     * @param  array<string, list<string>>  $visibleIdsByType
+     */
+    private function assignmentSetOf(array $visibleIdsByType): AssignmentSet
+    {
+        $limit = $this->assignmentLimit($visibleIdsByType);
+        $assignments = $this->assignmentRecordResolver->forAnyRecordsOldest($visibleIdsByType, $limit)->many()->resolve();
+        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
+
+        return new AssignmentSet(array_values($held));
     }
 }

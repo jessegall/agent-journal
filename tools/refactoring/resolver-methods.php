@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Lists every selecting method of every model resolver with what it narrows on: the context a scope will give (actor, project,
- * agent, session), an id, or a status or kind. Writes the list grouped by resolver and a summary of the methods that
- * only narrow on context and so go once the scopes exist: php tools/refactoring/resolver-methods.php [<output file>]
+ * Lists every selecting method of every model resolver with what it filters on: the context a scope will give (actor,
+ * project, agent, session), an id, or a status or type. Writes the list grouped by resolver and a summary of the methods
+ * that only filter on context and so go once the scopes exist: php tools/refactoring/resolver-methods.php [<output file>]
  */
 
 use PhpParser\Node;

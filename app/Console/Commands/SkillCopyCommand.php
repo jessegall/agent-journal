@@ -28,16 +28,19 @@ final class SkillCopyCommand extends Command
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
-            $revision = $commands->run(
-                new CopySkillCommand(
-                    (string) $this->argument('key'),
-                    (string) $this->argument('new-key'),
-                    $requestId,
-                ),
-            );
+        return $this->printRefusals($console, fn (): mixed => $this->copySkill($console, $commands, $requestId));
+    }
 
-            return $console->savedLines($revision);
-        });
+    private function copySkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    {
+        $revision = $commands->run(
+            new CopySkillCommand(
+                (string) $this->argument('key'),
+                (string) $this->argument('new-key'),
+                $requestId,
+            ),
+        );
+
+        return $console->savedLines($revision);
     }
 }

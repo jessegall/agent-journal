@@ -26,25 +26,7 @@ final class ImportProfileDraftCommand extends Command
 
     public function handle(ConsoleOwner $owner, CommandBus $commands, FileService $files): int
     {
-        return $owner->within(function () use ($commands, $files): int {
-            $profile = ProfileKey::fromString((string) $this->argument('profile'));
-            $expected = DraftExpectations::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
-            $source = self::read($files, (string) $this->argument('source'));
-            $definitions = self::readCommands($files, (string) $this->argument('commands'));
-
-            $expectedRevision = $expected->revisionOf($profile);
-            $scriptSource = ScriptSource::fromDefinitions($source, $definitions);
-
-            $revision = $commands->run(new SaveProfileDraftCommand(
-                $profile,
-                $expectedRevision,
-                $scriptSource,
-            ));
-
-            $this->line("{$profile}: draft revision {$revision}");
-
-            return self::SUCCESS;
-        });
+        return $owner->within(fn (): int => $this->importDraft($commands, $files));
     }
 
     private static function read(FileService $files, string $path): string
@@ -81,5 +63,26 @@ final class ImportProfileDraftCommand extends Command
         }
 
         return $contents;
+    }
+
+    private function importDraft(CommandBus $commands, FileService $files): int
+    {
+        $profile = ProfileKey::fromString((string) $this->argument('profile'));
+        $expected = DraftExpectations::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
+        $source = self::read($files, (string) $this->argument('source'));
+        $definitions = self::readCommands($files, (string) $this->argument('commands'));
+
+        $expectedRevision = $expected->revisionOf($profile);
+        $scriptSource = ScriptSource::fromDefinitions($source, $definitions);
+
+        $revision = $commands->run(new SaveProfileDraftCommand(
+            $profile,
+            $expectedRevision,
+            $scriptSource,
+        ));
+
+        $this->line("{$profile}: draft revision {$revision}");
+
+        return self::SUCCESS;
     }
 }

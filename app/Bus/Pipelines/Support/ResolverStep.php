@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Contracts\Pipable;
+use ArrayObject;
 use Closure;
 
 /**
@@ -18,22 +19,35 @@ final readonly class ResolverStep extends Step
     {
         $resolve = $this->resolve;
 
-        $sequences = [];
+        $sequences = new ArrayObject();
 
         // Each chosen class is chained once per run and kept, so a resolver asked for every token builds nothing new.
-        return function (object $carried, Closure $next) use ($resolve, $sequence, &$sequences): object {
-            /**
-             * @var class-string<Pipable> $chosen
-             */
-            $chosen = $resolve($carried);
-            $sequences[$chosen] ??= $sequence([$chosen]);
-
-            return $sequences[$chosen]($carried, $next);
-        };
+        return fn (object $carried, Closure $next): object => self::runChosen($resolve, $sequence, $sequences, $carried, $next);
     }
 
     public function carriesOn(array $carried, Closure $follow): array
     {
         return ['mixed'];
+    }
+
+    /**
+     * Runs the value through the sequence of the class the resolver chooses for it, built the first time it is chosen.
+     *
+     * @param  ArrayObject<string, Closure>  $sequences
+     */
+    private static function runChosen(
+        Closure $resolve,
+        Closure $sequence,
+        ArrayObject $sequences,
+        object $carried,
+        Closure $next,
+    ): object {
+        /**
+         * @var class-string<Pipable> $chosen
+         */
+        $chosen = $resolve($carried);
+        $sequences[$chosen] ??= $sequence([$chosen]);
+
+        return $sequences[$chosen]($carried, $next);
     }
 }

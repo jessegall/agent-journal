@@ -29,13 +29,16 @@ final readonly class RetireSkillHandler implements CommandHandler
 
         $inputDigest = hash('sha256', "retire|{$skillId}|{$command->expectedRevision}");
 
-        return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
-            $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
-            $skill->assertWritableAt($command->expectedRevision);
+        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->retireOnce($command, $skillId));
+    }
 
-            $skill->retireBy($this->writes->author());
+    private function retireOnce(RetireSkillCommand $command, string $skillId): mixed
+    {
+        $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
+        $skill->assertWritableAt($command->expectedRevision);
 
-            return $this->skillRevisionResolver->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
-        });
+        $skill->retireBy($this->writes->author());
+
+        return $this->skillRevisionResolver->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
     }
 }

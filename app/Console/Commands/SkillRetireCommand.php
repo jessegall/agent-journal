@@ -31,21 +31,24 @@ final class SkillRetireCommand extends Command
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
-            $skill = $console->storedSkill($this->skillNumber());
+        return $this->printRefusals($console, fn (): mixed => $this->retireSkill($console, $commands, $requestId));
+    }
 
-            $retiredSkill = $commands->run(new RetireSkillCommand(
-                $skill->id,
-                (int) $this->option('expected-revision'),
-                $requestId,
-            ));
+    private function retireSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    {
+        $skill = $console->storedSkill($this->skillNumber());
 
-            $retired = SkillResolver::oneById($skill->id)->resolve();
+        $retiredSkill = $commands->run(new RetireSkillCommand(
+            $skill->id,
+            (int) $this->option('expected-revision'),
+            $requestId,
+        ));
 
-            return [
-                "Skill {$retiredSkill->number} ({$skill->key}) is retired.",
-                ...$console->statusLines($retired),
-            ];
-        });
+        $retired = SkillResolver::oneById($skill->id)->resolve();
+
+        return [
+            "Skill {$retiredSkill->number} ({$skill->key}) is retired.",
+            ...$console->statusLines($retired),
+        ];
     }
 }

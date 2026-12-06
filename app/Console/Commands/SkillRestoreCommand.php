@@ -29,19 +29,22 @@ final class SkillRestoreCommand extends Command
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
-            $skill = $console->storedSkill($this->skillNumber());
+        return $this->printRefusals($console, fn (): mixed => $this->restoreSkill($console, $commands, $requestId));
+    }
 
-            $revision = $commands->run(
-                new RestoreSkillCommand(
-                    $skill->id,
-                    (int) $this->option('revision'),
-                    (int) $this->option('expected-revision'),
-                    $requestId,
-                ),
-            );
+    private function restoreSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    {
+        $skill = $console->storedSkill($this->skillNumber());
 
-            return $console->savedLines($revision);
-        });
+        $revision = $commands->run(
+            new RestoreSkillCommand(
+                $skill->id,
+                (int) $this->option('revision'),
+                (int) $this->option('expected-revision'),
+                $requestId,
+            ),
+        );
+
+        return $console->savedLines($revision);
     }
 }

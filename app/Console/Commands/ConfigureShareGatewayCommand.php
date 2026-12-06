@@ -28,31 +28,37 @@ final class ConfigureShareGatewayCommand extends Command
     {
         $requestKey = $this->optionalOption('request-key');
 
-        return $owner->withinKeyed($requestKey, function (string $key) use ($secrets, $commands): int {
-            $secretsOption = (array) $this->option('secret');
-            $names = array_map(strval(...), $secretsOption);
-            $references = array_values($names);
+        return $owner->withinKeyed($requestKey, fn (string $key): int => $this->configureGateway($secrets, $commands, $key));
+    }
 
-            foreach ($references as $reference) {
-                $secrets->store($reference, (string) $this->secret("Enter the secret {$reference}"));
-            }
+    /**
+     * Stores each named secret from a hidden prompt, then configures the gateway under the request key.
+     */
+    private function configureGateway(GatewaySecretStore $secrets, CommandBus $commands, string $key): int
+    {
+        $secretsOption = (array) $this->option('secret');
+        $names = array_map(strval(...), $secretsOption);
+        $references = array_values($names);
 
-            $configuration = $commands->run(new ConfigureShareGateway(
-                (string) $this->argument('gateway'),
-                (string) $this->option('program-version'),
-                (string) $this->option('host'),
-                (string) $this->option('origin'),
-                (int) $this->option('port'),
-                $references,
-                (bool) $this->option('default'),
-                $key,
-            ));
+        foreach ($references as $reference) {
+            $secrets->store($reference, (string) $this->secret("Enter the secret {$reference}"));
+        }
 
-            $this->line(
-                "The {$configuration->gatewayKey()} gateway is at version {$configuration->configurationVersion}.",
-            );
+        $configuration = $commands->run(new ConfigureShareGateway(
+            (string) $this->argument('gateway'),
+            (string) $this->option('program-version'),
+            (string) $this->option('host'),
+            (string) $this->option('origin'),
+            (int) $this->option('port'),
+            $references,
+            (bool) $this->option('default'),
+            $key,
+        ));
 
-            return self::SUCCESS;
-        });
+        $this->line(
+            "The {$configuration->gatewayKey()} gateway is at version {$configuration->configurationVersion}.",
+        );
+
+        return self::SUCCESS;
     }
 }

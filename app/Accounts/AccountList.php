@@ -81,15 +81,7 @@ final readonly class AccountList
      */
     public function startAccountOf(DriverKey $driver): Account|null
     {
-        $accounts = $this->accountResolver->listed()->many()->resolve();
-        $listed = array_values($accounts->all());
-
-        $signedIn = array_filter(
-            $listed,
-            fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account),
-        );
-
-        $signedInAccounts = array_values($signedIn);
+        $signedInAccounts = $this->signedInAccountsOf($driver);
 
         $defaultAccounts = array_filter($signedInAccounts, fn (Account $account) => $account->is_start_default);
         $defaults = array_values($defaultAccounts);
@@ -209,5 +201,23 @@ final readonly class AccountList
             'accounts' => array_map(fn (Account $account) => $this->eligibleOf($account, $driver), $signedInAccounts),
             'defaultModel' => $driver->models()[0],
         ]);
+    }
+
+    /**
+     * The listed accounts of the driver that have a login.
+     *
+     * @return list<Account>
+     */
+    private function signedInAccountsOf(DriverKey $driver): array
+    {
+        $accounts = $this->accountResolver->listed()->many()->resolve();
+        $listed = array_values($accounts->all());
+
+        $signedIn = array_filter(
+            $listed,
+            fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account),
+        );
+
+        return array_values($signedIn);
     }
 }

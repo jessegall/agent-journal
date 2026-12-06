@@ -46,28 +46,12 @@ final readonly class CurrentState implements CurrentStateContract
 
     public function top(StackTarget $target): Option
     {
-        return AgentStackRecordResolver::activeFor($target)->resolve()->map(function (AgentStackRecord $stackRecord): Frame {
-            $stack = $this->restorer->restore($stackRecord->frames, $stackRecord->target);
-
-            return $stack->top();
-        });
+        return AgentStackRecordResolver::activeFor($target)->resolve()->map($this->topOf(...));
     }
 
     public function record(StackTarget $target): Option
     {
-        return AgentStackRecordResolver::activeFor($target)->resolve()->flatMap(function (AgentStackRecord $stackRecord): Option {
-            $frames = $this->restorer->restore($stackRecord->frames, $stackRecord->target)->frames();
-
-            foreach (array_reverse($frames) as $frame) {
-                $record = $this->workRecord($frame);
-
-                if ($record->isDefined()) {
-                    return $record;
-                }
-            }
-
-            return None::create();
-        });
+        return AgentStackRecordResolver::activeFor($target)->resolve()->flatMap($this->recordOf(...));
     }
 
     /**
@@ -101,5 +85,32 @@ final readonly class CurrentState implements CurrentStateContract
 
             return None::create();
         });
+    }
+
+    private function topOf(AgentStackRecord $stackRecord): Frame
+    {
+        $stack = $this->restorer->restore($stackRecord->frames, $stackRecord->target);
+
+        return $stack->top();
+    }
+
+    /**
+     * The record the newest frame of the stack that names one works on.
+     *
+     * @return Option<RecordIdentity>
+     */
+    private function recordOf(AgentStackRecord $stackRecord): Option
+    {
+        $frames = $this->restorer->restore($stackRecord->frames, $stackRecord->target)->frames();
+
+        foreach (array_reverse($frames) as $frame) {
+            $record = $this->workRecord($frame);
+
+            if ($record->isDefined()) {
+                return $record;
+            }
+        }
+
+        return None::create();
     }
 }

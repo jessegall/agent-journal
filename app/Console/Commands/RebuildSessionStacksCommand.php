@@ -30,19 +30,22 @@ final class RebuildSessionStacksCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands, AgentStopService $stops): int
     {
-        return $owner->within(function () use ($commands, $stops): int {
-            $targets = AgentStackRecordResolver::targetsWithBottomOtherThan(StateTypes::keyOf(ProfileState::class))->resolve();
+        return $owner->within(fn (): int => $this->rebuildStacks($commands, $stops));
+    }
 
-            foreach ($targets as $target) {
-                $commands->run(new StopAgentCommand($target->agentId));
-                $stops->finish($target->sessionId);
-            }
+    private function rebuildStacks(CommandBus $commands, AgentStopService $stops): int
+    {
+        $targets = AgentStackRecordResolver::targetsWithBottomOtherThan(StateTypes::keyOf(ProfileState::class))->resolve();
 
-            $count = count($targets);
-            $summary = sprintf('Ended %d sessions; each agent starts on the profile state next time.', $count);
-            $this->line($summary);
+        foreach ($targets as $target) {
+            $commands->run(new StopAgentCommand($target->agentId));
+            $stops->finish($target->sessionId);
+        }
 
-            return self::SUCCESS;
-        });
+        $count = count($targets);
+        $summary = sprintf('Ended %d sessions; each agent starts on the profile state next time.', $count);
+        $this->line($summary);
+
+        return self::SUCCESS;
     }
 }

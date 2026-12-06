@@ -30,12 +30,18 @@ final readonly class EnterTransaction implements Pipe
      */
     public function handle(CommandTransactionRun $run, Closure $next): CommandOutcome
     {
-        return $this->currentTransaction->within($run, function () use ($run, $next): CommandOutcome {
-            $outcome = $next($run);
-            $this->lifecycle->finishOpen($this->database);
-            $this->currentTransaction->assertNoFailedJoinedCommand();
+        return $this->currentTransaction->within($run, fn (): CommandOutcome => $this->runToQuiet($run, $next));
+    }
 
-            return $outcome;
-        });
+    /**
+     * Runs the command, then finishes its open unit and checks that no joined command failed.
+     */
+    private function runToQuiet(CommandTransactionRun $run, Closure $next): CommandOutcome
+    {
+        $outcome = $next($run);
+        $this->lifecycle->finishOpen($this->database);
+        $this->currentTransaction->assertNoFailedJoinedCommand();
+
+        return $outcome;
     }
 }

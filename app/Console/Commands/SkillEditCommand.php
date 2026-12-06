@@ -33,28 +33,7 @@ final class SkillEditCommand extends Command
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
-            $skill = $console->storedSkill($this->skillNumber());
-            $current = $skill->currentRevisionOrFail()->draft;
-
-            $body = $this->bodyOption();
-            $draftSections = $this->draftSections($body, $current, $console);
-
-            $draftCondition = $this->draftCondition($console, $current);
-
-            $draft = new SkillDraft(
-                (string) ($this->option('name') ?? $current->name),
-                (string) ($this->option('description') ?? $current->description),
-                $draftSections,
-                $draftCondition,
-            );
-
-            $revision = $commands->run(
-                new ReviseSkillCommand($skill->id, (int) $this->option('expected-revision'), $requestId, $draft),
-            );
-
-            return $console->savedLines($revision);
-        });
+        return $this->printRefusals($console, fn (): mixed => $this->editSkill($console, $commands, $requestId));
     }
 
     /**
@@ -76,5 +55,29 @@ final class SkillEditCommand extends Command
         }
 
         return $console->conditionOf($this->conditionsOption(), $this->audience());
+    }
+
+    private function editSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    {
+        $skill = $console->storedSkill($this->skillNumber());
+        $current = $skill->currentRevisionOrFail()->draft;
+
+        $body = $this->bodyOption();
+        $draftSections = $this->draftSections($body, $current, $console);
+
+        $draftCondition = $this->draftCondition($console, $current);
+
+        $draft = new SkillDraft(
+            (string) ($this->option('name') ?? $current->name),
+            (string) ($this->option('description') ?? $current->description),
+            $draftSections,
+            $draftCondition,
+        );
+
+        $revision = $commands->run(
+            new ReviseSkillCommand($skill->id, (int) $this->option('expected-revision'), $requestId, $draft),
+        );
+
+        return $console->savedLines($revision);
     }
 }

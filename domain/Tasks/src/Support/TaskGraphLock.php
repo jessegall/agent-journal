@@ -61,18 +61,7 @@ final readonly class TaskGraphLock
         $graphs = $this->graphKeys($projectOf);
         sort($graphs);
 
-        return $this->advisoryLock->lockAll($graphs, function () use ($projectOf): array {
-            $taskIds = array_keys($projectOf);
-            $sorted = array_map(strval(...), $taskIds);
-            sort($sorted);
-            $locked = [];
-
-            foreach ($sorted as $id) {
-                $locked[$id] = $this->taskResolver->oneById($id)->resolve();
-            }
-
-            return $locked;
-        });
+        return $this->advisoryLock->lockAll($graphs, fn (): array => $this->lockedTasks($projectOf));
     }
 
     /**
@@ -93,5 +82,23 @@ final readonly class TaskGraphLock
         $unique = array_unique($graphs);
 
         return array_values($unique);
+    }
+
+    /**
+     * @param  array<string, string>  $projectOf
+     * @return array<string, Task> the tasks by id, locked
+     */
+    private function lockedTasks(array $projectOf): array
+    {
+        $taskIds = array_keys($projectOf);
+        $sorted = array_map(strval(...), $taskIds);
+        sort($sorted);
+        $locked = [];
+
+        foreach ($sorted as $id) {
+            $locked[$id] = $this->taskResolver->oneById($id)->resolve();
+        }
+
+        return $locked;
     }
 }

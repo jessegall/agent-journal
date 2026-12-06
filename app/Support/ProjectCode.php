@@ -224,15 +224,7 @@ final class ProjectCode
     {
         $this->assertProject($file);
 
-        return $this->files[$file->relative] ??= $this->counted($file, function () use ($file) {
-            $bytes = @file_get_contents($this->confinement->resolved($file));
-
-            if ($bytes === false) {
-                throw FileUnreadable::at($file->label());
-            }
-
-            return $bytes;
-        });
+        return $this->files[$file->relative] ??= $this->counted($file, fn (): mixed => $this->readCounted($file));
     }
 
     /**
@@ -274,5 +266,16 @@ final class ProjectCode
         } finally {
             $this->reads[$path->relative] = $this->readCount($path) + 1;
         }
+    }
+
+    private function readCounted(FilePath $file): mixed
+    {
+        $bytes = @file_get_contents($this->confinement->resolved($file));
+
+        if ($bytes === false) {
+            throw FileUnreadable::at($file->label());
+        }
+
+        return $bytes;
     }
 }

@@ -66,11 +66,7 @@ final class KeptReplyOrigin implements ResultOrigin
      */
     public function child(Command $command): ChildOperation
     {
-        return new KeptChild(function () use ($command): null {
-            $this->keep($command);
-
-            return null;
-        });
+        return new KeptChild(fn (): null => $this->keepCommand($command));
     }
 
     public function assertEffectAllowed(Event|AgentState $effect): void
@@ -144,5 +140,15 @@ final class KeptReplyOrigin implements ResultOrigin
         if (count($this->effects) > $this->mostEffects) {
             throw StateReplyRefused::tooMany($this->method(), count($this->effects), $this->mostEffects);
         }
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     */
+    private function keepCommand(Command $command): null
+    {
+        $this->keep($command);
+
+        return null;
     }
 }

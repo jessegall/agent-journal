@@ -31,16 +31,19 @@ final class SkillMakeCommand extends Command
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
-            $key = (string) $this->argument('key');
+        return $this->printRefusals($console, fn (): mixed => $this->makeSkill($console, $commands, $requestId));
+    }
 
-            $name = (string) ($this->option('name') ?? $key);
-            $description = (string) $this->option('description');
-            $sections = $console->sectionsOf($this->bodyOption() ?? '-');
-            $condition = $console->conditionOf($this->conditionsOption(), $this->audience());
-            $draft = new SkillDraft($name, $description, $sections, $condition);
+    private function makeSkill(SkillAuthoringService $console, CommandBus $commands, string $requestId): mixed
+    {
+        $key = (string) $this->argument('key');
 
-            return $console->savedLines($commands->run(new CreateSkillCommand($key, $requestId, $draft)));
-        });
+        $name = (string) ($this->option('name') ?? $key);
+        $description = (string) $this->option('description');
+        $sections = $console->sectionsOf($this->bodyOption() ?? '-');
+        $condition = $console->conditionOf($this->conditionsOption(), $this->audience());
+        $draft = new SkillDraft($name, $description, $sections, $condition);
+
+        return $console->savedLines($commands->run(new CreateSkillCommand($key, $requestId, $draft)));
     }
 }

@@ -72,10 +72,7 @@ final readonly class SearchStateStore
 
         $this->locks->lock(self::principalKey($owner), self::LOCK_SECONDS)->block(
             self::LOCK_WAIT_SECONDS,
-            function () use ($owner, $searchId, $stored): void {
-                $this->admitActive($owner, $searchId);
-                $this->cache->put(self::searchKey($searchId), $stored, self::LIFETIME_SECONDS);
-            },
+            fn () => $this->storeAdmitted($owner, $searchId, $stored),
         );
 
         return $this->handleOf($owner, $searchId, $positionId);
@@ -285,5 +282,11 @@ final readonly class SearchStateStore
         }
 
         return $this->handleOf($owner, $searchId, $successor);
+    }
+
+    private function storeAdmitted(SearchOwner $owner, string $searchId, StoredSearch $stored): void
+    {
+        $this->admitActive($owner, $searchId);
+        $this->cache->put(self::searchKey($searchId), $stored, self::LIFETIME_SECONDS);
     }
 }

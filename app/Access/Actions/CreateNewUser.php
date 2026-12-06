@@ -35,11 +35,19 @@ final class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return $this->assignments->run(function () use ($input): User {
-            $user = User::create($input['name'], $input['email'], $input['password']);
-            $this->inboxes->provision($user, $user->name);
+        return $this->assignments->run(fn (): User => $this->createWithInbox($input));
+    }
 
-            return $user;
-        });
+    /**
+     * Makes the user and the inbox it reads its messages in.
+     *
+     * @param  array<string, string>  $input
+     */
+    private function createWithInbox(array $input): User
+    {
+        $user = User::create($input['name'], $input['email'], $input['password']);
+        $this->inboxes->provision($user, $user->name);
+
+        return $user;
     }
 }

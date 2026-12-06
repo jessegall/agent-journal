@@ -25,14 +25,17 @@ final class HoldAgentStackCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        return $owner->within(function () use ($commands): int {
-            $commands->run(new HoldAgentStack(
-                new StackTarget((string) $this->argument('agent'), (string) $this->argument('session')),
-            ));
+        return $owner->within(fn (): int => $this->holdStack($commands));
+    }
 
-            $this->line('Held. The stack and its hook calls are kept past their retention.');
+    private function holdStack(CommandBus $commands): int
+    {
+        $commands->run(new HoldAgentStack(
+            new StackTarget((string) $this->argument('agent'), (string) $this->argument('session')),
+        ));
 
-            return self::SUCCESS;
-        });
+        $this->line('Held. The stack and its hook calls are kept past their retention.');
+
+        return self::SUCCESS;
     }
 }

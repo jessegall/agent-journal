@@ -30,15 +30,21 @@ final readonly class SkillReadRequester
             return;
         }
 
-        $this->transactions->run(function () use ($target, $keys): void {
-            $requestId = strtolower((string) Str::ulid());
+        $this->transactions->run(fn () => $this->requestRead($target, $keys));
+    }
 
-            $this->replies->afterCommit(new SkillReadRequested(
-                $target->sessionId,
-                $keys,
-                $requestId,
-                (int) CarbonImmutable::now()->format('Uu'),
-            ));
-        });
+    /**
+     * @param  list<string>  $keys
+     */
+    private function requestRead(StackTarget $target, array $keys): void
+    {
+        $requestId = strtolower((string) Str::ulid());
+
+        $this->replies->afterCommit(new SkillReadRequested(
+            $target->sessionId,
+            $keys,
+            $requestId,
+            (int) CarbonImmutable::now()->format('Uu'),
+        ));
     }
 }

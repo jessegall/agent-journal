@@ -69,11 +69,7 @@ final class HookReplyOrigin implements ResultOrigin
      */
     public function child(Command $command): ChildOperation
     {
-        return new KeptChild(function () use ($command): null {
-            $this->effects[] = $command;
-
-            return null;
-        });
+        return new KeptChild(fn (): null => $this->keepEffect($command));
     }
 
     public function assertEffectAllowed(Event|AgentState $effect): void
@@ -193,5 +189,15 @@ final class HookReplyOrigin implements ResultOrigin
     public function pushes(): array
     {
         return $this->pushes;
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     */
+    private function keepEffect(Command $command): null
+    {
+        $this->effects[] = $command;
+
+        return null;
     }
 }

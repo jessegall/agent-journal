@@ -90,16 +90,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $userIds = array_filter(
-            $this->recipients->userIds(),
-            fn (string $id) => $page->afterId === null || $id > $page->afterId,
-        );
-
-        $ids = array_values(
-            $userIds,
-        );
-
-        sort($ids);
+        $ids = $this->userIdsAfter($page);
         $shownIds = array_slice($ids, 0, $page->limit);
 
         $names = $this->names(array_map(fn (string $id) => new AssigneeIdentity(User::storedType(), $id), $shownIds));
@@ -126,5 +117,23 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
         }
 
         return max($shownIds);
+    }
+
+    /**
+     * The ids of the users past the page's last id, in order.
+     *
+     * @return list<string>
+     */
+    private function userIdsAfter(IdListPage $page): array
+    {
+        $userIds = array_filter(
+            $this->recipients->userIds(),
+            fn (string $id) => $page->afterId === null || $id > $page->afterId,
+        );
+
+        $ids = array_values($userIds);
+        sort($ids);
+
+        return $ids;
     }
 }

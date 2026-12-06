@@ -31,11 +31,17 @@ final readonly class AgentSessionScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        ($this->visibility)()->ownedRecords($builder, function (Builder $query) use ($model): void {
-            $context = ($this->currentContext)();
+        ($this->visibility)()->ownedRecords($builder, fn (Builder $query) => $this->ownedByCurrentSession($model, $query));
+    }
 
-            $query->where($model->qualifyColumn('agent_id'), $context->agentId)
-                ->where($model->qualifyColumn('session_id'), $context->sessionId);
-        });
+    /**
+     * @param  Builder<covariant Model>  $query
+     */
+    private function ownedByCurrentSession(Model $model, Builder $query): void
+    {
+        $context = ($this->currentContext)();
+
+        $query->where($model->qualifyColumn('agent_id'), $context->agentId)
+            ->where($model->qualifyColumn('session_id'), $context->sessionId);
     }
 }

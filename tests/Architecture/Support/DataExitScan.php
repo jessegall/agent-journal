@@ -277,7 +277,7 @@ final readonly class DataExitScan implements FileScan
             }
         }
 
-        // A command names its receipt in @extends Command<Receipt>, so a receipt its handler builds in a helper counts too.
+        // A command names its receipt in @extends Command<Receipt>, so a receipt built in a private method counts too.
         if ($class instanceof Class_ && str_ends_with($path, 'Command.php')) {
             array_push($types, ...self::receiptTypesOf($class));
         }

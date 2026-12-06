@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Http\Navigation\Enums\Icon;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use App\Records\Dtos\RecordSummary;
@@ -50,12 +51,15 @@ final readonly class SummaryDockableProvider implements DockableProvider
         $icon = $provider->icon();
 
         return array_map(
-            function (RecordSummary $summary) use ($definition, $context, $icon) {
-                $dockable = new SummaryDockable($summary, $icon);
-
-                return new ComposedCard($dockable->identifyFor($definition), $dockable->composeDockCard($context));
-            },
+            fn (RecordSummary $summary): ComposedCard => self::cardOf($definition, $context, $icon, $summary),
             $visibleSummaries,
         );
+    }
+
+    private static function cardOf(DockDefinition $definition, CardContext $context, Icon $icon, RecordSummary $summary): ComposedCard
+    {
+        $dockable = new SummaryDockable($summary, $icon);
+
+        return new ComposedCard($dockable->identifyFor($definition), $dockable->composeDockCard($context));
     }
 }

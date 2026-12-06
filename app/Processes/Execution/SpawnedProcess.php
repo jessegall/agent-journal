@@ -47,25 +47,19 @@ final class SpawnedProcess
             ...$argv,
         ];
 
-        $error = '';
-
-        set_error_handler(function (int $level, string $message) use (&$error): bool {
-            $error = $message;
-
-            return true;
-        });
-
+        error_clear_last();
         pcntl_signal(SIGPIPE, SIG_DFL);
 
         try {
             // @phpstan-ignore argument.type (proc_open takes ['redirect', <descriptor>]; its stub does not say so)
-            $process = proc_open($command, $descriptors, $pipes, $folder, $environment);
+            $process = @proc_open($command, $descriptors, $pipes, $folder, $environment);
         } finally {
-            restore_error_handler();
             pcntl_signal(SIGPIPE, SIG_IGN);
         }
 
         if (! is_resource($process)) {
+            $error = self::lastWarning();
+
             if ($error === '') {
                 return "{$command[0]} could not be started";
             }
@@ -308,5 +302,15 @@ final class SpawnedProcess
         $gathered[$descriptor] = '';
 
         return $gathered;
+    }
+
+    /**
+     * The warning PHP gave for the start that failed, or nothing when it gave none.
+     */
+    private static function lastWarning(): string
+    {
+        $last = error_get_last();
+
+        return $last === null ? '' : $last['message'];
     }
 }

@@ -25,13 +25,16 @@ final class SkillAccessCommand extends Command
 
     public function handle(SkillAuthoringService $console, CommandBus $commands): int
     {
-        return $this->printRefusals($console, function () use ($commands) {
-            $skill = (string) $this->argument('skill');
-            $profile = ProfileKey::fromString((string) $this->argument('profile'));
-            $access = SkillAccess::from((string) $this->argument('access'));
-            $commands->run(new SetProfileSkillAccessCommand($profile, $skill, $access));
+        return $this->printRefusals($console, fn (): mixed => $this->setAccess($commands));
+    }
 
-            return ["Profile {$profile} has {$access->value} to skill {$skill}."];
-        });
+    private function setAccess(CommandBus $commands): mixed
+    {
+        $skill = (string) $this->argument('skill');
+        $profile = ProfileKey::fromString((string) $this->argument('profile'));
+        $access = SkillAccess::from((string) $this->argument('access'));
+        $commands->run(new SetProfileSkillAccessCommand($profile, $skill, $access));
+
+        return ["Profile {$profile} has {$access->value} to skill {$skill}."];
     }
 }

@@ -37,10 +37,7 @@ final readonly class SelectProject
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $this->chosenOf($request)->forAll(function (string $projectId): void {
-            $this->assertChoosable($projectId);
-            $this->selections->select(ProjectSelection::of($projectId));
-        });
+        $this->chosenOf($request)->forAll($this->selectChosen(...));
 
         return $next($request);
     }
@@ -67,5 +64,11 @@ final readonly class SelectProject
         if ($isGuest || ! Str::isUlid($projectId) || ! $this->projects->isListed($projectId)) {
             throw ProjectUnavailable::forChoice();
         }
+    }
+
+    private function selectChosen(string $projectId): void
+    {
+        $this->assertChoosable($projectId);
+        $this->selections->select(ProjectSelection::of($projectId));
     }
 }

@@ -9,6 +9,7 @@ use App\Agents\AgentContext;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Agents\AdmittedAgent;
 use App\Http\Agents\AgentActorScope;
 use App\Http\Agents\AgentContextFactory;
 use Carbon\CarbonImmutable;
@@ -50,11 +51,7 @@ final readonly class AuthenticateAgent
             );
         }
 
-        return $this->agents->within($admitted, function () use ($admitted, $next, $request): Response {
-            $this->refreshHeartbeatOf($admitted->context);
-
-            return $next($request);
-        });
+        return $this->agents->within($admitted, fn (): Response => $this->passWithHeartbeat($admitted, $next, $request));
     }
 
     /**
@@ -69,5 +66,15 @@ final readonly class AuthenticateAgent
         }
 
         $this->commands->run(new RecordHeartbeatCommand($context->sessionId));
+    }
+
+    /**
+     * Refreshes the admitted agent's heartbeat, then passes the request on.
+     */
+    private function passWithHeartbeat(AdmittedAgent $admitted, Closure $next, Request $request): Response
+    {
+        $this->refreshHeartbeatOf($admitted->context);
+
+        return $next($request);
     }
 }

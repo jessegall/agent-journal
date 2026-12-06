@@ -207,15 +207,7 @@ final readonly class ProjectFolderService
             mounts: [new Mount($source, $target, false)],
         );
 
-        $output = $this->docker->withTemporaryContainer($start, function (Container $container) use ($observe): string {
-            if ($observe === null) {
-                $this->docker->waitForExit($container->id, $this->seconds);
-            } else {
-                $this->observeClone($container->id, $observe);
-            }
-
-            return $this->docker->outputOf($container->id);
-        });
+        $output = $this->docker->withTemporaryContainer($start, fn (Container $container): string => $this->waitForClone($observe, $container));
 
         if (preg_match('/RECEIPT (\{.*\})/', $output, $line) !== 1) {
             throw ProjectFolderReceiptMissing::forOperation($operationId);
@@ -245,5 +237,19 @@ final readonly class ProjectFolderService
         $project = Project::create("folder-{$export}-".Str::lower(Str::random(6)), $label);
 
         return ProjectFolder::create($project, $export) ?? throw ProjectFolderRefused::exportTaken($export);
+    }
+
+    /**
+     * Waits for the clone container to exit, watching its progress when asked to.
+     */
+    private function waitForClone(Closure|null $observe, Container $container): string
+    {
+        if ($observe === null) {
+            $this->docker->waitForExit($container->id, $this->seconds);
+        } else {
+            $this->observeClone($container->id, $observe);
+        }
+
+        return $this->docker->outputOf($container->id);
     }
 }

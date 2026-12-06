@@ -106,31 +106,7 @@ final class AccessPolicy extends Data
             );
         }
 
-        foreach ($operation->resources as $resource) {
-            $scope = array_find($this->scopesFor($resource), fn (HostAccess $scope) => $scope->covers($resource));
-
-            foreach ($operation->accessTypes as $access) {
-                if ($scope === null || ! $scope->permits($access)) {
-                    $agentText = AgentText::of('core.access.scope_missing', [
-                        'operation' => $operation->name,
-                        'access' => $access->value,
-                        'target' => $resource->target,
-                    ]);
-
-                    return AccessDecision::refused(
-                        AccessRuleType::NotGranted,
-                        $agentText,
-                    );
-                }
-            }
-        }
-
-        $agentText = AgentText::of('core.access.granted_where_it_acts', ['operation' => $operation->name]);
-
-        return AccessDecision::allowed(
-            AccessRuleType::ScopeGrant,
-            $agentText,
-        );
+        return $this->decidedByScope($operation);
     }
 
     /**
@@ -218,6 +194,38 @@ final class AccessPolicy extends Data
         return array_any(
             $operation->resources,
             fn (ResourceRequest $resource) => $resource->isUnknown(),
+        );
+    }
+
+    /**
+     * Refuses the operation when a scope it acts in does not permit an access it needs, and allows it otherwise.
+     */
+    private function decidedByScope(AccessOperationDeclaration $operation): AccessDecision
+    {
+        foreach ($operation->resources as $resource) {
+            $scope = array_find($this->scopesFor($resource), fn (HostAccess $scope) => $scope->covers($resource));
+
+            foreach ($operation->accessTypes as $access) {
+                if ($scope === null || ! $scope->permits($access)) {
+                    $agentText = AgentText::of('core.access.scope_missing', [
+                        'operation' => $operation->name,
+                        'access' => $access->value,
+                        'target' => $resource->target,
+                    ]);
+
+                    return AccessDecision::refused(
+                        AccessRuleType::NotGranted,
+                        $agentText,
+                    );
+                }
+            }
+        }
+
+        $agentText = AgentText::of('core.access.granted_where_it_acts', ['operation' => $operation->name]);
+
+        return AccessDecision::allowed(
+            AccessRuleType::ScopeGrant,
+            $agentText,
         );
     }
 }

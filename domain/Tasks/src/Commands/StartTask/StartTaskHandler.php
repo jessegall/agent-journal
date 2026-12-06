@@ -64,13 +64,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             $this->assertWaitsMet($task);
         }
 
-        $this->facts->holdUntilReturn(function () use ($task, $actor): Generator {
-            $task->start($actor);
-            $run = $this->currentRunOf($task, $actor);
-            $assignment = $this->holders->take($task, $actor);
-
-            yield new TaskHeld($task->id, $run->run_number, $actor, $assignment->reference->id)->afterCommit();
-        });
+        $this->facts->holdUntilReturn(fn (): Generator => $this->startAndTake($task, $actor));
 
         $this->facts->runTransactionListeners();
 
@@ -132,5 +126,14 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $current = $this->taskRunResolver->numberedFor($task, $task->run_number)->optional()->resolve();
 
         return $current->getOrCall(fn (): TaskRun => TaskRun::create($task, $starter));
+    }
+
+    private function startAndTake(Task $task, ActorReference $actor): Generator
+    {
+        $task->start($actor);
+        $run = $this->currentRunOf($task, $actor);
+        $assignment = $this->holders->take($task, $actor);
+
+        yield new TaskHeld($task->id, $run->run_number, $actor, $assignment->reference->id)->afterCommit();
     }
 }

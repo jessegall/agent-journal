@@ -51,7 +51,7 @@ final readonly class StatePushScan implements FileScan
         AddressedStackPush::class => ['push'],
         AgentStack::class => ['reply'],
         EngineStacks::class => ['push', 'popExposed', 'keepValues'],
-        EventUnitLifecycle::class => ['finish', 'pushes'],
+        EventUnitLifecycle::class => ['finish', 'bringToQuiet', 'pushes'],
         HooksServiceProvider::class => ['register'],
         ResultWork::class => ['prepareNextPush', 'persistNextPreparedPush'],
         SaveCall::class => ['handle'],
@@ -71,7 +71,7 @@ final readonly class StatePushScan implements FileScan
 
     public function key(): string
     {
-        return 'state-pushes-3';
+        return 'state-pushes-4';
     }
 
     public function resultsIn(ParsedFile $file): array

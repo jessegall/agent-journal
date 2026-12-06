@@ -21,18 +21,21 @@ final class ShareUrlCommand extends Command
 
     public function handle(ConsoleOwner $owner, ShareLinkReader $links): int
     {
-        return $owner->within(function (ActorReference $actor) use ($links): int {
-            $url = $links->linkFor($actor, (string) $this->argument('share'));
+        return $owner->within(fn (ActorReference $actor): int => $this->printLink($links, $actor));
+    }
 
-            if ($url->isEmpty()) {
-                $this->error('This share has no address now: it is not active, has expired, or was granted by another owner.');
+    private function printLink(ShareLinkReader $links, ActorReference $actor): int
+    {
+        $url = $links->linkFor($actor, (string) $this->argument('share'));
 
-                return self::FAILURE;
-            }
+        if ($url->isEmpty()) {
+            $this->error('This share has no address now: it is not active, has expired, or was granted by another owner.');
 
-            $this->line($url->get());
+            return self::FAILURE;
+        }
 
-            return self::SUCCESS;
-        });
+        $this->line($url->get());
+
+        return self::SUCCESS;
     }
 }

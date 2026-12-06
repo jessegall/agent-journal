@@ -94,15 +94,7 @@ final readonly class TaskRepository implements TaskResolverContract
 
     public function assignedTo(AssigneeIdentity $holder, TaskFilters $filters): TaskList
     {
-        return $this->transaction->run(function () use ($filters, $holder): TaskList {
-            $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
-
-            $listed = $this->taskResolver->listedHeld($heldIds, $filters->search, $filters->states);
-            $page = new RecordPage($filters->page->number, $filters->page->size);
-            $tasks = $listed->page($page)->resolve();
-
-            return $this->listOf($tasks->getCollection(), $filters, $tasks->total());
-        });
+        return $this->transaction->run(fn (): TaskList => $this->heldTasks($filters, $holder));
     }
 
     /**
@@ -210,5 +202,16 @@ final readonly class TaskRepository implements TaskResolverContract
             $task->id,
             $task->run_number,
         ];
+    }
+
+    private function heldTasks(TaskFilters $filters, AssigneeIdentity $holder): TaskList
+    {
+        $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
+
+        $listed = $this->taskResolver->listedHeld($heldIds, $filters->search, $filters->states);
+        $page = new RecordPage($filters->page->number, $filters->page->size);
+        $tasks = $listed->page($page)->resolve();
+
+        return $this->listOf($tasks->getCollection(), $filters, $tasks->total());
     }
 }

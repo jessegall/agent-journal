@@ -63,27 +63,7 @@ final class EngineLoop
     public function run(): int
     {
         try {
-            return $this->lock->hold(function (): int {
-                $previousPassStart = $this->clock->nanoseconds();
-                $boundary = $previousPassStart;
-
-                while (true) {
-                    $boundary = $this->waitForBoundaryAfter($boundary);
-
-                    if ($this->isStopping) {
-                        return self::STOPPED;
-                    }
-
-                    if (! $this->lock->isHeld()) {
-                        $this->log->error('Engine lost its lock and stops');
-
-                        return self::LOCK_LOST;
-                    }
-
-                    $previousPassStart = $this->runPass($boundary, $previousPassStart);
-                    $this->heartbeat->record();
-                }
-            });
+            return $this->lock->hold($this->runPasses(...));
         } finally {
             $this->databases->disconnect($this->settings->connection);
         }
@@ -145,5 +125,28 @@ final class EngineLoop
     {
         $this->events->dispatch($event);
         $this->container->make(TickDelivery::class)->deliver($start);
+    }
+
+    private function runPasses(): int
+    {
+        $previousPassStart = $this->clock->nanoseconds();
+        $boundary = $previousPassStart;
+
+        while (true) {
+            $boundary = $this->waitForBoundaryAfter($boundary);
+
+            if ($this->isStopping) {
+                return self::STOPPED;
+            }
+
+            if (! $this->lock->isHeld()) {
+                $this->log->error('Engine lost its lock and stops');
+
+                return self::LOCK_LOST;
+            }
+
+            $previousPassStart = $this->runPass($boundary, $previousPassStart);
+            $this->heartbeat->record();
+        }
     }
 }

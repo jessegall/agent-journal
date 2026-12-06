@@ -81,34 +81,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
             return;
         }
 
-        $work->finishing(function () use ($unit, $work): void {
-            do {
-                $this->currentTransaction->assertNoFailedJoinedCommand();
-                $work->assertHealthy($unit);
-
-                if ($work->runNextCommand()) {
-                    continue;
-                }
-
-                // The row saved last still holds its facts in the open slot until it is closed.
-                $unit->closeSlot();
-
-                if ($unit->hasPending()) {
-                    $this->listenerRunner->runTransactionListeners($unit);
-
-                    continue;
-                }
-
-                if ($work->prepareNextPush($this->pushes()) || $work->persistNextPreparedPush($this->pushes())) {
-                    continue;
-                }
-
-                break;
-            } while (true);
-
-            $this->currentTransaction->assertNoFailedJoinedCommand();
-            $work->assertHealthy($unit);
-        });
+        $work->finishing(fn () => $this->bringToQuiet($unit, $work));
     }
 
     /**
@@ -145,12 +118,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         $unit = $active->get();
 
         try {
-            return $unit->runNested(function () use ($work, $unit): mixed {
-                $result = $work();
-                $this->listenerRunner->runTransactionListeners($unit);
-
-                return $result;
-            });
+            return $unit->runNested(fn (): mixed => $this->runWithListeners($unit, $work));
         } catch (Throwable $failure) {
             $unit->markFailed();
 
@@ -259,5 +227,49 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
             $result,
             $unit,
         ];
+    }
+
+    /**
+     * Takes one item per turn until none is left: a queued child, the listeners of pending facts, the next push.
+     */
+    private function bringToQuiet(EventUnit $unit, ResultWork $work): void
+    {
+        do {
+            $this->currentTransaction->assertNoFailedJoinedCommand();
+            $work->assertHealthy($unit);
+
+            if ($work->runNextCommand()) {
+                continue;
+            }
+
+            // The row saved last still holds its facts in the open slot until it is closed.
+            $unit->closeSlot();
+
+            if ($unit->hasPending()) {
+                $this->listenerRunner->runTransactionListeners($unit);
+
+                continue;
+            }
+
+            if ($work->prepareNextPush($this->pushes()) || $work->persistNextPreparedPush($this->pushes())) {
+                continue;
+            }
+
+            break;
+        } while (true);
+
+        $this->currentTransaction->assertNoFailedJoinedCommand();
+        $work->assertHealthy($unit);
+    }
+
+    /**
+     * Runs the work, then the in-transaction listeners of the facts it raised.
+     */
+    private function runWithListeners(EventUnit $unit, Closure $work): mixed
+    {
+        $result = $work();
+        $this->listenerRunner->runTransactionListeners($unit);
+
+        return $result;
     }
 }

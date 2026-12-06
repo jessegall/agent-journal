@@ -48,15 +48,7 @@ final class StackAdmission implements StackAdmissionContract
 
         $lockName = self::lockName($sessionId);
 
-        return $this->lock->lockWithin($lockName, $deadline, function () use ($sessionId, $work): mixed {
-            $this->admitted[$sessionId] = true;
-
-            try {
-                return $work();
-            } finally {
-                unset($this->admitted[$sessionId]);
-            }
-        });
+        return $this->lock->lockWithin($lockName, $deadline, fn (): mixed => $this->runAdmitted($sessionId, $work));
     }
 
     /**
@@ -124,5 +116,19 @@ final class StackAdmission implements StackAdmissionContract
         $rest = array_slice($remaining, 1);
 
         return $this->admit($remaining[0], $deadline, fn () => $this->admittedInOrder($rest, $sessions, $deadline, $work));
+    }
+
+    /**
+     * Runs the work with the session's stack marked admitted, and clears the mark however the work ends.
+     */
+    private function runAdmitted(string $sessionId, Closure $work): mixed
+    {
+        $this->admitted[$sessionId] = true;
+
+        try {
+            return $work();
+        } finally {
+            unset($this->admitted[$sessionId]);
+        }
     }
 }

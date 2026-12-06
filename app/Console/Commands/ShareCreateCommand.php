@@ -26,16 +26,7 @@ final class ShareCreateCommand extends Command
 
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        return $owner->withinKeyed($this->optionalOption('request-key'), function (string $key) use ($commands): int {
-
-            $preview = SharePreviewResolver::oneById((string) $this->argument('preview'))->resolve();
-            $minutes = $this->minutes();
-            $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key));
-
-            $this->line("Share {$summary->number} ({$summary->shareId}) is {$summary->status->value}.");
-
-            return self::SUCCESS;
-        });
+        return $owner->withinKeyed($this->optionalOption('request-key'), fn (string $key): int => $this->createShare($commands, $key));
     }
 
     private function minutes(): int
@@ -45,5 +36,16 @@ final class ShareCreateCommand extends Command
         }
 
         return (int) $this->option('minutes');
+    }
+
+    private function createShare(CommandBus $commands, string $key): int
+    {
+        $preview = SharePreviewResolver::oneById((string) $this->argument('preview'))->resolve();
+        $minutes = $this->minutes();
+        $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key));
+
+        $this->line("Share {$summary->number} ({$summary->shareId}) is {$summary->status->value}.");
+
+        return self::SUCCESS;
     }
 }

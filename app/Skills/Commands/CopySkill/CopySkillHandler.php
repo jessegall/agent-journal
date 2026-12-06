@@ -32,30 +32,33 @@ final readonly class CopySkillHandler implements CommandHandler
 
         $inputDigest = hash('sha256', "copy|{$command->sourceKey}|{$key->key}");
 
-        return $this->writes->once($command->requestId, $inputDigest, function () use ($key, $command) {
-            if (! $key->isUserAuthored()) {
-                throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
-            }
+        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->copyOnce($key, $command));
+    }
 
-            if ($this->skillResolver->isKeyTaken($key)->resolve()) {
-                throw SkillKeyTaken::for($key->key);
-            }
+    private function copyOnce(SkillKey $key, CopySkillCommand $command): mixed
+    {
+        if (! $key->isUserAuthored()) {
+            throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
+        }
 
-            $source = $this->skills->find(SkillKey::fromString($command->sourceKey));
-            $draft = $source->copyDraft();
-            $author = $this->writes->author();
+        if ($this->skillResolver->isKeyTaken($key)->resolve()) {
+            throw SkillKeyTaken::for($key->key);
+        }
 
-            $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
-            $condition = $this->writes->checkedCondition($key->key, $draft);
+        $source = $this->skills->find(SkillKey::fromString($command->sourceKey));
+        $draft = $source->copyDraft();
+        $author = $this->writes->author();
 
-            return $this->writes->appendRevision(
-                $skill,
-                $draft,
-                $condition,
-                $author,
-                $source->key->key,
-                $source->rendered->digest,
-            );
-        });
+        $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
+        $condition = $this->writes->checkedCondition($key->key, $draft);
+
+        return $this->writes->appendRevision(
+            $skill,
+            $draft,
+            $condition,
+            $author,
+            $source->key->key,
+            $source->rendered->digest,
+        );
     }
 }

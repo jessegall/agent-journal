@@ -36,11 +36,11 @@ final class FileChanges extends Dto
         }
 
         preg_match_all(self::PATCH_MOVED_FILE, $patch, $moves, PREG_SET_ORDER);
-        $movedSources = array_map(fn (array $move) => trim($move[1]), $moves);
+        $movedSources = self::movedSourcesOf($moves);
 
         $changes = array_map(fn (array $match) => self::changeOf($match, $movedSources), $matches);
 
-        $destinations = array_map(fn (array $move) => new FileChange(trim($move[2]), FileOperation::Write), $moves);
+        $destinations = self::destinationsOf($moves);
 
         return new self([...$changes, ...$destinations]);
     }
@@ -78,5 +78,27 @@ final class FileChanges extends Dto
         }
 
         return new FileChange($path, FileOperation::fromPatchAction($match[1]));
+    }
+
+    /**
+     * The files the patch moves away from.
+     *
+     * @param  list<array<int, string>>  $moves
+     * @return list<string>
+     */
+    private static function movedSourcesOf(array $moves): array
+    {
+        return array_map(fn (array $move) => trim($move[1]), $moves);
+    }
+
+    /**
+     * The files the patch moves to, each written.
+     *
+     * @param  list<array<int, string>>  $moves
+     * @return list<FileChange>
+     */
+    private static function destinationsOf(array $moves): array
+    {
+        return array_map(fn (array $move) => new FileChange(trim($move[2]), FileOperation::Write), $moves);
     }
 }

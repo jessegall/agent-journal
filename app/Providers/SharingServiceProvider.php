@@ -57,17 +57,7 @@ final class SharingServiceProvider extends ServiceProvider
         $this->registerDomainGateways($domains, $gateways);
 
         // Every domain booted first, so the morph map names the link types the share records give.
-        $this->app->booted(function () use ($domains): void {
-            $records = $this->app->make(ShareRecordRegistry::class);
-
-            foreach ($domains->all() as $entry) {
-                foreach ($entry->shareRecords() as $registration) {
-                    $records->register($registration);
-                }
-            }
-
-            $records->checkRelations();
-        });
+        $this->app->booted(fn () => $this->registerShareRecords($domains));
 
         $this->commands(ProjectCode::in(ProjectCode::consoleCommandFolder(dirname(__DIR__)).'/Sharing', Command::class));
         $this->loadCoreRoutes('sharing/sharing.php');
@@ -96,5 +86,18 @@ final class SharingServiceProvider extends ServiceProvider
                 $gateways->register($key, $gatewayClass);
             }
         }
+    }
+
+    private function registerShareRecords(DomainRegistry $domains): void
+    {
+        $records = $this->app->make(ShareRecordRegistry::class);
+
+        foreach ($domains->all() as $entry) {
+            foreach ($entry->shareRecords() as $registration) {
+                $records->register($registration);
+            }
+        }
+
+        $records->checkRelations();
     }
 }

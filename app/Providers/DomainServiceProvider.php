@@ -85,14 +85,7 @@ class DomainServiceProvider extends ServiceProvider
             $this->loadTranslationsFrom(dirname($entry->folder).'/lang', Str::snake($entry->name));
         }
 
-        $this->app->booted(function (): void {
-            $this->app->make(CommandRegistry::class);
-            $this->app->make(SettingRegistry::class);
-            $this->app->make(McpCatalogue::class);
-            $this->app->make(SearchSourceRegistry::class);
-            $this->app->make(RecordPolicyMappings::class)->assertResolved();
-            $this->app->forgetScopedInstances();
-        });
+        $this->app->booted($this->buildRegistries(...));
 
         foreach ($registry->all() as $entry) {
             $entry->boot($this->app);
@@ -223,5 +216,15 @@ class DomainServiceProvider extends ServiceProvider
             SearchDiagnostics::class,
             fn (Application $app) => new SearchDiagnostics($app->make('log')->channel('search')),
         );
+    }
+
+    private function buildRegistries(): void
+    {
+        $this->app->make(CommandRegistry::class);
+        $this->app->make(SettingRegistry::class);
+        $this->app->make(McpCatalogue::class);
+        $this->app->make(SearchSourceRegistry::class);
+        $this->app->make(RecordPolicyMappings::class)->assertResolved();
+        $this->app->forgetScopedInstances();
     }
 }

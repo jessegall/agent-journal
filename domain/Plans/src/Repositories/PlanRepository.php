@@ -92,18 +92,7 @@ final readonly class PlanRepository implements PlanResolverContract
         $holder = AssigneeIdentity::of($this->actors->actor());
         $focused = $this->focusedPlanId();
 
-        return $this->transaction->run(function () use ($filters, $holder, $focused): AssignedPlanList {
-            $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
-            $total = $this->planResolver->countHeld($heldIds, $filters->search, $filters->states)->resolve();
-            $number = $filters->page->number;
-            $size = $filters->page->size;
-            $search = $filters->search;
-            $states = $filters->states;
-            $held = $this->planResolver->heldPage($heldIds, $search, $states, $focused, $number, $size);
-            $plans = $held->many()->resolve();
-
-            return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);
-        });
+        return $this->transaction->run(fn (): AssignedPlanList => $this->heldPlans($filters, $holder, $focused));
     }
 
     /**
@@ -266,5 +255,22 @@ final readonly class PlanRepository implements PlanResolverContract
         $plans = $listed->many()->resolve();
 
         return $this->cardsOf($plans, $focused);
+    }
+
+    /**
+     * @param  Option<string>  $focused
+     */
+    private function heldPlans(AssignedPlanFilters $filters, AssigneeIdentity $holder, Option $focused): AssignedPlanList
+    {
+        $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
+        $total = $this->planResolver->countHeld($heldIds, $filters->search, $filters->states)->resolve();
+        $number = $filters->page->number;
+        $size = $filters->page->size;
+        $search = $filters->search;
+        $states = $filters->states;
+        $held = $this->planResolver->heldPage($heldIds, $search, $states, $focused, $number, $size);
+        $plans = $held->many()->resolve();
+
+        return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);
     }
 }

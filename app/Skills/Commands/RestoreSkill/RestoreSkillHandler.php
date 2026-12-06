@@ -29,22 +29,25 @@ final readonly class RestoreSkillHandler implements CommandHandler
 
         $inputDigest = hash('sha256', "{$skillId}|{$command->revision}|{$command->expectedRevision}");
 
-        return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
-            $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
-            $skill->assertWritableAt($command->expectedRevision);
+        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->restoreOnce($command, $skillId));
+    }
 
-            $earlier = $this->skillRevisionResolver->withScope(new NumberedSkillRevisionScope($skill, $command->revision))
-                ->one()
-                ->resolve();
+    private function restoreOnce(RestoreSkillCommand $command, string $skillId): mixed
+    {
+        $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
+        $skill->assertWritableAt($command->expectedRevision);
 
-            $condition = $this->writes->checkedCondition($skill->key, $earlier->draft);
+        $earlier = $this->skillRevisionResolver->withScope(new NumberedSkillRevisionScope($skill, $command->revision))
+            ->one()
+            ->resolve();
 
-            return $this->writes->restoreFrom(
-                $skill,
-                $earlier,
-                $condition,
-                $this->writes->author(),
-            );
-        });
+        $condition = $this->writes->checkedCondition($skill->key, $earlier->draft);
+
+        return $this->writes->restoreFrom(
+            $skill,
+            $earlier,
+            $condition,
+            $this->writes->author(),
+        );
     }
 }

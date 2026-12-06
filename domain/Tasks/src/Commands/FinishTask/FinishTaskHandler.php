@@ -11,7 +11,9 @@ use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskRunResolver;
+use PhpOption\Option;
 
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {
@@ -35,12 +37,18 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 
         $run = $this->taskRunResolver->currentFor($task)->resolve();
 
-        $this->facts->holdUntilReturn(function () use ($command, $task, $run): void {
-            $task->finish($command->note);
+        $this->facts->holdUntilReturn(fn () => self::finishWithRun($command, $task, $run));
+    }
 
-            if ($run->isDefined()) {
-                $run->get()->finish($command->note);
-            }
-        });
+    /**
+     * @param  Option<TaskRun>  $run
+     */
+    private static function finishWithRun(FinishTaskCommand $command, Task $task, Option $run): void
+    {
+        $task->finish($command->note);
+
+        if ($run->isDefined()) {
+            $run->get()->finish($command->note);
+        }
     }
 }

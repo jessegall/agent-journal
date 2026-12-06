@@ -44,24 +44,10 @@ final readonly class MiddlewareStep
         $name = $this->entry->middlewareClass();
         $record = new ContinuationRecord();
 
-        $middlewareReply = $this->middleware->handle($call, function (
-            CommandCall $passed,
-        ) use ($call, $next, $name, $record): mixed {
-            if ($record->wasCalled) {
-                throw ContinuationCalledTwice::by($name);
-            }
-
-            $record->wasCalled = true;
-            $this->assertValidReplacement($call, $passed, $name);
-
-            try {
-                return $record->continuationReply = $next($passed);
-            } catch (Throwable $failure) {
-                $record->failure = $failure;
-
-                throw $failure;
-            }
-        });
+        $middlewareReply = $this->middleware->handle(
+            $call,
+            fn (CommandCall $passed): mixed => $this->continueOnce($call, $passed, $next, $name, $record),
+        );
 
         if (! $record->wasCalled) {
             throw MiddlewareSkippedCommand::by($name);
@@ -90,6 +76,32 @@ final readonly class MiddlewareStep
 
         if ($this->entry->owner !== $call->owner() && ! $call->isExported()) {
             throw CommandReplacementRefused::for($name, $call->name());
+        }
+    }
+
+    /**
+     * Passes the command the middleware hands on to the next step, once, keeping its reply or its failure.
+     */
+    private function continueOnce(
+        CommandCall $call,
+        CommandCall $passed,
+        Closure $next,
+        string $name,
+        ContinuationRecord $record,
+    ): mixed {
+        if ($record->wasCalled) {
+            throw ContinuationCalledTwice::by($name);
+        }
+
+        $record->wasCalled = true;
+        $this->assertValidReplacement($call, $passed, $name);
+
+        try {
+            return $record->continuationReply = $next($passed);
+        } catch (Throwable $failure) {
+            $record->failure = $failure;
+
+            throw $failure;
         }
     }
 }

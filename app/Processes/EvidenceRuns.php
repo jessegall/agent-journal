@@ -9,6 +9,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\CommandPermissionQuery;
+use App\Processes\Data\ExecutionPlan;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\WaitDecision;
@@ -121,26 +122,7 @@ final readonly class EvidenceRuns
         $plan = $this->planner->plan($classification->tree, $classification);
 
         // The run and the permit it consumes are written together, in the unit of the caller or in one of their own.
-        return $this->transaction->run(function () use ($runner, $permit, $plan, $requestId): ProcessRun {
-            $run = ProcessRun::create($runner, new RunAdmission(
-                "evidence-{$permit->id}",
-                RunMode::Evidence,
-                $permit->project_id,
-                $permit->source_digest,
-                ShellDialect::Bash,
-                $permit->classification_digest,
-                'evidence-permit',
-                $permit->working_folder,
-                $plan,
-                WaitDecision::outsideAgentCall(),
-                0,
-                RunRequestIntent::ScheduledCheck,
-            ));
-
-            $permit->consume($requestId, $run);
-
-            return $run;
-        });
+        return $this->transaction->run(fn (): ProcessRun => self::recordEvidenceRun($runner, $permit, $plan, $requestId));
     }
 
     /**
@@ -228,5 +210,27 @@ final readonly class EvidenceRuns
         if (! $verdict->isAllowed()) {
             throw EvidencePermitRefused::changed();
         }
+    }
+
+    private static function recordEvidenceRun(ActorReference $runner, EvidencePermit $permit, ExecutionPlan $plan, string $requestId): ProcessRun
+    {
+        $run = ProcessRun::create($runner, new RunAdmission(
+            "evidence-{$permit->id}",
+            RunMode::Evidence,
+            $permit->project_id,
+            $permit->source_digest,
+            ShellDialect::Bash,
+            $permit->classification_digest,
+            'evidence-permit',
+            $permit->working_folder,
+            $plan,
+            WaitDecision::outsideAgentCall(),
+            0,
+            RunRequestIntent::ScheduledCheck,
+        ));
+
+        $permit->consume($requestId, $run);
+
+        return $run;
     }
 }

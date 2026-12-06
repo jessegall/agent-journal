@@ -19,12 +19,15 @@ final readonly class CancelSignInHandler implements CommandHandler
 
     public function handle(CancelSignInCommand $command): void
     {
-        $this->signIns->withinAttempt($command->attemptId, function () use ($command): void {
-            $attempt = $this->signInAttemptResolver->oneById($command->attemptId)->resolve();
+        $this->signIns->withinAttempt($command->attemptId, fn () => $this->cancelLive($command->attemptId));
+    }
 
-            if ($attempt->isLive()) {
-                $this->signIns->cancel($attempt);
-            }
-        });
+    private function cancelLive(string $attemptId): void
+    {
+        $attempt = $this->signInAttemptResolver->oneById($attemptId)->resolve();
+
+        if ($attempt->isLive()) {
+            $this->signIns->cancel($attempt);
+        }
     }
 }

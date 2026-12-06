@@ -29,11 +29,7 @@ final readonly class Transaction
      */
     public function run(Closure $work, TransactionOptions $options): mixed
     {
-        return $this->databases->connection()->transaction(function () use ($work, $options): mixed {
-            $this->apply($options);
-
-            return $work();
-        });
+        return $this->databases->connection()->transaction(fn (): mixed => $this->runWith($options, $work));
     }
 
     /**
@@ -90,5 +86,12 @@ final readonly class Transaction
 
         $connection->statement("SET LOCAL lock_timeout = '{$options->lockMilliseconds}ms'");
         $connection->statement("SET LOCAL statement_timeout = '{$options->statementMilliseconds}ms'");
+    }
+
+    private function runWith(TransactionOptions $options, Closure $work): mixed
+    {
+        $this->apply($options);
+
+        return $work();
     }
 }

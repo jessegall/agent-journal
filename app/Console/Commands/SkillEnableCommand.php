@@ -23,11 +23,14 @@ final class SkillEnableCommand extends Command
 
     public function handle(SkillAuthoringService $console, CommandBus $commands): int
     {
-        return $this->printRefusals($console, function () use ($commands) {
-            $skill = (string) $this->argument('skill');
-            $commands->run(new EnableSkillCommand($skill));
+        return $this->printRefusals($console, fn (): mixed => $this->enableSkill($commands));
+    }
 
-            return ["Skill {$skill} is on."];
-        });
+    private function enableSkill(CommandBus $commands): mixed
+    {
+        $skill = (string) $this->argument('skill');
+        $commands->run(new EnableSkillCommand($skill));
+
+        return ["Skill {$skill} is on."];
     }
 }

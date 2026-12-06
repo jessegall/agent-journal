@@ -70,13 +70,7 @@ final readonly class AgentProjectAssignment
      */
     public function change(Agent $agent, AgentProjectSetData $projects): bool
     {
-        $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve();
-        $inTerminal = $session->filter(static fn (AgentSession $latest) => $latest->host_machine_folder_id !== null);
-
-        if ($inTerminal->isDefined()) {
-            throw AgentProjectChangeRefused::terminalFolderIsFixed();
-        }
-
+        $this->assertNotInTerminal($agent);
         $before = AgentProjectSetData::ofAgent($agent->id);
 
         if ($before->equals($projects)) {
@@ -165,5 +159,20 @@ final readonly class AgentProjectAssignment
     private function choiceFor(AgentProjectSetData $projects, string $projectId): AgentProjectChoiceData|null
     {
         return array_find($projects->projects, fn (AgentProjectChoiceData $choice) => $choice->projectId === $projectId);
+    }
+
+    /**
+     * Refuses a change for an agent whose latest session runs in a terminal folder, which keeps its projects fixed.
+     *
+     * @throws AgentProjectChangeRefused
+     */
+    private function assertNotInTerminal(Agent $agent): void
+    {
+        $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve();
+        $inTerminal = $session->filter(static fn (AgentSession $latest) => $latest->host_machine_folder_id !== null);
+
+        if ($inTerminal->isDefined()) {
+            throw AgentProjectChangeRefused::terminalFolderIsFixed();
+        }
     }
 }
