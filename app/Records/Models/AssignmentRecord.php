@@ -21,7 +21,6 @@ use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
-use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -42,8 +41,6 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  * @property-read mixed $to_assignment
  *
  * @mixin \Eloquent
- *
- * @method static JournalBuilder<self> query()
  */
 #[Table('assignments')]
 #[UsePolicy(AssignmentPolicy::class)]

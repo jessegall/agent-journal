@@ -18,7 +18,6 @@ use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
-use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -61,8 +60,6 @@ use Override;
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
- *
- * @method static JournalBuilder<self> query()
  */
 #[UseFactory(UserFactory::class)]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]

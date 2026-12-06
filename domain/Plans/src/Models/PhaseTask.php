@@ -10,7 +10,6 @@ use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
-use App\Support\Eloquent\JournalBuilder;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -25,8 +24,6 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * @property int $position
  *
  * @mixin \Eloquent
- *
- * @method static JournalBuilder<self> query()
  */
 #[Table('phase_tasks')]
 final class PhaseTask extends Pivot implements Identifiable, LockingModel

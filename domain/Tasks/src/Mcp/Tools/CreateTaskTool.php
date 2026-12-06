@@ -8,6 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
+use App\Projects\Contracts\ProjectDestination;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskTextLimit;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
@@ -25,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 final class CreateTaskTool extends TaskWriteTool
 {
     use CreatesInSelectedProject;
+
+    public function __construct(private readonly ProjectDestination $destination) {}
 
     protected function writeSchema(JsonSchema $schema): array
     {

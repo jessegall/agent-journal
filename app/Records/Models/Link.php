@@ -18,7 +18,6 @@ use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,8 +40,6 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property-read Model $target
  *
  * @mixin \Eloquent
- *
- * @method static JournalBuilder<self> query()
  */
 #[Table('links')]
 final class Link extends MorphPivot implements EventSource, Identifiable, LockingModel, ProjectOwned

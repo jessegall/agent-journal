@@ -9,7 +9,6 @@ use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
-use App\Support\Eloquent\JournalBuilder;
 use Carbon\CarbonImmutable;
 use Laravel\Passkeys\Passkey as PackagePasskey;
 
@@ -26,8 +25,6 @@ use Laravel\Passkeys\Passkey as PackagePasskey;
  * @property-read User $user
  *
  * @mixin \Eloquent
- *
- * @method static JournalBuilder<self> query()
  */
 final class Passkey extends PackagePasskey implements Identifiable, LockingModel
 {

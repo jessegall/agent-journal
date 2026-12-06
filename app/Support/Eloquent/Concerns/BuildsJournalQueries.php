@@ -12,6 +12,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 /**
  * Reads the model through the journal builder, locking its records for update unless the model overrides lock().
  *
+ * @method static JournalBuilder<static> query()
+ *
  * @phpstan-require-implements LockingModel
  */
 trait BuildsJournalQueries
