@@ -186,6 +186,17 @@ final class Account extends JournalModel implements EventSource
     }
 
     /**
+     * The accounts of the driver that the account with this id signs in to.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofDriverOfAccount(Builder $query, string $accountId): void
+    {
+        $query->whereIn('driver', $query->newModelInstance()->newQuery()->whereKey($accountId)->select('driver'));
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

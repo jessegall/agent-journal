@@ -50,7 +50,8 @@ final class RelationshipLockTest extends TestCase
 
     public function test_a_record_claimed_by_skipping_held_ones_reads_its_relationships_for_update(): void
     {
-        $agent = Agent::query()->locked(ReadLock::SkipLocked)->findOrFail($this->agentId);
+        $agent = AgentResolver::one($this->agentId)->resolve();
+        $agent->rememberReadLock(ReadLock::SkipLocked);
 
         $this->assertStringEndsWith(ReadLock::Update->value, $this->restartReadOf($agent));
     }

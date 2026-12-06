@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,7 +31,6 @@ use PhpOption\Option;
  * @method AccountResolver option(string $id)
  * @method AccountResolver collection(string ...$ids)
  * @method AccountResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection defaultsFor(DriverKey $driver)
  * @method ScopedRecordSelection listed()
  * @method AccountResolver listedPage(int $page, int $size)
  * @method AccountResolver hasAnyFor(DriverKey $driver)
@@ -49,13 +49,11 @@ class AccountResolver extends ModelResolver
     }
 
     /**
-     * The driver's default accounts: one, or none before the owner chose one.
-     *
-     * @return ScopedRecordSelection<Account>
+     * The accounts an agent starts on by default.
      */
-    protected static function scopeDefaultsFor(DriverKey $driver): ScopedRecordSelection
+    public function startDefault(): static
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofDriver($driver)->startDefault()->limit(10));
+        return $this->within(new PredicateScope('startDefault'));
     }
 
     /**
