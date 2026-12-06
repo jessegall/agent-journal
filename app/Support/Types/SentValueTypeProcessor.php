@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
-use App\Http\Responses\DeepMergeValue;
 use Inertia\AlwaysProp;
 use Inertia\LiveProp;
 use Inertia\MergeProp;
@@ -36,7 +35,6 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
         AlwaysProp::class,
         OnceProp::class,
         MergeProp::class,
-        DeepMergeValue::class,
         ScrollProp::class,
     ];
 

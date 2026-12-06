@@ -52,6 +52,9 @@ final class AccountsPage extends SetupStepPageLayout
     #[Resolver(SignInReceiptResolver::class, live: [PageData::SignInReceipts])]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
+    #[Hidden, FromContainer(AccountItemsResolver::class)]
+    public AccountItemsResolver $accountReader;
+
     public function __construct(
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $installation,
@@ -112,6 +115,6 @@ final class AccountsPage extends SetupStepPageLayout
 
     private function hasAccounts(): bool
     {
-        return $this->valueOf($this->accountItems) !== [];
+        return $this->accountReader->resolve() !== [];
     }
 }

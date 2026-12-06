@@ -11,6 +11,8 @@ use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\Pages\Projects\Resolvers\ProjectPageTargetResolver;
 use App\Http\View\Projects\ProjectPageTargetData;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,9 +26,12 @@ final class ProjectShowPage extends ProjectsPageLayout
     #[Resolver(ProjectPageTargetResolver::class, live: LiveEvents::PAGE_CHANGES)]
     public LiveProp|ProjectPageTargetData $target;
 
+    #[Hidden, FromContainer(ProjectPageTargetResolver::class)]
+    public ProjectPageTargetResolver $targetReader;
+
     protected function selectedKey(): string
     {
-        return $this->valueOf($this->target)->project->id;
+        return $this->targetReader->resolve()->project->id;
     }
 
     protected function slotComponent(): PageComponentData

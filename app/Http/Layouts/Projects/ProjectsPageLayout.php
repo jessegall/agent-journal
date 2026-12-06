@@ -31,6 +31,8 @@ use App\Projects\Resources\HostMachineFolderResource;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,6 +46,21 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 abstract class ProjectsPageLayout extends ListPageLayout
 {
     public const string COMPONENT = 'projects/Index';
+
+    #[Hidden, FromContainer(ProjectExportRefusalResolver::class)]
+    public ProjectExportRefusalResolver $refusalReader;
+
+    #[Hidden, FromContainer(ProjectsResolver::class)]
+    public ProjectsResolver $projectReader;
+
+    #[Hidden, FromContainer(ProjectExportItemsResolver::class)]
+    public ProjectExportItemsResolver $exportReader;
+
+    #[Hidden, FromContainer(MachineFoldersResolver::class)]
+    public MachineFoldersResolver $folderReader;
+
+    #[Hidden, FromContainer(GithubAccountResolver::class)]
+    public GithubAccountResolver $accountReader;
 
     /**
      * @param  list<ProjectData>  $projects
@@ -114,7 +131,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     protected function note(): string|null
     {
-        return $this->valueOf($this->exportRefusal);
+        return $this->refusalReader->resolve();
     }
 
     /**
@@ -124,9 +141,10 @@ abstract class ProjectsPageLayout extends ListPageLayout
     {
         $items = [];
         $linked = [];
-        $labels = array_column($this->valueOf($this->projects), 'label', 'id');
+        $projects = $this->projectReader->resolve();
+        $labels = array_column($projects, 'label', 'id');
 
-        foreach ($this->valueOf($this->exportItems) as $export) {
+        foreach ($this->exportReader->resolve() as $export) {
             $items[] = ListPageItemData::from([
                 'key' => $export->projectId ?? 'export:'.$export->id,
                 'label' => $labels[$export->projectId] ?? $export->name,
@@ -136,7 +154,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
             $linked[] = $export->projectId;
         }
 
-        foreach ($this->valueOf($this->machineFolders) as $folder) {
+        foreach ($this->folderReader->resolve() as $folder) {
             if (in_array($folder->projectId, $linked, true)) {
                 continue;
             }
@@ -147,13 +165,13 @@ abstract class ProjectsPageLayout extends ListPageLayout
             $linked[] = $folder->projectId;
         }
 
-        foreach ($this->valueOf($this->projects) as $project) {
+        foreach ($projects as $project) {
             if (! in_array($project->id, $linked, true)) {
                 $items[] = $this->projectItem($project->id, $project->label, null);
             }
         }
 
-        $import = $this->valueOf($this->githubAccount)->latestImport;
+        $import = $this->accountReader->resolve()->latestImport;
 
         if ($import instanceof RepositoryImportData && ! $import->hasEnded) {
             $items[] = ListPageItemData::from([

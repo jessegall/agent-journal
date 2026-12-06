@@ -11,6 +11,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\GithubAccountResolver;
 use App\Projects\Data\RepositoryAccountData;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -29,6 +31,9 @@ final class RepositoryPage extends SetupStepPageLayout
     #[Resolver(GithubAccountResolver::class, live: LiveEvents::PAGE_CHANGES)]
     public LiveProp|RepositoryAccountData $githubAccount;
 
+    #[Hidden, FromContainer(GithubAccountResolver::class)]
+    public GithubAccountResolver $accountReader;
+
     public function __construct()
     {
         $this->cloneLabel = 'Clone repository';
@@ -42,7 +47,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     protected function title(): string
     {
-        if ($this->valueOf($this->githubAccount)->isConnected) {
+        if ($this->accountReader->resolve()->isConnected) {
             return 'Choose a repository';
         }
 
@@ -51,7 +56,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     protected function line(): string
     {
-        $login = $this->valueOf($this->githubAccount)->login;
+        $login = $this->accountReader->resolve()->login;
 
         if (is_string($login)) {
             return "Signed in as {$login}";
