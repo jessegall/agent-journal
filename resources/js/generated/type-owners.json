@@ -4088,7 +4088,7 @@
     {
         "class": "Domain\\Documents\\Data\\DocumentListSelection",
         "owner": "documents",
-        "symbol": "DocumentFilter",
+        "symbol": "DocumentListSelection",
         "module": "generated/types/documents/index.ts"
     },
     {

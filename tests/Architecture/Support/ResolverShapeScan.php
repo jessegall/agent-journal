@@ -28,10 +28,9 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed parameter and property,
- * each call made on one, each static call, each scope call, each model a class declares scopes for and each method a
- * class declares. The scan names every class
- * it meets; which of them is a model resolver is decided where the rules are judged.
+ * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed value, each call on
+ * one, each static and scope call, each model a class declares scopes for and each method. Which class is a model
+ * resolver is decided where the rules are judged.
  *
  * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, isIntersection: bool, attributes: list<string>}
  * @phpstan-type CallOnValue array{fact: 'call', class: string, line: int, method: string, name: string, called: string, arguments: int, isLowercased: bool}
