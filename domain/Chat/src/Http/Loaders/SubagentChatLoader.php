@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Loaders;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Exceptions\SubagentViewRefused;
@@ -24,7 +25,7 @@ final readonly class SubagentChatLoader
     public function __invoke(AgentInput $input): ChatItemsPageData
     {
         $this->agents->visibleAgent($input->agentId);
-        $child = Agent::findExisting($input->agentId);
+        $child = AgentResolver::oneById($input->agentId)->resolve();
         $inbox = $this->sharedInboxOf($child);
 
         return $this->pages->entriesBefore($inbox->id, null);

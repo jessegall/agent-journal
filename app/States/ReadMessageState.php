@@ -14,6 +14,7 @@ use App\Messages\Commands\RecordInboxDelivery\RecordInboxDeliveryCommand;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
@@ -180,7 +181,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     private function readUnreadPage(): RecordInboxDeliveryCommand
     {
-        $agent = Agent::findExisting($this->agentId);
+        $agent = AgentResolver::oneById($this->agentId)->resolve();
         $unread = MessageResolver::unreadIn($this->inboxId, $agent, self::UNREAD_PAGE_LIMIT)->many()->resolve();
         $this->unreadIds = array_values($unread->pluck('id')->map(strval(...))->all());
         $reader = ActorReference::of($agent);
@@ -190,7 +191,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     private function replyFor(string $messageId): ReplyMessageState|null
     {
-        $agent = Agent::findExisting($this->agentId);
+        $agent = AgentResolver::oneById($this->agentId)->resolve();
         $message = MessageResolver::grantedReply($agent, $this->inboxId, $messageId)->optional()->resolve()->getOrElse(null);
 
         if ($message === null) {
@@ -237,7 +238,7 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
 
     private function unreadCount(): int
     {
-        $agent = Agent::findExisting($this->agentId);
+        $agent = AgentResolver::oneById($this->agentId)->resolve();
 
         return MessageResolver::countUnreadIn($this->inboxId, $agent)->resolve();
     }

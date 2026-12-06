@@ -37,6 +37,7 @@ use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\AgentSessionService;
@@ -352,7 +353,7 @@ final class TestJournal
         $childId = $this->runAs($parent, new DispatchSubagentCommand($dispatch))->agentId;
         $session = AgentSessionResolver::latestOf($childId)->optional()->resolve()->getOrElse(null);
         $token = $this->app->make(SessionTokenService::class)->newTokenFor($session);
-        $this->agents[$name] = Agent::findExisting($childId);
+        $this->agents[$name] = AgentResolver::oneById($childId)->resolve();
         $this->starts[$name] = new StartedSession($session, $token);
         $this->startNames[$name] = [$name];
 

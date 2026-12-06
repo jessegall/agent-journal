@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Sessions\Contracts\AgentCatalogue;
@@ -25,7 +26,7 @@ final readonly class AgentProjectsLoader
     public function __invoke(AgentInput $input): AgentProjectsData
     {
         $this->agents->visibleAgent($input->agentId);
-        $agent = Agent::findExisting($input->agentId);
+        $agent = AgentResolver::oneById($input->agentId)->resolve();
         $session = AgentSessionResolver::latestOf($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
         $assigned = array_values(AgentProjectResolver::ofAgent($agent->id)->many()->resolve()->all());

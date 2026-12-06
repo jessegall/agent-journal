@@ -14,6 +14,7 @@ use App\Inboxes\Dtos\InboxMembers;
 use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\SessionTokenService;
 use Tests\Support\CommitsHookRecords;
@@ -51,7 +52,7 @@ final class RegisterTerminalSessionTest extends TestCase
         $sessionId = $this->register('haiku');
 
         $session = AgentSession::findById($sessionId);
-        $agent = Agent::findWithId($session->agent_id)->get();
+        $agent = AgentResolver::optionalById($session->agent_id)->resolve()->get();
         $position = [$session->driver_key, $session->host_machine_folder_id, $session->terminal_name, $agent->project_id];
         $this->assertSame(['terminal-claude', $this->folder->id, 'tty-a1b2', $this->folder->project_id], $position);
         $this->assertSame(SessionTokenService::digestOf(self::TOKEN), $session->load('sessionToken')->sessionToken?->token_hash);

@@ -10,6 +10,7 @@ use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
@@ -91,7 +92,7 @@ final class SetAgentDispatchTest extends TestCase
      */
     private function rightsOf(string $agent): array
     {
-        $model = Agent::findWithId($this->journal->agentCalled($agent)->id)->get();
+        $model = AgentResolver::optionalById($this->journal->agentCalled($agent)->id)->resolve()->get();
         $profile = $this->profileOf($model);
 
         return [$model->canDispatch($profile), $model->canDispatchNative($profile)];

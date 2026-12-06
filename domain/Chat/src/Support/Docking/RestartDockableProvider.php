@@ -7,6 +7,7 @@ namespace Domain\Chat\Support\Docking;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Projects\Dtos\ProjectOwner;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -28,7 +29,7 @@ final readonly class RestartDockableProvider implements DockableProvider
     public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
     {
         $restart = $this->restartOf($definition, $id);
-        $agent = Agent::findExisting($restart->agent_id);
+        $agent = AgentResolver::oneById($restart->agent_id)->resolve();
 
         return $agent->projectOwner();
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Loaders;
 
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Dtos\TaskFilters;
@@ -21,7 +22,7 @@ final readonly class AgentTasksLoader
 
     public function __invoke(AgentTasksInput $input): TaskListView
     {
-        $agent = Agent::findExisting($input->agentId);
+        $agent = AgentResolver::oneById($input->agentId)->resolve();
         $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskFilters());
 
         return $this->views->of($held);

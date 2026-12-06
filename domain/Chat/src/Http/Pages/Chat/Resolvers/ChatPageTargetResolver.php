@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Agents\Models\Agent;
 use App\Http\Pages\PageDataResolver;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Data\ChatPageTargetData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Illuminate\Container\Attributes\Scoped;
@@ -22,7 +23,7 @@ final class ChatPageTargetResolver extends PageDataResolver
 
     protected function resolveValue(): ChatPageTargetData
     {
-        $agent = Agent::resolveResourceOf($this->request->targetId());
+        $agent = AgentResolver::oneById($this->request->targetId())->resolve()->asResource();
 
         return new ChatPageTargetData($agent->id, $agent->name);
     }

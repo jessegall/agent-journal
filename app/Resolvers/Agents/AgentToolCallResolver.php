@@ -107,7 +107,7 @@ class AgentToolCallResolver extends ModelResolver implements ResolvesRecordsCont
      */
     private static function readRequiredOf(JournalBuilder $query, string $agentId, string $id): AgentToolCall
     {
-        $agent = ActorReference::of(Agent::findRequired($agentId));
+        $agent = ActorReference::of(AgentResolver::oneById($agentId)->resolve());
 
         return $query->ownedBy($agent)->whereKey($id)->option()
             ->getOrThrow(ModelMissing::for(AgentToolCall::class, $id));

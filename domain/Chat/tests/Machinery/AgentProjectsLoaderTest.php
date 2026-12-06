@@ -10,6 +10,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Resources\AgentProjectResource;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use App\Projects\Enums\WorkspaceMode;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\AgentProjectsData;
 use Domain\Chat\Http\Loaders\AgentProjectsLoader;
@@ -38,7 +39,7 @@ final class AgentProjectsLoaderTest extends TestCase
         $projects = $this->read('Writer');
 
         $this->assertSame([$folder->project_id], array_map(fn (AgentProjectResource $project) => $project->projectId, $projects->assigned));
-        $this->assertSame(Agent::findExisting($writer->id)->project_revision, $projects->revision);
+        $this->assertSame(AgentResolver::oneById($writer->id)->resolve()->project_revision, $projects->revision);
         $this->assertFalse($projects->isTerminal);
     }
 

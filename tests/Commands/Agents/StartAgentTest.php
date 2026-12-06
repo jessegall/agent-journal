@@ -12,6 +12,7 @@ use App\Drivers\DriverKey;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -33,7 +34,7 @@ final class StartAgentTest extends TestCase
 
         $agentId = $this->journal->asOwner($this->start($account->id, ProfileBase::agent()->key));
 
-        $this->assertTrue(ProfileBase::agent()->key->equals(Agent::findWithId($agentId)->get()->profile_key));
+        $this->assertTrue(ProfileBase::agent()->key->equals(AgentResolver::optionalById($agentId)->resolve()->get()->profile_key));
     }
 
     public function test_a_profile_that_runs_only_as_a_subagent_is_refused(): void

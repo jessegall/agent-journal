@@ -11,6 +11,7 @@ use App\Agents\Data\AgentText;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileBase;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
@@ -98,7 +99,7 @@ final readonly class ActorAttention implements ActorAttentionContract
     {
         $session = AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null) ?? AgentSessionResolver::latestOf($agentId)->optional()->resolve()->getOrElse(null);
 
-        $isAwake = Agent::findWithId($agentId)->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
+        $isAwake = AgentResolver::optionalById($agentId)->resolve()->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
 
         if ($session === null || ! $isAwake) {
             return null;

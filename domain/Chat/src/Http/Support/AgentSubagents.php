@@ -21,7 +21,7 @@ final readonly class AgentSubagents
     public function of(string $agentId): SubagentsData
     {
         $this->agents->visibleAgent($agentId);
-        $parent = Agent::findExisting($agentId);
+        $parent = AgentResolver::oneById($agentId)->resolve();
         $childCounts = [];
 
         foreach (AgentResolver::listedChildrenOf($parent)->resolve() as $child) {

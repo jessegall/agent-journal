@@ -11,6 +11,7 @@ use App\Messages\Contracts\MessageWorkGranted;
 use App\Messages\Data\ReplyRecoveryCursor;
 use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionOpened;
@@ -53,7 +54,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverSent(string $inboxId, string $messageId): Generator
     {
-        $agent = Agent::findExisting($this->target->agentId);
+        $agent = AgentResolver::oneById($this->target->agentId)->resolve();
         $unread = Message::query()->unreadBy($agent)->whereKey($messageId)->exists();
 
         if (! $unread) {
@@ -81,7 +82,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverGranted(string $inboxId, string $messageId): Generator
     {
-        $agent = Agent::findExisting($this->target->agentId);
+        $agent = AgentResolver::oneById($this->target->agentId)->resolve();
         $read = MessageResolver::grantedReply($agent, $inboxId, $messageId)->optional()->resolve()->getOrElse(null);
 
         if ($read !== null) {
@@ -120,7 +121,7 @@ final class MessageRootState extends SessionRootState
      */
     private function recoverWork(): Generator
     {
-        $agent = Agent::findExisting($this->target->agentId);
+        $agent = AgentResolver::oneById($this->target->agentId)->resolve();
 
         yield from $this->recoverUnread($agent);
 

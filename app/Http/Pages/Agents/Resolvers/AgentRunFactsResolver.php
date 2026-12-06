@@ -11,6 +11,7 @@ use App\Http\Pages\Agents\Data\AgentRunFacts;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -68,12 +69,12 @@ final class AgentRunFactsResolver extends PageDataResolver
             return null;
         }
 
-        return Agent::findRequired($agent->parent_agent_id)->name;
+        return AgentResolver::oneById($agent->parent_agent_id)->resolve()->name;
     }
 
     private function agentWithSession(): Agent
     {
-        $agent = Agent::findRequired($this->request->targetId());
+        $agent = AgentResolver::oneById($this->request->targetId())->resolve();
         $agent->loadMissing(['latestSession', 'project']);
 
         return $agent;

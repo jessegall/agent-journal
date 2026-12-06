@@ -6,6 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -28,7 +29,7 @@ final class DeleteAgentTest extends TestCase
 
         $this->journal->asOwner(new DeleteAgentCommand($writer->id));
 
-        $deleted = Agent::findWithId($writer->id)->get();
+        $deleted = AgentResolver::optionalById($writer->id)->resolve()->get();
         $this->assertTrue($deleted->isRetired());
         $this->assertTrue($deleted->isDeleted());
         $this->assertNull(AgentSessionResolver::liveOf($writer->id)->optional()->resolve()->getOrElse(null));
@@ -40,11 +41,11 @@ final class DeleteAgentTest extends TestCase
         $this->journal->owner()->installInboxes()->agent('Writer');
         $writer = $this->journal->agentCalled('Writer');
         $this->journal->asOwner(new DeleteAgentCommand($writer->id));
-        $first = Agent::findWithId($writer->id)->get()->deleted_at;
+        $first = AgentResolver::optionalById($writer->id)->resolve()->get()->deleted_at;
 
         $this->travel(5)->minutes();
         $this->journal->asOwner(new DeleteAgentCommand($writer->id));
 
-        $this->assertEquals($first, Agent::findWithId($writer->id)->get()->deleted_at);
+        $this->assertEquals($first, AgentResolver::optionalById($writer->id)->resolve()->get()->deleted_at);
     }
 }

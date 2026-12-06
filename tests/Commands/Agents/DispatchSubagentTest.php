@@ -20,6 +20,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\RefusedGrant;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRecords;
@@ -54,7 +55,7 @@ final class DispatchSubagentTest extends TestCase
     {
         $dispatched = $this->journal->runAs('Lead', $this->dispatch());
         $lead = $this->journal->agentCalled('Lead');
-        $child = Agent::findWithId($dispatched->agentId)->get();
+        $child = AgentResolver::optionalById($dispatched->agentId)->resolve()->get();
 
         $this->assertInstanceOf(DispatchedAgentData::class, $dispatched);
         $this->assertSame($lead->id, $child->parent_agent_id);
@@ -89,7 +90,7 @@ final class DispatchSubagentTest extends TestCase
         $this->journal->asOwner(new SetAgentDispatchCommand($scout->id, DispatchSetting::Journal, true));
         $dispatched = $this->journal->runAs('Scout', $this->dispatch());
 
-        $this->assertSame($scout->id, Agent::findWithId($dispatched->agentId)->get()->parent_agent_id);
+        $this->assertSame($scout->id, AgentResolver::optionalById($dispatched->agentId)->resolve()->get()->parent_agent_id);
     }
 
     public function test_the_setting_on_grants_no_start_outside_a_dispatch(): void

@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Jobs\StopIdleScriptEditor;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -28,6 +29,8 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
+        #[Resolver]
+        private AgentResolver $agentResolver,
     ) {}
 
     /**
@@ -35,7 +38,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     public function handle(ShareClosingWordsCommand $command): Generator
     {
-        $agent = Agent::findExisting($command->stack->agentId);
+        $agent = $this->agentResolver->oneById($command->stack->agentId)->resolve();
 
         if (TaggedReply::isWrittenIn($command->closingWords)) {
             $reply = TaggedReply::readFrom($command->closingWords);

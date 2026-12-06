@@ -30,11 +30,9 @@ use App\Messages\Contracts\MessageSender;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
@@ -56,8 +54,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * @property string $id
@@ -417,131 +413,10 @@ final class Agent extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    /**
-     * The workspaces the agent of this id starts its next run in, the main project's first.
-     *
-     * @return list<ProjectWorkspace>
-     *
-     * @throws ProjectFolderRefused naming the first project whose folder is not ready
-     */
-    public static function resolveDesiredWorkspacesOf(string $agentId): array
-    {
-        $agent = self::findExisting($agentId);
-
-        return $agent->desiredWorkspaces();
-    }
-
     #[Override]
     public static function storedType(): string
     {
         return 'agent';
-    }
-
-    /**
-     * The agent of this id, refused as missing when there is none.
-     *
-     * @throws ModelMissing
-     */
-    public static function findRequired(string $id): self
-    {
-        return self::findWithId($id)->getOrThrow(ModelMissing::for(self::class, $id));
-    }
-
-    /**
-     * The resource of the agent of this id, refused as missing when there is none.
-     *
-     * @throws ModelMissing
-     */
-    public static function resolveResourceOf(string $id): AgentResource
-    {
-        $agent = self::findRequired($id);
-
-        return $agent->asResource();
-    }
-
-    /**
-     * The agent with this id, if there is one.
-     *
-     * @return Option<self>
-     */
-    public static function findWithId(string $id): Option
-    {
-        return self::query()->whereKey($id)->option();
-    }
-
-    /**
-     * The agent of this id, refused as missing when there is none.
-     *
-     * @throws ModelMissing
-     */
-    public static function findExisting(string $id): self
-    {
-        return self::findWithId($id)->getOrThrow(ModelMissing::for(self::class, $id));
-    }
-
-    /**
-     * The owner of the agent's records, Global if it has no project.
-     *
-     * @throws ModelMissing when there is no such agent
-     */
-    public static function resolveProjectOwnerOf(string $agentId): ProjectOwner
-    {
-        return self::findWithId($agentId)
-            ->getOrThrow(ModelMissing::for(self::class, $agentId))
-            ->projectOwner();
-    }
-
-    /**
-     * @return Option<ActorReference>
-     */
-    public static function resolveSoleActorForProfile(string $profile): Option
-    {
-        $matches = self::query()
-            ->ofProfile($profile)
-            ->unretired()
-            ->limit(2)
-            ->get();
-
-        if ($matches->count() !== 1) {
-            return None::create();
-        }
-
-        return Some::create(ActorReference::of($matches->sole()));
-    }
-
-    /**
-     * These agents by id, in one query, for trusted Core work over many sessions.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, self>
-     */
-    public static function findByIds(array $ids): array
-    {
-        $agents = self::query()->whereKey($ids)->get();
-
-        return $agents->keyBy('id')->all();
-    }
-
-    /**
-     * Each agent's name with its id, in id order, in one query; an id with no agent keeps the bare id.
-     *
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    public static function resolveNamesOf(array $ids): array
-    {
-        $found = self::findByIds($ids);
-        sort($ids, SORT_STRING);
-
-        return array_map(function (string $id) use ($found): string {
-            $agent = $found[$id] ?? null;
-
-            if ($agent === null) {
-                return $id;
-            }
-
-            return "{$agent->name} ({$id})";
-        }, $ids);
     }
 
     /**

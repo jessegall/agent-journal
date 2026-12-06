@@ -8,6 +8,7 @@ use App\Agents\Data\AgentToolCallsData;
 use App\Agents\Models\Agent;
 use App\Http\Contracts\LiveSubject;
 use App\Http\Pages\PageDataResolver;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -23,7 +24,7 @@ final class AgentToolCallsResolver extends PageDataResolver implements LiveSubje
 
     protected function resolveValue(): AgentToolCallsData
     {
-        return AgentToolCallsData::ofAgent(Agent::findRequired($this->request->targetId()));
+        return AgentToolCallsData::ofAgent(AgentResolver::oneById($this->request->targetId())->resolve());
     }
 
     public function liveSubject(): string

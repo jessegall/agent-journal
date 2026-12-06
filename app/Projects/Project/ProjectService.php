@@ -15,6 +15,7 @@ use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
@@ -114,7 +115,7 @@ final readonly class ProjectService
      */
     public function reconcile(AgentSession $session): void
     {
-        $workspaces = Agent::resolveDesiredWorkspacesOf($session->agent_id);
+        $workspaces = AgentResolver::oneById($session->agent_id)->resolve()->desiredWorkspaces();
         $records = array_column(array_values(SessionProjectResolver::ofSession($session->id)->many()->resolve()->all()), null, 'project_id');
         $hasTaken = SessionTurnResolver::hasTurnsOf($session->id)->resolve();
 
@@ -167,7 +168,7 @@ final readonly class ProjectService
         $blocking = $request->blockingAgentIds();
 
         if ($blocking !== []) {
-            throw ProjectInUse::forAgents($request->projectId, Agent::resolveNamesOf($blocking));
+            throw ProjectInUse::forAgents($request->projectId, AgentResolver::namesOf($blocking)->resolve());
         }
     }
 

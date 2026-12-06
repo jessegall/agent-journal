@@ -249,4 +249,37 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
     {
         $query->notDeleted();
     }
+
+    /**
+     * Each agent's name with its id, in id order, in one query; an id with no agent keeps the bare id.
+     *
+     * @param  list<string>  $ids
+     * @return AgentResolver<list<string>>
+     */
+    public static function namesOf(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readNamesOf($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readNamesOf(JournalBuilder $query, array $ids): array
+    {
+        $found = $query->whereKey($ids)->get()->keyBy('id')->all();
+        sort($ids, SORT_STRING);
+
+        return array_map(static fn (string $id): string => self::nameWithId($found[$id] ?? null, $id), $ids);
+    }
+
+    private static function nameWithId(Agent|null $agent, string $id): string
+    {
+        if ($agent === null) {
+            return $id;
+        }
+
+        return "{$agent->name} ({$id})";
+    }
 }
