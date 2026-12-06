@@ -8,7 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
 final readonly class ReadWorkSession
@@ -20,7 +20,7 @@ final readonly class ReadWorkSession
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('selection.sessionId'), Lock]
+        #[Optional, Bind('selection.sessionId'), Lock]
         private AgentSessionResolver $session,
 
     ) {}

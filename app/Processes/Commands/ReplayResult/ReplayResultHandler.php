@@ -86,7 +86,7 @@ final readonly class ReplayResultHandler implements CommandHandler
 
     private function assertReplayable(ReplayResultCommand $command, SegmentRun $segment, ProcessRun $run): void
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {
             throw ReplayRefused::ofAnotherActor($segment->id);

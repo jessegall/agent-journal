@@ -11,6 +11,6 @@ final readonly class IssueGithubHandoverHandler extends IntegrationCommandHandle
 {
     public function handle(IssueGithubHandoverCommand $command): string
     {
-        return GithubHandover::create($command->dispatchedBy(), $command->codeDigest)->id;
+        return GithubHandover::create($command->actor(), $command->codeDigest)->id;
     }
 }

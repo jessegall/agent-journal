@@ -51,6 +51,8 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
         ];
     }
 
+    // ----------[ Constructors ]----------
+
     /**
      * @param  array<string, mixed>|null  $result
      */
@@ -62,6 +64,8 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
 
         return $receipt;
     }
+
+    // ----------[ Internals ]----------
 
     /**
      * @param  array<string, mixed>|null  $result
@@ -76,6 +80,8 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
         $this->result = $result;
         $this->failure_code = $failure;
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

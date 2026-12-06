@@ -22,6 +22,7 @@ final readonly class ClaimContainerStartHandler implements CommandHandler
             $command->turnId,
             fn (SessionTurn $turn): bool => $turn->claimContainerStart($command->containerId),
         );
+
         $this->routine->recordDecision($command, $accepted);
 
         return $accepted;

@@ -53,6 +53,7 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
         $journal->asOwner(new StopAgentCommand($subagent->id));
         $this->assertTrue($session->refresh()->hasEnded());
+
         return ToolCall::by('Lead writer')->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
     }
 

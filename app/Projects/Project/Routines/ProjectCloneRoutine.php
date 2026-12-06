@@ -42,7 +42,12 @@ final class ProjectCloneRoutine extends Routine implements PipelineRoutine
     {
         $observe = Flow::repeatWhile([FollowProject::class], self::isFollowing(...));
 
-        return [PlanProject::class, StartProject::class, $observe, FinishProject::class];
+        return [
+            PlanProject::class,
+            StartProject::class,
+            $observe,
+            FinishProject::class,
+        ];
     }
 
     /**

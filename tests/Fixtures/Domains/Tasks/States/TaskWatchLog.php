@@ -20,7 +20,7 @@ final class TaskWatchLog
 
     public function record(TaskWatchOutcome $outcome, TaskWatchRecord $command): void
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $this->records[] = "{$outcome->value}/{$command->taskId}/{$command->watchNumber}/{$actor->id}";
     }
 }

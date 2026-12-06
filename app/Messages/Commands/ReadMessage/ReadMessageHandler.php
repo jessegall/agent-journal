@@ -55,7 +55,7 @@ final readonly class ReadMessageHandler implements CommandHandler
      */
     public function handle(ReadMessageCommand $command): Generator
     {
-        $reader = $this->participants->reader($command->dispatchedBy());
+        $reader = $this->participants->reader($command->actor());
         $message = $this->message->resolve();
 
         if (! $message->inbox->hasActiveMember(ActorReference::of($reader))) {

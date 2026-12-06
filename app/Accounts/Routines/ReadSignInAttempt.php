@@ -8,7 +8,7 @@ use App\Accounts\Models\SignInAttempt;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
 final readonly class ReadSignInAttempt
@@ -20,7 +20,7 @@ final readonly class ReadSignInAttempt
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('selection.attemptId'), Lock]
+        #[Optional, Bind('selection.attemptId'), Lock]
         private SignInAttemptResolver $attempt,
 
     ) {}

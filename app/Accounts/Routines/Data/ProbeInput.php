@@ -10,5 +10,6 @@ use Spatie\LaravelData\Data;
 
 final class ProbeInput extends Data implements RoutineData
 {
-    public function __construct(#[Ulid] public readonly string $attemptId) {}
+    public function __construct(#[Ulid]
+        public readonly string $attemptId) {}
 }

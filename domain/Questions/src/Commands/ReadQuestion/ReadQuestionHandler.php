@@ -48,7 +48,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
      */
     public function handle(ReadQuestionCommand $command): ShownQuestion
     {
-        $reader = $command->dispatchedBy();
+        $reader = $command->actor();
         $question = $this->question->resolve();
 
         if (! $question->sender->isSameAs($reader) && ! $question->target->isSameAs($reader)) {

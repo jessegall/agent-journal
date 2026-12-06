@@ -32,20 +32,71 @@ use App\Projects\Project\Routines\Actions\HandleBuildProjectImage;
 final readonly class AgentUserProbeRegistration
 {
     private const array ACTIONS = [
-        ['prepare-probe-folder', PrepareProbeFolder::class, HandlePrepareProbeFolder::class, ProbePlan::class],
-        ['build-project-image', BuildProjectImage::class, HandleBuildProjectImage::class, ScalarType::Void->value],
-        ['start-probe-container', StartProbeContainer::class, HandleStartProbeContainer::class, RunningProbe::class],
-        ['read-probe-owner', ReadProbeOwner::class, HandleReadProbeOwner::class, ScalarType::Integer->value],
-        ['clean-probe-folder', CleanProbeFolder::class, HandleCleanProbeFolder::class, ScalarType::Void->value],
-        ['save-agent-user', SaveAgentUser::class, HandleSaveAgentUser::class, ScalarType::Integer->value],
-        ['clean-temporary-container', CleanTemporaryContainer::class, HandleCleanTemporaryContainer::class, ScalarType::Void->value],
+        [
+            'prepare-probe-folder',
+            PrepareProbeFolder::class,
+            HandlePrepareProbeFolder::class,
+            ProbePlan::class,
+        ],
+        [
+            'build-project-image',
+            BuildProjectImage::class,
+            HandleBuildProjectImage::class,
+            ScalarType::Void->value,
+        ],
+        [
+            'start-probe-container',
+            StartProbeContainer::class,
+            HandleStartProbeContainer::class,
+            RunningProbe::class,
+        ],
+        [
+            'read-probe-owner',
+            ReadProbeOwner::class,
+            HandleReadProbeOwner::class,
+            ScalarType::Integer->value,
+        ],
+        [
+            'clean-probe-folder',
+            CleanProbeFolder::class,
+            HandleCleanProbeFolder::class,
+            ScalarType::Void->value,
+        ],
+        [
+            'save-agent-user',
+            SaveAgentUser::class,
+            HandleSaveAgentUser::class,
+            ScalarType::Integer->value,
+        ],
+        [
+            'clean-temporary-container',
+            CleanTemporaryContainer::class,
+            HandleCleanTemporaryContainer::class,
+            ScalarType::Void->value,
+        ],
     ];
 
     private const array PIPES = [
-        [PrepareProbe::class, ProbeInput::class, ProbePlan::class],
-        [StartProbe::class, ProbePlan::class, RunningProbe::class],
-        [WaitForProbe::class, RunningProbe::class, RunningProbe::class],
-        [FinishProbe::class, RunningProbe::class, ScalarType::Integer->value],
+        [
+            PrepareProbe::class,
+            ProbeInput::class,
+            ProbePlan::class,
+        ],
+        [
+            StartProbe::class,
+            ProbePlan::class,
+            RunningProbe::class,
+        ],
+        [
+            WaitForProbe::class,
+            RunningProbe::class,
+            RunningProbe::class,
+        ],
+        [
+            FinishProbe::class,
+            RunningProbe::class,
+            ScalarType::Integer->value,
+        ],
     ];
 
     public function register(RoutineRegistry $registry): void
@@ -69,7 +120,12 @@ final readonly class AgentUserProbeRegistration
 
     private function registerPayloads(RoutineRegistry $registry, int $version): void
     {
-        $payloads = [ProbeInput::class, ProbePlan::class, RunningProbe::class, ProbeNotice::class];
+        $payloads = [
+            ProbeInput::class,
+            ProbePlan::class,
+            RunningProbe::class,
+            ProbeNotice::class,
+        ];
 
         $registry->dataCodecs($version, $payloads);
     }

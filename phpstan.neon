@@ -49,6 +49,8 @@ parameters:
         - tests/Fixtures/PublicMethodStories/*
         # The code read fixture parses and tokenizes the code itself on purpose; ArchitectureTestsUseScanCacheTest reads it.
         - tests/Fixtures/ArchitectureCodeReads/*
+        # The named steps fixture writes untyped closures and returns on purpose; the named steps checks read it.
+        - tests/Fixtures/NamedSteps/*
         # The tests boundary fixture is a small project tree of made-up domains; TestsBoundaryTest reads its syntax trees.
         - tests/Fixtures/TestsBoundary/*
         # The optional domain fixtures name made-up domains on purpose; OptionalDomainsTest reads their syntax trees.

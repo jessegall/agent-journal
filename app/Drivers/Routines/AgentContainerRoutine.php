@@ -39,7 +39,9 @@ final class AgentContainerRoutine extends Routine
     public function run(TurnInput $input): Generator
     {
         $prepared = yield from $this->prepare($input);
+
         $container = $prepared->container;
+
         $bound = yield self::execute(BindAgentContainer::from(['turn' => $input, 'container' => $container]));
 
         if (! $bound) {

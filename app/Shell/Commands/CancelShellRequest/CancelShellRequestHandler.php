@@ -34,7 +34,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
      */
     public function handle(CancelShellRequestCommand $command): string
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $request = $this->request->withIdAndProject($command->requestId)->one()->resolve();
 
         if (! $this->administration->isGrantedToCaller() && ! $request->isByActor($actor)) {

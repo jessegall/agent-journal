@@ -71,10 +71,10 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $proposal = $command->proposal;
 
         if ($proposal->settings !== null) {
-            return $this->amend($proposal->settings, $command->dispatchedBy());
+            return $this->amend($proposal->settings, $command->actor());
         }
 
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
 
         $digest = hash('sha256', json_encode($proposal, JSON_THROW_ON_ERROR));
         $keys = self::profileKeys($proposal);

@@ -27,18 +27,42 @@ use App\Projects\Project\Routines\Pipes\StartProject;
 
 final readonly class ProjectCloneRegistration
 {
-    public const array RECEIPTS = [ProjectCloneReceiptData::class, GitObservationReceiptData::class];
+    public const array RECEIPTS = [
+        ProjectCloneReceiptData::class,
+        GitObservationReceiptData::class,
+    ];
 
     private const array ACTIONS = [
-        ['plan-project-command', PlanProjectCommand::class, HandlePlanProjectCommand::class, ProjectCommandPlan::class],
-        ['start-project-container', StartProjectContainer::class, HandleStartProjectContainer::class, RunningProjectCommand::class],
-        ['record-project-progress', RecordProjectProgress::class, HandleRecordProjectProgress::class, RunningProjectCommand::class],
-        ['read-project-receipt', ReadProjectReceipt::class, HandleReadProjectReceipt::class, self::RECEIPTS],
+        [
+            'plan-project-command',
+            PlanProjectCommand::class,
+            HandlePlanProjectCommand::class,
+            ProjectCommandPlan::class,
+        ],
+        [
+            'start-project-container',
+            StartProjectContainer::class,
+            HandleStartProjectContainer::class,
+            RunningProjectCommand::class,
+        ],
+        [
+            'record-project-progress',
+            RecordProjectProgress::class,
+            HandleRecordProjectProgress::class,
+            RunningProjectCommand::class,
+        ],
+        [
+            'read-project-receipt',
+            ReadProjectReceipt::class,
+            HandleReadProjectReceipt::class,
+            self::RECEIPTS,
+        ],
     ];
 
     public function register(RoutineRegistry $registry): void
     {
         $type = ProjectCloneRoutine::type();
+
         $payloads = [
             ProjectCommandInput::class,
             ProjectCommandPlan::class,
@@ -58,6 +82,7 @@ final readonly class ProjectCloneRegistration
             ProjectCommandInput::class,
             self::RECEIPTS,
         );
+
         $registry->update($type, ProjectCloneRoutine::noticeType(), ProjectProgress::class, ScalarType::Void->value);
     }
 

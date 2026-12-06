@@ -41,7 +41,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
      */
     public function handle(ImportGithubRepositoryCommand $command): Generator
     {
-        $owner = $command->dispatchedBy();
+        $owner = $command->actor();
         $this->repositories->connectedAccountOf($owner);
 
         $exportId = yield from $this->exportIdFor($owner, $command);

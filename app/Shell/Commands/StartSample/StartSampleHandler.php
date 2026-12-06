@@ -70,7 +70,7 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     private function startedSample(ShellRequest $request, EvidencePermit $permit, StartSampleCommand $command): string
     {
-        $run = $this->evidence->start($permit, $command->dispatchedBy(), $command->requestKey);
+        $run = $this->evidence->start($permit, $command->actor(), $command->requestKey);
         $request->startSample();
 
         return $run->getKey();

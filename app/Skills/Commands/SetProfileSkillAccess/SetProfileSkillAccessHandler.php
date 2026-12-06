@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\SetProfileSkillAccess;
 
-use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
@@ -33,7 +32,6 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private SkillRepository $skills,
-        private CurrentActor $actors,
 
     ) {}
 
@@ -41,7 +39,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
     {
         $key = SwitchableSkillCheck::switchable($this->skills, SkillKey::fromString($command->skill));
         $profile = $this->profile->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
-        $actor = $this->actors->actor();
+        $actor = $command->actor();
 
         $known = $this->skill->withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
             ->optional()

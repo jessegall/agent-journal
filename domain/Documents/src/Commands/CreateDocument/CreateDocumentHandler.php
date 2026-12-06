@@ -36,7 +36,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
      */
     public function handle(CreateDocumentCommand $command): Generator
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
         $document = Document::create($actor, $command->owner());
 

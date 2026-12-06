@@ -6,8 +6,8 @@ namespace Domain\Comments\Commands\PostTextComment;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
+use Domain\Comments\Commands\SubmitComment\SubmitCommentCommand;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
-use Domain\Comments\Commands\WriteComment\WriteCommentCommand;
 use Domain\Comments\Dtos\CommentPlace;
 use Generator;
 
@@ -18,11 +18,11 @@ use Generator;
 final readonly class PostTextCommentHandler extends CommentCommandHandler
 {
     /**
-     * @return Generator<int, WriteCommentCommand, mixed, string>
+     * @return Generator<int, SubmitCommentCommand, mixed, string>
      */
     public function handle(PostTextCommentCommand $command): Generator
     {
-        return yield from Child::result(new WriteCommentCommand(
+        return yield from Child::result(new SubmitCommentCommand(
             $command->target,
             $command->body,
             CommentPlace::inText($command->range),

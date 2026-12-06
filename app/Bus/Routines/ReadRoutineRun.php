@@ -8,7 +8,7 @@ use App\Bus\Routines\Models\RoutineRun;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
 final readonly class ReadRoutineRun
@@ -20,7 +20,7 @@ final readonly class ReadRoutineRun
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('selection.id'), Lock]
+        #[Optional, Bind('selection.id'), Lock]
         private RoutineRunResolver $run,
 
     ) {}

@@ -8,15 +8,13 @@ use App\Bus\Routines\Models\RoutineAttempt;
 use App\Resolvers\Bus\RoutineAttemptResolver;
 use App\Resolvers\Bus\Scopes\RoutineAttemptScope;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(RoutineAttempt::class, [
-    new RoutineAttemptScope('selection'),
-])]
+#[Scoped(RoutineAttempt::class, [new RoutineAttemptScope('selection')])]
 
 final readonly class ReadRoutineAttempt
 {
@@ -27,7 +25,7 @@ final readonly class ReadRoutineAttempt
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Lock]
+        #[Optional, Lock]
         private RoutineAttemptResolver $attempt,
 
     ) {}

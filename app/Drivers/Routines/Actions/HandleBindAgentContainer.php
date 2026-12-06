@@ -18,10 +18,12 @@ final readonly class HandleBindAgentContainer
     public function run(BindAgentContainer $action, ActionIdentity $identity): ActionResult
     {
         $command = new BindAgentContainerCommand($action->turn->turnId, $action->container->id);
+
         $bound = $this->locks->within(
             $action->turn->sessionId,
             fn () => $this->commands->decide($command, $identity),
         );
+
         $creator = $action->container->createdBy;
 
         if ($bound && $creator !== null) {

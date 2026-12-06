@@ -8,16 +8,14 @@ use App\Bus\Routines\Models\RoutineAttempt;
 use App\Resolvers\Bus\RoutineAttemptResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(RoutineAttempt::class, [
-    new SourcedPredicateScope('unresolvedFor', new Bind('selection.id'), 'string'),
-])]
+#[Scoped(RoutineAttempt::class, [new SourcedPredicateScope('unresolvedFor', new Bind('selection.id'), 'string')])]
 
 final readonly class ReadUnresolvedRoutineAttempt
 {
@@ -28,7 +26,7 @@ final readonly class ReadUnresolvedRoutineAttempt
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Lock]
+        #[Optional, Lock]
         private RoutineAttemptResolver $attempt,
 
     ) {}

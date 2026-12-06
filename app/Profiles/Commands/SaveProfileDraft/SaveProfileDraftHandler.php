@@ -51,7 +51,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $draft = $this->draft->resolve();
         $this->assertUnchanged($draft, $command);
 
-        $author = $command->dispatchedBy();
+        $author = $command->actor();
 
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($author)) {
             $this->consumeBoundSave($command, $author);

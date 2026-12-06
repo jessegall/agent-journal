@@ -49,7 +49,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
      */
     public function handle(ProposeReaderCommand $command): string
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         $this->assertCanPropose($request, $actor);

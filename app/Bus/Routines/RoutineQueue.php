@@ -13,7 +13,8 @@ final readonly class RoutineQueue
 {
     public function __construct(
         private Dispatcher $bus,
-        #[Config('routines.enabled')] private bool $isEnabled,
+        #[Config('routines.enabled')]
+        private bool $isEnabled,
     ) {}
 
     public function resume(string $id): void

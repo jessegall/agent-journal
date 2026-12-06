@@ -179,6 +179,13 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 - `$this->turns->exists()` asks the database whether the session has a turn, without reading any.
 - `$this->projects->resolve()` reads the session's projects, and the handler tells each one what happened.
 
+## Who acts
+
+- A handler reads who acts from its command: `$command->actor()`. The bus fixes the actor on the command when the
+  action starts, and it travels with it into child commands and queued work.
+- A handler never asks the current-actor service or the request who is signed in: in a queued or delayed step that
+  can be nobody, or someone else.
+
 ## Running a child
 
 - A handler that yields returns a `Generator`. Say what it yields and what it returns in its doc comment:

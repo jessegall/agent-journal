@@ -27,7 +27,7 @@ final readonly class OpenShellRequestHandler implements CommandHandler
 
     public function handle(OpenShellRequestCommand $command): string
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
 
         $openRequest = $this->request->openFor($actor, $command->operation, $command->bindingDigest);
         $open = $openRequest->locked()->optional()->resolve();

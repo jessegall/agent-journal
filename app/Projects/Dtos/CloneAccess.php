@@ -10,7 +10,8 @@ final readonly class CloneAccess
 {
     public function __construct(
         public string $relayPath,
-        #[SensitiveParameter] public string $header,
+        #[SensitiveParameter]
+        public string $header,
         public string $origin,
     ) {}
 }

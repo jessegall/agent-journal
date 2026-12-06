@@ -39,7 +39,7 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
             $command->text,
             $command->reason,
             $command->replacesRuleId,
-            $command->dispatchedBy(),
+            $command->actor(),
             $command->owner(),
         )->getKey();
     }

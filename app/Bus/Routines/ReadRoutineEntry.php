@@ -8,15 +8,13 @@ use App\Bus\Routines\Models\RoutineEntry;
 use App\Resolvers\Bus\RoutineEntryResolver;
 use App\Resolvers\Bus\Scopes\RoutineStreamScope;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(RoutineEntry::class, [
-    new RoutineStreamScope('selection'),
-])]
+#[Scoped(RoutineEntry::class, [new RoutineStreamScope('selection')])]
 
 final readonly class ReadRoutineEntry
 {
@@ -27,7 +25,7 @@ final readonly class ReadRoutineEntry
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Lock]
+        #[Optional, Lock]
         private RoutineEntryResolver $entry,
 
     ) {}

@@ -49,7 +49,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
             throw TaskRunStale::forRun($task->number, $run->run_number);
         }
 
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $assignment = $this->holders->take($task, $actor);
 
         foreach ($this->targets->ofCaller() as $target) {

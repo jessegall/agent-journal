@@ -85,7 +85,10 @@ final readonly class SignInContainerPreparation
         $configMount = new Mount($this->folders->hostPath($config), $protocol->configFolder(), false);
         $replyMount = new Mount($this->folders->hostPath($reply), $replyTarget, true);
 
-        return [$configMount, $replyMount];
+        return [
+            $configMount,
+            $replyMount,
+        ];
     }
 
     public static function nameOf(SignInAttempt $attempt): string

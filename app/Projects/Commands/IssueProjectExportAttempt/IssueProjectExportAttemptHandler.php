@@ -29,6 +29,6 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
             $earlier->cancel();
         }
 
-        return ProjectExportAttempt::create($command->dispatchedBy(), $command->codeDigest, $command->folderName)->id;
+        return ProjectExportAttempt::create($command->actor(), $command->codeDigest, $command->folderName)->id;
     }
 }

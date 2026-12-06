@@ -54,7 +54,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
             $source,
             $sourceOwner,
             $command->presentation,
-            $command->dispatchedBy(),
+            $command->actor(),
         );
 
         return DockResult::of(DockOutcome::Added, $entry->id);

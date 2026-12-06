@@ -31,7 +31,7 @@ abstract readonly class Command implements CommandContract
     /**
      * The actor who dispatched this command; fails while the bus has not bound one.
      */
-    final public function dispatchedBy(): ActorReference
+    final public function actor(): ActorReference
     {
         if (! isset($this->dispatchingActor)) {
             throw CommandDispatcherMissing::forCommand(static::class);

@@ -21,7 +21,7 @@ final readonly class BaselessItemCommand implements Command
 {
     public function __construct() {}
 
-    public function dispatchedBy(): ActorReference
+    public function actor(): ActorReference
     {
         throw CommandDispatcherMissing::forCommand(self::class);
     }

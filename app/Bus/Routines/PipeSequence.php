@@ -45,6 +45,7 @@ final readonly class PipeSequence
 
         foreach ($pipes as $pipe) {
             $steps = $this->steps($pipe, $carried);
+
             $carried = yield from $steps;
         }
 

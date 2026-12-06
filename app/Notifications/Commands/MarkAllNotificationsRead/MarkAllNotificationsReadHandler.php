@@ -19,7 +19,7 @@ final readonly class MarkAllNotificationsReadHandler implements CommandHandler
     public function handle(MarkAllNotificationsReadCommand $command): bool
     {
         return $this->receipts->markAllThrough(
-            $command->dispatchedBy(),
+            $command->actor(),
             $command->through,
             CarbonImmutable::now(),
         );

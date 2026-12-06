@@ -63,7 +63,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
      */
     public function handle(PostQuestionCommand $command): Generator
     {
-        $sender = $command->dispatchedBy();
+        $sender = $command->actor();
 
         $this->assertParticipants($command);
 

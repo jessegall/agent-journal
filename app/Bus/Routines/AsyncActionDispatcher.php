@@ -37,6 +37,7 @@ final readonly class AsyncActionDispatcher
     private function waitForAttempt(RoutineRun $run, RoutineEntry $entry, Action $action): RoutineOutcome
     {
         $selection = $this->selection($entry->id);
+
         $attempt = $this->writer->write(
             fn () => $this->inspect($run, $entry, $action, $selection),
         );

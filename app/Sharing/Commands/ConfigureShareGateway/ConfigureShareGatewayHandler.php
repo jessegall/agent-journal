@@ -51,7 +51,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
      */
     public function handle(ConfigureShareGatewayCommand $command): Generator
     {
-        $owner = $command->dispatchedBy();
+        $owner = $command->actor();
         $this->assertConfigurable($command, $owner);
 
         $configuration = $this->newConfiguration($command);

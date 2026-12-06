@@ -16,6 +16,6 @@ final readonly class HandleMessageReadHandler implements CommandHandler
 
     public function handle(HandleMessageReadCommand $command): bool
     {
-        return $this->work->admit($command->messageId, $command->dispatchedBy());
+        return $this->work->admit($command->messageId, $command->actor());
     }
 }

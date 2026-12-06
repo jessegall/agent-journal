@@ -37,7 +37,7 @@ final readonly class RoutineOutcome
     }
 
     /**
-     * @param Generator<int, mixed, mixed, mixed> $steps
+     * @param  Generator<int, mixed, mixed, mixed>  $steps
      */
     public function sendTo(Generator $steps, string $entryId): void
     {

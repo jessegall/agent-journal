@@ -14,13 +14,21 @@ final readonly class Timeout implements WaitRequest
 
         if ($this->request instanceof Action) {
             $action = $context->action($this->request);
-            $input = ['action' => $action->fields(), 'seconds' => $this->seconds];
+
+            $input = [
+                'action' => $action->fields(),
+                'seconds' => $this->seconds,
+            ];
 
             return $context->describe('timed-action', $input, $deadline, null);
         }
 
         $subject = $context->subject($this->request);
-        $input = [...$subject, 'seconds' => $this->seconds];
+
+        $input = [
+            ...$subject,
+            'seconds' => $this->seconds,
+        ];
 
         return $context->describe('timed-await', $input, $deadline, $this->request);
     }

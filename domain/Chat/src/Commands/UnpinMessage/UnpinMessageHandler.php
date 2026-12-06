@@ -25,7 +25,7 @@ final readonly class UnpinMessageHandler extends ChatCommandHandler
         $this->pinnable->requireIn($command->inboxId, $command->messageId);
 
         MessagePin::query()
-            ->ownedBy($command->dispatchedBy())
+            ->ownedBy($command->actor())
             ->ofMessage($command->inboxId, $command->messageId)
             ->delete();
     }

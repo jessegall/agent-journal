@@ -32,14 +32,54 @@ use App\Drivers\Routines\Data\WorkHostObservation;
 final readonly class SessionWorkRegistration
 {
     private const array ACTIONS = [
-        ['find-work-container', FindWorkContainer::class, HandleFindWorkContainer::class, WorkHostObservation::class],
-        ['adopt-work-container', AdoptWorkContainer::class, HandleAdoptWorkContainer::class, WorkHost::class],
-        ['remove-stopped-work-container', RemoveStoppedWorkContainer::class, HandleRemoveStoppedWorkContainer::class, ScalarType::Void->value],
-        ['plan-work-container', PlanWorkContainer::class, HandlePlanWorkContainer::class, StoredContainerStart::class],
-        ['start-container', StartContainer::class, HandleStartContainer::class, ContainerReference::class],
-        ['publish-work-container', PublishWorkContainer::class, HandlePublishWorkContainer::class, WorkHost::class],
-        ['is-session-ended', IsSessionEnded::class, HandleIsSessionEnded::class, ScalarType::Boolean->value],
-        ['remove-work-container', RemoveWorkContainer::class, HandleRemoveWorkContainer::class, ScalarType::Void->value],
+        [
+            'find-work-container',
+            FindWorkContainer::class,
+            HandleFindWorkContainer::class,
+            WorkHostObservation::class,
+        ],
+        [
+            'adopt-work-container',
+            AdoptWorkContainer::class,
+            HandleAdoptWorkContainer::class,
+            WorkHost::class,
+        ],
+        [
+            'remove-stopped-work-container',
+            RemoveStoppedWorkContainer::class,
+            HandleRemoveStoppedWorkContainer::class,
+            ScalarType::Void->value,
+        ],
+        [
+            'plan-work-container',
+            PlanWorkContainer::class,
+            HandlePlanWorkContainer::class,
+            StoredContainerStart::class,
+        ],
+        [
+            'start-container',
+            StartContainer::class,
+            HandleStartContainer::class,
+            ContainerReference::class,
+        ],
+        [
+            'publish-work-container',
+            PublishWorkContainer::class,
+            HandlePublishWorkContainer::class,
+            WorkHost::class,
+        ],
+        [
+            'is-session-ended',
+            IsSessionEnded::class,
+            HandleIsSessionEnded::class,
+            ScalarType::Boolean->value,
+        ],
+        [
+            'remove-work-container',
+            RemoveWorkContainer::class,
+            HandleRemoveWorkContainer::class,
+            ScalarType::Void->value,
+        ],
     ];
 
     public function register(RoutineRegistry $registry): void

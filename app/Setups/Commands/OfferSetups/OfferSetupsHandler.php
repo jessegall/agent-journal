@@ -31,7 +31,7 @@ final readonly class OfferSetupsHandler implements CommandHandler
 
         foreach ($this->setups->all() as $setup) {
             if (! in_array($setup->key, $offered, true)) {
-                SetupRun::create($command->dispatchedBy(), $setup->key, $setup->firstStep()->key);
+                SetupRun::create($command->actor(), $setup->key, $setup->firstStep()->key);
             }
         }
     }

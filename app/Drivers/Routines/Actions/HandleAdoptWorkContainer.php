@@ -21,11 +21,7 @@ final readonly class HandleAdoptWorkContainer
             throw RoutineActionFailed::withCode('work_container_changed');
         }
 
-        $host = WorkHost::from([
-            'id' => $current->id,
-            'generation' => $current->generation,
-            'createdBy' => null,
-        ]);
+        $host = WorkHost::from(['id' => $current->id, 'generation' => $current->generation, 'createdBy' => null]);
 
         return ActionResult::returned($host);
     }

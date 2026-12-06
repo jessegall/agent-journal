@@ -124,6 +124,7 @@ final class WatchedRunReport
     public function stoppedBeforeStart(ProcessRun $run): void
     {
         $reason = (string) $run->stop_reason;
+
         $this->send([
             $this->event(RunEventType::SegmentStopped, ['reason' => $reason]),
             $this->runEvent(RunEventType::RunStopped, ['reason' => $reason]),

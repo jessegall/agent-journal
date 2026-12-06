@@ -34,7 +34,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
      */
     public function handle(FocusTaskCommand $command, Task $task): void
     {
-        $this->focuses->focus($command->dispatchedBy(), $task);
+        $this->focuses->focus($command->actor(), $task);
 
         foreach ($this->targets->ofCaller() as $target) {
             $alreadyCurrent = $this->states->top($target)->filter(

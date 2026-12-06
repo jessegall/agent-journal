@@ -20,7 +20,8 @@ final readonly class HandleStartProjectContainer
     public function __construct(
         private DockerApi $docker,
         private InspectTemporaryContainer $inspection,
-        #[Config('project-exports.manager_seconds')] private int $seconds,
+        #[Config('project-exports.manager_seconds')]
+        private int $seconds,
     ) {}
 
     public function run(StartProjectContainer $action): ActionResult
@@ -28,6 +29,7 @@ final readonly class HandleStartProjectContainer
         $container = $action->container;
         $startedAt = $this->startedAt($container);
         $deadline = $startedAt->addSeconds($this->seconds)->toISOString();
+
         $running = RunningProjectCommand::from([
             'command' => $action->command,
             'container' => $container,

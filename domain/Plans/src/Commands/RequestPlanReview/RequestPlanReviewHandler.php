@@ -40,7 +40,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
     {
         $plan = $this->plan->resolve();
         $number = $this->edition->nextNumberFor($plan)->resolve();
-        $review = PlanReviewEdition::create($plan, $command->dispatchedBy(), $number);
+        $review = PlanReviewEdition::create($plan, $command->actor(), $number);
         $plan->openReview($review->id, $command->reviewers);
 
         return $review->id;

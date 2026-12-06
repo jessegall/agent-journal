@@ -57,7 +57,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         $receipt = $this->availableReceipt($command->receiptId);
         $this->assertCurrentFor($phase, $receipt);
 
-        PhaseCheck::create($phase, $receipt, $command->dispatchedBy());
+        PhaseCheck::create($phase, $receipt, $command->actor());
 
         return $this->check->forReceipt($phase, $receipt->receiptId)->one()->resolve()->getKey();
     }

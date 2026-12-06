@@ -59,7 +59,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
     {
         $this->assertProfileActive($command->profile);
 
-        $owner = $command->dispatchedBy();
+        $owner = $command->actor();
         $found = $this->binding->currentFor($command->profile, $owner->id)->optional()->resolve();
 
         if ($found->isDefined()) {

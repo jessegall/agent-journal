@@ -25,7 +25,7 @@ final readonly class AssignFirstReadWorkHandler implements CommandHandler
      */
     public function handle(AssignFirstReadWorkCommand $command): Generator
     {
-        $action = $this->policy->actionFor($command->dispatchedBy());
+        $action = $this->policy->actionFor($command->actor());
 
         if ($action === ReaderAction::Participate) {
             yield new HandleMessageReadCommand($command->messageId);

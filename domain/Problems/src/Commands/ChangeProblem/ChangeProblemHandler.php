@@ -17,6 +17,6 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
 
     public function handle(ChangeProblemCommand $command): void
     {
-        $command->change->apply($this->preferences, $command->dispatchedBy());
+        $command->change->apply($this->preferences, $command->actor());
     }
 }

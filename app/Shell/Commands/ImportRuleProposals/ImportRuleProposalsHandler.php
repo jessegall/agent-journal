@@ -36,7 +36,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
      */
     public function handle(ImportRuleProposalsCommand $command): ImportedProposalReceipt
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $project = $this->projects->find();
         $declared = $this->declarations->read($command->declarations);
 

@@ -1,4 +1,5 @@
 {
+    "app/Http/Profiles/Resolvers/ProfileRunResolver.php: resolver of a child ProfileRun": 1,
     "app/Projects/Models/Project.php: static read Project::freeFolderName": 1,
     "app/Records/Models/GlobalGroup.php: static read GlobalGroup::findJournal": 1,
     "app/Resolvers/Agents/AgentFocusResolver.php: resolver of a child AgentFocus": 1,
@@ -35,7 +36,6 @@
     "app/Resolvers/Profiles/ProfileDraftResolver.php: resolver of a child ProfileDraft": 1,
     "app/Resolvers/Profiles/ProfileRevisionResolver.php: resolver of a child ProfileRevision": 1,
     "app/Resolvers/Profiles/ProfileRevisionRetirementResolver.php: resolver of a child ProfileRevisionRetirement": 1,
-    "app/Resolvers/Profiles/ProfileRunResolver.php: resolver of a child ProfileRun": 1,
     "app/Resolvers/Profiles/ScriptEditorBindingResolver.php: resolver of a child ScriptEditorBinding": 1,
     "app/Resolvers/Projects/HostMachineFolderResolver.php: resolver of a child HostMachineFolder": 1,
     "app/Resolvers/Projects/ProjectExportAttemptResolver.php: resolver of a child ProjectExportAttempt": 1,
@@ -77,6 +77,7 @@
     "domain/Chat/src/Resolvers/ActivityMarkResolver.php: resolver of a child ActivityMark": 1,
     "domain/Chat/src/Resolvers/DockEntryResolver.php: resolver of a child DockEntry": 1,
     "domain/Chat/src/Resolvers/MessagePinResolver.php: resolver of a child MessagePin": 1,
+    "domain/Chat/src/Resolvers/NumberGroupResolver.php: resolver of a child NumberGroup": 1,
     "domain/Chat/src/Resolvers/ProcessCardResolver.php: resolver of a child ProcessCard": 1,
     "domain/Documents/src/Models/TextUpload.php: static read TextUpload::assertSameChunk": 1,
     "domain/Documents/src/Resolvers/DocumentCloseResolver.php: resolver of a child DocumentClose": 1,

@@ -15,6 +15,6 @@ final readonly class RecoverDocumentHandler extends DocumentCommandHandler
     public function handle(RecoverDocumentCommand $command): CloseResult
     {
 
-        return $this->drafts->recover($command->draft, $command->dispatchedBy(), $command->reason);
+        return $this->drafts->recover($command->draft, $command->actor(), $command->reason);
     }
 }

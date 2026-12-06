@@ -30,7 +30,7 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
         $refusal = ShellCommandUnclassified::program($command->program);
         $classification = $this->classification->forProgram($command->program)->resolveOrThrow($refusal);
 
-        $classification->writeReader($command->reader, $command->dispatchedBy());
+        $classification->writeReader($command->reader, $command->actor());
 
         return $classification->id;
     }

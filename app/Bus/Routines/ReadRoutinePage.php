@@ -13,9 +13,7 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(RoutineRun::class, [
-    new RoutineScanScope('selection'),
-])]
+#[Scoped(RoutineRun::class, [new RoutineScanScope('selection')])]
 
 final readonly class ReadRoutinePage
 {

@@ -48,7 +48,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 
         $edition = $requested->getOrThrow($notReviewing);
 
-        $edition->cancelEdition($command->dispatchedBy());
+        $edition->cancelEdition($command->actor());
         $plan->cancelReview($edition->id);
     }
 }

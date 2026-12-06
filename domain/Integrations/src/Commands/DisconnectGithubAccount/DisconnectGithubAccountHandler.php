@@ -22,7 +22,7 @@ final readonly class DisconnectGithubAccountHandler extends IntegrationCommandHa
      */
     public function handle(DisconnectGithubAccountCommand $command): void
     {
-        $account = $this->repositories->connectedAccountOf($command->dispatchedBy());
+        $account = $this->repositories->connectedAccountOf($command->actor());
         $held = HeldCredentialData::ofAccount($account);
 
         $account->disconnect();

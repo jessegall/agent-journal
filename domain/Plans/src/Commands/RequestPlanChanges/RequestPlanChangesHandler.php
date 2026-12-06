@@ -21,7 +21,7 @@ final readonly class RequestPlanChangesHandler extends PlanCommandHandler
     public function handle(RequestPlanChangesCommand $command): string
     {
         [$plan, $edition] = $this->decision->certified($command->planId, $command->editionNumber);
-        $edition->requestChanges($command->dispatchedBy(), $command->requestKey, $command->reason);
+        $edition->requestChanges($command->actor(), $command->requestKey, $command->reason);
         $plan->settleReview($edition->id, PlanReviewStatus::ChangesRequested);
 
         return $edition->getKey();

@@ -23,7 +23,7 @@ final class ActorReferenceCopy
      */
     public function dispatcher(Command $command): ActorReference
     {
-        return ActorReference::of($command->dispatchedBy());
+        return ActorReference::of($command->actor());
     }
 
     public function fromActor(Actor $actor): ActorReference

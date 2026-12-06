@@ -18,7 +18,7 @@ final readonly class RecordDispatcher implements CommandMiddleware
 
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        $dispatcher = $call->command()->dispatchedBy();
+        $dispatcher = $call->command()->actor();
         $this->steps->add("dispatched by {$dispatcher->type}:{$dispatcher->id}");
 
         return $next($call);

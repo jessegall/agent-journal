@@ -14,9 +14,6 @@ final class ContainerLimit extends Data
 
     public static function of(float $cores, int $memory): self
     {
-        return self::from([
-            'nanoCpus' => (int) round($cores * self::UNITS),
-            'memoryBytes' => $memory * self::UNITS,
-        ]);
+        return self::from(['nanoCpus' => (int) round($cores * self::UNITS), 'memoryBytes' => $memory * self::UNITS]);
     }
 }

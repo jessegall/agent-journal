@@ -43,7 +43,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
     public function handle(StopProcessRunCommand $command): string
     {
         $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
 
         if (! $this->administration->isGrantedToCaller() && ! $run->isByActor($actor)) {
             throw StopRefused::ofAnotherActor($run->id);

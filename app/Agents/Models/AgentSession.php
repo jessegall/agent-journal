@@ -94,7 +94,10 @@ final class AgentSession extends JournalModel implements RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['skill_keys' => '[]', 'work_container_generation' => 0];
+    protected $attributes = [
+        'skill_keys' => '[]',
+        'work_container_generation' => 0,
+    ];
 
     /**
      * @return array<string, string>

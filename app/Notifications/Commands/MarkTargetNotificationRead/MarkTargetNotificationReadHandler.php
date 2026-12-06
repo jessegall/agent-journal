@@ -32,7 +32,7 @@ final readonly class MarkTargetNotificationReadHandler implements CommandHandler
     public function handle(MarkTargetNotificationReadCommand $command): void
     {
         $receipt = $this->receipts->ownedBy(
-            $command->dispatchedBy(),
+            $command->actor(),
             fn (string $scopeId) => $this->receipt->forTarget(
                 $scopeId,
                 $command->target->key,

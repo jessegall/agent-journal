@@ -6,7 +6,6 @@ namespace Domain\Reporting\Commands\StartUpdateReport;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Bus\Attributes\Atomic;
@@ -24,7 +23,6 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
 {
     public function __construct(
         private ReporterStart $start,
-        private CurrentActor $actor,
         private AgentTextRenderer $texts,
     ) {}
 
@@ -42,7 +40,7 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
 
         $job = $this->jobFor($window);
 
-        $inboxId = yield from Child::result(new OpenInboxCommand([$this->actor->actor(), $reporter]));
+        $inboxId = yield from Child::result(new OpenInboxCommand([$command->actor(), $reporter]));
         yield new SendMessageCommand($inboxId, $job);
 
         return $run->id;

@@ -22,6 +22,7 @@ final readonly class FollowProject
     public function handle(RunningProjectCommand $running): Generator
     {
         $progress = yield from $this->awaitProjectProgress($running);
+
         $record = RecordProjectProgress::from(['running' => $running, 'progress' => $progress]);
 
         return yield Routine::execute($record);

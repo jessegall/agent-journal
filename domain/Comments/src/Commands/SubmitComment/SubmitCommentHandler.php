@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Commands\WriteComment;
+namespace Domain\Comments\Commands\SubmitComment;
 
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRepository;
@@ -26,10 +26,10 @@ use PhpOption\Option;
 #[Scoped(Comment::class, SubmissionScope::class)]
 
 /**
- * Writes the comment for its author, anchored to its place when it is about a place in the text. A retry under the
+ * Submits the comment for its author, anchored to its place when it is about a place in the text. A retry under the
  * same submission key gives the first comment back, and a different comment under that key is refused.
  */
-final readonly class WriteCommentHandler extends CommentCommandHandler
+final readonly class SubmitCommentHandler extends CommentCommandHandler
 {
     /**
      * @param  CommentResolver<Option<Comment>>  $comment
@@ -47,18 +47,17 @@ final readonly class WriteCommentHandler extends CommentCommandHandler
 
     ) {}
 
-    public function handle(WriteCommentCommand $command): string
+    public function handle(SubmitCommentCommand $command): string
     {
-        $body = MarkdownText::comment($command->body);
-        $digest = new CommentSubmission($command->target, $command->place, $body)->digest();
+        $submission = new CommentSubmission($command->target, $command->place, MarkdownText::comment($command->body));
         $submitted = $this->comment->resolve();
 
         if ($submitted->isDefined()) {
-            return $submitted->get()->idOfSubmission($digest);
+            return $submitted->get()->idFor($submission);
         }
 
         $target = $this->commentable($command);
-        $comment = Comment::create($target, $command->dispatchedBy(), $body, $command->submissionKey, $digest);
+        $comment = Comment::create($target, $command->actor(), $submission, $command->submissionKey);
         $this->anchor($comment, $target, $command);
 
         return $comment->id;
@@ -67,7 +66,7 @@ final readonly class WriteCommentHandler extends CommentCommandHandler
     /**
      * The record the comment is on, which its author may read and which takes comments.
      */
-    private function commentable(WriteCommentCommand $command): Model&Commentable
+    private function commentable(SubmitCommentCommand $command): Model&Commentable
     {
         $target = $this->records->requireReadable($command->target);
 
@@ -81,7 +80,7 @@ final readonly class WriteCommentHandler extends CommentCommandHandler
     /**
      * Anchors a comment about a place in the text to that place in the version it was written on.
      */
-    private function anchor(Comment $comment, Model $target, WriteCommentCommand $command): void
+    private function anchor(Comment $comment, Model $target, SubmitCommentCommand $command): void
     {
         $range = $command->place->textRange();
 

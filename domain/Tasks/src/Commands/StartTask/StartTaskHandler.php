@@ -64,7 +64,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     public function handle(StartTaskCommand $command, Task $targetTask): int
     {
         $task = $this->graphLock->lockForStart($targetTask);
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $this->assertRunNotTaken($task, $actor);
 
         if ($task->status !== TaskStatus::Started) {

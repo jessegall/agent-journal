@@ -8,15 +8,13 @@ use App\Bus\Routines\Models\RoutineUpdate;
 use App\Resolvers\Bus\RoutineUpdateResolver;
 use App\Resolvers\Bus\Scopes\RoutineUpdateMessageScope;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(RoutineUpdate::class, [
-    new RoutineUpdateMessageScope('selection'),
-])]
+#[Scoped(RoutineUpdate::class, [new RoutineUpdateMessageScope('selection')])]
 
 final readonly class ReadRoutineMessage
 {
@@ -27,7 +25,7 @@ final readonly class ReadRoutineMessage
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Lock]
+        #[Optional, Lock]
         private RoutineUpdateResolver $update,
 
     ) {}

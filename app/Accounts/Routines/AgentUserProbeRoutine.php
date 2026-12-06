@@ -36,7 +36,12 @@ final class AgentUserProbeRoutine extends Routine implements PipelineRoutine
 
     public static function pipes(): array
     {
-        return [PrepareProbe::class, StartProbe::class, WaitForProbe::class, FinishProbe::class];
+        return [
+            PrepareProbe::class,
+            StartProbe::class,
+            WaitForProbe::class,
+            FinishProbe::class,
+        ];
     }
 
     /**

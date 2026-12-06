@@ -58,7 +58,7 @@ final class BindDispatcherTest extends TestCase
 
         $this->assertContains(sprintf(self::DISPATCH_STEP, TestId::of(1)), $steps->steps);
         $this->expectException(CommandDispatcherMissing::class);
-        $note->dispatchedBy();
+        $note->actor();
     }
 
     public function test_a_replaced_command_is_bound_to_the_calls_actor(): void

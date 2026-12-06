@@ -72,6 +72,8 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         ];
     }
 
+    // ----------[ Constructors ]----------
+
     public static function intend(
         HistoryPosition $position,
         RequestDescription $request,
@@ -84,35 +86,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         return $entry;
     }
 
-    private function fillRequest(
-        HistoryPosition $position,
-        RequestDescription $request,
-        DateTimeImmutable|null $deadline,
-    ): void {
-        $this->workflow_id = $position->workflowId;
-        $this->stream = $position->stream;
-        $this->position = $position->position;
-        $this->request_type = $request->type->name;
-        $this->request_version = $request->type->version;
-        $this->input = $request->input;
-        $this->status = EntryStatus::Pending;
-
-        if ($deadline !== null) {
-            $this->deadline_at = CarbonImmutable::instance($deadline);
-        }
-    }
-
-    public function isCompleted(): bool
-    {
-        return $this->status === EntryStatus::Completed;
-    }
-
-    public function request(): RequestDescription
-    {
-        $type = new RoutineType($this->request_type, $this->request_version);
-
-        return new RequestDescription($type, $this->input);
-    }
+    // ----------[ Mutations ]----------
 
     /**
      * @param  array<string, mixed>  $response
@@ -146,14 +120,6 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         $this->save();
     }
 
-    private function setInverse(RequestDescription $inverse): void
-    {
-        $this->inverse_type = $inverse->type->name;
-        $this->inverse_version = $inverse->type->version;
-        $this->inverse_input = $inverse->input;
-        $this->inverse_status = EntryStatus::Pending;
-    }
-
     public function completeInverse(): void
     {
         $this->inverse_status = EntryStatus::Completed;
@@ -173,6 +139,22 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         $this->save();
     }
 
+    // ----------[ Predicates ]----------
+
+    public function isCompleted(): bool
+    {
+        return $this->status === EntryStatus::Completed;
+    }
+
+    // ----------[ Getters ]----------
+
+    public function request(): RequestDescription
+    {
+        $type = new RoutineType($this->request_type, $this->request_version);
+
+        return new RequestDescription($type, $this->input);
+    }
+
     public function inverse(): RequestDescription|null
     {
         if ($this->inverse_type === null || $this->inverse_version === null || $this->inverse_input === null) {
@@ -183,6 +165,36 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
 
         return new RequestDescription($type, $this->inverse_input);
     }
+
+    // ----------[ Internals ]----------
+
+    private function fillRequest(
+        HistoryPosition $position,
+        RequestDescription $request,
+        DateTimeImmutable|null $deadline,
+    ): void {
+        $this->workflow_id = $position->workflowId;
+        $this->stream = $position->stream;
+        $this->position = $position->position;
+        $this->request_type = $request->type->name;
+        $this->request_version = $request->type->version;
+        $this->input = $request->input;
+        $this->status = EntryStatus::Pending;
+
+        if ($deadline !== null) {
+            $this->deadline_at = CarbonImmutable::instance($deadline);
+        }
+    }
+
+    private function setInverse(RequestDescription $inverse): void
+    {
+        $this->inverse_type = $inverse->type->name;
+        $this->inverse_version = $inverse->type->version;
+        $this->inverse_input = $inverse->input;
+        $this->inverse_status = EntryStatus::Pending;
+    }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query
@@ -212,7 +224,11 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     #[Scope]
     protected function inversesBefore(Builder $query, UndoSelection $selection): void
     {
-        $statuses = [EntryStatus::Pending, EntryStatus::Blocked];
+        $statuses = [
+            EntryStatus::Pending,
+            EntryStatus::Blocked,
+        ];
+
         $query->where('workflow_id', $selection->runId)
             ->where('completion_sequence', '<', $selection->beforeSequence)
             ->whereIn('inverse_status', $statuses)

@@ -125,7 +125,11 @@ final readonly class AgentUserPreparation
 
         $owner = $this->payload->completed($run, ['int']);
 
-        return is_int($owner) ? $owner : null;
+        if (is_int($owner)) {
+            return $owner;
+        }
+
+        return null;
     }
 
     private function started(RoutineRun $run): RunningProbe|null
@@ -136,7 +140,11 @@ final readonly class AgentUserPreparation
 
         $started = $this->payload->recordedAt($run, self::START_POSITION, [RunningProbe::class]);
 
-        return $started instanceof RunningProbe ? $started : null;
+        if ($started instanceof RunningProbe) {
+            return $started;
+        }
+
+        return null;
     }
 
     private function accept(RoutineRun $run, RunningProbe $running, ProbeNotice $notice): void

@@ -20,7 +20,7 @@ abstract class Routine
     }
 
     /**
-     * @param Closure(): bool $ready
+     * @param  Closure(): bool  $ready
      */
     final public static function await(Closure $ready, string $condition, Data $subject): Await
     {

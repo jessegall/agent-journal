@@ -47,7 +47,7 @@ final readonly class MoveOutputHandler implements CommandHandler
     {
         $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
 
-        if (! $run->isByActor($command->dispatchedBy())) {
+        if (! $run->isByActor($command->actor())) {
             throw MoveRefused::ofAnotherActor($run->id);
         }
 

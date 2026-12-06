@@ -39,7 +39,12 @@ use App\Projects\Project\Routines\ProjectCloneRegistration;
 final readonly class AgentContainerRegistration
 {
     private const array ACTIONS = [
-        ['reserve-agent-start', ReserveAgentStart::class, HandleReserveAgentStart::class, AgentStartPlan::class],
+        [
+            'reserve-agent-start',
+            ReserveAgentStart::class,
+            HandleReserveAgentStart::class,
+            AgentStartPlan::class,
+        ],
         [
             'inspect-agent-container',
             InspectAgentContainer::class,
@@ -52,9 +57,24 @@ final readonly class AgentContainerRegistration
             HandleAdoptAgentContainer::class,
             ContainerReference::class,
         ],
-        ['build-agent-image', BuildAgentImage::class, HandleBuildAgentImage::class, ScalarType::Void->value],
-        ['create-container', CreateContainer::class, HandleCreateContainer::class, ContainerReference::class],
-        ['check-mount', CheckMount::class, HandleCheckMount::class, ScalarType::Void->value],
+        [
+            'build-agent-image',
+            BuildAgentImage::class,
+            HandleBuildAgentImage::class,
+            ScalarType::Void->value,
+        ],
+        [
+            'create-container',
+            CreateContainer::class,
+            HandleCreateContainer::class,
+            ContainerReference::class,
+        ],
+        [
+            'check-mount',
+            CheckMount::class,
+            HandleCheckMount::class,
+            ScalarType::Void->value,
+        ],
         [
             'bind-agent-container',
             BindAgentContainer::class,
@@ -67,12 +87,20 @@ final readonly class AgentContainerRegistration
             HandleStartClaimedContainer::class,
             ScalarType::Boolean->value,
         ],
-        ['confirm-turn-start', ConfirmTurnStart::class, HandleConfirmTurnStart::class, ScalarType::Boolean->value],
+        [
+            'confirm-turn-start',
+            ConfirmTurnStart::class,
+            HandleConfirmTurnStart::class,
+            ScalarType::Boolean->value,
+        ],
         [
             'reconcile-turn-start',
             ReconcileTurnStart::class,
             HandleReconcileTurnStart::class,
-            [ContainerReference::class, ScalarType::Void->value],
+            [
+                ContainerReference::class,
+                ScalarType::Void->value,
+            ],
         ],
         [
             'remove-owned-container',
@@ -111,6 +139,7 @@ final readonly class AgentContainerRegistration
             TurnInput::class,
             ContainerReference::class,
         );
+
         $this->registerConsumers($registry);
     }
 

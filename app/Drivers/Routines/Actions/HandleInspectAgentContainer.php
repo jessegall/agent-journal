@@ -60,7 +60,10 @@ final readonly class HandleInspectAgentContainer
 
         $container = ContainerReference::adopted($found->id, $plan->start);
 
-        return AgentContainerObservation::from(['container' => $container, 'needsStart' => $found->state->isCreatedOnly()]);
+        return AgentContainerObservation::from([
+            'container' => $container,
+            'needsStart' => $found->state->isCreatedOnly(),
+        ]);
     }
 
     private function matches(AgentStartPlan $plan, ContainerInspection $found): bool

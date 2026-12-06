@@ -46,9 +46,9 @@ final class SignInContainerRoutine extends Routine
     public function run(SignInInput $input): Generator
     {
         $plan = yield self::execute(PrepareSignInAttempt::from(['attempt' => $input]));
-
         $container = yield from $this->prepare($plan);
         $progress = yield from $this->observe($input, $container);
+
         $cleanup = CleanSignInAttempt::prepared($plan, $container);
 
         yield self::execute($cleanup);
@@ -81,7 +81,10 @@ final class SignInContainerRoutine extends Routine
             $container = yield self::execute(CreateContainer::from(['start' => $plan->start]));
         }
 
-        $bind = ['attempt' => $plan->attempt, 'container' => $container];
+        $bind = [
+            'attempt' => $plan->attempt,
+            'container' => $container,
+        ];
 
         if ($found->container === null || $found->isCreated) {
             yield self::execute(CheckMount::from(['container' => $container]));
@@ -108,6 +111,7 @@ final class SignInContainerRoutine extends Routine
             }
 
             yield self::await(fn (): bool => $this->changed($input, $progress), 'subject-changed', $input);
+
             $this->notice = null;
         } while (true);
     }

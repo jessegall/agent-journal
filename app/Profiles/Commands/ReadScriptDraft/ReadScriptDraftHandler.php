@@ -31,7 +31,7 @@ final readonly class ReadScriptDraftHandler implements CommandHandler
 
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
+        $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
 
         return $this->drafts->draft($command->profile);
     }

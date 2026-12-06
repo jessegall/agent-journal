@@ -47,6 +47,6 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
 
         $this->changes->requireChangeOf($document);
 
-        $this->settling->settle($document, $command->dispatchedBy(), $command->reason, $command->expectedRevision);
+        $this->settling->settle($document, $command->actor(), $command->reason, $command->expectedRevision);
     }
 }

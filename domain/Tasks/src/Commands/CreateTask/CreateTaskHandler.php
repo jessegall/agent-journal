@@ -14,7 +14,7 @@ final readonly class CreateTaskHandler extends TaskCommandHandler
 {
     public function handle(CreateTaskCommand $command): string
     {
-        $creator = $command->dispatchedBy();
+        $creator = $command->actor();
 
         return Task::create(
             $command->title,

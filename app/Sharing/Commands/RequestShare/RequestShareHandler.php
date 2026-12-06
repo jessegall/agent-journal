@@ -42,7 +42,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
 
     public function handle(RequestShareCommand $command): ShareProposalStatus
     {
-        $agent = $command->dispatchedBy();
+        $agent = $command->actor();
         $root = $command->root;
         $rootOwner = $this->readableRootOwner($root);
 

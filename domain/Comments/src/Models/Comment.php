@@ -15,6 +15,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Data\TextAnchor;
+use Domain\Comments\Dtos\CommentSubmission;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
 use Domain\Comments\Resources\CommentResource;
@@ -62,12 +63,11 @@ final class Comment extends JournalModel implements RootModel, Shareable
     public static function create(
         Model&Commentable $target,
         ActorReference $author,
-        string $body,
+        CommentSubmission $submission,
         string $key,
-        string $digest,
     ): self {
         $comment = new self();
-        $comment->setSubmission($target, $author, $body, $key, $digest);
+        $comment->setSubmission($target, $author, $submission, $key);
 
         $comment->saveAndAssert();
         $comment->raise(new CommentPosted($comment->id, $comment->target));
@@ -83,9 +83,9 @@ final class Comment extends JournalModel implements RootModel, Shareable
      *
      * @throws SubmissionKeyConflict
      */
-    public function idOfSubmission(string $digest): string
+    public function idFor(CommentSubmission $submission): string
     {
-        if ($this->submission_hash !== $digest) {
+        if ($this->submission_hash !== $submission->digest()) {
             throw SubmissionKeyConflict::for($this->submission_key);
         }
 
@@ -177,13 +177,12 @@ final class Comment extends JournalModel implements RootModel, Shareable
     private function setSubmission(
         Model&Commentable $target,
         ActorReference $author,
-        string $body,
+        CommentSubmission $submission,
         string $key,
-        string $digest,
     ): void {
-        $this->body = $body;
+        $this->body = $submission->body;
         $this->submission_key = $key;
-        $this->submission_hash = $digest;
+        $this->submission_hash = $submission->digest();
         $this->target_type = $target->getMorphClass();
         $this->target_id = (string) $target->getKey();
         $this->author_type = $author->type;

@@ -55,7 +55,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
         }
 
         $proposed = $this->proposalForRevision($rule, $command->fromRevision);
-        $owner = $command->dispatchedBy();
+        $owner = $command->actor();
 
         $proposal = $this->proposals->open($rule->project, $owner, $command->requestId, $proposed, null);
 

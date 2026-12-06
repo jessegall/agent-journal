@@ -67,7 +67,7 @@ final readonly class SendMessageHandler implements CommandHandler
      */
     public function handle(SendMessageCommand $command): Generator
     {
-        $sender = $command->dispatchedBy();
+        $sender = $command->actor();
         $inbox = $this->inboxFor($command->inboxId, $sender);
         $messageId = $this->newMessage($command, $inbox, $sender)->getKey();
 

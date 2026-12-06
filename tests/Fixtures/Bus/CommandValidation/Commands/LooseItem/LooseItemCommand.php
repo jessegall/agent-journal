@@ -23,7 +23,7 @@ final class LooseItemCommand implements Command
 
     public function __construct() {}
 
-    public function dispatchedBy(): ActorReference
+    public function actor(): ActorReference
     {
         if ($this->dispatcher === null) {
             throw CommandDispatcherMissing::forCommand(self::class);

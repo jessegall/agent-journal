@@ -8,7 +8,7 @@ use App\Bus\Routines\Models\RoutineEntry;
 use App\Resolvers\Bus\RoutineEntryResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
 final readonly class ReadRoutineEntryId
@@ -20,7 +20,7 @@ final readonly class ReadRoutineEntryId
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('selection.id'), Lock]
+        #[Optional, Bind('selection.id'), Lock]
         private RoutineEntryResolver $entry,
 
     ) {}

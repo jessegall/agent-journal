@@ -12,16 +12,14 @@ use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(SessionTurn::class, [
-    new SourcedPredicateScope('boundTo', new Bind('containerId'), 'string'),
-])]
+#[Scoped(SessionTurn::class, [new SourcedPredicateScope('boundTo', new Bind('containerId'), 'string')])]
 
 final readonly class PruneSessionOwnership
 {
@@ -35,16 +33,16 @@ final readonly class PruneSessionOwnership
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind, Lock]
+        #[Optional, Bind, Lock]
         private AgentSessionResolver $session,
 
-        #[Resolve(Resolve::OPTIONAL), Bind('turnKey'), Lock]
+        #[Optional, Bind('turnKey'), Lock]
         private TurnDispatchResolver $dispatch,
 
-        #[Resolve(Resolve::OPTIONAL), Bind('turnKey'), Lock, Scoped]
+        #[Optional, Bind('turnKey'), Lock, Scoped]
         private SessionTurnResolver $turn,
 
-        #[Resolve(Resolve::OPTIONAL), Lock]
+        #[Optional, Lock]
         private SessionTurnResolver $owner,
 
     ) {}

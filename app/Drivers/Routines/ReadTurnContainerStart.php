@@ -9,7 +9,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use PhpOption\Option;
 
 final readonly class ReadTurnContainerStart
@@ -22,10 +22,10 @@ final readonly class ReadTurnContainerStart
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('selection.turnId')]
+        #[Optional, Bind('selection.turnId')]
         private SessionTurnResolver $turn,
 
-        #[Resolve(Resolve::OPTIONAL), Bind('selection.sessionId')]
+        #[Optional, Bind('selection.sessionId')]
         private AgentSessionResolver $session,
 
     ) {}

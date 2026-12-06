@@ -11,7 +11,7 @@ final readonly class CreatePlanHandler extends PlanCommandHandler
 {
     public function handle(CreatePlanCommand $command): string
     {
-        $creator = $command->dispatchedBy();
+        $creator = $command->actor();
 
         return Plan::create($command->title, $command->brief, $command->type, $creator, $command->owner())->getKey();
     }

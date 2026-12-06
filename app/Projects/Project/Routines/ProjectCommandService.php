@@ -156,7 +156,11 @@ final readonly class ProjectCommandService
     {
         $result = $this->payload->recordedAt($run, self::START_POSITION, [RunningProjectCommand::class]);
 
-        return $result instanceof RunningProjectCommand ? $result : null;
+        if ($result instanceof RunningProjectCommand) {
+            return $result;
+        }
+
+        return null;
     }
 
     private function result(RoutineRun $run): ProjectCloneReceiptData|GitObservationReceiptData

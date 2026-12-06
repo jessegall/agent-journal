@@ -71,7 +71,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         }
 
         $turn->acceptPrompt($command->prompt);
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
 
         if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
             yield from $this->acknowledgeEditorMessages($turn, $actor);

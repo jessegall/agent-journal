@@ -24,6 +24,10 @@ final readonly class RequestDescription
      */
     public function fields(): array
     {
-        return ['type' => $this->type->name, 'version' => $this->type->version, 'input' => $this->input];
+        return [
+            'type' => $this->type->name,
+            'version' => $this->type->version,
+            'input' => $this->input,
+        ];
     }
 }

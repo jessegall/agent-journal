@@ -58,14 +58,7 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         ];
     }
 
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function forSubject(Builder $query, RoutineSubject $subject): void
-    {
-        $query->where('type', $subject->type->name)->where('subject_key', $subject->key);
-    }
+    // ----------[ Constructors ]----------
 
     /**
      * @param  array<string|int, mixed>  $input
@@ -79,23 +72,7 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         return $run;
     }
 
-    /**
-     * @param  array<string|int, mixed>  $input
-     */
-    private function fillRequest(RoutineType $type, string $subjectKey, array $input): void
-    {
-        $this->type = $type->name;
-        $this->version = $type->version;
-        $this->subject_key = $subjectKey;
-        $this->input = $input;
-        $this->status = RoutineStatus::Ready;
-        $this->next_sequence = 1;
-    }
-
-    public function routineType(): RoutineType
-    {
-        return new RoutineType($this->type, $this->version);
-    }
+    // ----------[ Mutations ]----------
 
     /**
      * Records the new observation once and reports whether it changed.
@@ -113,11 +90,6 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         $this->save();
 
         return true;
-    }
-
-    public function hasResult(): bool
-    {
-        return $this->status === RoutineStatus::Completed && $this->result !== null;
     }
 
     public function claim(): void
@@ -138,12 +110,6 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
     public function finishUndo(): void
     {
         $this->setStatus(RoutineStatus::Failed);
-    }
-
-    private function setStatus(RoutineStatus $status): void
-    {
-        $this->status = $status;
-        $this->save();
     }
 
     public function takeSequence(): int
@@ -176,6 +142,41 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         $this->settle(RoutineStatus::Blocked, null, $failure);
     }
 
+    // ----------[ Predicates ]----------
+
+    public function hasResult(): bool
+    {
+        return $this->status === RoutineStatus::Completed && $this->result !== null;
+    }
+
+    // ----------[ Getters ]----------
+
+    public function routineType(): RoutineType
+    {
+        return new RoutineType($this->type, $this->version);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @param  array<string|int, mixed>  $input
+     */
+    private function fillRequest(RoutineType $type, string $subjectKey, array $input): void
+    {
+        $this->type = $type->name;
+        $this->version = $type->version;
+        $this->subject_key = $subjectKey;
+        $this->input = $input;
+        $this->status = RoutineStatus::Ready;
+        $this->next_sequence = 1;
+    }
+
+    private function setStatus(RoutineStatus $status): void
+    {
+        $this->status = $status;
+        $this->save();
+    }
+
     /**
      * @param  array<string, mixed>|null  $result
      * @param  array<string, mixed>|null  $failure
@@ -186,6 +187,17 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         $this->result = $result;
         $this->failure = $failure;
         $this->save();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forSubject(Builder $query, RoutineSubject $subject): void
+    {
+        $query->where('type', $subject->type->name)->where('subject_key', $subject->key);
     }
 
     /**

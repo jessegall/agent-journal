@@ -54,7 +54,7 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
         [$dependent, $locked] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
         $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $command->prerequisiteTaskId);
         $this->assertCanWait($dependent, $prerequisite);
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
 
         return $this->recordWait($dependent, $prerequisite, $actor);
     }

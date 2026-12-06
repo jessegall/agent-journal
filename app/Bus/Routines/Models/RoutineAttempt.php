@@ -51,6 +51,8 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
         ];
     }
 
+    // ----------[ Constructors ]----------
+
     public static function ready(AttemptSelection $selection, string $resourceKey): self
     {
         $attempt = new self();
@@ -60,15 +62,7 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
         return $attempt;
     }
 
-    private function fillRequest(AttemptSelection $selection, string $resourceKey): void
-    {
-        $this->entry_id = $selection->identity->entryId;
-        $this->direction = $selection->identity->direction;
-        $this->generation = $selection->generation;
-        $this->resource_key = $resourceKey;
-        $this->dispatch_state = AttemptStatus::Ready;
-        $this->send_state = SendStatus::Unsent;
-    }
+    // ----------[ Mutations ]----------
 
     public function claim(): void
     {
@@ -90,6 +84,20 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
         $this->reconciliation_outcome = 'confirmed';
         $this->save();
     }
+
+    // ----------[ Internals ]----------
+
+    private function fillRequest(AttemptSelection $selection, string $resourceKey): void
+    {
+        $this->entry_id = $selection->identity->entryId;
+        $this->direction = $selection->identity->direction;
+        $this->generation = $selection->generation;
+        $this->resource_key = $resourceKey;
+        $this->dispatch_state = AttemptStatus::Ready;
+        $this->send_state = SendStatus::Unsent;
+    }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

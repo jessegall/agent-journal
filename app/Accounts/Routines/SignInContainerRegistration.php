@@ -32,19 +32,60 @@ use App\Drivers\Routines\Data\ContainerReference;
 final readonly class SignInContainerRegistration
 {
     private const array ACTIONS = [
-        ['prepare-sign-in-attempt', PrepareSignInAttempt::class, HandlePrepareSignInAttempt::class, SignInPlan::class],
-        ['find-sign-in-container', FindSignInContainer::class, HandleFindSignInContainer::class, SignInHost::class],
-        ['adopt-sign-in-container', AdoptSignInContainer::class, HandleAdoptSignInContainer::class, ContainerReference::class],
-        ['build-sign-in-image', BuildSignInImage::class, HandleBuildSignInImage::class, ScalarType::Void->value],
-        ['start-sign-in-container', StartSignInContainer::class, HandleStartSignInContainer::class, ScalarType::Void->value],
-        ['bind-sign-in-container', BindSignInContainer::class, HandleBindSignInContainer::class, ScalarType::Void->value],
-        ['record-sign-in-observation', RecordSignInObservation::class, HandleRecordSignInObservation::class, SignInProgress::class],
-        ['clean-sign-in-attempt', CleanSignInAttempt::class, HandleCleanSignInAttempt::class, ScalarType::Void->value],
+        [
+            'prepare-sign-in-attempt',
+            PrepareSignInAttempt::class,
+            HandlePrepareSignInAttempt::class,
+            SignInPlan::class,
+        ],
+        [
+            'find-sign-in-container',
+            FindSignInContainer::class,
+            HandleFindSignInContainer::class,
+            SignInHost::class,
+        ],
+        [
+            'adopt-sign-in-container',
+            AdoptSignInContainer::class,
+            HandleAdoptSignInContainer::class,
+            ContainerReference::class,
+        ],
+        [
+            'build-sign-in-image',
+            BuildSignInImage::class,
+            HandleBuildSignInImage::class,
+            ScalarType::Void->value,
+        ],
+        [
+            'start-sign-in-container',
+            StartSignInContainer::class,
+            HandleStartSignInContainer::class,
+            ScalarType::Void->value,
+        ],
+        [
+            'bind-sign-in-container',
+            BindSignInContainer::class,
+            HandleBindSignInContainer::class,
+            ScalarType::Void->value,
+        ],
+        [
+            'record-sign-in-observation',
+            RecordSignInObservation::class,
+            HandleRecordSignInObservation::class,
+            SignInProgress::class,
+        ],
+        [
+            'clean-sign-in-attempt',
+            CleanSignInAttempt::class,
+            HandleCleanSignInAttempt::class,
+            ScalarType::Void->value,
+        ],
     ];
 
     public function register(RoutineRegistry $registry): void
     {
         $type = SignInContainerRoutine::type();
+
         $payloads = [
             SignInInput::class,
             SignInPlan::class,
@@ -55,6 +96,7 @@ final readonly class SignInContainerRegistration
 
         $registry->dataCodecs($type->version, $payloads);
         $registry->dataActions($type->version, self::ACTIONS);
+
         $registry->routine(
             $type->name,
             $type->version,
@@ -62,6 +104,7 @@ final readonly class SignInContainerRegistration
             SignInInput::class,
             SignInProgress::class,
         );
+
         $registry->update($type, SignInContainerRoutine::noticeType(), SignInNotice::class, ScalarType::Void->value);
     }
 }

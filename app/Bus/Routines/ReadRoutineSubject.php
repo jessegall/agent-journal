@@ -8,16 +8,14 @@ use App\Bus\Routines\Models\RoutineRun;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(RoutineRun::class, [
-    new SourcedPredicateScope('forSubject', new Bind('selection'), RoutineSubject::class),
-])]
+#[Scoped(RoutineRun::class, [new SourcedPredicateScope('forSubject', new Bind('selection'), RoutineSubject::class)])]
 
 final readonly class ReadRoutineSubject
 {
@@ -28,7 +26,7 @@ final readonly class ReadRoutineSubject
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Lock]
+        #[Optional, Lock]
         private RoutineRunResolver $run,
 
     ) {}

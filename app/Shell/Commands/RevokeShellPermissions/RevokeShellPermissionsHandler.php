@@ -21,7 +21,7 @@ final readonly class RevokeShellPermissionsHandler implements CommandHandler
             $command->source,
             $classes,
             $patterns,
-            $command->dispatchedBy(),
+            $command->actor(),
         )->getKey();
     }
 }

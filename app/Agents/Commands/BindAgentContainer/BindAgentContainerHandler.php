@@ -22,6 +22,7 @@ final readonly class BindAgentContainerHandler implements CommandHandler
             $command->turnId,
             fn (SessionTurn $turn): bool => $turn->bindContainer($command->containerId),
         );
+
         $this->routine->recordDecision($command, $accepted);
 
         return $accepted;

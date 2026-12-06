@@ -12,7 +12,8 @@ final readonly class AgentContainerAddress
 
     public const string JOURNAL_URL = 'http://'.self::JOURNAL_HOST.':54700';
 
-    public function __construct(#[Config('journal.docker.journal_address')] private string $address) {}
+    public function __construct(#[Config('journal.docker.journal_address')]
+        private string $address) {}
 
     /**
      * @return array<string, string>

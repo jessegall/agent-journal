@@ -16,7 +16,7 @@ interface Command
     /**
      * The actor who dispatched this command, bound by the bus.
      */
-    public function dispatchedBy(): ActorReference;
+    public function actor(): ActorReference;
 
     /**
      * A copy of this command bound to the given dispatcher.

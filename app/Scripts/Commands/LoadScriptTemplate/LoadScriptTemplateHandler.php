@@ -65,6 +65,6 @@ final readonly class LoadScriptTemplateHandler implements CommandHandler
 
         $change = new DraftReplacement($load->version, 0, $working->text, $source->text);
         $draft->replaceWorkingSource($source);
-        ProfileDraftEdit::create($draft, $change, $command->dispatchedBy());
+        ProfileDraftEdit::create($draft, $change, $command->actor());
     }
 }

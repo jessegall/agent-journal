@@ -48,7 +48,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
         $run = $this->run->numberedFor($task, $command->runNumber)->one()->resolve();
-        $caller = $command->dispatchedBy();
+        $caller = $command->actor();
 
         $this->processRuns->actorOf($command->processRunId)
             ->filter(fn (ActorReference $opener) => $opener->isSameAs($caller))

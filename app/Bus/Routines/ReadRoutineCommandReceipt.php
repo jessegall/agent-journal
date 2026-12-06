@@ -8,15 +8,13 @@ use App\Bus\Routines\Models\RoutineCommandReceipt;
 use App\Resolvers\Bus\RoutineCommandReceiptResolver;
 use App\Resolvers\Bus\Scopes\RoutineReceiptScope;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(RoutineCommandReceipt::class, [
-    new RoutineReceiptScope('selection'),
-])]
+#[Scoped(RoutineCommandReceipt::class, [new RoutineReceiptScope('selection')])]
 
 final readonly class ReadRoutineCommandReceipt
 {
@@ -27,7 +25,7 @@ final readonly class ReadRoutineCommandReceipt
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Lock]
+        #[Optional, Lock]
         private RoutineCommandReceiptResolver $receipt,
 
     ) {}

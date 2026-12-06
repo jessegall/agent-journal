@@ -20,7 +20,6 @@ final readonly class FinishProbe
     public function handle(RunningProbe $running): Generator
     {
         $owner = yield Routine::execute(ReadProbeOwner::from(['running' => $running]));
-
         yield Routine::execute(CleanTemporaryContainer::from(['container' => $running->container]));
 
         $cleanup = CleanProbeFolder::from(['probe' => $running->probe, 'folderEntryId' => $running->folderEntryId]);

@@ -13,7 +13,7 @@ final readonly class SaveScriptTemplateHandler implements CommandHandler
     public function handle(SaveScriptTemplateCommand $command): RecordIdentity
     {
         $template = ScriptTemplate::create(
-            $command->dispatchedBy(),
+            $command->actor(),
             $command->name,
             $command->description,
             $command->source,

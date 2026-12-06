@@ -44,7 +44,7 @@ final readonly class PinMessageHandler extends ChatCommandHandler
     {
         $this->pinnable->requireIn($command->inboxId, $command->messageId);
 
-        $owner = $command->dispatchedBy();
+        $owner = $command->actor();
         $pinned = $this->pin->resolve();
 
         if ($pinned->isEmpty()) {

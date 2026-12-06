@@ -35,6 +35,6 @@ final readonly class CancelPlanHandler extends PlanCommandHandler
             throw PlanRevisionChanged::inState($plan->number, $plan->status->value);
         }
 
-        $plan->cancel($command->reason, $command->dispatchedBy());
+        $plan->cancel($command->reason, $command->actor());
     }
 }

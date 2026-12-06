@@ -14,7 +14,11 @@ final readonly class TimeoutAt implements WaitRequest
     {
         $subject = $context->subject($this->request);
         $utc = $context->utc($this->deadlineAt);
-        $input = [...$subject, 'deadline' => $utc];
+
+        $input = [
+            ...$subject,
+            'deadline' => $utc,
+        ];
 
         return $context->describe('await', $input, $this->deadlineAt, $this->request);
     }

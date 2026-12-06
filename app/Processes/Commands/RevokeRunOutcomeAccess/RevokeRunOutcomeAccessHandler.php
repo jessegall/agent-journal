@@ -36,7 +36,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
     {
         $run = $this->run->lockedForAnyActor($command->runId)->resolve();
 
-        if (! $run->isByActor($command->dispatchedBy())) {
+        if (! $run->isByActor($command->actor())) {
             throw RunOutcomeAccessRefused::ofAnotherActor($run->id);
         }
 

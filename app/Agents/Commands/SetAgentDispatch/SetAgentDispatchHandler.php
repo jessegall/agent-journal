@@ -41,7 +41,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
      */
     public function handle(SetAgentDispatchCommand $command): void
     {
-        if (! $this->owners->isOwner($command->dispatchedBy())) {
+        if (! $this->owners->isOwner($command->actor())) {
             throw ActorNotAllowed::asNonOwner();
         }
 

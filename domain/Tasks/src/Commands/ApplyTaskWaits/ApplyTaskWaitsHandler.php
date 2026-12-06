@@ -44,7 +44,7 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
 
         $removed = $this->removalTargets($command, $locked);
 
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $batchId = (string) str()->ulid();
 
         foreach ($removed as $wait) {

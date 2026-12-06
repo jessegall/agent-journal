@@ -17,6 +17,7 @@ final readonly class HandleConfirmTurnStart
     public function run(ConfirmTurnStart $action, ActionIdentity $identity): ActionResult
     {
         $command = new ConfirmTurnStartCommand($action->turn->turnId, $action->container->id);
+
         $confirmed = $this->locks->within(
             $action->turn->sessionId,
             fn () => $this->commands->decide($command, $identity),

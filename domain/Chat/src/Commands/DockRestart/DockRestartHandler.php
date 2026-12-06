@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\DockRestart;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Agents\AgentRestartResolver;
@@ -38,7 +37,6 @@ final readonly class DockRestartHandler extends ChatCommandHandler
         // ----------[ Dependencies ]----------
 
         private ChatCatalogue $chats,
-        private CurrentActor $actors,
 
     ) {}
 
@@ -49,7 +47,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
     {
         $restart = $this->restart->resolve();
         $agent = ActorReference::forAgent($restart->agent_id);
-        $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
+        $existing = $this->chats->existingOf([$command->actor(), $agent]);
 
         if ($existing->isEmpty()) {
             return null;

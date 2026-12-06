@@ -47,12 +47,12 @@ final readonly class EditScriptDraftHandler implements CommandHandler
 
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
+        $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->draft->resolve();
         $change = $this->history->translate($draft, $command->change);
         $draft->edit($change);
-        ProfileDraftEdit::create($draft, $change, $command->dispatchedBy());
+        ProfileDraftEdit::create($draft, $change, $command->actor());
 
         return $this->drafts->workingCopy($draft);
     }

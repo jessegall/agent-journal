@@ -63,6 +63,8 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
         ];
     }
 
+    // ----------[ Constructors ]----------
+
     /**
      * @param  array<string|int, mixed>  $input
      */
@@ -74,6 +76,42 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
 
         return $update;
     }
+
+    // ----------[ Mutations ]----------
+
+    public function deliver(RoutineEntry $suspension, int $sequence): void
+    {
+        $this->suspended_entry_id = $suspension->id;
+        $this->delivery_sequence = $sequence;
+        $this->status = UpdateStatus::Delivering;
+        $this->save();
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $reply
+     */
+    public function settle(OutcomeTag $tag, array|null $reply, string|null $code): void
+    {
+        $this->status = UpdateStatus::Settled;
+        $this->outcome_tag = $tag;
+        $this->reply = $reply;
+        $this->failure_code = $code;
+        $this->save();
+    }
+
+    // ----------[ Getters ]----------
+
+    public function message(): UpdateMessage
+    {
+        return new UpdateMessage($this->run_id, $this->message_key);
+    }
+
+    public function updateType(): RoutineType
+    {
+        return new RoutineType($this->method, $this->version);
+    }
+
+    // ----------[ Internals ]----------
 
     /**
      * @param  array<string|int, mixed>  $input
@@ -89,35 +127,7 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
         $this->status = UpdateStatus::Accepted;
     }
 
-    public function message(): UpdateMessage
-    {
-        return new UpdateMessage($this->run_id, $this->message_key);
-    }
-
-    public function deliver(RoutineEntry $suspension, int $sequence): void
-    {
-        $this->suspended_entry_id = $suspension->id;
-        $this->delivery_sequence = $sequence;
-        $this->status = UpdateStatus::Delivering;
-        $this->save();
-    }
-
-    public function updateType(): RoutineType
-    {
-        return new RoutineType($this->method, $this->version);
-    }
-
-    /**
-     * @param  array<string, mixed>|null  $reply
-     */
-    public function settle(OutcomeTag $tag, array|null $reply, string|null $code): void
-    {
-        $this->status = UpdateStatus::Settled;
-        $this->outcome_tag = $tag;
-        $this->reply = $reply;
-        $this->failure_code = $code;
-        $this->save();
-    }
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

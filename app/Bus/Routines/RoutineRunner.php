@@ -97,6 +97,7 @@ final readonly class RoutineRunner
     ): void {
         $position = new HistoryPosition($run->id, HistoryPosition::MAIN, 0);
         $version = $definition->type->version;
+
         $result = $this->stream->drive(
             $position,
             $start,
@@ -105,6 +106,7 @@ final readonly class RoutineRunner
                 $run, $routine, $version, $cursor, $request,
             ),
         );
+
         $outcome = $result->outcome;
 
         if ($outcome->isPending()) {
@@ -153,6 +155,7 @@ final readonly class RoutineRunner
             $entry,
             fn (RoutineUpdate $update) => $this->apply($run, $routine, $update),
         );
+
         $outcome = $this->waits->advance($run, $entry, $wait, $hasEvidence);
 
         return new YieldResult($entry->id, $outcome);
@@ -177,12 +180,14 @@ final readonly class RoutineRunner
         $method = $this->reflection->make($class)->method($definition->type->name);
         $start = $method->closureOn($routine);
         $position = new HistoryPosition($run->id, $update->id, 0);
+
         $result = $this->stream->drive(
             $position,
             $start,
             $input,
             fn (HistoryPosition $cursor, mixed $request) => $this->advanceUpdate($run, $cursor, $request),
         );
+
         $outcome = $result->outcome;
 
         if ($outcome->isPending()) {

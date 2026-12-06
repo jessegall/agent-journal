@@ -146,7 +146,12 @@ final class RoutineRegistry
 
         $method = $this->declaredMethod($class, 'run');
         $usesIdentity = count($method->parameters()) > 1;
-        $inputs = $usesIdentity ? [$input, ActionIdentity::class] : [$input];
+
+        $inputs = $usesIdentity ? [
+            $input,
+            ActionIdentity::class,
+        ] : [$input];
+
         self::checkMethod($method, $inputs, ActionResult::class);
 
         return $usesIdentity;

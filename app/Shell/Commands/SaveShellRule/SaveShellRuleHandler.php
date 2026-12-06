@@ -45,7 +45,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
      */
     public function handle(SaveShellRuleCommand $command): Generator
     {
-        $owner = $command->dispatchedBy();
+        $owner = $command->actor();
         $rule = $command->proposed->rule;
 
         if ($rule->hasContract()) {

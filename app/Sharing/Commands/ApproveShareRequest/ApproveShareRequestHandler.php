@@ -20,7 +20,7 @@ final readonly class ApproveShareRequestHandler extends SharingCommandHandler
         $duration = ShareDuration::of($command->minutesUntilExpiry);
 
         return $this->grants->approve(
-            $command->dispatchedBy(),
+            $command->actor(),
             $command->shareId,
             $command->previewId,
             $command->previewDigest,

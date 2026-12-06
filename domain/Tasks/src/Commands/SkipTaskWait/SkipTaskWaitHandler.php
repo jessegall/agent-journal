@@ -48,7 +48,7 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
         }
 
         $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId);
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $wait->skipWait($actor, $command->reason);
         TaskWaitHistory::create($wait, TaskWaitChange::Skipped, $actor, $command->reason, null);
     }

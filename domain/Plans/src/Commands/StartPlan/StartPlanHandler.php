@@ -39,7 +39,7 @@ final readonly class StartPlanHandler extends PlanCommandHandler
     {
         $plan = $this->plan->ofId($command->planId)->locked()->refusing(PlanMissing::withId($command->planId))->one()->resolve();
 
-        if (! $plan->startOnce($command->dispatchedBy())) {
+        if (! $plan->startOnce($command->actor())) {
             return;
         }
 

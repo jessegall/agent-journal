@@ -46,7 +46,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
      */
     public function handle(ProposeShellRuleCommand $command): ProposalReceipt
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
 
         if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {

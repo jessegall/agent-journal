@@ -47,7 +47,6 @@ final class SessionWorkContainerRoutine extends Routine
     public function run(SessionInput $session): Generator
     {
         $host = yield from $this->watch($session);
-
         yield self::execute(RemoveWorkContainer::from(['session' => $session, 'host' => $host]));
 
         return $host;
@@ -71,13 +70,14 @@ final class SessionWorkContainerRoutine extends Routine
     {
         do {
             $host = yield from $this->publish($session);
-
             yield self::await(
                 fn (): bool => $this->changed($session, $host),
                 'host-or-session-changed',
                 $session,
             );
+
             $this->notice = null;
+
             $ended = yield self::execute(IsSessionEnded::from(['session' => $session]));
         } while (! $ended);
 
@@ -96,7 +96,11 @@ final class SessionWorkContainerRoutine extends Routine
     private function publish(SessionInput $session): Generator
     {
         $found = yield self::execute(FindWorkContainer::from(['session' => $session]));
-        $request = ['session' => $session, 'observed' => $found];
+
+        $request = [
+            'session' => $session,
+            'observed' => $found,
+        ];
 
         if ($found->isRunning) {
             $host = yield self::execute(AdoptWorkContainer::from($request));
@@ -114,15 +118,18 @@ final class SessionWorkContainerRoutine extends Routine
     private function create(SessionInput $session, int $generation): Generator
     {
         $start = yield self::execute(PlanWorkContainer::from(['session' => $session]));
-
         yield self::execute(BuildAgentImage::from(['sessionId' => $session->sessionId]));
         $container = yield self::execute(CreateContainer::from(['start' => $start]));
+
         $input = ['container' => $container];
 
         yield self::execute(CheckMount::from($input));
-
         yield self::execute(StartContainer::from($input));
 
-        return WorkHost::from(['id' => $container->id, 'generation' => $generation, 'createdBy' => $container->createdBy]);
+        return WorkHost::from([
+            'id' => $container->id,
+            'generation' => $generation,
+            'createdBy' => $container->createdBy,
+        ]);
     }
 }

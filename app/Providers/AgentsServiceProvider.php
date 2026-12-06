@@ -106,6 +106,7 @@ final class AgentsServiceProvider extends ServiceProvider
         AgentContainerRegistration $containers,
     ): void {
         $containers->register($registry);
+
         $this->callAfterResolving(
             Schedule::class,
             fn (Schedule $schedule) => $this->scheduleActivityPruning($schedule, $routines),

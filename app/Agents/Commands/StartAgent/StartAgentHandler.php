@@ -66,7 +66,7 @@ final readonly class StartAgentHandler implements CommandHandler
     {
         $start = $command->start;
         $driver = $this->startableDriver($start);
-        $parent = $this->parentFor($start, $driver);
+        $parent = $this->parentFor($start, $driver, $command->actor());
         $profile = $this->startableProfile($start, $parent);
 
         $agent = $this->startInProjects($start, $parent, $profile);
@@ -78,7 +78,7 @@ final readonly class StartAgentHandler implements CommandHandler
     }
 
     /** @return Option<Agent> */
-    private function parentFor(AgentStart $start, AgentDriver $driver): Option
+    private function parentFor(AgentStart $start, AgentDriver $driver, ActorReference $starter): Option
     {
         if (! $this->actors->startProfileAuthority()->isDefined()) {
             $this->assertOwnerAccountFits($start->accountId, $driver);
@@ -86,7 +86,6 @@ final readonly class StartAgentHandler implements CommandHandler
             return None::create();
         }
 
-        $starter = $this->actors->actor();
         $session = $this->session->liveFor($starter->id)->resolveOrThrow(StartRefused::notRunning($starter->id));
 
         if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {

@@ -113,13 +113,23 @@ final readonly class RoutinePayload
             $scalar = ScalarType::tryFrom($name);
 
             if ($scalar !== null && $scalar->accepts($result)) {
-                return $scalar === ScalarType::Void ? ['type' => $name] : ['type' => $name, 'value' => $result];
+                if ($scalar === ScalarType::Void) {
+                    return ['type' => $name];
+                }
+
+                return [
+                    'type' => $name,
+                    'value' => $result,
+                ];
             }
 
             if (is_object($result) && $result::class === $name) {
                 $encoded = $this->encodeData(new RoutineType($name, $version), $result);
 
-                return ['type' => $name, 'value' => $encoded];
+                return [
+                    'type' => $name,
+                    'value' => $encoded,
+                ];
             }
         }
 

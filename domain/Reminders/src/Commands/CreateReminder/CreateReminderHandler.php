@@ -12,7 +12,7 @@ final readonly class CreateReminderHandler extends ReminderCommandHandler
 {
     public function handle(CreateReminderCommand $command): string
     {
-        $owner = $command->dispatchedBy();
+        $owner = $command->actor();
 
         return Reminder::create($owner, $command->title, CarbonImmutable::parse($command->dueAt))->getKey();
     }

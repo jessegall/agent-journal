@@ -84,7 +84,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
         $binding = $found->get();
 
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $owner = ActorReference::forUser($binding->owner_id);
 
         if ($binding->removed_at !== null || ! $actor->isSameAs($owner)) {

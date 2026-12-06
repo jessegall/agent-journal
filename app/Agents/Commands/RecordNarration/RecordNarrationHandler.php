@@ -14,6 +14,6 @@ final readonly class RecordNarrationHandler implements CommandHandler
 
     public function handle(RecordNarrationCommand $command): void
     {
-        $this->activity->record($command->dispatchedBy(), ActivityType::Narrated, $command->text);
+        $this->activity->record($command->actor(), ActivityType::Narrated, $command->text);
     }
 }

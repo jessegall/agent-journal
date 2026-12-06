@@ -129,7 +129,11 @@ final readonly class ActionDispatcher
     {
         $handler = $this->container->make($definition->handler);
         $method = $this->reflection->make($definition->handler)->method('run');
-        $arguments = $definition->usesIdentity ? [$action->input, $identity] : [$action->input];
+
+        $arguments = $definition->usesIdentity ? [
+            $action->input,
+            $identity,
+        ] : [$action->input];
 
         $result = $method->invokeOn($handler, ...$arguments);
 

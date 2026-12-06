@@ -17,6 +17,6 @@ final readonly class ApproveRuleProposalHandler implements CommandHandler
     {
         $proposal = RuleProposal::ownedForUpdate($command->proposalId);
 
-        return $this->approvals->approve($proposal, $command->approval, $command->dispatchedBy());
+        return $this->approvals->approve($proposal, $command->approval, $command->actor());
     }
 }

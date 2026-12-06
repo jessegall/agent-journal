@@ -26,7 +26,7 @@ final readonly class DispatchSubagentHandler implements CommandHandler
      */
     public function handle(DispatchSubagentCommand $command): Generator
     {
-        $parent = $command->dispatchedBy();
+        $parent = $command->actor();
 
         if (! $this->actors->startProfileAuthority()->isDefined()) {
             throw StartRefused::agentCallerRequired();

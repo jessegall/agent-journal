@@ -21,9 +21,7 @@ final readonly class StartProbe
     public function handle(ProbePlan $plan): Generator
     {
         yield Routine::execute(BuildProjectImage::from(['image' => $plan->start->image]));
-
         $container = yield Routine::execute(CreateContainer::from(['start' => $plan->start]));
-
         yield Routine::execute(CheckMount::from(['container' => $container]));
 
         $request = StartProbeContainer::from([

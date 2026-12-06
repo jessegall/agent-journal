@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\DisableSkill;
 
-use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
@@ -26,7 +25,6 @@ final readonly class DisableSkillHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private SkillRepository $skills,
-        private CurrentActor $actors,
 
     ) {}
 
@@ -39,7 +37,7 @@ final readonly class DisableSkillHandler implements CommandHandler
             ->resolve();
 
         if ($disabled->isEmpty()) {
-            DisabledSkill::create($key, $this->actors->actor());
+            DisabledSkill::create($key, $command->actor());
         }
     }
 }

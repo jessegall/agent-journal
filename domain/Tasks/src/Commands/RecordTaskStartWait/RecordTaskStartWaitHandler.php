@@ -48,6 +48,6 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
 
-        TaskStartWait::create($task, $command->dispatchedBy(), $unmet);
+        TaskStartWait::create($task, $command->actor(), $unmet);
     }
 }

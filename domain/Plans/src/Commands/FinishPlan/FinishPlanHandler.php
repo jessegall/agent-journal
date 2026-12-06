@@ -54,6 +54,6 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
             throw PlanUnfinishedTaskRefusal::for($plan->number, $unfinished);
         }
 
-        $plan->finish($command->note, $command->dispatchedBy());
+        $plan->finish($command->note, $command->actor());
     }
 }

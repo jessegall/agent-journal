@@ -33,7 +33,7 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
      */
     public function handle(CreateReportCommand $command): Generator
     {
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
 
         $publication = MarkdownCheck::publication($body);

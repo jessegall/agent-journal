@@ -23,7 +23,7 @@ final readonly class RemoveTaskWaitHandler extends TaskCommandHandler
         [$dependent] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
         $wait = $this->rules->existingToRemove($dependent, $command->prerequisiteTaskId);
 
-        $actor = $command->dispatchedBy();
+        $actor = $command->actor();
         TaskWaitHistory::create($wait, TaskWaitChange::Removed, $actor, null, null);
         $wait->remove();
     }

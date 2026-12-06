@@ -44,6 +44,7 @@ final readonly class HandlePlanProjectCommand
         $hosts = $isClone ? $this->address->hosts() : [];
         $mount = new Mount($export->daemonPath, $target, false);
         $arguments = $this->arguments($command);
+
         $labels = [
             ProjectContainerEnvironment::ROOT => $target,
             ProjectContainerEnvironment::OPERATION => $operation,
@@ -72,9 +73,16 @@ final readonly class HandlePlanProjectCommand
         $operation = $command->operationId;
 
         if ($command->isClone()) {
-            return ["{$folder}/clone.php", $operation];
+            return [
+                "{$folder}/clone.php",
+                $operation,
+            ];
         }
 
-        return ["{$folder}/observe.php", $operation, $command->relativePath];
+        return [
+            "{$folder}/observe.php",
+            $operation,
+            $command->relativePath,
+        ];
     }
 }

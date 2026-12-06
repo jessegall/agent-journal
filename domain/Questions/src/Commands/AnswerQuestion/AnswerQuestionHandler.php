@@ -48,7 +48,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
      */
     public function handle(AnswerQuestionCommand $command): Generator
     {
-        $answeredBy = $command->dispatchedBy();
+        $answeredBy = $command->actor();
         $question = $this->question->resolve();
 
         if (! InboxResolver::one($question->inbox_id)->resolve()->hasActiveMember($answeredBy)) {

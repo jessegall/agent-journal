@@ -29,9 +29,9 @@ final class CommandBaseTest extends TestCase
 
         $this->assertInstanceOf(BoundItem::class, $bound);
         $this->assertNotSame($item, $bound);
-        $this->assertSame($agent, $bound->dispatchedBy());
+        $this->assertSame($agent, $bound->actor());
         $this->expectException(CommandDispatcherMissing::class);
-        $item->dispatchedBy();
+        $item->actor();
     }
 
     public function test_rebinding_a_bound_copy_keeps_the_first_copy_and_every_business_value(): void
@@ -43,8 +43,8 @@ final class CommandBaseTest extends TestCase
         $bound = $item->withDispatcher($agent);
         $rebound = $bound->withDispatcher($user);
 
-        $this->assertSame($user, $rebound->dispatchedBy());
-        $this->assertSame($agent, $bound->dispatchedBy());
+        $this->assertSame($user, $rebound->actor());
+        $this->assertSame($agent, $bound->actor());
 
         foreach ([$bound, $rebound] as $copy) {
             $this->assertSame('Seeds', $copy->title);
@@ -73,12 +73,12 @@ final class CommandBaseTest extends TestCase
     {
         $command = Reflector::of(Command::class);
 
-        $this->assertTrue($command->method('dispatchedBy')->isFinal());
+        $this->assertTrue($command->method('actor')->isFinal());
         $this->assertTrue($command->method('withDispatcher')->isFinal());
         $this->assertTrue($command->property('dispatchingActor')->isPrivate());
 
         $this->expectException(CommandDispatcherMissing::class);
         $this->expectExceptionMessage(BoundItem::class);
-        new BoundItem('Seeds', 3)->dispatchedBy();
+        new BoundItem('Seeds', 3)->actor();
     }
 }

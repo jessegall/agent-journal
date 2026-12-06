@@ -123,6 +123,7 @@ final readonly class HandleCreateContainer
         if (! $this->ownership->hasScope($marked->labels)) {
             throw RoutineActionFailed::withCode('docker_daemon_unverified');
         }
+
         $found = $this->docker->findContainer($stored->name);
 
         if ($found !== null) {
