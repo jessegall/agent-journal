@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\AskProjectHolders;
 
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
-use App\Projects\Models\Project;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
@@ -49,16 +47,22 @@ final readonly class AskProjectHoldersHandler implements CommandHandler
      */
     public function handle(AskProjectHoldersCommand $command): void
     {
-        $projectId = $command->projectId;
-
-        $request = new ProjectRemovalRequested($projectId);
-        $expected = $this->holderSessionIds($request->projectId);
+        $request = new ProjectRemovalRequested($command->projectId);
+        $expected = $this->holderSessionIds($command->projectId);
         $this->events->dispatch($request);
-        $unanswered = array_diff($expected, $request->repliedSessionIds());
 
-        if ($unanswered !== []) {
-            throw ProjectOccupancyUncertain::forProject($request->projectId);
+        if (array_diff($expected, $request->repliedSessionIds()) !== []) {
+            throw ProjectOccupancyUncertain::forProject($command->projectId);
         }
+
+        $this->refuseBlocked($request);
+    }
+
+    /**
+     * @throws ProjectInUse when an agent still works in the project
+     */
+    private function refuseBlocked(ProjectRemovalRequested $request): void
+    {
         $blocking = $request->blockingAgentIds();
 
         if ($blocking !== []) {

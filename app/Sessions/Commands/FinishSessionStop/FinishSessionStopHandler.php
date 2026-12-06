@@ -8,7 +8,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
@@ -56,7 +55,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ReleaseSessionProjectsCommand|EndAgentSessionCommand|OpenSessionCommand, mixed, void>
+     * @return Generator<int, EndAgentSessionCommand|OpenSessionCommand, mixed, void>
      */
     public function handle(FinishSessionStopCommand $command): Generator
     {
@@ -68,8 +67,6 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         }
 
         $this->exitLiveTurn();
-
-        yield new ReleaseSessionProjectsCommand($session->id);
 
         yield new EndAgentSessionCommand($session->id);
 

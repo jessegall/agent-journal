@@ -141,7 +141,6 @@
     "app/Profiles/Queries/CommandPermissionQuery.php forActor": 1,
     "app/Profiles/Support/DraftHistory.php translate": 1,
     "app/Profiles/Support/DraftLineReader.php touchedBy": 1,
-    "app/Projects/Commands/AskProjectHolders/AskProjectHoldersHandler.php handle": 1,
     "app/Projects/Commands/FollowAgentProjects/FollowAgentProjectsHandler.php handle": 1,
     "app/Projects/Commands/RemoveProject/RemoveProjectHandler.php handle": 1,
     "app/Projects/CurrentProject.php selection": 1,

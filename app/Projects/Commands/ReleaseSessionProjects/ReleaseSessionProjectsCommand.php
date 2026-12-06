@@ -7,7 +7,7 @@ namespace App\Projects\Commands\ReleaseSessionProjects;
 use App\Projects\ProjectCommand;
 
 /**
- * Releases the projects of a session whose container is gone; only the end of a session's stop runs it.
+ * Releases the projects of a session whose container is gone; only the ending of a session runs it.
  *
  * @extends ProjectCommand<null>
  */

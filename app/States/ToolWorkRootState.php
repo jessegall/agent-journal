@@ -42,7 +42,6 @@ final class ToolWorkRootState extends SessionRootState
             $input->evidence,
             null,
         );
-
         yield StateReplyDecision::delegate();
     }
 

@@ -46,7 +46,6 @@ trait AddressesWorkInbox
             $input->evidence,
             $address,
         );
-
         yield StateReplyDecision::allow();
     }
 }
