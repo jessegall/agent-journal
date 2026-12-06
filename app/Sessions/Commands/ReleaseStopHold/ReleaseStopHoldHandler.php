@@ -30,9 +30,16 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
      */
     public function handle(ReleaseStopHoldCommand $command): Generator
     {
-        $session = $this->agentSessionResolver->liveOf($command->agentId)->optional()->resolve()->getOrElse(null)
-            ?? throw StartRefused::notRunning($this->agentResolver->namesOf([$command->agentId])->resolve()[0]);
+        $live = $this->agentSessionResolver->liveOf($command->agentId)->optional()->resolve();
+        $session = $live->getOrCall(fn () => $this->refuseNotRunning($command->agentId));
 
         yield new StopHoldReleased($command->agentId, $session->id, $command->holdId)->afterCommit();
+    }
+
+    private function refuseNotRunning(string $agentId): never
+    {
+        $name = $this->agentResolver->namesOf([$agentId])->resolve()[0];
+
+        throw StartRefused::notRunning($name);
     }
 }

@@ -46,7 +46,7 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
             ->filter(fn (ActorReference $opener) => $opener->isSameAs($caller))
             ->getOrThrow(ProcessRunOfAnotherActor::forRun($command->processRunId));
 
-        if ($this->taskCheckResolver->forProcessRun($command->processRunId)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($this->taskCheckResolver->forProcessRun($command->processRunId)->optional()->resolve()->isDefined()) {
             throw TaskCheckRefused::alreadyRegistered($command->processRunId);
         }
 

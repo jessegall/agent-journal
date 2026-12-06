@@ -65,7 +65,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
     {
-        if ($this->integrationAccountResolver->githubOf($owner)->optional()->resolve()->getOrElse(null) === null) {
+        if ($this->integrationAccountResolver->githubOf($owner)->optional()->resolve()->isEmpty()) {
             return RepositoryPageData::none($input->page, $input->words);
         }
 

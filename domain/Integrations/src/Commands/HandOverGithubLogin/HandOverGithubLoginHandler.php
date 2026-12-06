@@ -24,8 +24,8 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
      */
     public function handle(HandOverGithubLoginCommand $command): Generator
     {
-        $handover = $this->githubHandoverResolver->waitingByDigest($command->codeDigest)->optional()->resolve()->getOrElse(null)
-            ?? throw GithubHandoverRefused::codeUnknown();
+        $refusal = GithubHandoverRefused::codeUnknown();
+        $handover = $this->githubHandoverResolver->waitingByDigest($command->codeDigest)->optional()->resolve()->getOrThrow($refusal);
 
         $handover->handOver();
 

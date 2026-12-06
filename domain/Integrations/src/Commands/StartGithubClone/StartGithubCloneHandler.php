@@ -18,8 +18,8 @@ final readonly class StartGithubCloneHandler extends IntegrationCommandHandler
      */
     public function handle(StartGithubCloneCommand $command): void
     {
-        $import = $this->githubImportResolver->ofAnyone($command->importId)->optional()->resolve()->getOrElse(null)
-            ?? throw GithubImportRefused::ended($command->importId);
+        $refusal = GithubImportRefused::ended($command->importId);
+        $import = $this->githubImportResolver->ofAnyone($command->importId)->optional()->resolve()->getOrThrow($refusal);
 
         $import->startCloning($command->credentialDigest);
     }

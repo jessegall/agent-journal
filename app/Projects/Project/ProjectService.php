@@ -72,8 +72,8 @@ final readonly class ProjectService
      */
     private function mountsOfRecord(AgentSession $session, SessionProject $record): ProjectMountConfiguration
     {
-        $folder = $this->projectFolderResolver->readyOfProject($record->project_id)->optional()->resolve()->getOrElse(null)
-            ?? throw ProjectFolderRefused::notReady($record->project_id);
+        $refusal = ProjectFolderRefused::notReady($record->project_id);
+        $folder = $this->projectFolderResolver->readyOfProject($record->project_id)->optional()->resolve()->getOrThrow($refusal);
 
         // The start is recorded from the folder first, so a checkout is made at that commit even when the folder moved
         // on since.

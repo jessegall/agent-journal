@@ -42,7 +42,7 @@ final readonly class StartTurnHandler implements CommandHandler
         $request = $command->request;
         $session = $this->agentSessionResolver->forUpdate($request->sessionId)->one()->resolve();
 
-        if ($session->isDeparting() && $this->scriptEditorBindingResolver->currentForAgent($session->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($session->isDeparting() && $this->scriptEditorBindingResolver->currentForAgent($session->agent_id)->optional()->resolve()->isDefined()) {
             return TurnAdmission::Busy;
         }
 

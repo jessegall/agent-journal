@@ -41,8 +41,7 @@ final readonly class ProjectWorktreeService
      */
     public function checkoutFor(ProjectFolder $folder, string $agentId, string $startCommit): ProjectWorktree
     {
-        $tree = $this->projectWorktreeResolver->ofAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve()->getOrElse(null)
-            ?? ProjectWorktree::create($folder, $agentId);
+        $tree = $this->projectWorktreeResolver->ofAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve()->getOrCall(fn () => ProjectWorktree::create($folder, $agentId));
 
         $tree->assertNotRemoving();
 
@@ -69,7 +68,7 @@ final readonly class ProjectWorktreeService
     {
         $tree = $this->projectWorktreeResolver->all($treeId)->locked()->one()->resolve();
 
-        if ($this->agentSessionResolver->liveOf($tree->agent_id)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($this->agentSessionResolver->liveOf($tree->agent_id)->optional()->resolve()->isDefined()) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
         }
 

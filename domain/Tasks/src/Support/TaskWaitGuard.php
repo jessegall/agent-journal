@@ -65,7 +65,7 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentStarted($dependent->number);
         }
 
-        if ($this->taskWaitResolver->between($dependent->id, $prerequisite->id)->optional()->resolve()->getOrElse(null) !== null) {
+        if ($this->taskWaitResolver->between($dependent->id, $prerequisite->id)->optional()->resolve()->isDefined()) {
             throw TaskWaitRefused::alreadyWaits($dependent->number, $prerequisite->number);
         }
 

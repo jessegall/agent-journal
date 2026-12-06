@@ -122,8 +122,8 @@ final readonly class AgentProjectAssignment
      */
     private function assertUsable(AgentProjectChoiceData $choice): void
     {
-        $folder = $this->projectFolderResolver->destination($choice->projectId)->optional()->resolve()->getOrElse(null)
-            ?? throw ProjectFolderRefused::notReady($choice->projectId);
+        $refusal = ProjectFolderRefused::notReady($choice->projectId);
+        $folder = $this->projectFolderResolver->destination($choice->projectId)->optional()->resolve()->getOrThrow($refusal);
 
         $folder->assertUsableIn($choice->mode);
     }
