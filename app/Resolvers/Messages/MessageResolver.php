@@ -345,8 +345,11 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  JournalBuilder<Message>  $query
      * @return EloquentCollection<int, Message>
      */
-    private static function readUnreadBy(JournalBuilder $query, MessageParticipant $reader, int $limit): EloquentCollection
-    {
+    private static function readUnreadBy(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        int $limit,
+    ): EloquentCollection {
         return $query->unreadBy($reader)->limit($limit)->get();
     }
 }

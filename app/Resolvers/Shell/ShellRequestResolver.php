@@ -65,8 +65,14 @@ class ShellRequestResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>>
      */
-    protected static function scopeOpenFor(ActorReference $actor, string $operation, string $bindingDigest): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->byActor($actor)->forOperation($operation, $bindingDigest)->stillOpen());
+    protected static function scopeOpenFor(
+        ActorReference $actor,
+        string $operation,
+        string $bindingDigest,
+    ): ScopedRecords {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->byActor($actor)
+            ->forOperation($operation, $bindingDigest)
+            ->stillOpen());
     }
 }

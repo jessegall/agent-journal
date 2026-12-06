@@ -38,7 +38,8 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
      */
     public function handle(RestoreShellRuleCommand $command): ProposalReceipt
     {
-        $rule = $this->classificationRuleResolver->withProjectById($command->classificationRuleId)->locked()->one()->resolve();
+        $ruleWithProject = $this->classificationRuleResolver->withProjectById($command->classificationRuleId);
+        $rule = $ruleWithProject->locked()->one()->resolve();
 
         if ($rule->active_revision !== $command->expectedRevision) {
             throw ClassificationRuleRefused::stale($rule->rule_id, $command->expectedRevision, $rule->active_revision);
