@@ -247,13 +247,13 @@ final class ResolverFactory
      */
     private static function delegateWithin(string $delegate, ModelResolverConfiguration $options): ModelResolverDelegate
     {
-        $id = $options->selectedId();
-
-        if ($id->isDefined() && in_array($delegate, self::DELEGATES_BY_ID, true)) {
-            return $delegate::byId($id->get());
+        if (! in_array($delegate, self::DELEGATES_BY_ID, true)) {
+            return $delegate::inScope(self::everyRecord(...));
         }
 
-        return $delegate::inScope(self::everyRecord(...));
+        $id = $options->selectedId();
+
+        return $id->isDefined() ? $delegate::byId($id->get()) : $delegate::inScope(self::everyRecord(...));
     }
 
     /**
