@@ -8,7 +8,7 @@ use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Illuminate\Support\Collection;
@@ -25,7 +25,7 @@ final readonly class RightlyShapedNoteHandler
      * @param  NoteRecordResolver<Collection<int, NoteRecord>>  $everyNote
      */
     public function __construct(
-        #[Locked]
+        #[Lock]
         #[Resolve(Resolve::COLLECTION)]
         private NoteRecordResolver $notes,
         #[Scoped]

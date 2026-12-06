@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CloseTerminalTurnHandler implements CommandHandler
@@ -21,7 +21,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private AgentSessionResolver $session,
 
         #[Resolver]

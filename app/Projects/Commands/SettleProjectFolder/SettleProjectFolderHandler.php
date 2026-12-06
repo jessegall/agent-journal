@@ -7,7 +7,7 @@ namespace App\Projects\Commands\SettleProjectFolder;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {
@@ -18,7 +18,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProjectFolderResolver $folder,
 
     ) {}

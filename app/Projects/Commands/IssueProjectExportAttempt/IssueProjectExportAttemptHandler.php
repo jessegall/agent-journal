@@ -7,7 +7,7 @@ namespace App\Projects\Commands\IssueProjectExportAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 {
@@ -18,7 +18,7 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProjectExportAttemptResolver $attempt,
 
     ) {}

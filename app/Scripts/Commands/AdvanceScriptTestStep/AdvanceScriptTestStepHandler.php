@@ -15,7 +15,7 @@ use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Models\ScriptTestStep;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
@@ -27,7 +27,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private ScriptTestRunResolver $run,
 
         #[Resolver]

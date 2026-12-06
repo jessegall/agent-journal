@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
 use Domain\Sequences\Models\Sequence;
@@ -20,7 +20,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private SequenceResolver $sequence,
 
     ) {}

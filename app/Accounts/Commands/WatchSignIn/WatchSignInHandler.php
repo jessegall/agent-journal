@@ -9,7 +9,7 @@ use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class WatchSignInHandler implements CommandHandler
 {
@@ -20,7 +20,7 @@ final readonly class WatchSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------

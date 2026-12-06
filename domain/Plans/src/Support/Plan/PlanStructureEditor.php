@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
@@ -29,7 +29,7 @@ final readonly class PlanStructureEditor
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private PlanResolver $plan,
 
         #[Resolver]

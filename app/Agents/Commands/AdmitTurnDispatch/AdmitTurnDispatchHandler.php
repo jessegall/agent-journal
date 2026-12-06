@@ -14,7 +14,7 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -34,7 +34,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private TurnDispatchResolver $dispatch,
 
         #[Resolver]

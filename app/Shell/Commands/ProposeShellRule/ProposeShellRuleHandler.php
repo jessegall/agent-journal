@@ -13,7 +13,7 @@ use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Opens the proposal and its first revision in the request's project, and moves the request on once the proposal is
@@ -29,7 +29,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------

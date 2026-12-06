@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent;
 
+use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\IdListPage;
 use App\Support\Resolver\Enums\ReadLock;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The query of a journal model: Laravel's own builder, which locks its records as its model locks them and gives the
@@ -23,11 +26,20 @@ use PhpOption\Option;
 class JournalBuilder extends Builder
 {
     /**
+     * The lock this query reads its records under, none while it locks nothing.
+     *
+     * @var Option<ReadLock>
+     */
+    private Option $readLock;
+
+    /**
      * @param  Closure(JournalBuilder<TModel>): void  $lock
      */
     public function __construct(QueryBuilder $query, private readonly Closure $lock)
     {
         parent::__construct($query);
+
+        $this->readLock = None::create();
     }
 
     /**
@@ -38,6 +50,8 @@ class JournalBuilder extends Builder
      */
     public function locked(ReadLock $mode = ReadLock::Update): static
     {
+        $this->readLock = Some::create($mode);
+
         if ($mode !== ReadLock::Update) {
             return $this->lock($mode->value);
         }
@@ -45,6 +59,24 @@ class JournalBuilder extends Builder
         ($this->lock)($this);
 
         return $this;
+    }
+
+    /**
+     * The records made from the rows, each remembering the lock it was read under, so that what is read through its
+     * relationships is locked the same way.
+     *
+     * @param  array<int, string>|string  $columns
+     * @return array<int, TModel>
+     */
+    public function getModels($columns = ['*']): array
+    {
+        $models = parent::getModels($columns);
+
+        foreach ($this->readLock as $lock) {
+            array_walk($models, static fn (Model $model) => self::rememberLock($model, $lock));
+        }
+
+        return $models;
     }
 
     /**
@@ -115,6 +147,13 @@ class JournalBuilder extends Builder
     public function option(): Option
     {
         return Option::fromValue($this->first());
+    }
+
+    private static function rememberLock(Model $model, ReadLock $lock): void
+    {
+        if ($model instanceof LockingModel) {
+            $model->rememberReadLock($lock);
+        }
     }
 
     /**

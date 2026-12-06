@@ -11,7 +11,7 @@ use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCom
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
@@ -24,7 +24,7 @@ final readonly class IssueSetupCommandLineHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private SetupRunResolver $run,
 
     ) {}

@@ -6,7 +6,7 @@ namespace Domain\Reporting\Commands\FinishUpdateReport;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\AtomicChildren;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
 use Domain\Reporting\Models\ReporterRun;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
@@ -22,7 +22,7 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ReporterRunResolver $run,
 
     ) {}

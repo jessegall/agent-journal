@@ -15,7 +15,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SettleSampleHandler implements CommandHandler
@@ -27,7 +27,7 @@ final readonly class SettleSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShellRequestResolver $request,
 
         #[Resolver]

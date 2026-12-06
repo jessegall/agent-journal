@@ -7,7 +7,7 @@ namespace Domain\Documents\Support;
 use App\Bus\Contracts\CommandTransaction;
 use App\Projects\Dtos\ProjectOwner;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DocumentBodyMissing;
@@ -30,7 +30,7 @@ final readonly class UploadStore
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private TextUploadResolver $upload,
 
         // ----------[ Dependencies ]----------

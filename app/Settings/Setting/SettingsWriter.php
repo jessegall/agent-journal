@@ -23,7 +23,7 @@ use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 use App\Settings\StoredSettingSet;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Storage\SettingsDocument;
 
 /**
@@ -42,7 +42,7 @@ final readonly class SettingsWriter
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private SettingsRecordResolver $record,
 
         // ----------[ Dependencies ]----------

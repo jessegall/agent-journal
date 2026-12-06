@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -482,7 +482,7 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * A resolver's attributes on one line, #[Resolve], #[Bind] and #[Locked], above its declaration; a line
+     * A resolver's attributes on one line, #[Resolve], #[Bind] and #[Lock], above its declaration; a line
      * past the width keeps those and gives every other attribute a line of its own.
      *
      * @return list<string>
@@ -599,7 +599,7 @@ final class ResolverConstructorFormat
         return match ($attribute->name->toString()) {
             Resolve::class => 0,
             Bind::class => 1,
-            Locked::class => 2,
+            Lock::class => 2,
             default => 3,
         };
     }

@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\ApplyPlanGraph;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
@@ -36,7 +36,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
         #[Resolver]

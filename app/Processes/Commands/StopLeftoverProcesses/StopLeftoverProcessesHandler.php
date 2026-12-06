@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class StopLeftoverProcessesHandler implements CommandHandler
 {
@@ -19,7 +19,7 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProcessRunResolver $run,
 
     ) {}

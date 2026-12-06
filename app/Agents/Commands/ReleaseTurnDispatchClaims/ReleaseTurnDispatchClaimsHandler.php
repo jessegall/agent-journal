@@ -8,7 +8,7 @@ use App\Agents\TurnDispatchConfiguration;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
 final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
@@ -20,7 +20,7 @@ final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private TurnDispatchResolver $dispatch,
 
         // ----------[ Dependencies ]----------

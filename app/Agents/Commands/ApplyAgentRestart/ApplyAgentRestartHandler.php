@@ -12,13 +12,14 @@ use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class ApplyAgentRestartHandler implements CommandHandler
 {
@@ -29,7 +30,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -48,12 +49,18 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
     public function handle(ApplyAgentRestartCommand $command): void
     {
         $agent = $this->agent->resolve();
-        $restart = $agent->restarts()->locked()->findOrFail($command->restartId);
+        $restart = $agent->restarts()->findOrFail($command->restartId);
 
-        if (! $restart->stage->isOpen()) {
-            return;
+        if ($restart->stage->isOpen()) {
+            $this->apply($restart);
         }
+    }
 
+    /**
+     * The session follows the agent's projects and the stopped agent is woken; either failing fails the restart.
+     */
+    private function apply(AgentRestart $restart): void
+    {
         $session = AgentSessionResolver::one($restart->session_id)->resolve();
 
         try {
@@ -65,18 +72,26 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         }
 
         if ($restart->turn_id !== null && ! $this->wake($restart)) {
-            $restored = $this->restoreProjects($restart);
-
-            if ($restored) {
-                $this->projects->reconcile($session);
-            }
-
-            $restart->fail(RestartFailure::NotWoken->sentence(), $restored);
+            $this->failUnwoken($restart, $session);
 
             return;
         }
 
         $restart->markApplied();
+    }
+
+    /**
+     * Fails the restart of an agent that could not be woken, its session following the projects put back.
+     */
+    private function failUnwoken(AgentRestart $restart, AgentSession $session): void
+    {
+        $restored = $this->restoreProjects($restart);
+
+        if ($restored) {
+            $this->projects->reconcile($session);
+        }
+
+        $restart->fail(RestartFailure::NotWoken->sentence(), $restored);
     }
 
     private function restoreProjects(AgentRestart $restart): bool

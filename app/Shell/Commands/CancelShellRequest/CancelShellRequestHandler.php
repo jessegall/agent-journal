@@ -9,7 +9,7 @@ use App\Processes\ProcessAdministration;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class CancelShellRequestHandler implements CommandHandler
 {
@@ -20,7 +20,7 @@ final readonly class CancelShellRequestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShellRequestResolver $request,
 
         // ----------[ Dependencies ]----------

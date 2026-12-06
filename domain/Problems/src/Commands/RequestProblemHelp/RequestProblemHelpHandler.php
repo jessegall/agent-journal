@@ -14,7 +14,7 @@ use App\Messages\Models\Message;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
@@ -36,7 +36,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('problem.id'), Locked]
+        #[Bind('problem.id'), Lock]
         private ProblemResolver $problem,
 
         // ----------[ Dependencies ]----------

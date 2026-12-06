@@ -6,7 +6,7 @@ namespace App\Support\Resolver;
 
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -30,7 +30,7 @@ final readonly class ClassScopeDeclaration
      */
     public function optionsFor(ReflectedParameter $parameter, string $target, ResolverContext $context): ModelResolverConfiguration
     {
-        $locked = $parameter->attributes(Locked::class)->first();
+        $locked = $parameter->attributes(Lock::class)->first();
         $options = $locked->map(self::lockedAs(...))->getOrElse(ModelResolverConfiguration::unlocked());
         $declared = $this->scopesFor($parameter, $target, $context->subject());
         $scopes = new ScopeTargetValidator($target)->validate($declared);
@@ -48,15 +48,29 @@ final readonly class ClassScopeDeclaration
      */
     public function scopesFor(ReflectedParameter $parameter, string $target, string $subject): array
     {
-        $parameterScopes = $parameter->attributes(Scoped::class)->first();
         $bound = $parameter->attributes(Bind::class)->first();
-        $scopes = $parameterScopes->isDefined() ? $parameterScopes->get()->scopes() : $this->classScopesFor($target);
+        $scopes = $this->declaredScopesFor($parameter, $target);
 
         if ($bound->isEmpty()) {
             return $scopes;
         }
 
         return [...$scopes, $bound->get()->scopeFor($parameter->name(), $subject)];
+    }
+
+    /**
+     * The parameter's own scopes when it declares them, else those the class declares for the target's model.
+     *
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @return list<Scope | class-string<Scope>>
+     */
+    private function declaredScopesFor(ReflectedParameter $parameter, string $target): array
+    {
+        foreach ($parameter->attributes(Scoped::class)->first() as $scoped) {
+            return $scoped->scopes();
+        }
+
+        return $this->classScopesFor($target);
     }
 
     /**
@@ -78,7 +92,7 @@ final readonly class ClassScopeDeclaration
         return $scopes;
     }
 
-    private static function lockedAs(Locked $locked): ModelResolverConfiguration
+    private static function lockedAs(Lock $locked): ModelResolverConfiguration
     {
         return ModelResolverConfiguration::lockedAs($locked->mode);
     }

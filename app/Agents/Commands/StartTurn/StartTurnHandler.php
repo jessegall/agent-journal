@@ -18,7 +18,7 @@ use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
@@ -37,7 +37,7 @@ final readonly class StartTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('request.sessionId'), Locked]
+        #[Bind('request.sessionId'), Lock]
         private AgentSessionResolver $session,
 
         #[Resolver]

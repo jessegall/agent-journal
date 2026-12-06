@@ -10,7 +10,7 @@ use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use PhpOption\None;
@@ -30,7 +30,7 @@ final readonly class MoveOutputHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProcessRunResolver $run,
 
         #[Resolver]

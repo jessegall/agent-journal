@@ -9,7 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
 use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
@@ -36,7 +36,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ActivityMarkResolver $mark,
 
         #[Resolver]
@@ -45,7 +45,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
         #[Resolver]
         private InboxMemberResolver $member,
 
-        #[Locked]
+        #[Lock]
         private InboxResolver $inbox,
 
     ) {}

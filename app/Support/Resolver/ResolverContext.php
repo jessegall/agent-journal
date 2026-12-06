@@ -67,7 +67,9 @@ final readonly class ResolverContext
      */
     public static function subjectAmong(array $names): string
     {
-        return array_values(array_intersect(self::SUBJECTS, $names))[0] ?? self::SUBJECTS[0];
+        $handed = array_intersect(self::SUBJECTS, $names);
+
+        return array_values($handed)[0] ?? self::SUBJECTS[0];
     }
 
     /**

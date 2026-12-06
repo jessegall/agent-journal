@@ -8,7 +8,7 @@ use App\Agents\Exceptions\StackMissing;
 use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentStackRecordResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
 final readonly class HoldAgentStackHandler implements CommandHandler
@@ -20,7 +20,7 @@ final readonly class HoldAgentStackHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private AgentStackRecordResolver $record,
 
     ) {}

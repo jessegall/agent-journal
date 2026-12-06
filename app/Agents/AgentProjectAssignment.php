@@ -18,7 +18,7 @@ use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -39,10 +39,10 @@ final readonly class AgentProjectAssignment
         #[Resolver]
         private AgentSessionResolver $session,
 
-        #[Locked]
+        #[Lock]
         private AgentResolver $agent,
 
-        #[Locked]
+        #[Lock]
         private ProjectFolderResolver $folder,
 
         #[Resolver]

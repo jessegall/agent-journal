@@ -14,7 +14,7 @@ use App\Inboxes\Models\InboxMemberSet;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
@@ -35,7 +35,7 @@ final readonly class InboxMembershipService
         #[Resolver]
         private InboxMemberSetResolver $set,
 
-        #[Locked]
+        #[Lock]
         private InboxResolver $inbox,
 
         #[Resolver]

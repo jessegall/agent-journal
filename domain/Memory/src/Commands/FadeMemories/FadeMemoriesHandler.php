@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Commands\FadeMemories;
 
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Memory\Commands\Support\MemoryCommandHandler;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resolvers\MemoryResolver;
@@ -18,7 +18,7 @@ final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private MemoryResolver $memory,
 
     ) {}

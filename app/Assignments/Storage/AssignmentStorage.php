@@ -20,7 +20,7 @@ use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Closure;
 use PhpOption\Option;
 
@@ -37,7 +37,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private AssignmentRecordResolver $record,
 
         // ----------[ Dependencies ]----------

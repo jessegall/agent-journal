@@ -11,7 +11,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -28,7 +28,7 @@ final readonly class DisableUserHandler extends AccessCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private UserResolver $user,
 
     ) {}

@@ -6,7 +6,7 @@ namespace App\Support;
 
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
 /**
@@ -26,7 +26,7 @@ final readonly class ReceiptExpiry
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShellReceiptResolver $receipt,
 
     ) {}

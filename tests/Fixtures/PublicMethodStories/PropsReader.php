@@ -37,6 +37,26 @@ final class PropsReader
         return $one + $two + $three + $four + $five + $six + $seven + $eight;
     }
 
+    public function nestedLong(bool $isChild): int
+    {
+        $one = 1;
+
+        if ($isChild) {
+            $two = 2;
+            $three = 3;
+            $four = 4;
+
+            try {
+                $five = 5;
+                $six = 6;
+            } finally {
+                $one = 0;
+            }
+        }
+
+        return $one;
+    }
+
     /**
      * @param  list<string>  $childProperties
      * @return list<string>

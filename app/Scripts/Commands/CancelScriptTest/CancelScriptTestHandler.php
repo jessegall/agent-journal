@@ -9,7 +9,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class CancelScriptTestHandler implements CommandHandler
 {
@@ -20,7 +20,7 @@ final readonly class CancelScriptTestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private ScriptTestRunResolver $run,
 
     ) {}

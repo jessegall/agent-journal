@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Bus\AdvisoryLock;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
@@ -23,7 +23,7 @@ final readonly class TaskGraphLock
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private TaskResolver $task,
 
         // ----------[ Dependencies ]----------

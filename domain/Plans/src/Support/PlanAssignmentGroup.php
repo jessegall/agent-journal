@@ -9,7 +9,7 @@ use App\Assignments\Exceptions\AssignmentGroupTooLarge;
 use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -33,7 +33,7 @@ final readonly class PlanAssignmentGroup
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private PlanResolver $plan,
 
         #[Resolver]

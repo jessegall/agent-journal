@@ -8,7 +8,7 @@ use App\Agents\Concerns\RefusesUnusableSessions;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -25,7 +25,7 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------

@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Scripts\ScriptTemplateResolver;
 use App\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {
@@ -19,7 +19,7 @@ final readonly class RenameScriptTemplateHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('template.id'), Locked]
+        #[Bind('template.id'), Lock]
         private ScriptTemplateResolver $template,
 
     ) {}

@@ -19,7 +19,7 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -37,10 +37,10 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ScriptEditorBindingResolver $binding,
 
-        #[Locked]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

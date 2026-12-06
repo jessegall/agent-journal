@@ -6,14 +6,14 @@ namespace Tests\Fixtures\Resolvers;
 
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * A class given the user resolver under a lock by the container, reading one user by id and one by a scope maker.
  */
 final readonly class LockedUserReader
 {
-    public function __construct(#[Locked] private UserResolver $userResolver) {}
+    public function __construct(#[Lock] private UserResolver $userResolver) {}
 
     public function userWithId(string $id): User
     {

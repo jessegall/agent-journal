@@ -9,7 +9,7 @@ use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class RestartSetupHandler implements CommandHandler
 {
@@ -20,7 +20,7 @@ final readonly class RestartSetupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

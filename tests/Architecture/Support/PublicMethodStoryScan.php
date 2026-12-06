@@ -12,7 +12,13 @@ use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Else_;
+use PhpParser\Node\Stmt\ElseIf_;
+use PhpParser\Node\Stmt\Finally_;
+use PhpParser\Node\Stmt\Nop;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
@@ -30,6 +36,13 @@ final readonly class PublicMethodStoryScan implements FileScan
      * The most statements a public method's story holds.
      */
     public const int MOST_STATEMENTS = 8;
+
+    public const string LONG_METHOD = 'more statements than a story holds: name the steps as private methods';
+
+    /**
+     * The nodes that count as no statement: a clause of another statement, or an empty one.
+     */
+    private const array UNCOUNTED_STATEMENTS = [Nop::class, Catch_::class, Else_::class, ElseIf_::class, Finally_::class];
 
     /**
      * The starts of the names of PHP's array and string functions.
@@ -56,15 +69,13 @@ final readonly class PublicMethodStoryScan implements FileScan
 
     private const string NESTED_CALL = 'an array or string function call inside another: name the inner value as a local or the whole as a private method';
 
-    private const string LONG_METHOD = 'more statements than a story holds: name the steps as private methods';
-
     private const string SPREAD_CALLS = 'a value built from a spread of two calls: name the combined value as a private method';
 
     private const string TERNARY_CALLS = 'a ternary choosing between calls: name the choice as a private method';
 
     public function key(): string
     {
-        return 'public-method-stories-2';
+        return 'public-method-stories-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -91,7 +102,7 @@ final readonly class PublicMethodStoryScan implements FileScan
         $nestedCalls = array_filter($finder->findInstanceOf($statements, FuncCall::class), self::holdsListOrTextCall(...));
         $spreads = array_filter($finder->findInstanceOf($statements, Array_::class), self::spreadsTwoCalls(...));
         $ternaries = array_filter($finder->findInstanceOf($statements, Ternary::class), self::choosesBetweenCalls(...));
-        $longMethods = count($statements) > self::MOST_STATEMENTS ? [$method] : [];
+        $longMethods = self::statementCountOf($method) > self::MOST_STATEMENTS ? [$method] : [];
 
         return [
             ...self::faultsAt($longMethods, $method, self::LONG_METHOD),
@@ -99,6 +110,22 @@ final readonly class PublicMethodStoryScan implements FileScan
             ...self::faultsAt($spreads, $method, self::SPREAD_CALLS),
             ...self::faultsAt($ternaries, $method, self::TERNARY_CALLS),
         ];
+    }
+
+    /**
+     * How many statements the method holds, those inside its blocks and closures too; a catch, an else and a finally
+     * belong to their statement and count as none.
+     */
+    private static function statementCountOf(ClassMethod $method): int
+    {
+        $statements = new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt::class);
+
+        return count(array_filter($statements, self::isCountedStatement(...)));
+    }
+
+    private static function isCountedStatement(Stmt $statement): bool
+    {
+        return array_all(self::UNCOUNTED_STATEMENTS, static fn (string $type) => ! $statement instanceof $type);
     }
 
     /**

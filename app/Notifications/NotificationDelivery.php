@@ -14,7 +14,7 @@ use App\Notifications\Models\NotificationOccurrence;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Records one occurrence and one receipt for each distinct recipient, inside the caller's transaction. A replay of
@@ -30,7 +30,7 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private NotificationScopeResolver $scope,
 
         // ----------[ Dependencies ]----------

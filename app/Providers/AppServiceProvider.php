@@ -21,7 +21,7 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\WorkerHeartbeat;
@@ -71,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(ResolverContextStack::class);
         $this->app->whenHasAttribute(ResolverBase::class, ResolverBase::forParameter(...));
-        $this->app->whenHasAttribute(Locked::class, Locked::forParameter(...));
+        $this->app->whenHasAttribute(Lock::class, Lock::forParameter(...));
     }
 
     /**

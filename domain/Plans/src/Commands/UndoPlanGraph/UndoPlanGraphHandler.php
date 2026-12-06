@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\UndoPlanGraph;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
@@ -31,7 +31,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
         #[Resolver]

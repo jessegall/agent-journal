@@ -14,7 +14,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\None;
@@ -32,13 +32,13 @@ final readonly class RestartAgentHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private AgentRestartResolver $restart,
 
         #[Resolver]
         private SessionTurnResolver $turn,
 
-        #[Locked]
+        #[Lock]
         private AgentResolver $agent,
 
         #[Resolver]

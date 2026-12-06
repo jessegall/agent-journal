@@ -6,7 +6,7 @@ namespace Domain\Documents\Support;
 
 use App\Actors\Contracts\Actor;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\CloseResult;
@@ -39,7 +39,7 @@ final readonly class DraftCloser
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private DocumentResolver $document,
 
         #[Resolver]

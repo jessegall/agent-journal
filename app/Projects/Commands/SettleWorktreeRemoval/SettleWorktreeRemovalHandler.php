@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectWorktree;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
@@ -19,7 +19,7 @@ final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('treeId'), Locked]
+        #[Bind('treeId'), Lock]
         private ProjectWorktreeResolver $worktree,
 
     ) {}
