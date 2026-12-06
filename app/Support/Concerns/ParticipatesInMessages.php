@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support\Concerns;
 
-use App\Actors\ActorReference;
 use App\Actors\Contracts\DefaultInboxHolder;
-use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
-use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -39,13 +36,5 @@ trait ParticipatesInMessages
     public function inboxMemberships(): HasMany
     {
         return $this->hasMany(InboxMember::class, 'actor_id')->where('actor_type', $this->actorType());
-    }
-
-    public function inbox(): Inbox
-    {
-        $identity = ActorReference::of($this);
-
-        return Inbox::query()->forwarding()->attachedTo($identity)->oldestFirst()->first()
-            ?? InboxResolver::byId($this->defaultInboxId())->one()->resolve();
     }
 }

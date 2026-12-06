@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Mcp\Concerns;
 
 use App\Records\LinkAccess;
-use App\Records\Models\Link;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 
@@ -33,11 +32,6 @@ trait Linkable
     public static function identityOf(string $id): RecordIdentity
     {
         return new RecordIdentity(static::linkType(), $id);
-    }
-
-    public function isLinkedTo(Model $other): bool
-    {
-        return Link::query()->between($this, $other)->exists();
     }
 
     public function links(): LinkAccess
