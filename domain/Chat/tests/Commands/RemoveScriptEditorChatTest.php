@@ -38,6 +38,6 @@ final class RemoveScriptEditorChatTest extends TestCase
 
         $binding = ScriptEditorBinding::locked()->findOrFail($first);
         $this->assertNotNull($binding->removed_at);
-        $this->assertFalse(InboxMemberResolver::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id))->resolve());
+        $this->assertFalse(InboxMemberResolver::isAttached($binding->chat_id, ActorReference::forAgent($binding->agent_id))->resolve());
     }
 }

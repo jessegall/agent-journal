@@ -6,7 +6,6 @@ namespace Domain\Chat\Commands\DockProjectedSource;
 
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
@@ -26,7 +25,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private ChatResolver $chat,
 
     ) {}

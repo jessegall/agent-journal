@@ -8,19 +8,23 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\ResolverContext;
+use Domain\Chat\Support\Cards\DockIdentity;
 
 /**
- * Keeps the mark of the source a mark change is about, in the chat that change names.
+ * Keeps the chats that dock the record a fact names.
  */
-final readonly class MarkChangeScope implements Scope
+final readonly class DockedSourceScope implements Scope
 {
     public function predicate(): string
     {
-        return 'ofChange';
+        return 'docking';
     }
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $query->{$this->predicate()}($context->value(new Bind('change')));
+        $type = $context->value(new Bind('recordType'));
+        $id = $context->value(new Bind('recordId'));
+
+        $query->{$this->predicate()}(new DockIdentity($type, $id));
     }
 }

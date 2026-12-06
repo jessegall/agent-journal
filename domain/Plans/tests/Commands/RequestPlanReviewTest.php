@@ -9,6 +9,8 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\States\Contracts\StateBuilder;
 use Closure;
+use Domain\Plans\Commands\AddPhase\AddPhaseCommand;
+use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
 use Domain\Plans\Commands\CancelPlanReview\CancelPlanReviewCommand;
 use Domain\Plans\Commands\EditPlan\EditPlanCommand;
@@ -19,7 +21,6 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
@@ -73,12 +74,17 @@ final class RequestPlanReviewTest extends TestCase
             new CancelPlanCommand($plan->id, $plan->revision, 'Not needed.'),
         )];
 
-        yield 'adding a phase' => [fn (self $test, Plan $plan) => $test->structure()->addPhase($plan, 'Checking')];
+        yield 'adding a phase' => [fn (self $test, Plan $plan) => $test->runCommand(new AddPhaseCommand($plan->id, 'Checking'))];
 
-        yield 'adding a task to a phase' => [fn (self $test, Plan $plan) => $test->structure()->addTasks(
-            $plan->phases()->sole(),
-            [Task::factory()->create()->id],
-        )];
+        yield 'adding a task to a phase' => [function (self $test, Plan $plan): void {
+            $phase = $plan->phases()->sole();
+
+            $test->runCommand(new AddPhaseTasksCommand(
+                $phase->id,
+                $phase->revision,
+                [Task::factory()->create()->id],
+            ));
+        }];
 
         yield 'editing a task of the plan' => [fn (self $test, Plan $plan, Task $task) => $test->runCommand(
             new EditTaskCommand($task->id, $task->revision, brief: self::NEW_BRIEF),
@@ -104,6 +110,9 @@ final class RequestPlanReviewTest extends TestCase
 
         $this->runCommand(new EditTaskCommand($task->id, $task->refresh()->revision, brief: self::NEW_BRIEF));
         $this->assertSame(self::NEW_BRIEF, $task->refresh()->brief);
+
+        $nextReviewId = $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()]))->get();
+        $this->assertSame(2, PlanReviewEdition::query()->whereKey($nextReviewId)->sole()->number);
     }
 
     /**
@@ -174,11 +183,6 @@ final class RequestPlanReviewTest extends TestCase
     public function runCommand(object $command): Option
     {
         return $this->app->make(CommandBus::class)->run($command);
-    }
-
-    public function structure(): PlanStructureEditor
-    {
-        return $this->app->make(PlanStructureEditor::class);
     }
 
     /**

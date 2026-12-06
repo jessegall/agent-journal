@@ -4,27 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\DockRequestCheck;
 
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Chat::class, new PredicateScope('notRemoving'))]
-
 /**
  * Takes the source out of the chat's dock; an entry that is not there, or docks another source, is answered as
  * unavailable.
  */
-final readonly class UndockSourceHandler extends ChatCommandHandler
+final readonly class UndockSourceHandler extends ChatCommandHandler implements RequiresActiveChat
 {
     /**
      * @param  ChatResolver<Chat>  $chat
@@ -33,7 +27,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('inboxId'), Lock, Load('activeMembers')]
+        #[Lock, Load('activeMembers')]
         private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------

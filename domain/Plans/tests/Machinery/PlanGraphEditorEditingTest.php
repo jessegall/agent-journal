@@ -94,7 +94,7 @@ final class PlanGraphEditorEditingTest extends TestCase
                 ->missing("{$graph}.destinations.undo"));
     }
 
-    public function test_undo_puts_the_earlier_waits_back_once(): void
+    public function test_undo_restores_the_original_waits_once(): void
     {
         $this->graphAction('suggest');
         $this->graphAction('apply');

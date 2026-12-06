@@ -69,8 +69,8 @@ final class ProcessMarkTest extends TestCase
         $this->finishRun($run);
 
         $finished = ActivityMark::query()->sole();
-        $this->assertSame(1, DockEntry::query()->where('inbox_id', $chat)->where('dockable_id', $run->id)->count());
-        $this->assertSame(0, DockEntry::query()->where('inbox_id', $other)->count());
+        $this->assertSame(1, DockEntry::query()->where('chat_id', $chat)->where('dockable_id', $run->id)->count());
+        $this->assertSame(0, DockEntry::query()->where('chat_id', $other)->count());
         $this->assertSame(ChatMessageType::Event, $record->type);
         $this->assertSame(1, ChatMessage::query()->where('source_id', $run->id)->count());
         $this->assertSame(1, $running->version);

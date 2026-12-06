@@ -4,25 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateChatMessage;
 
+use App\Actors\ActorReference;
+use App\Records\Contracts\AuthoredModel;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Enums\ChatMessageType;
 
 /**
- * Shows a source in an inbox's chat as the type given, once; only the chat domain's own listeners run it.
+ * Shows a record in an inbox's chat as the type given, once; only the chat domain's own listeners and handlers run
+ * it. It carries the record's author, so its handler reads no record.
  *
  * @extends ChatCommand<string>
  */
 final readonly class CreateChatMessageCommand extends ChatCommand
 {
-    public RecordIdentity $source;
-
     public function __construct(
-        public string $chatId,
-        Identifiable $source,
+        public string $inboxId,
+        public RecordIdentity $source,
+        public ActorReference $author,
         public ChatMessageType $type,
-    ) {
-        $this->source = RecordIdentity::of($source);
+    ) {}
+
+    /**
+     * The command for a record its sender holds.
+     */
+    public static function of(string $inboxId, AuthoredModel&Identifiable $record, ChatMessageType $type): self
+    {
+        return new self($inboxId, RecordIdentity::of($record), $record->author(), $type);
     }
 }

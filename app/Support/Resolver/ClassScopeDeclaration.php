@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -20,9 +21,29 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class ClassScopeDeclaration
 {
     /**
-     * @param  list<Scoped>  $declarations  the class's own, each naming its model
+     * @param  list<Scoped>  $declarations  each naming its model
      */
     public function __construct(private array $declarations) {}
+
+    /**
+     * The scopes that hold for a class: its own, those of each class it extends and those of each interface it
+     * implements, so a scope on a base class or an interface holds for every class under it.
+     *
+     * @param  Reflector<object>  $class
+     */
+    public static function of(Reflector $class): self
+    {
+        $declarations = [];
+
+        foreach ([
+            ...$class->lineage(),
+            ...$class->interfaces(),
+        ] as $type) {
+            array_push($declarations, ...$type->attributes(Scoped::class));
+        }
+
+        return new self($declarations);
+    }
 
     /**
      * What the reader of the parameter carries: its scopes, checked against the target, and its lock.

@@ -19,7 +19,6 @@ use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -88,7 +87,7 @@ final class CancelPlanTest extends TestCase
             [$plan->fresh()?->status, $plan->fresh()?->cancel_reason],
         );
 
-        $taskIds = PhaseTaskResolver::taskIdsForPlan($plan->id)->resolve();
+        $taskIds = $plan->taskIds();
         $task = Task::query()->whereKey($taskIds)->orderBy('number')->pluck('status');
 
         $this->assertSame(

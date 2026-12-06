@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property ProfileKey $profile_key
  * @property string $owner_id
  * @property string $agent_id
- * @property string $inbox_id
+ * @property string $chat_id
  * @property int $generation
  * @property CarbonImmutable $due_at
  * @property CarbonImmutable|null $stopped_at
@@ -60,7 +60,7 @@ final class ScriptEditorBinding extends JournalModel
         $binding->profile_key = $profile;
         $binding->owner_id = $owner->id;
         $binding->agent_id = $agent;
-        $binding->inbox_id = $inbox;
+        $binding->chat_id = $inbox;
         $binding->generation = 0;
         $binding->advanceDeadline($now);
 
@@ -146,7 +146,7 @@ final class ScriptEditorBinding extends JournalModel
 
     public function belongsToInbox(string $inbox): bool
     {
-        return $this->inbox_id === $inbox;
+        return $this->chat_id === $inbox;
     }
 
     // ----------[ Getters ]----------
@@ -230,7 +230,7 @@ final class ScriptEditorBinding extends JournalModel
     #[Scope]
     protected function ofInbox(Builder $query, string $inbox): void
     {
-        $query->where('inbox_id', $inbox);
+        $query->where('chat_id', $inbox);
     }
 
     /**

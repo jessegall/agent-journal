@@ -36,7 +36,7 @@ final class DockRestartTest extends TestCase
 
         $this->journal->asOwner(new DockRestartCommand($restartId));
 
-        $docked = DockEntry::query()->where('inbox_id', $chat)->where('dockable_id', $restartId)->sole();
+        $docked = DockEntry::query()->where('chat_id', $chat)->where('dockable_id', $restartId)->sole();
         $mark = ChatMessage::query()->where('inbox_id', $chat)->where('source_id', $restartId)->sole();
         $this->assertSame(AgentRestart::linkType(), $docked->dockable_type);
         $this->assertSame(ChatMessageType::Event, $mark->type);

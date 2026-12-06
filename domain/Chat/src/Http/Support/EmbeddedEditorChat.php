@@ -49,7 +49,7 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        return new ChatScrollSubject($binding->inbox_id, $binding->id);
+        return new ChatScrollSubject($binding->chat_id, $binding->id);
     }
 
     private function binding(string $record): ScriptEditorBinding|null

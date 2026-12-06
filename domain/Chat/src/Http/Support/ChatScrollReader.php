@@ -288,7 +288,7 @@ final readonly class ChatScrollReader
             return null;
         }
 
-        return new ChatScrollSubject($binding->inbox_id, $binding->id);
+        return new ChatScrollSubject($binding->chat_id, $binding->id);
     }
 
     private function historyPosition(string|null $before): ChatHistoryPosition|null

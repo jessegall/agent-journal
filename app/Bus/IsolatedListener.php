@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\Dtos\ListenerRun;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverContextStack;
+use App\Support\Resolver\ResolverFactory;
 use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Str;
+use PhpOption\Option;
 use Throwable;
 
 /**
@@ -46,6 +53,10 @@ final readonly class IsolatedListener
         $container = Container::getInstance();
 
         try {
+            if ($this->readsThroughResolvers()) {
+                return $this->runWithReaders($container, ...$eventArguments);
+            }
+
             if ($this->listener instanceof AvailableListener || $this->listener instanceof Closure) {
                 return ($this->listener)(...$eventArguments);
             }
@@ -62,6 +73,68 @@ final readonly class IsolatedListener
 
             return null;
         }
+    }
+
+    /**
+     * Whether the listener is a class built with resolvers and run at once: its scopes read the event.
+     */
+    private function readsThroughResolvers(): bool
+    {
+        if ($this->listener instanceof Closure || is_array($this->listener)) {
+            return false;
+        }
+
+        if ($this->listener instanceof AvailableListener && ! $this->listener->isAvailable()) {
+            return false;
+        }
+
+        $type = $this->listenerType();
+
+        return $type->isDefined()
+            && ! $type->get()->implements(ShouldQueue::class)
+            && ResolverFactory::hasReaders($type->get()->name());
+    }
+
+    /**
+     * Builds the listener with its readers in the event's context and runs it there.
+     */
+    private function runWithReaders(Container $container, mixed ...$eventArguments): mixed
+    {
+        $signedIn = $container->make(CurrentActor::class);
+        $context = ResolverContext::signedIn($signedIn, ['event' => $eventArguments[0]]);
+        $contexts = $container->make(ResolverContextStack::class);
+
+        return $contexts->within($context, fn (): mixed => $this->runIn($context, ...$eventArguments));
+    }
+
+    private function runIn(ResolverContext $context, mixed ...$eventArguments): mixed
+    {
+        $owner = ResolverFactory::build($this->listenerType()->get()->name(), $context);
+
+        return $owner->{$this->listenerMethod()}(...$eventArguments);
+    }
+
+    /**
+     * The listener's class, none when its name is no class.
+     *
+     * @return Option<Reflector<object>>
+     */
+    private function listenerType(): Option
+    {
+        $named = Str::before($this->listenerName(), '@');
+
+        return Reflector::find($named);
+    }
+
+    private function listenerMethod(): string
+    {
+        $method = Str::after($this->listenerName(), '@');
+
+        if ($method === $this->listenerName()) {
+            return 'handle';
+        }
+
+        return $method;
     }
 
     /**

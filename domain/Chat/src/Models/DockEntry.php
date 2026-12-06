@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 /**
  * @property string $id
  * @property string|null $project_id
- * @property string $inbox_id
+ * @property string $chat_id
  * @property string $dockable_type
  * @property string $dockable_id
  * @property string $presentation
@@ -84,7 +84,7 @@ final class DockEntry extends JournalModel implements ProjectOwned
     public function remove(): void
     {
         $this->deleteAndAssert();
-        $this->raise(new DockChanged($this->inbox_id));
+        $this->raise(new DockChanged($this->chat_id));
     }
 
     /**
@@ -129,7 +129,7 @@ final class DockEntry extends JournalModel implements ProjectOwned
         ActorReference $assignedBy,
     ): void {
         $this->assignOwner($sourceOwner);
-        $this->inbox_id = $inbox->id;
+        $this->chat_id = $inbox->id;
         $this->dockable_type = $source->type;
         $this->dockable_id = $source->id;
         $this->presentation = $presentation;
@@ -146,7 +146,7 @@ final class DockEntry extends JournalModel implements ProjectOwned
     #[Scope]
     protected function inInbox(Builder $query, Inbox $inbox): void
     {
-        $query->where('inbox_id', $inbox->id);
+        $query->where('chat_id', $inbox->id);
     }
 
     /**

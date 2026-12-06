@@ -9,6 +9,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
 use Illuminate\Support\Collection;
@@ -28,7 +29,6 @@ use PhpOption\Option;
  * @method PlanResolver paginator(RecordPage $page, string ...$ids)
  * @method PlanResolver editableWithId(string $planId)
  * @method ScopedRecordSelection numbered(int $number)
- * @method PlanResolver existsWithId(string $id)
  * @method ScopedRecordSelection startedAmong(list $ids)
  * @method ScopedRecordSelection listedPage(string|null $search, list $states, Option $focused, int $page, int $size)
  * @method PlanResolver countListed(string|null $search, list $states)
@@ -46,6 +46,11 @@ class PlanResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Plan::class;
+    }
+
+    protected static function missing(string $id): PlanMissing
+    {
+        return PlanMissing::withId($id);
     }
 
     /**
@@ -82,24 +87,6 @@ class PlanResolver extends ModelResolver
     protected static function scopeNumbered(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
-    }
-
-    /**
-     * Whether a plan with this id exists.
-     *
-     * @return PlanResolver<bool>
-     */
-    protected static function scopeExistsWithId(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistsWithId($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<Plan>  $query
-     */
-    private static function readExistsWithId(JournalBuilder $query, string $id): bool
-    {
-        return $query->whereKey($id)->exists();
     }
 
     /**

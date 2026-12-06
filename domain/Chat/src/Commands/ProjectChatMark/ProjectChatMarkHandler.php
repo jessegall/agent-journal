@@ -5,25 +5,22 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\ProjectChatMark;
 
 use App\Bus\Attributes\Atomic;
-use App\Inboxes\Models\Inbox;
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
-use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Resolvers\ActivityMarkResolver;
 use Domain\Chat\Resolvers\ChatMessageResolver;
-use Domain\Chat\Resolvers\Scopes\MarkChangeScope;
+use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\MemberScope;
 use Domain\Chat\Resolvers\Scopes\SourceEntryScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
@@ -33,11 +30,9 @@ use PhpOption\Some;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(ActivityMark::class, MarkChangeScope::class)]
-
 #[Scoped(ChatMessage::class, SourceEntryScope::class)]
 
-#[Scoped(Inbox::class, new PredicateScope('notRemoving'))]
+#[Scoped(Chat::class, new MemberScope('change.address.recipient'))]
 
 /**
  * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record
@@ -46,22 +41,18 @@ use PhpOption\Some;
  */
 
 #[Atomic]
-final readonly class ProjectChatMarkHandler extends ChatCommandHandler
+final readonly class ProjectChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
 {
     /**
-     * @param  InboxResolver<Option<Inbox>>  $inbox
-     * @param  ActivityMarkResolver<Option<ActivityMark>>  $mark
+     * @param  ChatResolver<Option<Chat>>  $chat
      * @param  ChatMessageResolver<Option<ChatMessage>>  $message
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('change.address.inbox.id'), Lock, Load('activeMembers')]
-        private InboxResolver $inbox,
-
         #[Optional, Lock]
-        private ActivityMarkResolver $mark,
+        private ChatResolver $chat,
 
         #[Optional]
         private ChatMessageResolver $message,
@@ -69,17 +60,18 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, DockProjectedSourceCommand|ShowProjectedTranscriptSourceCommand, mixed, Option<RecordIdentity>>
+     * @return Generator<int, DockProjectedSourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
      */
     public function handle(ProjectChatMarkCommand $command): Generator
     {
         $change = $command->change;
+        $chat = $this->chat->resolve();
 
-        if (! $this->admits($change)) {
+        if ($chat->isEmpty()) {
             return None::create();
         }
 
-        $mark = $this->mark->resolve()->getOrCall(static fn () => ActivityMark::createForChange($change));
+        $mark = $chat->get()->markOf($change->source)->getOrCall(static fn () => ActivityMark::createForChange($change));
 
         if (! $mark->show($change)) {
             return None::create();
@@ -88,12 +80,17 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
         $shown = RecordIdentity::of($mark);
 
         if (! $change->docksSource() && $mark->wasRecentlyCreated) {
-            yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $shown, ChatMessageType::Event);
+            yield CreateChatMessageCommand::of($change->chatId(), $mark, ChatMessageType::Event);
         }
 
         if ($change->docksSource() && ! $this->refreshes($change)) {
             yield new DockProjectedSourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
-            yield new ShowProjectedTranscriptSourceCommand($change->chatId(), $change->source, ChatMessageType::Event);
+            yield new CreateChatMessageCommand(
+                $change->chatId(),
+                $change->source,
+                $change->origin->actor,
+                ChatMessageType::Event,
+            );
         }
 
         return Some::create($shown);
@@ -112,15 +109,5 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
         }
 
         return $entry->isDefined();
-    }
-
-    /**
-     * Whether the chat the fact named still stands, locked for this write, with its recipient still in it.
-     */
-    private function admits(MarkChange $change): bool
-    {
-        $chat = $this->inbox->resolve();
-
-        return $chat->isDefined() && $chat->get()->hasActiveMember($change->address->recipient);
     }
 }

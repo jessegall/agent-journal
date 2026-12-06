@@ -23,7 +23,6 @@ use App\Support\ProjectCode;
 use App\Support\Types\TypeScriptProviderRegistry;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
-use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
@@ -44,7 +43,6 @@ use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartureService;
 use Domain\Chat\Support\ChatProblemHandoff;
-use Domain\Chat\Support\DockedSourceQuery;
 use Domain\Chat\Support\Docking\ActivityMarkDockableProvider;
 use Domain\Chat\Support\Docking\DestinationGate;
 use Domain\Chat\Support\Docking\DockedActivityMark;
@@ -115,7 +113,6 @@ final class ChatServiceProvider extends ServiceProvider
 
     private function registerDocking(): void
     {
-        $this->app->bind(DockedSourceQueryContract::class, DockedSourceQuery::class);
         $this->app->bind(DockRegistrationContract::class, DockRegistry::class);
         $this->app->bind(DestinationGateContract::class, DestinationGate::class);
         $this->app->bind(CardEncoderContract::class, CardEncoder::class);

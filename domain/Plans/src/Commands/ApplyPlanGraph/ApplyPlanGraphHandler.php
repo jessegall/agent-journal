@@ -7,19 +7,17 @@ namespace Domain\Plans\Commands\ApplyPlanGraph;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Contracts\TaskGraphQuery;
-use Domain\Tasks\Data\TaskGraphSuggestion;
 use Generator;
 
 /**
@@ -36,11 +34,8 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('phaseTasks')]
         private PlanResolver $plan,
-
-        #[Resolver]
-        private PhaseTaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -51,7 +46,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApplyTaskWaitsCommand, int, null>
+     * @return Generator<int, ApplyTaskWaitsCommand, int, void>
      *
      * @throws PlanGraphChangeMissing
      */
@@ -61,12 +56,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         $actorId = $command->actor()->id;
         $suggestion = $this->changes->suggestion($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
 
-        return yield from $this->applySuggestion($plan, $actorId, $suggestion);
-    }
-
-    private function applySuggestion(Plan $plan, string $actorId, TaskGraphSuggestion $suggestion): Generator
-    {
-        $ids = $this->task->taskIdsForPlan($plan->id)->resolve();
+        $ids = $plan->taskIds();
         $now = $this->graphs->graphOf($plan->id, $ids, '', '')->edges;
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);
@@ -79,7 +69,5 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         ));
 
         $this->changes->keepUndo($plan->id, $actorId, new PlanGraphUndo($version, $removed, $added));
-
-        return null;
     }
 }

@@ -47,7 +47,9 @@ use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewRequested;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanReviewRefused;
+use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
+use Domain\Plans\Exceptions\PlanUnfinishedTaskRefusal;
 use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resources\PlanResource;
@@ -59,6 +61,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\Option;
 
@@ -84,6 +88,11 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, Phase> $phases
+ * @property-read Collection<int, PhaseTask> $phaseTasks
+ * @property-read PlanReviewEdition|null $requestedReview
+ * @property-read PlanReviewEdition|null $latestReview
+ * @property-read PlanReviewEdition|null $latestApproval
+ * @property-read PlanReviewEdition|null $currentApproval
  * @property-read int|null $phases_count
  * @property-read mixed $progress
  * @property-read mixed $share_card
@@ -314,6 +323,32 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     // ----------[ Getters ]----------
 
     /**
+     * @return list<string>
+     */
+    public function taskIds(): array
+    {
+        return array_values($this->phaseTasks->map(static fn (PhaseTask $phaseTask) => $phaseTask->task_id)->all());
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public function phaseNumbersByTask(): array
+    {
+        $numbers = $this->phaseTasks()->pluck('phases.number', 'phase_tasks.task_id')->all();
+
+        return array_map(intval(...), $numbers);
+    }
+
+    /**
+     * @return Option<PlanReviewEdition>
+     */
+    public function numberedReview(int $number): Option
+    {
+        return $this->reviewEditions()->numbered($number)->option();
+    }
+
+    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): PlanResource
@@ -425,6 +460,55 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         return $this->hasMany(Phase::class)->orderBy('number');
     }
 
+    /**
+     * @return HasManyThrough<PhaseTask, Phase, $this>
+     */
+    public function phaseTasks(): HasManyThrough
+    {
+        return $this->hasManyThrough(PhaseTask::class, Phase::class)
+            ->orderBy('phases.number')->orderBy('phase_tasks.position')->orderBy('phase_tasks.id');
+    }
+
+    /**
+     * @return HasMany<PlanReviewEdition, $this>
+     */
+    public function reviewEditions(): HasMany
+    {
+        return $this->hasMany(PlanReviewEdition::class);
+    }
+
+    /**
+     * @return HasOne<PlanReviewEdition, $this>
+     */
+    public function requestedReview(): HasOne
+    {
+        return $this->latestReview()->inState(PlanReviewStatus::Requested);
+    }
+
+    /**
+     * @return HasOne<PlanReviewEdition, $this>
+     */
+    public function latestReview(): HasOne
+    {
+        return $this->hasOne(PlanReviewEdition::class)->newestNumberFirst();
+    }
+
+    /**
+     * @return HasOne<PlanReviewEdition, $this>
+     */
+    public function latestApproval(): HasOne
+    {
+        return $this->latestReview()->inState(PlanReviewStatus::Approved);
+    }
+
+    /**
+     * @return HasOne<PlanReviewEdition, $this>
+     */
+    public function currentApproval(): HasOne
+    {
+        return $this->latestApproval()->current();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -456,7 +540,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      *
      * @throws PlanReviewRefused
      */
-    private function assertReviewing(): void
+    public function assertReviewing(): void
     {
         if ($this->status !== PlanStatus::Reviewing) {
             throw PlanReviewRefused::notReviewing($this->number, $this->status->value);
@@ -472,6 +556,38 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     {
         if ($this->status === PlanStatus::Reviewing) {
             throw PlanUnderReview::forPlan($this->number);
+        }
+    }
+
+    public function assertEditableAtRevision(int $expectedRevision): void
+    {
+        $this->assertNotUnderReview();
+
+        if ($this->revision !== $expectedRevision) {
+            throw PlanRevisionChanged::for($this->number, $expectedRevision, $this->revision);
+        }
+    }
+
+    public function assertStartedForFinish(): void
+    {
+        if (! $this->isStarted()) {
+            throw PlanUnfinishedTaskRefusal::notStarted($this->number, $this->status->value);
+        }
+    }
+
+    public function assertTasksFinished(PlanProgress $progress): void
+    {
+        $unfinished = $progress->unfinished();
+
+        if ($unfinished > 0) {
+            throw PlanUnfinishedTaskRefusal::for($this->number, $unfinished);
+        }
+    }
+
+    public function assertAtState(PlanStatus $expected): void
+    {
+        if ($this->status !== $expected) {
+            throw PlanRevisionChanged::inState($this->number, $this->status->value);
         }
     }
 

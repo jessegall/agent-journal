@@ -17,7 +17,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
 final readonly class DockProjectedSourceCommand extends ChatCommand
 {
     public function __construct(
-        public string $chatId,
+        public string $inboxId,
         public DockIdentity $source,
         public ActorReference $assignedBy,
     ) {}

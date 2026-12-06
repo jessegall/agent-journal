@@ -10,10 +10,12 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
+use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Resources\ChatMessageResource;
@@ -69,19 +71,14 @@ final class ChatMessage extends JournalModel implements RootModel
      *
      * @param  Option<self>  $latest
      */
-    public static function create(
-        string $inboxId,
-        AuthoredModel $source,
-        ChatMessageType $type,
-        CarbonImmutable $at,
-        Option $latest,
-    ): self {
+    public static function create(CreateChatMessageCommand $shown, CarbonImmutable $at, Option $latest): self
+    {
         $entry = new self();
-        $entry->setSource($inboxId, $source, $type);
-        $entry->setGroup($latest, $source->author(), $at);
+        $entry->setSource($shown->inboxId, $shown->source, $shown->type);
+        $entry->setGroup($latest, $shown->author, $at);
         $entry->saveAndAssert();
 
-        $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
+        $entry->raise(new ChatMessageChanged($shown->inboxId, $entry->id));
 
         return $entry;
     }
@@ -156,11 +153,11 @@ final class ChatMessage extends JournalModel implements RootModel
 
     // ----------[ Internals ]----------
 
-    private function setSource(string $inboxId, AuthoredModel $source, ChatMessageType $type): void
+    private function setSource(string $inboxId, RecordIdentity $source, ChatMessageType $type): void
     {
         $this->inbox_id = $inboxId;
-        $this->source_type = $source->getMorphClass();
-        $this->source_id = $source->getKey();
+        $this->source_type = $source->type;
+        $this->source_id = $source->id;
         $this->type = $type;
     }
 

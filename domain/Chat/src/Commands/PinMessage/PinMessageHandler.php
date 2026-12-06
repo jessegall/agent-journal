@@ -4,36 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PinMessage;
 
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\AuthenticatedActor;
+use App\Support\Resolver\Attributes\Load;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\MessagePin;
-use Domain\Chat\Repositories\Support\MessagePinReader;
-use Domain\Chat\Resolvers\MessagePinResolver;
-use Domain\Chat\Resolvers\Scopes\MessageScope;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Exceptions\MessageMissing;
-use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(MessagePin::class, [AuthenticatedActor::class, new MessageScope()])]
-
+/**
+ * Pins a message of the chat for the caller; a message the caller already pinned stays as it is.
+ */
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
     /**
-     * @param  MessagePinResolver<Option<MessagePin>>  $pin
+     * @param  ChatResolver<Chat>  $chat
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
-        private MessagePinResolver $pin,
-
-        // ----------[ Dependencies ]----------
-
-        private MessagePinReader $pinnable,
+        #[Load('activeMembers')]
+        private ChatResolver $chat,
 
     ) {}
 
@@ -42,13 +33,12 @@ final readonly class PinMessageHandler extends ChatCommandHandler
      */
     public function handle(PinMessageCommand $command): void
     {
-        $this->pinnable->requireIn($command->inboxId, $command->messageId);
-
-        $owner = $command->actor();
-        $pinned = $this->pin->resolve();
+        $chat = $this->chat->resolve();
+        $chat->assertHasMessage($command->messageId, $command->actor());
+        $pinned = $chat->pinOf($command->actor(), $command->messageId);
 
         if ($pinned->isEmpty()) {
-            MessagePin::create($owner, $command->inboxId, $command->messageId);
+            MessagePin::create($command->actor(), $chat->id, $command->messageId);
         }
     }
 }

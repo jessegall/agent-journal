@@ -6,13 +6,10 @@ namespace Domain\Plans\Commands\CancelPlanReview;
 
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
-use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 
 final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 {
@@ -26,9 +23,6 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
         #[Bind, Lock]
         private PlanResolver $plan,
 
-        #[Resolver]
-        private PlanReviewEditionResolver $edition,
-
     ) {}
 
     /**
@@ -39,14 +33,10 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
     public function handle(CancelPlanReviewCommand $command): void
     {
         $plan = $this->plan->resolve();
-        $requested = $this->edition->requestedFor($plan->id)->optional()->resolve();
-        $notReviewing = PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
+        $plan->assertReviewing();
 
-        if ($plan->status !== PlanStatus::Reviewing) {
-            throw $notReviewing;
-        }
-
-        $edition = $requested->getOrThrow($notReviewing);
+        $edition = $plan->requestedReview()->option()
+            ->getOrThrow(PlanReviewRefused::notReviewing($plan->number, $plan->status->value));
 
         $edition->cancelEdition($command->actor());
         $plan->cancelReview($edition->id);

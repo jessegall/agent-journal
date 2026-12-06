@@ -8,12 +8,10 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Resolvers\MessagePinResolver;
-use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,9 +23,6 @@ final readonly class MessagePinReader
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private MessagePinResolver $pin,
@@ -55,7 +50,7 @@ final readonly class MessagePinReader
         foreach ($pins as $pin) {
             $message = $messages[$pin->message_id] ?? null;
 
-            if ($message !== null && $message->inbox_id === $pin->inbox_id) {
+            if ($message !== null && $message->inbox_id === $pin->chat_id) {
                 $views[] = ShownMessage::of($message);
             }
         }
@@ -75,20 +70,5 @@ final readonly class MessagePinReader
         $pinnedMessages = $this->message->inInboxesForAmong($actor, $ids)->many()->resolve();
 
         return $pinnedMessages->keyBy('id');
-    }
-
-    /**
-     * @throws MessageMissing
-     */
-    public function requireIn(string $inboxId, string $messageId): ShownMessage
-    {
-        $found = $this->message->inInboxWithId($inboxId, $messageId)->optional()->resolve();
-        $isAttached = $this->member->isAttached($inboxId, $this->actors->actor())->resolve();
-
-        if ($found->isEmpty() || ! $isAttached) {
-            throw MessageMissing::forId($messageId);
-        }
-
-        return ShownMessage::of($found->get());
     }
 }

@@ -43,7 +43,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
 
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Plan::linkType() && $this->plan->existsWithId($record->id)->resolve();
+        return $record->type === Plan::linkType() && PlanResolver::option($record->id)->exists();
     }
 
     /**
@@ -51,7 +51,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $plan = $this->plan->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $plan = PlanResolver::option($record->id)->resolve()->getOrThrow(RecordUnavailable::forActor($record));
 
         return $plan->projectOwner();
     }
@@ -113,7 +113,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
             throw RecordUnavailable::forActor($record);
         }
 
-        $plan = $this->plan->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $plan = PlanResolver::option($record->id)->resolve()->getOrThrow(RecordUnavailable::forActor($record));
         $budget->chargeMetadata($plan->title);
 
         return $plan;
@@ -127,7 +127,6 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         $ids = array_values($planIds);
 
         $plans = $this->plan->amongWithColumns($ids, self::SUMMARY_COLUMNS)->many()->resolve();
-        $cards = $plans->map(fn (Plan $plan) => $plan->share_card)->all();
 
         return [...$plans->map(fn (Plan $plan) => $plan->share_card)];
     }

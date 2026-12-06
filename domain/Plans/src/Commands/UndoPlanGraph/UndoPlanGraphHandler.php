@@ -6,12 +6,11 @@ namespace Domain\Plans\Commands\UndoPlanGraph;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
@@ -31,11 +30,8 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('phaseTasks')]
         private PlanResolver $plan,
-
-        #[Resolver]
-        private PhaseTaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -44,7 +40,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApplyTaskWaitsCommand, int, null>
+     * @return Generator<int, ApplyTaskWaitsCommand, mixed, void>
      *
      * @throws PlanGraphChangeMissing
      */
@@ -54,7 +50,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
         $actorId = $command->actor()->id;
         $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
 
-        $taskIds = $this->task->taskIdsForPlan($plan->id)->resolve();
+        $taskIds = $plan->taskIds();
 
         yield new ApplyTaskWaitsCommand(
             $taskIds,
@@ -64,7 +60,5 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
         );
 
         $this->changes->forgetUndo($plan->id, $actorId);
-
-        return null;
     }
 }
