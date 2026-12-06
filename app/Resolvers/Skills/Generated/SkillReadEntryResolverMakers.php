@@ -127,11 +127,14 @@ trait SkillReadEntryResolverMakers
     }
 
     /**
-     * The read is given the SkillReadEntry records the caller may read.
+     * A resolver of SkillReadEntry records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SkillReadEntry>): T  $read
+     * @param  Closure(JournalBuilder<SkillReadEntry>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SkillReadEntry>
@@ -157,19 +160,21 @@ trait SkillReadEntryResolverMakers
      */
     protected static function makeRecord(Closure $read): SkillReadEntryResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillReadEntryResolver<SkillReadEntry>
              *
              * @implements RecordResolver<SkillReadEntry>
              */
-            class($read) extends SkillReadEntryResolver implements RecordResolver
+            class extends SkillReadEntryResolver implements RecordResolver
             {
                 final public function resolve(): SkillReadEntry
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SkillReadEntryResolverMakers
      */
     protected static function makeOption(Closure $read): SkillReadEntryResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillReadEntryResolver<Option<SkillReadEntry>>
              *
              * @implements OptionResolver<SkillReadEntry>
              */
-            class($read) extends SkillReadEntryResolver implements OptionResolver
+            class extends SkillReadEntryResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SkillReadEntryResolverMakers
      */
     protected static function makeCollection(Closure $read): SkillReadEntryResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillReadEntryResolver<Collection<int, SkillReadEntry>>
              *
              * @implements CollectionResolver<SkillReadEntry>
              */
-            class($read) extends SkillReadEntryResolver implements CollectionResolver
+            class extends SkillReadEntryResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SkillReadEntryResolverMakers
      */
     protected static function makePaginator(Closure $read): SkillReadEntryResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillReadEntryResolver<LengthAwarePaginator<int, SkillReadEntry>>
              *
              * @implements PaginatorResolver<SkillReadEntry>
              */
-            class($read) extends SkillReadEntryResolver implements PaginatorResolver
+            class extends SkillReadEntryResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SkillReadEntryResolverMakers
     {
         $query = $this->readQuery(SkillReadEntry::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

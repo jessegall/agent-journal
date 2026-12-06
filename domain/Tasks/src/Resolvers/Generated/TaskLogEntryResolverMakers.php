@@ -127,11 +127,14 @@ trait TaskLogEntryResolverMakers
     }
 
     /**
-     * The read is given the TaskLogEntry records the caller may read.
+     * A resolver of TaskLogEntry records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<TaskLogEntry>): T  $read
+     * @param  Closure(JournalBuilder<TaskLogEntry>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<TaskLogEntry>
@@ -157,19 +160,21 @@ trait TaskLogEntryResolverMakers
      */
     protected static function makeRecord(Closure $read): TaskLogEntryResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskLogEntryResolver<TaskLogEntry>
              *
              * @implements RecordResolver<TaskLogEntry>
              */
-            class($read) extends TaskLogEntryResolver implements RecordResolver
+            class extends TaskLogEntryResolver implements RecordResolver
             {
                 final public function resolve(): TaskLogEntry
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TaskLogEntryResolverMakers
      */
     protected static function makeOption(Closure $read): TaskLogEntryResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskLogEntryResolver<Option<TaskLogEntry>>
              *
              * @implements OptionResolver<TaskLogEntry>
              */
-            class($read) extends TaskLogEntryResolver implements OptionResolver
+            class extends TaskLogEntryResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TaskLogEntryResolverMakers
      */
     protected static function makeCollection(Closure $read): TaskLogEntryResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskLogEntryResolver<Collection<int, TaskLogEntry>>
              *
              * @implements CollectionResolver<TaskLogEntry>
              */
-            class($read) extends TaskLogEntryResolver implements CollectionResolver
+            class extends TaskLogEntryResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TaskLogEntryResolverMakers
      */
     protected static function makePaginator(Closure $read): TaskLogEntryResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>>
              *
              * @implements PaginatorResolver<TaskLogEntry>
              */
-            class($read) extends TaskLogEntryResolver implements PaginatorResolver
+            class extends TaskLogEntryResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TaskLogEntryResolverMakers
     {
         $query = $this->readQuery(TaskLogEntry::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

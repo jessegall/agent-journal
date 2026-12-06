@@ -127,11 +127,14 @@ trait ShareMemberResolverMakers
     }
 
     /**
-     * The read is given the ShareMember records the caller may read.
+     * A resolver of ShareMember records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ShareMember>): T  $read
+     * @param  Closure(JournalBuilder<ShareMember>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ShareMember>
@@ -157,19 +160,21 @@ trait ShareMemberResolverMakers
      */
     protected static function makeRecord(Closure $read): ShareMemberResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareMemberResolver<ShareMember>
              *
              * @implements RecordResolver<ShareMember>
              */
-            class($read) extends ShareMemberResolver implements RecordResolver
+            class extends ShareMemberResolver implements RecordResolver
             {
                 final public function resolve(): ShareMember
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ShareMemberResolverMakers
      */
     protected static function makeOption(Closure $read): ShareMemberResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareMemberResolver<Option<ShareMember>>
              *
              * @implements OptionResolver<ShareMember>
              */
-            class($read) extends ShareMemberResolver implements OptionResolver
+            class extends ShareMemberResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ShareMemberResolverMakers
      */
     protected static function makeCollection(Closure $read): ShareMemberResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareMemberResolver<Collection<int, ShareMember>>
              *
              * @implements CollectionResolver<ShareMember>
              */
-            class($read) extends ShareMemberResolver implements CollectionResolver
+            class extends ShareMemberResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ShareMemberResolverMakers
      */
     protected static function makePaginator(Closure $read): ShareMemberResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareMemberResolver<LengthAwarePaginator<int, ShareMember>>
              *
              * @implements PaginatorResolver<ShareMember>
              */
-            class($read) extends ShareMemberResolver implements PaginatorResolver
+            class extends ShareMemberResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ShareMemberResolverMakers
     {
         $query = $this->readQuery(ShareMember::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

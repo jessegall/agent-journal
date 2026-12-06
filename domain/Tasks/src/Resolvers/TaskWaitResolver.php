@@ -105,7 +105,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePrerequisiteIdsFor(array $dependentIds, int $limit): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readPrerequisiteIdsFor($query, $dependentIds, $limit),
         );
     }
@@ -136,7 +136,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeDependentIdsAmong(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readDependentIdsAmong($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readDependentIdsAmong($query, $ids));
     }
 
     /**
@@ -164,7 +164,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeWithin(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readWithin($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readWithin($query, $ids));
     }
 
     /**

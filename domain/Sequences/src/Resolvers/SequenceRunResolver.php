@@ -85,7 +85,7 @@ class SequenceRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLockedById(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readLockedById($query, $id));
     }
 
     /**

@@ -60,7 +60,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePublished(int|string $reference): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
+        return self::reading(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
     }
 
     /**
@@ -88,7 +88,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNumberFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
     }
 
     /**
@@ -110,7 +110,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForReferenceWithCurrentRevision(int|string $number): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForReferenceWithCurrentRevision($query, $number));
+        return self::reading(static fn (JournalBuilder $query) => self::readForReferenceWithCurrentRevision($query, $number));
     }
 
     /**
@@ -136,7 +136,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsSharedPublished(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
     }
 
     /**

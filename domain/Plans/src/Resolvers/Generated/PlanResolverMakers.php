@@ -127,11 +127,14 @@ trait PlanResolverMakers
     }
 
     /**
-     * The read is given the Plan records the caller may read.
+     * A resolver of Plan records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Plan>): T  $read
+     * @param  Closure(JournalBuilder<Plan>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Plan>
@@ -157,19 +160,21 @@ trait PlanResolverMakers
      */
     protected static function makeRecord(Closure $read): PlanResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanResolver<Plan>
              *
              * @implements RecordResolver<Plan>
              */
-            class($read) extends PlanResolver implements RecordResolver
+            class extends PlanResolver implements RecordResolver
             {
                 final public function resolve(): Plan
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait PlanResolverMakers
      */
     protected static function makeOption(Closure $read): PlanResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanResolver<Option<Plan>>
              *
              * @implements OptionResolver<Plan>
              */
-            class($read) extends PlanResolver implements OptionResolver
+            class extends PlanResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait PlanResolverMakers
      */
     protected static function makeCollection(Closure $read): PlanResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanResolver<Collection<int, Plan>>
              *
              * @implements CollectionResolver<Plan>
              */
-            class($read) extends PlanResolver implements CollectionResolver
+            class extends PlanResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait PlanResolverMakers
      */
     protected static function makePaginator(Closure $read): PlanResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanResolver<LengthAwarePaginator<int, Plan>>
              *
              * @implements PaginatorResolver<Plan>
              */
-            class($read) extends PlanResolver implements PaginatorResolver
+            class extends PlanResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait PlanResolverMakers
     {
         $query = $this->readQuery(Plan::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

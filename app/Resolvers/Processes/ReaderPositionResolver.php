@@ -54,7 +54,7 @@ class ReaderPositionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForPurpose(SegmentRun $segment, ReaderRevision $revision, PositionPurpose $purpose): self
     {
-        return new self(static fn (JournalBuilder $query) => $query->forPurpose($segment, $revision, $purpose)->sole());
+        return self::reading(static fn (JournalBuilder $query) => $query->forPurpose($segment, $revision, $purpose)->sole());
     }
 
     /**

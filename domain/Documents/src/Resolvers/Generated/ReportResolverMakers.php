@@ -127,11 +127,14 @@ trait ReportResolverMakers
     }
 
     /**
-     * The read is given the Report records the caller may read.
+     * A resolver of Report records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Report>): T  $read
+     * @param  Closure(JournalBuilder<Report>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Report>
@@ -157,19 +160,21 @@ trait ReportResolverMakers
      */
     protected static function makeRecord(Closure $read): ReportResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReportResolver<Report>
              *
              * @implements RecordResolver<Report>
              */
-            class($read) extends ReportResolver implements RecordResolver
+            class extends ReportResolver implements RecordResolver
             {
                 final public function resolve(): Report
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ReportResolverMakers
      */
     protected static function makeOption(Closure $read): ReportResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReportResolver<Option<Report>>
              *
              * @implements OptionResolver<Report>
              */
-            class($read) extends ReportResolver implements OptionResolver
+            class extends ReportResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ReportResolverMakers
      */
     protected static function makeCollection(Closure $read): ReportResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReportResolver<Collection<int, Report>>
              *
              * @implements CollectionResolver<Report>
              */
-            class($read) extends ReportResolver implements CollectionResolver
+            class extends ReportResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ReportResolverMakers
      */
     protected static function makePaginator(Closure $read): ReportResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReportResolver<LengthAwarePaginator<int, Report>>
              *
              * @implements PaginatorResolver<Report>
              */
-            class($read) extends ReportResolver implements PaginatorResolver
+            class extends ReportResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ReportResolverMakers
     {
         $query = $this->readQuery(Report::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

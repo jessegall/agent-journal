@@ -86,7 +86,7 @@ class DocumentDraftResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsBeingEdited(string $documentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsBeingEdited($query, $documentId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsBeingEdited($query, $documentId));
     }
 
     /**

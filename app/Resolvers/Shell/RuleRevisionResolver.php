@@ -54,7 +54,7 @@ class RuleRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextRevisionFor(Project $project, ShellRule $rule): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextRevisionFor($query, $project, $rule));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextRevisionFor($query, $project, $rule));
     }
 
     /**

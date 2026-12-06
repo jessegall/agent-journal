@@ -52,7 +52,7 @@ class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForAnyoneWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForAnyoneWithId($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readForAnyoneWithId($query, $id));
     }
 
     /**

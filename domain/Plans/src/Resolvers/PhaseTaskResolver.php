@@ -57,7 +57,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePhaseNumbersInPlan(string $planId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPhaseNumbersInPlan($query, $planId));
+        return self::reading(static fn (JournalBuilder $query) => self::readPhaseNumbersInPlan($query, $planId));
     }
 
     /**
@@ -79,7 +79,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTaskIdsByPhase(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsByPhase($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readTaskIdsByPhase($query, $ids));
     }
 
     /**
@@ -111,7 +111,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePageFor(string $phaseId, int $afterPosition, int $limit): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readPageFor($query, $phaseId, $afterPosition, $limit),
         );
     }
@@ -135,7 +135,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountInPhase(string $phaseId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountInPhase($query, $phaseId));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountInPhase($query, $phaseId));
     }
 
     /**
@@ -165,7 +165,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTaskIdsForPhases(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsForPhases($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readTaskIdsForPhases($query, $ids));
     }
 
     /**
@@ -187,7 +187,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTaskIdsForPlan(string $planId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsForPlan($query, $planId));
+        return self::reading(static fn (JournalBuilder $query) => self::readTaskIdsForPlan($query, $planId));
     }
 
     /**
@@ -208,7 +208,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTaskIdsForPhase(string $phaseId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTaskIdsForPhase($query, $phaseId));
+        return self::reading(static fn (JournalBuilder $query) => self::readTaskIdsForPhase($query, $phaseId));
     }
 
     /**

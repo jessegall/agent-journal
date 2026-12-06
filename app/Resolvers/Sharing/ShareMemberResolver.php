@@ -67,7 +67,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeApprovedLinkIdsFor(Share $share): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readApprovedLinkIdsFor($query, $share));
+        return self::reading(static fn (JournalBuilder $query) => self::readApprovedLinkIdsFor($query, $share));
     }
 
     /**
@@ -90,7 +90,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsApprovedInLiveShare(RecordIdentity $record): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsApprovedInLiveShare($query, $record));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsApprovedInLiveShare($query, $record));
     }
 
     /**
@@ -119,7 +119,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readIsApprovedOverLiveLink($query, $share, $source, $target),
         );
     }
@@ -151,7 +151,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeApprovedTargetsFrom(Share $share, RecordIdentity $source): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readApprovedTargetsFrom($query, $share, $source));
+        return self::reading(static fn (JournalBuilder $query) => self::readApprovedTargetsFrom($query, $share, $source));
     }
 
     /**

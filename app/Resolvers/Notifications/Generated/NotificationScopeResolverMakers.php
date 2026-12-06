@@ -127,11 +127,14 @@ trait NotificationScopeResolverMakers
     }
 
     /**
-     * The read is given the NotificationScope records the caller may read.
+     * A resolver of NotificationScope records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<NotificationScope>): T  $read
+     * @param  Closure(JournalBuilder<NotificationScope>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<NotificationScope>
@@ -157,19 +160,21 @@ trait NotificationScopeResolverMakers
      */
     protected static function makeRecord(Closure $read): NotificationScopeResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationScopeResolver<NotificationScope>
              *
              * @implements RecordResolver<NotificationScope>
              */
-            class($read) extends NotificationScopeResolver implements RecordResolver
+            class extends NotificationScopeResolver implements RecordResolver
             {
                 final public function resolve(): NotificationScope
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait NotificationScopeResolverMakers
      */
     protected static function makeOption(Closure $read): NotificationScopeResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationScopeResolver<Option<NotificationScope>>
              *
              * @implements OptionResolver<NotificationScope>
              */
-            class($read) extends NotificationScopeResolver implements OptionResolver
+            class extends NotificationScopeResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait NotificationScopeResolverMakers
      */
     protected static function makeCollection(Closure $read): NotificationScopeResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationScopeResolver<Collection<int, NotificationScope>>
              *
              * @implements CollectionResolver<NotificationScope>
              */
-            class($read) extends NotificationScopeResolver implements CollectionResolver
+            class extends NotificationScopeResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait NotificationScopeResolverMakers
      */
     protected static function makePaginator(Closure $read): NotificationScopeResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>>
              *
              * @implements PaginatorResolver<NotificationScope>
              */
-            class($read) extends NotificationScopeResolver implements PaginatorResolver
+            class extends NotificationScopeResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait NotificationScopeResolverMakers
     {
         $query = $this->readQuery(NotificationScope::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

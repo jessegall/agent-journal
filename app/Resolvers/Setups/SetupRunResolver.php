@@ -50,7 +50,7 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOwnedWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOwnedWithId($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readOwnedWithId($query, $id));
     }
 
     /**
@@ -68,7 +68,7 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeSetupKeysForOwner(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSetupKeysForOwner($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readSetupKeysForOwner($query));
     }
 
     /**
@@ -87,7 +87,7 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenRunIdsForOwner(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenRunIdsForOwner($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenRunIdsForOwner($query));
     }
 
     /**

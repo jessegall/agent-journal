@@ -127,11 +127,14 @@ trait UserPresenceResolverMakers
     }
 
     /**
-     * The read is given the UserPresence records the caller may read.
+     * A resolver of UserPresence records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<UserPresence>): T  $read
+     * @param  Closure(JournalBuilder<UserPresence>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<UserPresence>
@@ -157,19 +160,21 @@ trait UserPresenceResolverMakers
      */
     protected static function makeRecord(Closure $read): UserPresenceResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserPresenceResolver<UserPresence>
              *
              * @implements RecordResolver<UserPresence>
              */
-            class($read) extends UserPresenceResolver implements RecordResolver
+            class extends UserPresenceResolver implements RecordResolver
             {
                 final public function resolve(): UserPresence
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait UserPresenceResolverMakers
      */
     protected static function makeOption(Closure $read): UserPresenceResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserPresenceResolver<Option<UserPresence>>
              *
              * @implements OptionResolver<UserPresence>
              */
-            class($read) extends UserPresenceResolver implements OptionResolver
+            class extends UserPresenceResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait UserPresenceResolverMakers
      */
     protected static function makeCollection(Closure $read): UserPresenceResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserPresenceResolver<Collection<int, UserPresence>>
              *
              * @implements CollectionResolver<UserPresence>
              */
-            class($read) extends UserPresenceResolver implements CollectionResolver
+            class extends UserPresenceResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait UserPresenceResolverMakers
      */
     protected static function makePaginator(Closure $read): UserPresenceResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserPresenceResolver<LengthAwarePaginator<int, UserPresence>>
              *
              * @implements PaginatorResolver<UserPresence>
              */
-            class($read) extends UserPresenceResolver implements PaginatorResolver
+            class extends UserPresenceResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait UserPresenceResolverMakers
     {
         $query = $this->readQuery(UserPresence::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

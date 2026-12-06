@@ -134,7 +134,7 @@ class NotificationReceiptResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeVisibleWithTargetIn(string $scopeId, string $targetKey, Builder $ids, int $limit): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readVisibleWithTargetIn($query, $scopeId, $targetKey, $ids, $limit),
         );
     }
@@ -169,7 +169,7 @@ class NotificationReceiptResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeAmongWithOccurrences(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAmongWithOccurrences($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readAmongWithOccurrences($query, $ids));
     }
 
     /**

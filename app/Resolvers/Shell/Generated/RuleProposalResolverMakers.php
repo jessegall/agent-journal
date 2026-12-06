@@ -127,11 +127,14 @@ trait RuleProposalResolverMakers
     }
 
     /**
-     * The read is given the RuleProposal records the caller may read.
+     * A resolver of RuleProposal records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<RuleProposal>): T  $read
+     * @param  Closure(JournalBuilder<RuleProposal>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<RuleProposal>
@@ -157,19 +160,21 @@ trait RuleProposalResolverMakers
      */
     protected static function makeRecord(Closure $read): RuleProposalResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RuleProposalResolver<RuleProposal>
              *
              * @implements RecordResolver<RuleProposal>
              */
-            class($read) extends RuleProposalResolver implements RecordResolver
+            class extends RuleProposalResolver implements RecordResolver
             {
                 final public function resolve(): RuleProposal
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait RuleProposalResolverMakers
      */
     protected static function makeOption(Closure $read): RuleProposalResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RuleProposalResolver<Option<RuleProposal>>
              *
              * @implements OptionResolver<RuleProposal>
              */
-            class($read) extends RuleProposalResolver implements OptionResolver
+            class extends RuleProposalResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait RuleProposalResolverMakers
      */
     protected static function makeCollection(Closure $read): RuleProposalResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RuleProposalResolver<Collection<int, RuleProposal>>
              *
              * @implements CollectionResolver<RuleProposal>
              */
-            class($read) extends RuleProposalResolver implements CollectionResolver
+            class extends RuleProposalResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait RuleProposalResolverMakers
      */
     protected static function makePaginator(Closure $read): RuleProposalResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>>
              *
              * @implements PaginatorResolver<RuleProposal>
              */
-            class($read) extends RuleProposalResolver implements PaginatorResolver
+            class extends RuleProposalResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait RuleProposalResolverMakers
     {
         $query = $this->readQuery(RuleProposal::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

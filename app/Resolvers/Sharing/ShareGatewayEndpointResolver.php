@@ -107,7 +107,7 @@ class ShareGatewayEndpointResolver extends ModelResolver implements SubjectResol
      */
     protected static function scopeHasAnyRunningFor(ShareGatewayConfiguration $configuration): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyRunningFor($query, $configuration));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyRunningFor($query, $configuration));
     }
 
     /**
@@ -125,7 +125,7 @@ class ShareGatewayEndpointResolver extends ModelResolver implements SubjectResol
      */
     protected static function scopeNextVersionFor(ShareGatewayConfiguration $configuration): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextVersionFor($query, $configuration));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextVersionFor($query, $configuration));
     }
 
     /**

@@ -127,11 +127,14 @@ trait TurnDispatchResolverMakers
     }
 
     /**
-     * The read is given the TurnDispatch records the caller may read.
+     * A resolver of TurnDispatch records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<TurnDispatch>): T  $read
+     * @param  Closure(JournalBuilder<TurnDispatch>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<TurnDispatch>
@@ -157,19 +160,21 @@ trait TurnDispatchResolverMakers
      */
     protected static function makeRecord(Closure $read): TurnDispatchResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnDispatchResolver<TurnDispatch>
              *
              * @implements RecordResolver<TurnDispatch>
              */
-            class($read) extends TurnDispatchResolver implements RecordResolver
+            class extends TurnDispatchResolver implements RecordResolver
             {
                 final public function resolve(): TurnDispatch
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TurnDispatchResolverMakers
      */
     protected static function makeOption(Closure $read): TurnDispatchResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnDispatchResolver<Option<TurnDispatch>>
              *
              * @implements OptionResolver<TurnDispatch>
              */
-            class($read) extends TurnDispatchResolver implements OptionResolver
+            class extends TurnDispatchResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TurnDispatchResolverMakers
      */
     protected static function makeCollection(Closure $read): TurnDispatchResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnDispatchResolver<Collection<int, TurnDispatch>>
              *
              * @implements CollectionResolver<TurnDispatch>
              */
-            class($read) extends TurnDispatchResolver implements CollectionResolver
+            class extends TurnDispatchResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TurnDispatchResolverMakers
      */
     protected static function makePaginator(Closure $read): TurnDispatchResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>>
              *
              * @implements PaginatorResolver<TurnDispatch>
              */
-            class($read) extends TurnDispatchResolver implements PaginatorResolver
+            class extends TurnDispatchResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TurnDispatchResolverMakers
     {
         $query = $this->readQuery(TurnDispatch::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

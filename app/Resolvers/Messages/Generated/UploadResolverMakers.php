@@ -127,11 +127,14 @@ trait UploadResolverMakers
     }
 
     /**
-     * The read is given the Upload records the caller may read.
+     * A resolver of Upload records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Upload>): T  $read
+     * @param  Closure(JournalBuilder<Upload>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Upload>
@@ -157,19 +160,21 @@ trait UploadResolverMakers
      */
     protected static function makeRecord(Closure $read): UploadResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UploadResolver<Upload>
              *
              * @implements RecordResolver<Upload>
              */
-            class($read) extends UploadResolver implements RecordResolver
+            class extends UploadResolver implements RecordResolver
             {
                 final public function resolve(): Upload
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait UploadResolverMakers
      */
     protected static function makeOption(Closure $read): UploadResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UploadResolver<Option<Upload>>
              *
              * @implements OptionResolver<Upload>
              */
-            class($read) extends UploadResolver implements OptionResolver
+            class extends UploadResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait UploadResolverMakers
      */
     protected static function makeCollection(Closure $read): UploadResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UploadResolver<Collection<int, Upload>>
              *
              * @implements CollectionResolver<Upload>
              */
-            class($read) extends UploadResolver implements CollectionResolver
+            class extends UploadResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait UploadResolverMakers
      */
     protected static function makePaginator(Closure $read): UploadResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UploadResolver<LengthAwarePaginator<int, Upload>>
              *
              * @implements PaginatorResolver<Upload>
              */
-            class($read) extends UploadResolver implements PaginatorResolver
+            class extends UploadResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait UploadResolverMakers
     {
         $query = $this->readQuery(Upload::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait InboxMemberSetResolverMakers
     }
 
     /**
-     * The read is given the InboxMemberSet records the caller may read.
+     * A resolver of InboxMemberSet records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<InboxMemberSet>): T  $read
+     * @param  Closure(JournalBuilder<InboxMemberSet>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<InboxMemberSet>
@@ -157,19 +160,21 @@ trait InboxMemberSetResolverMakers
      */
     protected static function makeRecord(Closure $read): InboxMemberSetResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberSetResolver<InboxMemberSet>
              *
              * @implements RecordResolver<InboxMemberSet>
              */
-            class($read) extends InboxMemberSetResolver implements RecordResolver
+            class extends InboxMemberSetResolver implements RecordResolver
             {
                 final public function resolve(): InboxMemberSet
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait InboxMemberSetResolverMakers
      */
     protected static function makeOption(Closure $read): InboxMemberSetResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberSetResolver<Option<InboxMemberSet>>
              *
              * @implements OptionResolver<InboxMemberSet>
              */
-            class($read) extends InboxMemberSetResolver implements OptionResolver
+            class extends InboxMemberSetResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait InboxMemberSetResolverMakers
      */
     protected static function makeCollection(Closure $read): InboxMemberSetResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberSetResolver<Collection<int, InboxMemberSet>>
              *
              * @implements CollectionResolver<InboxMemberSet>
              */
-            class($read) extends InboxMemberSetResolver implements CollectionResolver
+            class extends InboxMemberSetResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait InboxMemberSetResolverMakers
      */
     protected static function makePaginator(Closure $read): InboxMemberSetResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>>
              *
              * @implements PaginatorResolver<InboxMemberSet>
              */
-            class($read) extends InboxMemberSetResolver implements PaginatorResolver
+            class extends InboxMemberSetResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait InboxMemberSetResolverMakers
     {
         $query = $this->readQuery(InboxMemberSet::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

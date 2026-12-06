@@ -50,7 +50,7 @@ class SkillReadEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsOwnedByRecipient($query, $entry, $recipient));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsOwnedByRecipient($query, $entry, $recipient));
     }
 
     /**

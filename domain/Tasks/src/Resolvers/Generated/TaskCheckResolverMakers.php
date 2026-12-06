@@ -127,11 +127,14 @@ trait TaskCheckResolverMakers
     }
 
     /**
-     * The read is given the TaskCheck records the caller may read.
+     * A resolver of TaskCheck records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<TaskCheck>): T  $read
+     * @param  Closure(JournalBuilder<TaskCheck>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<TaskCheck>
@@ -157,19 +160,21 @@ trait TaskCheckResolverMakers
      */
     protected static function makeRecord(Closure $read): TaskCheckResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskCheckResolver<TaskCheck>
              *
              * @implements RecordResolver<TaskCheck>
              */
-            class($read) extends TaskCheckResolver implements RecordResolver
+            class extends TaskCheckResolver implements RecordResolver
             {
                 final public function resolve(): TaskCheck
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TaskCheckResolverMakers
      */
     protected static function makeOption(Closure $read): TaskCheckResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskCheckResolver<Option<TaskCheck>>
              *
              * @implements OptionResolver<TaskCheck>
              */
-            class($read) extends TaskCheckResolver implements OptionResolver
+            class extends TaskCheckResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TaskCheckResolverMakers
      */
     protected static function makeCollection(Closure $read): TaskCheckResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskCheckResolver<Collection<int, TaskCheck>>
              *
              * @implements CollectionResolver<TaskCheck>
              */
-            class($read) extends TaskCheckResolver implements CollectionResolver
+            class extends TaskCheckResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TaskCheckResolverMakers
      */
     protected static function makePaginator(Closure $read): TaskCheckResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>>
              *
              * @implements PaginatorResolver<TaskCheck>
              */
-            class($read) extends TaskCheckResolver implements PaginatorResolver
+            class extends TaskCheckResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TaskCheckResolverMakers
     {
         $query = $this->readQuery(TaskCheck::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

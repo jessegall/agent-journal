@@ -65,7 +65,7 @@ class SkillResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsKeyTaken(SkillKey $key): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsKeyTaken($query, $key));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsKeyTaken($query, $key));
     }
 
     /**

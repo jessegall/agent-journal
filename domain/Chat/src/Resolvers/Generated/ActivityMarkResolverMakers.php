@@ -127,11 +127,14 @@ trait ActivityMarkResolverMakers
     }
 
     /**
-     * The read is given the ActivityMark records the caller may read.
+     * A resolver of ActivityMark records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ActivityMark>): T  $read
+     * @param  Closure(JournalBuilder<ActivityMark>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ActivityMark>
@@ -157,19 +160,21 @@ trait ActivityMarkResolverMakers
      */
     protected static function makeRecord(Closure $read): ActivityMarkResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ActivityMarkResolver<ActivityMark>
              *
              * @implements RecordResolver<ActivityMark>
              */
-            class($read) extends ActivityMarkResolver implements RecordResolver
+            class extends ActivityMarkResolver implements RecordResolver
             {
                 final public function resolve(): ActivityMark
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ActivityMarkResolverMakers
      */
     protected static function makeOption(Closure $read): ActivityMarkResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ActivityMarkResolver<Option<ActivityMark>>
              *
              * @implements OptionResolver<ActivityMark>
              */
-            class($read) extends ActivityMarkResolver implements OptionResolver
+            class extends ActivityMarkResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ActivityMarkResolverMakers
      */
     protected static function makeCollection(Closure $read): ActivityMarkResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ActivityMarkResolver<Collection<int, ActivityMark>>
              *
              * @implements CollectionResolver<ActivityMark>
              */
-            class($read) extends ActivityMarkResolver implements CollectionResolver
+            class extends ActivityMarkResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ActivityMarkResolverMakers
      */
     protected static function makePaginator(Closure $read): ActivityMarkResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>>
              *
              * @implements PaginatorResolver<ActivityMark>
              */
-            class($read) extends ActivityMarkResolver implements PaginatorResolver
+            class extends ActivityMarkResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ActivityMarkResolverMakers
     {
         $query = $this->readQuery(ActivityMark::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

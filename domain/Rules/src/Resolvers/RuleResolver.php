@@ -59,7 +59,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOwnerKeyFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOwnerKeyFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readOwnerKeyFor($query, $id));
     }
 
     /**
@@ -79,7 +79,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveOldestFirst(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveOldestFirst($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveOldestFirst($query));
     }
 
     /**
@@ -134,7 +134,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountListed(string $search, array $statuses): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $statuses));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $statuses));
     }
 
     /**
@@ -153,7 +153,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsAnyAwaitingReview(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsAnyAwaitingReview($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsAnyAwaitingReview($query));
     }
 
     /**
@@ -171,7 +171,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountActive(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountActive($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountActive($query));
     }
 
     /**

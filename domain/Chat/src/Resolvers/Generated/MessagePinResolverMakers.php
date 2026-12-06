@@ -127,11 +127,14 @@ trait MessagePinResolverMakers
     }
 
     /**
-     * The read is given the MessagePin records the caller may read.
+     * A resolver of MessagePin records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<MessagePin>): T  $read
+     * @param  Closure(JournalBuilder<MessagePin>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<MessagePin>
@@ -157,19 +160,21 @@ trait MessagePinResolverMakers
      */
     protected static function makeRecord(Closure $read): MessagePinResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessagePinResolver<MessagePin>
              *
              * @implements RecordResolver<MessagePin>
              */
-            class($read) extends MessagePinResolver implements RecordResolver
+            class extends MessagePinResolver implements RecordResolver
             {
                 final public function resolve(): MessagePin
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait MessagePinResolverMakers
      */
     protected static function makeOption(Closure $read): MessagePinResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessagePinResolver<Option<MessagePin>>
              *
              * @implements OptionResolver<MessagePin>
              */
-            class($read) extends MessagePinResolver implements OptionResolver
+            class extends MessagePinResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait MessagePinResolverMakers
      */
     protected static function makeCollection(Closure $read): MessagePinResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessagePinResolver<Collection<int, MessagePin>>
              *
              * @implements CollectionResolver<MessagePin>
              */
-            class($read) extends MessagePinResolver implements CollectionResolver
+            class extends MessagePinResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait MessagePinResolverMakers
      */
     protected static function makePaginator(Closure $read): MessagePinResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessagePinResolver<LengthAwarePaginator<int, MessagePin>>
              *
              * @implements PaginatorResolver<MessagePin>
              */
-            class($read) extends MessagePinResolver implements PaginatorResolver
+            class extends MessagePinResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait MessagePinResolverMakers
     {
         $query = $this->readQuery(MessagePin::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

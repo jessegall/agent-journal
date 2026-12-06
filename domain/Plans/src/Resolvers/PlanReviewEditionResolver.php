@@ -113,7 +113,7 @@ class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextNumberFor(Plan $plan): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextNumberFor($query, $plan));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextNumberFor($query, $plan));
     }
 
     /**

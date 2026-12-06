@@ -127,11 +127,14 @@ trait TaskRunResolverMakers
     }
 
     /**
-     * The read is given the TaskRun records the caller may read.
+     * A resolver of TaskRun records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<TaskRun>): T  $read
+     * @param  Closure(JournalBuilder<TaskRun>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<TaskRun>
@@ -157,19 +160,21 @@ trait TaskRunResolverMakers
      */
     protected static function makeRecord(Closure $read): TaskRunResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskRunResolver<TaskRun>
              *
              * @implements RecordResolver<TaskRun>
              */
-            class($read) extends TaskRunResolver implements RecordResolver
+            class extends TaskRunResolver implements RecordResolver
             {
                 final public function resolve(): TaskRun
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TaskRunResolverMakers
      */
     protected static function makeOption(Closure $read): TaskRunResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskRunResolver<Option<TaskRun>>
              *
              * @implements OptionResolver<TaskRun>
              */
-            class($read) extends TaskRunResolver implements OptionResolver
+            class extends TaskRunResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TaskRunResolverMakers
      */
     protected static function makeCollection(Closure $read): TaskRunResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskRunResolver<Collection<int, TaskRun>>
              *
              * @implements CollectionResolver<TaskRun>
              */
-            class($read) extends TaskRunResolver implements CollectionResolver
+            class extends TaskRunResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TaskRunResolverMakers
      */
     protected static function makePaginator(Closure $read): TaskRunResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskRunResolver<LengthAwarePaginator<int, TaskRun>>
              *
              * @implements PaginatorResolver<TaskRun>
              */
-            class($read) extends TaskRunResolver implements PaginatorResolver
+            class extends TaskRunResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TaskRunResolverMakers
     {
         $query = $this->readQuery(TaskRun::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

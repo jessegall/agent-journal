@@ -127,11 +127,14 @@ trait TurnOriginReceiptResolverMakers
     }
 
     /**
-     * The read is given the TurnOriginReceipt records the caller may read.
+     * A resolver of TurnOriginReceipt records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<TurnOriginReceipt>): T  $read
+     * @param  Closure(JournalBuilder<TurnOriginReceipt>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<TurnOriginReceipt>
@@ -157,19 +160,21 @@ trait TurnOriginReceiptResolverMakers
      */
     protected static function makeRecord(Closure $read): TurnOriginReceiptResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnOriginReceiptResolver<TurnOriginReceipt>
              *
              * @implements RecordResolver<TurnOriginReceipt>
              */
-            class($read) extends TurnOriginReceiptResolver implements RecordResolver
+            class extends TurnOriginReceiptResolver implements RecordResolver
             {
                 final public function resolve(): TurnOriginReceipt
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TurnOriginReceiptResolverMakers
      */
     protected static function makeOption(Closure $read): TurnOriginReceiptResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnOriginReceiptResolver<Option<TurnOriginReceipt>>
              *
              * @implements OptionResolver<TurnOriginReceipt>
              */
-            class($read) extends TurnOriginReceiptResolver implements OptionResolver
+            class extends TurnOriginReceiptResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TurnOriginReceiptResolverMakers
      */
     protected static function makeCollection(Closure $read): TurnOriginReceiptResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnOriginReceiptResolver<Collection<int, TurnOriginReceipt>>
              *
              * @implements CollectionResolver<TurnOriginReceipt>
              */
-            class($read) extends TurnOriginReceiptResolver implements CollectionResolver
+            class extends TurnOriginReceiptResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TurnOriginReceiptResolverMakers
      */
     protected static function makePaginator(Closure $read): TurnOriginReceiptResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TurnOriginReceiptResolver<LengthAwarePaginator<int, TurnOriginReceipt>>
              *
              * @implements PaginatorResolver<TurnOriginReceipt>
              */
-            class($read) extends TurnOriginReceiptResolver implements PaginatorResolver
+            class extends TurnOriginReceiptResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TurnOriginReceiptResolverMakers
     {
         $query = $this->readQuery(TurnOriginReceipt::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

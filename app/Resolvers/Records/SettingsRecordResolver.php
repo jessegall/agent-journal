@@ -63,7 +63,7 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsStorageReady(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsStorageReady($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsStorageReady($query));
     }
 
     /**
@@ -84,7 +84,7 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeSharedRuntimeForOwners(array $owners): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSharedRuntimeForOwners($query, $owners));
+        return self::reading(static fn (JournalBuilder $query) => self::readSharedRuntimeForOwners($query, $owners));
     }
 
     /**
@@ -104,7 +104,7 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForOwner(string $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForOwner($query, $owner));
+        return self::reading(static fn (JournalBuilder $query) => self::readForOwner($query, $owner));
     }
 
     /**

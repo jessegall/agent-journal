@@ -127,11 +127,14 @@ trait ProjectResolverMakers
     }
 
     /**
-     * The read is given the Project records the caller may read.
+     * A resolver of Project records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Project>): T  $read
+     * @param  Closure(JournalBuilder<Project>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Project>
@@ -157,19 +160,21 @@ trait ProjectResolverMakers
      */
     protected static function makeRecord(Closure $read): ProjectResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectResolver<Project>
              *
              * @implements RecordResolver<Project>
              */
-            class($read) extends ProjectResolver implements RecordResolver
+            class extends ProjectResolver implements RecordResolver
             {
                 final public function resolve(): Project
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProjectResolverMakers
      */
     protected static function makeOption(Closure $read): ProjectResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectResolver<Option<Project>>
              *
              * @implements OptionResolver<Project>
              */
-            class($read) extends ProjectResolver implements OptionResolver
+            class extends ProjectResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProjectResolverMakers
      */
     protected static function makeCollection(Closure $read): ProjectResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectResolver<Collection<int, Project>>
              *
              * @implements CollectionResolver<Project>
              */
-            class($read) extends ProjectResolver implements CollectionResolver
+            class extends ProjectResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProjectResolverMakers
      */
     protected static function makePaginator(Closure $read): ProjectResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectResolver<LengthAwarePaginator<int, Project>>
              *
              * @implements PaginatorResolver<Project>
              */
-            class($read) extends ProjectResolver implements PaginatorResolver
+            class extends ProjectResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProjectResolverMakers
     {
         $query = $this->readQuery(Project::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait GlobalGroupResolverMakers
     }
 
     /**
-     * The read is given the GlobalGroup records the caller may read.
+     * A resolver of GlobalGroup records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<GlobalGroup>): T  $read
+     * @param  Closure(JournalBuilder<GlobalGroup>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<GlobalGroup>
@@ -157,19 +160,21 @@ trait GlobalGroupResolverMakers
      */
     protected static function makeRecord(Closure $read): GlobalGroupResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GlobalGroupResolver<GlobalGroup>
              *
              * @implements RecordResolver<GlobalGroup>
              */
-            class($read) extends GlobalGroupResolver implements RecordResolver
+            class extends GlobalGroupResolver implements RecordResolver
             {
                 final public function resolve(): GlobalGroup
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait GlobalGroupResolverMakers
      */
     protected static function makeOption(Closure $read): GlobalGroupResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GlobalGroupResolver<Option<GlobalGroup>>
              *
              * @implements OptionResolver<GlobalGroup>
              */
-            class($read) extends GlobalGroupResolver implements OptionResolver
+            class extends GlobalGroupResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait GlobalGroupResolverMakers
      */
     protected static function makeCollection(Closure $read): GlobalGroupResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GlobalGroupResolver<Collection<int, GlobalGroup>>
              *
              * @implements CollectionResolver<GlobalGroup>
              */
-            class($read) extends GlobalGroupResolver implements CollectionResolver
+            class extends GlobalGroupResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait GlobalGroupResolverMakers
      */
     protected static function makePaginator(Closure $read): GlobalGroupResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GlobalGroupResolver<LengthAwarePaginator<int, GlobalGroup>>
              *
              * @implements PaginatorResolver<GlobalGroup>
              */
-            class($read) extends GlobalGroupResolver implements PaginatorResolver
+            class extends GlobalGroupResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait GlobalGroupResolverMakers
     {
         $query = $this->readQuery(GlobalGroup::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

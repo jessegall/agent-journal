@@ -127,11 +127,14 @@ trait DockEntryResolverMakers
     }
 
     /**
-     * The read is given the DockEntry records the caller may read.
+     * A resolver of DockEntry records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<DockEntry>): T  $read
+     * @param  Closure(JournalBuilder<DockEntry>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<DockEntry>
@@ -157,19 +160,21 @@ trait DockEntryResolverMakers
      */
     protected static function makeRecord(Closure $read): DockEntryResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DockEntryResolver<DockEntry>
              *
              * @implements RecordResolver<DockEntry>
              */
-            class($read) extends DockEntryResolver implements RecordResolver
+            class extends DockEntryResolver implements RecordResolver
             {
                 final public function resolve(): DockEntry
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait DockEntryResolverMakers
      */
     protected static function makeOption(Closure $read): DockEntryResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DockEntryResolver<Option<DockEntry>>
              *
              * @implements OptionResolver<DockEntry>
              */
-            class($read) extends DockEntryResolver implements OptionResolver
+            class extends DockEntryResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait DockEntryResolverMakers
      */
     protected static function makeCollection(Closure $read): DockEntryResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DockEntryResolver<Collection<int, DockEntry>>
              *
              * @implements CollectionResolver<DockEntry>
              */
-            class($read) extends DockEntryResolver implements CollectionResolver
+            class extends DockEntryResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait DockEntryResolverMakers
      */
     protected static function makePaginator(Closure $read): DockEntryResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DockEntryResolver<LengthAwarePaginator<int, DockEntry>>
              *
              * @implements PaginatorResolver<DockEntry>
              */
-            class($read) extends DockEntryResolver implements PaginatorResolver
+            class extends DockEntryResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait DockEntryResolverMakers
     {
         $query = $this->readQuery(DockEntry::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait ProcessOutputResolverMakers
     }
 
     /**
-     * The read is given the ProcessOutput records the caller may read.
+     * A resolver of ProcessOutput records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProcessOutput>): T  $read
+     * @param  Closure(JournalBuilder<ProcessOutput>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProcessOutput>
@@ -157,19 +160,21 @@ trait ProcessOutputResolverMakers
      */
     protected static function makeRecord(Closure $read): ProcessOutputResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessOutputResolver<ProcessOutput>
              *
              * @implements RecordResolver<ProcessOutput>
              */
-            class($read) extends ProcessOutputResolver implements RecordResolver
+            class extends ProcessOutputResolver implements RecordResolver
             {
                 final public function resolve(): ProcessOutput
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProcessOutputResolverMakers
      */
     protected static function makeOption(Closure $read): ProcessOutputResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessOutputResolver<Option<ProcessOutput>>
              *
              * @implements OptionResolver<ProcessOutput>
              */
-            class($read) extends ProcessOutputResolver implements OptionResolver
+            class extends ProcessOutputResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProcessOutputResolverMakers
      */
     protected static function makeCollection(Closure $read): ProcessOutputResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessOutputResolver<Collection<int, ProcessOutput>>
              *
              * @implements CollectionResolver<ProcessOutput>
              */
-            class($read) extends ProcessOutputResolver implements CollectionResolver
+            class extends ProcessOutputResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProcessOutputResolverMakers
      */
     protected static function makePaginator(Closure $read): ProcessOutputResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>>
              *
              * @implements PaginatorResolver<ProcessOutput>
              */
-            class($read) extends ProcessOutputResolver implements PaginatorResolver
+            class extends ProcessOutputResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProcessOutputResolverMakers
     {
         $query = $this->readQuery(ProcessOutput::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

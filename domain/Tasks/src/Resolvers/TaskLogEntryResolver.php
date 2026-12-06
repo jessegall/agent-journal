@@ -82,7 +82,7 @@ class TaskLogEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextSequenceFor(Task $task): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextSequenceFor($query, $task));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextSequenceFor($query, $task));
     }
 
     /**

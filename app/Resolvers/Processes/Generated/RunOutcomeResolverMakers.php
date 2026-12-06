@@ -127,11 +127,14 @@ trait RunOutcomeResolverMakers
     }
 
     /**
-     * The read is given the RunOutcome records the caller may read.
+     * A resolver of RunOutcome records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<RunOutcome>): T  $read
+     * @param  Closure(JournalBuilder<RunOutcome>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<RunOutcome>
@@ -157,19 +160,21 @@ trait RunOutcomeResolverMakers
      */
     protected static function makeRecord(Closure $read): RunOutcomeResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RunOutcomeResolver<RunOutcome>
              *
              * @implements RecordResolver<RunOutcome>
              */
-            class($read) extends RunOutcomeResolver implements RecordResolver
+            class extends RunOutcomeResolver implements RecordResolver
             {
                 final public function resolve(): RunOutcome
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait RunOutcomeResolverMakers
      */
     protected static function makeOption(Closure $read): RunOutcomeResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RunOutcomeResolver<Option<RunOutcome>>
              *
              * @implements OptionResolver<RunOutcome>
              */
-            class($read) extends RunOutcomeResolver implements OptionResolver
+            class extends RunOutcomeResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait RunOutcomeResolverMakers
      */
     protected static function makeCollection(Closure $read): RunOutcomeResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RunOutcomeResolver<Collection<int, RunOutcome>>
              *
              * @implements CollectionResolver<RunOutcome>
              */
-            class($read) extends RunOutcomeResolver implements CollectionResolver
+            class extends RunOutcomeResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait RunOutcomeResolverMakers
      */
     protected static function makePaginator(Closure $read): RunOutcomeResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>>
              *
              * @implements PaginatorResolver<RunOutcome>
              */
-            class($read) extends RunOutcomeResolver implements PaginatorResolver
+            class extends RunOutcomeResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait RunOutcomeResolverMakers
     {
         $query = $this->readQuery(RunOutcome::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

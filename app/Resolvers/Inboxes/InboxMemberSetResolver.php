@@ -60,7 +60,7 @@ class InboxMemberSetResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsHeld(string $memberKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsHeld($query, $memberKey));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsHeld($query, $memberKey));
     }
 
     /**

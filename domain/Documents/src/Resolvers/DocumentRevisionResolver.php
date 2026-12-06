@@ -49,7 +49,7 @@ class DocumentRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeBodyBytesFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyBytesFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readBodyBytesFor($query, $id));
     }
 
     /**
@@ -67,7 +67,7 @@ class DocumentRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeBodyFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readBodyFor($query, $id));
     }
 
     /**

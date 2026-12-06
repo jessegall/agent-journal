@@ -63,7 +63,7 @@ class SkillRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCurrentForEach(array $skills): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCurrentForEach($query, $skills));
+        return self::reading(static fn (JournalBuilder $query) => self::readCurrentForEach($query, $skills));
     }
 
     /**
@@ -91,7 +91,7 @@ class SkillRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNumbered(Skill $skill, int $revision): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNumbered($query, $skill, $revision));
+        return self::reading(static fn (JournalBuilder $query) => self::readNumbered($query, $skill, $revision));
     }
 
     /**
@@ -109,7 +109,7 @@ class SkillRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextNumberFor(Skill $skill): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextNumberFor($query, $skill));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextNumberFor($query, $skill));
     }
 
     /**

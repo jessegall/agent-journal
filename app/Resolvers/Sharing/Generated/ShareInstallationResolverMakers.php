@@ -127,11 +127,14 @@ trait ShareInstallationResolverMakers
     }
 
     /**
-     * The read is given the ShareInstallation records the caller may read.
+     * A resolver of ShareInstallation records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ShareInstallation>): T  $read
+     * @param  Closure(JournalBuilder<ShareInstallation>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ShareInstallation>
@@ -157,19 +160,21 @@ trait ShareInstallationResolverMakers
      */
     protected static function makeRecord(Closure $read): ShareInstallationResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareInstallationResolver<ShareInstallation>
              *
              * @implements RecordResolver<ShareInstallation>
              */
-            class($read) extends ShareInstallationResolver implements RecordResolver
+            class extends ShareInstallationResolver implements RecordResolver
             {
                 final public function resolve(): ShareInstallation
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ShareInstallationResolverMakers
      */
     protected static function makeOption(Closure $read): ShareInstallationResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareInstallationResolver<Option<ShareInstallation>>
              *
              * @implements OptionResolver<ShareInstallation>
              */
-            class($read) extends ShareInstallationResolver implements OptionResolver
+            class extends ShareInstallationResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ShareInstallationResolverMakers
      */
     protected static function makeCollection(Closure $read): ShareInstallationResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareInstallationResolver<Collection<int, ShareInstallation>>
              *
              * @implements CollectionResolver<ShareInstallation>
              */
-            class($read) extends ShareInstallationResolver implements CollectionResolver
+            class extends ShareInstallationResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ShareInstallationResolverMakers
      */
     protected static function makePaginator(Closure $read): ShareInstallationResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareInstallationResolver<LengthAwarePaginator<int, ShareInstallation>>
              *
              * @implements PaginatorResolver<ShareInstallation>
              */
-            class($read) extends ShareInstallationResolver implements PaginatorResolver
+            class extends ShareInstallationResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ShareInstallationResolverMakers
     {
         $query = $this->readQuery(ShareInstallation::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -105,7 +105,7 @@ class GithubImportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeReservedExports(ActorReference $owner, array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readReservedExports($query, $owner, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readReservedExports($query, $owner, $ids));
     }
 
     /**
@@ -129,7 +129,7 @@ class GithubImportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOwnedByWithId(ActorReference $owner, string $importId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOwnedByWithId($query, $owner, $importId));
+        return self::reading(static fn (JournalBuilder $query) => self::readOwnedByWithId($query, $owner, $importId));
     }
 
     /**

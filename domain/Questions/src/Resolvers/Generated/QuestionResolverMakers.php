@@ -127,11 +127,14 @@ trait QuestionResolverMakers
     }
 
     /**
-     * The read is given the Question records the caller may read.
+     * A resolver of Question records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Question>): T  $read
+     * @param  Closure(JournalBuilder<Question>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Question>
@@ -157,19 +160,21 @@ trait QuestionResolverMakers
      */
     protected static function makeRecord(Closure $read): QuestionResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionResolver<Question>
              *
              * @implements RecordResolver<Question>
              */
-            class($read) extends QuestionResolver implements RecordResolver
+            class extends QuestionResolver implements RecordResolver
             {
                 final public function resolve(): Question
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait QuestionResolverMakers
      */
     protected static function makeOption(Closure $read): QuestionResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionResolver<Option<Question>>
              *
              * @implements OptionResolver<Question>
              */
-            class($read) extends QuestionResolver implements OptionResolver
+            class extends QuestionResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait QuestionResolverMakers
      */
     protected static function makeCollection(Closure $read): QuestionResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionResolver<Collection<int, Question>>
              *
              * @implements CollectionResolver<Question>
              */
-            class($read) extends QuestionResolver implements CollectionResolver
+            class extends QuestionResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait QuestionResolverMakers
      */
     protected static function makePaginator(Closure $read): QuestionResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionResolver<LengthAwarePaginator<int, Question>>
              *
              * @implements PaginatorResolver<Question>
              */
-            class($read) extends QuestionResolver implements PaginatorResolver
+            class extends QuestionResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait QuestionResolverMakers
     {
         $query = $this->readQuery(Question::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

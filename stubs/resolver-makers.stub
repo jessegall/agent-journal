@@ -128,11 +128,14 @@ trait {{ model }}ResolverMakers
     }
 
     /**
-     * The read is given the {{ model }} records the caller may read.
+     * A resolver of {{ model }} records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<{{ model }}>): T  $read
+     * @param  Closure(JournalBuilder<{{ model }}>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<{{ model }}>
@@ -158,19 +161,21 @@ trait {{ model }}ResolverMakers
      */
     protected static function makeRecord(Closure $read): {{ model }}Resolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends {{ model }}Resolver<{{ model }}>
              *
              * @implements RecordResolver<{{ model }}>
              */
-            class($read) extends {{ model }}Resolver implements RecordResolver
+            class extends {{ model }}Resolver implements RecordResolver
             {
                 final public function resolve(): {{ model }}
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -179,19 +184,21 @@ trait {{ model }}ResolverMakers
      */
     protected static function makeOption(Closure $read): {{ model }}Resolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends {{ model }}Resolver<Option<{{ model }}>>
              *
              * @implements OptionResolver<{{ model }}>
              */
-            class($read) extends {{ model }}Resolver implements OptionResolver
+            class extends {{ model }}Resolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -200,19 +207,21 @@ trait {{ model }}ResolverMakers
      */
     protected static function makeCollection(Closure $read): {{ model }}Resolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends {{ model }}Resolver<Collection<int, {{ model }}>>
              *
              * @implements CollectionResolver<{{ model }}>
              */
-            class($read) extends {{ model }}Resolver implements CollectionResolver
+            class extends {{ model }}Resolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -221,19 +230,21 @@ trait {{ model }}ResolverMakers
      */
     protected static function makePaginator(Closure $read): {{ model }}Resolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends {{ model }}Resolver<LengthAwarePaginator<int, {{ model }}>>
              *
              * @implements PaginatorResolver<{{ model }}>
              */
-            class($read) extends {{ model }}Resolver implements PaginatorResolver
+            class extends {{ model }}Resolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -251,6 +262,6 @@ trait {{ model }}ResolverMakers
     {
         $query = $this->readQuery({{ model }}::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

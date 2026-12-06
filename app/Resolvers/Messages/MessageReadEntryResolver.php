@@ -69,7 +69,7 @@ class MessageReadEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeMessageIdsReadBy(MessageParticipant $reader, array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readMessageIdsReadBy($query, $reader, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readMessageIdsReadBy($query, $reader, $ids));
     }
 
     /**
@@ -95,7 +95,7 @@ class MessageReadEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeMessageIdsReadByOthers(MessageParticipant $reader, array $ids): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readMessageIdsReadByOthers($query, $reader, $ids),
         );
     }

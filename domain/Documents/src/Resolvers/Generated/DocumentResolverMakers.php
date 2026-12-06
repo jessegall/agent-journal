@@ -127,11 +127,14 @@ trait DocumentResolverMakers
     }
 
     /**
-     * The read is given the Document records the caller may read.
+     * A resolver of Document records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Document>): T  $read
+     * @param  Closure(JournalBuilder<Document>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Document>
@@ -157,19 +160,21 @@ trait DocumentResolverMakers
      */
     protected static function makeRecord(Closure $read): DocumentResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DocumentResolver<Document>
              *
              * @implements RecordResolver<Document>
              */
-            class($read) extends DocumentResolver implements RecordResolver
+            class extends DocumentResolver implements RecordResolver
             {
                 final public function resolve(): Document
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait DocumentResolverMakers
      */
     protected static function makeOption(Closure $read): DocumentResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DocumentResolver<Option<Document>>
              *
              * @implements OptionResolver<Document>
              */
-            class($read) extends DocumentResolver implements OptionResolver
+            class extends DocumentResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait DocumentResolverMakers
      */
     protected static function makeCollection(Closure $read): DocumentResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DocumentResolver<Collection<int, Document>>
              *
              * @implements CollectionResolver<Document>
              */
-            class($read) extends DocumentResolver implements CollectionResolver
+            class extends DocumentResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait DocumentResolverMakers
      */
     protected static function makePaginator(Closure $read): DocumentResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DocumentResolver<LengthAwarePaginator<int, Document>>
              *
              * @implements PaginatorResolver<Document>
              */
-            class($read) extends DocumentResolver implements PaginatorResolver
+            class extends DocumentResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait DocumentResolverMakers
     {
         $query = $this->readQuery(Document::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

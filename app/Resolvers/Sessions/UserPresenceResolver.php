@@ -63,7 +63,7 @@ class UserPresenceResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, array $ids): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readCountFreshAmong($query, $observedAt, $window, $ids),
         );
     }

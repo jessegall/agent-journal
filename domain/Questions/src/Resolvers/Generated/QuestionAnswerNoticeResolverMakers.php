@@ -127,11 +127,14 @@ trait QuestionAnswerNoticeResolverMakers
     }
 
     /**
-     * The read is given the QuestionAnswerNotice records the caller may read.
+     * A resolver of QuestionAnswerNotice records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<QuestionAnswerNotice>): T  $read
+     * @param  Closure(JournalBuilder<QuestionAnswerNotice>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<QuestionAnswerNotice>
@@ -157,19 +160,21 @@ trait QuestionAnswerNoticeResolverMakers
      */
     protected static function makeRecord(Closure $read): QuestionAnswerNoticeResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionAnswerNoticeResolver<QuestionAnswerNotice>
              *
              * @implements RecordResolver<QuestionAnswerNotice>
              */
-            class($read) extends QuestionAnswerNoticeResolver implements RecordResolver
+            class extends QuestionAnswerNoticeResolver implements RecordResolver
             {
                 final public function resolve(): QuestionAnswerNotice
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait QuestionAnswerNoticeResolverMakers
      */
     protected static function makeOption(Closure $read): QuestionAnswerNoticeResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>
              *
              * @implements OptionResolver<QuestionAnswerNotice>
              */
-            class($read) extends QuestionAnswerNoticeResolver implements OptionResolver
+            class extends QuestionAnswerNoticeResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait QuestionAnswerNoticeResolverMakers
      */
     protected static function makeCollection(Closure $read): QuestionAnswerNoticeResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>>
              *
              * @implements CollectionResolver<QuestionAnswerNotice>
              */
-            class($read) extends QuestionAnswerNoticeResolver implements CollectionResolver
+            class extends QuestionAnswerNoticeResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait QuestionAnswerNoticeResolverMakers
      */
     protected static function makePaginator(Closure $read): QuestionAnswerNoticeResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>>
              *
              * @implements PaginatorResolver<QuestionAnswerNotice>
              */
-            class($read) extends QuestionAnswerNoticeResolver implements PaginatorResolver
+            class extends QuestionAnswerNoticeResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait QuestionAnswerNoticeResolverMakers
     {
         $query = $this->readQuery(QuestionAnswerNotice::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait ShellCommandClassificationResolverMakers
     }
 
     /**
-     * The read is given the ShellCommandClassification records the caller may read.
+     * A resolver of ShellCommandClassification records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ShellCommandClassification>): T  $read
+     * @param  Closure(JournalBuilder<ShellCommandClassification>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ShellCommandClassification>
@@ -157,19 +160,21 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function makeRecord(Closure $read): ShellCommandClassificationResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellCommandClassificationResolver<ShellCommandClassification>
              *
              * @implements RecordResolver<ShellCommandClassification>
              */
-            class($read) extends ShellCommandClassificationResolver implements RecordResolver
+            class extends ShellCommandClassificationResolver implements RecordResolver
             {
                 final public function resolve(): ShellCommandClassification
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function makeOption(Closure $read): ShellCommandClassificationResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellCommandClassificationResolver<Option<ShellCommandClassification>>
              *
              * @implements OptionResolver<ShellCommandClassification>
              */
-            class($read) extends ShellCommandClassificationResolver implements OptionResolver
+            class extends ShellCommandClassificationResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function makeCollection(Closure $read): ShellCommandClassificationResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>>
              *
              * @implements CollectionResolver<ShellCommandClassification>
              */
-            class($read) extends ShellCommandClassificationResolver implements CollectionResolver
+            class extends ShellCommandClassificationResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function makePaginator(Closure $read): ShellCommandClassificationResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>>
              *
              * @implements PaginatorResolver<ShellCommandClassification>
              */
-            class($read) extends ShellCommandClassificationResolver implements PaginatorResolver
+            class extends ShellCommandClassificationResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ShellCommandClassificationResolverMakers
     {
         $query = $this->readQuery(ShellCommandClassification::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

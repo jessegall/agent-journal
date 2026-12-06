@@ -127,11 +127,14 @@ trait PlanReviewEditionResolverMakers
     }
 
     /**
-     * The read is given the PlanReviewEdition records the caller may read.
+     * A resolver of PlanReviewEdition records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<PlanReviewEdition>): T  $read
+     * @param  Closure(JournalBuilder<PlanReviewEdition>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<PlanReviewEdition>
@@ -157,19 +160,21 @@ trait PlanReviewEditionResolverMakers
      */
     protected static function makeRecord(Closure $read): PlanReviewEditionResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanReviewEditionResolver<PlanReviewEdition>
              *
              * @implements RecordResolver<PlanReviewEdition>
              */
-            class($read) extends PlanReviewEditionResolver implements RecordResolver
+            class extends PlanReviewEditionResolver implements RecordResolver
             {
                 final public function resolve(): PlanReviewEdition
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait PlanReviewEditionResolverMakers
      */
     protected static function makeOption(Closure $read): PlanReviewEditionResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanReviewEditionResolver<Option<PlanReviewEdition>>
              *
              * @implements OptionResolver<PlanReviewEdition>
              */
-            class($read) extends PlanReviewEditionResolver implements OptionResolver
+            class extends PlanReviewEditionResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait PlanReviewEditionResolverMakers
      */
     protected static function makeCollection(Closure $read): PlanReviewEditionResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanReviewEditionResolver<Collection<int, PlanReviewEdition>>
              *
              * @implements CollectionResolver<PlanReviewEdition>
              */
-            class($read) extends PlanReviewEditionResolver implements CollectionResolver
+            class extends PlanReviewEditionResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait PlanReviewEditionResolverMakers
      */
     protected static function makePaginator(Closure $read): PlanReviewEditionResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>>
              *
              * @implements PaginatorResolver<PlanReviewEdition>
              */
-            class($read) extends PlanReviewEditionResolver implements PaginatorResolver
+            class extends PlanReviewEditionResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait PlanReviewEditionResolverMakers
     {
         $query = $this->readQuery(PlanReviewEdition::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

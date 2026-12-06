@@ -127,11 +127,14 @@ trait RetainedPageResolverMakers
     }
 
     /**
-     * The read is given the RetainedPage records the caller may read.
+     * A resolver of RetainedPage records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<RetainedPage>): T  $read
+     * @param  Closure(JournalBuilder<RetainedPage>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<RetainedPage>
@@ -157,19 +160,21 @@ trait RetainedPageResolverMakers
      */
     protected static function makeRecord(Closure $read): RetainedPageResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RetainedPageResolver<RetainedPage>
              *
              * @implements RecordResolver<RetainedPage>
              */
-            class($read) extends RetainedPageResolver implements RecordResolver
+            class extends RetainedPageResolver implements RecordResolver
             {
                 final public function resolve(): RetainedPage
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait RetainedPageResolverMakers
      */
     protected static function makeOption(Closure $read): RetainedPageResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RetainedPageResolver<Option<RetainedPage>>
              *
              * @implements OptionResolver<RetainedPage>
              */
-            class($read) extends RetainedPageResolver implements OptionResolver
+            class extends RetainedPageResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait RetainedPageResolverMakers
      */
     protected static function makeCollection(Closure $read): RetainedPageResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RetainedPageResolver<Collection<int, RetainedPage>>
              *
              * @implements CollectionResolver<RetainedPage>
              */
-            class($read) extends RetainedPageResolver implements CollectionResolver
+            class extends RetainedPageResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait RetainedPageResolverMakers
      */
     protected static function makePaginator(Closure $read): RetainedPageResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>>
              *
              * @implements PaginatorResolver<RetainedPage>
              */
-            class($read) extends RetainedPageResolver implements PaginatorResolver
+            class extends RetainedPageResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait RetainedPageResolverMakers
     {
         $query = $this->readQuery(RetainedPage::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

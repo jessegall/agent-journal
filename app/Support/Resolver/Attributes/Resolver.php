@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Attributes;
 
 use App\Resolvers\Contracts\SubjectResolver;
-use App\States\Engine\Enums\TypeShape;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
@@ -40,13 +39,6 @@ use Illuminate\Http\Request;
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 class Resolver extends AbstractResolver implements ContextualAttribute
 {
-    private const array SHAPES = [
-        RecordResolver::class,
-        OptionResolver::class,
-        CollectionResolver::class,
-        PaginatorResolver::class,
-    ];
-
     /**
      * For each shape, the subject's method that reads one record id.
      */
@@ -55,16 +47,6 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         OptionResolver::class => 'optionalById',
         CollectionResolver::class => 'manyById',
         PaginatorResolver::class => 'pageById',
-    ];
-
-    /**
-     * For each shape, the subject's method that reads a scope.
-     */
-    private const array METHODS_IN_SCOPE = [
-        RecordResolver::class => 'oneInScope',
-        OptionResolver::class => 'optionalInScope',
-        CollectionResolver::class => 'manyInScope',
-        PaginatorResolver::class => 'pageInScope',
     ];
 
     private Container $container;
@@ -126,7 +108,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         $untyped = ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
         $type = $this->parameter->type()->getOrThrow($untyped);
 
-        if ($type->namesClass() && self::isSubjectResolver($type->name())) {
+        if ($type->namesClass() && ResolverFactory::isSubjectResolver($type->name())) {
             /**
              * @var class-string<ModelResolver<mixed>> $subject isSubjectResolver has just checked it
              */
@@ -167,8 +149,9 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      */
     private function madeBySubject(DeclaredType $type): ResolverContract
     {
-        $subject = $this->subjectOf($type);
-        $shape = $this->shapeOf($type);
+        $unshaped = ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
+        $subject = ResolverFactory::subjectOf($type)->getOrThrow($unshaped);
+        $shape = ResolverFactory::shapeOf($type)->getOrThrow($unshaped);
 
         if ($this->scope !== null) {
             return $this->inScope($subject, $shape, $this->scope);
@@ -178,8 +161,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
     }
 
     /**
-     * @param  class-string<ModelResolver<mixed>>  $subject
-     * @param  class-string  $shape
+     * @param  class-string<SubjectResolver<Model>>  $subject
      * @param  class-string<RecordScope<*>>  $class
      * @return ResolverContract<mixed>
      */
@@ -191,12 +173,11 @@ class Resolver extends AbstractResolver implements ContextualAttribute
 
         $scope = $this->container->make($class);
 
-        return $this->madeBySubjectMethod($subject, $shape, self::METHODS_IN_SCOPE, $scope);
+        return $this->madeBySubjectMethod($subject, $shape, ResolverFactory::METHODS_IN_SCOPE, $scope);
     }
 
     /**
-     * @param  class-string<ModelResolver<mixed>>  $subject
-     * @param  class-string  $shape
+     * @param  class-string<SubjectResolver<Model>>  $subject
      * @return ResolverContract<mixed>
      */
     private function byRouteId(string $subject, string $shape): ResolverContract
@@ -215,18 +196,13 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      * The resolver the subject's method for the shape makes from the input; a page method is given the requested page
      * first.
      *
-     * @param  class-string<ModelResolver<mixed>>  $subject
-     * @param  class-string  $shape
-     * @param  array<class-string, string>  $methods
+     * @param  class-string<SubjectResolver<Model>>  $subject
+     * @param  array<string, string>  $methods
      * @return ResolverContract<mixed>
      */
     private function madeBySubjectMethod(string $subject, string $shape, array $methods, mixed $input): ResolverContract
     {
         $method = $methods[$shape];
-
-        if (! Reflector::extendsType($subject, SubjectResolver::class)) {
-            throw ResolverInjectionRefused::shapeNotOffered($subject, $shape);
-        }
 
         $arguments = $shape === PaginatorResolver::class ? [
             $this->requestedPage(),
@@ -236,76 +212,8 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         return $subject::$method(...$arguments);
     }
 
-    /**
-     * The record subject the intersection names: an abstract ModelResolver that makes resolvers of one model.
-     *
-     * @return class-string<ModelResolver<mixed>>
-     */
-    private function subjectOf(DeclaredType $type): string
-    {
-        foreach ($this->memberNamesOf($type) as $name) {
-            if ($this->isRecordSubject($name)) {
-                return $name;
-            }
-        }
-
-        throw ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
-    }
-
-    /**
-     * The result shape the intersection names.
-     *
-     * @return class-string
-     */
-    private function shapeOf(DeclaredType $type): string
-    {
-        foreach ($this->memberNamesOf($type) as $name) {
-            if (in_array($name, self::SHAPES, true)) {
-                return $name;
-            }
-        }
-
-        throw ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function memberNamesOf(DeclaredType $type): array
-    {
-        if ($type->shape !== TypeShape::Intersection || count($type->members) !== 2) {
-            throw ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
-        }
-
-        return array_map(self::nameOf(...), $type->members);
-    }
-
-    private static function nameOf(DeclaredType $member): string
-    {
-        return $member->name();
-    }
-
-    /**
-     * @phpstan-assert-if-true class-string<ModelResolver<mixed>> $name
-     */
-    private function isRecordSubject(string $name): bool
-    {
-        return Reflector::extendsType($name, ModelResolver::class);
-    }
-
     private function requestedPage(): RecordPage
     {
         return RecordPage::fromRequest($this->request);
-    }
-
-    /**
-     * Whether the class is a model's subject resolver, injected for its makers; a complete resolver that extends one,
-     * such as the signed-in user, is made whole instead.
-     */
-    private static function isSubjectResolver(string $class): bool
-    {
-        $parent = Reflector::find($class)->flatMap(static fn (Reflector $declaration) => $declaration->parent());
-
-        return $parent->isDefined() && $parent->get()->name() === ModelResolver::class;
     }
 }

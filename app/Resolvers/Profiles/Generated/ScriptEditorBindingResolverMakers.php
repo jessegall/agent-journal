@@ -127,11 +127,14 @@ trait ScriptEditorBindingResolverMakers
     }
 
     /**
-     * The read is given the ScriptEditorBinding records the caller may read.
+     * A resolver of ScriptEditorBinding records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ScriptEditorBinding>): T  $read
+     * @param  Closure(JournalBuilder<ScriptEditorBinding>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ScriptEditorBinding>
@@ -157,19 +160,21 @@ trait ScriptEditorBindingResolverMakers
      */
     protected static function makeRecord(Closure $read): ScriptEditorBindingResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptEditorBindingResolver<ScriptEditorBinding>
              *
              * @implements RecordResolver<ScriptEditorBinding>
              */
-            class($read) extends ScriptEditorBindingResolver implements RecordResolver
+            class extends ScriptEditorBindingResolver implements RecordResolver
             {
                 final public function resolve(): ScriptEditorBinding
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ScriptEditorBindingResolverMakers
      */
     protected static function makeOption(Closure $read): ScriptEditorBindingResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptEditorBindingResolver<Option<ScriptEditorBinding>>
              *
              * @implements OptionResolver<ScriptEditorBinding>
              */
-            class($read) extends ScriptEditorBindingResolver implements OptionResolver
+            class extends ScriptEditorBindingResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ScriptEditorBindingResolverMakers
      */
     protected static function makeCollection(Closure $read): ScriptEditorBindingResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>>
              *
              * @implements CollectionResolver<ScriptEditorBinding>
              */
-            class($read) extends ScriptEditorBindingResolver implements CollectionResolver
+            class extends ScriptEditorBindingResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ScriptEditorBindingResolverMakers
      */
     protected static function makePaginator(Closure $read): ScriptEditorBindingResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>>
              *
              * @implements PaginatorResolver<ScriptEditorBinding>
              */
-            class($read) extends ScriptEditorBindingResolver implements PaginatorResolver
+            class extends ScriptEditorBindingResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ScriptEditorBindingResolverMakers
     {
         $query = $this->readQuery(ScriptEditorBinding::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -84,7 +84,7 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLocalWhenMade(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLocalWhenMade($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readLocalWhenMade($query));
     }
 
     /**
@@ -104,7 +104,7 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLabelsFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLabelsFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readLabelsFor($query, $ids));
     }
 
     /**
@@ -124,7 +124,7 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeExistsWithKey(string $key): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readExistsWithKey($query, $key));
+        return self::reading(static fn (JournalBuilder $query) => self::readExistsWithKey($query, $key));
     }
 
     /**

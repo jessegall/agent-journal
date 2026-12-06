@@ -65,7 +65,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeEditableWithId(string $planId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readEditableWithId($query, $planId));
+        return self::reading(static fn (JournalBuilder $query) => self::readEditableWithId($query, $planId));
     }
 
     /**
@@ -98,7 +98,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeExistsWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readExistsWithId($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readExistsWithId($query, $id));
     }
 
     /**
@@ -152,7 +152,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountListed(string|null $search, array $states): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $states));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $states));
     }
 
     /**
@@ -197,7 +197,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountHeld(array $ids, string|null $search, array $states): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountHeld($query, $ids, $search, $states));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountHeld($query, $ids, $search, $states));
     }
 
     /**
@@ -217,7 +217,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsListed(string $id, string|null $search): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsListed($query, $id, $search));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsListed($query, $id, $search));
     }
 
     /**
@@ -246,7 +246,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeExistingIdsAmong(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
     }
 
     /**

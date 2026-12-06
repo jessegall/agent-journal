@@ -127,11 +127,14 @@ trait SegmentRunResolverMakers
     }
 
     /**
-     * The read is given the SegmentRun records the caller may read.
+     * A resolver of SegmentRun records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SegmentRun>): T  $read
+     * @param  Closure(JournalBuilder<SegmentRun>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SegmentRun>
@@ -157,19 +160,21 @@ trait SegmentRunResolverMakers
      */
     protected static function makeRecord(Closure $read): SegmentRunResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SegmentRunResolver<SegmentRun>
              *
              * @implements RecordResolver<SegmentRun>
              */
-            class($read) extends SegmentRunResolver implements RecordResolver
+            class extends SegmentRunResolver implements RecordResolver
             {
                 final public function resolve(): SegmentRun
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SegmentRunResolverMakers
      */
     protected static function makeOption(Closure $read): SegmentRunResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SegmentRunResolver<Option<SegmentRun>>
              *
              * @implements OptionResolver<SegmentRun>
              */
-            class($read) extends SegmentRunResolver implements OptionResolver
+            class extends SegmentRunResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SegmentRunResolverMakers
      */
     protected static function makeCollection(Closure $read): SegmentRunResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SegmentRunResolver<Collection<int, SegmentRun>>
              *
              * @implements CollectionResolver<SegmentRun>
              */
-            class($read) extends SegmentRunResolver implements CollectionResolver
+            class extends SegmentRunResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SegmentRunResolverMakers
      */
     protected static function makePaginator(Closure $read): SegmentRunResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>>
              *
              * @implements PaginatorResolver<SegmentRun>
              */
-            class($read) extends SegmentRunResolver implements PaginatorResolver
+            class extends SegmentRunResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SegmentRunResolverMakers
     {
         $query = $this->readQuery(SegmentRun::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

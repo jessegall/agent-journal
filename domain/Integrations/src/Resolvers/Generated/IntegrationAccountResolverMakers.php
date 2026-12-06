@@ -127,11 +127,14 @@ trait IntegrationAccountResolverMakers
     }
 
     /**
-     * The read is given the IntegrationAccount records the caller may read.
+     * A resolver of IntegrationAccount records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<IntegrationAccount>): T  $read
+     * @param  Closure(JournalBuilder<IntegrationAccount>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<IntegrationAccount>
@@ -157,19 +160,21 @@ trait IntegrationAccountResolverMakers
      */
     protected static function makeRecord(Closure $read): IntegrationAccountResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends IntegrationAccountResolver<IntegrationAccount>
              *
              * @implements RecordResolver<IntegrationAccount>
              */
-            class($read) extends IntegrationAccountResolver implements RecordResolver
+            class extends IntegrationAccountResolver implements RecordResolver
             {
                 final public function resolve(): IntegrationAccount
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait IntegrationAccountResolverMakers
      */
     protected static function makeOption(Closure $read): IntegrationAccountResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends IntegrationAccountResolver<Option<IntegrationAccount>>
              *
              * @implements OptionResolver<IntegrationAccount>
              */
-            class($read) extends IntegrationAccountResolver implements OptionResolver
+            class extends IntegrationAccountResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait IntegrationAccountResolverMakers
      */
     protected static function makeCollection(Closure $read): IntegrationAccountResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends IntegrationAccountResolver<Collection<int, IntegrationAccount>>
              *
              * @implements CollectionResolver<IntegrationAccount>
              */
-            class($read) extends IntegrationAccountResolver implements CollectionResolver
+            class extends IntegrationAccountResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait IntegrationAccountResolverMakers
      */
     protected static function makePaginator(Closure $read): IntegrationAccountResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>>
              *
              * @implements PaginatorResolver<IntegrationAccount>
              */
-            class($read) extends IntegrationAccountResolver implements PaginatorResolver
+            class extends IntegrationAccountResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait IntegrationAccountResolverMakers
     {
         $query = $this->readQuery(IntegrationAccount::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

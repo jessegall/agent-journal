@@ -62,7 +62,7 @@ class ProcessEventResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextSequenceFor(ProcessRun $run): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextSequenceFor($query, $run));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextSequenceFor($query, $run));
     }
 
     /**
@@ -80,7 +80,7 @@ class ProcessEventResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAtSequenceFor(ProcessRun $run, int $sequence): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAtSequenceFor($query, $run, $sequence));
+        return self::reading(static fn (JournalBuilder $query) => self::readAtSequenceFor($query, $run, $sequence));
     }
 
     /**

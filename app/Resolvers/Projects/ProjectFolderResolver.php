@@ -85,7 +85,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForExports(array $exports): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForExports($query, $exports));
+        return self::reading(static fn (JournalBuilder $query) => self::readForExports($query, $exports));
     }
 
     /**
@@ -105,7 +105,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasWorktreesIn(string $projectId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasWorktreesIn($query, $projectId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasWorktreesIn($query, $projectId));
     }
 
     /**
@@ -124,7 +124,7 @@ class ProjectFolderResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeReadyForProjects(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readReadyForProjects($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readReadyForProjects($query, $ids));
     }
 
     /**

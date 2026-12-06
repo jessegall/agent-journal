@@ -53,7 +53,7 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeFrozenFor(string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readFrozenFor($query, $sessionId));
+        return self::reading(static fn (JournalBuilder $query) => self::readFrozenFor($query, $sessionId));
     }
 
     /**
@@ -83,7 +83,7 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsFrozenFor(string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsFrozenFor($query, $sessionId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsFrozenFor($query, $sessionId));
     }
 
     /**

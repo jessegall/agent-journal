@@ -127,11 +127,14 @@ trait ProblemChangeResolverMakers
     }
 
     /**
-     * The read is given the ProblemChange records the caller may read.
+     * A resolver of ProblemChange records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProblemChange>): T  $read
+     * @param  Closure(JournalBuilder<ProblemChange>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProblemChange>
@@ -157,19 +160,21 @@ trait ProblemChangeResolverMakers
      */
     protected static function makeRecord(Closure $read): ProblemChangeResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemChangeResolver<ProblemChange>
              *
              * @implements RecordResolver<ProblemChange>
              */
-            class($read) extends ProblemChangeResolver implements RecordResolver
+            class extends ProblemChangeResolver implements RecordResolver
             {
                 final public function resolve(): ProblemChange
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProblemChangeResolverMakers
      */
     protected static function makeOption(Closure $read): ProblemChangeResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemChangeResolver<Option<ProblemChange>>
              *
              * @implements OptionResolver<ProblemChange>
              */
-            class($read) extends ProblemChangeResolver implements OptionResolver
+            class extends ProblemChangeResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProblemChangeResolverMakers
      */
     protected static function makeCollection(Closure $read): ProblemChangeResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemChangeResolver<Collection<int, ProblemChange>>
              *
              * @implements CollectionResolver<ProblemChange>
              */
-            class($read) extends ProblemChangeResolver implements CollectionResolver
+            class extends ProblemChangeResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProblemChangeResolverMakers
      */
     protected static function makePaginator(Closure $read): ProblemChangeResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>>
              *
              * @implements PaginatorResolver<ProblemChange>
              */
-            class($read) extends ProblemChangeResolver implements PaginatorResolver
+            class extends ProblemChangeResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProblemChangeResolverMakers
     {
         $query = $this->readQuery(ProblemChange::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

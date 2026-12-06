@@ -63,7 +63,7 @@ class ProfileDraftResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForProfileOrNew(ProfileKey $profile): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForProfileOrNew($query, $profile));
+        return self::reading(static fn (JournalBuilder $query) => self::readForProfileOrNew($query, $profile));
     }
 
     /**
@@ -73,7 +73,7 @@ class ProfileDraftResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLockedFor(ProfileKey $profile): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readLockedForProfiles($query, [$profile->key])[$profile->key],
         );
     }
@@ -86,7 +86,7 @@ class ProfileDraftResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLockedForProfiles(array $profiles): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForProfiles($query, $profiles));
+        return self::reading(static fn (JournalBuilder $query) => self::readLockedForProfiles($query, $profiles));
     }
 
     /**

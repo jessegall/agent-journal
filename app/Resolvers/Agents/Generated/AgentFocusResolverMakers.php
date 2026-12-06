@@ -127,11 +127,14 @@ trait AgentFocusResolverMakers
     }
 
     /**
-     * The read is given the AgentFocus records the caller may read.
+     * A resolver of AgentFocus records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<AgentFocus>): T  $read
+     * @param  Closure(JournalBuilder<AgentFocus>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<AgentFocus>
@@ -157,19 +160,21 @@ trait AgentFocusResolverMakers
      */
     protected static function makeRecord(Closure $read): AgentFocusResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentFocusResolver<AgentFocus>
              *
              * @implements RecordResolver<AgentFocus>
              */
-            class($read) extends AgentFocusResolver implements RecordResolver
+            class extends AgentFocusResolver implements RecordResolver
             {
                 final public function resolve(): AgentFocus
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait AgentFocusResolverMakers
      */
     protected static function makeOption(Closure $read): AgentFocusResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentFocusResolver<Option<AgentFocus>>
              *
              * @implements OptionResolver<AgentFocus>
              */
-            class($read) extends AgentFocusResolver implements OptionResolver
+            class extends AgentFocusResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait AgentFocusResolverMakers
      */
     protected static function makeCollection(Closure $read): AgentFocusResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentFocusResolver<Collection<int, AgentFocus>>
              *
              * @implements CollectionResolver<AgentFocus>
              */
-            class($read) extends AgentFocusResolver implements CollectionResolver
+            class extends AgentFocusResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait AgentFocusResolverMakers
      */
     protected static function makePaginator(Closure $read): AgentFocusResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>>
              *
              * @implements PaginatorResolver<AgentFocus>
              */
-            class($read) extends AgentFocusResolver implements PaginatorResolver
+            class extends AgentFocusResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait AgentFocusResolverMakers
     {
         $query = $this->readQuery(AgentFocus::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

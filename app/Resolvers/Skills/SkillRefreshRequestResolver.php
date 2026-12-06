@@ -47,7 +47,7 @@ class SkillRefreshRequestResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeHasPending(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasPending($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasPending($query));
     }
 
     /**

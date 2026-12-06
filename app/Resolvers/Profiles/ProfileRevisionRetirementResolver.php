@@ -49,7 +49,7 @@ class ProfileRevisionRetirementResolver extends ModelResolver implements Subject
      */
     protected static function scopeIsRetired(ProfileKey $key, int $revision): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsRetired($query, $key, $revision));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsRetired($query, $key, $revision));
     }
 
     /**

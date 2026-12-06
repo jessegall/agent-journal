@@ -77,7 +77,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeSubagentsFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSubagentsFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readSubagentsFor($query, $id));
     }
 
     /**
@@ -106,7 +106,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeProjectOwnersFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readProjectOwnersFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readProjectOwnersFor($query, $ids));
     }
 
     /**
@@ -131,7 +131,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeListedChildrenFor(Agent $parent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readListedChildrenFor($query, $parent));
+        return self::reading(static fn (JournalBuilder $query) => self::readListedChildrenFor($query, $parent));
     }
 
     /**
@@ -154,7 +154,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeListedInProject(string $projectId, int $page): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readListedInProject($query, $projectId, $page));
+        return self::reading(static fn (JournalBuilder $query) => self::readListedInProject($query, $projectId, $page));
     }
 
     /**
@@ -178,7 +178,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeWorkingIn(string $projectId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readWorkingIn($query, $projectId));
+        return self::reading(static fn (JournalBuilder $query) => self::readWorkingIn($query, $projectId));
     }
 
     /**
@@ -197,7 +197,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeListedOutsideProject(string $projectId, int $page): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readListedOutsideProject($query, $projectId, $page));
+        return self::reading(static fn (JournalBuilder $query) => self::readListedOutsideProject($query, $projectId, $page));
     }
 
     /**
@@ -243,7 +243,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNamesFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNamesFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readNamesFor($query, $ids));
     }
 
     /**
@@ -296,7 +296,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeChildIdsFor(string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readChildIdsFor($query, $agentId));
+        return self::reading(static fn (JournalBuilder $query) => self::readChildIdsFor($query, $agentId));
     }
 
     /**
@@ -318,7 +318,7 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNamesById(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNamesById($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readNamesById($query, $ids));
     }
 
     /**

@@ -71,7 +71,7 @@ class ProcessOutputResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasMovedOnFor(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasMovedOnFor($query, $runId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasMovedOnFor($query, $runId));
     }
 
     /**

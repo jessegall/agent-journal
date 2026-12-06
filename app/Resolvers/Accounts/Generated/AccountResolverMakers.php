@@ -127,11 +127,14 @@ trait AccountResolverMakers
     }
 
     /**
-     * The read is given the Account records the caller may read.
+     * A resolver of Account records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Account>): T  $read
+     * @param  Closure(JournalBuilder<Account>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Account>
@@ -157,19 +160,21 @@ trait AccountResolverMakers
      */
     protected static function makeRecord(Closure $read): AccountResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AccountResolver<Account>
              *
              * @implements RecordResolver<Account>
              */
-            class($read) extends AccountResolver implements RecordResolver
+            class extends AccountResolver implements RecordResolver
             {
                 final public function resolve(): Account
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait AccountResolverMakers
      */
     protected static function makeOption(Closure $read): AccountResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AccountResolver<Option<Account>>
              *
              * @implements OptionResolver<Account>
              */
-            class($read) extends AccountResolver implements OptionResolver
+            class extends AccountResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait AccountResolverMakers
      */
     protected static function makeCollection(Closure $read): AccountResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AccountResolver<Collection<int, Account>>
              *
              * @implements CollectionResolver<Account>
              */
-            class($read) extends AccountResolver implements CollectionResolver
+            class extends AccountResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait AccountResolverMakers
      */
     protected static function makePaginator(Closure $read): AccountResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AccountResolver<LengthAwarePaginator<int, Account>>
              *
              * @implements PaginatorResolver<Account>
              */
-            class($read) extends AccountResolver implements PaginatorResolver
+            class extends AccountResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait AccountResolverMakers
     {
         $query = $this->readQuery(Account::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -63,7 +63,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOwnerIdFor(string $email): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOwnerIdFor($query, $email));
+        return self::reading(static fn (JournalBuilder $query) => self::readOwnerIdFor($query, $email));
     }
 
     /**
@@ -87,7 +87,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePersonalValues(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPersonalValues($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readPersonalValues($query));
     }
 
     /**
@@ -113,7 +113,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeEnabledIds(int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readEnabledIds($query, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readEnabledIds($query, $limit));
     }
 
     /**
@@ -141,7 +141,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsEnabledUser(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsEnabledUser($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsEnabledUser($query, $id));
     }
 
     /**

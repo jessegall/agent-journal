@@ -127,11 +127,14 @@ trait ProcessEventResolverMakers
     }
 
     /**
-     * The read is given the ProcessEvent records the caller may read.
+     * A resolver of ProcessEvent records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProcessEvent>): T  $read
+     * @param  Closure(JournalBuilder<ProcessEvent>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProcessEvent>
@@ -157,19 +160,21 @@ trait ProcessEventResolverMakers
      */
     protected static function makeRecord(Closure $read): ProcessEventResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessEventResolver<ProcessEvent>
              *
              * @implements RecordResolver<ProcessEvent>
              */
-            class($read) extends ProcessEventResolver implements RecordResolver
+            class extends ProcessEventResolver implements RecordResolver
             {
                 final public function resolve(): ProcessEvent
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProcessEventResolverMakers
      */
     protected static function makeOption(Closure $read): ProcessEventResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessEventResolver<Option<ProcessEvent>>
              *
              * @implements OptionResolver<ProcessEvent>
              */
-            class($read) extends ProcessEventResolver implements OptionResolver
+            class extends ProcessEventResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProcessEventResolverMakers
      */
     protected static function makeCollection(Closure $read): ProcessEventResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessEventResolver<Collection<int, ProcessEvent>>
              *
              * @implements CollectionResolver<ProcessEvent>
              */
-            class($read) extends ProcessEventResolver implements CollectionResolver
+            class extends ProcessEventResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProcessEventResolverMakers
      */
     protected static function makePaginator(Closure $read): ProcessEventResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>>
              *
              * @implements PaginatorResolver<ProcessEvent>
              */
-            class($read) extends ProcessEventResolver implements PaginatorResolver
+            class extends ProcessEventResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProcessEventResolverMakers
     {
         $query = $this->readQuery(ProcessEvent::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

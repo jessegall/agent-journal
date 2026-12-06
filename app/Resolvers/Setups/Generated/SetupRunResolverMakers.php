@@ -127,11 +127,14 @@ trait SetupRunResolverMakers
     }
 
     /**
-     * The read is given the SetupRun records the caller may read.
+     * A resolver of SetupRun records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SetupRun>): T  $read
+     * @param  Closure(JournalBuilder<SetupRun>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SetupRun>
@@ -157,19 +160,21 @@ trait SetupRunResolverMakers
      */
     protected static function makeRecord(Closure $read): SetupRunResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SetupRunResolver<SetupRun>
              *
              * @implements RecordResolver<SetupRun>
              */
-            class($read) extends SetupRunResolver implements RecordResolver
+            class extends SetupRunResolver implements RecordResolver
             {
                 final public function resolve(): SetupRun
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SetupRunResolverMakers
      */
     protected static function makeOption(Closure $read): SetupRunResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SetupRunResolver<Option<SetupRun>>
              *
              * @implements OptionResolver<SetupRun>
              */
-            class($read) extends SetupRunResolver implements OptionResolver
+            class extends SetupRunResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SetupRunResolverMakers
      */
     protected static function makeCollection(Closure $read): SetupRunResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SetupRunResolver<Collection<int, SetupRun>>
              *
              * @implements CollectionResolver<SetupRun>
              */
-            class($read) extends SetupRunResolver implements CollectionResolver
+            class extends SetupRunResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SetupRunResolverMakers
      */
     protected static function makePaginator(Closure $read): SetupRunResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SetupRunResolver<LengthAwarePaginator<int, SetupRun>>
              *
              * @implements PaginatorResolver<SetupRun>
              */
-            class($read) extends SetupRunResolver implements PaginatorResolver
+            class extends SetupRunResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SetupRunResolverMakers
     {
         $query = $this->readQuery(SetupRun::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

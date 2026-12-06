@@ -74,7 +74,7 @@ class ReporterRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasStartedSince(CarbonImmutable $moment): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasStartedSince($query, $moment));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasStartedSince($query, $moment));
     }
 
     /**
@@ -92,7 +92,7 @@ class ReporterRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextWindowStart(CarbonImmutable $firstStart): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextWindowStart($query, $firstStart));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextWindowStart($query, $firstStart));
     }
 
     /**

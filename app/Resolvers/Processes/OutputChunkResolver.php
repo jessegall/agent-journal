@@ -56,7 +56,7 @@ class OutputChunkResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePageAfter(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPageAfter($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readPageAfter($query, $id));
     }
 
     /**

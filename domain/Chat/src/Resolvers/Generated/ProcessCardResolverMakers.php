@@ -127,11 +127,14 @@ trait ProcessCardResolverMakers
     }
 
     /**
-     * The read is given the ProcessCard records the caller may read.
+     * A resolver of ProcessCard records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProcessCard>): T  $read
+     * @param  Closure(JournalBuilder<ProcessCard>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProcessCard>
@@ -157,19 +160,21 @@ trait ProcessCardResolverMakers
      */
     protected static function makeRecord(Closure $read): ProcessCardResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessCardResolver<ProcessCard>
              *
              * @implements RecordResolver<ProcessCard>
              */
-            class($read) extends ProcessCardResolver implements RecordResolver
+            class extends ProcessCardResolver implements RecordResolver
             {
                 final public function resolve(): ProcessCard
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProcessCardResolverMakers
      */
     protected static function makeOption(Closure $read): ProcessCardResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessCardResolver<Option<ProcessCard>>
              *
              * @implements OptionResolver<ProcessCard>
              */
-            class($read) extends ProcessCardResolver implements OptionResolver
+            class extends ProcessCardResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProcessCardResolverMakers
      */
     protected static function makeCollection(Closure $read): ProcessCardResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessCardResolver<Collection<int, ProcessCard>>
              *
              * @implements CollectionResolver<ProcessCard>
              */
-            class($read) extends ProcessCardResolver implements CollectionResolver
+            class extends ProcessCardResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProcessCardResolverMakers
      */
     protected static function makePaginator(Closure $read): ProcessCardResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>>
              *
              * @implements PaginatorResolver<ProcessCard>
              */
-            class($read) extends ProcessCardResolver implements PaginatorResolver
+            class extends ProcessCardResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProcessCardResolverMakers
     {
         $query = $this->readQuery(ProcessCard::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
@@ -13,6 +12,8 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RecordsResolver;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Exceptions\RecordSelectionRefused;
+use App\Support\Resolver\Scopes\Contracts\Scope;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,16 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     private ResolverOptions $options;
 
     private bool $isReadLocked = false;
+
+    /**
+     * How a made resolver reads its records from the subject's query; a bare subject, made only for its scopes, has none.
+     */
+    private Closure $read;
+
+    /**
+     * @param  list<Scope | class-string<Scope>>  $scopes  the records this subject is limited to, each scope one predicate
+     */
+    final public function __construct(public readonly array $scopes = []) {}
 
     /**
      * A maker called by its name: the subject's scope<Name> method, such as usable() for scopeUsable().
@@ -73,12 +84,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     public static function injected(ResolverOptions $options): static
     {
-        /**
-         * @var static $resolver an injected subject is only called for its makers, never resolved itself
-         */
-        $resolver = Reflector::of(static::class)->newInstanceWithoutConstructor();
-
-        return clone ($resolver, ['options' => $options]);
+        return clone (new static(), ['options' => $options]);
     }
 
     /**
@@ -90,6 +96,29 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         $options = new ResolverOptions(true);
 
         return static::injected($options);
+    }
+
+    /**
+     * This resolver, reading its records with the closure, given the subject's query; a resolver is made bare, then
+     * given its read.
+     */
+    final protected function withRead(Closure $read): static
+    {
+        return clone ($this, ['read' => $read]);
+    }
+
+    /**
+     * The records the read takes from the query; a bare subject has no read and is refused.
+     *
+     * @param  JournalBuilder<*>  $query
+     */
+    final protected function readFrom(JournalBuilder $query): mixed
+    {
+        if (! isset($this->read)) {
+            throw RecordSelectionRefused::withoutShape(static::class);
+        }
+
+        return ($this->read)($query);
     }
 
     /**

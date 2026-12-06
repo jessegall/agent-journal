@@ -63,7 +63,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLockedForSettlement(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForSettlement($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readLockedForSettlement($query, $id));
     }
 
     /**
@@ -85,7 +85,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenForAgents(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenForAgents($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenForAgents($query, $ids));
     }
 
     /**
@@ -109,7 +109,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsKilledTurn(string $turnId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsKilledTurn($query, $turnId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsKilledTurn($query, $turnId));
     }
 
     /**

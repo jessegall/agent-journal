@@ -84,7 +84,7 @@ class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePageForProject(string $projectId, int $page): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPageForProject($query, $projectId, $page));
+        return self::reading(static fn (JournalBuilder $query) => self::readPageForProject($query, $projectId, $page));
     }
 
     /**
@@ -107,7 +107,7 @@ class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasRetainedIn(string $projectId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasRetainedIn($query, $projectId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasRetainedIn($query, $projectId));
     }
 
     /**
@@ -125,7 +125,7 @@ class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePendingRemovals(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPendingRemovals($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readPendingRemovals($query));
     }
 
     /**

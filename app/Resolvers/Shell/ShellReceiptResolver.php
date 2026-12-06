@@ -72,7 +72,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeReadableKeysFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readReadableKeysFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readReadableKeysFor($query, $ids));
     }
 
     /**
@@ -97,7 +97,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasCommandBySince(string $command, string $authorId, CarbonImmutable $since): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readHasCommandBySince($query, $command, $authorId, $since),
         );
     }
@@ -122,7 +122,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForCallerRequest(ReceiptCaller $caller, string $command, string $requestKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForCallerRequest($query, $caller, $command, $requestKey));
+        return self::reading(static fn (JournalBuilder $query) => self::readForCallerRequest($query, $caller, $command, $requestKey));
     }
 
     /**
@@ -148,7 +148,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLockedFor(ReceiptCaller $caller, string $command, string $requestKey): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readLockedFor($query, $caller, $command, $requestKey),
         );
     }

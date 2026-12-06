@@ -127,11 +127,14 @@ trait ProjectExportAttemptResolverMakers
     }
 
     /**
-     * The read is given the ProjectExportAttempt records the caller may read.
+     * A resolver of ProjectExportAttempt records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProjectExportAttempt>): T  $read
+     * @param  Closure(JournalBuilder<ProjectExportAttempt>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProjectExportAttempt>
@@ -157,19 +160,21 @@ trait ProjectExportAttemptResolverMakers
      */
     protected static function makeRecord(Closure $read): ProjectExportAttemptResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectExportAttemptResolver<ProjectExportAttempt>
              *
              * @implements RecordResolver<ProjectExportAttempt>
              */
-            class($read) extends ProjectExportAttemptResolver implements RecordResolver
+            class extends ProjectExportAttemptResolver implements RecordResolver
             {
                 final public function resolve(): ProjectExportAttempt
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProjectExportAttemptResolverMakers
      */
     protected static function makeOption(Closure $read): ProjectExportAttemptResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectExportAttemptResolver<Option<ProjectExportAttempt>>
              *
              * @implements OptionResolver<ProjectExportAttempt>
              */
-            class($read) extends ProjectExportAttemptResolver implements OptionResolver
+            class extends ProjectExportAttemptResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProjectExportAttemptResolverMakers
      */
     protected static function makeCollection(Closure $read): ProjectExportAttemptResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>>
              *
              * @implements CollectionResolver<ProjectExportAttempt>
              */
-            class($read) extends ProjectExportAttemptResolver implements CollectionResolver
+            class extends ProjectExportAttemptResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProjectExportAttemptResolverMakers
      */
     protected static function makePaginator(Closure $read): ProjectExportAttemptResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>>
              *
              * @implements PaginatorResolver<ProjectExportAttempt>
              */
-            class($read) extends ProjectExportAttemptResolver implements PaginatorResolver
+            class extends ProjectExportAttemptResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProjectExportAttemptResolverMakers
     {
         $query = $this->readQuery(ProjectExportAttempt::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

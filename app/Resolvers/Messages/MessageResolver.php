@@ -166,7 +166,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readWithId($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readWithId($query, $id));
     }
 
     /**
@@ -185,7 +185,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsInInboxQuery(string $id, Builder $inboxes): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsInInboxQuery($query, $id, $inboxes));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsInInboxQuery($query, $id, $inboxes));
     }
 
     /**
@@ -204,7 +204,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsRepliedBy(string $inboxId, int $number, MessageParticipant $sender): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsRepliedBy($query, $inboxId, $number, $sender));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsRepliedBy($query, $inboxId, $number, $sender));
     }
 
     /**
@@ -227,7 +227,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeUnreadCountsIn(array $inboxIds, MessageParticipant $reader): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readUnreadCountsIn($query, $inboxIds, $reader));
+        return self::reading(static fn (JournalBuilder $query) => self::readUnreadCountsIn($query, $inboxIds, $reader));
     }
 
     /**
@@ -255,7 +255,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readUnreadInboxIds($query, $reader, $after, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readUnreadInboxIds($query, $reader, $after, $limit));
     }
 
     /**
@@ -284,7 +284,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
         ReplyRecoveryCursor|null $after,
         int $limit,
     ): self {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readGrantedUnansweredAfter($query, $reader, $after, $limit),
         );
     }
@@ -309,7 +309,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountUnreadIn(string $inboxId, MessageParticipant $reader): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountUnreadIn($query, $inboxId, $reader));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountUnreadIn($query, $inboxId, $reader));
     }
 
     /**
@@ -327,7 +327,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAwaitingDeliveryInTurn(MessageParticipant $reader, string $turnId, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAwaitingDeliveryInTurn($query, $reader, $turnId, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readAwaitingDeliveryInTurn($query, $reader, $turnId, $limit));
     }
 
     /**
@@ -352,7 +352,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAmongInIdOrder(EloquentCollection $messages): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => $query->whereKey($messages->modelKeys())->inIdOrder()->get(['id']),
         );
     }
@@ -374,7 +374,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsUnreadBy(MessageParticipant $reader, string $messageId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsUnreadBy($query, $reader, $messageId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsUnreadBy($query, $reader, $messageId));
     }
 
     /**
@@ -392,7 +392,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeUnreadCountFor(MessageParticipant $reader): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readUnreadCountFor($query, $reader));
+        return self::reading(static fn (JournalBuilder $query) => self::readUnreadCountFor($query, $reader));
     }
 
     /**
@@ -431,7 +431,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeUnreadBy(MessageParticipant $reader, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readUnreadBy($query, $reader, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readUnreadBy($query, $reader, $limit));
     }
 
     /**
@@ -454,7 +454,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIdsRepliedToByOthers(MessageParticipant $reader, array $ids): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readIdsRepliedToByOthers($query, $reader, $ids),
         );
     }

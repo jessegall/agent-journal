@@ -50,7 +50,7 @@ class ScriptTestRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeRecentFor(ProfileKey $profile, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRecentFor($query, $profile, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readRecentFor($query, $profile, $limit));
     }
 
     /**

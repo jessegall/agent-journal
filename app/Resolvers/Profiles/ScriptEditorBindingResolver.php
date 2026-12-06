@@ -110,7 +110,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeIsEditorInbox(string $inbox): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsEditorInbox($query, $inbox));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsEditorInbox($query, $inbox));
     }
 
     /**
@@ -128,7 +128,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeHasCurrentInbox(string $position, string $owner, string $inbox): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readHasCurrentInbox($query, $position, $owner, $inbox),
         );
     }
@@ -152,7 +152,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeDueBefore(CarbonImmutable $now): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readDueBefore($query, $now));
+        return self::reading(static fn (JournalBuilder $query) => self::readDueBefore($query, $now));
     }
 
     /**
@@ -173,7 +173,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeInboxIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readInboxIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readInboxIds($query));
     }
 
     /**
@@ -192,7 +192,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeAgentIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAgentIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readAgentIds($query));
     }
 
     /**
@@ -212,7 +212,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeHasSaveMessageReached(ScriptEditorBinding $binding): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasSaveMessageReached($binding));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasSaveMessageReached($binding));
     }
 
     private static function readHasSaveMessageReached(ScriptEditorBinding $binding): bool
@@ -249,7 +249,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeBoundEditorFor(ProfileKey $profile, ActorReference $actor): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBoundEditorFor($query, $profile, $actor));
+        return self::reading(static fn (JournalBuilder $query) => self::readBoundEditorFor($query, $profile, $actor));
     }
 
     /**

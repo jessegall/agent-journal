@@ -127,11 +127,14 @@ trait SessionPolicyResolverMakers
     }
 
     /**
-     * The read is given the SessionPolicy records the caller may read.
+     * A resolver of SessionPolicy records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SessionPolicy>): T  $read
+     * @param  Closure(JournalBuilder<SessionPolicy>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SessionPolicy>
@@ -157,19 +160,21 @@ trait SessionPolicyResolverMakers
      */
     protected static function makeRecord(Closure $read): SessionPolicyResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SessionPolicyResolver<SessionPolicy>
              *
              * @implements RecordResolver<SessionPolicy>
              */
-            class($read) extends SessionPolicyResolver implements RecordResolver
+            class extends SessionPolicyResolver implements RecordResolver
             {
                 final public function resolve(): SessionPolicy
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SessionPolicyResolverMakers
      */
     protected static function makeOption(Closure $read): SessionPolicyResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SessionPolicyResolver<Option<SessionPolicy>>
              *
              * @implements OptionResolver<SessionPolicy>
              */
-            class($read) extends SessionPolicyResolver implements OptionResolver
+            class extends SessionPolicyResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SessionPolicyResolverMakers
      */
     protected static function makeCollection(Closure $read): SessionPolicyResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SessionPolicyResolver<Collection<int, SessionPolicy>>
              *
              * @implements CollectionResolver<SessionPolicy>
              */
-            class($read) extends SessionPolicyResolver implements CollectionResolver
+            class extends SessionPolicyResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SessionPolicyResolverMakers
      */
     protected static function makePaginator(Closure $read): SessionPolicyResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>>
              *
              * @implements PaginatorResolver<SessionPolicy>
              */
-            class($read) extends SessionPolicyResolver implements PaginatorResolver
+            class extends SessionPolicyResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SessionPolicyResolverMakers
     {
         $query = $this->readQuery(SessionPolicy::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

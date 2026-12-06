@@ -79,7 +79,7 @@ class ShareGatewayOperationResolver extends ModelResolver implements SubjectReso
      */
     protected static function scopeNextClaimable(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextClaimable($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextClaimable($query));
     }
 
     /**
@@ -101,7 +101,7 @@ class ShareGatewayOperationResolver extends ModelResolver implements SubjectReso
      */
     protected static function scopeConfigurationsWaitingToOpen(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readConfigurationsWaitingToOpen($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readConfigurationsWaitingToOpen($query, $ids));
     }
 
     /**

@@ -48,7 +48,7 @@ class ShareInstallationResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasLiveRun(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasLiveRun($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasLiveRun($query));
     }
 
     /**

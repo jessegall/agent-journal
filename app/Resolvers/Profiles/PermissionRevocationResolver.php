@@ -49,7 +49,7 @@ class PermissionRevocationResolver extends ModelResolver implements SubjectResol
      */
     protected static function scopeAfterRevocations(ShellPermissions $permissions): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAfterRevocations($query, $permissions));
+        return self::reading(static fn (JournalBuilder $query) => self::readAfterRevocations($query, $permissions));
     }
 
     /**

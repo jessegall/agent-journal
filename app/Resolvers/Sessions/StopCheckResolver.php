@@ -86,7 +86,7 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAgentFor(StopCheckReference $attempt): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAgentFor($query, $attempt));
+        return self::reading(static fn (JournalBuilder $query) => self::readAgentFor($query, $attempt));
     }
 
     /**

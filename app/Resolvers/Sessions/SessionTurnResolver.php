@@ -98,7 +98,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeUnwatchedIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readUnwatchedIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readUnwatchedIds($query));
     }
 
     /**
@@ -120,7 +120,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasAnyInSession(string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyInSession($query, $sessionId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyInSession($query, $sessionId));
     }
 
     /**
@@ -138,7 +138,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAdmittedLiveSessionIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAdmittedLiveSessionIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readAdmittedLiveSessionIds($query));
     }
 
     /**
@@ -161,7 +161,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountCreatedSince(CarbonImmutable $since): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountCreatedSince($query, $since));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountCreatedSince($query, $since));
     }
 
     /**

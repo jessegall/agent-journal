@@ -127,11 +127,14 @@ trait ProfileRevisionRetirementResolverMakers
     }
 
     /**
-     * The read is given the ProfileRevisionRetirement records the caller may read.
+     * A resolver of ProfileRevisionRetirement records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProfileRevisionRetirement>): T  $read
+     * @param  Closure(JournalBuilder<ProfileRevisionRetirement>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProfileRevisionRetirement>
@@ -157,19 +160,21 @@ trait ProfileRevisionRetirementResolverMakers
      */
     protected static function makeRecord(Closure $read): ProfileRevisionRetirementResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionRetirementResolver<ProfileRevisionRetirement>
              *
              * @implements RecordResolver<ProfileRevisionRetirement>
              */
-            class($read) extends ProfileRevisionRetirementResolver implements RecordResolver
+            class extends ProfileRevisionRetirementResolver implements RecordResolver
             {
                 final public function resolve(): ProfileRevisionRetirement
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProfileRevisionRetirementResolverMakers
      */
     protected static function makeOption(Closure $read): ProfileRevisionRetirementResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionRetirementResolver<Option<ProfileRevisionRetirement>>
              *
              * @implements OptionResolver<ProfileRevisionRetirement>
              */
-            class($read) extends ProfileRevisionRetirementResolver implements OptionResolver
+            class extends ProfileRevisionRetirementResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProfileRevisionRetirementResolverMakers
      */
     protected static function makeCollection(Closure $read): ProfileRevisionRetirementResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionRetirementResolver<Collection<int, ProfileRevisionRetirement>>
              *
              * @implements CollectionResolver<ProfileRevisionRetirement>
              */
-            class($read) extends ProfileRevisionRetirementResolver implements CollectionResolver
+            class extends ProfileRevisionRetirementResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProfileRevisionRetirementResolverMakers
      */
     protected static function makePaginator(Closure $read): ProfileRevisionRetirementResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionRetirementResolver<LengthAwarePaginator<int, ProfileRevisionRetirement>>
              *
              * @implements PaginatorResolver<ProfileRevisionRetirement>
              */
-            class($read) extends ProfileRevisionRetirementResolver implements PaginatorResolver
+            class extends ProfileRevisionRetirementResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProfileRevisionRetirementResolverMakers
     {
         $query = $this->readQuery(ProfileRevisionRetirement::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

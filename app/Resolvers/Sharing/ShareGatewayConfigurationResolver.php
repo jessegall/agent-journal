@@ -104,7 +104,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      */
     protected static function scopeAllRevisions(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAllRevisions($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readAllRevisions($query));
     }
 
     /**
@@ -126,7 +126,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      */
     protected static function scopeGatewayKeysFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readGatewayKeysFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readGatewayKeysFor($query, $ids));
     }
 
     /**
@@ -148,7 +148,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      */
     protected static function scopeNextVersionFor(string $gatewayKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextVersionFor($query, $gatewayKey));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextVersionFor($query, $gatewayKey));
     }
 
     /**
@@ -166,7 +166,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      */
     protected static function scopeGatewayKeyFor(string $configurationId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readGatewayKeyFor($query, $configurationId));
+        return self::reading(static fn (JournalBuilder $query) => self::readGatewayKeyFor($query, $configurationId));
     }
 
     /**

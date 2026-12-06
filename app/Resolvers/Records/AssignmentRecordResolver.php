@@ -74,7 +74,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHoldersFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHoldersFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readHoldersFor($query, $ids));
     }
 
     /**
@@ -100,7 +100,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAssignmentsFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAssignmentsFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readAssignmentsFor($query, $ids));
     }
 
     /**
@@ -152,7 +152,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
         string|null $after,
         int $limit,
     ): self {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readHeldOrSharedRecordIds($query, $holder, $shared, $type, $after, $limit),
         );
     }

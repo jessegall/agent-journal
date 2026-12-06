@@ -127,11 +127,14 @@ trait SequenceResolverMakers
     }
 
     /**
-     * The read is given the Sequence records the caller may read.
+     * A resolver of Sequence records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Sequence>): T  $read
+     * @param  Closure(JournalBuilder<Sequence>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Sequence>
@@ -157,19 +160,21 @@ trait SequenceResolverMakers
      */
     protected static function makeRecord(Closure $read): SequenceResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SequenceResolver<Sequence>
              *
              * @implements RecordResolver<Sequence>
              */
-            class($read) extends SequenceResolver implements RecordResolver
+            class extends SequenceResolver implements RecordResolver
             {
                 final public function resolve(): Sequence
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SequenceResolverMakers
      */
     protected static function makeOption(Closure $read): SequenceResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SequenceResolver<Option<Sequence>>
              *
              * @implements OptionResolver<Sequence>
              */
-            class($read) extends SequenceResolver implements OptionResolver
+            class extends SequenceResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SequenceResolverMakers
      */
     protected static function makeCollection(Closure $read): SequenceResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SequenceResolver<Collection<int, Sequence>>
              *
              * @implements CollectionResolver<Sequence>
              */
-            class($read) extends SequenceResolver implements CollectionResolver
+            class extends SequenceResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SequenceResolverMakers
      */
     protected static function makePaginator(Closure $read): SequenceResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SequenceResolver<LengthAwarePaginator<int, Sequence>>
              *
              * @implements PaginatorResolver<Sequence>
              */
-            class($read) extends SequenceResolver implements PaginatorResolver
+            class extends SequenceResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SequenceResolverMakers
     {
         $query = $this->readQuery(Sequence::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

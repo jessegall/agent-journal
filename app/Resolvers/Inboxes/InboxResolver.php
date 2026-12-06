@@ -141,7 +141,7 @@ class InboxResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeSharedWithParentFor(Agent $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSharedWithParentFor($query, $agent));
+        return self::reading(static fn (JournalBuilder $query) => self::readSharedWithParentFor($query, $agent));
     }
 
     /**

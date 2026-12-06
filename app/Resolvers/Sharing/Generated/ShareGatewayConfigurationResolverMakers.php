@@ -127,11 +127,14 @@ trait ShareGatewayConfigurationResolverMakers
     }
 
     /**
-     * The read is given the ShareGatewayConfiguration records the caller may read.
+     * A resolver of ShareGatewayConfiguration records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ShareGatewayConfiguration>): T  $read
+     * @param  Closure(JournalBuilder<ShareGatewayConfiguration>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ShareGatewayConfiguration>
@@ -157,19 +160,21 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function makeRecord(Closure $read): ShareGatewayConfigurationResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayConfigurationResolver<ShareGatewayConfiguration>
              *
              * @implements RecordResolver<ShareGatewayConfiguration>
              */
-            class($read) extends ShareGatewayConfigurationResolver implements RecordResolver
+            class extends ShareGatewayConfigurationResolver implements RecordResolver
             {
                 final public function resolve(): ShareGatewayConfiguration
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function makeOption(Closure $read): ShareGatewayConfigurationResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>>
              *
              * @implements OptionResolver<ShareGatewayConfiguration>
              */
-            class($read) extends ShareGatewayConfigurationResolver implements OptionResolver
+            class extends ShareGatewayConfigurationResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function makeCollection(Closure $read): ShareGatewayConfigurationResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>>
              *
              * @implements CollectionResolver<ShareGatewayConfiguration>
              */
-            class($read) extends ShareGatewayConfigurationResolver implements CollectionResolver
+            class extends ShareGatewayConfigurationResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ShareGatewayConfigurationResolverMakers
      */
     protected static function makePaginator(Closure $read): ShareGatewayConfigurationResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>>
              *
              * @implements PaginatorResolver<ShareGatewayConfiguration>
              */
-            class($read) extends ShareGatewayConfigurationResolver implements PaginatorResolver
+            class extends ShareGatewayConfigurationResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ShareGatewayConfigurationResolverMakers
     {
         $query = $this->readQuery(ShareGatewayConfiguration::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

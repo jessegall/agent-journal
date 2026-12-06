@@ -127,11 +127,14 @@ trait LinkResolverMakers
     }
 
     /**
-     * The read is given the Link records the caller may read.
+     * A resolver of Link records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Link>): T  $read
+     * @param  Closure(JournalBuilder<Link>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Link>
@@ -157,19 +160,21 @@ trait LinkResolverMakers
      */
     protected static function makeRecord(Closure $read): LinkResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends LinkResolver<Link>
              *
              * @implements RecordResolver<Link>
              */
-            class($read) extends LinkResolver implements RecordResolver
+            class extends LinkResolver implements RecordResolver
             {
                 final public function resolve(): Link
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait LinkResolverMakers
      */
     protected static function makeOption(Closure $read): LinkResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends LinkResolver<Option<Link>>
              *
              * @implements OptionResolver<Link>
              */
-            class($read) extends LinkResolver implements OptionResolver
+            class extends LinkResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait LinkResolverMakers
      */
     protected static function makeCollection(Closure $read): LinkResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends LinkResolver<Collection<int, Link>>
              *
              * @implements CollectionResolver<Link>
              */
-            class($read) extends LinkResolver implements CollectionResolver
+            class extends LinkResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait LinkResolverMakers
      */
     protected static function makePaginator(Closure $read): LinkResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends LinkResolver<LengthAwarePaginator<int, Link>>
              *
              * @implements PaginatorResolver<Link>
              */
-            class($read) extends LinkResolver implements PaginatorResolver
+            class extends LinkResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait LinkResolverMakers
     {
         $query = $this->readQuery(Link::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait ProfileRevisionResolverMakers
     }
 
     /**
-     * The read is given the ProfileRevision records the caller may read.
+     * A resolver of ProfileRevision records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProfileRevision>): T  $read
+     * @param  Closure(JournalBuilder<ProfileRevision>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProfileRevision>
@@ -157,19 +160,21 @@ trait ProfileRevisionResolverMakers
      */
     protected static function makeRecord(Closure $read): ProfileRevisionResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionResolver<ProfileRevision>
              *
              * @implements RecordResolver<ProfileRevision>
              */
-            class($read) extends ProfileRevisionResolver implements RecordResolver
+            class extends ProfileRevisionResolver implements RecordResolver
             {
                 final public function resolve(): ProfileRevision
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProfileRevisionResolverMakers
      */
     protected static function makeOption(Closure $read): ProfileRevisionResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionResolver<Option<ProfileRevision>>
              *
              * @implements OptionResolver<ProfileRevision>
              */
-            class($read) extends ProfileRevisionResolver implements OptionResolver
+            class extends ProfileRevisionResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProfileRevisionResolverMakers
      */
     protected static function makeCollection(Closure $read): ProfileRevisionResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionResolver<Collection<int, ProfileRevision>>
              *
              * @implements CollectionResolver<ProfileRevision>
              */
-            class($read) extends ProfileRevisionResolver implements CollectionResolver
+            class extends ProfileRevisionResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProfileRevisionResolverMakers
      */
     protected static function makePaginator(Closure $read): ProfileRevisionResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileRevisionResolver<LengthAwarePaginator<int, ProfileRevision>>
              *
              * @implements PaginatorResolver<ProfileRevision>
              */
-            class($read) extends ProfileRevisionResolver implements PaginatorResolver
+            class extends ProfileRevisionResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProfileRevisionResolverMakers
     {
         $query = $this->readQuery(ProfileRevision::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait ProcessRunResolverMakers
     }
 
     /**
-     * The read is given the ProcessRun records the caller may read.
+     * A resolver of ProcessRun records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProcessRun>): T  $read
+     * @param  Closure(JournalBuilder<ProcessRun>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProcessRun>
@@ -157,19 +160,21 @@ trait ProcessRunResolverMakers
      */
     protected static function makeRecord(Closure $read): ProcessRunResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessRunResolver<ProcessRun>
              *
              * @implements RecordResolver<ProcessRun>
              */
-            class($read) extends ProcessRunResolver implements RecordResolver
+            class extends ProcessRunResolver implements RecordResolver
             {
                 final public function resolve(): ProcessRun
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProcessRunResolverMakers
      */
     protected static function makeOption(Closure $read): ProcessRunResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessRunResolver<Option<ProcessRun>>
              *
              * @implements OptionResolver<ProcessRun>
              */
-            class($read) extends ProcessRunResolver implements OptionResolver
+            class extends ProcessRunResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProcessRunResolverMakers
      */
     protected static function makeCollection(Closure $read): ProcessRunResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessRunResolver<Collection<int, ProcessRun>>
              *
              * @implements CollectionResolver<ProcessRun>
              */
-            class($read) extends ProcessRunResolver implements CollectionResolver
+            class extends ProcessRunResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProcessRunResolverMakers
      */
     protected static function makePaginator(Closure $read): ProcessRunResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>>
              *
              * @implements PaginatorResolver<ProcessRun>
              */
-            class($read) extends ProcessRunResolver implements PaginatorResolver
+            class extends ProcessRunResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProcessRunResolverMakers
     {
         $query = $this->readQuery(ProcessRun::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

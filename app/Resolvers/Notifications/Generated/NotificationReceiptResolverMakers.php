@@ -127,11 +127,14 @@ trait NotificationReceiptResolverMakers
     }
 
     /**
-     * The read is given the NotificationReceipt records the caller may read.
+     * A resolver of NotificationReceipt records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<NotificationReceipt>): T  $read
+     * @param  Closure(JournalBuilder<NotificationReceipt>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<NotificationReceipt>
@@ -157,19 +160,21 @@ trait NotificationReceiptResolverMakers
      */
     protected static function makeRecord(Closure $read): NotificationReceiptResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationReceiptResolver<NotificationReceipt>
              *
              * @implements RecordResolver<NotificationReceipt>
              */
-            class($read) extends NotificationReceiptResolver implements RecordResolver
+            class extends NotificationReceiptResolver implements RecordResolver
             {
                 final public function resolve(): NotificationReceipt
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait NotificationReceiptResolverMakers
      */
     protected static function makeOption(Closure $read): NotificationReceiptResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationReceiptResolver<Option<NotificationReceipt>>
              *
              * @implements OptionResolver<NotificationReceipt>
              */
-            class($read) extends NotificationReceiptResolver implements OptionResolver
+            class extends NotificationReceiptResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait NotificationReceiptResolverMakers
      */
     protected static function makeCollection(Closure $read): NotificationReceiptResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationReceiptResolver<Collection<int, NotificationReceipt>>
              *
              * @implements CollectionResolver<NotificationReceipt>
              */
-            class($read) extends NotificationReceiptResolver implements CollectionResolver
+            class extends NotificationReceiptResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait NotificationReceiptResolverMakers
      */
     protected static function makePaginator(Closure $read): NotificationReceiptResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>>
              *
              * @implements PaginatorResolver<NotificationReceipt>
              */
-            class($read) extends NotificationReceiptResolver implements PaginatorResolver
+            class extends NotificationReceiptResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait NotificationReceiptResolverMakers
     {
         $query = $this->readQuery(NotificationReceipt::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

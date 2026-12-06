@@ -127,11 +127,14 @@ trait TaskResolverMakers
     }
 
     /**
-     * The read is given the Task records the caller may read.
+     * A resolver of Task records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Task>): T  $read
+     * @param  Closure(JournalBuilder<Task>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Task>
@@ -157,19 +160,21 @@ trait TaskResolverMakers
      */
     protected static function makeRecord(Closure $read): TaskResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskResolver<Task>
              *
              * @implements RecordResolver<Task>
              */
-            class($read) extends TaskResolver implements RecordResolver
+            class extends TaskResolver implements RecordResolver
             {
                 final public function resolve(): Task
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TaskResolverMakers
      */
     protected static function makeOption(Closure $read): TaskResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskResolver<Option<Task>>
              *
              * @implements OptionResolver<Task>
              */
-            class($read) extends TaskResolver implements OptionResolver
+            class extends TaskResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TaskResolverMakers
      */
     protected static function makeCollection(Closure $read): TaskResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskResolver<Collection<int, Task>>
              *
              * @implements CollectionResolver<Task>
              */
-            class($read) extends TaskResolver implements CollectionResolver
+            class extends TaskResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TaskResolverMakers
      */
     protected static function makePaginator(Closure $read): TaskResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskResolver<LengthAwarePaginator<int, Task>>
              *
              * @implements PaginatorResolver<Task>
              */
-            class($read) extends TaskResolver implements PaginatorResolver
+            class extends TaskResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TaskResolverMakers
     {
         $query = $this->readQuery(Task::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

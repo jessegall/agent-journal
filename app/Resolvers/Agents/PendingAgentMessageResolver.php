@@ -51,7 +51,7 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeCountFor(ActorReference $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountFor($query, $agent));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountFor($query, $agent));
     }
 
     /**
@@ -69,7 +69,7 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeWaitingFor(ActorReference $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readWaitingFor($query, $agent));
+        return self::reading(static fn (JournalBuilder $query) => self::readWaitingFor($query, $agent));
     }
 
     /**
@@ -94,7 +94,7 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeForReceipt(string $receiptKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForReceipt($query, $receiptKey));
+        return self::reading(static fn (JournalBuilder $query) => self::readForReceipt($query, $receiptKey));
     }
 
     /**

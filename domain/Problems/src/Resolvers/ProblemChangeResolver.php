@@ -53,7 +53,7 @@ class ProblemChangeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextSequence(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextSequence($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextSequence($query));
     }
 
     /**
@@ -71,7 +71,7 @@ class ProblemChangeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLatestSequence(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLatestSequence($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readLatestSequence($query));
     }
 
     /**
@@ -99,7 +99,7 @@ class ProblemChangeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOldestSequence(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOldestSequence($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readOldestSequence($query));
     }
 
     /**

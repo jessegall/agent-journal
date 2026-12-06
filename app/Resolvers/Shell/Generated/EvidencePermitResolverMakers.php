@@ -127,11 +127,14 @@ trait EvidencePermitResolverMakers
     }
 
     /**
-     * The read is given the EvidencePermit records the caller may read.
+     * A resolver of EvidencePermit records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<EvidencePermit>): T  $read
+     * @param  Closure(JournalBuilder<EvidencePermit>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<EvidencePermit>
@@ -157,19 +160,21 @@ trait EvidencePermitResolverMakers
      */
     protected static function makeRecord(Closure $read): EvidencePermitResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidencePermitResolver<EvidencePermit>
              *
              * @implements RecordResolver<EvidencePermit>
              */
-            class($read) extends EvidencePermitResolver implements RecordResolver
+            class extends EvidencePermitResolver implements RecordResolver
             {
                 final public function resolve(): EvidencePermit
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait EvidencePermitResolverMakers
      */
     protected static function makeOption(Closure $read): EvidencePermitResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidencePermitResolver<Option<EvidencePermit>>
              *
              * @implements OptionResolver<EvidencePermit>
              */
-            class($read) extends EvidencePermitResolver implements OptionResolver
+            class extends EvidencePermitResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait EvidencePermitResolverMakers
      */
     protected static function makeCollection(Closure $read): EvidencePermitResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidencePermitResolver<Collection<int, EvidencePermit>>
              *
              * @implements CollectionResolver<EvidencePermit>
              */
-            class($read) extends EvidencePermitResolver implements CollectionResolver
+            class extends EvidencePermitResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait EvidencePermitResolverMakers
      */
     protected static function makePaginator(Closure $read): EvidencePermitResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>>
              *
              * @implements PaginatorResolver<EvidencePermit>
              */
-            class($read) extends EvidencePermitResolver implements PaginatorResolver
+            class extends EvidencePermitResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait EvidencePermitResolverMakers
     {
         $query = $this->readQuery(EvidencePermit::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

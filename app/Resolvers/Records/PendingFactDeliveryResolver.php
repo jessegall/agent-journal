@@ -50,7 +50,7 @@ class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolv
      */
     protected static function scopeLockedDue(array|null $ids, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedDue($query, $ids, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readLockedDue($query, $ids, $limit));
     }
 
     /**

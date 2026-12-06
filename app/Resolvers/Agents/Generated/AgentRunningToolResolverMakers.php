@@ -127,11 +127,14 @@ trait AgentRunningToolResolverMakers
     }
 
     /**
-     * The read is given the AgentRunningTool records the caller may read.
+     * A resolver of AgentRunningTool records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<AgentRunningTool>): T  $read
+     * @param  Closure(JournalBuilder<AgentRunningTool>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<AgentRunningTool>
@@ -157,19 +160,21 @@ trait AgentRunningToolResolverMakers
      */
     protected static function makeRecord(Closure $read): AgentRunningToolResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRunningToolResolver<AgentRunningTool>
              *
              * @implements RecordResolver<AgentRunningTool>
              */
-            class($read) extends AgentRunningToolResolver implements RecordResolver
+            class extends AgentRunningToolResolver implements RecordResolver
             {
                 final public function resolve(): AgentRunningTool
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait AgentRunningToolResolverMakers
      */
     protected static function makeOption(Closure $read): AgentRunningToolResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRunningToolResolver<Option<AgentRunningTool>>
              *
              * @implements OptionResolver<AgentRunningTool>
              */
-            class($read) extends AgentRunningToolResolver implements OptionResolver
+            class extends AgentRunningToolResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait AgentRunningToolResolverMakers
      */
     protected static function makeCollection(Closure $read): AgentRunningToolResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRunningToolResolver<Collection<int, AgentRunningTool>>
              *
              * @implements CollectionResolver<AgentRunningTool>
              */
-            class($read) extends AgentRunningToolResolver implements CollectionResolver
+            class extends AgentRunningToolResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait AgentRunningToolResolverMakers
      */
     protected static function makePaginator(Closure $read): AgentRunningToolResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>>
              *
              * @implements PaginatorResolver<AgentRunningTool>
              */
-            class($read) extends AgentRunningToolResolver implements PaginatorResolver
+            class extends AgentRunningToolResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait AgentRunningToolResolverMakers
     {
         $query = $this->readQuery(AgentRunningTool::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

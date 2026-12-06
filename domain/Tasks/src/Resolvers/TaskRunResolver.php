@@ -66,7 +66,7 @@ class TaskRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForPairs(array $pairs): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForPairs($query, $pairs));
+        return self::reading(static fn (JournalBuilder $query) => self::readForPairs($query, $pairs));
     }
 
     /**
@@ -93,7 +93,7 @@ class TaskRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCurrentFor(Task $task): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCurrentFor($query, $task));
+        return self::reading(static fn (JournalBuilder $query) => self::readCurrentFor($query, $task));
     }
 
     /**

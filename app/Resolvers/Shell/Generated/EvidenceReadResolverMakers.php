@@ -127,11 +127,14 @@ trait EvidenceReadResolverMakers
     }
 
     /**
-     * The read is given the EvidenceRead records the caller may read.
+     * A resolver of EvidenceRead records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<EvidenceRead>): T  $read
+     * @param  Closure(JournalBuilder<EvidenceRead>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<EvidenceRead>
@@ -157,19 +160,21 @@ trait EvidenceReadResolverMakers
      */
     protected static function makeRecord(Closure $read): EvidenceReadResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidenceReadResolver<EvidenceRead>
              *
              * @implements RecordResolver<EvidenceRead>
              */
-            class($read) extends EvidenceReadResolver implements RecordResolver
+            class extends EvidenceReadResolver implements RecordResolver
             {
                 final public function resolve(): EvidenceRead
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait EvidenceReadResolverMakers
      */
     protected static function makeOption(Closure $read): EvidenceReadResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidenceReadResolver<Option<EvidenceRead>>
              *
              * @implements OptionResolver<EvidenceRead>
              */
-            class($read) extends EvidenceReadResolver implements OptionResolver
+            class extends EvidenceReadResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait EvidenceReadResolverMakers
      */
     protected static function makeCollection(Closure $read): EvidenceReadResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidenceReadResolver<Collection<int, EvidenceRead>>
              *
              * @implements CollectionResolver<EvidenceRead>
              */
-            class($read) extends EvidenceReadResolver implements CollectionResolver
+            class extends EvidenceReadResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait EvidenceReadResolverMakers
      */
     protected static function makePaginator(Closure $read): EvidenceReadResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>>
              *
              * @implements PaginatorResolver<EvidenceRead>
              */
-            class($read) extends EvidenceReadResolver implements PaginatorResolver
+            class extends EvidenceReadResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait EvidenceReadResolverMakers
     {
         $query = $this->readQuery(EvidenceRead::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

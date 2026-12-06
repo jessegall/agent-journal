@@ -99,7 +99,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeWatchIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readWatchIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readWatchIds($query));
     }
 
     /**
@@ -121,7 +121,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCleanupIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCleanupIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readCleanupIds($query));
     }
 
     /**
@@ -142,7 +142,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOrphanedGenerationIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOrphanedGenerationIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readOrphanedGenerationIds($query));
     }
 
     /**

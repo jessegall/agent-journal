@@ -65,7 +65,7 @@ class AgentProjectResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeDesiredWorkspacesFor(string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readDesiredWorkspacesFor($query, $agentId));
+        return self::reading(static fn (JournalBuilder $query) => self::readDesiredWorkspacesFor($query, $agentId));
     }
 
     /**

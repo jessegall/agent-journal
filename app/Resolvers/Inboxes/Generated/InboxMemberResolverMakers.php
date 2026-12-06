@@ -127,11 +127,14 @@ trait InboxMemberResolverMakers
     }
 
     /**
-     * The read is given the InboxMember records the caller may read.
+     * A resolver of InboxMember records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<InboxMember>): T  $read
+     * @param  Closure(JournalBuilder<InboxMember>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<InboxMember>
@@ -157,19 +160,21 @@ trait InboxMemberResolverMakers
      */
     protected static function makeRecord(Closure $read): InboxMemberResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberResolver<InboxMember>
              *
              * @implements RecordResolver<InboxMember>
              */
-            class($read) extends InboxMemberResolver implements RecordResolver
+            class extends InboxMemberResolver implements RecordResolver
             {
                 final public function resolve(): InboxMember
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait InboxMemberResolverMakers
      */
     protected static function makeOption(Closure $read): InboxMemberResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberResolver<Option<InboxMember>>
              *
              * @implements OptionResolver<InboxMember>
              */
-            class($read) extends InboxMemberResolver implements OptionResolver
+            class extends InboxMemberResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait InboxMemberResolverMakers
      */
     protected static function makeCollection(Closure $read): InboxMemberResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberResolver<Collection<int, InboxMember>>
              *
              * @implements CollectionResolver<InboxMember>
              */
-            class($read) extends InboxMemberResolver implements CollectionResolver
+            class extends InboxMemberResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait InboxMemberResolverMakers
      */
     protected static function makePaginator(Closure $read): InboxMemberResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends InboxMemberResolver<LengthAwarePaginator<int, InboxMember>>
              *
              * @implements PaginatorResolver<InboxMember>
              */
-            class($read) extends InboxMemberResolver implements PaginatorResolver
+            class extends InboxMemberResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait InboxMemberResolverMakers
     {
         $query = $this->readQuery(InboxMember::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

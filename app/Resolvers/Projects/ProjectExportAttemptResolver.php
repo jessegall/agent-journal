@@ -75,7 +75,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      */
     protected static function scopeIsWaitingFor(string $codeDigest): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
     }
 
     /**
@@ -97,7 +97,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      */
     protected static function scopeFolderReportStatus(string $codeDigest): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readFolderReportStatus($query, $codeDigest));
+        return self::reading(static fn (JournalBuilder $query) => self::readFolderReportStatus($query, $codeDigest));
     }
 
     /**
@@ -122,7 +122,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      */
     protected static function scopeLiveForActor(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLiveForActor($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readLiveForActor($query));
     }
 
     /**

@@ -80,7 +80,7 @@ class DockEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsSourceDocked(DockIdentity $source): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsSourceDocked($query, $source));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsSourceDocked($query, $source));
     }
 
     /**
@@ -98,7 +98,7 @@ class DockEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeInboxIdsDocking(DockIdentity $source, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readInboxIdsDocking($query, $source, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readInboxIdsDocking($query, $source, $limit));
     }
 
     /**

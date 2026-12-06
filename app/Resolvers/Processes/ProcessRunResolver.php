@@ -93,7 +93,7 @@ class ProcessRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLockedForAnyActor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedForAnyActor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readLockedForAnyActor($query, $id));
     }
 
     /**
@@ -191,7 +191,7 @@ class ProcessRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCallerIdsAmong(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCallerIdsAmong($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readCallerIdsAmong($query, $ids));
     }
 
     /**
@@ -233,7 +233,7 @@ class ProcessRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsFullyReadable(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsFullyReadable($query, $runId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsFullyReadable($query, $runId));
     }
 
     /**

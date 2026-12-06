@@ -50,7 +50,7 @@ class EngineFrameTimeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeSettledAtFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSettledAtFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readSettledAtFor($query, $ids));
     }
 
     /**

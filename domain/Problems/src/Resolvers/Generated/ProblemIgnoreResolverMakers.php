@@ -127,11 +127,14 @@ trait ProblemIgnoreResolverMakers
     }
 
     /**
-     * The read is given the ProblemIgnore records the caller may read.
+     * A resolver of ProblemIgnore records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProblemIgnore>): T  $read
+     * @param  Closure(JournalBuilder<ProblemIgnore>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProblemIgnore>
@@ -157,19 +160,21 @@ trait ProblemIgnoreResolverMakers
      */
     protected static function makeRecord(Closure $read): ProblemIgnoreResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemIgnoreResolver<ProblemIgnore>
              *
              * @implements RecordResolver<ProblemIgnore>
              */
-            class($read) extends ProblemIgnoreResolver implements RecordResolver
+            class extends ProblemIgnoreResolver implements RecordResolver
             {
                 final public function resolve(): ProblemIgnore
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProblemIgnoreResolverMakers
      */
     protected static function makeOption(Closure $read): ProblemIgnoreResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemIgnoreResolver<Option<ProblemIgnore>>
              *
              * @implements OptionResolver<ProblemIgnore>
              */
-            class($read) extends ProblemIgnoreResolver implements OptionResolver
+            class extends ProblemIgnoreResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProblemIgnoreResolverMakers
      */
     protected static function makeCollection(Closure $read): ProblemIgnoreResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemIgnoreResolver<Collection<int, ProblemIgnore>>
              *
              * @implements CollectionResolver<ProblemIgnore>
              */
-            class($read) extends ProblemIgnoreResolver implements CollectionResolver
+            class extends ProblemIgnoreResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProblemIgnoreResolverMakers
      */
     protected static function makePaginator(Closure $read): ProblemIgnoreResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>>
              *
              * @implements PaginatorResolver<ProblemIgnore>
              */
-            class($read) extends ProblemIgnoreResolver implements PaginatorResolver
+            class extends ProblemIgnoreResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProblemIgnoreResolverMakers
     {
         $query = $this->readQuery(ProblemIgnore::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

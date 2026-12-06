@@ -127,11 +127,14 @@ trait OutputChunkResolverMakers
     }
 
     /**
-     * The read is given the OutputChunk records the caller may read.
+     * A resolver of OutputChunk records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<OutputChunk>): T  $read
+     * @param  Closure(JournalBuilder<OutputChunk>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<OutputChunk>
@@ -157,19 +160,21 @@ trait OutputChunkResolverMakers
      */
     protected static function makeRecord(Closure $read): OutputChunkResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputChunkResolver<OutputChunk>
              *
              * @implements RecordResolver<OutputChunk>
              */
-            class($read) extends OutputChunkResolver implements RecordResolver
+            class extends OutputChunkResolver implements RecordResolver
             {
                 final public function resolve(): OutputChunk
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait OutputChunkResolverMakers
      */
     protected static function makeOption(Closure $read): OutputChunkResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputChunkResolver<Option<OutputChunk>>
              *
              * @implements OptionResolver<OutputChunk>
              */
-            class($read) extends OutputChunkResolver implements OptionResolver
+            class extends OutputChunkResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait OutputChunkResolverMakers
      */
     protected static function makeCollection(Closure $read): OutputChunkResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputChunkResolver<Collection<int, OutputChunk>>
              *
              * @implements CollectionResolver<OutputChunk>
              */
-            class($read) extends OutputChunkResolver implements CollectionResolver
+            class extends OutputChunkResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait OutputChunkResolverMakers
      */
     protected static function makePaginator(Closure $read): OutputChunkResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>>
              *
              * @implements PaginatorResolver<OutputChunk>
              */
-            class($read) extends OutputChunkResolver implements PaginatorResolver
+            class extends OutputChunkResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait OutputChunkResolverMakers
     {
         $query = $this->readQuery(OutputChunk::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

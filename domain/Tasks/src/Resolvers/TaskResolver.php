@@ -90,7 +90,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
         CarbonImmutable $until,
         int $limit,
     ): self {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readMadeByDuring($query, $creator, $from, $until, $limit),
         );
     }
@@ -124,7 +124,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForIds(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForIds($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readForIds($query, $ids));
     }
 
     /**
@@ -152,7 +152,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNumberFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readNumberFor($query, $id));
     }
 
     /**
@@ -180,7 +180,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeFinishedCountSince(CarbonImmutable $since): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readFinishedCountSince($query, $since));
+        return self::reading(static fn (JournalBuilder $query) => self::readFinishedCountSince($query, $since));
     }
 
     /**
@@ -209,7 +209,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeProjectIdsFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readProjectIdsFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readProjectIdsFor($query, $ids));
     }
 
     /**
@@ -300,7 +300,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeStatusesById(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readStatusesById($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readStatusesById($query, $ids));
     }
 
     /**
@@ -321,7 +321,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeExistingIdsAmong(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
     }
 
     /**

@@ -127,11 +127,14 @@ trait TaskWaitResolverMakers
     }
 
     /**
-     * The read is given the TaskWait records the caller may read.
+     * A resolver of TaskWait records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<TaskWait>): T  $read
+     * @param  Closure(JournalBuilder<TaskWait>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<TaskWait>
@@ -157,19 +160,21 @@ trait TaskWaitResolverMakers
      */
     protected static function makeRecord(Closure $read): TaskWaitResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskWaitResolver<TaskWait>
              *
              * @implements RecordResolver<TaskWait>
              */
-            class($read) extends TaskWaitResolver implements RecordResolver
+            class extends TaskWaitResolver implements RecordResolver
             {
                 final public function resolve(): TaskWait
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TaskWaitResolverMakers
      */
     protected static function makeOption(Closure $read): TaskWaitResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskWaitResolver<Option<TaskWait>>
              *
              * @implements OptionResolver<TaskWait>
              */
-            class($read) extends TaskWaitResolver implements OptionResolver
+            class extends TaskWaitResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TaskWaitResolverMakers
      */
     protected static function makeCollection(Closure $read): TaskWaitResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskWaitResolver<Collection<int, TaskWait>>
              *
              * @implements CollectionResolver<TaskWait>
              */
-            class($read) extends TaskWaitResolver implements CollectionResolver
+            class extends TaskWaitResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TaskWaitResolverMakers
      */
     protected static function makePaginator(Closure $read): TaskWaitResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TaskWaitResolver<LengthAwarePaginator<int, TaskWait>>
              *
              * @implements PaginatorResolver<TaskWait>
              */
-            class($read) extends TaskWaitResolver implements PaginatorResolver
+            class extends TaskWaitResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TaskWaitResolverMakers
     {
         $query = $this->readQuery(TaskWait::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait HostMachineFolderResolverMakers
     }
 
     /**
-     * The read is given the HostMachineFolder records the caller may read.
+     * A resolver of HostMachineFolder records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<HostMachineFolder>): T  $read
+     * @param  Closure(JournalBuilder<HostMachineFolder>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<HostMachineFolder>
@@ -157,19 +160,21 @@ trait HostMachineFolderResolverMakers
      */
     protected static function makeRecord(Closure $read): HostMachineFolderResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HostMachineFolderResolver<HostMachineFolder>
              *
              * @implements RecordResolver<HostMachineFolder>
              */
-            class($read) extends HostMachineFolderResolver implements RecordResolver
+            class extends HostMachineFolderResolver implements RecordResolver
             {
                 final public function resolve(): HostMachineFolder
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait HostMachineFolderResolverMakers
      */
     protected static function makeOption(Closure $read): HostMachineFolderResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HostMachineFolderResolver<Option<HostMachineFolder>>
              *
              * @implements OptionResolver<HostMachineFolder>
              */
-            class($read) extends HostMachineFolderResolver implements OptionResolver
+            class extends HostMachineFolderResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait HostMachineFolderResolverMakers
      */
     protected static function makeCollection(Closure $read): HostMachineFolderResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HostMachineFolderResolver<Collection<int, HostMachineFolder>>
              *
              * @implements CollectionResolver<HostMachineFolder>
              */
-            class($read) extends HostMachineFolderResolver implements CollectionResolver
+            class extends HostMachineFolderResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait HostMachineFolderResolverMakers
      */
     protected static function makePaginator(Closure $read): HostMachineFolderResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>>
              *
              * @implements PaginatorResolver<HostMachineFolder>
              */
-            class($read) extends HostMachineFolderResolver implements PaginatorResolver
+            class extends HostMachineFolderResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait HostMachineFolderResolverMakers
     {
         $query = $this->readQuery(HostMachineFolder::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

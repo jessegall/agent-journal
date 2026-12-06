@@ -127,11 +127,14 @@ trait TextUploadChunkResolverMakers
     }
 
     /**
-     * The read is given the TextUploadChunk records the caller may read.
+     * A resolver of TextUploadChunk records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<TextUploadChunk>): T  $read
+     * @param  Closure(JournalBuilder<TextUploadChunk>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<TextUploadChunk>
@@ -157,19 +160,21 @@ trait TextUploadChunkResolverMakers
      */
     protected static function makeRecord(Closure $read): TextUploadChunkResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TextUploadChunkResolver<TextUploadChunk>
              *
              * @implements RecordResolver<TextUploadChunk>
              */
-            class($read) extends TextUploadChunkResolver implements RecordResolver
+            class extends TextUploadChunkResolver implements RecordResolver
             {
                 final public function resolve(): TextUploadChunk
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait TextUploadChunkResolverMakers
      */
     protected static function makeOption(Closure $read): TextUploadChunkResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TextUploadChunkResolver<Option<TextUploadChunk>>
              *
              * @implements OptionResolver<TextUploadChunk>
              */
-            class($read) extends TextUploadChunkResolver implements OptionResolver
+            class extends TextUploadChunkResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait TextUploadChunkResolverMakers
      */
     protected static function makeCollection(Closure $read): TextUploadChunkResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TextUploadChunkResolver<Collection<int, TextUploadChunk>>
              *
              * @implements CollectionResolver<TextUploadChunk>
              */
-            class($read) extends TextUploadChunkResolver implements CollectionResolver
+            class extends TextUploadChunkResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait TextUploadChunkResolverMakers
      */
     protected static function makePaginator(Closure $read): TextUploadChunkResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends TextUploadChunkResolver<LengthAwarePaginator<int, TextUploadChunk>>
              *
              * @implements PaginatorResolver<TextUploadChunk>
              */
-            class($read) extends TextUploadChunkResolver implements PaginatorResolver
+            class extends TextUploadChunkResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait TextUploadChunkResolverMakers
     {
         $query = $this->readQuery(TextUploadChunk::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

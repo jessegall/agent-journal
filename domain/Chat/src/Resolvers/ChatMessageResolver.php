@@ -116,7 +116,7 @@ class ChatMessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsInInbox(string $inboxId, string $entryId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsInInbox($query, $inboxId, $entryId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsInInbox($query, $inboxId, $entryId));
     }
 
     /**
@@ -206,7 +206,7 @@ class ChatMessageResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNewestQuestionSourceIds(array $inboxIds, int $limit): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readNewestQuestionSourceIds($query, $inboxIds, $limit),
         );
     }

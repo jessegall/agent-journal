@@ -62,7 +62,7 @@ class ShellCommandClassificationResolver extends ModelResolver implements Subjec
      */
     protected static function scopeClassifiedAmong(array $programs): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readClassifiedAmong($query, $programs));
+        return self::reading(static fn (JournalBuilder $query) => self::readClassifiedAmong($query, $programs));
     }
 
     /**

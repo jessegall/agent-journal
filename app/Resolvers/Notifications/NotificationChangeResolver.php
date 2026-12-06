@@ -69,7 +69,7 @@ class NotificationChangeResolver extends ModelResolver implements SubjectResolve
      */
     protected static function scopeOldestVersionFor(string $scopeId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOldestVersionFor($query, $scopeId));
+        return self::reading(static fn (JournalBuilder $query) => self::readOldestVersionFor($query, $scopeId));
     }
 
     /**

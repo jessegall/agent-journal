@@ -127,11 +127,14 @@ trait ScriptTestRunResolverMakers
     }
 
     /**
-     * The read is given the ScriptTestRun records the caller may read.
+     * A resolver of ScriptTestRun records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ScriptTestRun>): T  $read
+     * @param  Closure(JournalBuilder<ScriptTestRun>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ScriptTestRun>
@@ -157,19 +160,21 @@ trait ScriptTestRunResolverMakers
      */
     protected static function makeRecord(Closure $read): ScriptTestRunResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptTestRunResolver<ScriptTestRun>
              *
              * @implements RecordResolver<ScriptTestRun>
              */
-            class($read) extends ScriptTestRunResolver implements RecordResolver
+            class extends ScriptTestRunResolver implements RecordResolver
             {
                 final public function resolve(): ScriptTestRun
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ScriptTestRunResolverMakers
      */
     protected static function makeOption(Closure $read): ScriptTestRunResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptTestRunResolver<Option<ScriptTestRun>>
              *
              * @implements OptionResolver<ScriptTestRun>
              */
-            class($read) extends ScriptTestRunResolver implements OptionResolver
+            class extends ScriptTestRunResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ScriptTestRunResolverMakers
      */
     protected static function makeCollection(Closure $read): ScriptTestRunResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptTestRunResolver<Collection<int, ScriptTestRun>>
              *
              * @implements CollectionResolver<ScriptTestRun>
              */
-            class($read) extends ScriptTestRunResolver implements CollectionResolver
+            class extends ScriptTestRunResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ScriptTestRunResolverMakers
      */
     protected static function makePaginator(Closure $read): ScriptTestRunResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>>
              *
              * @implements PaginatorResolver<ScriptTestRun>
              */
-            class($read) extends ScriptTestRunResolver implements PaginatorResolver
+            class extends ScriptTestRunResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ScriptTestRunResolverMakers
     {
         $query = $this->readQuery(ScriptTestRun::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

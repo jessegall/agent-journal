@@ -127,11 +127,14 @@ trait ProfileResolverMakers
     }
 
     /**
-     * The read is given the Profile records the caller may read.
+     * A resolver of Profile records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Profile>): T  $read
+     * @param  Closure(JournalBuilder<Profile>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Profile>
@@ -157,19 +160,21 @@ trait ProfileResolverMakers
      */
     protected static function makeRecord(Closure $read): ProfileResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileResolver<Profile>
              *
              * @implements RecordResolver<Profile>
              */
-            class($read) extends ProfileResolver implements RecordResolver
+            class extends ProfileResolver implements RecordResolver
             {
                 final public function resolve(): Profile
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProfileResolverMakers
      */
     protected static function makeOption(Closure $read): ProfileResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileResolver<Option<Profile>>
              *
              * @implements OptionResolver<Profile>
              */
-            class($read) extends ProfileResolver implements OptionResolver
+            class extends ProfileResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProfileResolverMakers
      */
     protected static function makeCollection(Closure $read): ProfileResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileResolver<Collection<int, Profile>>
              *
              * @implements CollectionResolver<Profile>
              */
-            class($read) extends ProfileResolver implements CollectionResolver
+            class extends ProfileResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProfileResolverMakers
      */
     protected static function makePaginator(Closure $read): ProfileResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileResolver<LengthAwarePaginator<int, Profile>>
              *
              * @implements PaginatorResolver<Profile>
              */
-            class($read) extends ProfileResolver implements PaginatorResolver
+            class extends ProfileResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProfileResolverMakers
     {
         $query = $this->readQuery(Profile::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

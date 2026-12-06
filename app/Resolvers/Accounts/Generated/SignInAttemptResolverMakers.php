@@ -127,11 +127,14 @@ trait SignInAttemptResolverMakers
     }
 
     /**
-     * The read is given the SignInAttempt records the caller may read.
+     * A resolver of SignInAttempt records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SignInAttempt>): T  $read
+     * @param  Closure(JournalBuilder<SignInAttempt>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SignInAttempt>
@@ -157,19 +160,21 @@ trait SignInAttemptResolverMakers
      */
     protected static function makeRecord(Closure $read): SignInAttemptResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SignInAttemptResolver<SignInAttempt>
              *
              * @implements RecordResolver<SignInAttempt>
              */
-            class($read) extends SignInAttemptResolver implements RecordResolver
+            class extends SignInAttemptResolver implements RecordResolver
             {
                 final public function resolve(): SignInAttempt
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SignInAttemptResolverMakers
      */
     protected static function makeOption(Closure $read): SignInAttemptResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SignInAttemptResolver<Option<SignInAttempt>>
              *
              * @implements OptionResolver<SignInAttempt>
              */
-            class($read) extends SignInAttemptResolver implements OptionResolver
+            class extends SignInAttemptResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SignInAttemptResolverMakers
      */
     protected static function makeCollection(Closure $read): SignInAttemptResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SignInAttemptResolver<Collection<int, SignInAttempt>>
              *
              * @implements CollectionResolver<SignInAttempt>
              */
-            class($read) extends SignInAttemptResolver implements CollectionResolver
+            class extends SignInAttemptResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SignInAttemptResolverMakers
      */
     protected static function makePaginator(Closure $read): SignInAttemptResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>>
              *
              * @implements PaginatorResolver<SignInAttempt>
              */
-            class($read) extends SignInAttemptResolver implements PaginatorResolver
+            class extends SignInAttemptResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SignInAttemptResolverMakers
     {
         $query = $this->readQuery(SignInAttempt::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

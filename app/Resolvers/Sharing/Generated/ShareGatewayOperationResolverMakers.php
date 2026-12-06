@@ -127,11 +127,14 @@ trait ShareGatewayOperationResolverMakers
     }
 
     /**
-     * The read is given the ShareGatewayOperation records the caller may read.
+     * A resolver of ShareGatewayOperation records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ShareGatewayOperation>): T  $read
+     * @param  Closure(JournalBuilder<ShareGatewayOperation>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ShareGatewayOperation>
@@ -157,19 +160,21 @@ trait ShareGatewayOperationResolverMakers
      */
     protected static function makeRecord(Closure $read): ShareGatewayOperationResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayOperationResolver<ShareGatewayOperation>
              *
              * @implements RecordResolver<ShareGatewayOperation>
              */
-            class($read) extends ShareGatewayOperationResolver implements RecordResolver
+            class extends ShareGatewayOperationResolver implements RecordResolver
             {
                 final public function resolve(): ShareGatewayOperation
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ShareGatewayOperationResolverMakers
      */
     protected static function makeOption(Closure $read): ShareGatewayOperationResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayOperationResolver<Option<ShareGatewayOperation>>
              *
              * @implements OptionResolver<ShareGatewayOperation>
              */
-            class($read) extends ShareGatewayOperationResolver implements OptionResolver
+            class extends ShareGatewayOperationResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ShareGatewayOperationResolverMakers
      */
     protected static function makeCollection(Closure $read): ShareGatewayOperationResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>>
              *
              * @implements CollectionResolver<ShareGatewayOperation>
              */
-            class($read) extends ShareGatewayOperationResolver implements CollectionResolver
+            class extends ShareGatewayOperationResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ShareGatewayOperationResolverMakers
      */
     protected static function makePaginator(Closure $read): ShareGatewayOperationResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>>
              *
              * @implements PaginatorResolver<ShareGatewayOperation>
              */
-            class($read) extends ShareGatewayOperationResolver implements PaginatorResolver
+            class extends ShareGatewayOperationResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ShareGatewayOperationResolverMakers
     {
         $query = $this->readQuery(ShareGatewayOperation::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

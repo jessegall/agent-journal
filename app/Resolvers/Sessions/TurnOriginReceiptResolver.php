@@ -50,7 +50,7 @@ class TurnOriginReceiptResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeMatchingKeys(SessionTurn $turn, array $keys): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readMatchingKeys($query, $turn, $keys));
+        return self::reading(static fn (JournalBuilder $query) => self::readMatchingKeys($query, $turn, $keys));
     }
 
     /**

@@ -67,7 +67,7 @@ class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readWithId($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readWithId($query, $id));
     }
 
     /**
@@ -85,7 +85,7 @@ class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountMatching(RequestLogFilter $filter): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountMatching($query, $filter));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountMatching($query, $filter));
     }
 
     /**
@@ -103,7 +103,7 @@ class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountAll(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountAll($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountAll($query));
     }
 
     /**

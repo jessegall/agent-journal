@@ -127,11 +127,14 @@ trait EngineFrameTimeResolverMakers
     }
 
     /**
-     * The read is given the EngineFrameTime records the caller may read.
+     * A resolver of EngineFrameTime records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<EngineFrameTime>): T  $read
+     * @param  Closure(JournalBuilder<EngineFrameTime>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<EngineFrameTime>
@@ -157,19 +160,21 @@ trait EngineFrameTimeResolverMakers
      */
     protected static function makeRecord(Closure $read): EngineFrameTimeResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EngineFrameTimeResolver<EngineFrameTime>
              *
              * @implements RecordResolver<EngineFrameTime>
              */
-            class($read) extends EngineFrameTimeResolver implements RecordResolver
+            class extends EngineFrameTimeResolver implements RecordResolver
             {
                 final public function resolve(): EngineFrameTime
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait EngineFrameTimeResolverMakers
      */
     protected static function makeOption(Closure $read): EngineFrameTimeResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EngineFrameTimeResolver<Option<EngineFrameTime>>
              *
              * @implements OptionResolver<EngineFrameTime>
              */
-            class($read) extends EngineFrameTimeResolver implements OptionResolver
+            class extends EngineFrameTimeResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait EngineFrameTimeResolverMakers
      */
     protected static function makeCollection(Closure $read): EngineFrameTimeResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EngineFrameTimeResolver<Collection<int, EngineFrameTime>>
              *
              * @implements CollectionResolver<EngineFrameTime>
              */
-            class($read) extends EngineFrameTimeResolver implements CollectionResolver
+            class extends EngineFrameTimeResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait EngineFrameTimeResolverMakers
      */
     protected static function makePaginator(Closure $read): EngineFrameTimeResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends EngineFrameTimeResolver<LengthAwarePaginator<int, EngineFrameTime>>
              *
              * @implements PaginatorResolver<EngineFrameTime>
              */
-            class($read) extends EngineFrameTimeResolver implements PaginatorResolver
+            class extends EngineFrameTimeResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait EngineFrameTimeResolverMakers
     {
         $query = $this->readQuery(EngineFrameTime::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

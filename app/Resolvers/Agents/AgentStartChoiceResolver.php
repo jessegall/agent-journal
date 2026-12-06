@@ -61,7 +61,7 @@ class AgentStartChoiceResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForAgents(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForAgents($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readForAgents($query, $ids));
     }
 
     /**

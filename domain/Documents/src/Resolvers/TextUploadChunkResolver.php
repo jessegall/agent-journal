@@ -50,7 +50,7 @@ class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeBodyFor(TextUpload $upload): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyFor($query, $upload));
+        return self::reading(static fn (JournalBuilder $query) => self::readBodyFor($query, $upload));
     }
 
     /**
@@ -68,7 +68,7 @@ class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeStoredTextAt(string $uploadId, int $position): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readStoredTextAt($query, $uploadId, $position));
+        return self::reading(static fn (JournalBuilder $query) => self::readStoredTextAt($query, $uploadId, $position));
     }
 
     /**

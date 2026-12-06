@@ -51,7 +51,7 @@ class SharePreviewResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenFor(string $ownerUserId, RecordIdentity $root): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenFor($query, $ownerUserId, $root));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenFor($query, $ownerUserId, $root));
     }
 
     /**

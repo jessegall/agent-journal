@@ -127,11 +127,14 @@ trait CommentResolverMakers
     }
 
     /**
-     * The read is given the Comment records the caller may read.
+     * A resolver of Comment records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Comment>): T  $read
+     * @param  Closure(JournalBuilder<Comment>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Comment>
@@ -157,19 +160,21 @@ trait CommentResolverMakers
      */
     protected static function makeRecord(Closure $read): CommentResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends CommentResolver<Comment>
              *
              * @implements RecordResolver<Comment>
              */
-            class($read) extends CommentResolver implements RecordResolver
+            class extends CommentResolver implements RecordResolver
             {
                 final public function resolve(): Comment
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait CommentResolverMakers
      */
     protected static function makeOption(Closure $read): CommentResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends CommentResolver<Option<Comment>>
              *
              * @implements OptionResolver<Comment>
              */
-            class($read) extends CommentResolver implements OptionResolver
+            class extends CommentResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait CommentResolverMakers
      */
     protected static function makeCollection(Closure $read): CommentResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends CommentResolver<Collection<int, Comment>>
              *
              * @implements CollectionResolver<Comment>
              */
-            class($read) extends CommentResolver implements CollectionResolver
+            class extends CommentResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait CommentResolverMakers
      */
     protected static function makePaginator(Closure $read): CommentResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends CommentResolver<LengthAwarePaginator<int, Comment>>
              *
              * @implements PaginatorResolver<Comment>
              */
-            class($read) extends CommentResolver implements PaginatorResolver
+            class extends CommentResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait CommentResolverMakers
     {
         $query = $this->readQuery(Comment::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

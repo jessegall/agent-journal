@@ -127,11 +127,14 @@ trait SkillGenerationResolverMakers
     }
 
     /**
-     * The read is given the SkillGeneration records the caller may read.
+     * A resolver of SkillGeneration records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SkillGeneration>): T  $read
+     * @param  Closure(JournalBuilder<SkillGeneration>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SkillGeneration>
@@ -157,19 +160,21 @@ trait SkillGenerationResolverMakers
      */
     protected static function makeRecord(Closure $read): SkillGenerationResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillGenerationResolver<SkillGeneration>
              *
              * @implements RecordResolver<SkillGeneration>
              */
-            class($read) extends SkillGenerationResolver implements RecordResolver
+            class extends SkillGenerationResolver implements RecordResolver
             {
                 final public function resolve(): SkillGeneration
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SkillGenerationResolverMakers
      */
     protected static function makeOption(Closure $read): SkillGenerationResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillGenerationResolver<Option<SkillGeneration>>
              *
              * @implements OptionResolver<SkillGeneration>
              */
-            class($read) extends SkillGenerationResolver implements OptionResolver
+            class extends SkillGenerationResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SkillGenerationResolverMakers
      */
     protected static function makeCollection(Closure $read): SkillGenerationResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillGenerationResolver<Collection<int, SkillGeneration>>
              *
              * @implements CollectionResolver<SkillGeneration>
              */
-            class($read) extends SkillGenerationResolver implements CollectionResolver
+            class extends SkillGenerationResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SkillGenerationResolverMakers
      */
     protected static function makePaginator(Closure $read): SkillGenerationResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>>
              *
              * @implements PaginatorResolver<SkillGeneration>
              */
-            class($read) extends SkillGenerationResolver implements PaginatorResolver
+            class extends SkillGenerationResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SkillGenerationResolverMakers
     {
         $query = $this->readQuery(SkillGeneration::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

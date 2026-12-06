@@ -74,7 +74,7 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCurrentNumbersFor(array $planIds): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCurrentNumbersFor($query, $planIds));
+        return self::reading(static fn (JournalBuilder $query) => self::readCurrentNumbersFor($query, $planIds));
     }
 
     /**
@@ -101,7 +101,7 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHeadingsIn(string $planId, int $after, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHeadingsIn($query, $planId, $after, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readHeadingsIn($query, $planId, $after, $limit));
     }
 
     /**
@@ -155,7 +155,7 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeExistingIdsAmong(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
     }
 
     /**

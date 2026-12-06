@@ -66,7 +66,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsHandoffMessage(ActorReference $reader, string $messageId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsHandoffMessage($query, $reader, $messageId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsHandoffMessage($query, $reader, $messageId));
     }
 
     /**
@@ -84,7 +84,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountClosedAs(ProblemStatus $status): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountClosedAs($query, $status));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountClosedAs($query, $status));
     }
 
     /**
@@ -102,7 +102,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountHiddenFrom(ActorReference $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountHiddenFrom($query, $owner));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountHiddenFrom($query, $owner));
     }
 
     /**
@@ -121,7 +121,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveKeysAmong(array $keys): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveKeysAmong($query, $keys));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveKeysAmong($query, $keys));
     }
 
     /**

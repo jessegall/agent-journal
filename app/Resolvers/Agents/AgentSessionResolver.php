@@ -112,7 +112,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeRecentForAccounts(array $ids, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRecentForAccounts($query, $ids, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readRecentForAccounts($query, $ids, $limit));
     }
 
     /**
@@ -139,7 +139,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeRunningCountsFor(array $accountIds): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRunningCountsFor($query, $accountIds));
+        return self::reading(static fn (JournalBuilder $query) => self::readRunningCountsFor($query, $accountIds));
     }
 
     /**
@@ -160,7 +160,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasEndedWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasEndedWithId($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasEndedWithId($query, $id));
     }
 
     /**
@@ -178,7 +178,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsRunningWithId(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsRunningWithId($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsRunningWithId($query, $id));
     }
 
     /**
@@ -196,7 +196,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsRunningFor(string $sessionId, string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsRunningFor($query, $sessionId, $agentId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsRunningFor($query, $sessionId, $agentId));
     }
 
     /**
@@ -214,7 +214,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeDepartingIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readDepartingIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readDepartingIds($query));
     }
 
     /**
@@ -235,7 +235,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHistoryFor(string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHistoryFor($query, $agentId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHistoryFor($query, $agentId));
     }
 
     /**
@@ -256,7 +256,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLiveResourceFor(string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLiveResourceFor($query, $agentId));
+        return self::reading(static fn (JournalBuilder $query) => self::readLiveResourceFor($query, $agentId));
     }
 
     /**
@@ -280,7 +280,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLiveForAgentWithId(string $agentId, string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLiveForAgentWithId($query, $agentId, $sessionId));
+        return self::reading(static fn (JournalBuilder $query) => self::readLiveForAgentWithId($query, $agentId, $sessionId));
     }
 
     /**
@@ -308,7 +308,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLatestForAgents(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLatestForAgents($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readLatestForAgents($query, $ids));
     }
 
     /**
@@ -329,7 +329,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeRunningAgentIds(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRunningAgentIds($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readRunningAgentIds($query, $ids));
     }
 
     /**
@@ -351,7 +351,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeWithTokenAndAgent(string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readWithTokenAndAgent($query, $sessionId));
+        return self::reading(static fn (JournalBuilder $query) => self::readWithTokenAndAgent($query, $sessionId));
     }
 
     /**
@@ -369,7 +369,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsTargetRunning(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsTargetRunning($query, $target));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsTargetRunning($query, $target));
     }
 
     /**
@@ -399,7 +399,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePresentCount(CarbonImmutable $observedAt, PresenceWindow $window): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPresentCount($query, $observedAt, $window));
+        return self::reading(static fn (JournalBuilder $query) => self::readPresentCount($query, $observedAt, $window));
     }
 
     /**
@@ -432,7 +432,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsAnyRunningFor(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsAnyRunningFor($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsAnyRunningFor($query, $ids));
     }
 
     /**
@@ -473,7 +473,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasRunningFor(string $agentId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasRunningFor($query, $agentId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasRunningFor($query, $agentId));
     }
 
     /**
@@ -491,7 +491,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasRunningOnAccount(string $accountId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasRunningOnAccount($query, $accountId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasRunningOnAccount($query, $accountId));
     }
 
     /**
@@ -519,7 +519,7 @@ class AgentSessionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeRunningIdsFor(string $agentId, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRunningIdsFor($query, $agentId, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readRunningIdsFor($query, $agentId, $limit));
     }
 
     /**

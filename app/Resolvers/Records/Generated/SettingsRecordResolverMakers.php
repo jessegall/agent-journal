@@ -127,11 +127,14 @@ trait SettingsRecordResolverMakers
     }
 
     /**
-     * The read is given the SettingsRecord records the caller may read.
+     * A resolver of SettingsRecord records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SettingsRecord>): T  $read
+     * @param  Closure(JournalBuilder<SettingsRecord>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SettingsRecord>
@@ -157,19 +160,21 @@ trait SettingsRecordResolverMakers
      */
     protected static function makeRecord(Closure $read): SettingsRecordResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SettingsRecordResolver<SettingsRecord>
              *
              * @implements RecordResolver<SettingsRecord>
              */
-            class($read) extends SettingsRecordResolver implements RecordResolver
+            class extends SettingsRecordResolver implements RecordResolver
             {
                 final public function resolve(): SettingsRecord
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SettingsRecordResolverMakers
      */
     protected static function makeOption(Closure $read): SettingsRecordResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SettingsRecordResolver<Option<SettingsRecord>>
              *
              * @implements OptionResolver<SettingsRecord>
              */
-            class($read) extends SettingsRecordResolver implements OptionResolver
+            class extends SettingsRecordResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SettingsRecordResolverMakers
      */
     protected static function makeCollection(Closure $read): SettingsRecordResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SettingsRecordResolver<Collection<int, SettingsRecord>>
              *
              * @implements CollectionResolver<SettingsRecord>
              */
-            class($read) extends SettingsRecordResolver implements CollectionResolver
+            class extends SettingsRecordResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SettingsRecordResolverMakers
      */
     protected static function makePaginator(Closure $read): SettingsRecordResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>>
              *
              * @implements PaginatorResolver<SettingsRecord>
              */
-            class($read) extends SettingsRecordResolver implements PaginatorResolver
+            class extends SettingsRecordResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SettingsRecordResolverMakers
     {
         $query = $this->readQuery(SettingsRecord::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

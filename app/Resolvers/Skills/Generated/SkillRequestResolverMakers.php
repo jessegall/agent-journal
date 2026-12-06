@@ -127,11 +127,14 @@ trait SkillRequestResolverMakers
     }
 
     /**
-     * The read is given the SkillRequest records the caller may read.
+     * A resolver of SkillRequest records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SkillRequest>): T  $read
+     * @param  Closure(JournalBuilder<SkillRequest>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SkillRequest>
@@ -157,19 +160,21 @@ trait SkillRequestResolverMakers
      */
     protected static function makeRecord(Closure $read): SkillRequestResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRequestResolver<SkillRequest>
              *
              * @implements RecordResolver<SkillRequest>
              */
-            class($read) extends SkillRequestResolver implements RecordResolver
+            class extends SkillRequestResolver implements RecordResolver
             {
                 final public function resolve(): SkillRequest
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SkillRequestResolverMakers
      */
     protected static function makeOption(Closure $read): SkillRequestResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRequestResolver<Option<SkillRequest>>
              *
              * @implements OptionResolver<SkillRequest>
              */
-            class($read) extends SkillRequestResolver implements OptionResolver
+            class extends SkillRequestResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SkillRequestResolverMakers
      */
     protected static function makeCollection(Closure $read): SkillRequestResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRequestResolver<Collection<int, SkillRequest>>
              *
              * @implements CollectionResolver<SkillRequest>
              */
-            class($read) extends SkillRequestResolver implements CollectionResolver
+            class extends SkillRequestResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SkillRequestResolverMakers
      */
     protected static function makePaginator(Closure $read): SkillRequestResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>>
              *
              * @implements PaginatorResolver<SkillRequest>
              */
-            class($read) extends SkillRequestResolver implements PaginatorResolver
+            class extends SkillRequestResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SkillRequestResolverMakers
     {
         $query = $this->readQuery(SkillRequest::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

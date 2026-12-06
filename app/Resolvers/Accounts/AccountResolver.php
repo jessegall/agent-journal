@@ -80,7 +80,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeListedPage(int $page, int $size): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readListedPage($query, $page, $size));
+        return self::reading(static fn (JournalBuilder $query) => self::readListedPage($query, $page, $size));
     }
 
     /**
@@ -99,7 +99,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasAnyFor(DriverKey $driver): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $driver));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $driver));
     }
 
     /**
@@ -117,7 +117,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasAny(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAny($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasAny($query));
     }
 
     /**
@@ -136,7 +136,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsKept(string $accountId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsKept($query, $accountId));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsKept($query, $accountId));
     }
 
     /**
@@ -154,7 +154,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTerminal(TerminalDriver $driver, string $hostMachineName): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTerminal($query, $driver, $hostMachineName));
+        return self::reading(static fn (JournalBuilder $query) => self::readTerminal($query, $driver, $hostMachineName));
     }
 
     /**

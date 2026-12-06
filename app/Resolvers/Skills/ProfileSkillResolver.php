@@ -64,7 +64,7 @@ class ProfileSkillResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAccessesFor(string $profileId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAccessesFor($query, $profileId));
+        return self::reading(static fn (JournalBuilder $query) => self::readAccessesFor($query, $profileId));
     }
 
     /**
@@ -85,7 +85,7 @@ class ProfileSkillResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAccessesTo(SkillKey $key): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAccessesTo($query, $key));
+        return self::reading(static fn (JournalBuilder $query) => self::readAccessesTo($query, $key));
     }
 
     /**
@@ -106,7 +106,7 @@ class ProfileSkillResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNoAccessCounts(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNoAccessCounts($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readNoAccessCounts($query));
     }
 
     /**

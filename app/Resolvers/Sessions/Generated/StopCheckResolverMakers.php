@@ -127,11 +127,14 @@ trait StopCheckResolverMakers
     }
 
     /**
-     * The read is given the StopCheck records the caller may read.
+     * A resolver of StopCheck records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<StopCheck>): T  $read
+     * @param  Closure(JournalBuilder<StopCheck>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<StopCheck>
@@ -157,19 +160,21 @@ trait StopCheckResolverMakers
      */
     protected static function makeRecord(Closure $read): StopCheckResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends StopCheckResolver<StopCheck>
              *
              * @implements RecordResolver<StopCheck>
              */
-            class($read) extends StopCheckResolver implements RecordResolver
+            class extends StopCheckResolver implements RecordResolver
             {
                 final public function resolve(): StopCheck
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait StopCheckResolverMakers
      */
     protected static function makeOption(Closure $read): StopCheckResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends StopCheckResolver<Option<StopCheck>>
              *
              * @implements OptionResolver<StopCheck>
              */
-            class($read) extends StopCheckResolver implements OptionResolver
+            class extends StopCheckResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait StopCheckResolverMakers
      */
     protected static function makeCollection(Closure $read): StopCheckResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends StopCheckResolver<Collection<int, StopCheck>>
              *
              * @implements CollectionResolver<StopCheck>
              */
-            class($read) extends StopCheckResolver implements CollectionResolver
+            class extends StopCheckResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait StopCheckResolverMakers
      */
     protected static function makePaginator(Closure $read): StopCheckResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends StopCheckResolver<LengthAwarePaginator<int, StopCheck>>
              *
              * @implements PaginatorResolver<StopCheck>
              */
-            class($read) extends StopCheckResolver implements PaginatorResolver
+            class extends StopCheckResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait StopCheckResolverMakers
     {
         $query = $this->readQuery(StopCheck::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

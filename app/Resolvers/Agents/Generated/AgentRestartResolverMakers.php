@@ -127,11 +127,14 @@ trait AgentRestartResolverMakers
     }
 
     /**
-     * The read is given the AgentRestart records the caller may read.
+     * A resolver of AgentRestart records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<AgentRestart>): T  $read
+     * @param  Closure(JournalBuilder<AgentRestart>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<AgentRestart>
@@ -157,19 +160,21 @@ trait AgentRestartResolverMakers
      */
     protected static function makeRecord(Closure $read): AgentRestartResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRestartResolver<AgentRestart>
              *
              * @implements RecordResolver<AgentRestart>
              */
-            class($read) extends AgentRestartResolver implements RecordResolver
+            class extends AgentRestartResolver implements RecordResolver
             {
                 final public function resolve(): AgentRestart
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait AgentRestartResolverMakers
      */
     protected static function makeOption(Closure $read): AgentRestartResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRestartResolver<Option<AgentRestart>>
              *
              * @implements OptionResolver<AgentRestart>
              */
-            class($read) extends AgentRestartResolver implements OptionResolver
+            class extends AgentRestartResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait AgentRestartResolverMakers
      */
     protected static function makeCollection(Closure $read): AgentRestartResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRestartResolver<Collection<int, AgentRestart>>
              *
              * @implements CollectionResolver<AgentRestart>
              */
-            class($read) extends AgentRestartResolver implements CollectionResolver
+            class extends AgentRestartResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait AgentRestartResolverMakers
      */
     protected static function makePaginator(Closure $read): AgentRestartResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>>
              *
              * @implements PaginatorResolver<AgentRestart>
              */
-            class($read) extends AgentRestartResolver implements PaginatorResolver
+            class extends AgentRestartResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait AgentRestartResolverMakers
     {
         $query = $this->readQuery(AgentRestart::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

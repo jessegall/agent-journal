@@ -65,7 +65,7 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTextsFor(ActorReference $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTextsFor($query, $owner));
+        return self::reading(static fn (JournalBuilder $query) => self::readTextsFor($query, $owner));
     }
 
     /**
@@ -84,7 +84,7 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasAnyFor(ActorReference $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $owner));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $owner));
     }
 
     /**
@@ -116,7 +116,7 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountOwned(ActorReference $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountOwned($query, $owner));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountOwned($query, $owner));
     }
 
     /**

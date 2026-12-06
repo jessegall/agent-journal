@@ -100,7 +100,7 @@ class ProfileResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasCurrent(ProfileKey $key): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasCurrent($query, $key));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasCurrent($query, $key));
     }
 
     /**
@@ -119,7 +119,7 @@ class ProfileResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeScriptsEditableBy(ProfileKey $profile, ActorReference $actor): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readScriptsEditableBy($query, $profile, $actor));
+        return self::reading(static fn (JournalBuilder $query) => self::readScriptsEditableBy($query, $profile, $actor));
     }
 
     /**

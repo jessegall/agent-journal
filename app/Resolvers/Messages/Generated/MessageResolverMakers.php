@@ -127,11 +127,14 @@ trait MessageResolverMakers
     }
 
     /**
-     * The read is given the Message records the caller may read.
+     * A resolver of Message records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Message>): T  $read
+     * @param  Closure(JournalBuilder<Message>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Message>
@@ -157,19 +160,21 @@ trait MessageResolverMakers
      */
     protected static function makeRecord(Closure $read): MessageResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessageResolver<Message>
              *
              * @implements RecordResolver<Message>
              */
-            class($read) extends MessageResolver implements RecordResolver
+            class extends MessageResolver implements RecordResolver
             {
                 final public function resolve(): Message
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait MessageResolverMakers
      */
     protected static function makeOption(Closure $read): MessageResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessageResolver<Option<Message>>
              *
              * @implements OptionResolver<Message>
              */
-            class($read) extends MessageResolver implements OptionResolver
+            class extends MessageResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait MessageResolverMakers
      */
     protected static function makeCollection(Closure $read): MessageResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessageResolver<Collection<int, Message>>
              *
              * @implements CollectionResolver<Message>
              */
-            class($read) extends MessageResolver implements CollectionResolver
+            class extends MessageResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait MessageResolverMakers
      */
     protected static function makePaginator(Closure $read): MessageResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MessageResolver<LengthAwarePaginator<int, Message>>
              *
              * @implements PaginatorResolver<Message>
              */
-            class($read) extends MessageResolver implements PaginatorResolver
+            class extends MessageResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait MessageResolverMakers
     {
         $query = $this->readQuery(Message::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait DisabledSkillResolverMakers
     }
 
     /**
-     * The read is given the DisabledSkill records the caller may read.
+     * A resolver of DisabledSkill records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<DisabledSkill>): T  $read
+     * @param  Closure(JournalBuilder<DisabledSkill>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<DisabledSkill>
@@ -157,19 +160,21 @@ trait DisabledSkillResolverMakers
      */
     protected static function makeRecord(Closure $read): DisabledSkillResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DisabledSkillResolver<DisabledSkill>
              *
              * @implements RecordResolver<DisabledSkill>
              */
-            class($read) extends DisabledSkillResolver implements RecordResolver
+            class extends DisabledSkillResolver implements RecordResolver
             {
                 final public function resolve(): DisabledSkill
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait DisabledSkillResolverMakers
      */
     protected static function makeOption(Closure $read): DisabledSkillResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DisabledSkillResolver<Option<DisabledSkill>>
              *
              * @implements OptionResolver<DisabledSkill>
              */
-            class($read) extends DisabledSkillResolver implements OptionResolver
+            class extends DisabledSkillResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait DisabledSkillResolverMakers
      */
     protected static function makeCollection(Closure $read): DisabledSkillResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DisabledSkillResolver<Collection<int, DisabledSkill>>
              *
              * @implements CollectionResolver<DisabledSkill>
              */
-            class($read) extends DisabledSkillResolver implements CollectionResolver
+            class extends DisabledSkillResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait DisabledSkillResolverMakers
      */
     protected static function makePaginator(Closure $read): DisabledSkillResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends DisabledSkillResolver<LengthAwarePaginator<int, DisabledSkill>>
              *
              * @implements PaginatorResolver<DisabledSkill>
              */
-            class($read) extends DisabledSkillResolver implements PaginatorResolver
+            class extends DisabledSkillResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait DisabledSkillResolverMakers
     {
         $query = $this->readQuery(DisabledSkill::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

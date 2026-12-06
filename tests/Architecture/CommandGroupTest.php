@@ -112,20 +112,14 @@ final class CommandGroupTest extends TestCase
 
     /**
      * The command group of the command's subject: the part of its name before \Commands\, then Contracts and the
-     * subject's last word in the singular, such as Domain\Tasks\Contracts\TaskCommand. The Projects subject's group is
-     * ProjectsCommand, as ProjectCommand means a command inside one project.
+     * subject's last word in the singular, such as Domain\Tasks\Contracts\TaskCommand.
      */
     private static function groupOf(string $command): string
     {
         $subject = Str::before($command, '\\Commands\\');
         $singular = Str::singular(class_basename($subject));
-        $group = "{$subject}\\Contracts\\{$singular}Command";
 
-        if ($group === ProjectCommand::class) {
-            return "{$subject}\\Contracts\\ProjectsCommand";
-        }
-
-        return $group;
+        return "{$subject}\\Contracts\\{$singular}Command";
     }
 
     private static function implements(string $command, string $interface): bool

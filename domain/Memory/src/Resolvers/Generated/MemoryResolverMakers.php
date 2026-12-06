@@ -127,11 +127,14 @@ trait MemoryResolverMakers
     }
 
     /**
-     * The read is given the Memory records the caller may read.
+     * A resolver of Memory records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<Memory>): T  $read
+     * @param  Closure(JournalBuilder<Memory>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<Memory>
@@ -157,19 +160,21 @@ trait MemoryResolverMakers
      */
     protected static function makeRecord(Closure $read): MemoryResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MemoryResolver<Memory>
              *
              * @implements RecordResolver<Memory>
              */
-            class($read) extends MemoryResolver implements RecordResolver
+            class extends MemoryResolver implements RecordResolver
             {
                 final public function resolve(): Memory
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait MemoryResolverMakers
      */
     protected static function makeOption(Closure $read): MemoryResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MemoryResolver<Option<Memory>>
              *
              * @implements OptionResolver<Memory>
              */
-            class($read) extends MemoryResolver implements OptionResolver
+            class extends MemoryResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait MemoryResolverMakers
      */
     protected static function makeCollection(Closure $read): MemoryResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MemoryResolver<Collection<int, Memory>>
              *
              * @implements CollectionResolver<Memory>
              */
-            class($read) extends MemoryResolver implements CollectionResolver
+            class extends MemoryResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait MemoryResolverMakers
      */
     protected static function makePaginator(Closure $read): MemoryResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends MemoryResolver<LengthAwarePaginator<int, Memory>>
              *
              * @implements PaginatorResolver<Memory>
              */
-            class($read) extends MemoryResolver implements PaginatorResolver
+            class extends MemoryResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait MemoryResolverMakers
     {
         $query = $this->readQuery(Memory::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

@@ -127,11 +127,14 @@ trait ProjectWorktreeResolverMakers
     }
 
     /**
-     * The read is given the ProjectWorktree records the caller may read.
+     * A resolver of ProjectWorktree records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProjectWorktree>): T  $read
+     * @param  Closure(JournalBuilder<ProjectWorktree>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProjectWorktree>
@@ -157,19 +160,21 @@ trait ProjectWorktreeResolverMakers
      */
     protected static function makeRecord(Closure $read): ProjectWorktreeResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectWorktreeResolver<ProjectWorktree>
              *
              * @implements RecordResolver<ProjectWorktree>
              */
-            class($read) extends ProjectWorktreeResolver implements RecordResolver
+            class extends ProjectWorktreeResolver implements RecordResolver
             {
                 final public function resolve(): ProjectWorktree
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProjectWorktreeResolverMakers
      */
     protected static function makeOption(Closure $read): ProjectWorktreeResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectWorktreeResolver<Option<ProjectWorktree>>
              *
              * @implements OptionResolver<ProjectWorktree>
              */
-            class($read) extends ProjectWorktreeResolver implements OptionResolver
+            class extends ProjectWorktreeResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProjectWorktreeResolverMakers
      */
     protected static function makeCollection(Closure $read): ProjectWorktreeResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectWorktreeResolver<Collection<int, ProjectWorktree>>
              *
              * @implements CollectionResolver<ProjectWorktree>
              */
-            class($read) extends ProjectWorktreeResolver implements CollectionResolver
+            class extends ProjectWorktreeResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProjectWorktreeResolverMakers
      */
     protected static function makePaginator(Closure $read): ProjectWorktreeResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>>
              *
              * @implements PaginatorResolver<ProjectWorktree>
              */
-            class($read) extends ProjectWorktreeResolver implements PaginatorResolver
+            class extends ProjectWorktreeResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProjectWorktreeResolverMakers
     {
         $query = $this->readQuery(ProjectWorktree::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

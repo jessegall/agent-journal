@@ -67,7 +67,7 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeUserFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readUserFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readUserFor($query, $id));
     }
 
     /**
@@ -88,7 +88,7 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePendingMarkAllIds(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPendingMarkAllIds($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readPendingMarkAllIds($query));
     }
 
     /**
@@ -111,7 +111,7 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForRecipient(string $key, ActorReference $recipient): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForRecipient($query, $key, $recipient));
+        return self::reading(static fn (JournalBuilder $query) => self::readForRecipient($query, $key, $recipient));
     }
 
     /**

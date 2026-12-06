@@ -127,11 +127,14 @@ trait ProfileDraftResolverMakers
     }
 
     /**
-     * The read is given the ProfileDraft records the caller may read.
+     * A resolver of ProfileDraft records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProfileDraft>): T  $read
+     * @param  Closure(JournalBuilder<ProfileDraft>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProfileDraft>
@@ -157,19 +160,21 @@ trait ProfileDraftResolverMakers
      */
     protected static function makeRecord(Closure $read): ProfileDraftResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftResolver<ProfileDraft>
              *
              * @implements RecordResolver<ProfileDraft>
              */
-            class($read) extends ProfileDraftResolver implements RecordResolver
+            class extends ProfileDraftResolver implements RecordResolver
             {
                 final public function resolve(): ProfileDraft
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProfileDraftResolverMakers
      */
     protected static function makeOption(Closure $read): ProfileDraftResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftResolver<Option<ProfileDraft>>
              *
              * @implements OptionResolver<ProfileDraft>
              */
-            class($read) extends ProfileDraftResolver implements OptionResolver
+            class extends ProfileDraftResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProfileDraftResolverMakers
      */
     protected static function makeCollection(Closure $read): ProfileDraftResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftResolver<Collection<int, ProfileDraft>>
              *
              * @implements CollectionResolver<ProfileDraft>
              */
-            class($read) extends ProfileDraftResolver implements CollectionResolver
+            class extends ProfileDraftResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProfileDraftResolverMakers
      */
     protected static function makePaginator(Closure $read): ProfileDraftResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>>
              *
              * @implements PaginatorResolver<ProfileDraft>
              */
-            class($read) extends ProfileDraftResolver implements PaginatorResolver
+            class extends ProfileDraftResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProfileDraftResolverMakers
     {
         $query = $this->readQuery(ProfileDraft::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

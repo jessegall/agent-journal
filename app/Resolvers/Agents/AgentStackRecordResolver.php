@@ -64,7 +64,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTargetsHolding(array $typeKeys): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTargetsHolding($query, $typeKeys));
+        return self::reading(static fn (JournalBuilder $query) => self::readTargetsHolding($query, $typeKeys));
     }
 
     /**
@@ -95,7 +95,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeTargetsWithBottomOtherThan(string $typeKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readTargetsWithBottomOtherThan($query, $typeKey));
+        return self::reading(static fn (JournalBuilder $query) => self::readTargetsWithBottomOtherThan($query, $typeKey));
     }
 
     /**
@@ -124,7 +124,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenFor($query, $target));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenFor($query, $target));
     }
 
     /**
@@ -149,7 +149,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenAuthorizedFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenAuthorizedFor($query, $target));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenAuthorizedFor($query, $target));
     }
 
     /**
@@ -173,7 +173,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveFor($query, $target));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveFor($query, $target));
     }
 
     /**
@@ -198,7 +198,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveAuthorizedFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveAuthorizedFor($query, $target));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveAuthorizedFor($query, $target));
     }
 
     /**
@@ -223,7 +223,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForTargetOfAnyAgent(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForTargetOfAnyAgent($query, $target));
+        return self::reading(static fn (JournalBuilder $query) => self::readForTargetOfAnyAgent($query, $target));
     }
 
     /**
@@ -233,7 +233,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAuthorizedRecordFor(StackTarget $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAuthorizedRecordFor($query, $target));
+        return self::reading(static fn (JournalBuilder $query) => self::readAuthorizedRecordFor($query, $target));
     }
 
     /**

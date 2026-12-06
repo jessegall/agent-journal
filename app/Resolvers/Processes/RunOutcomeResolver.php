@@ -75,7 +75,7 @@ class RunOutcomeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeVersionFor(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readVersionFor($query, $runId));
+        return self::reading(static fn (JournalBuilder $query) => self::readVersionFor($query, $runId));
     }
 
     /**
@@ -93,7 +93,7 @@ class RunOutcomeResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNewestNumberedForActor(string $actorId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNewestNumberedForActor($query, $actorId));
+        return self::reading(static fn (JournalBuilder $query) => self::readNewestNumberedForActor($query, $actorId));
     }
 
     /**

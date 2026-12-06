@@ -127,11 +127,14 @@ trait PhaseTaskResolverMakers
     }
 
     /**
-     * The read is given the PhaseTask records the caller may read.
+     * A resolver of PhaseTask records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<PhaseTask>): T  $read
+     * @param  Closure(JournalBuilder<PhaseTask>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<PhaseTask>
@@ -157,19 +160,21 @@ trait PhaseTaskResolverMakers
      */
     protected static function makeRecord(Closure $read): PhaseTaskResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PhaseTaskResolver<PhaseTask>
              *
              * @implements RecordResolver<PhaseTask>
              */
-            class($read) extends PhaseTaskResolver implements RecordResolver
+            class extends PhaseTaskResolver implements RecordResolver
             {
                 final public function resolve(): PhaseTask
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait PhaseTaskResolverMakers
      */
     protected static function makeOption(Closure $read): PhaseTaskResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PhaseTaskResolver<Option<PhaseTask>>
              *
              * @implements OptionResolver<PhaseTask>
              */
-            class($read) extends PhaseTaskResolver implements OptionResolver
+            class extends PhaseTaskResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait PhaseTaskResolverMakers
      */
     protected static function makeCollection(Closure $read): PhaseTaskResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PhaseTaskResolver<Collection<int, PhaseTask>>
              *
              * @implements CollectionResolver<PhaseTask>
              */
-            class($read) extends PhaseTaskResolver implements CollectionResolver
+            class extends PhaseTaskResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait PhaseTaskResolverMakers
      */
     protected static function makePaginator(Closure $read): PhaseTaskResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>>
              *
              * @implements PaginatorResolver<PhaseTask>
              */
-            class($read) extends PhaseTaskResolver implements PaginatorResolver
+            class extends PhaseTaskResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait PhaseTaskResolverMakers
     {
         $query = $this->readQuery(PhaseTask::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

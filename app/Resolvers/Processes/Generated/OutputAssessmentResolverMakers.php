@@ -127,11 +127,14 @@ trait OutputAssessmentResolverMakers
     }
 
     /**
-     * The read is given the OutputAssessment records the caller may read.
+     * A resolver of OutputAssessment records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<OutputAssessment>): T  $read
+     * @param  Closure(JournalBuilder<OutputAssessment>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<OutputAssessment>
@@ -157,19 +160,21 @@ trait OutputAssessmentResolverMakers
      */
     protected static function makeRecord(Closure $read): OutputAssessmentResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputAssessmentResolver<OutputAssessment>
              *
              * @implements RecordResolver<OutputAssessment>
              */
-            class($read) extends OutputAssessmentResolver implements RecordResolver
+            class extends OutputAssessmentResolver implements RecordResolver
             {
                 final public function resolve(): OutputAssessment
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait OutputAssessmentResolverMakers
      */
     protected static function makeOption(Closure $read): OutputAssessmentResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputAssessmentResolver<Option<OutputAssessment>>
              *
              * @implements OptionResolver<OutputAssessment>
              */
-            class($read) extends OutputAssessmentResolver implements OptionResolver
+            class extends OutputAssessmentResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait OutputAssessmentResolverMakers
      */
     protected static function makeCollection(Closure $read): OutputAssessmentResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputAssessmentResolver<Collection<int, OutputAssessment>>
              *
              * @implements CollectionResolver<OutputAssessment>
              */
-            class($read) extends OutputAssessmentResolver implements CollectionResolver
+            class extends OutputAssessmentResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait OutputAssessmentResolverMakers
      */
     protected static function makePaginator(Closure $read): OutputAssessmentResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>>
              *
              * @implements PaginatorResolver<OutputAssessment>
              */
-            class($read) extends OutputAssessmentResolver implements PaginatorResolver
+            class extends OutputAssessmentResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait OutputAssessmentResolverMakers
     {
         $query = $this->readQuery(OutputAssessment::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

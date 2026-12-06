@@ -67,7 +67,7 @@ class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNumbered(Profile $profile, int $revision): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNumbered($query, $profile, $revision));
+        return self::reading(static fn (JournalBuilder $query) => self::readNumbered($query, $profile, $revision));
     }
 
     /**
@@ -86,7 +86,7 @@ class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCurrentSources(array $keys): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCurrentSources($query, $keys));
+        return self::reading(static fn (JournalBuilder $query) => self::readCurrentSources($query, $keys));
     }
 
     /**
@@ -122,7 +122,7 @@ class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextRevisionFor(Profile $profile): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNextRevisionFor($query, $profile));
+        return self::reading(static fn (JournalBuilder $query) => self::readNextRevisionFor($query, $profile));
     }
 
     /**

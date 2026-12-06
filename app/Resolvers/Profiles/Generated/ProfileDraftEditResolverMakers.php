@@ -127,11 +127,14 @@ trait ProfileDraftEditResolverMakers
     }
 
     /**
-     * The read is given the ProfileDraftEdit records the caller may read.
+     * A resolver of ProfileDraftEdit records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProfileDraftEdit>): T  $read
+     * @param  Closure(JournalBuilder<ProfileDraftEdit>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProfileDraftEdit>
@@ -157,19 +160,21 @@ trait ProfileDraftEditResolverMakers
      */
     protected static function makeRecord(Closure $read): ProfileDraftEditResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftEditResolver<ProfileDraftEdit>
              *
              * @implements RecordResolver<ProfileDraftEdit>
              */
-            class($read) extends ProfileDraftEditResolver implements RecordResolver
+            class extends ProfileDraftEditResolver implements RecordResolver
             {
                 final public function resolve(): ProfileDraftEdit
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProfileDraftEditResolverMakers
      */
     protected static function makeOption(Closure $read): ProfileDraftEditResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftEditResolver<Option<ProfileDraftEdit>>
              *
              * @implements OptionResolver<ProfileDraftEdit>
              */
-            class($read) extends ProfileDraftEditResolver implements OptionResolver
+            class extends ProfileDraftEditResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProfileDraftEditResolverMakers
      */
     protected static function makeCollection(Closure $read): ProfileDraftEditResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>>
              *
              * @implements CollectionResolver<ProfileDraftEdit>
              */
-            class($read) extends ProfileDraftEditResolver implements CollectionResolver
+            class extends ProfileDraftEditResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProfileDraftEditResolverMakers
      */
     protected static function makePaginator(Closure $read): ProfileDraftEditResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>>
              *
              * @implements PaginatorResolver<ProfileDraftEdit>
              */
-            class($read) extends ProfileDraftEditResolver implements PaginatorResolver
+            class extends ProfileDraftEditResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProfileDraftEditResolverMakers
     {
         $query = $this->readQuery(ProfileDraftEdit::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

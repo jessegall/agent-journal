@@ -7,6 +7,7 @@ namespace Tests\Machinery\Resolvers;
 use App\Access\Models\User;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use Closure;
@@ -20,7 +21,7 @@ use Throwable;
 /**
  * How a subject resolver reads by id, by page and under a lock, pinned before reads move to declared scopes: each id is
  * read once in key order, the first missing one is refused with its id in lower case, a page of ids counts every id
- * asked for and refuses a missing one off the page, and a locked read locks its rows.
+ * asked for and refuses a missing one off the page, a locked read locks its records, and a bare subject reads nothing.
  */
 #[TestsMachinery(ModelResolver::class)]
 final class ModelResolverTest extends TestCase
@@ -74,7 +75,7 @@ final class ModelResolverTest extends TestCase
         );
     }
 
-    public function test_a_locked_read_locks_its_rows(): void
+    public function test_a_locked_read_locks_its_records(): void
     {
         [$first] = $this->usersInKeyOrder();
         DB::enableQueryLog();
@@ -82,7 +83,12 @@ final class ModelResolverTest extends TestCase
         UserResolver::locking()->oneById($first->id)->resolve();
 
         $statements = array_column(DB::getQueryLog(), 'query');
-        $this->assertNotEmpty(array_filter($statements, self::locksRows(...)));
+        $this->assertNotEmpty(array_filter($statements, self::locksRecords(...)));
+    }
+
+    public function test_a_bare_subject_made_for_its_scopes_reads_nothing_and_is_refused(): void
+    {
+        $this->assertThrows(fn () => new UserResolver()->resolve(), RecordSelectionRefused::class);
     }
 
     /**
@@ -98,7 +104,7 @@ final class ModelResolverTest extends TestCase
         return [$made[0], $made[1]];
     }
 
-    private static function locksRows(string $statement): bool
+    private static function locksRecords(string $statement): bool
     {
         return str_contains($statement, ' for update');
     }

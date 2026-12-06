@@ -64,7 +64,7 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHolderSessionIds(string $projectId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHolderSessionIds($query, $projectId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHolderSessionIds($query, $projectId));
     }
 
     /**
@@ -83,7 +83,7 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasVersion(SessionProjectVersion $version): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasVersion($query, $version));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasVersion($query, $version));
     }
 
     /**
@@ -102,7 +102,7 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasProject(string $sessionId, string $projectId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasProject($query, $sessionId, $projectId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasProject($query, $sessionId, $projectId));
     }
 
     /**

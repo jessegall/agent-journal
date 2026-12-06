@@ -127,11 +127,14 @@ trait NotificationChangeResolverMakers
     }
 
     /**
-     * The read is given the NotificationChange records the caller may read.
+     * A resolver of NotificationChange records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<NotificationChange>): T  $read
+     * @param  Closure(JournalBuilder<NotificationChange>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<NotificationChange>
@@ -157,19 +160,21 @@ trait NotificationChangeResolverMakers
      */
     protected static function makeRecord(Closure $read): NotificationChangeResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationChangeResolver<NotificationChange>
              *
              * @implements RecordResolver<NotificationChange>
              */
-            class($read) extends NotificationChangeResolver implements RecordResolver
+            class extends NotificationChangeResolver implements RecordResolver
             {
                 final public function resolve(): NotificationChange
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait NotificationChangeResolverMakers
      */
     protected static function makeOption(Closure $read): NotificationChangeResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationChangeResolver<Option<NotificationChange>>
              *
              * @implements OptionResolver<NotificationChange>
              */
-            class($read) extends NotificationChangeResolver implements OptionResolver
+            class extends NotificationChangeResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait NotificationChangeResolverMakers
      */
     protected static function makeCollection(Closure $read): NotificationChangeResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationChangeResolver<Collection<int, NotificationChange>>
              *
              * @implements CollectionResolver<NotificationChange>
              */
-            class($read) extends NotificationChangeResolver implements CollectionResolver
+            class extends NotificationChangeResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait NotificationChangeResolverMakers
      */
     protected static function makePaginator(Closure $read): NotificationChangeResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>>
              *
              * @implements PaginatorResolver<NotificationChange>
              */
-            class($read) extends NotificationChangeResolver implements PaginatorResolver
+            class extends NotificationChangeResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait NotificationChangeResolverMakers
     {
         $query = $this->readQuery(NotificationChange::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

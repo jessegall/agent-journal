@@ -53,7 +53,7 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNewestFor(ActorReference $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNewestFor($query, $agent));
+        return self::reading(static fn (JournalBuilder $query) => self::readNewestFor($query, $agent));
     }
 
     /**
@@ -72,7 +72,7 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePastLimitFor(ActorReference $agent): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPastLimitFor($query, $agent));
+        return self::reading(static fn (JournalBuilder $query) => self::readPastLimitFor($query, $agent));
     }
 
     /**
@@ -91,7 +91,7 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeRequiredFor(string $agentId, string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readRequiredFor($query, $agentId, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readRequiredFor($query, $agentId, $id));
     }
 
     /**

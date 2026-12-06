@@ -127,11 +127,14 @@ trait ReporterRunResolverMakers
     }
 
     /**
-     * The read is given the ReporterRun records the caller may read.
+     * A resolver of ReporterRun records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ReporterRun>): T  $read
+     * @param  Closure(JournalBuilder<ReporterRun>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ReporterRun>
@@ -157,19 +160,21 @@ trait ReporterRunResolverMakers
      */
     protected static function makeRecord(Closure $read): ReporterRunResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReporterRunResolver<ReporterRun>
              *
              * @implements RecordResolver<ReporterRun>
              */
-            class($read) extends ReporterRunResolver implements RecordResolver
+            class extends ReporterRunResolver implements RecordResolver
             {
                 final public function resolve(): ReporterRun
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ReporterRunResolverMakers
      */
     protected static function makeOption(Closure $read): ReporterRunResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReporterRunResolver<Option<ReporterRun>>
              *
              * @implements OptionResolver<ReporterRun>
              */
-            class($read) extends ReporterRunResolver implements OptionResolver
+            class extends ReporterRunResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ReporterRunResolverMakers
      */
     protected static function makeCollection(Closure $read): ReporterRunResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReporterRunResolver<Collection<int, ReporterRun>>
              *
              * @implements CollectionResolver<ReporterRun>
              */
-            class($read) extends ReporterRunResolver implements CollectionResolver
+            class extends ReporterRunResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ReporterRunResolverMakers
      */
     protected static function makePaginator(Closure $read): ReporterRunResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>>
              *
              * @implements PaginatorResolver<ReporterRun>
              */
-            class($read) extends ReporterRunResolver implements PaginatorResolver
+            class extends ReporterRunResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ReporterRunResolverMakers
     {
         $query = $this->readQuery(ReporterRun::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

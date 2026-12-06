@@ -62,7 +62,7 @@ class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsIgnoredBy(Problem $problem, ActorReference $owner): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsIgnoredBy($query, $problem, $owner));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsIgnoredBy($query, $problem, $owner));
     }
 
     /**

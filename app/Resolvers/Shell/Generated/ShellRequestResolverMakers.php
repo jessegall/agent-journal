@@ -127,11 +127,14 @@ trait ShellRequestResolverMakers
     }
 
     /**
-     * The read is given the ShellRequest records the caller may read.
+     * A resolver of ShellRequest records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ShellRequest>): T  $read
+     * @param  Closure(JournalBuilder<ShellRequest>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ShellRequest>
@@ -157,19 +160,21 @@ trait ShellRequestResolverMakers
      */
     protected static function makeRecord(Closure $read): ShellRequestResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellRequestResolver<ShellRequest>
              *
              * @implements RecordResolver<ShellRequest>
              */
-            class($read) extends ShellRequestResolver implements RecordResolver
+            class extends ShellRequestResolver implements RecordResolver
             {
                 final public function resolve(): ShellRequest
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ShellRequestResolverMakers
      */
     protected static function makeOption(Closure $read): ShellRequestResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellRequestResolver<Option<ShellRequest>>
              *
              * @implements OptionResolver<ShellRequest>
              */
-            class($read) extends ShellRequestResolver implements OptionResolver
+            class extends ShellRequestResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ShellRequestResolverMakers
      */
     protected static function makeCollection(Closure $read): ShellRequestResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellRequestResolver<Collection<int, ShellRequest>>
              *
              * @implements CollectionResolver<ShellRequest>
              */
-            class($read) extends ShellRequestResolver implements CollectionResolver
+            class extends ShellRequestResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ShellRequestResolverMakers
      */
     protected static function makePaginator(Closure $read): ShellRequestResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>>
              *
              * @implements PaginatorResolver<ShellRequest>
              */
-            class($read) extends ShellRequestResolver implements PaginatorResolver
+            class extends ShellRequestResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ShellRequestResolverMakers
     {
         $query = $this->readQuery(ShellRequest::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

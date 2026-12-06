@@ -127,11 +127,14 @@ trait UserResolverMakers
     }
 
     /**
-     * The read is given the User records the caller may read.
+     * A resolver of User records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<User>): T  $read
+     * @param  Closure(JournalBuilder<User>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<User>
@@ -157,19 +160,21 @@ trait UserResolverMakers
      */
     protected static function makeRecord(Closure $read): UserResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserResolver<User>
              *
              * @implements RecordResolver<User>
              */
-            class($read) extends UserResolver implements RecordResolver
+            class extends UserResolver implements RecordResolver
             {
                 final public function resolve(): User
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait UserResolverMakers
      */
     protected static function makeOption(Closure $read): UserResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserResolver<Option<User>>
              *
              * @implements OptionResolver<User>
              */
-            class($read) extends UserResolver implements OptionResolver
+            class extends UserResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait UserResolverMakers
      */
     protected static function makeCollection(Closure $read): UserResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserResolver<Collection<int, User>>
              *
              * @implements CollectionResolver<User>
              */
-            class($read) extends UserResolver implements CollectionResolver
+            class extends UserResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait UserResolverMakers
      */
     protected static function makePaginator(Closure $read): UserResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends UserResolver<LengthAwarePaginator<int, User>>
              *
              * @implements PaginatorResolver<User>
              */
-            class($read) extends UserResolver implements PaginatorResolver
+            class extends UserResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait UserResolverMakers
     {
         $query = $this->readQuery(User::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

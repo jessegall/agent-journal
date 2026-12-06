@@ -127,11 +127,14 @@ trait PermissionRevocationResolverMakers
     }
 
     /**
-     * The read is given the PermissionRevocation records the caller may read.
+     * A resolver of PermissionRevocation records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<PermissionRevocation>): T  $read
+     * @param  Closure(JournalBuilder<PermissionRevocation>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<PermissionRevocation>
@@ -157,19 +160,21 @@ trait PermissionRevocationResolverMakers
      */
     protected static function makeRecord(Closure $read): PermissionRevocationResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PermissionRevocationResolver<PermissionRevocation>
              *
              * @implements RecordResolver<PermissionRevocation>
              */
-            class($read) extends PermissionRevocationResolver implements RecordResolver
+            class extends PermissionRevocationResolver implements RecordResolver
             {
                 final public function resolve(): PermissionRevocation
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait PermissionRevocationResolverMakers
      */
     protected static function makeOption(Closure $read): PermissionRevocationResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PermissionRevocationResolver<Option<PermissionRevocation>>
              *
              * @implements OptionResolver<PermissionRevocation>
              */
-            class($read) extends PermissionRevocationResolver implements OptionResolver
+            class extends PermissionRevocationResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait PermissionRevocationResolverMakers
      */
     protected static function makeCollection(Closure $read): PermissionRevocationResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PermissionRevocationResolver<Collection<int, PermissionRevocation>>
              *
              * @implements CollectionResolver<PermissionRevocation>
              */
-            class($read) extends PermissionRevocationResolver implements CollectionResolver
+            class extends PermissionRevocationResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait PermissionRevocationResolverMakers
      */
     protected static function makePaginator(Closure $read): PermissionRevocationResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>>
              *
              * @implements PaginatorResolver<PermissionRevocation>
              */
-            class($read) extends PermissionRevocationResolver implements PaginatorResolver
+            class extends PermissionRevocationResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait PermissionRevocationResolverMakers
     {
         $query = $this->readQuery(PermissionRevocation::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

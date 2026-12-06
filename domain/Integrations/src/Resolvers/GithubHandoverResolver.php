@@ -60,7 +60,7 @@ class GithubHandoverResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsWaitingFor(string $codeDigest): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
     }
 
     /**

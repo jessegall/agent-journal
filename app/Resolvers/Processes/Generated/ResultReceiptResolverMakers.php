@@ -127,11 +127,14 @@ trait ResultReceiptResolverMakers
     }
 
     /**
-     * The read is given the ResultReceipt records the caller may read.
+     * A resolver of ResultReceipt records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ResultReceipt>): T  $read
+     * @param  Closure(JournalBuilder<ResultReceipt>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ResultReceipt>
@@ -157,19 +160,21 @@ trait ResultReceiptResolverMakers
      */
     protected static function makeRecord(Closure $read): ResultReceiptResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ResultReceiptResolver<ResultReceipt>
              *
              * @implements RecordResolver<ResultReceipt>
              */
-            class($read) extends ResultReceiptResolver implements RecordResolver
+            class extends ResultReceiptResolver implements RecordResolver
             {
                 final public function resolve(): ResultReceipt
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ResultReceiptResolverMakers
      */
     protected static function makeOption(Closure $read): ResultReceiptResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ResultReceiptResolver<Option<ResultReceipt>>
              *
              * @implements OptionResolver<ResultReceipt>
              */
-            class($read) extends ResultReceiptResolver implements OptionResolver
+            class extends ResultReceiptResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ResultReceiptResolverMakers
      */
     protected static function makeCollection(Closure $read): ResultReceiptResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ResultReceiptResolver<Collection<int, ResultReceipt>>
              *
              * @implements CollectionResolver<ResultReceipt>
              */
-            class($read) extends ResultReceiptResolver implements CollectionResolver
+            class extends ResultReceiptResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ResultReceiptResolverMakers
      */
     protected static function makePaginator(Closure $read): ResultReceiptResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>>
              *
              * @implements PaginatorResolver<ResultReceipt>
              */
-            class($read) extends ResultReceiptResolver implements PaginatorResolver
+            class extends ResultReceiptResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ResultReceiptResolverMakers
     {
         $query = $this->readQuery(ResultReceipt::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

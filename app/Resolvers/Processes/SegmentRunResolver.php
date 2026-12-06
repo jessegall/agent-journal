@@ -63,7 +63,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasAnyFor(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $runId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyFor($query, $runId));
     }
 
     /**
@@ -83,7 +83,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNewestNodeFor(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readNewestNodeFor($query, $runId));
+        return self::reading(static fn (JournalBuilder $query) => self::readNewestNodeFor($query, $runId));
     }
 
     /**
@@ -123,7 +123,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOperationFor(string $runId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOperationFor($query, $runId));
+        return self::reading(static fn (JournalBuilder $query) => self::readOperationFor($query, $runId));
     }
 
     /**
@@ -151,7 +151,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeSampledEndCodesFor(ShellRequest $request): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSampledEndCodesFor($query, $request));
+        return self::reading(static fn (JournalBuilder $query) => self::readSampledEndCodesFor($query, $request));
     }
 
     /**

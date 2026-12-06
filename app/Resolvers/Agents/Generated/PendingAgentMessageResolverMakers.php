@@ -127,11 +127,14 @@ trait PendingAgentMessageResolverMakers
     }
 
     /**
-     * The read is given the PendingAgentMessage records the caller may read.
+     * A resolver of PendingAgentMessage records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<PendingAgentMessage>): T  $read
+     * @param  Closure(JournalBuilder<PendingAgentMessage>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<PendingAgentMessage>
@@ -157,19 +160,21 @@ trait PendingAgentMessageResolverMakers
      */
     protected static function makeRecord(Closure $read): PendingAgentMessageResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingAgentMessageResolver<PendingAgentMessage>
              *
              * @implements RecordResolver<PendingAgentMessage>
              */
-            class($read) extends PendingAgentMessageResolver implements RecordResolver
+            class extends PendingAgentMessageResolver implements RecordResolver
             {
                 final public function resolve(): PendingAgentMessage
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait PendingAgentMessageResolverMakers
      */
     protected static function makeOption(Closure $read): PendingAgentMessageResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingAgentMessageResolver<Option<PendingAgentMessage>>
              *
              * @implements OptionResolver<PendingAgentMessage>
              */
-            class($read) extends PendingAgentMessageResolver implements OptionResolver
+            class extends PendingAgentMessageResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait PendingAgentMessageResolverMakers
      */
     protected static function makeCollection(Closure $read): PendingAgentMessageResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingAgentMessageResolver<Collection<int, PendingAgentMessage>>
              *
              * @implements CollectionResolver<PendingAgentMessage>
              */
-            class($read) extends PendingAgentMessageResolver implements CollectionResolver
+            class extends PendingAgentMessageResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait PendingAgentMessageResolverMakers
      */
     protected static function makePaginator(Closure $read): PendingAgentMessageResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>>
              *
              * @implements PaginatorResolver<PendingAgentMessage>
              */
-            class($read) extends PendingAgentMessageResolver implements PaginatorResolver
+            class extends PendingAgentMessageResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait PendingAgentMessageResolverMakers
     {
         $query = $this->readQuery(PendingAgentMessage::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

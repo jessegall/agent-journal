@@ -80,7 +80,7 @@ class TextUploadResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeSealedFor(SessionProvenance $sessions, string $sessionId, string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readSealedFor($query, $sessions, $sessionId, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readSealedFor($query, $sessions, $sessionId, $id));
     }
 
     /**
@@ -110,7 +110,7 @@ class TextUploadResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountActive(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountActive($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountActive($query));
     }
 
     /**

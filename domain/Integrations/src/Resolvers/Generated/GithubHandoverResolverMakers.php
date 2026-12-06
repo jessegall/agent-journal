@@ -127,11 +127,14 @@ trait GithubHandoverResolverMakers
     }
 
     /**
-     * The read is given the GithubHandover records the caller may read.
+     * A resolver of GithubHandover records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<GithubHandover>): T  $read
+     * @param  Closure(JournalBuilder<GithubHandover>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<GithubHandover>
@@ -157,19 +160,21 @@ trait GithubHandoverResolverMakers
      */
     protected static function makeRecord(Closure $read): GithubHandoverResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubHandoverResolver<GithubHandover>
              *
              * @implements RecordResolver<GithubHandover>
              */
-            class($read) extends GithubHandoverResolver implements RecordResolver
+            class extends GithubHandoverResolver implements RecordResolver
             {
                 final public function resolve(): GithubHandover
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait GithubHandoverResolverMakers
      */
     protected static function makeOption(Closure $read): GithubHandoverResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubHandoverResolver<Option<GithubHandover>>
              *
              * @implements OptionResolver<GithubHandover>
              */
-            class($read) extends GithubHandoverResolver implements OptionResolver
+            class extends GithubHandoverResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait GithubHandoverResolverMakers
      */
     protected static function makeCollection(Closure $read): GithubHandoverResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubHandoverResolver<Collection<int, GithubHandover>>
              *
              * @implements CollectionResolver<GithubHandover>
              */
-            class($read) extends GithubHandoverResolver implements CollectionResolver
+            class extends GithubHandoverResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait GithubHandoverResolverMakers
      */
     protected static function makePaginator(Closure $read): GithubHandoverResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>>
              *
              * @implements PaginatorResolver<GithubHandover>
              */
-            class($read) extends GithubHandoverResolver implements PaginatorResolver
+            class extends GithubHandoverResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait GithubHandoverResolverMakers
     {
         $query = $this->readQuery(GithubHandover::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

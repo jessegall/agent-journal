@@ -11,6 +11,11 @@ use RuntimeException;
  */
 final class RecordSelectionRefused extends RuntimeException
 {
+    public static function withoutShape(string $subject): self
+    {
+        return new self(class_basename($subject).' is a subject only: give it a shape, such as a record or a collection, to read.');
+    }
+
     public static function scopeNotAccepted(string $model, string $scope): self
     {
         return new self(class_basename($model).' does not accept the scope '.class_basename($scope).'.');

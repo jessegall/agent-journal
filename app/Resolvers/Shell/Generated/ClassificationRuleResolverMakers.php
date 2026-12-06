@@ -127,11 +127,14 @@ trait ClassificationRuleResolverMakers
     }
 
     /**
-     * The read is given the ClassificationRule records the caller may read.
+     * A resolver of ClassificationRule records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ClassificationRule>): T  $read
+     * @param  Closure(JournalBuilder<ClassificationRule>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ClassificationRule>
@@ -157,19 +160,21 @@ trait ClassificationRuleResolverMakers
      */
     protected static function makeRecord(Closure $read): ClassificationRuleResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ClassificationRuleResolver<ClassificationRule>
              *
              * @implements RecordResolver<ClassificationRule>
              */
-            class($read) extends ClassificationRuleResolver implements RecordResolver
+            class extends ClassificationRuleResolver implements RecordResolver
             {
                 final public function resolve(): ClassificationRule
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ClassificationRuleResolverMakers
      */
     protected static function makeOption(Closure $read): ClassificationRuleResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ClassificationRuleResolver<Option<ClassificationRule>>
              *
              * @implements OptionResolver<ClassificationRule>
              */
-            class($read) extends ClassificationRuleResolver implements OptionResolver
+            class extends ClassificationRuleResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ClassificationRuleResolverMakers
      */
     protected static function makeCollection(Closure $read): ClassificationRuleResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ClassificationRuleResolver<Collection<int, ClassificationRule>>
              *
              * @implements CollectionResolver<ClassificationRule>
              */
-            class($read) extends ClassificationRuleResolver implements CollectionResolver
+            class extends ClassificationRuleResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ClassificationRuleResolverMakers
      */
     protected static function makePaginator(Closure $read): ClassificationRuleResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>>
              *
              * @implements PaginatorResolver<ClassificationRule>
              */
-            class($read) extends ClassificationRuleResolver implements PaginatorResolver
+            class extends ClassificationRuleResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ClassificationRuleResolverMakers
     {
         $query = $this->readQuery(ClassificationRule::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

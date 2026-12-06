@@ -127,11 +127,14 @@ trait SkillRefreshRequestResolverMakers
     }
 
     /**
-     * The read is given the SkillRefreshRequest records the caller may read.
+     * A resolver of SkillRefreshRequest records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<SkillRefreshRequest>): T  $read
+     * @param  Closure(JournalBuilder<SkillRefreshRequest>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<SkillRefreshRequest>
@@ -157,19 +160,21 @@ trait SkillRefreshRequestResolverMakers
      */
     protected static function makeRecord(Closure $read): SkillRefreshRequestResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRefreshRequestResolver<SkillRefreshRequest>
              *
              * @implements RecordResolver<SkillRefreshRequest>
              */
-            class($read) extends SkillRefreshRequestResolver implements RecordResolver
+            class extends SkillRefreshRequestResolver implements RecordResolver
             {
                 final public function resolve(): SkillRefreshRequest
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait SkillRefreshRequestResolverMakers
      */
     protected static function makeOption(Closure $read): SkillRefreshRequestResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRefreshRequestResolver<Option<SkillRefreshRequest>>
              *
              * @implements OptionResolver<SkillRefreshRequest>
              */
-            class($read) extends SkillRefreshRequestResolver implements OptionResolver
+            class extends SkillRefreshRequestResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait SkillRefreshRequestResolverMakers
      */
     protected static function makeCollection(Closure $read): SkillRefreshRequestResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>>
              *
              * @implements CollectionResolver<SkillRefreshRequest>
              */
-            class($read) extends SkillRefreshRequestResolver implements CollectionResolver
+            class extends SkillRefreshRequestResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait SkillRefreshRequestResolverMakers
      */
     protected static function makePaginator(Closure $read): SkillRefreshRequestResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends SkillRefreshRequestResolver<LengthAwarePaginator<int, SkillRefreshRequest>>
              *
              * @implements PaginatorResolver<SkillRefreshRequest>
              */
-            class($read) extends SkillRefreshRequestResolver implements PaginatorResolver
+            class extends SkillRefreshRequestResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait SkillRefreshRequestResolverMakers
     {
         $query = $this->readQuery(SkillRefreshRequest::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

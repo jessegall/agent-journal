@@ -127,11 +127,14 @@ trait PendingFactDeliveryResolverMakers
     }
 
     /**
-     * The read is given the PendingFactDelivery records the caller may read.
+     * A resolver of PendingFactDelivery records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<PendingFactDelivery>): T  $read
+     * @param  Closure(JournalBuilder<PendingFactDelivery>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<PendingFactDelivery>
@@ -157,19 +160,21 @@ trait PendingFactDeliveryResolverMakers
      */
     protected static function makeRecord(Closure $read): PendingFactDeliveryResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingFactDeliveryResolver<PendingFactDelivery>
              *
              * @implements RecordResolver<PendingFactDelivery>
              */
-            class($read) extends PendingFactDeliveryResolver implements RecordResolver
+            class extends PendingFactDeliveryResolver implements RecordResolver
             {
                 final public function resolve(): PendingFactDelivery
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait PendingFactDeliveryResolverMakers
      */
     protected static function makeOption(Closure $read): PendingFactDeliveryResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingFactDeliveryResolver<Option<PendingFactDelivery>>
              *
              * @implements OptionResolver<PendingFactDelivery>
              */
-            class($read) extends PendingFactDeliveryResolver implements OptionResolver
+            class extends PendingFactDeliveryResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait PendingFactDeliveryResolverMakers
      */
     protected static function makeCollection(Closure $read): PendingFactDeliveryResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>>
              *
              * @implements CollectionResolver<PendingFactDelivery>
              */
-            class($read) extends PendingFactDeliveryResolver implements CollectionResolver
+            class extends PendingFactDeliveryResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait PendingFactDeliveryResolverMakers
      */
     protected static function makePaginator(Closure $read): PendingFactDeliveryResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>>
              *
              * @implements PaginatorResolver<PendingFactDelivery>
              */
-            class($read) extends PendingFactDeliveryResolver implements PaginatorResolver
+            class extends PendingFactDeliveryResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait PendingFactDeliveryResolverMakers
     {
         $query = $this->readQuery(PendingFactDelivery::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

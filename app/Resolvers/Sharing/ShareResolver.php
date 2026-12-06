@@ -133,7 +133,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeReopenableConfigurations(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readReopenableConfigurations($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readReopenableConfigurations($query));
     }
 
     /**
@@ -162,7 +162,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasAnyLiveOn(string $configurationId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasAnyLiveOn($query, $configurationId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasAnyLiveOn($query, $configurationId));
     }
 
     /**
@@ -180,7 +180,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeProposedCount(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readProposedCount($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readProposedCount($query));
     }
 
     /**
@@ -198,7 +198,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeProposedBy(ActorReference $requester): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readProposedBy($query, $requester));
+        return self::reading(static fn (JournalBuilder $query) => self::readProposedBy($query, $requester));
     }
 
     /**
@@ -220,7 +220,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLiveCount(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLiveCount($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readLiveCount($query));
     }
 
     /**
@@ -238,7 +238,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenProposalsFor(RecordIdentity $root): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenProposalsFor($query, $root));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenProposalsFor($query, $root));
     }
 
     /**
@@ -260,7 +260,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForTokenDigest(string $digest): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForTokenDigest($query, $digest));
+        return self::reading(static fn (JournalBuilder $query) => self::readForTokenDigest($query, $digest));
     }
 
     /**
@@ -288,7 +288,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAwaitingGatewayServedBy(string $configurationId): self
     {
-        return new self(
+        return self::reading(
             static fn (JournalBuilder $query) => self::readAwaitingGatewayServedBy($query, $configurationId),
         );
     }
@@ -316,7 +316,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenServedBy(string $configurationId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenServedBy($query, $configurationId));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenServedBy($query, $configurationId));
     }
 
     /**
@@ -343,7 +343,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeLiveScopeVersions(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLiveScopeVersions($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readLiveScopeVersions($query, $ids));
     }
 
     /**
@@ -366,7 +366,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeOpenFor(string $configurationId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readOpenFor($query, $configurationId));
+        return self::reading(static fn (JournalBuilder $query) => self::readOpenFor($query, $configurationId));
     }
 
     /**

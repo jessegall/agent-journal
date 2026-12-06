@@ -127,11 +127,14 @@ trait GithubImportResolverMakers
     }
 
     /**
-     * The read is given the GithubImport records the caller may read.
+     * A resolver of GithubImport records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<GithubImport>): T  $read
+     * @param  Closure(JournalBuilder<GithubImport>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<GithubImport>
@@ -157,19 +160,21 @@ trait GithubImportResolverMakers
      */
     protected static function makeRecord(Closure $read): GithubImportResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubImportResolver<GithubImport>
              *
              * @implements RecordResolver<GithubImport>
              */
-            class($read) extends GithubImportResolver implements RecordResolver
+            class extends GithubImportResolver implements RecordResolver
             {
                 final public function resolve(): GithubImport
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait GithubImportResolverMakers
      */
     protected static function makeOption(Closure $read): GithubImportResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubImportResolver<Option<GithubImport>>
              *
              * @implements OptionResolver<GithubImport>
              */
-            class($read) extends GithubImportResolver implements OptionResolver
+            class extends GithubImportResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait GithubImportResolverMakers
      */
     protected static function makeCollection(Closure $read): GithubImportResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubImportResolver<Collection<int, GithubImport>>
              *
              * @implements CollectionResolver<GithubImport>
              */
-            class($read) extends GithubImportResolver implements CollectionResolver
+            class extends GithubImportResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait GithubImportResolverMakers
      */
     protected static function makePaginator(Closure $read): GithubImportResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends GithubImportResolver<LengthAwarePaginator<int, GithubImport>>
              *
              * @implements PaginatorResolver<GithubImport>
              */
-            class($read) extends GithubImportResolver implements PaginatorResolver
+            class extends GithubImportResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait GithubImportResolverMakers
     {
         $query = $this->readQuery(GithubImport::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

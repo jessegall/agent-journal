@@ -62,7 +62,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopePublished(int|string $reference): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
+        return self::reading(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
     }
 
     /**
@@ -88,7 +88,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeForReference(int|string $reference): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readForReference($query, $reference));
+        return self::reading(static fn (JournalBuilder $query) => self::readForReference($query, $reference));
     }
 
     /**
@@ -112,7 +112,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeBodyBytesFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyBytesFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readBodyBytesFor($query, $id));
     }
 
     /**
@@ -140,7 +140,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsSharedPublished(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
     }
 
     /**
@@ -192,7 +192,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeBodyFor(string $id): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readBodyFor($query, $id));
+        return self::reading(static fn (JournalBuilder $query) => self::readBodyFor($query, $id));
     }
 
     /**
@@ -210,7 +210,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeCountOpen(): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountOpen($query));
+        return self::reading(static fn (JournalBuilder $query) => self::readCountOpen($query));
     }
 
     /**

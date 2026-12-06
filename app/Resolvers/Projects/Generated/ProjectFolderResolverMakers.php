@@ -127,11 +127,14 @@ trait ProjectFolderResolverMakers
     }
 
     /**
-     * The read is given the ProjectFolder records the caller may read.
+     * A resolver of ProjectFolder records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<ProjectFolder>): T  $read
+     * @param  Closure(JournalBuilder<ProjectFolder>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<ProjectFolder>
@@ -157,19 +160,21 @@ trait ProjectFolderResolverMakers
      */
     protected static function makeRecord(Closure $read): ProjectFolderResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectFolderResolver<ProjectFolder>
              *
              * @implements RecordResolver<ProjectFolder>
              */
-            class($read) extends ProjectFolderResolver implements RecordResolver
+            class extends ProjectFolderResolver implements RecordResolver
             {
                 final public function resolve(): ProjectFolder
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait ProjectFolderResolverMakers
      */
     protected static function makeOption(Closure $read): ProjectFolderResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectFolderResolver<Option<ProjectFolder>>
              *
              * @implements OptionResolver<ProjectFolder>
              */
-            class($read) extends ProjectFolderResolver implements OptionResolver
+            class extends ProjectFolderResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait ProjectFolderResolverMakers
      */
     protected static function makeCollection(Closure $read): ProjectFolderResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectFolderResolver<Collection<int, ProjectFolder>>
              *
              * @implements CollectionResolver<ProjectFolder>
              */
-            class($read) extends ProjectFolderResolver implements CollectionResolver
+            class extends ProjectFolderResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait ProjectFolderResolverMakers
      */
     protected static function makePaginator(Closure $read): ProjectFolderResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends ProjectFolderResolver<LengthAwarePaginator<int, ProjectFolder>>
              *
              * @implements PaginatorResolver<ProjectFolder>
              */
-            class($read) extends ProjectFolderResolver implements PaginatorResolver
+            class extends ProjectFolderResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait ProjectFolderResolverMakers
     {
         $query = $this->readQuery(ProjectFolder::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }

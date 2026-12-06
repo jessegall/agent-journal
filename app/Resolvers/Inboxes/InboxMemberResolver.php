@@ -82,7 +82,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveIdsAmong(array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveIdsAmong($query, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveIdsAmong($query, $ids));
     }
 
     /**
@@ -107,7 +107,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAttachedInboxIdsAmong(ActorReference $actor, array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAttachedInboxIdsAmong($query, $actor, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readAttachedInboxIdsAmong($query, $actor, $ids));
     }
 
     /**
@@ -131,7 +131,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveActorsFor(string $inboxId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveActorsFor($query, $inboxId));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveActorsFor($query, $inboxId));
     }
 
     /**
@@ -158,7 +158,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeAttachedTo(array $ids, string $actorClass): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readAttachedTo($query, $ids, $actorClass));
+        return self::reading(static fn (JournalBuilder $query) => self::readAttachedTo($query, $ids, $actorClass));
     }
 
     /**
@@ -192,7 +192,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeIsAttached(string $inboxId, ActorReference $actor): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsAttached($query, $inboxId, $actor));
+        return self::reading(static fn (JournalBuilder $query) => self::readIsAttached($query, $inboxId, $actor));
     }
 
     /**
@@ -210,7 +210,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeHasActiveUserIn(string $inboxId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasActiveUserIn($query, $inboxId));
+        return self::reading(static fn (JournalBuilder $query) => self::readHasActiveUserIn($query, $inboxId));
     }
 
     /**
@@ -228,7 +228,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveInboxIdsFor(ActorReference $actor): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsFor($query, $actor));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveInboxIdsFor($query, $actor));
     }
 
     /**
@@ -250,7 +250,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeActiveInboxIdsAmong(ActorReference $actor, array $ids): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsAmong($query, $actor, $ids));
+        return self::reading(static fn (JournalBuilder $query) => self::readActiveInboxIdsAmong($query, $actor, $ids));
     }
 
     /**

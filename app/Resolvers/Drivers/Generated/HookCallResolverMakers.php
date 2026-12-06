@@ -127,11 +127,14 @@ trait HookCallResolverMakers
     }
 
     /**
-     * The read is given the HookCall records the caller may read.
+     * A resolver of HookCall records that reads them with the closure, given the subject's query.
      *
-     * @param  Closure(JournalBuilder<HookCall>): T  $read
+     * @param  Closure(JournalBuilder<HookCall>): mixed  $read
      */
-    private function __construct(private readonly Closure $read) {}
+    final protected static function reading(Closure $read): static
+    {
+        return new static()->withRead($read);
+    }
 
     /**
      * @return class-string<HookCall>
@@ -157,19 +160,21 @@ trait HookCallResolverMakers
      */
     protected static function makeRecord(Closure $read): HookCallResolver&RecordResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HookCallResolver<HookCall>
              *
              * @implements RecordResolver<HookCall>
              */
-            class($read) extends HookCallResolver implements RecordResolver
+            class extends HookCallResolver implements RecordResolver
             {
                 final public function resolve(): HookCall
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -178,19 +183,21 @@ trait HookCallResolverMakers
      */
     protected static function makeOption(Closure $read): HookCallResolver&OptionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HookCallResolver<Option<HookCall>>
              *
              * @implements OptionResolver<HookCall>
              */
-            class($read) extends HookCallResolver implements OptionResolver
+            class extends HookCallResolver implements OptionResolver
             {
                 final public function resolve(): Option
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -199,19 +206,21 @@ trait HookCallResolverMakers
      */
     protected static function makeCollection(Closure $read): HookCallResolver&CollectionResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HookCallResolver<Collection<int, HookCall>>
              *
              * @implements CollectionResolver<HookCall>
              */
-            class($read) extends HookCallResolver implements CollectionResolver
+            class extends HookCallResolver implements CollectionResolver
             {
                 final public function resolve(): Collection
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -220,19 +229,21 @@ trait HookCallResolverMakers
      */
     protected static function makePaginator(Closure $read): HookCallResolver&PaginatorResolver
     {
-        return new
+        $resolver = new
             /**
              * @extends HookCallResolver<LengthAwarePaginator<int, HookCall>>
              *
              * @implements PaginatorResolver<HookCall>
              */
-            class($read) extends HookCallResolver implements PaginatorResolver
+            class extends HookCallResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
                     return parent::resolve();
                 }
             };
+
+        return $resolver->withRead($read);
     }
 
     /**
@@ -250,6 +261,6 @@ trait HookCallResolverMakers
     {
         $query = $this->readQuery(HookCall::query());
 
-        return ($this->read)($query);
+        return $this->readFrom($query);
     }
 }
