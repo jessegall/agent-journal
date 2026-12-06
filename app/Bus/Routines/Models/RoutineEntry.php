@@ -10,6 +10,9 @@ use App\Bus\Routines\OutcomeTag;
 use App\Bus\Routines\RequestDescription;
 use App\Bus\Routines\RoutinePayload;
 use App\Bus\Routines\RoutineType;
+use App\Bus\Routines\UndoSelection;
+use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -29,6 +32,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property EntryStatus $status
  * @property OutcomeTag|null $outcome_tag
  * @property array<string, mixed>|null $result
+ * @property CarbonImmutable|null $deadline_at
+ * @property string|null $failure_code
  * @property int|null $completion_sequence
  * @property string|null $inverse_type
  * @property int|null $inverse_version
@@ -64,7 +69,11 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         ];
     }
 
-    public static function intend(HistoryPosition $position, RequestDescription $request): self
+    public static function intend(
+        HistoryPosition $position,
+        RequestDescription $request,
+        DateTimeImmutable|null $deadline,
+    ): self
     {
         $entry = new self();
         $entry->workflow_id = $position->workflowId;
@@ -74,6 +83,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         $entry->request_version = $request->type->version;
         $entry->input = $request->input;
         $entry->status = EntryStatus::Pending;
+        $entry->deadline_at = $deadline;
         $entry->save();
 
         return $entry;
@@ -107,6 +117,47 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         $this->save();
     }
 
+    public function recordFailure(string $code, int $sequence): void
+    {
+        $this->status = EntryStatus::Completed;
+        $this->outcome_tag = OutcomeTag::Thrown;
+        $this->failure_code = $code;
+        $this->completion_sequence = $sequence;
+        $this->save();
+    }
+
+    public function rememberInverse(RequestDescription $inverse): void
+    {
+        $this->inverse_type = $inverse->type->name;
+        $this->inverse_version = $inverse->type->version;
+        $this->inverse_input = $inverse->input;
+        $this->inverse_status = EntryStatus::Pending;
+        $this->save();
+    }
+
+    public function completeInverse(): void
+    {
+        $this->inverse_status = EntryStatus::Completed;
+        $this->save();
+    }
+
+    public function deferInverse(): void
+    {
+        $this->inverse_status = EntryStatus::Blocked;
+        $this->save();
+    }
+
+    public function inverse(): RequestDescription|null
+    {
+        if ($this->inverse_type === null || $this->inverse_version === null || $this->inverse_input === null) {
+            return null;
+        }
+
+        $type = new RoutineType($this->inverse_type, $this->inverse_version);
+
+        return new RequestDescription($type, $this->inverse_input);
+    }
+
     /**
      * @param  Builder<self>  $query
      */
@@ -118,5 +169,18 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
             ->where('position', '>=', $position->position)
             ->orderBy('position')
             ->limit(1);
+    }
+
+    /**
+     * @param Builder<self> $query
+     */
+    #[Scope]
+    protected function inversesBefore(Builder $query, UndoSelection $selection): void
+    {
+        $statuses = [EntryStatus::Pending, EntryStatus::Blocked];
+        $query->where('workflow_id', $selection->runId)
+            ->where('completion_sequence', '<', $selection->beforeSequence)
+            ->whereIn('inverse_status', $statuses)
+            ->orderByDesc('completion_sequence');
     }
 }

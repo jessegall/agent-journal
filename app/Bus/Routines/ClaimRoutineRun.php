@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Routines;
 
 use App\Bus\Routines\Models\RoutineRun;
+use App\Bus\Routines\RoutineStatus;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
@@ -43,8 +44,14 @@ final readonly class ClaimRoutineRun
     {
         $run = $this->run->resolve()->filter(static fn (RoutineRun $record): bool => $record->status->isRunnable());
 
-        if ($run->isDefined()) {
-            $run->get()->claim();
+        $record = $run->getOrElse(null);
+
+        if ($record === null) {
+            return $run;
+        }
+
+        if ($record->status !== RoutineStatus::Undoing) {
+            $record->claim();
         }
 
         return $run;

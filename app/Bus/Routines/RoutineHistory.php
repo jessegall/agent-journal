@@ -7,8 +7,10 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Exceptions\RoutineHistoryMismatch;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
+use App\Bus\Routines\Models\RoutineUpdate;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
+use DateTimeImmutable;
 use Illuminate\Database\DatabaseManager;
 use PhpOption\Option;
 
@@ -18,7 +20,20 @@ final readonly class RoutineHistory
 
     public function matchOrAppend(HistoryPosition $position, RequestDescription $request): RoutineEntry
     {
-        return $this->databases->connection()->transaction(fn () => $this->match($position, $request));
+        return $this->matchRequest($position, $request, null);
+    }
+
+    public function matchWait(HistoryPosition $position, WaitDefinition $wait): RoutineEntry
+    {
+        return $this->matchRequest($position, $wait->request, $wait->dueAt);
+    }
+
+    private function matchRequest(
+        HistoryPosition $position,
+        RequestDescription $request,
+        DateTimeImmutable|null $deadline,
+    ): RoutineEntry {
+        return $this->databases->connection()->transaction(fn () => $this->match($position, $request, $deadline));
     }
 
     /**
@@ -51,7 +66,43 @@ final readonly class RoutineHistory
     {
         $this->databases->connection()->transaction(function () use ($run, $position): void {
             $this->checkTail($position);
-            $run->fail('routine_failed');
+            $run->beginUndo('routine_failed');
+        });
+    }
+
+    /**
+     * @param array<string, mixed>|null $reply
+     */
+    public function finishUpdate(RoutineUpdate $update, HistoryPosition $position, OutcomeTag $tag, array|null $reply): void
+    {
+        $this->databases->connection()->transaction(function () use ($update, $position, $tag, $reply): void {
+            $this->checkTail($position);
+            $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
+
+            if ($update->status === UpdateStatus::Settled) {
+                if ($update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code) {
+                    $expected = new RequestDescription($update->updateType(), ['tag' => $update->outcome_tag?->value]);
+                    $actual = new RequestDescription($update->updateType(), ['tag' => $tag->value]);
+                    throw RoutineHistoryMismatch::at($position, $expected, $actual);
+                }
+
+                return;
+            }
+
+            $update->settle($tag, $reply, $code);
+        });
+    }
+
+    public function expire(RoutineRun $run, RoutineEntry $entry): void
+    {
+        $this->recordFailure($run, $entry, 'timeout');
+    }
+
+    public function recordFailure(RoutineRun $run, RoutineEntry $entry, string $code): void
+    {
+        $this->databases->connection()->transaction(function () use ($run, $entry, $code): void {
+            $sequence = $run->takeSequence();
+            $entry->recordFailure($code, $sequence);
         });
     }
 
@@ -60,12 +111,29 @@ final readonly class RoutineHistory
         $run->block($failure->fields());
     }
 
-    private function match(HistoryPosition $position, RequestDescription $request): RoutineEntry
+    public function canSend(Action $action): bool
     {
+        if (! $action->input instanceof GuardedAction) {
+            return true;
+        }
+
+        $selection = new AttemptSelection($action->input->dependsOn(), 1);
+        $context = ResolverContext::of(['attempt' => $selection]);
+        $reader = ResolverFactory::build(ReadRoutineAttempt::class, $context);
+        $attempt = $reader->read()->getOrElse(null);
+
+        return $attempt === null || $attempt->send_state !== SendStatus::Sending;
+    }
+
+    private function match(
+        HistoryPosition $position,
+        RequestDescription $request,
+        DateTimeImmutable|null $deadline,
+    ): RoutineEntry {
         $found = $this->read($position);
 
         if ($found->isEmpty()) {
-            return RoutineEntry::intend($position, $request);
+            return RoutineEntry::intend($position, $request, $deadline);
         }
 
         $entry = $found->get();

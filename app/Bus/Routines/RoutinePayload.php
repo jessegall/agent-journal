@@ -28,12 +28,43 @@ final readonly class RoutinePayload
         return $input;
     }
 
+    public function storedAction(ActionDefinition $definition, RequestDescription $request): Action
+    {
+        $codec = $this->container->make($definition->codec);
+        $decoded = $codec->decode($definition->input, $request->input);
+
+        if ($decoded::class !== $definition->input) {
+            throw RoutinePayloadInvalid::forType($definition->type->key());
+        }
+
+        return new Action($decoded);
+    }
+
     /**
      * @param  array<string|int, mixed>  $payload
      */
     public function routineInput(RoutineDefinition $definition, array $payload): Data
     {
         $type = new RoutineType($definition->input, $definition->type->version);
+        return $this->decodeInput($type, $payload);
+    }
+
+    /**
+     * @return array<string|int, mixed>
+     */
+    public function freezeInput(Data $input, int $version): array
+    {
+        $type = new RoutineType($input::class, $version);
+        $codec = $this->codec($type);
+
+        return self::canonical($codec->encode($input));
+    }
+
+    /**
+     * @param array<string|int, mixed> $payload
+     */
+    public function decodeInput(RoutineType $type, array $payload): Data
+    {
         $decoded = $this->decode($type, $payload);
 
         if (! $decoded instanceof Data) {

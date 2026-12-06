@@ -6,17 +6,20 @@ namespace App\Bus\Routines;
 
 use App\Bus\AdvisoryLock;
 use App\Bus\Routines\Exceptions\RoutineHistoryMismatch;
+use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
+use App\Bus\Routines\Exceptions\RoutineReceiptUncertain;
 use App\Bus\Routines\Exceptions\RoutineRunMissing;
+use App\Bus\Routines\Exceptions\RoutineResumeInTransaction;
+use App\Bus\Routines\Exceptions\RoutineUpdateCannotWait;
 use App\Bus\Routines\Models\RoutineRun;
+use App\Bus\Routines\Models\RoutineUpdate;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
-use Generator;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\DatabaseManager;
 use Spatie\LaravelData\Data;
-use Throwable;
 
 final readonly class RoutineRunner
 {
@@ -28,10 +31,19 @@ final readonly class RoutineRunner
         private RoutinePayload $payload,
         private RoutineHistory $history,
         private ActionDispatcher $actions,
+        private WaitDispatcher $waits,
+        private RoutineUpdates $updates,
+        private RoutineUndo $undo,
+        private AsyncActionDispatcher $async,
+        private RoutineStream $stream,
     ) {}
 
     public function resume(string $id): void
     {
+        if ($this->databases->connection()->transactionLevel() > 0) {
+            throw RoutineResumeInTransaction::forRun($id);
+        }
+
         $key = 'routine/'.$id;
         $this->lock->runIfFree($key, fn () => $this->resumeLocked(new RunId($id)));
     }
@@ -47,6 +59,13 @@ final readonly class RoutineRunner
         }
 
         $run = $claimed->get();
+
+        if ($run->status === RoutineStatus::Undoing) {
+            $this->undo->finish($run);
+
+            return;
+        }
+
         $definition = $this->registry->definition($run->routineType());
         $routine = $this->container->make($definition->routine);
         $input = $this->payload->routineInput($definition, $run->input);
@@ -59,58 +78,127 @@ final readonly class RoutineRunner
 
         try {
             $method = $declaration->method('run');
-            $this->advance($run, $definition, $method->closureOn($routine), $input);
+            $start = $method->closureOn($routine);
+            $this->advance($run, $definition, $routine, $start, $input);
         } catch (RoutineHistoryMismatch $failure) {
             $this->history->block($run, $failure);
+        } catch (RoutineReceiptUncertain) {
+            $run->block(['code' => 'receipt_uncertain']);
+        }
+
+        if ($run->status === RoutineStatus::Undoing) {
+            $this->undo->finish($run);
         }
     }
 
-    private function advance(RoutineRun $run, RoutineDefinition $definition, Closure $start, Data $input): void
-    {
+    private function advance(
+        RoutineRun $run,
+        RoutineDefinition $definition,
+        object $routine,
+        Closure $start,
+        Data $input,
+    ): void {
         $position = new HistoryPosition($run->id, HistoryPosition::MAIN, 0);
+        $version = $definition->type->version;
+        $advance = fn (HistoryPosition $cursor, mixed $request) => $this->advanceYield(
+            $run, $routine, $version, $cursor, $request,
+        );
+        $result = $this->stream->drive($position, $start, $input, $advance);
+        $outcome = $result->outcome;
 
-        try {
-            $steps = $this->start($start, $input);
-            $hasStep = $steps->valid();
-        } catch (Throwable) {
-            $this->history->fail($run, $position);
+        if ($outcome->isPending()) {
+            $run->wait();
 
             return;
         }
 
-        while ($hasStep) {
-            $action = $steps->current();
-            $request = $this->actions->describe($action);
-            $entry = $this->history->matchOrAppend($position, $request);
-            $result = $this->actions->advance($run, $entry, $action);
-            $position = new HistoryPosition($run->id, HistoryPosition::MAIN, $position->position + 1);
+        if ($outcome->tag === OutcomeTag::Thrown) {
+            $this->history->fail($run, $result->position);
 
-            try {
-                $steps->send($result);
-            } catch (Throwable) {
-                $this->history->fail($run, $position);
-
-                return;
-            }
-
-            $hasStep = $steps->valid();
+            return;
         }
 
-        $result = $this->payload->freeze($definition->output, $definition->type->version, $steps->getReturn());
-        $this->history->finish($run, $position, $result);
+        $encoded = $this->payload->freeze($definition->output, $version, $outcome->result);
+        $this->history->finish($run, $result->position, $encoded);
     }
 
-    /**
-     * @return Generator<int, Action, mixed, mixed>
-     */
-    private function start(Closure $start, Data $input): Generator
-    {
-        $steps = $start($input);
-
-        if (! $steps instanceof Generator) {
-            throw RoutineRunMissing::forClass($start::class);
+    private function advanceYield(
+        RoutineRun $run,
+        object $routine,
+        int $version,
+        HistoryPosition $position,
+        mixed $request,
+    ): YieldResult {
+        if ($request instanceof Action) {
+            return $this->advanceAction($run, $position, $request);
         }
 
-        return $steps;
+        if ($request instanceof Timeout && $request->request instanceof Action) {
+            $timed = new TimedAction($request->request, $request->seconds);
+            $description = $this->actions->describe($timed->action);
+            $wait = $timed->waitFor($description);
+            $entry = $this->history->matchWait($position, $wait);
+            $outcome = $this->async->advance($run, $entry, $timed->action);
+
+            return new YieldResult($entry->id, $outcome);
+        }
+
+        if (! $request instanceof Await && ! $request instanceof Timer && ! $request instanceof Until
+            && ! $request instanceof Timeout && ! $request instanceof TimeoutAt) {
+            throw RoutinePayloadInvalid::forType('routine yield');
+        }
+
+        $wait = $this->waits->describe($request, $version);
+        $entry = $this->history->matchWait($position, $wait);
+        $this->updates->deliverAt($run, $entry, fn (RoutineUpdate $update) => $this->apply($run, $routine, $update));
+        $outcome = $this->waits->advance($run, $entry, $wait);
+
+        return new YieldResult($entry->id, $outcome);
+    }
+
+    private function advanceAction(RoutineRun $run, HistoryPosition $position, Action $action): YieldResult
+    {
+        $description = $this->actions->describe($action);
+        $entry = $this->history->matchOrAppend($position, $description);
+        $outcome = $this->actions->advance($run, $entry, $action);
+
+        return new YieldResult($entry->id, $outcome);
+    }
+
+    private function apply(RoutineRun $run, object $routine, RoutineUpdate $update): void
+    {
+        $definition = $this->registry->updateDefinition($run->routineType(), $update->updateType());
+        $version = $definition->type->version;
+        $type = new RoutineType($definition->input, $version);
+        $input = $this->payload->decodeInput($type, $update->input);
+        $class = $this->registry->definition($run->routineType())->routine;
+        $method = Reflector::of($class)->method($definition->type->name);
+        $start = $method->closureOn($routine);
+        $position = new HistoryPosition($run->id, $update->id, 0);
+        $advance = fn (HistoryPosition $cursor, mixed $request) => $this->advanceUpdate($run, $cursor, $request);
+        $result = $this->stream->drive($position, $start, $input, $advance);
+        $outcome = $result->outcome;
+
+        if ($outcome->isPending()) {
+            throw RoutineUpdateCannotWait::forMethod($update->method);
+        }
+
+        if ($outcome->tag === OutcomeTag::Thrown) {
+            $this->history->finishUpdate($update, $result->position, OutcomeTag::Thrown, null);
+
+            return;
+        }
+
+        $reply = $this->payload->freeze($definition->output, $version, $outcome->result);
+        $this->history->finishUpdate($update, $result->position, OutcomeTag::Returned, $reply);
+    }
+
+    private function advanceUpdate(RoutineRun $run, HistoryPosition $position, mixed $request): YieldResult
+    {
+        if (! $request instanceof Action) {
+            throw RoutinePayloadInvalid::forType('routine update yield');
+        }
+
+        return $this->advanceAction($run, $position, $request);
     }
 }

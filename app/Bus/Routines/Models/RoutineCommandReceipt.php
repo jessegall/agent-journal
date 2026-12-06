@@ -5,13 +5,27 @@ declare(strict_types=1);
 namespace App\Bus\Routines\Models;
 
 use App\Bus\Routines\ActionDirection;
+use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\OutcomeTag;
+use App\Bus\Routines\ReceiptKey;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property string $id
+ * @property string $entry_id
+ * @property ActionDirection $direction
+ * @property string $command_type
+ * @property int $command_version
+ * @property OutcomeTag $outcome_tag
+ * @property array<string, mixed>|null $result
+ * @property string|null $failure_code
+ */
 final class RoutineCommandReceipt extends Model implements Identifiable, LockingModel
 {
     use BuildsJournalQueries;
@@ -32,5 +46,32 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
             'outcome_tag' => OutcomeTag::class,
             'result' => 'array',
         ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $result
+     */
+    public static function record(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): self
+    {
+        $receipt = new self();
+        $receipt->entry_id = $key->identity->entryId;
+        $receipt->direction = $key->identity->direction;
+        $receipt->command_type = $key->command->name;
+        $receipt->command_version = $key->command->version;
+        $receipt->outcome_tag = $tag;
+        $receipt->result = $result;
+        $receipt->failure_code = $failure;
+        $receipt->save();
+
+        return $receipt;
+    }
+
+    /**
+     * @param Builder<self> $query
+     */
+    #[Scope]
+    protected function forIdentity(Builder $query, ActionIdentity $identity): void
+    {
+        $query->where('entry_id', $identity->entryId)->where('direction', $identity->direction);
     }
 }

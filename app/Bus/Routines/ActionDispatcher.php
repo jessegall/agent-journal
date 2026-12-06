@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
+use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
@@ -27,22 +28,49 @@ final readonly class ActionDispatcher
         return new RequestDescription($definition->type, $input);
     }
 
-    public function advance(RoutineRun $run, RoutineEntry $entry, Action $action): mixed
+    public function advance(RoutineRun $run, RoutineEntry $entry, Action $action): RoutineOutcome
     {
         $definition = $this->registry->forAction($action);
 
         if ($entry->status === EntryStatus::Completed) {
             $stored = $entry->result;
 
+            if ($entry->outcome_tag === OutcomeTag::Thrown && $entry->failure_code !== null) {
+                return RoutineOutcome::failed($entry->failure_code);
+            }
+
             if ($stored === null || $entry->outcome_tag !== OutcomeTag::Returned) {
                 throw RoutinePayloadInvalid::forType($definition->type->key());
             }
 
-            return $this->payload->replay($definition->output, $definition->type->version, $stored);
+            $replayed = $this->payload->replay($definition->output, $definition->type->version, $stored);
+
+            return RoutineOutcome::returned($replayed);
+        }
+
+        if (! $this->history->canSend($action)) {
+            return RoutineOutcome::pending();
         }
 
         $identity = new ActionIdentity($entry->id, ActionDirection::Forward);
-        $outcome = $this->run($definition, $action, $identity);
+
+        try {
+            $outcome = $this->execute($definition, $action, $identity);
+        } catch (RoutineActionFailed $failure) {
+            $this->history->recordFailure($run, $entry, $failure->failureCode);
+
+            return RoutineOutcome::failed($failure->failureCode);
+        }
+
+        return $this->settle($run, $entry, $definition, $outcome);
+    }
+
+    public function settle(
+        RoutineRun $run,
+        RoutineEntry $entry,
+        ActionDefinition $definition,
+        ActionResult $outcome,
+    ): RoutineOutcome {
         $result = $this->payload->freeze($definition->output, $definition->type->version, $outcome->result);
         $inverse = null;
 
@@ -52,10 +80,29 @@ final readonly class ActionDispatcher
 
         $this->history->complete($run, $entry, $result, $inverse);
 
-        return $this->payload->replay($definition->output, $definition->type->version, $result);
+        $replayed = $this->payload->replay($definition->output, $definition->type->version, $result);
+
+        return RoutineOutcome::returned($replayed);
     }
 
-    private function run(ActionDefinition $definition, Action $action, ActionIdentity $identity): ActionResult
+    public function undo(RoutineEntry $entry, RequestDescription $inverse): bool
+    {
+        $definition = $this->registry->actionDefinition($inverse->type);
+        $action = $this->payload->storedAction($definition, $inverse);
+
+        if (! $this->history->canSend($action)) {
+            return false;
+        }
+
+        $identity = new ActionIdentity($entry->id, ActionDirection::Undo);
+        $result = $this->execute($definition, $action, $identity);
+        $this->payload->freeze($definition->output, $definition->type->version, $result->result);
+        $entry->completeInverse();
+
+        return true;
+    }
+
+    public function execute(ActionDefinition $definition, Action $action, ActionIdentity $identity): ActionResult
     {
         $handler = $this->container->make($definition->handler);
         $method = Reflector::of($definition->handler)->method('run');

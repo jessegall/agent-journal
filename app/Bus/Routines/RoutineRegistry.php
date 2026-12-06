@@ -30,6 +30,11 @@ final class RoutineRegistry
      */
     private Registry $codecs;
 
+    /**
+     * @var Registry<UpdateDefinition>
+     */
+    private Registry $updates;
+
     public function __construct()
     {
         $missing = RoutineRegistrationInvalid::missing(...);
@@ -37,6 +42,7 @@ final class RoutineRegistry
         $this->routines = Registry::once($missing, $repeated);
         $this->actions = Registry::once($missing, $repeated);
         $this->codecs = Registry::once($missing, $repeated);
+        $this->updates = Registry::once($missing, $repeated);
     }
 
     /**
@@ -109,6 +115,49 @@ final class RoutineRegistry
 
         $this->actions->put($input, $registration);
         $this->actions->put($key, $registration);
+    }
+
+    /**
+     * @param  class-string<Data>  $input
+     * @param  string|list<string>  $output
+     */
+    public function update(RoutineType $routine, RoutineType $update, string $input, string|array $output): void
+    {
+        $definition = $this->definition($routine);
+        $class = Reflector::of($definition->routine);
+
+        if (! $class->hasMethod($update->name)) {
+            throw RoutineSignatureInvalid::forMethod($definition->routine, $update->name);
+        }
+
+        $method = $class->method($update->name);
+        self::checkMethod($method, [$input], Generator::class);
+
+        if ($method->attributes(Update::class)->first()->isEmpty()) {
+            throw RoutineSignatureInvalid::forMethod($definition->routine, $update->name);
+        }
+
+        $this->codec(new RoutineType($input, $update->version));
+        $signature = $this->outputTypes($output, $update->version);
+        $key = $this->updateKey($routine, $update);
+        $this->updates->put($key, new UpdateDefinition($update, $input, $signature));
+    }
+
+    public function updateDefinition(RoutineType $routine, RoutineType $update): UpdateDefinition
+    {
+        $key = $this->updateKey($routine, $update);
+
+        return $this->updates->get($key);
+    }
+
+    private function updateKey(RoutineType $routine, RoutineType $update): string
+    {
+        return $routine->key().'/'.$update->key();
+    }
+
+    public function actionDefinition(RoutineType $type): ActionDefinition
+    {
+        return $this->actions->get($type->key());
     }
 
     public function definition(RoutineType $type): RoutineDefinition

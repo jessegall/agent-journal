@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Bus\Routines\Jobs\TickRoutines;
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\PolicyCatalogue;
@@ -157,6 +158,10 @@ final class AgentsServiceProvider extends ServiceProvider
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
 
         $schedule->job(new RunOrphanedContainerPruner(PruneTrigger::Periodic))->everyTenMinutes();
+
+        if ($this->app['config']->boolean('routines.enabled')) {
+            $schedule->job(new TickRoutines())->everySecond();
+        }
     }
 
     private function bindAgentReads(): void

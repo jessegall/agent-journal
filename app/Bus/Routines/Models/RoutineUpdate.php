@@ -5,16 +5,39 @@ declare(strict_types=1);
 namespace App\Bus\Routines\Models;
 
 use App\Bus\Routines\OutcomeTag;
+use App\Bus\Routines\RoutineType;
+use App\Bus\Routines\UpdateSelection;
+use App\Bus\Routines\UpdateStatus;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property string $id
+ * @property string $run_id
+ * @property string $message_key
+ * @property string $method
+ * @property int $version
+ * @property array<string|int, mixed> $input
+ * @property CarbonImmutable $accepted_at
+ * @property UpdateStatus $status
+ * @property string|null $suspended_entry_id
+ * @property int|null $delivery_sequence
+ * @property OutcomeTag|null $outcome_tag
+ * @property array<string, mixed>|null $reply
+ * @property string|null $failure_code
+ */
 final class RoutineUpdate extends Model implements Identifiable, LockingModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;
+    use InsertsAbsentRecords;
 
     public $timestamps = false;
 
@@ -29,9 +52,72 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
             'input' => 'array',
             'version' => 'integer',
             'accepted_at' => 'immutable_datetime',
+            'status' => UpdateStatus::class,
             'delivery_sequence' => 'integer',
             'outcome_tag' => OutcomeTag::class,
             'reply' => 'array',
         ];
+    }
+
+    /**
+     * @param array<string|int, mixed> $input
+     */
+    public static function accept(string $runId, string $key, RoutineType $type, array $input): self
+    {
+        $update = new self();
+        $update->run_id = $runId;
+        $update->message_key = $key;
+        $update->method = $type->name;
+        $update->version = $type->version;
+        $update->input = $input;
+        $update->accepted_at = CarbonImmutable::now();
+        $update->status = UpdateStatus::Accepted;
+        $update->insertIfAbsent();
+
+        return $update;
+    }
+
+    public function deliver(RoutineEntry $suspension, int $sequence): void
+    {
+        $this->suspended_entry_id = $suspension->id;
+        $this->delivery_sequence = $sequence;
+        $this->status = UpdateStatus::Delivering;
+        $this->save();
+    }
+
+    public function updateType(): RoutineType
+    {
+        return new RoutineType($this->method, $this->version);
+    }
+
+    /**
+     * @param array<string, mixed>|null $reply
+     */
+    public function settle(OutcomeTag $tag, array|null $reply, string|null $code): void
+    {
+        $this->status = UpdateStatus::Settled;
+        $this->outcome_tag = $tag;
+        $this->reply = $reply;
+        $this->failure_code = $code;
+        $this->save();
+    }
+
+    /**
+     * @param Builder<self> $query
+     */
+    #[Scope]
+    protected function forDelivery(Builder $query, UpdateSelection $selection): void
+    {
+        $query->where('run_id', $selection->runId);
+
+        if ($selection->suspensionId === null) {
+            $query->whereNull('suspended_entry_id')->orderBy('accepted_at')->orderBy('id');
+
+            return;
+        }
+
+        $query->where('suspended_entry_id', $selection->suspensionId)
+            ->where('delivery_sequence', '>', $selection->afterSequence)
+            ->orderBy('delivery_sequence');
     }
 }

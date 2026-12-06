@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Bus\Routines\Models;
 
 use App\Bus\Routines\RoutineStatus;
+use App\Bus\Routines\RoutineScanPage;
 use App\Bus\Routines\RoutineType;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -71,7 +74,27 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
 
     public function claim(): void
     {
-        $this->status = RoutineStatus::Running;
+        $this->setStatus(RoutineStatus::Running);
+    }
+
+    public function wait(): void
+    {
+        $this->setStatus(RoutineStatus::Waiting);
+    }
+
+    public function beginUndo(string $code): void
+    {
+        $this->settle(RoutineStatus::Undoing, null, ['code' => $code]);
+    }
+
+    public function finishUndo(): void
+    {
+        $this->setStatus(RoutineStatus::Failed);
+    }
+
+    private function setStatus(RoutineStatus $status): void
+    {
+        $this->status = $status;
         $this->save();
     }
 
@@ -115,5 +138,15 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
         $this->result = $result;
         $this->failure = $failure;
         $this->save();
+    }
+
+    /**
+     * @param Builder<self> $query
+     */
+    #[Scope]
+    protected function dueAfter(Builder $query, RoutineScanPage $page): void
+    {
+        $statuses = array_filter(RoutineStatus::cases(), static fn (RoutineStatus $status) => $status->isRunnable());
+        $query->whereIn('status', $statuses)->where('id', '>', $page->afterId)->orderBy('id')->limit(RoutineScanPage::LIMIT);
     }
 }
