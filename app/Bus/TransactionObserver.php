@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Support\ActiveEventUnitRegistry;
 use Illuminate\Container\Container;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseTransactionsManager;
@@ -91,5 +92,6 @@ final class TransactionObserver extends DatabaseTransactionsManager
         }
 
         $attempt->recordCommit($connection);
+        $app->make(ActiveEventUnitRegistry::class)->markCommitted($connection);
     }
 }

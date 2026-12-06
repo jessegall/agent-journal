@@ -39,16 +39,6 @@ final readonly class ResolverContext
     }
 
     /**
-     * The class of the value the entry holds under the name, none when it holds none.
-     *
-     * @return Option<class-string>
-     */
-    public function classOf(string $name): Option
-    {
-        return Option::fromArraysValue($this->entries, $name)->map(static fn (object $held) => $held::class);
-    }
-
-    /**
      * This entry holding one more value under the name: a resolver property of the class being built, which a later
      * property's scope reads by that name.
      */
