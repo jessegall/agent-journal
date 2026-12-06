@@ -22,15 +22,15 @@ final class PageReadsTest extends TestCase
 
     public function test_session_refusals_and_loader_header_dispatch_are_found_at_their_call_sites(): void
     {
-        $directory = base_path('tests/Fixtures/NativeDelivery/Refusal');
+        $folder = base_path('tests/Fixtures/NativeDelivery/Refusal');
 
         $this->assertSame(
             [
-                "{$directory}/NativeRefusal.php" => [],
-                "{$directory}/PanelLoader.php" => [13],
-                "{$directory}/RefusalShare.php" => [15, 20],
+                "{$folder}/NativeRefusal.php" => [],
+                "{$folder}/PanelLoader.php" => [13],
+                "{$folder}/RefusalShare.php" => [15, 20],
             ],
-            ScanCache::findingsInFolders(new PageReadScan(), [$directory]),
+            ScanCache::findingsInFolders(new PageReadScan(), [$folder]),
         );
     }
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 const RestartSetupController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RestartSetupController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 RestartSetupController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RestartSetupController.url = (args: { run: string | number } | [run: string | nu
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 RestartSetupController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RestartSetupController.post = (args: { run: string | number } | [run: string | n
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 const RestartSetupControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RestartSetupControllerForm = (args: { run: string | number } | [run: strin
 
 /**
 * @see \App\Http\Controllers\Setups\RestartSetupController::__invoke
-* @see app/Http/Controllers/Setups/RestartSetupController.php:20
+* @see Http/Controllers/Setups/RestartSetupController.php:20
 * @route '/setups/{run}/restart'
 */
 RestartSetupControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

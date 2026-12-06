@@ -10,7 +10,7 @@ use Domain\Plans\Models\Phase;
 use Inertia\ScrollProp;
 
 /**
- * A phase's task page under its own Inertia path, replacing an obsolete revision.
+ * A phase's task page under its own Inertia path, or the phase's first page when the page's revision is outdated.
  */
 final readonly class PhaseTaskProps
 {
@@ -23,10 +23,12 @@ final readonly class PhaseTaskProps
     {
         $page = $this->outline->tasksOf($phase, $input->tasksAfter, $input->revision);
 
-        return [
-            'phase'.$page->phase => $page->isRevisionChanged
-                ? $page
-                : new ScrolledList(new PhaseTaskScroll($page), 'number'),
-        ];
+        $key = 'phase'.$page->phase;
+
+        if ($page->isRevisionChanged) {
+            return [$key => $page];
+        }
+
+        return [$key => new ScrolledList(new PhaseTaskScroll($page), 'number')];
     }
 }

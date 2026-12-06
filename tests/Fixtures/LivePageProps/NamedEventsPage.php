@@ -15,7 +15,7 @@ use Inertia\LiveProp;
 final class NamedEventsPage extends PageObject
 {
     public function __construct(
-        #[Resolver(NoteResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(NoteResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|string $note,
     ) {}
 

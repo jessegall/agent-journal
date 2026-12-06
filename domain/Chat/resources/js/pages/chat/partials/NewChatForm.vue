@@ -10,7 +10,7 @@ import { useAppContext } from "@shared/appContext";
 import type { NewChatPage } from "@generated/types/chat";
 import { useKeyedForm } from "@shared/keyedPost";
 import { newRequestId } from "@shared/requestId";
-import { startAgent } from "@/routes/chat";
+import { startAgent } from "@generated/routes/chat";
 import { accountsPage } from "@shared/sessionStarts";
 import { newChat } from "@generated/routes/chat";
 import { computed, ref, watch } from "vue";

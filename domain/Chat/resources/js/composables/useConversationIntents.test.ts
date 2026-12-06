@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatEntryData } from "@generated/types/chat";
+import type { SubmittedForm } from "@shared/testing/inertiaForms";
 
 type PostOptions = {
     async: boolean;
@@ -21,11 +22,11 @@ const posts: Array<{
     options: PostOptions;
 }> = [];
 
-vi.mock("@inertiajs/vue3", () => ({
-    router: {
-        post: (url: string, data: Record<string, unknown>, options: PostOptions) => posts.push({ url, data, options }),
-    },
-}));
+vi.mock("@inertiajs/vue3", async () => {
+    const { standInForm, standInHttp } = await import("@shared/testing/inertiaForms");
+
+    return { useForm: standInForm(posts as unknown as SubmittedForm[]), useHttp: standInHttp() };
+});
 vi.mock("@shared/requestId", () => ({ newRequestId: () => `key-${++keyCount}` }));
 vi.mock("@shared/protectedView", () => ({ onPurge: () => () => undefined }));
 vi.mock("@generated/routes/chat", () => ({

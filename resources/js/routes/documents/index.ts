@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 export const panel = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ panel.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 panel.url = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ panel.url = (args: { recordKey: string | number } | [recordKey: string | number 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 panel.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ panel.get = (args: { recordKey: string | number } | [recordKey: string | number 
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 panel.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ panel.head = (args: { recordKey: string | number } | [recordKey: string | number
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 const panelForm = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const panelForm = (args: { recordKey: string | number } | [recordKey: string | n
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 panelForm.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ panelForm.get = (args: { recordKey: string | number } | [recordKey: string | num
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 panelForm.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -97,6 +97,105 @@ panelForm.head = (args: { recordKey: string | number } | [recordKey: string | nu
 })
 
 panel.form = panelForm
+
+/**
+* @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @route '/reports/{recordKey}/panel'
+*/
+export const reportPanel = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: reportPanel.url(args, options),
+    method: 'get',
+})
+
+reportPanel.definition = {
+    methods: ["get","head"],
+    url: '/reports/{recordKey}/panel',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @route '/reports/{recordKey}/panel'
+*/
+reportPanel.url = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { recordKey: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            recordKey: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        recordKey: args.recordKey,
+    }
+
+    return reportPanel.definition.url
+            .replace('{recordKey}', parsedArgs.recordKey.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @route '/reports/{recordKey}/panel'
+*/
+reportPanel.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: reportPanel.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @route '/reports/{recordKey}/panel'
+*/
+reportPanel.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: reportPanel.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @route '/reports/{recordKey}/panel'
+*/
+const reportPanelForm = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportPanel.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @route '/reports/{recordKey}/panel'
+*/
+reportPanelForm.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportPanel.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
+* @route '/reports/{recordKey}/panel'
+*/
+reportPanelForm.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: reportPanel.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+reportPanel.form = reportPanelForm
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentsController::library
@@ -1602,6 +1701,7 @@ settleReport.form = settleReportForm
 
 const documents = {
     panel: Object.assign(panel, panel),
+    reportPanel: Object.assign(reportPanel, reportPanel),
     library: Object.assign(library, library),
     document: Object.assign(document, document),
     documentHistory: Object.assign(documentHistory, documentHistory),

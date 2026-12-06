@@ -21,7 +21,7 @@ class AccountsNewPage extends AccountsPageLayout
 {
     public const string ROUTE = 'accounts.new';
 
-    #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|AccountListData $addForm;
 
     protected function slotComponent(): PageComponentData

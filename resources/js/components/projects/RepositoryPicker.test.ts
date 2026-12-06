@@ -14,6 +14,7 @@ vi.mock("@inertiajs/vue3", async () => {
                 ...data,
                 processing: false,
                 cancel: () => undefined,
+                transform: () => reading,
                 get: (_url: string, options: { onSuccess: (answer: unknown) => void }) => {
                     reads.push({ page: reading.page, words: reading.words });
                     const repositories = reading.words === ""

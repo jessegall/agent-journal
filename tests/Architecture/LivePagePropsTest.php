@@ -20,7 +20,7 @@ final class LivePagePropsTest extends TestCase
     {
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
 
-        $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., live: [...])]: ');
+        $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., invalidatedBy: [...])]: ');
     }
 
     public function test_a_list_a_hand_built_value_a_made_live_value_and_a_live_property_without_events_are_listed(): void

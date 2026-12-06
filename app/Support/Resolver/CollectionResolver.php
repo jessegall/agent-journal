@@ -8,17 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
- * A record resolver that resolves the records, in a list and answers
- * whether a record with that key is among what it resolves.
+ * A record resolver that resolves the records, in a list.
  *
  * @template T of Model
  *
- * @extends Resolver<Collection<int, T>>
+ * @extends RecordsResolver<Collection<int, T>>
  */
-interface CollectionResolver extends Resolver
+interface CollectionResolver extends RecordsResolver
 {
-    public function holds(string $id): bool;
-
     /**
      * @return Collection<int, T>
      */

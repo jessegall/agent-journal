@@ -12,10 +12,10 @@ use Domain\Tasks\Http\View\TaskItem;
 use Domain\Tasks\Http\View\TaskListView;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
 
 /**
  * The tasks one agent holds, as the subagent view's Tasks tab lists them; a task held by another agent is not among

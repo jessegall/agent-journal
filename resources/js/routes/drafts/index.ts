@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 export const questions = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ questions.definition = {
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 questions.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ questions.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 questions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ questions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 const questionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const questionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'>
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 questionsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ questions.form = questionsForm
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftPreviewController::__invoke
-* @see app/Http/Controllers/Drafts/DraftPreviewController.php:15
+* @see Http/Controllers/Drafts/DraftPreviewController.php:16
 * @route '/drafts/preview'
 */
 export const preview = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ preview.definition = {
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftPreviewController::__invoke
-* @see app/Http/Controllers/Drafts/DraftPreviewController.php:15
+* @see Http/Controllers/Drafts/DraftPreviewController.php:16
 * @route '/drafts/preview'
 */
 preview.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ preview.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftPreviewController::__invoke
-* @see app/Http/Controllers/Drafts/DraftPreviewController.php:15
+* @see Http/Controllers/Drafts/DraftPreviewController.php:16
 * @route '/drafts/preview'
 */
 preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftPreviewController::__invoke
-* @see app/Http/Controllers/Drafts/DraftPreviewController.php:15
+* @see Http/Controllers/Drafts/DraftPreviewController.php:16
 * @route '/drafts/preview'
 */
 const previewForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const previewForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftPreviewController::__invoke
-* @see app/Http/Controllers/Drafts/DraftPreviewController.php:15
+* @see Http/Controllers/Drafts/DraftPreviewController.php:16
 * @route '/drafts/preview'
 */
 previewForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

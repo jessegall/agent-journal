@@ -94,7 +94,7 @@ final class ProfileScriptPage extends PageObject
     public function __construct(
         #[Resolver(ScriptProfileResolver::class)]
         public readonly string $profile,
-        #[Resolver(ProfileScriptResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(ProfileScriptResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|InertiaDeferred|ProfileScriptData $script,
         #[TypeScriptOptional]
         #[Resolver(ScriptExamplesResolver::class)]

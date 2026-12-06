@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Contracts;
 
-use App\Support\Resolver\PaginationResolver;
+use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordScope;
 use Illuminate\Database\Eloquent\Model;
@@ -18,7 +18,7 @@ interface ResolvesPageInScope
 {
     /**
      * @param  RecordScope<M>  $scope
-     * @return PaginationResolver<M>
+     * @return PaginatorResolver<M>
      */
-    public static function pageInScope(RecordScope $scope, RecordPage $page): PaginationResolver;
+    public static function pageInScope(RecordPage $page, RecordScope $scope): PaginatorResolver;
 }

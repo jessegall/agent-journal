@@ -10,8 +10,9 @@ const page = reactive({
             { id: "01jd8x0g9m3qz6v4k2t7r5w1ca", key: "journal", label: "Journal" },
             { id: "01jd8x0g9m3qz6v4k2t7r5w1cb", key: "site-a", label: "Site" },
             { id: "01jd8x0g9m3qz6v4k2t7r5w1cc", key: "site-b", label: "Site" },
-        ] as { id: string; key: string; label: string }[] | undefined,
+        ] as { id: string; key: string; label: string }[],
         selectedProject: null as string | null,
+        viewer: { type: "owner" as string, canShare: false },
     },
 });
 const visits: string[] = [];
@@ -64,7 +65,8 @@ describe("the project menu", () => {
     });
 
     it("is not drawn for a guest, to whom no projects are offered", () => {
-        page.props.projects = undefined;
+        page.props.viewer.type = "guest";
+        page.props.projects = [];
 
         expect(mount(ProjectMenu, { props: { shell } }).find("button").exists()).toBe(false);
     });

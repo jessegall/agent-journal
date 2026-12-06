@@ -10,6 +10,7 @@ use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
 use App\Support\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Exceptions\ClassMissing;
+use App\Support\Reflection\Exceptions\ParameterNotNative;
 use Closure;
 use Illuminate\Container\Container;
 use PhpOption\None;
@@ -21,6 +22,7 @@ use ReflectionEnumUnitCase;
 use ReflectionFunction;
 use ReflectionMethod;
 use ReflectionNamedType;
+use ReflectionParameter;
 use ReflectionProperty;
 use Traversable;
 use UnitEnum;
@@ -363,6 +365,22 @@ final class Reflector implements ReflectorContract
     public function isSubclassOf(string $type): bool
     {
         return is_subclass_of($this->name(), $type);
+    }
+
+    /**
+     * The parameter Laravel's container hands a contextual attribute, as the native parameter it is.
+     *
+     * @throws ParameterNotNative
+     */
+    public static function containerParameter(object $parameter): ReflectedParameter
+    {
+        if (! $parameter instanceof ReflectionParameter) {
+            throw ParameterNotNative::of($parameter);
+        }
+
+        $method = $parameter->getDeclaringFunction()->getName();
+
+        return new ReflectedParameter($parameter, $method);
     }
 
     /**

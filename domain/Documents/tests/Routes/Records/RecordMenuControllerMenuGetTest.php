@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Routes\Records;
+namespace Domain\Documents\Tests\Routes\Records;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;

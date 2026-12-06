@@ -4,10 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
 
 vi.mock("./AgentsAtWorkButton.vue", () => ({ default: { template: "<div />" } }));
-vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ url: "/", props: { drivers: [], viewer: { id: "user-row" } } }),
-    router: { on: () => () => undefined, reload: () => undefined },
-}));
+vi.mock("@inertiajs/vue3", async () => {
+    const { standInForm, standInHttp } = await import("@shared/testing/inertiaForms");
+
+    return {
+        useForm: standInForm([]),
+        useHttp: standInHttp(),
+        usePage: () => ({ url: "/", props: { drivers: [], viewer: { id: "user-row" } } }),
+        router: { on: () => () => undefined, reload: () => undefined },
+    };
+});
 vi.mock("./AgentSessionActions.vue", () => ({ default: { template: "<div data-session-actions />" } }));
 vi.mock("./RunningCommand.vue", () => ({ default: { template: "<p data-running-strip>thinking</p>" } }));
 

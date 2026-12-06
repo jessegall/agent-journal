@@ -23,7 +23,7 @@ final class ProjectShowPage extends ProjectsPageLayout
 {
     public const string ROUTE = 'connections.project';
 
-    #[Resolver(ProjectPageTargetResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(ProjectPageTargetResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|ProjectPageTargetData $target;
 
     #[Hidden, FromContainer(ProjectPageTargetResolver::class)]

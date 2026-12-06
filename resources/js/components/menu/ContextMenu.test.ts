@@ -1,20 +1,22 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { RequestOptions } from "@shared/testing/inertiaForms";
 
 const visit = vi.fn();
-const load = vi.fn();
+const read = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({
-    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    router: { visit: (...args: unknown[]) => visit(...args), on: () => () => undefined },
-    usePage: () => ({ props: {} }),
-}));
-vi.mock("@shared/loaders", () => ({
-    load: (...args: unknown[]) => load(...args),
-    LoaderCancelled: class extends Error {},
-    shellContextMenu: { key: "shell.context-menu" },
-}));
+vi.mock("@inertiajs/vue3", async () => {
+    const { standInForm, standInHttp } = await import("@shared/testing/inertiaForms");
+
+    return {
+        useForm: standInForm([]),
+        useHttp: standInHttp((url: string, data: unknown, options: RequestOptions) => read(url, data, options)),
+        Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+        router: { visit: (...args: unknown[]) => visit(...args), on: () => () => undefined },
+        usePage: () => ({ props: {} }),
+    };
+});
 
 const { default: ContextMenu } = await import("@components/menu/ContextMenu.vue");
 
@@ -45,12 +47,12 @@ function surface(): HTMLElement {
 afterEach(() => {
     document.body.innerHTML = "";
     visit.mockReset();
-    load.mockReset();
+    read.mockReset();
 });
 
 describe("ContextMenu", () => {
     it("opens on a right click on a record surface, reads its menu and sends the chosen action", async () => {
-        load.mockResolvedValue({ status: "ok", value: { menu } });
+        read.mockResolvedValue({ menu });
         const record = surface();
         const view = mount(ContextMenu, { attachTo: document.body });
         const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 10, clientY: 20 });
@@ -59,7 +61,7 @@ describe("ContextMenu", () => {
         await flushPromises();
 
         expect(event.defaultPrevented).toBe(true);
-        expect(load.mock.calls[0][1]).toEqual({
+        expect(read.mock.calls[0][1]).toEqual({
             key: "documents.document-actions",
             type: "document",
             id: "01jzzzzzzzzzzzzzzzzzzzzzzz",
@@ -84,7 +86,7 @@ describe("ContextMenu", () => {
         await flushPromises();
 
         expect(event.defaultPrevented).toBe(false);
-        expect(load).not.toHaveBeenCalled();
+        expect(read).not.toHaveBeenCalled();
         view.unmount();
     });
 
@@ -99,12 +101,12 @@ describe("ContextMenu", () => {
         await flushPromises();
 
         expect(event.defaultPrevented).toBe(true);
-        expect(load).not.toHaveBeenCalled();
+        expect(read).not.toHaveBeenCalled();
         view.unmount();
     });
 
     it("shows shimmering item lines while the menu is read", async () => {
-        load.mockReturnValue(new Promise(() => undefined));
+        read.mockReturnValue(new Promise(() => undefined));
         const record = surface();
         const view = mount(ContextMenu, { attachTo: document.body });
 
@@ -116,7 +118,10 @@ describe("ContextMenu", () => {
     });
 
     it("says there are no actions when the record's menu is unavailable", async () => {
-        load.mockResolvedValue({ status: "unavailable" });
+        read.mockImplementation(async (_url: string, _data: unknown, options: RequestOptions) => {
+            options.onHttpException?.({ status: 404 });
+            throw new Error("refused");
+        });
         const record = surface();
         const view = mount(ContextMenu, { attachTo: document.body });
 

@@ -58,19 +58,19 @@ final class NewChatPage extends PageObject
         public readonly ClosureLazy|Collection $profiles,
         #[Resolver(DefaultProfileKeyResolver::class)]
         public readonly string $defaultProfileKey,
-        #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|array $projectChoices,
         #[Ulid, Resolver(StartProjectIdResolver::class)]
         public readonly string|null $startProjectId,
-        #[Resolver(ChatWindowResolver::class, live: LiveEvents::AGENT_ACTIVITY)]
+        #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
         #[Hidden, FromContainer(AgentList::class)]
         public readonly AgentList $listing,
         #[Hidden, FromContainer(ProjectDialogProps::class)]
         public readonly ProjectDialogProps $dialog,
-        #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
-        #[Resolver(SignInReceiptResolver::class, live: [PageData::SignInReceipts])]
+        #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
         public readonly LiveProp|SignInReceiptData|null $signInReceipt,
     ) {}
 

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Receipts\WriteReceiptController::__invoke
-* @see app/Http/Controllers/Receipts/WriteReceiptController.php:12
+* @see Http/Controllers/Receipts/WriteReceiptController.php:13
 * @route '/writes/receipts/{key}'
 */
 export const receipt = (args: { key: string | number } | [key: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ receipt.definition = {
 
 /**
 * @see \App\Http\Controllers\Receipts\WriteReceiptController::__invoke
-* @see app/Http/Controllers/Receipts/WriteReceiptController.php:12
+* @see Http/Controllers/Receipts/WriteReceiptController.php:13
 * @route '/writes/receipts/{key}'
 */
 receipt.url = (args: { key: string | number } | [key: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ receipt.url = (args: { key: string | number } | [key: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Receipts\WriteReceiptController::__invoke
-* @see app/Http/Controllers/Receipts/WriteReceiptController.php:12
+* @see Http/Controllers/Receipts/WriteReceiptController.php:13
 * @route '/writes/receipts/{key}'
 */
 receipt.get = (args: { key: string | number } | [key: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ receipt.get = (args: { key: string | number } | [key: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Receipts\WriteReceiptController::__invoke
-* @see app/Http/Controllers/Receipts/WriteReceiptController.php:12
+* @see Http/Controllers/Receipts/WriteReceiptController.php:13
 * @route '/writes/receipts/{key}'
 */
 receipt.head = (args: { key: string | number } | [key: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ receipt.head = (args: { key: string | number } | [key: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\Receipts\WriteReceiptController::__invoke
-* @see app/Http/Controllers/Receipts/WriteReceiptController.php:12
+* @see Http/Controllers/Receipts/WriteReceiptController.php:13
 * @route '/writes/receipts/{key}'
 */
 const receiptForm = (args: { key: string | number } | [key: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const receiptForm = (args: { key: string | number } | [key: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Receipts\WriteReceiptController::__invoke
-* @see app/Http/Controllers/Receipts/WriteReceiptController.php:12
+* @see Http/Controllers/Receipts/WriteReceiptController.php:13
 * @route '/writes/receipts/{key}'
 */
 receiptForm.get = (args: { key: string | number } | [key: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ receiptForm.get = (args: { key: string | number } | [key: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\Receipts\WriteReceiptController::__invoke
-* @see app/Http/Controllers/Receipts/WriteReceiptController.php:12
+* @see Http/Controllers/Receipts/WriteReceiptController.php:13
 * @route '/writes/receipts/{key}'
 */
 receiptForm.head = (args: { key: string | number } | [key: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

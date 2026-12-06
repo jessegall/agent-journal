@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 const DismissSetupController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ DismissSetupController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 DismissSetupController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ DismissSetupController.url = (args: { run: string | number } | [run: string | nu
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 DismissSetupController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ DismissSetupController.post = (args: { run: string | number } | [run: string | n
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 const DismissSetupControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const DismissSetupControllerForm = (args: { run: string | number } | [run: strin
 
 /**
 * @see \App\Http\Controllers\Setups\DismissSetupController::__invoke
-* @see app/Http/Controllers/Setups/DismissSetupController.php:20
+* @see Http/Controllers/Setups/DismissSetupController.php:20
 * @route '/setups/{run}/dismiss'
 */
 DismissSetupControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

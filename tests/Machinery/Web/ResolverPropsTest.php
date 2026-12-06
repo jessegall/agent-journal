@@ -46,20 +46,16 @@ final class ResolverPropsTest extends TestCase
         $this->assertInstanceOf(OptionalProp::class, $page->optionalTitle);
         $this->assertInstanceOf(DeferProp::class, $page->deferValueTitle);
         $this->assertInstanceOf(OnceProp::class, $page->onceTitle);
-        $this->assertInstanceOf(MergeProp::class, $page->deepMergeTitle);
-        $this->assertTrue($page->deepMergeTitle->shouldDeepMerge());
         $this->assertInstanceOf(MergeProp::class, $page->mergeTitle);
-        $this->assertFalse($page->mergeTitle->shouldDeepMerge());
         $this->assertInstanceOf(AlwaysProp::class, $page->alwaysTitle);
     }
 
-    public function test_a_deferred_merge_and_an_unsubscribed_live_prop_are_both_lazy(): void
+    public function test_a_deferred_value_and_an_unsubscribed_live_value_are_both_lazy(): void
     {
         $page = NotePage::from([]);
 
         $this->assertSame(1, $this->resolverCount());
         $this->assertInstanceOf(DeferProp::class, $page->deferredMergeTitle);
-        $this->assertTrue($page->deferredMergeTitle->shouldDeepMerge());
         $this->assertInstanceOf(LiveProp::class, $page->liveTitle);
 
         $this->assertSame('Groceries', ($page->deferredMergeTitle)());
@@ -83,7 +79,6 @@ final class ResolverPropsTest extends TestCase
             $page->deferValueTitle,
             $page->onceTitle,
             $page->mergeTitle,
-            $page->deepMergeTitle,
             $page->alwaysTitle,
         ];
 
@@ -93,7 +88,7 @@ final class ResolverPropsTest extends TestCase
             $this->assertSame('Groceries', $value());
         }
 
-        $this->assertSame(10, $this->resolverCount());
+        $this->assertSame(9, $this->resolverCount());
     }
 
     public function test_a_scrolled_list_takes_its_items_and_pages_from_its_resolver(): void

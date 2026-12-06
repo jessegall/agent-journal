@@ -14,18 +14,17 @@ use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * The base of every subject that resolves a model's records: a subject's makers each give an anonymous subclass that
+ * The base of every subject that resolves a model's records: a subject's methods each give an anonymous subclass that
  * implements one result shape and reads through the subject's delegate.
  *
  * @template T
  *
  * @extends AbstractResolver<T>
+ *
+ * @implements RecordsResolver<T>
  */
-abstract class ModelResolver extends AbstractResolver
+abstract class ModelResolver extends AbstractResolver implements RecordsResolver
 {
-    /**
-     * Whether a record with this key is among what the resolver resolves.
-     */
     final public function holds(string $id): bool
     {
         $records = self::recordsIn($this->resolve());
@@ -75,9 +74,9 @@ abstract class ModelResolver extends AbstractResolver
 
     /**
      * @param  Closure(JournalBuilder<Model>): LengthAwarePaginator<int, Model>  $read
-     * @return ModelResolver<LengthAwarePaginator<int, Model>>&PaginationResolver<Model>
+     * @return ModelResolver<LengthAwarePaginator<int, Model>>&PaginatorResolver<Model>
      */
-    abstract protected static function makePagination(Closure $read): ModelResolver&PaginationResolver;
+    abstract protected static function makePaginator(Closure $read): ModelResolver&PaginatorResolver;
 
     /**
      * Refuses a scope the subject's model does not name in its ScopedBy.

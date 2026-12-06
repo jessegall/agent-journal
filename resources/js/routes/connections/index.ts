@@ -3,7 +3,7 @@ import projects46b84a from './projects'
 import worktrees from './worktrees'
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::projects
-* @see app/Http/Controllers/Connections/ProjectsController.php:18
+* @see Http/Controllers/Connections/ProjectsController.php:18
 * @route '/connections/projects'
 */
 export const projects = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +18,7 @@ projects.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::projects
-* @see app/Http/Controllers/Connections/ProjectsController.php:18
+* @see Http/Controllers/Connections/ProjectsController.php:18
 * @route '/connections/projects'
 */
 projects.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ projects.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::projects
-* @see app/Http/Controllers/Connections/ProjectsController.php:18
+* @see Http/Controllers/Connections/ProjectsController.php:18
 * @route '/connections/projects'
 */
 projects.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +37,7 @@ projects.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::projects
-* @see app/Http/Controllers/Connections/ProjectsController.php:18
+* @see Http/Controllers/Connections/ProjectsController.php:18
 * @route '/connections/projects'
 */
 projects.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +47,7 @@ projects.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::projects
-* @see app/Http/Controllers/Connections/ProjectsController.php:18
+* @see Http/Controllers/Connections/ProjectsController.php:18
 * @route '/connections/projects'
 */
 const projectsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -57,7 +57,7 @@ const projectsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::projects
-* @see app/Http/Controllers/Connections/ProjectsController.php:18
+* @see Http/Controllers/Connections/ProjectsController.php:18
 * @route '/connections/projects'
 */
 projectsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -67,7 +67,7 @@ projectsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::projects
-* @see app/Http/Controllers/Connections/ProjectsController.php:18
+* @see Http/Controllers/Connections/ProjectsController.php:18
 * @route '/connections/projects'
 */
 projectsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -84,7 +84,7 @@ projects.form = projectsForm
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::project
-* @see app/Http/Controllers/Connections/ProjectsController.php:23
+* @see Http/Controllers/Connections/ProjectsController.php:23
 * @route '/connections/projects/{project}'
 */
 export const project = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -99,7 +99,7 @@ project.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::project
-* @see app/Http/Controllers/Connections/ProjectsController.php:23
+* @see Http/Controllers/Connections/ProjectsController.php:23
 * @route '/connections/projects/{project}'
 */
 project.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -126,7 +126,7 @@ project.url = (args: { project: string | number } | [project: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::project
-* @see app/Http/Controllers/Connections/ProjectsController.php:23
+* @see Http/Controllers/Connections/ProjectsController.php:23
 * @route '/connections/projects/{project}'
 */
 project.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -136,7 +136,7 @@ project.get = (args: { project: string | number } | [project: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::project
-* @see app/Http/Controllers/Connections/ProjectsController.php:23
+* @see Http/Controllers/Connections/ProjectsController.php:23
 * @route '/connections/projects/{project}'
 */
 project.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -146,7 +146,7 @@ project.head = (args: { project: string | number } | [project: string | number ]
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::project
-* @see app/Http/Controllers/Connections/ProjectsController.php:23
+* @see Http/Controllers/Connections/ProjectsController.php:23
 * @route '/connections/projects/{project}'
 */
 const projectForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -156,7 +156,7 @@ const projectForm = (args: { project: string | number } | [project: string | num
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::project
-* @see app/Http/Controllers/Connections/ProjectsController.php:23
+* @see Http/Controllers/Connections/ProjectsController.php:23
 * @route '/connections/projects/{project}'
 */
 projectForm.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -166,7 +166,7 @@ projectForm.get = (args: { project: string | number } | [project: string | numbe
 
 /**
 * @see \App\Http\Controllers\Connections\ProjectsController::project
-* @see app/Http/Controllers/Connections/ProjectsController.php:23
+* @see Http/Controllers/Connections/ProjectsController.php:23
 * @route '/connections/projects/{project}'
 */
 projectForm.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

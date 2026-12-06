@@ -14,6 +14,7 @@ use App\Http\View\Projects\ProjectWorktreeList;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectFolderDiagnostic;
 use App\Projects\Models\HostMachineFolder;
+use App\Projects\Models\Project;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
 use Illuminate\Container\Attributes\Scoped;
@@ -30,26 +31,21 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class ProjectPageTargetResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly ProjectsResolver $projects,
         private readonly ProjectsRequest $request,
     ) {}
 
     protected function resolveValue(): ProjectPageTargetData
     {
         $targetId = $this->request->targetId();
-        $project = array_find($this->projects->resolve(), fn (ProjectData $listed) => $listed->id === $targetId);
-
-        if ($project === null) {
-            throw new NotFoundHttpException();
-        }
+        $project = $this->listedProject($targetId);
 
         $query = $this->request->pagerQuery();
-        $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage())
-            ->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
-        $others = Agent::findListedOutsideProject($project->id, $this->request->otherPage())
-            ->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
-        $worktrees = ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage())
-            ->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
+        $assignedPage = Agent::findListedInProject($project->id, $this->request->assignedPage());
+        $assigned = $assignedPage->setPageName(ProjectsRequest::ASSIGNED_PAGE)->appends($query);
+        $othersPage = Agent::findListedOutsideProject($project->id, $this->request->otherPage());
+        $others = $othersPage->setPageName(ProjectsRequest::OTHER_PAGE)->appends($query);
+        $worktreesPage = ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage());
+        $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = ProjectFolder::findReadyOfProject($project->id);
         $linked = HostMachineFolder::findLinkedOfProject($project->id);
 
@@ -74,5 +70,15 @@ final class ProjectPageTargetResolver extends PageDataResolver
         }
 
         return LinkedFolderSection::fromHostMachineFolder($linked);
+    }
+
+    /**
+     * The listed project of the address, read alone; one that is not listed, or whose folder was removed, is not found.
+     */
+    private function listedProject(string $id): ProjectData
+    {
+        $listed = Project::query()->withoutRemovedFolder()->whereKey($id)->option();
+
+        return $listed->map(ProjectData::from(...))->getOrThrow(new NotFoundHttpException());
     }
 }

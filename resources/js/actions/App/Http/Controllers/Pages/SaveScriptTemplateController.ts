@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see app/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
 * @route '/scripts/templates'
 */
 const SaveScriptTemplateController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveScriptTemplateController.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see app/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
 * @route '/scripts/templates'
 */
 SaveScriptTemplateController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveScriptTemplateController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see app/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
 * @route '/scripts/templates'
 */
 SaveScriptTemplateController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SaveScriptTemplateController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see app/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
 * @route '/scripts/templates'
 */
 const SaveScriptTemplateControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SaveScriptTemplateControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\Pages\SaveScriptTemplateController::__invoke
-* @see app/Http/Controllers/Pages/SaveScriptTemplateController.php:17
+* @see Http/Controllers/Pages/SaveScriptTemplateController.php:17
 * @route '/scripts/templates'
 */
 SaveScriptTemplateControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

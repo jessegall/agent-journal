@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 const DocumentPanelController = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ DocumentPanelController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 DocumentPanelController.url = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ DocumentPanelController.url = (args: { recordKey: string | number } | [recordKey
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 DocumentPanelController.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ DocumentPanelController.get = (args: { recordKey: string | number } | [recordKey
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 DocumentPanelController.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ DocumentPanelController.head = (args: { recordKey: string | number } | [recordKe
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 const DocumentPanelControllerForm = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const DocumentPanelControllerForm = (args: { recordKey: string | number } | [rec
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 DocumentPanelControllerForm.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ DocumentPanelControllerForm.get = (args: { recordKey: string | number } | [recor
 
 /**
 * @see \Domain\Documents\Http\Controllers\DocumentPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/DocumentPanelController.php:16
 * @route '/documents/{recordKey}/panel'
 */
 DocumentPanelControllerForm.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

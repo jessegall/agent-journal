@@ -19,7 +19,11 @@ final class SettingsRequest extends FormRequest
      */
     public function openedRequestId(): string|null
     {
-        return $this->hasRouteValue('entry') ? $this->routeText('entry') : null;
+        if (! $this->hasRouteValue('entry')) {
+            return null;
+        }
+
+        return $this->routeText('entry');
     }
 
     /**

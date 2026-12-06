@@ -38,7 +38,7 @@ abstract class AccountsPageLayout extends ListPageLayout
 {
     public const string COMPONENT = 'accounts/Index';
 
-    #[Resolver(SignInReceiptResolver::class, live: [PageData::SignInReceipts])]
+    #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
     /**

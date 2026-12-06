@@ -135,8 +135,8 @@ vi.mock("@shared/keyedPost", () => ({
         };
     },
 }));
-vi.mock("@/routes/chat", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@/routes/chat")>()),
+vi.mock("@generated/routes/chat", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@generated/routes/chat")>()),
     startAgent: { url: () => "/agents/start" },
 }));
 

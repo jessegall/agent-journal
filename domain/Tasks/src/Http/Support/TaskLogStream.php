@@ -26,51 +26,74 @@ final readonly class TaskLogStream
         [$historyBefore, $logBefore] = self::cursorOf($taskId, $before);
         $changes = $this->changes($taskId, $historyBefore);
         $lines = $this->lines($taskId, $logBefore);
-
-        $entries = [
-            ...array_map(
-                fn (TaskTransition $change) => [
-                    'at' => $change->at,
-                    'id' => $change->id,
-                    'change' => $change,
-                    'entry' => TaskStreamEntryData::ofTransition($change),
-                ],
-                $changes['entries'],
-            ),
-            ...array_map(
-                fn (TaskLogLine $line) => [
-                    'at' => $line->at,
-                    'id' => $line->id,
-                    'line' => $line,
-                    'entry' => TaskStreamEntryData::ofLine($line),
-                ],
-                $lines['entries'],
-            ),
-        ];
-
-        usort(
-            $entries,
-            fn (array $first, array $second) => [
-                $second['at'],
-                $second['id'],
-            ] <=> [
-                $first['at'],
-                $first['id'],
-            ],
-        );
-
-        $shown = array_slice($entries, 0, self::PAGE);
-
+        $shown = self::newestOf($changes['entries'], $lines['entries']);
         $historyNext = self::nextOf($historyBefore, $changes, array_column($shown, 'change'));
         $logNext = self::nextOf($logBefore, $lines, array_column($shown, 'line'));
-
-        $entries = array_map(fn (array $entry) => $entry['entry'], $shown);
+        $entries = array_column($shown, 'entry');
 
         return TaskStreamPageData::from([
             'before' => $before,
             'entries' => array_reverse($entries),
-            'olderBefore' => $historyNext === '0' && $logNext === '0' ? Optional::create() : "{$taskId}:{$historyNext},{$logNext}",
+            'olderBefore' => self::olderBeforeOf($taskId, $historyNext, $logNext),
         ]);
+    }
+
+    /**
+     * The newest page of changes and log lines together, newest first.
+     *
+     * @param  list<TaskTransition>  $changes
+     * @param  list<TaskLogLine>  $lines
+     * @return list<array{at: mixed, id: string, change?: TaskTransition, line?: TaskLogLine, entry: TaskStreamEntryData}>
+     */
+    private static function newestOf(array $changes, array $lines): array
+    {
+        $changeEntries = array_map(self::changeEntryOf(...), $changes);
+        $lineEntries = array_map(self::lineEntryOf(...), $lines);
+        $entries = [...$changeEntries, ...$lineEntries];
+        usort($entries, self::newerFirst(...));
+
+        return array_slice($entries, 0, self::PAGE);
+    }
+
+    /**
+     * @return array{at: mixed, id: string, change: TaskTransition, entry: TaskStreamEntryData}
+     */
+    private static function changeEntryOf(TaskTransition $change): array
+    {
+        $entry = TaskStreamEntryData::ofTransition($change);
+
+        return ['at' => $change->at, 'id' => $change->id, 'change' => $change, 'entry' => $entry];
+    }
+
+    /**
+     * @return array{at: mixed, id: string, line: TaskLogLine, entry: TaskStreamEntryData}
+     */
+    private static function lineEntryOf(TaskLogLine $line): array
+    {
+        $entry = TaskStreamEntryData::ofLine($line);
+
+        return ['at' => $line->at, 'id' => $line->id, 'line' => $line, 'entry' => $entry];
+    }
+
+    /**
+     * @param  array{at: mixed, id: string}  $first
+     * @param  array{at: mixed, id: string}  $second
+     */
+    private static function newerFirst(array $first, array $second): int
+    {
+        return [$second['at'], $second['id']] <=> [$first['at'], $first['id']];
+    }
+
+    /**
+     * Where the next older page starts, or none when both the history and the log are read to their start.
+     */
+    private static function olderBeforeOf(string $taskId, string $historyNext, string $logNext): Optional|string
+    {
+        if ($historyNext === '0' && $logNext === '0') {
+            return Optional::create();
+        }
+
+        return "{$taskId}:{$historyNext},{$logNext}";
     }
 
     /**

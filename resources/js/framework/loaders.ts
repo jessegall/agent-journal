@@ -59,13 +59,12 @@ export function load<I extends Record<string, FormDataConvertible>, O>(loader: L
             onSuccess: (page) => {
                 const props = page.props[loader.replyKey];
                 const reply = isReplyObject(props) ? props[token] : undefined;
-                const answer = reply === undefined ? { status: "unavailable" } as const
-                    : hasToken(reply, token) ? decodeReply<O>(reply) : new LoaderReplyInvalid();
+                const outcome = outcomeOf<O>(reply, token);
                 settled = true;
                 router.replaceProp(path, undefined);
 
-                if (answer instanceof LoaderFailed) refuse(answer);
-                else resolve(answer);
+                if (outcome instanceof LoaderFailed) refuse(outcome);
+                else resolve(outcome);
             },
             onHttpException: (response) => {
                 fail(new LoaderFailed(response.status));
@@ -87,6 +86,15 @@ export function load<I extends Record<string, FormDataConvertible>, O>(loader: L
 
 function isReplyObject(reply: unknown): reply is Record<string, unknown> {
     return typeof reply === "object" && reply !== null && !Array.isArray(reply);
+}
+
+/** What a reply settles its read with: none at all is unavailable, one for another read is invalid. */
+function outcomeOf<O>(reply: unknown, token: string): LoaderReply<O> | LoaderReplyInvalid {
+    if (reply === undefined) {
+        return { status: "unavailable" };
+    }
+
+    return hasToken(reply, token) ? decodeReply<O>(reply) : new LoaderReplyInvalid();
 }
 
 function hasToken(reply: unknown, token: string): reply is Record<string, unknown> {

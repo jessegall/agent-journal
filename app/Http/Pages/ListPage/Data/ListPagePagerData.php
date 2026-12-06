@@ -31,16 +31,29 @@ final class ListPagePagerData extends Data
     /** @param LengthAwarePaginator<int, mixed> $pages */
     public static function fromPaginator(LengthAwarePaginator $pages): self
     {
-        $current = $pages->currentPage();
         $last = $pages->lastPage();
 
         return self::from([
-            'page' => $current,
+            'page' => $pages->currentPage(),
             'lastPage' => $last,
-            'firstPageUrl' => $current > 1 ? $pages->url(1) : null,
+            'firstPageUrl' => self::urlOfPage($pages, 1),
             'previousPageUrl' => $pages->previousPageUrl(),
             'nextPageUrl' => $pages->nextPageUrl(),
-            'lastPageUrl' => $current < $last ? $pages->url($last) : null,
+            'lastPageUrl' => self::urlOfPage($pages, $last),
         ]);
+    }
+
+    /**
+     * The address of another page, or none when it is the page shown.
+     *
+     * @param  LengthAwarePaginator<int, mixed>  $pages
+     */
+    private static function urlOfPage(LengthAwarePaginator $pages, int $page): string|null
+    {
+        if ($page === $pages->currentPage()) {
+            return null;
+        }
+
+        return $pages->url($page);
     }
 }

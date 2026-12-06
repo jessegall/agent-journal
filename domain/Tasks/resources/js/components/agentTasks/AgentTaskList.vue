@@ -2,7 +2,8 @@
 import ListSkeleton from "@components/list/ListSkeleton.vue";
 import LinkedListItem from "@components/list/LinkedListItem.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import { load, tasksAgentTasks } from "@shared/loaders";
+import { load } from "@shared/loaders";
+import { tasksAgentTasks } from "../../taskLoaders";
 import type { TaskListView } from "@generated/types/tasks";
 import { task as taskRoute } from "@generated/routes/tasks";
 import { ref, watch } from "vue";

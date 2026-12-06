@@ -3,11 +3,13 @@ import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
+import type { SubmittedForm } from "@shared/testing/inertiaForms";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 type VisitOptions = { onError: (errors: Record<string, string>) => void; onFinish: () => void };
 const visits: Array<{ url: string; options: VisitOptions }> = [];
 const posts: Array<{ url: string; data: unknown }> = [];
+const submitted: SubmittedForm[] = [];
 
 const pageProps: Record<string, unknown> = reactive({
     viewer: { id: "owner", type: "owner" },
@@ -15,15 +17,21 @@ const pageProps: Record<string, unknown> = reactive({
     chat: { selectedInboxId: "inbox-1" },
 });
 
-vi.mock("@inertiajs/vue3", async () => ({
-    usePage: () => ({ url: "/", props: pageProps }),
-    router: {
-        reload: () => undefined,
-        on: () => () => undefined,
-        visit: (route: { url: string }, options: VisitOptions) => visits.push({ url: route.url, options }),
-        post: (url: string, data: unknown) => posts.push({ url, data }),
-    },
-}));
+vi.mock("@inertiajs/vue3", async () => {
+    const { standInForm, standInHttp } = await import("@shared/testing/inertiaForms");
+
+    return {
+        useForm: standInForm(submitted),
+        useHttp: standInHttp(),
+        usePage: () => ({ url: "/", props: pageProps }),
+        router: {
+            reload: () => undefined,
+            on: () => () => undefined,
+            visit: (route: { url: string }, options: VisitOptions) => visits.push({ url: route.url, options }),
+            post: (url: string, data: unknown) => posts.push({ url, data }),
+        },
+    };
+});
 const projectReads: Array<{ input: unknown; answer: (reply: unknown) => void }> = [];
 
 vi.mock("@shared/loaders", () => ({
@@ -72,6 +80,7 @@ async function openMenu(
 
 describe("AgentMenu", () => {
     beforeEach(() => {
+    submitted.length = 0;
         visits.length = 0;
         posts.length = 0;
         projectReads.length = 0;
@@ -163,16 +172,16 @@ describe("AgentMenu", () => {
         await menu.findComponent({ name: "StopConfirmation" }).vm.$emit("close");
         await flushPromises();
         expect(menu.findComponent({ name: "StopConfirmation" }).exists()).toBe(false);
-        expect(visits).toHaveLength(0);
+        expect(submitted).toHaveLength(0);
 
         await menu.get("[data-agent-menu-trigger]").trigger("click");
         await flushPromises();
         await menu.get("[data-end-session]").trigger("click");
         await menu.findComponent({ name: "StopConfirmation" }).vm.$emit("confirm");
-        expect(visits.map((visit) => visit.url)).toEqual(["/agents/agent-1/stop"]);
+        expect(submitted.map((form) => form.url)).toEqual(["/agents/agent-1/stop"]);
 
-        visits[0].options.onError({ agent: "The session already ended." });
-        visits[0].options.onFinish();
+        submitted[0].options.onError?.({ agent: "The session already ended." });
+        submitted[0].options.onFinish?.();
         await flushPromises();
         expect(menu.findComponent({ name: "StopConfirmation" }).props("refusal")).toBe("The session already ended.");
     });
@@ -182,7 +191,9 @@ describe("AgentMenu", () => {
 
         await menu.get("[data-dispatch-journal]").trigger("click");
 
-        expect(posts).toEqual([{ url: "/chat/agents/dispatch", data: { agentId: "agent-1", setting: "journal", isEnabled: false } }]);
+        expect(submitted.map(({ url, data }) => ({ url, data }))).toEqual([
+            { url: "/chat/agents/dispatch", data: { agentId: "agent-1", setting: "journal", isEnabled: false } },
+        ]);
         await menu.setProps({ agent: agentWith({ canEditDispatch: true, canDispatch: false, canDispatchNative: false }) });
         expect(menu.get("[data-dispatch-native]").attributes("disabled")).toBeDefined();
     });

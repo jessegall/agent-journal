@@ -29,7 +29,7 @@ final class ProjectsConnectedPage extends SetupStepPageLayout
     /**
      * @var list<ProjectChoiceData>
      */
-    #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|array $projectChoices;
 
     public function __construct()

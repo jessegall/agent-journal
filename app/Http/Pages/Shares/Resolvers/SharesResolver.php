@@ -23,7 +23,7 @@ use Inertia\ScrollMetadata;
  * @implements ScrollPages<ShareList>
  */
 #[Scoped]
-final class ShareListResolver extends PageDataResolver implements ScrollPages
+final class SharesResolver extends PageDataResolver implements ScrollPages
 {
     private const int ITEMS = 25;
 

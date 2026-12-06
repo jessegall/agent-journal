@@ -23,7 +23,7 @@ final class AccountShowPage extends AccountsPageLayout
 {
     public const string ROUTE = 'accounts.account';
 
-    #[Resolver(AccountPageTargetResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(AccountPageTargetResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|AccountPageTargetData $target;
 
     #[Hidden, FromContainer(AccountPageTargetResolver::class)]

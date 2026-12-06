@@ -7,7 +7,7 @@ namespace App\Resolvers\Concerns;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginationResolver;
+use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -15,13 +15,13 @@ use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * Every default maker of a subject at once: one, optional, many and page, each by id and in a scope.
+ * Every default method of a subject at once: one, optional, many and page, each by id and in a scope.
  *
  * @template M of Model
  * @template RecordResult of ModelResolver<M>&RecordResolver<M>
  * @template OptionResult of ModelResolver<Option<M>>&OptionResolver<M>
  * @template CollectionResult of ModelResolver<Collection<int, M>>&CollectionResolver<M>
- * @template PaginationResult of ModelResolver<LengthAwarePaginator<int, M>>&PaginationResolver<M>
+ * @template PaginatorResult of ModelResolver<LengthAwarePaginator<int, M>>&PaginatorResolver<M>
  *
  * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesManyById<M>
  * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesManyInScope<M>
@@ -67,12 +67,12 @@ trait ResolvesRecords
     use ResolvesOptionalInScope;
 
     /**
-     * @use ResolvesPageById<M, PaginationResult>
+     * @use ResolvesPageById<M, PaginatorResult>
      */
     use ResolvesPageById;
 
     /**
-     * @use ResolvesPageInScope<M, PaginationResult>
+     * @use ResolvesPageInScope<M, PaginatorResult>
      */
     use ResolvesPageInScope;
 }

@@ -30,7 +30,7 @@ final readonly class LiveValueScan implements FileScan
 
     public function key(): string
     {
-        return 'live-values-3';
+        return 'live-values-4';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -137,7 +137,7 @@ final readonly class LiveValueScan implements FileScan
 
     private static function isLiveArgument(Arg $argument): bool
     {
-        return $argument->name?->toString() === 'live';
+        return $argument->name?->toString() === 'invalidatedBy';
     }
 
     /**

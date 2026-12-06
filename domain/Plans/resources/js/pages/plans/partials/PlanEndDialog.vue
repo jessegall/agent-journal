@@ -4,7 +4,7 @@ import Field from "@components/form/Field.vue";
 import Textarea from "@components/form/Textarea.vue";
 import { nextTick, ref, useTemplateRef } from "vue";
 import Button from "@components/button/Button.vue";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import Dialog from "@components/dialog/Dialog.vue";
 import SendNotices from "@components/record/SendNotices.vue";
 import UnknownOutcomeActions from "./UnknownOutcomeActions.vue";
@@ -32,7 +32,7 @@ const textField = useTemplateRef<InstanceType<typeof Textarea>>("textField");
 const text = ref("");
 const refusal = ref("");
 const status = ref<"editing" | "sending" | "unknown">("editing");
-const key = crypto.randomUUID();
+const keyed = useKeyedForm();
 
 async function send(): Promise<void> {
     if (text.value.trim() === "") {
@@ -44,10 +44,10 @@ async function send(): Promise<void> {
     }
 
     status.value = "sending";
-    keyedPost(
+    keyed.send(
         (props.change === "cancel" ? cancelRoute : finishRoute).url({ plan: props.number }),
         { revision: String(props.revision), state: props.state, text: text.value },
-        key,
+        crypto.randomUUID(),
         {
             onAccepted: () => emit("close"),
             onRefused: (message) => {
@@ -60,6 +60,12 @@ async function send(): Promise<void> {
         },
         [pane],
     );
+}
+
+/** Sends the same request again under its first key, after the receipt shows it never arrived. */
+function sendAgain(): void {
+    status.value = "sending";
+    keyed.retry();
 }
 </script>
 
@@ -92,7 +98,7 @@ async function send(): Promise<void> {
                 <UnknownOutcomeActions
                     check-label="Check plan"
                     @check="reload({}, { onNetworkError: () => false, onHttpException: () => false })"
-                    @resend="send"
+                    @resend="sendAgain"
                 />
             </template>
             <template v-else>

@@ -6,7 +6,7 @@ namespace App\Resolvers\Concerns;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\PaginationResolver;
+use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +16,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * The default pageById() of a subject: one page of the records of the ids; a missing one is refused by name.
  *
  * @template M of Model
- * @template Result of ModelResolver<LengthAwarePaginator<int, M>>&PaginationResolver<M>
+ * @template Result of ModelResolver<LengthAwarePaginator<int, M>>&PaginatorResolver<M>
  *
  * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesPageById<M>
  *
@@ -27,9 +27,9 @@ trait ResolvesPageById
     /**
      * @return Result
      */
-    public static function pageById(RecordPage $page, string ...$ids): ModelResolver&PaginationResolver
+    public static function pageById(RecordPage $page, string ...$ids): ModelResolver&PaginatorResolver
     {
-        return self::makePagination(self::pageByIdReader($page, array_values($ids)));
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
 
     /**

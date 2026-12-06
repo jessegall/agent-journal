@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Drafts;
 
 use App\Http\Drafts\Data\DraftRepliesInput;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
+use App\Http\Responses\PrivateResponseHeaders;
 use Illuminate\Http\JsonResponse;
 
 final readonly class DraftPreviewController
@@ -14,6 +15,6 @@ final readonly class DraftPreviewController
 
     public function __invoke(DraftRepliesInput $input): JsonResponse
     {
-        return new JsonResponse(($this->reader)($input), headers: ['Cache-Control' => 'no-store, private']);
+        return new JsonResponse(($this->reader)($input), headers: ['Cache-Control' => PrivateResponseHeaders::NOT_STORED]);
     }
 }

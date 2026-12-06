@@ -37,14 +37,10 @@ final class ShellRequestsResolver extends PageDataResolver
         $items = $pages->getCollection()->map(self::itemOf(...));
 
         $requestItems = array_values($items->all());
+        $pager = ListPagePagerData::fromPaginator($pages);
+        $hasAnyRequest = $total > 0 || ShellRequest::query()->exists();
 
-        return new RequestList(
-            $requestItems,
-            $total,
-            ListPagePagerData::fromPaginator($pages),
-            $total > 0 || ShellRequest::query()->exists(),
-            RequestStatus::cases(),
-        );
+        return new RequestList($requestItems, $total, $pager, $hasAnyRequest, RequestStatus::cases());
     }
 
     private static function itemOf(ShellRequest $request): RequestListItemData

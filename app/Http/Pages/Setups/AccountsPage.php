@@ -43,13 +43,13 @@ final class AccountsPage extends SetupStepPageLayout
     /**
      * @var list<ListPageItemData>
      */
-    #[DataCollectionOf(ListPageItemData::class), Resolver(AccountItemsResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[DataCollectionOf(ListPageItemData::class), Resolver(AccountItemsResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|array $accountItems;
 
-    #[Resolver(AccountAddFormResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|AccountListData $addForm;
 
-    #[Resolver(SignInReceiptResolver::class, live: [PageData::SignInReceipts])]
+    #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]
     public LiveProp|SignInReceiptData|null $signInReceipt;
 
     #[Hidden, FromContainer(AccountItemsResolver::class)]

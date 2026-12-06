@@ -27,10 +27,9 @@ final readonly class PhaseTaskScroll implements ScrollPages
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        return new ScrollMetadata(
-            OutlinePageRequest::phaseCursor((int) $page->phase),
-            nextPage: is_string($page->nextAfter) ? $page->nextAfter : null,
-            currentPage: $page->after,
-        );
+        $cursor = OutlinePageRequest::phaseCursor((int) $page->phase);
+        $nextPage = is_string($page->nextAfter) ? $page->nextAfter : null;
+
+        return new ScrollMetadata($cursor, nextPage: $nextPage, currentPage: $page->after);
     }
 }

@@ -14,6 +14,26 @@ const pageState = vi.hoisted(() => ({
 }));
 const visits = vi.hoisted(() => ({ visit: vi.fn(), post: vi.fn() }));
 const issues = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+// Inertia's useHttp for the page's own posts and for the repository picker, which reads one page of repositories.
+const repositoryReads = vi.hoisted(() => ({
+    useHttp: (data: object) => {
+        const http = {
+            ...data,
+            processing: false,
+            post: issues,
+            cancel: () => undefined,
+            transform: () => http,
+            get: (_url: string, options: { onSuccess: (page: unknown) => void }) => {
+                const shop = { id: "9000", fullName: "octo-owner/shop", isPrivate: true, description: null, updatedAt: null };
+                options.onSuccess({ repositories: [shop], words: "", page: 1, hasNextPage: false });
+
+                return Promise.resolve();
+            },
+        };
+
+        return http;
+    },
+}));
 
 vi.mock("@shared/loaders", () => ({
     connectionsGithubRepositories: { key: "connections.github-repositories" },
@@ -38,7 +58,7 @@ vi.mock("@inertiajs/vue3", () => ({
         on: () => () => undefined,
     },
     usePage: () => pageState,
-    useHttp: (data: object) => ({ ...data, post: issues }),
+    useHttp: repositoryReads.useHttp,
     useForm: (data: object) => ({ ...data, errors: {}, processing: false, post: () => undefined, reset: () => undefined }),
 }));
 

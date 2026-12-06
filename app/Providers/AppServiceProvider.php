@@ -21,6 +21,7 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliases;
 use App\Setups\SetupProviderRegistry;
+use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
@@ -47,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
+        $this->app->whenHasAttribute(ResolverBase::class, ResolverBase::forParameter(...));
 
         // A row a model could not find answers as an unavailable record outside a command too.
         $this->app->afterResolving(Handler::class, function (Handler $handler): void {

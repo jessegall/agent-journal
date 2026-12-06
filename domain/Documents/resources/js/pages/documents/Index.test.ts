@@ -4,12 +4,18 @@ import { describe, expect, it, vi } from "vitest";
 import { listPageLayout } from "@shared/listPageTesting";
 import Index from "./Index.vue";
 
-vi.mock("@inertiajs/vue3", () => ({
-    setLayoutProps: () => undefined,
-    usePage: () => ({ props: { projects: [], selectedProject: null, viewer: { id: "user-1" } } }),
-    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    router: { get: () => undefined, post: () => undefined, reload: () => undefined, on: () => () => undefined },
-}));
+vi.mock("@inertiajs/vue3", async () => {
+    const { standInForm, standInHttp } = await import("@shared/testing/inertiaForms");
+
+    return {
+        useForm: standInForm([]),
+        useHttp: standInHttp(),
+        setLayoutProps: () => undefined,
+        usePage: () => ({ props: { projects: [], selectedProject: null, viewer: { id: "user-1" } } }),
+        Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+        router: { get: () => undefined, post: () => undefined, reload: () => undefined, on: () => () => undefined },
+    };
+});
 
 const rows = [
     { key: "doc-3", label: "doc 3 · Design", line: "Global", href: "/documents/docs/3", icon: "document", mark: null, markLabel: null },

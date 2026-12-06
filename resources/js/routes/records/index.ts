@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Records\RecordMenuController::__invoke
-* @see app/Http/Controllers/Records/RecordMenuController.php:15
+* @see Http/Controllers/Records/RecordMenuController.php:16
 * @route '/records/menu'
 */
 export const menu = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ menu.definition = {
 
 /**
 * @see \App\Http\Controllers\Records\RecordMenuController::__invoke
-* @see app/Http/Controllers/Records/RecordMenuController.php:15
+* @see Http/Controllers/Records/RecordMenuController.php:16
 * @route '/records/menu'
 */
 menu.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ menu.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Records\RecordMenuController::__invoke
-* @see app/Http/Controllers/Records/RecordMenuController.php:15
+* @see Http/Controllers/Records/RecordMenuController.php:16
 * @route '/records/menu'
 */
 menu.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ menu.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Records\RecordMenuController::__invoke
-* @see app/Http/Controllers/Records/RecordMenuController.php:15
+* @see Http/Controllers/Records/RecordMenuController.php:16
 * @route '/records/menu'
 */
 menu.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ menu.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Records\RecordMenuController::__invoke
-* @see app/Http/Controllers/Records/RecordMenuController.php:15
+* @see Http/Controllers/Records/RecordMenuController.php:16
 * @route '/records/menu'
 */
 const menuForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const menuForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Records\RecordMenuController::__invoke
-* @see app/Http/Controllers/Records/RecordMenuController.php:15
+* @see Http/Controllers/Records/RecordMenuController.php:16
 * @route '/records/menu'
 */
 menuForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ menuForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Records\RecordMenuController::__invoke
-* @see app/Http/Controllers/Records/RecordMenuController.php:15
+* @see Http/Controllers/Records/RecordMenuController.php:16
 * @route '/records/menu'
 */
 menuForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

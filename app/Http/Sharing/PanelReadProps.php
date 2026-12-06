@@ -46,7 +46,7 @@ final readonly class PanelReadProps
     {
         $key = $this->requestId;
 
-        return [$key => new OptionalProp(fn () => $this->answer($key, $type, $read))];
+        return [$key => new OptionalProp(fn () => $this->replyOf($key, $type, $read))];
     }
 
     /**
@@ -55,7 +55,7 @@ final readonly class PanelReadProps
      * @param  class-string<TInput>  $type
      * @param  Closure(TInput): (Data|resource)  $read
      */
-    private function answer(string $key, string $type, Closure $read): LoaderReplyData
+    private function replyOf(string $key, string $type, Closure $read): LoaderReplyData
     {
         try {
             $input = $type::validateAndCreate($this->request->array('panelInput'));

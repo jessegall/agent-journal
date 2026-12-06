@@ -18,9 +18,26 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\TestActors;
 
+/**
+ * The owner opens a share's audit tab by its own address, and reads older entries without the share again.
+ */
 #[TestsRoute('GET', 'sharing.share-audit')]
 final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_audit_tab_reads_the_audit_alone(): void
+    {
+        $this->arrange($this->journal);
+        $share = $this->journal->shareCalled('Binder');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('sharing.share-audit', ['share' => $share->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('tab', 'audit')
+                ->has('audit')
+                ->missing('details')
+                ->etc());
+    }
+
     public function test_the_audit_reads_older_entries_without_loading_the_share_again(): void
     {
         $journal = $this->journal->owner()->installProfiles();

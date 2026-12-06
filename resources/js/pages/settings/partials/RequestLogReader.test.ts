@@ -7,6 +7,7 @@ import RequestLogReader from "./RequestLogReader.vue";
 type Reload = {
     only?: string[];
     data?: Record<string, unknown>;
+    preserveErrors?: boolean;
 };
 
 const reloads: Reload[] = [];
@@ -59,6 +60,16 @@ describe("the request log", () => {
         await view.get("tbody tr").trigger("click");
 
         expect(openedUrls).toEqual([`/settings/request-log/${first.id}`]);
+        view.unmount();
+    });
+
+    it("reads the log again for a new filter and keeps the page's form errors", async () => {
+        const view = mount(RequestLogReader, { props: { requestLog: logOf([]), openedRequest: null } });
+
+        await view.get("input").setValue("/tasks");
+        await flushPromises();
+
+        expect(reloads.at(-1)).toMatchObject({ only: ["requestLog", "olderRequests"], preserveErrors: true });
         view.unmount();
     });
 

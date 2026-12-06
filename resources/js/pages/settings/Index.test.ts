@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
+import { service as serviceRoute } from "@generated/routes/settings";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "./Index.vue";
 import { listPageLayout } from "@shared/listPageTesting";
@@ -8,6 +9,7 @@ import type { ServicesPageData } from "@generated/types/settings";
 
 const posts: { url: string; body: Record<string, unknown> }[] = [];
 const reloads: { only?: string[] }[] = [];
+const visits: { url: string; options: { only?: string[] } }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -16,17 +18,12 @@ vi.mock("@inertiajs/vue3", () => ({
     router: {
         get: () => undefined,
         replace: () => undefined,
-        visit: () => undefined,
+        visit: (url: string, options: { only?: string[] }) => visits.push({ url, options }),
         reload: (options: { only?: string[] }) => reloads.push(options),
         post: (url: string, body: Record<string, unknown>) => posts.push({ url, body }),
         on: () => () => undefined,
     },
 }));
-const { load, serviceLog } = vi.hoisted(() => ({
-    load: vi.fn(),
-    serviceLog: { key: "service-log" },
-}));
-vi.mock("@shared/loaders", () => ({ load, settingsServiceLog: serviceLog }));
 
 const queue = {
     name: "queue",
@@ -121,8 +118,7 @@ describe("the Settings page", () => {
     beforeEach(() => {
         posts.length = 0;
         reloads.length = 0;
-        load.mockReset();
-        load.mockResolvedValue({ status: "ok", value: { text: "queue failed", lineLimit: 1000 } });
+        visits.length = 0;
     });
 
     it("lists the groups, Off only on a switched-off one, and reads the first", () => {
@@ -213,11 +209,14 @@ describe("the Settings page", () => {
         expect(view.get('[data-service-name="queue"]').text()).toContain("Job worker");
         expect(view.get('[data-service-restarts]').text()).toBe("4");
         expect(view.get('[data-service-restarts]').classes()).toContain("text-tone-warn");
-        expect(load).not.toHaveBeenCalledWith(serviceLog, expect.anything());
+        expect(visits).toEqual([]);
 
         await view.get('[data-service-name="queue"]').trigger("click");
         await flushPromises();
-        expect(load).toHaveBeenCalledWith(serviceLog, { group: "engine", name: "queue" });
+        expect(visits.map(({ url, options }) => ({ url, only: options.only }))).toEqual([
+            { url: serviceRoute.url({ group: "engine", service: "queue" }), only: ["service", "serviceGroup", "serviceLog"] },
+        ]);
+        await view.setProps({ service: "queue", serviceLog: { text: "queue failed", lineLimit: 1000 } });
         expect(view.get('[aria-label="Log for queue"] code').text()).toBe("queue failed");
 
         await view.get('[role="tablist"]').findAll('[role="tab"]')[1].trigger("click");

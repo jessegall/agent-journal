@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 const SubmitSignInCodeController = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SubmitSignInCodeController.definition = {
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 SubmitSignInCodeController.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SubmitSignInCodeController.url = (args: { attempt: string | number } | [attempt:
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 SubmitSignInCodeController.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SubmitSignInCodeController.post = (args: { attempt: string | number } | [attempt
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 const SubmitSignInCodeControllerForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SubmitSignInCodeControllerForm = (args: { attempt: string | number } | [at
 
 /**
 * @see \App\Http\Controllers\SubmitSignInCodeController::__invoke
-* @see app/Http/Controllers/SubmitSignInCodeController.php:20
+* @see Http/Controllers/SubmitSignInCodeController.php:20
 * @route '/accounts/sign-ins/{attempt}/code'
 */
 SubmitSignInCodeControllerForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

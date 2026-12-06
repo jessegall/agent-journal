@@ -644,7 +644,7 @@
         "App\\Http\\Projects\\ProjectChoices::listed starts Project::findListed": 1
     },
     "Http/Requests/Log/RequestLogPages.php": {
-        "App\\Http\\Requests\\Log\\RequestLogPages::__invoke starts RequestLogEntry::findPage": 1
+        "App\\Http\\Requests\\Log\\RequestLogPages::page starts RequestLogEntry::findPage": 1
     },
     "Http/Requests/Log/RequestLogRetention.php": {
         "App\\Http\\Requests\\Log\\RequestLogRetention::prune starts RequestLogEntry::query": 1
@@ -2695,10 +2695,6 @@
     "domain/Plans/src/Http/Support/PlanOfTask.php": {
         "Domain\\Plans\\Http\\Support\\PlanOfTask::labelOf starts Phase::query": 1
     },
-    "domain/Plans/src/Http/Support/PlanOutline.php": {
-        "Domain\\Plans\\Http\\Support\\PlanOutline::of starts Phase::findHeadingsIn": 1,
-        "Domain\\Plans\\Http\\Support\\PlanOutline::of starts Phase::findNumberedInPlanId": 1
-    },
     "domain/Plans/src/Http/Support/PlanReviewView.php": {
         "Domain\\Plans\\Http\\Support\\PlanReviewView::of starts Plan::query": 1,
         "Domain\\Plans\\Http\\Support\\PlanReviewView::of starts PlanReviewEdition::findLatestApprovalOf": 1,
@@ -4090,8 +4086,8 @@
     "tests/Routes/Scripts/ScriptTemplatesControllerTemplatesGetTest.php": {
         "Tests\\Routes\\Scripts\\ScriptTemplatesControllerTemplatesGetTest::savedTemplate starts ScriptTemplate::query": 1
     },
-    "tests/Routes/Settings/SettingsControllerRequestLogGetTest.php": {
-        "Tests\\Routes\\Settings\\SettingsControllerRequestLogGetTest::test_the_address_sends_the_log_and_the_request_it_opens starts RequestLogEntry::query": 1
+    "tests/Routes/Settings/RequestLogEntryPageControllerRequestEntryGetTest.php": {
+        "Tests\\Routes\\Settings\\RequestLogEntryPageControllerRequestEntryGetTest::arrange starts RequestLogEntry::query": 1
     },
     "tests/Routes/Setups/ChooseSetupActionControllerChoosePostTest.php": {
         "Tests\\Routes\\Setups\\ChooseSetupActionControllerChoosePostTest::arrange starts SetupRun::query": 1

@@ -12,6 +12,7 @@ use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Responses\ScrolledList;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use Attribute;
 use Illuminate\Container\Container;
 use Inertia\AlwaysProp;
@@ -33,11 +34,14 @@ use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 
 /**
- * Fills a data property with what its resolver resolves, cast to the property's type. A property typed with a lazy or
- * Inertia type gets it over a closure read only when sent; one typed LiveProp is read again on the events in `live`.
+ * Fills a page's data property with what its page data resolver resolves, cast to the property's type. A property
+ * typed with a lazy or Inertia type gets it over a closure read only when sent; one typed LiveProp is read again on the
+ * events in `invalidatedBy`. Outside a page it resolves what its page data resolver resolves.
+ *
+ * @extends ResolverBase<mixed>
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
-final readonly class Resolver implements InjectsPropertyValue
+final class Resolver extends ResolverBase implements InjectsPropertyValue
 {
     /**
      * The Inertia props a property can be typed with; each takes the callable that works out its value first. The
@@ -55,25 +59,30 @@ final readonly class Resolver implements InjectsPropertyValue
 
     /**
      * @param  class-string<PageDataResolver<mixed>>  $resolver
-     * @param  list<class-string|PageData>  $live  the events, or the page data, a live property is read again on
+     * @param  list<class-string|PageData>  $invalidatedBy  the events, or the page data, a live property is read again on
      */
     public function __construct(
-        public string $resolver,
-        public array $live = [],
-        public string|null $scrollIdentity = null,
-        public bool $deepMerge = false,
-    ) {}
+        public readonly string $resolver,
+        public readonly array $invalidatedBy = [],
+        public readonly string|null $scrollIdentity = null,
+    ) {
+        parent::__construct();
+    }
 
     /**
      * @param  array<array-key, mixed>  $properties
      * @param  CreationContext<Data>  $creationContext
      */
     public function resolve(
-        DataProperty $dataProperty,
-        mixed $payload,
-        array $properties,
-        CreationContext $creationContext,
+        DataProperty|null $dataProperty = null,
+        mixed $payload = null,
+        array $properties = [],
+        CreationContext|null $creationContext = null,
     ): mixed {
+        if ($dataProperty === null) {
+            return parent::resolve();
+        }
+
         $lazyType = $dataProperty->type->lazyType;
 
         if ($lazyType !== null) {
@@ -130,6 +139,11 @@ final readonly class Resolver implements InjectsPropertyValue
         return array_key_exists($type, $dataProperty->type->getAcceptedTypes());
     }
 
+    protected function resolveValue(): mixed
+    {
+        return $this->read();
+    }
+
     private function read(): mixed
     {
         $resolver = Container::getInstance()->make($this->resolver);
@@ -169,10 +183,6 @@ final readonly class Resolver implements InjectsPropertyValue
 
         $inertiaValue = new $valueType($this->read(...));
 
-        if ($this->deepMerge && ($inertiaValue instanceof MergeProp || $inertiaValue instanceof DeferProp)) {
-            $inertiaValue->deepMerge();
-        }
-
         if ($events === [] || ! $inertiaValue instanceof SupportsLiveUpdates) {
             return $inertiaValue;
         }
@@ -205,7 +215,7 @@ final readonly class Resolver implements InjectsPropertyValue
     private function liveEvents(): array
     {
         if (! Reflector::extendsType($this->resolver, LiveSubject::class)) {
-            return $this->live;
+            return $this->invalidatedBy;
         }
 
         $resolver = Container::getInstance()->make($this->resolver);
@@ -215,7 +225,7 @@ final readonly class Resolver implements InjectsPropertyValue
             return [];
         }
 
-        return array_map(fn (string|PageData $event) => $this->eventOfSubject($event, $subject), $this->live);
+        return array_map(fn (string|PageData $event) => $this->eventOfSubject($event, $subject), $this->invalidatedBy);
     }
 
     /**

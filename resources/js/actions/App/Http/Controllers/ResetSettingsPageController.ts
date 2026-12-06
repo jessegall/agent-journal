@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:21
+* @see Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 const ResetSettingsPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ResetSettingsPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:21
+* @see Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 ResetSettingsPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ResetSettingsPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:21
+* @see Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 ResetSettingsPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ResetSettingsPageController.post = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:21
+* @see Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 const ResetSettingsPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ResetSettingsPageControllerForm = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:21
+* @see Http/Controllers/ResetSettingsPageController.php:21
 * @route '/settings/reset'
 */
 ResetSettingsPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

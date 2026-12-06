@@ -1,15 +1,22 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SubmittedForm } from "@shared/testing/inertiaForms";
 import RemoveChatDialog from "./RemoveChatDialog.vue";
 
-const { visit } = vi.hoisted(() => ({ visit: vi.fn() }));
+const { visit, submitted } = vi.hoisted(() => ({ visit: vi.fn(), submitted: [] as SubmittedForm[] }));
 
-vi.mock("@inertiajs/vue3", () => ({
-    Link: { template: "<a><slot /></a>" },
-    usePage: () => ({ props: { viewer: { id: "owner" } } }),
-    router: { visit },
-}));
+vi.mock("@inertiajs/vue3", async () => {
+    const { standInForm, standInHttp } = await import("@shared/testing/inertiaForms");
+
+    return {
+        useForm: standInForm(submitted),
+        useHttp: standInHttp(),
+        Link: { template: "<a><slot /></a>" },
+        usePage: () => ({ props: { viewer: { id: "owner" } } }),
+        router: { visit },
+    };
+});
 
 enableAutoUnmount(afterEach);
 
@@ -25,14 +32,13 @@ describe("RemoveChatDialog", () => {
         expect(document.activeElement).toBe(cancel);
         cancel?.click();
         await flushPromises();
-        expect(visit).not.toHaveBeenCalled();
+        expect(submitted).toHaveLength(0);
         expect(dialog.emitted("close")).toHaveLength(1);
 
         document.querySelector<HTMLButtonElement>("[data-confirm-chat-removal]")?.click();
 
-        expect(visit).toHaveBeenCalledWith(
-            { url: "/chat/chats/remove", method: "post" },
-            expect.objectContaining({ data: { inboxId: "chat-to-remove" } }),
-        );
+        expect(submitted.map(({ url, method, data }) => ({ url, method, data }))).toEqual([
+            { url: "/chat/chats/remove", method: "post", data: { inboxId: "chat-to-remove" } },
+        ]);
     });
 });

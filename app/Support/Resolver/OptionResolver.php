@@ -8,17 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 
 /**
- * A record resolver that resolves the record, or none when it is absent and answers
- * whether a record with that key is among what it resolves.
+ * A record resolver that resolves the record, or none when it is absent.
  *
  * @template T of Model
  *
- * @extends Resolver<Option<T>>
+ * @extends RecordsResolver<Option<T>>
  */
-interface OptionResolver extends Resolver
+interface OptionResolver extends RecordsResolver
 {
-    public function holds(string $id): bool;
-
     /**
      * @return Option<T>
      */

@@ -18,7 +18,7 @@ use Inertia\ScrollMetadata;
  * @implements ScrollPages<TaskStreamPageData>
  */
 #[Scoped]
-final class OlderTaskLogsResolver extends PageDataResolver implements ScrollPages
+final class OlderLogsResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly TaskRequest $request,
@@ -48,10 +48,9 @@ final class OlderTaskLogsResolver extends PageDataResolver implements ScrollPage
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        return new ScrollMetadata(
-            TaskRequest::LOGS_BEFORE,
-            previousPage: is_string($page->olderBefore) ? $page->olderBefore : null,
-            currentPage: $page->before === '' ? 1 : $page->before,
-        );
+        $previousPage = is_string($page->olderBefore) ? $page->olderBefore : null;
+        $currentPage = $page->before === '' ? 1 : $page->before;
+
+        return new ScrollMetadata(TaskRequest::LOGS_BEFORE, previousPage: $previousPage, currentPage: $currentPage);
     }
 }

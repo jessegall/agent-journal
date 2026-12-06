@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see Http/Controllers/Pages/EditDraftPageController.php:18
 * @route '/scripts/{profile}/draft/edit'
 */
 const EditDraftPageController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ EditDraftPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see Http/Controllers/Pages/EditDraftPageController.php:18
 * @route '/scripts/{profile}/draft/edit'
 */
 EditDraftPageController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ EditDraftPageController.url = (args: { profile: string | number } | [profile: st
 
 /**
 * @see \App\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see Http/Controllers/Pages/EditDraftPageController.php:18
 * @route '/scripts/{profile}/draft/edit'
 */
 EditDraftPageController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ EditDraftPageController.post = (args: { profile: string | number } | [profile: s
 
 /**
 * @see \App\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see Http/Controllers/Pages/EditDraftPageController.php:18
 * @route '/scripts/{profile}/draft/edit'
 */
 const EditDraftPageControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const EditDraftPageControllerForm = (args: { profile: string | number } | [profi
 
 /**
 * @see \App\Http\Controllers\Pages\EditDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/EditDraftPageController.php:18
+* @see Http/Controllers/Pages/EditDraftPageController.php:18
 * @route '/scripts/{profile}/draft/edit'
 */
 EditDraftPageControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

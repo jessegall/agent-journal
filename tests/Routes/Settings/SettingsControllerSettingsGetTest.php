@@ -33,13 +33,24 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', '')
                 ->where('groups.0.key', 'general')
-                ->where('groups.0.items', fn ($records) => collect($records)->contains('key', 'display_name'))
-                ->where('layout.items', $this->domainDescriptionsAreSent(...))
+                ->where('groups.0.items', self::holdsDisplayName(...))
+                ->where('layout.items', $this->areDomainDescriptionsSent(...))
                 ->etc(),
         );
     }
 
-    private function domainDescriptionsAreSent(Collection $items): bool
+    /**
+     * @param  Collection<array-key, mixed>  $items
+     */
+    private static function holdsDisplayName(Collection $items): bool
+    {
+        return $items->contains('key', 'display_name');
+    }
+
+    /**
+     * @param  Collection<array-key, mixed>  $items
+     */
+    private function areDomainDescriptionsSent(Collection $items): bool
     {
         $descriptions = $this->app->make(DomainRegistry::class)->switchDescriptions();
         $lines = $items->pluck('line', 'key')->all();

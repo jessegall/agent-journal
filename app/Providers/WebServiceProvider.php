@@ -98,14 +98,7 @@ final class WebServiceProvider extends ServiceProvider
         InboxMemberRoutes $memberRoutes,
     ): void {
         $shellProps->add(WebReadProps::class);
-        $policies->register(
-            'Core',
-            new PolicyDefinition(PresencePolicy::class, [AccessType::Edit]),
-        );
-
-        // An inbox member may open a record's context menu, which admits it again per menu; no other shell loader.
-        $memberRoutes->openExact('records.menu');
-
+        $this->registerAccess($policies, $memberRoutes);
         $this->renderRefusals($exceptions, $responses);
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));
 
@@ -119,11 +112,39 @@ final class WebServiceProvider extends ServiceProvider
     }
 
     /**
+     * Who may edit presence, and the one shell route an inbox member may open: a record's context menu, which admits
+     * it again per menu.
+     */
+    private function registerAccess(PolicyCatalogue $policies, InboxMemberRoutes $memberRoutes): void
+    {
+        $presence = new PolicyDefinition(PresencePolicy::class, [AccessType::Edit]);
+        $policies->register('Core', $presence);
+        $memberRoutes->openExact('records.menu');
+    }
+
+    /**
      * Whether a page of the signed-in session asked for a JSON answer, as a partial reload does.
      */
     private static function isSessionJsonRequest(Request $request): bool
     {
         return $request->expectsJson() && $request->hasSession();
+    }
+
+    /**
+     * Back to the page with the refusal's code; a refusal of the whole command is also shown as a notice.
+     *
+     * @param  array<string, string>  $errors
+     */
+    private static function refusedRedirect(
+        PageActionResponses $responses,
+        string $code,
+        array $errors,
+    ): RedirectResponse {
+        if (! array_key_exists('command', $errors)) {
+            return $responses->backWith(CommandRefusal::CODE_FLASH_KEY, $code);
+        }
+
+        return $responses->backWithAndNotice(CommandRefusal::CODE_FLASH_KEY, $code, $errors['command']);
     }
 
     /**
@@ -190,9 +211,7 @@ final class WebServiceProvider extends ServiceProvider
             }
 
             $errors = self::fieldErrorOf($failure);
-            $redirect = array_key_exists('command', $errors)
-                ? $responses->backWithAndNotice(CommandRefusal::CODE_FLASH_KEY, $reason->code, $errors['command'])
-                : $responses->backWith(CommandRefusal::CODE_FLASH_KEY, $reason->code);
+            $redirect = self::refusedRedirect($responses, $reason->code, $errors);
 
             return $redirect->withErrors($errors);
         });

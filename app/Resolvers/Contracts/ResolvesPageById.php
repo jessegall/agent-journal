@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Contracts;
 
-use App\Support\Resolver\PaginationResolver;
+use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 interface ResolvesPageById
 {
     /**
-     * @return PaginationResolver<M>
+     * @return PaginatorResolver<M>
      */
-    public static function pageById(RecordPage $page, string ...$ids): PaginationResolver;
+    public static function pageById(RecordPage $page, string ...$ids): PaginatorResolver;
 }

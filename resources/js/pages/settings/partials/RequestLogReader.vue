@@ -103,6 +103,7 @@ function readAnew(): void {
         only: ["requestLog", "olderRequests"],
         reset: ["olderRequests"],
         data: filterQuery(),
+        preserveErrors: true,
         onNetworkError: () => (isUnreadable.value = true),
         onHttpException: () => (isUnreadable.value = true),
     });

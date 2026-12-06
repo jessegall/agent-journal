@@ -52,11 +52,6 @@ final readonly class ClientManifest
         }
 
         $this->replaceTogether($base, $artifacts, $digest);
-        $obsolete = $base->child('resources/js/generated/loaders.ts');
-
-        if ($this->files->exists($obsolete)) {
-            $this->files->delete($obsolete);
-        }
 
         return $digest;
     }

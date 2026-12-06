@@ -89,16 +89,28 @@ final class ChatServiceProvider extends ServiceProvider
         ChildPageRegistry $children,
         FactCodecs $codecs,
     ): void {
-        $shellProps->add(ChatReadProps::class);
-        RecordChatMark::registerMarks($marks);
-        $codecs->register(RunPresentationCodec::class);
-        $homeSources->add(ChatHomeSource::class);
+        $this->registerSources($shellProps, $marks, $codecs, $homeSources);
         $this->registerDockSources($docks);
         $this->registerMembership($members, $memberRoutes, $notificationTargets);
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
         $this->registerPages($children);
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
+    }
+
+    /**
+     * What the chat adds to every page and the home page: its shell values, its chat marks and its run codec.
+     */
+    private function registerSources(
+        ShellPropsRegistry $shellProps,
+        ChatMarkRegistry $marks,
+        FactCodecs $codecs,
+        HomeSourceRegistry $homeSources,
+    ): void {
+        $shellProps->add(ChatReadProps::class);
+        RecordChatMark::registerMarks($marks);
+        $codecs->register(RunPresentationCodec::class);
+        $homeSources->add(ChatHomeSource::class);
     }
 
     private function registerDocking(): void

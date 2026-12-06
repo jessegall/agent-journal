@@ -21,7 +21,7 @@ final class RequestScopeScan implements FileScan
 {
     public function key(): string
     {
-        return 'request-scope-1';
+        return 'request-scope-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -42,11 +42,24 @@ final class RequestScopeScan implements FileScan
 
             $attributes = $finder->findInstanceOf($class->attrGroups, Attribute::class);
 
+            if (array_any($attributes, self::isAttributeMark(...))) {
+                continue;
+            }
+
             if (! array_any($attributes, fn (Attribute $attribute) => $attribute->name->toString() === Scoped::class)) {
                 $findings[] = ['line' => $class->getStartLine(), 'fault' => "Add #[Scoped] to {$name}."];
             }
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether the mark is PHP's #[Attribute]: an attribute class is built by PHP from its declaration, never by the
+     * container, so a scope means nothing to it.
+     */
+    private static function isAttributeMark(Attribute $attribute): bool
+    {
+        return $attribute->name->toString() === \Attribute::class;
     }
 }

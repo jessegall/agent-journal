@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 const SearchSourcesController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SearchSourcesController.definition = {
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 SearchSourcesController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SearchSourcesController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 SearchSourcesController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SearchSourcesController.get = (options?: RouteQueryOptions): RouteDefinition<'ge
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 SearchSourcesController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SearchSourcesController.head = (options?: RouteQueryOptions): RouteDefinition<'h
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 const SearchSourcesControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SearchSourcesControllerForm = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 SearchSourcesControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SearchSourcesControllerForm.get = (options?: RouteQueryOptions): RouteFormDefini
 
 /**
 * @see \App\Http\Controllers\Search\SearchSourcesController::__invoke
-* @see app/Http/Controllers/Search/SearchSourcesController.php:16
+* @see Http/Controllers/Search/SearchSourcesController.php:16
 * @route '/search/sources'
 */
 SearchSourcesControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

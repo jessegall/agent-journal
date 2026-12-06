@@ -17,11 +17,6 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ProjectsResolver extends PageDataResolver
 {
-    /**
-     * @var list<ProjectData>|null
-     */
-    private array|null $listed = null;
-
     public function __construct(private readonly ProjectChoices $choices) {}
 
     /**
@@ -29,6 +24,6 @@ final class ProjectsResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        return $this->listed ??= $this->choices->listed();
+        return $this->choices->listed();
     }
 }

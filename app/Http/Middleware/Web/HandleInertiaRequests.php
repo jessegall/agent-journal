@@ -6,6 +6,7 @@ namespace App\Http\Middleware\Web;
 
 use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Pages\Resolvers\UserResolver;
+use App\Http\Responses\PrivateResponseHeaders;
 use App\Http\Sharing\PanelReadProps;
 use App\Http\Sharing\ShellValueSources;
 use Closure;
@@ -46,7 +47,7 @@ class HandleInertiaRequests extends Middleware
         $response = parent::handle($request, $next);
 
         if ($this->panelReads->hasRequest()) {
-            $response->headers->set('Cache-Control', 'no-store, private');
+            $response->headers->set('Cache-Control', PrivateResponseHeaders::NOT_STORED);
         }
 
         return $response;

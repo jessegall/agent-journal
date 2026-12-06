@@ -43,14 +43,31 @@ function read(revision = props.revision ?? 0): void {
     });
 }
 
+/** Whether the tasks read are of an older revision of the phase than its heading shows, as after a reorder. */
+function isBehindHeading(): boolean {
+    return props.revision !== undefined && page.value !== undefined && page.value.revision !== props.revision;
+}
+
 watch(page, (current) => {
     if (current?.isRevisionChanged === true) {
         announced.value = true;
         read(current.revision);
     }
 });
+watch(
+    () => props.revision,
+    () => {
+        if (isBehindHeading()) read();
+    },
+);
 onMounted(() => {
-    if (page.value === undefined || page.value.isRevisionChanged) read(page.value?.revision);
+    if (page.value === undefined || isBehindHeading()) {
+        read();
+
+        return;
+    }
+
+    if (page.value.isRevisionChanged) read(page.value.revision);
 });
 onScopeDispose(() => cancelRead?.());
 </script>

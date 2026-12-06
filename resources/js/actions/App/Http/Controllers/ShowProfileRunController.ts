@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 const ShowProfileRunController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ShowProfileRunController.definition = {
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 ShowProfileRunController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowProfileRunController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 ShowProfileRunController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ShowProfileRunController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 const ShowProfileRunControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ShowProfileRunControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\ShowProfileRunController::__invoke
-* @see app/Http/Controllers/ShowProfileRunController.php:16
+* @see Http/Controllers/ShowProfileRunController.php:16
 * @route '/profiles/runs/show'
 */
 ShowProfileRunControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

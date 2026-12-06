@@ -223,20 +223,14 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $matching = $this->matching();
         $total = (clone $matching)->count();
         $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
-        $page = min(max(1, $this->layoutRequest->integer(self::PAGE_PARAMETER, 1)), $lastPage);
-        $pages = $matching instanceof ItemQuery
-            ? new LengthAwarePaginator(
-                $matching->forPage($page, self::PAGE_SIZE)->get(),
-                $total,
-                self::PAGE_SIZE,
-                $page,
-                ['path' => $this->layoutRequest->url(), 'pageName' => self::PAGE_PARAMETER],
-            )
-            : $matching->paginate(self::PAGE_SIZE, pageName: self::PAGE_PARAMETER, page: $page, total: $total);
+        $requestedPage = max(1, $this->layoutRequest->integer(self::PAGE_PARAMETER, 1));
+        $page = min($requestedPage, $lastPage);
+        $pages = $this->pageOf($matching, $page, $total);
         $pages->appends($this->listQuery());
         /** @var Collection<int, TItem> $records */
         $records = $pages->getCollection();
         $items = $this->itemsOf($records);
+        $pager = ListPagePagerData::fromPaginator($pages);
 
         return new ListPageLayoutData(
             title: $this->title(),
@@ -249,7 +243,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
             views: $this->views(),
             filters: $this->filters(),
             search: $this->search(),
-            pager: ListPagePagerData::fromPaginator($pages),
+            pager: $pager,
             note: $this->note(),
             empty: $this->emptyNotice(),
             start: $this->startNotice(),
@@ -257,6 +251,24 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
             slotComponent: $this->slotComponent(),
             forms: $this->creationForms(),
         );
+    }
+
+    /**
+     * One page of the matching records: an item query pages what it holds, a database query reads only its page.
+     *
+     * @param  Builder<covariant Model>|ItemQuery<TItem>  $matching
+     * @return LengthAwarePaginator<int, mixed>
+     */
+    private function pageOf(Builder|ItemQuery $matching, int $page, int $total): LengthAwarePaginator
+    {
+        if (! $matching instanceof ItemQuery) {
+            return $matching->paginate(self::PAGE_SIZE, pageName: self::PAGE_PARAMETER, page: $page, total: $total);
+        }
+
+        $items = $matching->forPage($page, self::PAGE_SIZE)->get();
+        $options = ['path' => $this->layoutRequest->url(), 'pageName' => self::PAGE_PARAMETER];
+
+        return new LengthAwarePaginator($items, $total, self::PAGE_SIZE, $page, $options);
     }
 
     /**

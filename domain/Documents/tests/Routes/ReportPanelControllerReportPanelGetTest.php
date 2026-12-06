@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes;
 
+use App\Http\Responses\PrivateResponseHeaders;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\DocumentsDomain;
 use Tests\Support\DomainBoot;
@@ -14,8 +15,8 @@ use Tests\Support\Entries\RouteEntryTestCase;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
-#[TestsRoute('GET', 'reports.panel')]
-final class ReportPanelControllerPanelGetTest extends RouteEntryTestCase
+#[TestsRoute('GET', 'documents.report-panel')]
+final class ReportPanelControllerReportPanelGetTest extends RouteEntryTestCase
 {
     public function test_the_panel_responds_with_the_published_record_and_is_never_cached(): void
     {
@@ -23,7 +24,7 @@ final class ReportPanelControllerPanelGetTest extends RouteEntryTestCase
 
         $this->send($call, Caller::User)->assertOk()
             ->assertJsonPath('title', 'Published')
-            ->assertHeader('Cache-Control', 'no-store, private');
+            ->assertHeader('Cache-Control', PrivateResponseHeaders::NOT_STORED);
     }
 
     protected static function bootedDomains(): array

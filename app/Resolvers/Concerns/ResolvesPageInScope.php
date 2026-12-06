@@ -6,7 +6,7 @@ namespace App\Resolvers\Concerns;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\PaginationResolver;
+use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\RecordScope;
 use Closure;
@@ -17,7 +17,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * The default pageInScope() of a subject: one page of the records of the scope, in its order.
  *
  * @template M of Model
- * @template Result of ModelResolver<LengthAwarePaginator<int, M>>&PaginationResolver<M>
+ * @template Result of ModelResolver<LengthAwarePaginator<int, M>>&PaginatorResolver<M>
  *
  * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesPageInScope<M>
  *
@@ -29,11 +29,11 @@ trait ResolvesPageInScope
      * @param  RecordScope<M>  $scope
      * @return Result
      */
-    public static function pageInScope(RecordScope $scope, RecordPage $page): ModelResolver&PaginationResolver
+    public static function pageInScope(RecordPage $page, RecordScope $scope): ModelResolver&PaginatorResolver
     {
         self::assertScopeAccepted($scope);
 
-        return self::makePagination(self::pageInScopeReader($scope, $page));
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
     }
 
     /**
@@ -42,7 +42,7 @@ trait ResolvesPageInScope
      * @param  RecordScope<M>  $scope
      * @return Closure(JournalBuilder<M>): LengthAwarePaginator<int, M>
      */
-    private static function pageInScopeReader(RecordScope $scope, RecordPage $page): Closure
+    private static function pageInScopeReader(RecordPage $page, RecordScope $scope): Closure
     {
         // @phpstan-ignore return.type (a closure in a trait cannot type its builder with the subject's model)
         return static fn (JournalBuilder $query) => $page->read(self::scopedQuery($query, $scope));

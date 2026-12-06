@@ -36,7 +36,7 @@ final class ScriptTemplateChoicesResolver extends PageDataResolver
         $matching = array_filter($examples, fn (ScriptTemplateChoice $example) => $this->matches($example, $search));
 
         return ScriptTemplateChoices::from([
-            'saved' => ScriptTemplateChoice::collect($saved),
+            'saved' => $saved,
             'examples' => array_values($matching),
         ]);
     }

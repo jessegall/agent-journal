@@ -8,7 +8,7 @@ import { dateTime } from "@shared/format";
 import type { ReportPanelData } from "@generated/types/documents";
 import { usePanelRecord } from "../composables/usePanelRecord";
 import { report as reportRoute } from "@generated/routes/documents";
-import { panel } from "@generated/routes/reports";
+import { reportPanel } from "@generated/routes/documents";
 
 /**
  * A report in a side panel, such as the update report Home opens: its title, number and filing time, Copy link, its
@@ -17,7 +17,7 @@ import { panel } from "@generated/routes/reports";
 const props = defineProps<{ recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();
 
-const { shown, failed } = usePanelRecord<ReportPanelData>((recordKey) => panel({ recordKey }).url, () => props.recordKey);
+const { shown, failed } = usePanelRecord<ReportPanelData>((recordKey) => reportPanel({ recordKey }).url, () => props.recordKey);
 
 function addressOf(number: string): string {
     return new URL(reportRoute.url(number), window.location.origin).toString();

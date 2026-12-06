@@ -4,7 +4,7 @@ import FactList from "@components/list/FactList.vue";
 import Stack from "@components/layout/Stack.vue";
 import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
-import { keyedPost } from "@shared/keyedPost";
+import { useKeyedForm } from "@shared/keyedPost";
 import Dialog from "@components/dialog/Dialog.vue";
 import SendNotices from "@components/record/SendNotices.vue";
 import UnknownOutcomeActions from "./UnknownOutcomeActions.vue";
@@ -41,7 +41,7 @@ const recipientOptions = computed(() =>
 );
 const refusal = ref("");
 const status = ref<"choosing" | "sending" | "unknown">("choosing");
-const key = crypto.randomUUID();
+const keyed = useKeyedForm();
 
 const recipient = computed(() =>
     props.work.recipients.find((option) => `${option.type}:${option.id}` === chosen.value),
@@ -68,10 +68,10 @@ function send(): void {
         fields.expected_holder_id = props.holder.id;
     }
 
-    keyedPost(
+    keyed.send(
         (props.holder === undefined ? assignWork : reassignWork).url({ plan: props.number }),
         fields,
-        key,
+        crypto.randomUUID(),
         {
             onAccepted: () => emit("close"),
             onRefused: (message) => {
@@ -86,6 +86,12 @@ function send(): void {
         },
         [pane],
     );
+}
+
+/** Sends the same request again under its first key, after the receipt shows it never arrived. */
+function sendAgain(): void {
+    status.value = "sending";
+    keyed.retry();
 }
 </script>
 
@@ -123,7 +129,7 @@ function send(): void {
                 <UnknownOutcomeActions
                     check-label="Check plan"
                     @check="reload({}, { onNetworkError: () => false, onHttpException: () => false })"
-                    @resend="send"
+                    @resend="sendAgain"
                 />
             </template>
             <template v-else>

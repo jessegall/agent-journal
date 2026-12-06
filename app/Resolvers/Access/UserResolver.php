@@ -7,14 +7,7 @@ namespace App\Resolvers\Access;
 use App\Access\Models\User;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\ResolvesManyById;
-use App\Resolvers\Contracts\ResolvesManyInScope;
-use App\Resolvers\Contracts\ResolvesOneById;
-use App\Resolvers\Contracts\ResolvesOneInScope;
-use App\Resolvers\Contracts\ResolvesOptionalById;
-use App\Resolvers\Contracts\ResolvesOptionalInScope;
-use App\Resolvers\Contracts\ResolvesPageById;
-use App\Resolvers\Contracts\ResolvesPageInScope;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\CollectionResolver;
@@ -22,7 +15,7 @@ use App\Support\Resolver\CurrentRecordResolverFactory;
 use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginationResolver;
+use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\Resolver;
 use Closure;
@@ -34,41 +27,25 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * The user records the signed-in user may read, which is only their own: every maker reads within that, and current()
+ * The user records the signed-in user may read, which is only their own: every method reads within that, and current()
  * resolves the signed-in user, or none for a guest.
  *
  * @template T
  *
  * @extends ModelResolver<T>
  *
+ * @phpstan-type UserRecordResult UserResolver<User>&RecordResolver<User>
+ * @phpstan-type UserOptionResult UserResolver<Option<User>>&OptionResolver<User>
+ * @phpstan-type UserCollectionResult UserResolver<Collection<int, User>>&CollectionResolver<User>
+ * @phpstan-type UserPaginatorResult UserResolver<LengthAwarePaginator<int, User>>&PaginatorResolver<User>
+ *
  * @implements CurrentRecordResolverFactory<User>
- * @implements ResolvesOneById<User>
- * @implements ResolvesOptionalById<User>
- * @implements ResolvesManyById<User>
- * @implements ResolvesPageById<User>
- * @implements ResolvesOneInScope<User>
- * @implements ResolvesOptionalInScope<User>
- * @implements ResolvesManyInScope<User>
- * @implements ResolvesPageInScope<User>
+ * @implements ResolvesRecordsContract<User>
  */
-abstract class UserResolver extends ModelResolver implements
-    CurrentRecordResolverFactory,
-    ResolvesManyById,
-    ResolvesManyInScope,
-    ResolvesOneById,
-    ResolvesOneInScope,
-    ResolvesOptionalById,
-    ResolvesOptionalInScope,
-    ResolvesPageById,
-    ResolvesPageInScope
+abstract class UserResolver extends ModelResolver implements CurrentRecordResolverFactory, ResolvesRecordsContract
 {
     /**
-     * @use ResolvesRecords<User,
-     *     UserResolver<User>&RecordResolver<User>,
-     *     UserResolver<Option<User>>&OptionResolver<User>,
-     *     UserResolver<Collection<int, User>>&CollectionResolver<User>,
-     *     UserResolver<LengthAwarePaginator<int, User>>&PaginationResolver<User>
-     * >
+     * @use ResolvesRecords<User, UserRecordResult, UserOptionResult, UserCollectionResult, UserPaginatorResult>
      */
     use ResolvesRecords;
 
@@ -92,19 +69,7 @@ abstract class UserResolver extends ModelResolver implements
      */
     public static function current(): UserResolver&OptionResolver
     {
-        return new
-            /**
-             * @extends UserResolver<Option<User>>
-             *
-             * @implements OptionResolver<User>
-             */
-            class(self::signedInUser(...)) extends UserResolver implements OptionResolver
-            {
-                final public function resolve(): Option
-                {
-                    return parent::resolve();
-                }
-            };
+        return self::makeOption(self::signedInUser(...));
     }
 
     protected static function missing(string $id): Exception
@@ -139,7 +104,7 @@ abstract class UserResolver extends ModelResolver implements
     }
 
     /**
-     * @param  Closure(JournalBuilder<User>): Option<User>  $read
+     * @param  Closure(JournalBuilder<User>, User|null): Option<User>  $read
      * @return UserResolver<Option<User>>&OptionResolver<User>
      */
     protected static function makeOption(Closure $read): UserResolver&OptionResolver
@@ -182,17 +147,17 @@ abstract class UserResolver extends ModelResolver implements
 
     /**
      * @param  Closure(JournalBuilder<User>): LengthAwarePaginator<int, User>  $read
-     * @return UserResolver<LengthAwarePaginator<int, User>>&PaginationResolver<User>
+     * @return UserResolver<LengthAwarePaginator<int, User>>&PaginatorResolver<User>
      */
-    protected static function makePagination(Closure $read): UserResolver&PaginationResolver
+    protected static function makePaginator(Closure $read): UserResolver&PaginatorResolver
     {
         return new
             /**
              * @extends UserResolver<LengthAwarePaginator<int, User>>
              *
-             * @implements PaginationResolver<User>
+             * @implements PaginatorResolver<User>
              */
-            class($read) extends UserResolver implements PaginationResolver
+            class($read) extends UserResolver implements PaginatorResolver
             {
                 final public function resolve(): LengthAwarePaginator
                 {
@@ -215,9 +180,9 @@ abstract class UserResolver extends ModelResolver implements
      * @param  JournalBuilder<User>  $visible
      * @return Option<User>
      */
-    private static function signedInUser(JournalBuilder $visible, User|null $signedIn): Option
+    private static function signedInUser(JournalBuilder $visible, User|null $user): Option
     {
-        if ($signedIn === null) {
+        if ($user === null) {
             return None::create();
         }
 

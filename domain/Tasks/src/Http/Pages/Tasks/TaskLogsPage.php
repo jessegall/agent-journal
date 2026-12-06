@@ -10,8 +10,8 @@ use Domain\Tasks\Data\SelectedTaskLogData;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\OlderTaskLogsResolver;
-use Domain\Tasks\Http\Pages\Tasks\Resolvers\SelectedTaskLogResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\FoundLogResolver;
+use Domain\Tasks\Http\Pages\Tasks\Resolvers\OlderLogsResolver;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskLogsResolver;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
@@ -26,15 +26,17 @@ final class TaskLogsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.logs';
 
-    #[Resolver(TaskLogsResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(TaskLogsResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|TaskLogsData $logs;
 
-    /** @var ScrollProp<TaskStreamPageData>|TaskStreamPageData */
-    #[Resolver(OlderTaskLogsResolver::class, scrollIdentity: 'id')]
+    /**
+     * @var ScrollProp<TaskStreamPageData>|TaskStreamPageData
+     */
+    #[Resolver(OlderLogsResolver::class, scrollIdentity: 'id')]
     public ScrollProp|TaskStreamPageData $olderLogs;
 
-    #[Resolver(SelectedTaskLogResolver::class)]
-    public ClosureLazy|SelectedTaskLogData|null $selectedLog;
+    #[Resolver(FoundLogResolver::class)]
+    public ClosureLazy|SelectedTaskLogData|null $foundLog;
 
     public static function key(): string
     {

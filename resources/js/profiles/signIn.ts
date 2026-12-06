@@ -133,12 +133,12 @@ export function challengeReadFor(attemptId: string) {
     }
 
     async function read(): Promise<ChallengeRead> {
-        let denied = false;
+        let isRefused = false;
 
         try {
             const response = await request.post(challenge({ attempt: attemptId }).url, {
                 onHttpException: ({ status }) => {
-                    denied = [401, 403, 404, 419].includes(status);
+                    isRefused = [401, 403, 404, 419].includes(status);
 
                     return false;
                 },
@@ -148,7 +148,7 @@ export function challengeReadFor(attemptId: string) {
                 return { status: "read", challenge: response };
             }
         } catch {
-            return { status: denied ? "denied" : "failed" };
+            return { status: isRefused ? "denied" : "failed" };
         } finally {
             request.response = null;
             scope.stop();

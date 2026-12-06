@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes;
 
+use App\Http\Responses\PrivateResponseHeaders;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Tests\Support\DomainBoot;
@@ -23,7 +24,7 @@ final class DocumentPanelControllerPanelGetTest extends RouteEntryTestCase
 
         $this->send($call, Caller::User)->assertOk()
             ->assertJsonPath('title', 'Published')
-            ->assertHeader('Cache-Control', 'no-store, private');
+            ->assertHeader('Cache-Control', PrivateResponseHeaders::NOT_STORED);
     }
 
     protected static function bootedDomains(): array

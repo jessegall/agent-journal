@@ -26,17 +26,17 @@ final class PageTransportTest extends TestCase
 
     public function test_raw_fetch_aliases_header_dispatch_and_replaced_reload_are_reported(): void
     {
-        $directory = 'tests/Fixtures/NativeDelivery/Transport';
+        $folder = 'tests/Fixtures/NativeDelivery/Transport';
         $findings = self::scan([
-            base_path($directory.'/Fetching.vue'),
-            base_path($directory.'/Header.ts'),
-            base_path($directory.'/Native.vue'),
+            base_path($folder.'/Fetching.vue'),
+            base_path($folder.'/Header.ts'),
+            base_path($folder.'/Native.vue'),
         ]);
 
         $locations = array_map(fn (string $finding) => explode("\t", $finding, 2)[0], explode("\n", $findings));
 
         $this->assertSame(
-            ["{$directory}/Fetching.vue:4", "{$directory}/Header.ts:3", "{$directory}/Header.ts:5"],
+            ["{$folder}/Fetching.vue:4", "{$folder}/Header.ts:3", "{$folder}/Header.ts:5"],
             $locations,
         );
     }

@@ -10,7 +10,8 @@ const props = reactive<Record<string, unknown>>({
     installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
 });
 
-vi.mock("@inertiajs/vue3", () => ({
+vi.mock("@inertiajs/vue3", async () => ({
+    useHttp: (await import("@shared/testing/inertiaForms")).standInHttp(),
     usePage: () => ({ props, component: "Home" }),
     router: { on: () => () => undefined },
     Head: defineComponent({

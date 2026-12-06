@@ -46,7 +46,7 @@ final class LocalCommandPage extends SetupStepPageLayout
      */
     public ClosureLazy|array $notes;
 
-    #[Resolver(AwaitedAttemptResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(AwaitedAttemptResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|ProjectExportAttemptData|null $awaitedAttempt;
 
     public function __construct(

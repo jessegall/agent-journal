@@ -15,7 +15,7 @@ use Illuminate\Container\Attributes\Scoped;
  * @extends PageDataResolver<SelectedTaskLogData|null>
  */
 #[Scoped]
-final class SelectedTaskLogResolver extends PageDataResolver
+final class FoundLogResolver extends PageDataResolver
 {
     public function __construct(private readonly TaskRequest $request) {}
 
@@ -25,13 +25,16 @@ final class SelectedTaskLogResolver extends PageDataResolver
             return null;
         }
 
-        $entry = TaskLogEntry::query()
-            ->ofTask($this->request->targetId())
-            ->whereKey($this->request->entryId())
-            ->first();
+        $taskId = $this->request->targetId();
+        $entryId = $this->request->entryId();
+        $entry = TaskLogEntry::query()->ofTask($taskId)->whereKey($entryId)->option();
+        $line = $entry->map(self::streamEntryOf(...))->getOrElse(null);
 
-        return SelectedTaskLogData::from([
-            'entry' => $entry instanceof TaskLogEntry ? TaskStreamEntryData::ofLine($entry->line) : null,
-        ]);
+        return SelectedTaskLogData::from(['entry' => $line]);
+    }
+
+    private static function streamEntryOf(TaskLogEntry $entry): TaskStreamEntryData
+    {
+        return TaskStreamEntryData::ofLine($entry->line);
     }
 }

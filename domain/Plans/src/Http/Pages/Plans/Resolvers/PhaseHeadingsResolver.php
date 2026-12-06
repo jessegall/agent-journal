@@ -19,7 +19,7 @@ use Inertia\ScrollMetadata;
  * @implements ScrollPages<PlanOutlineData>
  */
 #[Scoped]
-final class PlanHeadingsResolver extends PageDataResolver implements ScrollPages
+final class PhaseHeadingsResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly PlanRequest $request,
@@ -30,8 +30,10 @@ final class PlanHeadingsResolver extends PageDataResolver implements ScrollPages
     {
         $plan = $this->request->targetId();
         $current = Phase::resolveCurrentNumbersOf([$plan])[$plan] ?? null;
+        $after = $this->request->outlinePageRequest()->phasesAfter;
+        $headings = Phase::findHeadingsIn($plan, $after, PlanOutline::PHASES_PER_PAGE + 1);
 
-        return $this->outline->headingsOf($plan, $current, $this->request->outlinePageRequest()->phasesAfter);
+        return $this->outline->headingsOf($headings, $current, $after);
     }
 
     public function itemsField(): string
@@ -41,10 +43,8 @@ final class PlanHeadingsResolver extends PageDataResolver implements ScrollPages
 
     public function pagesAround(mixed $page): ScrollMetadata
     {
-        return new ScrollMetadata(
-            'phases_after',
-            nextPage: is_string($page->nextPhasesAfter) ? $page->nextPhasesAfter : null,
-            currentPage: $page->phasesAfter,
-        );
+        $nextPage = is_string($page->nextPhasesAfter) ? $page->nextPhasesAfter : null;
+
+        return new ScrollMetadata('phases_after', nextPage: $nextPage, currentPage: $page->phasesAfter);
     }
 }

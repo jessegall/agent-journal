@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Receipts;
 
 use App\Http\Receipts\WriteReceiptResolver;
+use App\Http\Responses\PrivateResponseHeaders;
 use Illuminate\Http\JsonResponse;
 
 final readonly class WriteReceiptController
@@ -13,6 +14,6 @@ final readonly class WriteReceiptController
     {
         $status = WriteReceiptResolver::forKey($key)->resolve();
 
-        return new JsonResponse($status, $status === null ? 204 : 200, ['Cache-Control' => 'no-store, private']);
+        return new JsonResponse($status, $status === null ? 204 : 200, ['Cache-Control' => PrivateResponseHeaders::NOT_STORED]);
     }
 }

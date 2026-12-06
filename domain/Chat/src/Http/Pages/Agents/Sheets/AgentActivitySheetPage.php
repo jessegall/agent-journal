@@ -24,7 +24,7 @@ final class AgentActivitySheetPage extends AgentSheetPageLayout
 {
     public const string ROUTE = 'agents.activity';
 
-    #[Resolver(AgentToolCallsResolver::class, live: [PageData::ToolCalls])]
+    #[Resolver(AgentToolCallsResolver::class, invalidatedBy: [PageData::ToolCalls])]
     public LiveProp|AgentToolCallsData $activity;
 
     /**

@@ -23,15 +23,15 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps<{
     logs: TaskLogsData | undefined;
     olderLogs?: TaskStreamPageData;
-    selectedLog?: SelectedTaskLogData | null;
+    foundLog?: SelectedTaskLogData | null;
 }>();
-const found = computed(() => props.selectedLog?.entry);
-
 const { logs, entries, open, revealWaiting, retry, failed, refused } = useTaskLogs(
     () => props.logs,
     () => props.olderLogs,
 );
 const scrollRequest = { onNetworkError: failed, onHttpException: refused };
+/** The search-opened line, shown only while this task's logs may be read. */
+const found = computed(() => (logs.status === "restricted" ? undefined : props.foundLog?.entry));
 
 onMounted(open);
 
@@ -53,7 +53,7 @@ function changeText(entry: TaskStreamEntryData): string {
         <p role="status" class="sr-only">
             {{ logs.waiting.length > 0 ? `${logs.waiting.length} new log entries` : "" }}
         </p>
-        <template v-if="props.selectedLog?.entry === null">
+        <template v-if="logs.status !== 'restricted' && props.foundLog?.entry === null">
             <p role="status" class="text-small text-text-3">That log line is no longer available.</p>
         </template>
         <template v-if="found">

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 const RefuseProposalPageController = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RefuseProposalPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 RefuseProposalPageController.url = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RefuseProposalPageController.url = (args: { proposal: string | number } | [propo
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 RefuseProposalPageController.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RefuseProposalPageController.post = (args: { proposal: string | number } | [prop
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 const RefuseProposalPageControllerForm = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RefuseProposalPageControllerForm = (args: { proposal: string | number } | 
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 RefuseProposalPageControllerForm.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

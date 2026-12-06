@@ -10,6 +10,11 @@ namespace App\Http\Responses;
  */
 final class PrivateResponseHeaders
 {
+    /**
+     * The Cache-Control of a journal read the browser must neither store nor share, such as a panel or a receipt.
+     */
+    public const string NOT_STORED = 'no-store, private';
+
     public const array HEADERS = [
         'Cache-Control' => 'no-store',
         'Referrer-Policy' => 'no-referrer',

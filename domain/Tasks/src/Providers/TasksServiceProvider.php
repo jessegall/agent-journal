@@ -72,14 +72,21 @@ final class TasksServiceProvider extends ServiceProvider
         $shellProps->add(TasksReadProps::class);
         $changes->register(TaskChanges::class);
 
-        $readGrant = ReadEntitlement::grant(TaskPolicy::class);
-
-        $summaries->register(Task::linkType(), TaskSummaries::class);
-        $this->declareReads($reads, $readGrant);
+        $this->registerRecordReads($reads, $summaries);
         $systemEntries->allowAccesses(BindTaskCheckResults::ENTRY, TaskPolicy::class, TaskPolicy::AUTHOR_ACCESSES);
         $homeSources->add(TasksHomeSource::class);
         $this->registerChildPages($children);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+    }
+
+    /**
+     * Who may read a task and how a task is summed up where it is linked.
+     */
+    private function registerRecordReads(ReadEntitlements $reads, RecordSummaryRegistryContract $summaries): void
+    {
+        $readGrant = ReadEntitlement::grant(TaskPolicy::class);
+        $summaries->register(Task::linkType(), TaskSummaries::class);
+        $this->declareReads($reads, $readGrant);
     }
 
     private function declareReads(ReadEntitlements $reads, ReadEntitlement $grant): void

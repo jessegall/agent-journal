@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 const DraftQuestionsController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ DraftQuestionsController.definition = {
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 DraftQuestionsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ DraftQuestionsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 DraftQuestionsController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ DraftQuestionsController.post = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 const DraftQuestionsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const DraftQuestionsControllerForm = (options?: RouteQueryOptions): RouteFormDef
 
 /**
 * @see \App\Http\Controllers\Drafts\DraftQuestionsController::__invoke
-* @see app/Http/Controllers/Drafts/DraftQuestionsController.php:15
+* @see Http/Controllers/Drafts/DraftQuestionsController.php:16
 * @route '/drafts/questions'
 */
 DraftQuestionsControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -28,7 +28,7 @@ final class RepositoryPage extends SetupStepPageLayout
 
     public string $commandChoice;
 
-    #[Resolver(GithubAccountResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(GithubAccountResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|RepositoryAccountData $githubAccount;
 
     #[Hidden, FromContainer(GithubAccountResolver::class)]

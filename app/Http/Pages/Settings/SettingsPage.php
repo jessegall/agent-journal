@@ -130,9 +130,9 @@ final class SettingsPage extends ListPageLayout
         public readonly bool $isSetupRequired,
         #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class)]
         public readonly ClosureLazy|array $groups,
-        #[DataCollectionOf(ServicesPageData::class), Resolver(ServiceReportsResolver::class, live: [PageData::Services])]
+        #[DataCollectionOf(ServicesPageData::class), Resolver(ServiceReportsResolver::class, invalidatedBy: [PageData::Services])]
         public readonly LiveProp|array|null $serviceReports,
-        #[Resolver(RequestLogResolver::class, live: [PageData::RequestLog])]
+        #[Resolver(RequestLogResolver::class, invalidatedBy: [PageData::RequestLog])]
         public readonly LiveProp|RequestLogPageData|null $requestLog,
         #[Resolver(RequestLogFiltersResolver::class)]
         public readonly ClosureLazy|RequestLogPageInput|null $requestLogFilters,

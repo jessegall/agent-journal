@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:15
+* @see Http/Controllers/Text/TextVersionController.php:15
 * @route '/text/version'
 */
 export const version = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ version.definition = {
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:15
+* @see Http/Controllers/Text/TextVersionController.php:15
 * @route '/text/version'
 */
 version.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ version.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:15
+* @see Http/Controllers/Text/TextVersionController.php:15
 * @route '/text/version'
 */
 version.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ version.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:15
+* @see Http/Controllers/Text/TextVersionController.php:15
 * @route '/text/version'
 */
 version.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ version.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:15
+* @see Http/Controllers/Text/TextVersionController.php:15
 * @route '/text/version'
 */
 const versionForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const versionForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:15
+* @see Http/Controllers/Text/TextVersionController.php:15
 * @route '/text/version'
 */
 versionForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ versionForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:15
+* @see Http/Controllers/Text/TextVersionController.php:15
 * @route '/text/version'
 */
 versionForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ version.form = versionForm
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 export const sections = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ sections.definition = {
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 sections.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ sections.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 sections.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ sections.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 sections.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ sections.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 const sectionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const sectionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 sectionsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ sectionsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Text\TextSectionsController::__invoke
-* @see app/Http/Controllers/Text/TextSectionsController.php:15
+* @see Http/Controllers/Text/TextSectionsController.php:15
 * @route '/text/sections'
 */
 sectionsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ sections.form = sectionsForm
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 export const read = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ read.definition = {
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 read.url = (options?: RouteQueryOptions) => {
@@ -187,7 +187,7 @@ read.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 read.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -197,7 +197,7 @@ read.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 read.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -207,7 +207,7 @@ read.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 const readForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -217,7 +217,7 @@ const readForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 readForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -227,7 +227,7 @@ readForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Text\ReadTextController::__invoke
-* @see app/Http/Controllers/Text/ReadTextController.php:17
+* @see Http/Controllers/Text/ReadTextController.php:17
 * @route '/text/read'
 */
 readForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

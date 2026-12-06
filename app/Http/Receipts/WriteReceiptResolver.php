@@ -7,8 +7,12 @@ namespace App\Http\Receipts;
 use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Models\ShellReceipt;
+use Illuminate\Container\Attributes\Scoped;
 
-/** @extends PageDataResolver<ReceiptStatus|null> */
+/**
+ * @extends PageDataResolver<ReceiptStatus|null>
+ */
+#[Scoped]
 final class WriteReceiptResolver extends PageDataResolver
 {
     private function __construct(private readonly string $key) {}

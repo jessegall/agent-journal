@@ -39,13 +39,11 @@ final class NotePage extends Data
         public readonly OnceProp|string $onceTitle,
         #[Resolver(NoteTitleResolver::class)]
         public readonly MergeProp|string $mergeTitle,
-        #[Resolver(NoteTitleResolver::class, deepMerge: true)]
-        public readonly MergeProp|string $deepMergeTitle,
         #[Resolver(NoteTitleResolver::class)]
         public readonly AlwaysProp|string $alwaysTitle,
         #[Resolver(NoteTitleResolver::class)]
         public readonly LiveProp|string $liveTitle,
-        #[Resolver(NoteTitleResolver::class, deepMerge: true)]
+        #[Resolver(NoteTitleResolver::class)]
         public readonly DeferProp|string $deferredMergeTitle,
         /** @var ScrollProp<array{lines: list<string>, next: string}>|array{lines: list<string>, next: string} */
         #[Resolver(NoteLinesResolver::class)]

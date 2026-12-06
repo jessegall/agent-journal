@@ -44,10 +44,10 @@ watch(request, async (requested) => {
     stage.value = "loading";
 
     try {
-        const answer = await readQuestions(requested.noun);
+        const read = await readQuestions(requested.noun);
 
         if (request.value !== requested) return;
-        questions.value = answer.questions;
+        questions.value = read.questions;
         stage.value = "asking";
     } catch {
         if (request.value === requested) stage.value = "failed";
@@ -97,10 +97,10 @@ async function makeDraft(): Promise<void> {
     document.querySelector<HTMLElement>('[role="dialog"]')?.focus();
 
     try {
-        const answer = await draftFrom(requested.noun, replies.value);
+        const drafted = await draftFrom(requested.noun, replies.value);
 
         if (request.value !== requested) return;
-        draft.value = answer;
+        draft.value = drafted;
         stage.value = "ready";
         await nextTick();
         document.querySelector<HTMLElement>("[data-open-draft]")?.focus();

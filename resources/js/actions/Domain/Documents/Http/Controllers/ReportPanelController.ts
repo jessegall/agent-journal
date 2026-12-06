@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
 * @route '/reports/{recordKey}/panel'
 */
 const ReportPanelController = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ReportPanelController.definition = {
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
 * @route '/reports/{recordKey}/panel'
 */
 ReportPanelController.url = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReportPanelController.url = (args: { recordKey: string | number } | [recordKey: 
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
 * @route '/reports/{recordKey}/panel'
 */
 ReportPanelController.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ ReportPanelController.get = (args: { recordKey: string | number } | [recordKey: 
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
 * @route '/reports/{recordKey}/panel'
 */
 ReportPanelController.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ ReportPanelController.head = (args: { recordKey: string | number } | [recordKey:
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
 * @route '/reports/{recordKey}/panel'
 */
 const ReportPanelControllerForm = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const ReportPanelControllerForm = (args: { recordKey: string | number } | [recor
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
 * @route '/reports/{recordKey}/panel'
 */
 ReportPanelControllerForm.get = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ ReportPanelControllerForm.get = (args: { recordKey: string | number } | [recordK
 
 /**
 * @see \Domain\Documents\Http\Controllers\ReportPanelController::__invoke
-* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:15
+* @see domain/Documents/src/Http/Controllers/ReportPanelController.php:16
 * @route '/reports/{recordKey}/panel'
 */
 ReportPanelControllerForm.head = (args: { recordKey: string | number } | [recordKey: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

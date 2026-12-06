@@ -1,4 +1,4 @@
-import { currentProjectHeaders } from "@/composables/useProject";
+import { currentProjectHeaders } from "@shared/projectHeaders";
 import { useHttp } from "@inertiajs/vue3";
 import { onPurge, protectedViewGeneration } from "@shared/protectedView";
 import { onScopeDispose, ref, shallowRef, watch } from "vue";
@@ -24,11 +24,11 @@ export function usePanelRecord<T>(address: (record: string) => string, recordKey
         failed.value = false;
 
         try {
-            const answer = await reading.get(address(key), { headers: currentProjectHeaders() });
+            const record = await reading.get(address(key), { headers: currentProjectHeaders() });
 
             if (isCurrent()) {
-                shown.value = answer ?? null;
-                failed.value = answer === undefined;
+                shown.value = record ?? null;
+                failed.value = record === undefined;
             }
         } catch {
             if (isCurrent()) failed.value = true;

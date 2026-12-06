@@ -7,17 +7,14 @@ namespace App\Support\Resolver;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A record resolver that resolves the one record and answers
- * whether a record with that key is among what it resolves.
+ * A record resolver that resolves the one record.
  *
  * @template-covariant T of Model
  *
- * @extends Resolver<T>
+ * @extends RecordsResolver<T>
  */
-interface RecordResolver extends Resolver
+interface RecordResolver extends RecordsResolver
 {
-    public function holds(string $id): bool;
-
     /**
      * @return T
      */

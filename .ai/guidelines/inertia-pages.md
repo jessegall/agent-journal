@@ -29,7 +29,7 @@ node_modules, and this project's rule for pages.
 - Use `router.visit` when code navigates to a journal page and `router.reload({ only })` when it refreshes props.
   Keep location and history writes in the framework. Page code may read the current address.
 - Declare live data as a `LiveProp|T` page property with
-  `#[Resolver(Reader::class, live: LiveEvents::PAGE_CHANGES)]`. Choose the event group that changes the value.
+  `#[Resolver(Reader::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]`. Choose the event group that changes the value.
 - Configure Echo once with `configureEcho` when using Laravel's Vue Echo package and pass the built-in
   `echo()` transport to `createInertiaApp({ live: echo() })`. When the bootstrap already owns an Echo instance,
   give that instance to Inertia's Echo adapter. Inertia manages subscriptions and refreshes the affected props.

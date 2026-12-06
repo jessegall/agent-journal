@@ -41,7 +41,7 @@ final class IntegrationsPage extends ListPageLayout
      * @param  DeferProp|ScrollProp<RepositoryPageData>|RepositoryPageData  $repositories
      */
     public function __construct(
-        #[Resolver(GithubResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(GithubResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|GithubConnectionData|null $github,
         #[Resolver(RepositoriesResolver::class)]
         public readonly DeferProp|ScrollProp|RepositoryPageData $repositories,

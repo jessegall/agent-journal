@@ -30,27 +30,41 @@ trait ReadsOutlinePages
                 'integer',
                 'min:1',
             ],
-            $this->phaseCursorName() => [
-                'nullable',
-                'integer',
-                'min:0',
-            ],
             'revision' => [
                 'nullable',
                 'integer',
                 'min:0',
             ],
+            ...$this->phaseCursorRules(),
         ];
+    }
+
+    /**
+     * The rule of the asked phase's task cursor; with no phase asked for there is no cursor to read.
+     *
+     * @return array<string, list<string>>
+     */
+    private function phaseCursorRules(): array
+    {
+        $phase = $this->outlinePhase();
+
+        if ($phase === null) {
+            return [];
+        }
+
+        $cursor = OutlinePageRequest::phaseCursor($phase);
+
+        return [$cursor => ['nullable', 'integer', 'min:0']];
     }
 
     public function outlinePageRequest(): OutlinePageRequest
     {
-        return new OutlinePageRequest(
-            phasesAfter: $this->integer('phases_after'),
-            phase: $this->outlinePhase(),
-            tasksAfter: $this->integer($this->phaseCursorName()),
-            revision: $this->integer('revision'),
-        );
+        $phase = $this->outlinePhase();
+        $phasesAfter = $this->integer('phases_after');
+        $tasksAfter = $this->tasksAfter($phase);
+        $revision = $this->integer('revision');
+
+        return new OutlinePageRequest($phasesAfter, $phase, $tasksAfter, $revision);
     }
 
     protected function outlinePhase(): int|null
@@ -58,8 +72,17 @@ trait ReadsOutlinePages
         return $this->optionalInteger('phase');
     }
 
-    private function phaseCursorName(): string
+    /**
+     * Where the phase's task page continues; with no phase asked for, its tasks start at the first.
+     */
+    private function tasksAfter(int|null $phase): int
     {
-        return OutlinePageRequest::phaseCursor($this->outlinePhase() ?? 0);
+        if ($phase === null) {
+            return 0;
+        }
+
+        $cursor = OutlinePageRequest::phaseCursor($phase);
+
+        return $this->integer($cursor);
     }
 }

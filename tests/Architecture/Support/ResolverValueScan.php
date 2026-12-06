@@ -40,7 +40,7 @@ final readonly class ResolverValueScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-values-2';
+        return 'resolver-values-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -49,7 +49,9 @@ final readonly class ResolverValueScan implements FileScan
         $results = [];
 
         foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
-            if (str_ends_with((string) $class->extends?->getLast(), 'Resolver')) {
+            $isResolver = str_ends_with((string) $class->extends?->getLast(), 'Resolver');
+
+            if ($isResolver && ! self::isAttribute($class)) {
                 $results = [...$results, ...self::wrapsIn($class)];
             }
 
@@ -69,6 +71,23 @@ final readonly class ResolverValueScan implements FileScan
         }
 
         return $results;
+    }
+
+    /**
+     * Whether the class is an attribute, such as the #[Resolver] attribute itself, which is the one place that wraps a
+     * resolver's value.
+     */
+    private static function isAttribute(Class_ $class): bool
+    {
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->getLast() === 'Attribute') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

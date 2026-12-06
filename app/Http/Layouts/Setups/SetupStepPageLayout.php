@@ -25,7 +25,7 @@ use Spatie\LaravelData\Optional;
  */
 abstract class SetupStepPageLayout extends PageObject
 {
-    #[Resolver(SetupCursorResolver::class, live: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(SetupCursorResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
     public LiveProp|SetupCursorData $cursor;
 
     #[Hidden, FromContainer(LivePageProps::class)]

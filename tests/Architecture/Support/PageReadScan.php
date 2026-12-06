@@ -29,11 +29,11 @@ final readonly class PageReadScan implements FileScan
 
         return array_values(array_map(
             fn (MethodCall $call) => $call->getStartLine(),
-            array_filter($calls, self::isLegacyPageCall(...)),
+            array_filter($calls, self::isHeaderOrRefusalRead(...)),
         ));
     }
 
-    private static function isLegacyPageCall(MethodCall $call): bool
+    private static function isHeaderOrRefusalRead(MethodCall $call): bool
     {
         if (! $call->name instanceof Identifier || $call->isFirstClassCallable()) {
             return false;

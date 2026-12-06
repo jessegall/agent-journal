@@ -13,6 +13,7 @@ use Domain\Plans\Models\PhaseTask;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskSummary;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -31,9 +32,13 @@ final readonly class PlanOutline
         private TaskWaitRepository $waits,
     ) {}
 
-    public function headingsOf(string $planId, int|null $currentPhase, int $after): PlanOutlineData
+    /**
+     * One page of phase headings from the headings read after the page's start, one more than a page to know of a next.
+     *
+     * @param  EloquentCollection<int, Phase>  $headings
+     */
+    public function headingsOf(EloquentCollection $headings, int|null $currentPhase, int $after): PlanOutlineData
     {
-        $headings = Phase::findHeadingsIn($planId, $after, self::PHASES_PER_PAGE + 1);
         $shown = $headings->take(self::PHASES_PER_PAGE);
 
         $phaseHeadings = $shown->map(fn (Phase $phase) => PhaseHeadingData::ofPhase($phase, $currentPhase));

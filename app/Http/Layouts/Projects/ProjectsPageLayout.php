@@ -68,17 +68,17 @@ abstract class ProjectsPageLayout extends ListPageLayout
      * @param  list<HostMachineFolderResource>  $machineFolders
      */
     public function __construct(
-        #[DataCollectionOf(ProjectData::class), Resolver(ProjectsResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectData::class), Resolver(ProjectsResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|array $projects,
-        #[DataCollectionOf(ProjectExportListItemData::class), Resolver(ProjectExportItemsResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[DataCollectionOf(ProjectExportListItemData::class), Resolver(ProjectExportItemsResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|array $exportItems,
-        #[Resolver(ProjectExportRefusalResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(ProjectExportRefusalResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|string|null $exportRefusal,
-        #[Resolver(ProjectExportAttemptResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(ProjectExportAttemptResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|ProjectExportAttemptData|null $exportAttempt,
-        #[Resolver(GithubAccountResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(GithubAccountResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|RepositoryAccountData $githubAccount,
-        #[DataCollectionOf(HostMachineFolderResource::class), Resolver(MachineFoldersResolver::class, live: LiveEvents::PAGE_CHANGES)]
+        #[DataCollectionOf(HostMachineFolderResource::class), Resolver(MachineFoldersResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
         public readonly LiveProp|array $machineFolders,
     ) {}
 

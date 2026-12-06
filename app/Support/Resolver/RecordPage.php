@@ -6,6 +6,7 @@ namespace App\Support\Resolver;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
@@ -22,6 +23,16 @@ final readonly class RecordPage
         public int $size = self::SIZE,
         public string $name = 'page',
     ) {}
+
+    /**
+     * The page the request asks for under the page value's name.
+     */
+    public static function fromRequest(Request $request): self
+    {
+        $number = $request->integer('page', 1);
+
+        return new self($number);
+    }
 
     /**
      * The page of the query's records, never past its last page.

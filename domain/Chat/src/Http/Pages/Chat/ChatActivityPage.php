@@ -23,7 +23,7 @@ final class ChatActivityPage extends ChatChildPageLayout
 {
     public const string ROUTE = 'chat.agent-activity';
 
-    #[Resolver(AgentToolCallsResolver::class, live: [PageData::ToolCalls])]
+    #[Resolver(AgentToolCallsResolver::class, invalidatedBy: [PageData::ToolCalls])]
     public LiveProp|AgentToolCallsData $activity;
 
     /**

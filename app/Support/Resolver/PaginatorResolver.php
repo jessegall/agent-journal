@@ -8,17 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * A record resolver that resolves one page of the records and answers
- * whether a record with that key is among what it resolves.
+ * A record resolver that resolves one page of the records.
  *
  * @template T of Model
  *
- * @extends Resolver<LengthAwarePaginator<int, T>>
+ * @extends RecordsResolver<LengthAwarePaginator<int, T>>
  */
-interface PaginationResolver extends Resolver
+interface PaginatorResolver extends RecordsResolver
 {
-    public function holds(string $id): bool;
-
     /**
      * @return LengthAwarePaginator<int, T>
      */

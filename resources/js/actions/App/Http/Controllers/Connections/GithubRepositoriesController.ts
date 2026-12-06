@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 const GithubRepositoriesController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ GithubRepositoriesController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 GithubRepositoriesController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ GithubRepositoriesController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 GithubRepositoriesController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ GithubRepositoriesController.get = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 GithubRepositoriesController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ GithubRepositoriesController.head = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 const GithubRepositoriesControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const GithubRepositoriesControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 GithubRepositoriesControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ GithubRepositoriesControllerForm.get = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 GithubRepositoriesControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

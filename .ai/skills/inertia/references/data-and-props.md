@@ -57,7 +57,7 @@ Declare a live value with its resolver on the page object. Choose the `LiveEvent
 property, as in `domain/Chat/src/Http/Pages/Chat/ChatPage.php`:
 
 ```php
-#[Resolver(ChatWindowResolver::class, live: LiveEvents::AGENT_ACTIVITY)]
+#[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
 public readonly LiveProp|ChatWindowData $chat,
 ```
 

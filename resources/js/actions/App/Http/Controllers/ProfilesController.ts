@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProfilesController::index
-* @see app/Http/Controllers/ProfilesController.php:16
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\ProfilesController::index
-* @see app/Http/Controllers/ProfilesController.php:16
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ProfilesController::index
-* @see app/Http/Controllers/ProfilesController.php:16
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\ProfilesController::index
-* @see app/Http/Controllers/ProfilesController.php:16
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\ProfilesController::index
-* @see app/Http/Controllers/ProfilesController.php:16
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\ProfilesController::index
-* @see app/Http/Controllers/ProfilesController.php:16
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\ProfilesController::index
-* @see app/Http/Controllers/ProfilesController.php:16
+* @see Http/Controllers/ProfilesController.php:16
 * @route '/accounts/profiles'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\ProfilesController::profile
-* @see app/Http/Controllers/ProfilesController.php:21
+* @see Http/Controllers/ProfilesController.php:21
 * @route '/accounts/profiles/{profile}'
 */
 export const profile = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ profile.definition = {
 
 /**
 * @see \App\Http\Controllers\ProfilesController::profile
-* @see app/Http/Controllers/ProfilesController.php:21
+* @see Http/Controllers/ProfilesController.php:21
 * @route '/accounts/profiles/{profile}'
 */
 profile.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ profile.url = (args: { profile: string | number } | [profile: string | number ] 
 
 /**
 * @see \App\Http\Controllers\ProfilesController::profile
-* @see app/Http/Controllers/ProfilesController.php:21
+* @see Http/Controllers/ProfilesController.php:21
 * @route '/accounts/profiles/{profile}'
 */
 profile.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ profile.get = (args: { profile: string | number } | [profile: string | number ] 
 
 /**
 * @see \App\Http\Controllers\ProfilesController::profile
-* @see app/Http/Controllers/ProfilesController.php:21
+* @see Http/Controllers/ProfilesController.php:21
 * @route '/accounts/profiles/{profile}'
 */
 profile.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ profile.head = (args: { profile: string | number } | [profile: string | number ]
 
 /**
 * @see \App\Http\Controllers\ProfilesController::profile
-* @see app/Http/Controllers/ProfilesController.php:21
+* @see Http/Controllers/ProfilesController.php:21
 * @route '/accounts/profiles/{profile}'
 */
 const profileForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const profileForm = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \App\Http\Controllers\ProfilesController::profile
-* @see app/Http/Controllers/ProfilesController.php:21
+* @see Http/Controllers/ProfilesController.php:21
 * @route '/accounts/profiles/{profile}'
 */
 profileForm.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ profileForm.get = (args: { profile: string | number } | [profile: string | numbe
 
 /**
 * @see \App\Http\Controllers\ProfilesController::profile
-* @see app/Http/Controllers/ProfilesController.php:21
+* @see Http/Controllers/ProfilesController.php:21
 * @route '/accounts/profiles/{profile}'
 */
 profileForm.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

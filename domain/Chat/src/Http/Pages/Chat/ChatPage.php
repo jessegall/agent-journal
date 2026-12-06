@@ -45,9 +45,9 @@ class ChatPage extends PageObject implements ChildPageProvider
     }
 
     public function __construct(
-        #[Resolver(ChatWindowResolver::class, live: LiveEvents::AGENT_ACTIVITY)]
+        #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[Resolver(ChatSubagentsResolver::class, live: LiveEvents::AGENT_ACTIVITY)]
+        #[Resolver(ChatSubagentsResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
         public readonly LiveProp|SubagentsData $subagents,
     ) {}
 
