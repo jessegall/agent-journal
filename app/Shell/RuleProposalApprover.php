@@ -9,6 +9,8 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Results\ResultFrames;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
+use App\Resolvers\Processes\ReaderProofResolver;
+use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
@@ -42,6 +44,10 @@ final readonly class RuleProposalApprover
         private AgentTextRenderer $texts,
         #[Resolver]
         private RuleRevisionResolver $ruleRevisionResolver,
+        #[Resolver]
+        private ReaderProofResolver $readerProofResolver,
+        #[Resolver]
+        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
     ) {}
 
     /**
@@ -104,14 +110,12 @@ final readonly class RuleProposalApprover
             throw ApprovalRefused::proofMissing($rule->id);
         }
 
-        $proof = ReaderProof::query()
-            ->whereKey($readers[0]->proofId)
-            ->ofReaderRevision($readers[0]->readerRevisionId)
-            ->first();
-
-        if ($proof === null || ! $this->provesSameDeclaration($proof, $declaration)) {
-            throw ApprovalRefused::proofMismatch($readers[0]->proofId);
-        }
+        $found = $this->readerProofResolver->ofReaderRevisionWithId($readers[0]->readerRevisionId, $readers[0]->proofId)
+            ->optional()
+            ->resolve();
+        $matching = $found->filter(fn (ReaderProof $candidate) => $this->provesSameDeclaration($candidate, $declaration));
+        $mismatch = ApprovalRefused::proofMismatch($readers[0]->proofId);
+        $proof = $matching->getOrThrow($mismatch);
 
         $covered = array_map(fn (ProvenBranch $branch) => $branch->status, $proof->proven_branches->items());
         $admitted = array_map(fn (ExitBranch $branch) => $branch->status, $rule->contracts[0]->exits->branches);
@@ -131,7 +135,7 @@ final readonly class RuleProposalApprover
             return true;
         }
 
-        $proven = RuleProposalRevision::query()->whereKey($proof->rule_proposal_revision_id)->sole();
+        $proven = $this->ruleProposalRevisionResolver->oneById($proof->rule_proposal_revision_id)->resolve();
 
         return $proven->payload->digest() === $declaration->payload->digest();
     }

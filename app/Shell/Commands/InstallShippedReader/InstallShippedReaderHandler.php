@@ -6,6 +6,7 @@ namespace App\Shell\Commands\InstallShippedReader;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -19,8 +20,8 @@ use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShippedReaderUnmatched;
-use App\Shell\Models\RuleProposal;
 use App\Shell\ShellRuleRegistry;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -30,7 +31,12 @@ use Generator;
 #[AtomicChildren('An installed reader includes its approved proof samples.')]
 final readonly class InstallShippedReaderHandler implements CommandHandler
 {
-    public function __construct(private ActiveRules $rules, private ShellRuleRegistry $coreRules) {}
+    public function __construct(
+        private ActiveRules $rules,
+        private ShellRuleRegistry $coreRules,
+        #[Resolver]
+        private RuleProposalResolver $ruleProposalResolver,
+    ) {}
 
     /**
      * @return Generator<int, OpenShellRequestCommand|ProposeShellRuleCommand|RecordShippedSampleCommand|ProposeReaderCommand|ProveReaderCommand|ApproveRuleProposalCommand, mixed, bool>
@@ -76,7 +82,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 
         $readerId = yield new ProposeReaderCommand($requestId, 1, $reader->reader);
         $proofId = yield new ProveReaderCommand($requestId, $readerId, $runs);
-        $proposal = RuleProposal::query()->ofShellRequest($requestId)->sole();
+        $proposal = $this->ruleProposalResolver->ofShellRequest($requestId)->one()->resolve();
 
         if ($proposal->status !== ProposalStatus::Approved) {
             $approvedReader = ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $proofId]);

@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Shell\Commands\RestoreShellRule;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Shell\RuleProposalRevisionResolver;
+use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ClassificationRule;
-use App\Shell\Models\RuleProposalRevision;
-use App\Shell\Models\RuleRevision;
 use App\Shell\ShellRuleProposalService;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Proposes the declaration an earlier approved revision was approved from, with its examples, so the owner reviews and
@@ -20,7 +21,13 @@ use App\Shell\ShellRuleProposalService;
  */
 final readonly class RestoreShellRuleHandler implements CommandHandler
 {
-    public function __construct(private ShellRuleProposalService $proposals) {}
+    public function __construct(
+        private ShellRuleProposalService $proposals,
+        #[Resolver]
+        private RuleRevisionResolver $ruleRevisionResolver,
+        #[Resolver]
+        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
+    ) {}
 
     /**
      * @throws ClassificationRuleRefused
@@ -50,13 +57,8 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
     private function proposalForRevision(ClassificationRule $rule, int $revision): ProposedRule
     {
-        $earlier = RuleRevision::query()
-            ->inProject($rule->project_id)
-            ->ofRule($rule->scope, $rule->rule_id)
-            ->withRevision($revision)
-            ->sole();
-
-        $declaration = RuleProposalRevision::query()->whereKey($earlier->rule_proposal_revision_id)->sole();
+        $earlier = $this->ruleRevisionResolver->revisionOfRule($rule, $revision)->one()->resolve();
+        $declaration = $this->ruleProposalRevisionResolver->oneById($earlier->rule_proposal_revision_id)->resolve();
         $evidence = "Restore of approved revision {$earlier->revision}: {$declaration->evidence}";
 
         return new ProposedRule($declaration->payload, $evidence, $declaration->examples->items());

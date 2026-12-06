@@ -7,15 +7,16 @@ namespace App\Shell\Commands\SaveShellRule;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
+use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
-use App\Shell\Models\RuleRevision;
 use App\Shell\ProposalChecks;
 use App\Shell\ShellRuleProposalService;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 #[AtomicChildren('Saving the rule includes its approval.')]
@@ -25,6 +26,8 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         private ProposalChecks $checks,
         private SelectedProject $projects,
         private ShellRuleProposalService $proposals,
+        #[Resolver]
+        private RuleRevisionResolver $ruleRevisionResolver,
     ) {}
 
     /**
@@ -48,7 +51,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         if ($proposal->status === ProposalStatus::Approved) {
             $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
 
-            $approved = RuleRevision::query()->ofRuleProposalRevision($declaration->id)->sole();
+            $approved = $this->ruleRevisionResolver->ofProposalRevision($declaration->id)->one()->resolve();
 
             return ApprovalReceipt::of($approved);
         }

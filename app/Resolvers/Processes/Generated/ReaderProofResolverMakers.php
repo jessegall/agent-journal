@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes\Generated;
+
+use App\Processes\Models\ReaderProof;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Processes\ReaderProofResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ReaderProofResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ReaderProofRecordResult ReaderProofResolver<ReaderProof>&RecordResolver<ReaderProof>
+ * @phpstan-type ReaderProofOptionResult ReaderProofResolver<Option<ReaderProof>>&OptionResolver<ReaderProof>
+ * @phpstan-type ReaderProofCollectionResult ReaderProofResolver<Collection<int, ReaderProof>>&CollectionResolver<ReaderProof>
+ * @phpstan-type ReaderProofPaginatorResult ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>>&PaginatorResolver<ReaderProof>
+ */
+trait ReaderProofResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ReaderProof, ReaderProofRecordResult, ReaderProofOptionResult, ReaderProofCollectionResult, ReaderProofPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>
+     */
+    public static function oneById(string $id): ReaderProofResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>
+     */
+    public static function optionalById(string $id): ReaderProofResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>
+     */
+    public static function manyById(string ...$ids): ReaderProofResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ReaderProofResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ReaderProof>): mixed) | RecordScope<ReaderProof>  $scope
+     * @return ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ReaderProofResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ReaderProof>): mixed) | RecordScope<ReaderProof>  $scope
+     * @return ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ReaderProofResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ReaderProof>): mixed) | RecordScope<ReaderProof>  $scope
+     * @return ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ReaderProofResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ReaderProof>): mixed) | RecordScope<ReaderProof>  $scope
+     * @return ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ReaderProofResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ReaderProof records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ReaderProof>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ReaderProof>
+     */
+    public static function modelClass(): string
+    {
+        return ReaderProof::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ReaderProof::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ReaderProof::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ReaderProof>): ReaderProof  $read
+     * @return ReaderProofResolver<ReaderProof>&RecordResolver<ReaderProof>
+     */
+    protected static function makeRecord(Closure $read): ReaderProofResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ReaderProofResolver<ReaderProof>
+             *
+             * @implements RecordResolver<ReaderProof>
+             */
+            class($read) extends ReaderProofResolver implements RecordResolver
+            {
+                final public function resolve(): ReaderProof
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ReaderProof>): Option<ReaderProof>  $read
+     * @return ReaderProofResolver<Option<ReaderProof>>&OptionResolver<ReaderProof>
+     */
+    protected static function makeOption(Closure $read): ReaderProofResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ReaderProofResolver<Option<ReaderProof>>
+             *
+             * @implements OptionResolver<ReaderProof>
+             */
+            class($read) extends ReaderProofResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ReaderProof>): Collection<int, ReaderProof>  $read
+     * @return ReaderProofResolver<Collection<int, ReaderProof>>&CollectionResolver<ReaderProof>
+     */
+    protected static function makeCollection(Closure $read): ReaderProofResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ReaderProofResolver<Collection<int, ReaderProof>>
+             *
+             * @implements CollectionResolver<ReaderProof>
+             */
+            class($read) extends ReaderProofResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ReaderProof>): LengthAwarePaginator<int, ReaderProof>  $read
+     * @return ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>>&PaginatorResolver<ReaderProof>
+     */
+    protected static function makePaginator(Closure $read): ReaderProofResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>>
+             *
+             * @implements PaginatorResolver<ReaderProof>
+             */
+            class($read) extends ReaderProofResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ReaderProof::query());
+    }
+}

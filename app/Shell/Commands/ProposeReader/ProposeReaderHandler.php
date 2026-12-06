@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ProcessAdministration;
 use App\Records\Enums\RecordRole;
+use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use App\Shell\Exceptions\ReaderProposalRefused;
@@ -26,6 +27,8 @@ final readonly class ProposeReaderHandler implements CommandHandler
         private ProcessAdministration $administration,
         #[Resolver(lock: true)]
         private ShellRequestResolver $shellRequestResolver,
+        #[Resolver]
+        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
     ) {}
 
     /**
@@ -64,11 +67,8 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
     private function declarationWithContract(ShellRequest $request, int $revision): RuleProposalRevision
     {
-        $declaration = RuleProposalRevision::query()->replying($request, $revision)->first();
-
-        if ($declaration === null) {
-            throw ReaderProposalRefused::declarationMissing($request->id, $revision);
-        }
+        $missing = ReaderProposalRefused::declarationMissing($request->id, $revision);
+        $declaration = $this->ruleProposalRevisionResolver->replying($request, $revision)->refusing($missing)->one()->resolve();
 
         $contracts = $declaration->payload->contracts;
 

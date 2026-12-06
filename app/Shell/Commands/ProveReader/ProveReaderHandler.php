@@ -9,6 +9,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
+use App\Resolvers\Processes\ReaderRevisionResolver;
+use App\Resolvers\Shell\RuleProposalResolver;
+use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
@@ -19,7 +22,6 @@ use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ClassificationRule;
-use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
@@ -38,6 +40,12 @@ final readonly class ProveReaderHandler implements CommandHandler
         private ActiveRules $rules,
         #[Resolver(lock: true)]
         private ShellRequestResolver $shellRequestResolver,
+        #[Resolver(lock: true)]
+        private RuleProposalResolver $ruleProposalResolver,
+        #[Resolver]
+        private ReaderRevisionResolver $readerRevisionResolver,
+        #[Resolver]
+        private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
     ) {}
 
     /**
@@ -88,7 +96,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         ReaderProof $proof,
         ShellRule $rule,
     ): ApproveProvenReaderCommand {
-        $proposal = RuleProposal::locked()->ofShellRequest($request->id)->sole();
+        $proposal = $this->ruleProposalResolver->ofShellRequest($request->id)->one()->resolve();
         $proposal->loadMissing('project');
         $inForce = ClassificationRule::create($proposal->project, $rule)->active_revision;
 
@@ -108,18 +116,17 @@ final readonly class ProveReaderHandler implements CommandHandler
             throw ReaderProofFailed::notAwaiting($request->next_step->command);
         }
 
-        return ReaderRevision::query()
-            ->whereKey($readerId)
-            ->ofShellRequest($request->id)
-            ->sole();
+        return $this->readerRevisionResolver->ofShellRequestWithId($request->id, $readerId)->one()->resolve();
     }
 
     private function declarationForProof(ShellRequest $request, ReaderRevision $reader): RuleProposalRevision
     {
-        $declaration = RuleProposalRevision::query()->replying($request, $reader->declaration_revision)->first();
+        $noContract = ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);
+        $replying = $this->ruleProposalRevisionResolver->replying($request, $reader->declaration_revision);
+        $declaration = $replying->refusing($noContract)->one()->resolve();
 
-        if ($declaration === null || $declaration->payload->contracts === []) {
-            throw ReaderProposalRefused::noContract($request->id, $reader->declaration_revision);
+        if ($declaration->payload->contracts === []) {
+            throw $noContract;
         }
 
         return $declaration;

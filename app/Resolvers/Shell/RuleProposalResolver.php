@@ -31,6 +31,8 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<RuleProposal>
  *
  * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> requestedBy(Project $project, ActorReference $author, string $requestId)
+ * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> ofShellRequest(string $requestId)
+ * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> ofShellRequestUpTo(string $requestId, int $limit)
  */
 class RuleProposalResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -47,5 +49,25 @@ class RuleProposalResolver extends ModelResolver implements ResolvesRecordsContr
     protected static function scopeRequestedBy(Project $project, ActorReference $author, string $requestId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->requestedBy($author, $requestId));
+    }
+
+    /**
+     * The request's rule proposal.
+     *
+     * @return ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>>
+     */
+    protected static function scopeOfShellRequest(string $requestId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId));
+    }
+
+    /**
+     * The request's rule proposals, at most the limit.
+     *
+     * @return ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>>
+     */
+    protected static function scopeOfShellRequestUpTo(string $requestId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->limit($limit));
     }
 }

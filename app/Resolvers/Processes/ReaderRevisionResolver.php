@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes;
+
+use App\Processes\Models\ReaderRevision;
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Processes\Generated\ReaderRevisionResolverMakers;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ReaderRevision records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in ReaderRevisionResolverMakers, which make:resolver rewrites.
+ *
+ * @template T = mixed
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<ReaderRevision>
+ *
+ * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> ofShellRequest(string $requestId, int $limit)
+ * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> ofShellRequestWithId(string $requestId, string $readerId)
+ */
+class ReaderRevisionResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use ReaderRevisionResolverMakers<T>
+     */
+    use ReaderRevisionResolverMakers;
+
+    /**
+     * The request's reader revisions, at most the limit.
+     *
+     * @return ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>>
+     */
+    protected static function scopeOfShellRequest(string $requestId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->limit($limit));
+    }
+
+    /**
+     * The request's reader revision with this id.
+     *
+     * @return ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>>
+     */
+    protected static function scopeOfShellRequestWithId(string $requestId, string $readerId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofShellRequest($requestId)->whereKey($readerId));
+    }
+}

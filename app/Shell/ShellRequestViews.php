@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Processes\Models\ReaderRevision;
+use App\Resolvers\Processes\ReaderRevisionResolver;
+use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ShellRequestShown;
 use App\Shell\Models\RuleProposal;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * A held command request of the current project as a call and a tool show it: its line, state, steps and next
@@ -15,13 +18,22 @@ use App\Shell\Models\RuleProposal;
  */
 final readonly class ShellRequestViews
 {
+    public function __construct(
+        #[Resolver]
+        private ShellRequestResolver $shellRequestResolver,
+        #[Resolver]
+        private RuleProposalResolver $ruleProposalResolver,
+        #[Resolver]
+        private ReaderRevisionResolver $readerRevisionResolver,
+    ) {}
+
     public function show(string $requestId): ShellRequestShown
     {
-        $request = ShellRequestResolver::oneById($requestId)->resolve();
+        $request = $this->shellRequestResolver->oneById($requestId)->resolve();
 
         $next = $request->nextStep;
-        $proposals = RuleProposal::query()->ofShellRequest($request->id)->limit(50)->get();
-        $readers = ReaderRevision::query()->ofShellRequest($request->id)->limit(50)->get();
+        $proposals = $this->ruleProposalResolver->ofShellRequestUpTo($request->id, 50)->many()->resolve();
+        $readers = $this->readerRevisionResolver->ofShellRequest($request->id, 50)->many()->resolve();
 
         return ShellRequestShown::from([
             'requestId' => $request->id,
