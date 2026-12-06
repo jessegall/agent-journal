@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ProcessOutput;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Processes\Generated\ProcessOutputResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -26,13 +26,13 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ProcessOutput>
+ * @implements SubjectResolver<ProcessOutput>
  *
  * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> ofRun(string $runId)
  * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> newestOfActor(string $actorId)
  * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> byNumber(int $number)
  */
-class ProcessOutputResolver extends ModelResolver implements ResolvesRecordsContract
+class ProcessOutputResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProcessOutputResolverMakers<T>

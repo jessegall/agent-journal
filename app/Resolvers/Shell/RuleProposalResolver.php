@@ -6,15 +6,15 @@ namespace App\Resolvers\Shell;
 
 use App\Actors\ActorReference;
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Shell\Generated\RuleProposalResolverMakers;
 use App\Shell\Models\RuleProposal;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,13 +28,13 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<RuleProposal>
+ * @implements SubjectResolver<RuleProposal>
  *
  * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> requestedBy(Project $project, ActorReference $author, string $requestId)
  * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> ofShellRequest(string $requestId)
  * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> ofShellRequestUpTo(string $requestId, int $limit)
  */
-class RuleProposalResolver extends ModelResolver implements ResolvesRecordsContract
+class RuleProposalResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use RuleProposalResolverMakers<T>

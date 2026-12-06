@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sessions;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Sessions\Generated\SessionTurnResolverMakers;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<SessionTurn>
+ * @implements SubjectResolver<SessionTurn>
  *
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> ofSessions(list<string> $ids, int $limit)
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> reservation(string $turnId)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> ofRequestIn(string $requestId, string $sessionId)
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> liveOf(string $sessionId)
  */
-class SessionTurnResolver extends ModelResolver implements ResolvesRecordsContract
+class SessionTurnResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SessionTurnResolverMakers<T>

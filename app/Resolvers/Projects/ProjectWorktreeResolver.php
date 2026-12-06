@@ -6,14 +6,14 @@ namespace App\Resolvers\Projects;
 
 use App\Agents\Models\Agent;
 use App\Projects\Models\ProjectWorktree;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Projects\Generated\ProjectWorktreeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -27,13 +27,13 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ProjectWorktree>
+ * @implements SubjectResolver<ProjectWorktree>
  *
  * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> all(string $id)
  * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> ofAgentIn(string $projectId, string $agentId)
  * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> removal(string $treeId, string $operationId)
  */
-class ProjectWorktreeResolver extends ModelResolver implements ResolvesRecordsContract
+class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProjectWorktreeResolverMakers<T>

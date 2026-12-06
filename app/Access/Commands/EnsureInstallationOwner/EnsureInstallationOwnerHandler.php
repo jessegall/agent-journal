@@ -10,6 +10,8 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Attributes\AtomicChildren;
+use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use Illuminate\Contracts\Hashing\Hasher;
 
@@ -20,15 +22,20 @@ use Illuminate\Contracts\Hashing\Hasher;
 #[AtomicChildren('The owner account includes its default inbox.')]
 final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
 {
-    public function __construct(private Hasher $hasher) {}
+    public function __construct(
+        private Hasher $hasher,
+        #[Resolver]
+        private UserResolver $userResolver,
+    ) {}
 
     /**
      * @return Generator<int, ProvisionActorInboxCommand, null, InstallationOwnerResult>
      */
     public function handle(EnsureInstallationOwnerCommand $command): Generator
     {
-        $owner = User::createForInstallation($command->name, $command->email, $command->password);
-        $wasCreated = $owner->wasRecentlyCreated;
+        $created = User::createForInstallation($command->name, $command->email, $command->password);
+        $owner = $created->getOrCall(fn (): User => $this->userResolver->withEmail($command->email)->one()->resolve());
+        $wasCreated = $created->isDefined();
         $hasChangedPassword = ! $wasCreated && ! $this->hasher->check($command->password, $owner->password);
 
         if ($hasChangedPassword) {

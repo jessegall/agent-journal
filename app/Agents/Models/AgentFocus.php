@@ -47,16 +47,10 @@ final class AgentFocus extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The agent's focus, locked; a new, unsaved one when it focuses on nothing yet.
+     * A new, unsaved focus of an agent that focuses on nothing yet.
      */
     public static function create(string $agentId): self
     {
-        $focus = self::locked()->ofAgent($agentId)->first();
-
-        if ($focus instanceof self) {
-            return $focus;
-        }
-
         $focus = new self();
         $focus->agent_id = $agentId;
 

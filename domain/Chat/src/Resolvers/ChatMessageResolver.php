@@ -6,13 +6,13 @@ namespace Domain\Chat\Resolvers;
 
 use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ChatMessage>
+ * @implements SubjectResolver<ChatMessage>
  *
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forSource(AuthoredModel $source)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forSourceKey(string $sourceType, string $sourceId)
@@ -44,7 +44,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> pageBeforeWithSource(string $inboxId, ChatMessage|null $cursor, int $limit)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> entriesOrMessagesIn(string $inboxId, list<string> $entryIds, list<string> $messageIds)
  */
-class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContract
+class ChatMessageResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ChatMessageResolverMakers<T>

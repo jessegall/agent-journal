@@ -118,22 +118,19 @@ final class RunOutcome extends JournalModel
         $this->id = $this->newUniqueId();
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Scopes ]----------
 
     /**
-     * The outcomes of the actor's runs that took an output number.
+     * The outcomes of the runs the subquery names.
      *
      * @param  Builder<self>  $query
+     * @param  Builder<ProcessOutput> | Builder<ProcessRun>  $runIds
      */
     #[Scope]
-    protected function ofNumberedRunsOfActor(Builder $query, string $actorId): void
+    protected function ofRunsIn(Builder $query, Builder $runIds): void
     {
-        $numberedRunIds = ProcessOutput::query()->acrossProjects()->select('process_run_id');
-        $actorRunIds = ProcessRun::query()->acrossActors()->ofActorId($actorId)->select('id');
-        $query->whereIn('run_id', $numberedRunIds)->whereIn('run_id', $actorRunIds);
+        $query->whereIn('run_id', $runIds);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * The attempt's outcome.

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Resolvers\Generated\TaskCheckResolverMakers;
@@ -26,12 +26,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<TaskCheck>
+ * @implements SubjectResolver<TaskCheck>
  *
  * @method static ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> pageOf(string $taskId, string|null $afterId, int $limit)
  * @method static ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> forProcessRun(string $runId)
  */
-class TaskCheckResolver extends ModelResolver implements ResolvesRecordsContract
+class TaskCheckResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use TaskCheckResolverMakers<T>

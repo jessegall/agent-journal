@@ -27,7 +27,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
 
     public function handle(SaveProfileDraftCommand $command): int
     {
-        ProfileDraft::createMissing([$command->profile->key]);
+        ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $this->assertUnchanged($draft, $command);
 

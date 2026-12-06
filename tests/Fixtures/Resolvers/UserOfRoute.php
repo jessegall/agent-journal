@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Resolvers;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 
 /**
  * A class given the resolver of the user the route names under {user}.

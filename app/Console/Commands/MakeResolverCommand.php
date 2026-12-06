@@ -39,24 +39,43 @@ final class MakeResolverCommand extends Command
             return self::FAILURE;
         }
 
+        $this->writeMakers($files, $model);
+        $this->writeResolver($files, $model);
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Writes the model's generated makers trait anew.
+     *
+     * @param  class-string  $model
+     */
+    private function writeMakers(FileService $files, string $model): void
+    {
         $makersPath = FilePath::in(RootFolder::Project, $this->makersPathOf($model));
         $files->makeFolder($makersPath->parent(), Permissions::Shared);
         $files->write($makersPath, $this->fromStub($files, self::MAKERS_STUB, $model));
         $this->info("Wrote {$this->makersPathOf($model)}.");
+    }
 
+    /**
+     * Writes the model's resolver from its stub, or keeps the one there and has it use its makers.
+     *
+     * @param  class-string  $model
+     */
+    private function writeResolver(FileService $files, string $model): void
+    {
         $path = FilePath::in(RootFolder::Project, $this->pathOf($model));
 
         if ($files->exists($path)) {
             $files->write($path, $this->withMakers($files->read($path), $model));
             $this->info("Kept {$this->pathOf($model)}, using its makers.");
 
-            return self::SUCCESS;
+            return;
         }
 
         $files->write($path, $this->fromStub($files, self::STUB, $model));
         $this->info("Wrote {$this->pathOf($model)}.");
-
-        return self::SUCCESS;
     }
 
     /**

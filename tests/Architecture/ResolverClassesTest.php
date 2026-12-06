@@ -6,15 +6,17 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\ModelResolver;
 use Tests\Architecture\Support\ResolverClassScan;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A resolver resolves exactly one value: every class named Resolver implements App\Support\Resolver\Resolver, and
- * its only public methods are resolve(), which takes no arguments, and the constructor that injects what it needs.
+ * A resolver resolves exactly one value: every class named Resolver implements App\Support\Resolver\Contracts\Resolver, and
+ * its only public methods are resolve(), which takes no arguments, the named static makers that build it, and the
+ * methods a contract it implements asks for. A model's subject resolver offers its makers instead.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
 final class ResolverClassesTest extends TestCase
@@ -63,14 +65,35 @@ final class ResolverClassesTest extends TestCase
             return false;
         }
 
+        if (Reflector::extendsType($class, ModelResolver::class)) {
+            return true;
+        }
+
         $type = Reflector::of($class);
-        $declared = array_filter(
-            $type->methods(),
-            fn (ReflectedMethod $method) => $method->isPublic()
-                && ! in_array($method->name(), ['__construct', '__invoke'], true),
-        );
+        $declared = array_filter($type->methods(), fn (ReflectedMethod $method) => self::isOwnAnswer($type, $method));
         $names = array_values(array_map(fn (ReflectedMethod $method) => $method->name(), $declared));
 
         return $names === ['resolve'] && $type->method('resolve')->parameters() === [];
+    }
+
+    /**
+     * Whether the public method is one the resolver answers with of its own: not its constructor, a static maker, or a
+     * method a contract other than Resolver asks for.
+     *
+     * @param  Reflector<object>  $type
+     */
+    private static function isOwnAnswer(Reflector $type, ReflectedMethod $method): bool
+    {
+        if (! $method->isPublic() || $method->isStatic() || in_array($method->name(), ['__construct', '__invoke'], true)) {
+            return false;
+        }
+
+        if ($method->name() === 'resolve') {
+            return true;
+        }
+
+        $contracts = array_filter($type->interfaces(), fn (Reflector $contract) => $contract->name() !== Resolver::class);
+
+        return ! array_any($contracts, fn (Reflector $contract) => $contract->hasMethod($method->name()));
     }
 }

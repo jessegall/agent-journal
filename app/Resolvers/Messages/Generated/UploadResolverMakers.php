@@ -7,17 +7,18 @@ namespace App\Resolvers\Messages\Generated;
 use App\Messages\Models\Upload;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Messages\UploadResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Contracts\RecordScope;
+use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\ScopedModelMissing;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\RecordResolver;
-use App\Support\Resolver\RecordScope;
-use App\Support\Resolver\Resolver;
 use Closure;
 use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,6 +30,8 @@ use PhpOption\Option;
  * resolver itself.
  *
  * @template T
+ *
+ * @phpstan-require-implements SubjectResolver<Upload>
  *
  * @phpstan-type UploadRecordResult UploadResolver<Upload>&RecordResolver<Upload>
  * @phpstan-type UploadOptionResult UploadResolver<Option<Upload>>&OptionResolver<Upload>

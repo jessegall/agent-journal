@@ -10,16 +10,16 @@ use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Inboxes\Generated\InboxResolverMakers;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<Inbox>
+ * @implements SubjectResolver<Inbox>
  *
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> named(string $name)
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> byId(string $id)
@@ -46,7 +46,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> namedAmong(list<string> $ids)
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> namedOnPage(IdListPage $page)
  */
-class InboxResolver extends ModelResolver implements ResolvesRecordsContract
+class InboxResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use InboxResolverMakers<T>

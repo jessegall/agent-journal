@@ -12,11 +12,11 @@ use App\Assignments\Contracts\AssignmentTransaction;
 use App\Shell\Enums\ReadView;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\CollectionResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
@@ -25,9 +25,12 @@ use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Enums\TaskHolderChoice;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Repositories\Support\TaskExecutionReader;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\Resolvers\TaskRunResolver;
 use Domain\Tasks\Support\TaskType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -50,6 +53,8 @@ final readonly class TaskRepository implements TaskResolverContract
         private AssignmentRepository $heldAssignments,
         #[Resolver]
         private TaskResolver $taskResolver,
+        #[Resolver]
+        private TaskRunResolver $taskRunResolver,
     ) {}
 
     public function list(TaskFilters $filters): TaskList
@@ -70,7 +75,8 @@ final readonly class TaskRepository implements TaskResolverContract
             [$task->assignmentIdentity()],
         )->forRecord($task->assignmentIdentity());
 
-        $execution = $this->executions->of($task->newCollection([$task]))[$task->id];
+        $single = $task->newCollection([$task]);
+        $execution = $this->executions->of($single, $this->currentRunsOf($single))[$task->id];
 
         if ($view->includesText()) {
             return $task->detailsWithText($holder, $execution);
@@ -127,7 +133,7 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $identities = array_values($tasks->map(fn (Task $task) => $task->assignmentIdentity())->all());
         $holders = $this->assignees->holdersOfRecords($identities);
-        $executions = $this->executions->of($tasks);
+        $executions = $this->executions->of($tasks, $this->currentRunsOf($tasks));
 
         $taskCards = $tasks->map(
             fn (Task $task) => $task->card($holders->forRecord($task->assignmentIdentity()), $executions[$task->id]),
@@ -149,16 +155,57 @@ final readonly class TaskRepository implements TaskResolverContract
 
         return match ($filters->holder) {
             TaskHolderChoice::Any => $this->taskResolver->listed($search, $states),
-            TaskHolderChoice::Unassigned => $this->taskResolver->listedOutside(
-                $this->assignments->assignedIds(TaskType::linkType()),
-                $search,
-                $states,
-            ),
-            TaskHolderChoice::Caller => $this->taskResolver->listedAmong(
-                $this->assignments->heldIds(TaskType::linkType(), $caller),
-                $search,
-                $states,
-            ),
+            TaskHolderChoice::Unassigned => $this->unassignedListed($search, $states),
+            TaskHolderChoice::Caller => $this->listedHeldBy($caller, $search, $states),
         };
+    }
+
+    /**
+     * The listed tasks nobody holds.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    private function unassignedListed(string|null $search, array $states): ScopedRecords
+    {
+        $assignedIds = $this->assignments->assignedIds(TaskType::linkType());
+
+        return $this->taskResolver->listedOutside($assignedIds, $search, $states);
+    }
+
+    /**
+     * The listed tasks the holder holds.
+     *
+     * @param  list<TaskStatus>  $states
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    private function listedHeldBy(AssigneeIdentity $holder, string|null $search, array $states): ScopedRecords
+    {
+        $heldIds = $this->assignments->heldIds(TaskType::linkType(), $holder);
+
+        return $this->taskResolver->listedAmong($heldIds, $search, $states);
+    }
+
+    /**
+     * The current run of each started task, keyed by task id, read in one bounded query.
+     *
+     * @param  Collection<int, Task>  $tasks
+     * @return array<string, TaskRun>
+     */
+    private function currentRunsOf(Collection $tasks): array
+    {
+        $pairs = array_values($tasks->map(self::currentRunPairOf(...))->all());
+
+        return $this->taskRunResolver->forPairs($pairs)->resolve()->keyBy('task_id')->all();
+    }
+
+    /**
+     * The task and the number of its current run, as the run read looks it up.
+     *
+     * @return array{0: string, 1: int}
+     */
+    private static function currentRunPairOf(Task $task): array
+    {
+        return [$task->id, $task->run_number];
     }
 }

@@ -6,14 +6,14 @@ namespace App\Resolvers\Http;
 
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\Dtos\RequestLogFilter;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Http\Generated\RequestLogEntryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -27,11 +27,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<RequestLogEntry>
+ * @implements SubjectResolver<RequestLogEntry>
  *
  * @method static ScopedRecords<RequestLogEntry, RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>, RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>, RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>, RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>> page(RequestLogFilter $filter, string|null $beforeId, int $limit)
  */
-class RequestLogEntryResolver extends ModelResolver implements ResolvesRecordsContract
+class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use RequestLogEntryResolverMakers<T>

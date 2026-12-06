@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Shell\Generated\ShellReceiptResolverMakers;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCaller;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -28,13 +28,13 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ShellReceipt>
+ * @implements SubjectResolver<ShellReceipt>
  *
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> operationOf(string $requestKey)
  */
-class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContract
+class ShellReceiptResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ShellReceiptResolverMakers<T>

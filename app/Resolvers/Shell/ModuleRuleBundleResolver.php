@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Shell\Generated\ModuleRuleBundleResolverMakers;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,12 +28,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ModuleRuleBundle>
+ * @implements SubjectResolver<ModuleRuleBundle>
  *
  * @method static ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>> ofBundle(Project $project, RuleBundle $bundle)
  * @method static ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>> atMost(int $limit)
  */
-class ModuleRuleBundleResolver extends ModelResolver implements ResolvesRecordsContract
+class ModuleRuleBundleResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ModuleRuleBundleResolverMakers<T>

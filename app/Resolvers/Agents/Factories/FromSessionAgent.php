@@ -7,7 +7,7 @@ namespace App\Resolvers\Agents\Factories;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 
 /**
  * Makes the resolver of the agent a session belongs to, for #[Resolver(factory: FromSessionAgent::class)] on a resolver

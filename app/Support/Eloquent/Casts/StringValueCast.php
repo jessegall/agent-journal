@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Casts;
 
-use App\Support\Values\StringValue;
+use App\Support\Values\Contracts\StringValue;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 

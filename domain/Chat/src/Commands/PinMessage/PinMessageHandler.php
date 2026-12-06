@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\PinMessage;
 
 use App\Support\Exceptions\MessageMissing;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
+use Domain\Chat\Resolvers\MessagePinResolver;
 
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
     public function __construct(
         private MessagePinReader $pinnable,
+        #[Resolver]
+        private MessagePinResolver $messagePinResolver,
     ) {}
 
     /**
@@ -22,10 +26,11 @@ final readonly class PinMessageHandler extends ChatCommandHandler
     {
         $this->pinnable->requireIn($command->inboxId, $command->messageId);
 
-        MessagePin::create(
-            $command->dispatchedBy(),
-            $command->inboxId,
-            $command->messageId,
-        );
+        $owner = $command->dispatchedBy();
+        $pinned = $this->messagePinResolver->ownedOfMessage($owner, $command->inboxId, $command->messageId)->optional()->resolve();
+
+        if ($pinned->isEmpty()) {
+            MessagePin::create($owner, $command->inboxId, $command->messageId);
+        }
     }
 }

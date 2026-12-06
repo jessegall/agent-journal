@@ -41,7 +41,7 @@ final readonly class ProjectWorktreeService
      */
     public function checkoutFor(ProjectFolder $folder, string $agentId, string $startCommit): ProjectWorktree
     {
-        $tree = $this->projectWorktreeResolver->ofAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve()->getOrCall(fn () => ProjectWorktree::create($folder, $agentId));
+        $tree = $this->worktreeOf($folder, $agentId);
 
         $tree->assertNotRemoving();
 
@@ -126,5 +126,23 @@ final readonly class ProjectWorktreeService
             $tree->operation_id,
             WorktreeReceiptData::class,
         );
+    }
+
+    /**
+     * The agent's worktree of the folder's project, reserved now when it has none; a start that reserved it at the same
+     * moment shares the one it made.
+     */
+    private function worktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
+    {
+        $existing = $this->projectWorktreeResolver->ofAgentIn($folder->project_id, $agentId)->locked()->optional()->resolve();
+
+        return $existing->getOrCall(fn (): ProjectWorktree => $this->reservedWorktreeOf($folder, $agentId));
+    }
+
+    private function reservedWorktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
+    {
+        $reserved = ProjectWorktree::create($folder, $agentId);
+
+        return $reserved ?? $this->projectWorktreeResolver->ofAgentIn($folder->project_id, $agentId)->locked()->one()->resolve();
     }
 }

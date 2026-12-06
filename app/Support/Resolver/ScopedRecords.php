@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Resolvers\Contracts\ResolvesManyInScope;
-use App\Resolvers\Contracts\ResolvesOneInScope;
-use App\Resolvers\Contracts\ResolvesOptionalInScope;
-use App\Resolvers\Contracts\ResolvesPageInScope;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\RecordScope;
+use App\Support\Resolver\Contracts\RefusingScope;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use Closure;
 use Exception;
@@ -32,7 +31,7 @@ final readonly class ScopedRecords
     private Closure|RecordScope $scope;
 
     /**
-     * @param  class-string<ResolvesOneInScope<M> & ResolvesOptionalInScope<M> & ResolvesManyInScope<M> & ResolvesPageInScope<M>>  $subject
+     * @param  class-string<SubjectResolver<M>>  $subject
      * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
      */
     public function __construct(private string $subject, callable|RecordScope $scope)

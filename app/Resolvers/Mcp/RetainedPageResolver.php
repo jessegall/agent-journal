@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Mcp;
 
 use App\Mcp\Models\RetainedPage;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Mcp\Generated\RetainedPageResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,11 +27,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<RetainedPage>
+ * @implements SubjectResolver<RetainedPage>
  *
  * @method static ScopedRecords<RetainedPage, RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>, RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>, RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>, RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>> unexpiredWithId(string $pageId, CarbonImmutable $moment)
  */
-class RetainedPageResolver extends ModelResolver implements ResolvesRecordsContract
+class RetainedPageResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use RetainedPageResolverMakers<T>

@@ -123,6 +123,17 @@ final class ProcessOutput extends JournalModel implements ProjectOwned
     // ----------[ Scopes ]----------
 
     /**
+     * Only the id of the run each output belongs to, as a subquery.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function runIds(Builder $query): void
+    {
+        $query->select('process_run_id');
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

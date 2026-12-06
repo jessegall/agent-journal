@@ -27,11 +27,11 @@ final class ProjectWorktreeTest extends TestCase
         $agentId = $this->journal->agentCalled('Writer')->id;
         $projectId = $folder->project_id;
 
-        $tree = ProjectWorktree::create($folder, $agentId);
+        $tree = ProjectWorktree::create($folder, $agentId) ?? $this->fail('The worktree was not reserved.');
         $twice = ProjectWorktree::create($folder, $agentId);
         $tree->settle($this->receipt($tree, 'another-operation', null));
 
-        $this->assertSame($tree->id, $twice->id);
+        $this->assertNull($twice);
         $this->assertSame(ProjectWorktreeStatus::Preparing, $tree->status);
 
         $tree->settle($this->receipt($tree, $tree->operation_id, null));
@@ -47,7 +47,7 @@ final class ProjectWorktreeTest extends TestCase
         $tree = ProjectWorktree::create(
             $folder,
             $this->journal->agentCalled('Writer')->id,
-        );
+        ) ?? $this->fail('The worktree was not reserved.');
 
         $tree->settle($this->receipt($tree, $tree->operation_id, 'not_a_plain_git_checkout'));
 

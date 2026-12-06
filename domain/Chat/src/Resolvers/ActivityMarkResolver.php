@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Models\ActivityMark;
@@ -27,11 +27,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ActivityMark>
+ * @implements SubjectResolver<ActivityMark>
  *
  * @method static ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>> forChange(MarkChange $change)
  */
-class ActivityMarkResolver extends ModelResolver implements ResolvesRecordsContract
+class ActivityMarkResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ActivityMarkResolverMakers<T>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Values\StringValue;
+use App\Support\Values\Contracts\StringValue;
 use Tests\Architecture\Support\StringValueWrapScan;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;

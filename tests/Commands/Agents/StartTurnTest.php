@@ -10,11 +10,11 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\SessionPolicyResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
-use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\TurnOriginReceipt;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -64,7 +64,7 @@ final class StartTurnTest extends TestCase
     public function test_a_session_without_a_frozen_policy_takes_no_turn(): void
     {
         $session = $this->sessionOf($this->journal->owner()->createAgent('Main')->id);
-        SessionPolicy::query()->where('session_id', $session->id)->delete();
+        SessionPolicyResolver::ofSession($session->id)->one()->resolve()->delete();
 
         $this->expectException(StartRefused::class);
 

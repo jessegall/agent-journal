@@ -65,7 +65,7 @@ final class MakeResolverCommandTest extends TestCase
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
         $this->assertSame($withCustomRead, file_get_contents(base_path(self::WRITTEN)));
-        $this->assertStringContainsString('trait ActivityEntryResolverMakers', (string) file_get_contents(base_path(self::WRITTEN_MAKERS)));
+        $this->assertMatchesRegularExpression('/^trait\sActivityEntryResolverMakers$/m', (string) file_get_contents(base_path(self::WRITTEN_MAKERS)));
     }
 
     public function test_an_existing_resolver_without_its_makers_gets_the_trait_and_nothing_else(): void
@@ -77,7 +77,7 @@ final class MakeResolverCommandTest extends TestCase
 
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
-        $this->assertStringContainsString('use ActivityEntryResolverMakers;', (string) file_get_contents(base_path(self::WRITTEN)));
+        $this->assertMatchesRegularExpression('/^\s+use\sActivityEntryResolverMakers;$/m', (string) file_get_contents(base_path(self::WRITTEN)));
     }
 
     public function test_it_refuses_a_class_that_is_no_model(): void

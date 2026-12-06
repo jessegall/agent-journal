@@ -9,14 +9,14 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\Generated\AgentSessionResolverMakers;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<AgentSession>
+ * @implements SubjectResolver<AgentSession>
  *
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> newestSessions(int $limit)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> newestSessionsOfAgent(string $agentId, int $limit)
@@ -45,7 +45,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> newestRunningFor(string $agentId)
  * @method static ScopedRecords<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> ofAgentWithId(string $agentId, string $sessionId)
  */
-class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContract
+class AgentSessionResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use AgentSessionResolverMakers<T>

@@ -7,14 +7,14 @@ namespace App\Resolvers\Notifications;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Notifications\Models\NotificationScope;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Notifications\Generated\NotificationScopeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<NotificationScope>
+ * @implements SubjectResolver<NotificationScope>
  *
  * @method static ScopedRecords<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>> for(string $key, ActorReference $recipient)
  */
-class NotificationScopeResolver extends ModelResolver implements ResolvesRecordsContract
+class NotificationScopeResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use NotificationScopeResolverMakers<T>

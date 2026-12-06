@@ -10,16 +10,16 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Profiles\Generated\ScriptEditorBindingResolverMakers;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,14 +34,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ScriptEditorBinding>
+ * @implements SubjectResolver<ScriptEditorBinding>
  *
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> forAgent(ProfileKey $profile, ActorReference $actor)
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> currentFor(ProfileKey $profile, string $owner)
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> currentForAgent(string $agent)
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> forInbox(string $inbox)
  */
-class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecordsContract
+class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ScriptEditorBindingResolverMakers<T>

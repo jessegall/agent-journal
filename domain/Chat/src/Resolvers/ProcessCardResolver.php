@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\Generated\ProcessCardResolverMakers;
@@ -26,11 +26,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ProcessCard>
+ * @implements SubjectResolver<ProcessCard>
  *
  * @method static ScopedRecords<ProcessCard, ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard>, ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard>, ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard>, ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard>> forRun(string $runId)
  */
-class ProcessCardResolver extends ModelResolver implements ResolvesRecordsContract
+class ProcessCardResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProcessCardResolverMakers<T>

@@ -79,10 +79,8 @@ final class RuleProposal extends JournalModel implements ProjectOwned
     // ----------[ Constructors ]----------
 
     /**
-     * The proposal this author's request id opened in the project: the same one again when the payload is the same,
-     * a new one with its first revision when the request id is new.
-     *
-     * @throws RuleProposalRefused when the request id already proposed another payload
+     * A new proposal of the author's request id in the project, as a draft; the caller opens it only when the request
+     * id proposed nothing yet.
      */
     public static function create(
         Project $project,
@@ -91,14 +89,6 @@ final class RuleProposal extends JournalModel implements ProjectOwned
         ProposedRule $proposed,
         ShellRequest|null $replies,
     ): self {
-        $existing = self::query()->inProject($project->id)->requestedBy($author, $requestId)->first();
-
-        if ($existing !== null) {
-            $existing->assertSameRequest($proposed);
-
-            return $existing;
-        }
-
         $proposal = new self();
         $proposal->setDraft($project, $author, $requestId, $proposed, $replies);
         $proposal->saveAndAssert();
@@ -242,7 +232,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned
      *
      * @throws RuleProposalRefused
      */
-    private function assertSameRequest(ProposedRule $proposed): void
+    public function assertSameRequest(ProposedRule $proposed): void
     {
         if ($this->payload_digest !== $proposed->digest()) {
             throw RuleProposalRefused::requestReused($this->request_id);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Sharing\Generated\ShareInstallationResolverMakers;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Eloquent\JournalBuilder;
@@ -18,9 +18,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ShareInstallation>
+ * @implements SubjectResolver<ShareInstallation>
  */
-class ShareInstallationResolver extends ModelResolver implements ResolvesRecordsContract
+class ShareInstallationResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ShareInstallationResolverMakers<T>

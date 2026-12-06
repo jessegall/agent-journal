@@ -6,16 +6,17 @@ namespace Domain\Documents\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Contracts\RecordScope;
+use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\ScopedModelMissing;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\RecordResolver;
-use App\Support\Resolver\RecordScope;
-use App\Support\Resolver\Resolver;
 use Closure;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Resolvers\RetainedDraftResolver;
@@ -29,6 +30,8 @@ use PhpOption\Option;
  * resolver itself.
  *
  * @template T
+ *
+ * @phpstan-require-implements SubjectResolver<RetainedDraft>
  *
  * @phpstan-type RetainedDraftRecordResult RetainedDraftResolver<RetainedDraft>&RecordResolver<RetainedDraft>
  * @phpstan-type RetainedDraftOptionResult RetainedDraftResolver<Option<RetainedDraft>>&OptionResolver<RetainedDraft>

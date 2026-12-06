@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Resolvers\Generated\DocumentDraftResolverMakers;
@@ -27,13 +27,13 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<DocumentDraft>
+ * @implements SubjectResolver<DocumentDraft>
  *
  * @method static ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> ofDocument(string $documentId)
  * @method static ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> withToken(string $documentId, string $token)
  * @method static ScopedRecords<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> heldBy(ActorReference $author)
  */
-class DocumentDraftResolver extends ModelResolver implements ResolvesRecordsContract
+class DocumentDraftResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use DocumentDraftResolverMakers<T>

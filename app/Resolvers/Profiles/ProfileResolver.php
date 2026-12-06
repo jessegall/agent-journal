@@ -10,14 +10,14 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Profiles\Generated\ProfileResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<Profile>
+ * @implements SubjectResolver<Profile>
  *
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> byKey(ProfileKey $key)
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> current()
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> currentWithKeys(list<string> $keys)
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> listed(int $limit)
  */
-class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
+class ProfileResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProfileResolverMakers<T>

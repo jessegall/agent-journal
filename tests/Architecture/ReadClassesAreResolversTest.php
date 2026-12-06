@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;
 use JsonException;
 use Symfony\Component\Process\Process;

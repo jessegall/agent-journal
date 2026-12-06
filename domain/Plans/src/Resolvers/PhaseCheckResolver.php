@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
@@ -27,11 +27,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<PhaseCheck>
+ * @implements SubjectResolver<PhaseCheck>
  *
  * @method static ScopedRecords<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>> ofReceipt(Phase $phase, string $receiptId)
  */
-class PhaseCheckResolver extends ModelResolver implements ResolvesRecordsContract
+class PhaseCheckResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use PhaseCheckResolverMakers<T>

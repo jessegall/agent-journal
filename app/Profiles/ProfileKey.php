@@ -7,7 +7,7 @@ namespace App\Profiles;
 use App\Profiles\Exceptions\ProfileKeyInvalid;
 use App\Support\Text\StableKey;
 use App\Support\Values\Concerns\SerializesAsText;
-use App\Support\Values\StringValue;
+use App\Support\Values\Contracts\StringValue;
 
 /**
  * The stable name of a profile, such as journal-reviewer: lowercase ASCII words joined by single hyphens, 1 to 64

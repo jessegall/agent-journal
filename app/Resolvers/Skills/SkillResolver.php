@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Skills\Generated\SkillResolverMakers;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -27,12 +27,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<Skill>
+ * @implements SubjectResolver<Skill>
  *
  * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
  * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> numbered(int $number)
  */
-class SkillResolver extends ModelResolver implements ResolvesRecordsContract
+class SkillResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SkillResolverMakers<T>

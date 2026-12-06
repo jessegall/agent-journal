@@ -7,7 +7,6 @@ namespace App\Sessions;
 use App\Actors\Contracts\IdentityLinkService;
 use App\Agents\Models\AgentSession;
 use App\Records\LinkRemoval;
-use App\Records\Models\Link;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
 use App\Support\Data\RecordIdentity;
@@ -32,7 +31,7 @@ final readonly class SessionProvenance implements SessionProvenanceContract
     public function inherit(Model $record, Model $source): void
     {
         foreach ($this->links->linkedOfType($source, AgentSession::linkType()) as $origin) {
-            Link::createForKey($record, $origin->type, $origin->id);
+            $this->links->link($record, $origin);
         }
     }
 

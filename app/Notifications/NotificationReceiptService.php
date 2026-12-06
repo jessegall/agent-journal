@@ -102,12 +102,13 @@ final readonly class NotificationReceiptService
             return true;
         }
 
-        $batch = array_values($this->notificationReceiptResolver->unreadThrough(
+        $unread = $this->notificationReceiptResolver->unreadThrough(
             $scope->id,
             $scope->mark_all_after,
             $through,
             self::MARK_ALL_BATCH,
-        )->many()->resolve()->all());
+        );
+        $batch = array_values($unread->many()->resolve()->all());
 
         foreach ($batch as $receipt) {
             if (! $receipt->markRead($at)) {

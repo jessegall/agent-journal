@@ -8,7 +8,7 @@ use App\Http\Navigation\Contracts\MenuRecord;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuSubject;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Contracts\Resolver;
 
 /**
  * A checked menu of an installed domain: its full key, its label and the route parameter its record fills.

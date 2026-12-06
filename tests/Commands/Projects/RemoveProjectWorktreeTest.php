@@ -34,7 +34,7 @@ final class RemoveProjectWorktreeTest extends TestCase
         $tree = ProjectWorktree::create(
             $folder,
             $this->journal->agentCalled('Writer')->id,
-        );
+        ) ?? $this->fail('The worktree was not reserved.');
 
         $this->assertThrows(
             fn () => $this->journal->asOwner(new RemoveProjectWorktreeCommand($tree->id)),

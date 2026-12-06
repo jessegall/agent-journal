@@ -18,18 +18,20 @@ use PhpOption\Option;
  */
 final readonly class AgentFocusStore implements AgentFocusStoreContract
 {
-    public function __construct(#[Resolver]
-        private AgentFocusResolver $agentFocusResolver) {}
+    public function __construct(
+        #[Resolver]
+        private AgentFocusResolver $agentFocusResolver,
+    ) {}
 
     public function focus(ActorReference $agent, Focusable $focusable): void
     {
         $focusable->assertFocusable();
-        AgentFocus::create($agent->id)->moveTo($focusable->focusIdentity());
+        $this->lockedFocusOf($agent)->moveTo($focusable->focusIdentity());
     }
 
     public function clearFocus(ActorReference $agent, Focusable $focusable): void
     {
-        AgentFocus::create($agent->id)->clear($focusable->focusIdentity());
+        $this->lockedFocusOf($agent)->clear($focusable->focusIdentity());
     }
 
     public function focusOf(ActorReference $agent): Option
@@ -52,5 +54,15 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
         }
 
         return $focusingAgents;
+    }
+
+    /**
+     * The agent's focus, locked; a new, unsaved one when it focuses on nothing yet.
+     */
+    private function lockedFocusOf(ActorReference $agent): AgentFocus
+    {
+        $focus = $this->agentFocusResolver->ofAgent($agent->id)->locked()->optional()->resolve();
+
+        return $focus->getOrCall(fn (): AgentFocus => AgentFocus::create($agent->id));
     }
 }

@@ -56,7 +56,7 @@ final readonly class LiveReader
 
         $reader = $pairs[0]->reader;
 
-        ReaderPosition::createIfAbsent($segment, $reader, PositionPurpose::Live, new ReaderCheckpoint());
+        ReaderPosition::create($segment, $reader, PositionPurpose::Live, new ReaderCheckpoint());
 
         $position = $this->readerPositionResolver->forPurpose($segment, $reader, PositionPurpose::Live)->resolve();
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\PermissionRevocation;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Profiles\Generated\PermissionRevocationResolverMakers;
 use App\Shell\Dtos\ShellPermissions;
 use App\Support\Eloquent\JournalBuilder;
@@ -20,9 +20,9 @@ use Illuminate\Support\Collection;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<PermissionRevocation>
+ * @implements SubjectResolver<PermissionRevocation>
  */
-class PermissionRevocationResolver extends ModelResolver implements ResolvesRecordsContract
+class PermissionRevocationResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use PermissionRevocationResolverMakers<T>

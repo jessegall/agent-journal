@@ -8,7 +8,7 @@ use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\RefusingScope;
+use App\Support\Resolver\Contracts\RefusingScope;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 

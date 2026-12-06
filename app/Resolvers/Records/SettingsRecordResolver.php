@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\SettingsRecord;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Records\Generated\SettingsRecordResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,11 +27,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<SettingsRecord>
+ * @implements SubjectResolver<SettingsRecord>
  *
  * @method static ScopedRecords<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>> sharedRuntimeForOwner(string $owner)
  */
-class SettingsRecordResolver extends ModelResolver implements ResolvesRecordsContract
+class SettingsRecordResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SettingsRecordResolverMakers<T>

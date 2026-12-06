@@ -112,7 +112,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
             $departing = $this->agentSessionResolver->forUpdate($session->id)->locked()->one()->resolve();
 
             $switch = $this->sessionSwitchResolver->for($departing)->optional()->resolve()->getOrCall(
-                static fn () => SessionSwitch::forSession($departing),
+                static fn () => SessionSwitch::create($departing),
             );
 
             $switch->remember($driver->key(), $account->id, $command->model, $effort);

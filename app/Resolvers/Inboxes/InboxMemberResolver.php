@@ -8,14 +8,14 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Models\InboxMember;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Inboxes\Generated\InboxMemberResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,12 +29,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<InboxMember>
+ * @implements SubjectResolver<InboxMember>
  *
  * @method static ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> activeOf(string $inboxId, ActorReference $actor)
  * @method static ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> active(string $inboxId, ActorReference $actor)
  */
-class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContract
+class InboxMemberResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use InboxMemberResolverMakers<T>

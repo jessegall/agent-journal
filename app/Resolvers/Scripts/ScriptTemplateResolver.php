@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Scripts;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Scripts\Generated\ScriptTemplateResolverMakers;
 use App\Scripts\Models\ScriptTemplate;
 use App\Support\Data\RecordIdentity;
@@ -19,9 +19,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ScriptTemplate>
+ * @implements SubjectResolver<ScriptTemplate>
  */
-class ScriptTemplateResolver extends ModelResolver implements ResolvesRecordsContract
+class ScriptTemplateResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ScriptTemplateResolverMakers<T>

@@ -62,20 +62,14 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     // ----------[ Constructors ]----------
 
     /**
-     * The link between the two models, made now when there is none yet in either direction, of the project of the
-     * end that has one; two ends of different projects are never linked.
+     * The link between the two models, of the project of the end that has one; two ends of different projects are never
+     * linked. The caller links them only when they are not linked yet in either direction.
      *
      * @throws CrossProjectEdge
      */
     public static function createForModels(Model $source, Model $target): self
     {
         $owner = self::ownerOfEnds($source, $target);
-        $existing = self::query()->between($source, $target)->first();
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $link = new self();
         $link->setEnds($source, $target, $owner);
         $link->save();
@@ -105,17 +99,11 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     }
 
     /**
-     * The link between a model and a record named only by its link alias and id, made now when there is none yet, of
-     * the model's project; the named record is never loaded.
+     * The link between a model and a record named only by its link alias and id, of the model's project; the named
+     * record is never loaded. The caller links them only when they are not linked yet.
      */
     public static function createForKey(Model $source, string $targetType, string $targetId): self
     {
-        $existing = self::query()->touching($source)->touchingKey($targetType, $targetId)->first();
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $sourceType = $source->getMorphClass();
         $sourceId = (string) $source->getKey();
         $owner = self::ownerOf($source);

@@ -6,9 +6,8 @@ namespace Tests\Architecture;
 
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Support\ModelQueryBaseline;
@@ -161,21 +160,33 @@ final class ModelQueryOwnershipTest extends TestCase
 
         $declared = Reflector::of($model);
 
-        return ! $declared->hasMethod($operation) || ! self::isPublicStatic($declared->method($operation));
-    }
-
-    private static function isPublicStatic(ReflectedMethod $method): bool
-    {
-        return $method->isPublic() && $method->isStatic();
+        return ! $declared->hasMethod($operation) || ! $declared->method($operation)->isStatic();
     }
 
     /**
-     * A resolver may start a query, and so may the builder and the trait that make every model's query.
+     * A resolver may start a query, and so may its generated makers, the builder and the trait that make every model's
+     * query.
      */
     private static function isAdmitted(string $location): bool
     {
         $class = explode('::', $location)[0];
 
-        return in_array($class, self::BASE_FILES, true) || Reflector::extendsType($class, Resolver::class);
+        return in_array($class, self::BASE_FILES, true)
+            || Reflector::extendsType($class, Resolver::class)
+            || self::isResolverMakers($class);
+    }
+
+    /**
+     * Whether the class is a trait only a subject resolver may use.
+     */
+    private static function isResolverMakers(string $class): bool
+    {
+        if (! trait_exists($class)) {
+            return false;
+        }
+
+        $comment = Reflector::of($class)->documentationComment()->getOrElse('');
+
+        return str_contains($comment, '@phpstan-require-implements SubjectResolver');
     }
 }

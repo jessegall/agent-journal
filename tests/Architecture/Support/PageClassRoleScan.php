@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Http\Pages\PageObject;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Contracts\Resolver;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
 use Spatie\LaravelData\Data;

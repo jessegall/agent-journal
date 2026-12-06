@@ -8,11 +8,9 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActorNameRegistry;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Resolvers\TaskRunResolver;
 use Domain\Tasks\Support\TaskHolderService;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -26,27 +24,18 @@ final readonly class TaskExecutionReader
         private ActorBatchLabelProvider $labels,
         private TaskHolderService $holders,
         private AgentFocusStore $focuses,
-        #[Resolver]
-        private TaskRunResolver $taskRunResolver,
     ) {}
 
     /**
-     * The execution of each task, keyed by task id; null for a task never started.
+     * The execution of each task, keyed by task id, from the current runs of the started ones; null for a task never
+     * started.
      *
      * @param  Collection<int, Task>  $tasks
+     * @param  array<string, TaskRun>  $runs  the current run of each started task, keyed by task id
      * @return array<string, TaskExecution|null>
      */
-    public function of(Collection $tasks): array
+    public function of(Collection $tasks, array $runs): array
     {
-        $runs = [];
-
-        foreach ($tasks as $task) {
-            $run = $this->taskRunResolver->currentOf($task)->resolve();
-
-            if ($run->isDefined()) {
-                $runs[$task->id] = $run->get();
-            }
-        }
 
         $startedTasks = $tasks->filter(fn (Task $task) => array_key_exists($task->id, $runs));
         $holders = $this->holders->holdersOf(array_values($startedTasks->all()));

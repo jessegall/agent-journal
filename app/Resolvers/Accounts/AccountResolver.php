@@ -10,13 +10,13 @@ use App\Accounts\Models\Account;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverKey;
 use App\Resolvers\Accounts\Generated\AccountResolverMakers;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<Account>
+ * @implements SubjectResolver<Account>
  *
  * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsOf(DriverKey $driver)
  * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> listed()
  */
-class AccountResolver extends ModelResolver implements ResolvesRecordsContract
+class AccountResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use AccountResolverMakers<T>

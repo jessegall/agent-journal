@@ -9,9 +9,11 @@ use App\Bus\EventUnit;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
+use App\Resolvers\Records\LinkResolver;
 use App\Support\ActiveEventUnits;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,13 +25,19 @@ final readonly class RecordLinker implements RecordLinkerContract
         private LinkRemoval $removal,
         private ActiveEventUnits $units,
         private ConnectionInterface $database,
+        #[Resolver]
+        private LinkResolver $linkResolver,
     ) {}
 
     public function link(RecordIdentity $source, RecordIdentity $target): void
     {
         $from = $this->sourceForLink($source);
         [$from, $to] = $this->lockedPair($from, $target);
-        Link::createForModels($from, $to);
+        $existing = $this->linkResolver->between($from, $to)->optional()->resolve();
+
+        if ($existing->isEmpty()) {
+            Link::createForModels($from, $to);
+        }
     }
 
     public function unlink(RecordIdentity $source, RecordIdentity $target): void

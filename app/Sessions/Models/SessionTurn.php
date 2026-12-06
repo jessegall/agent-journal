@@ -71,19 +71,21 @@ final class SessionTurn extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Reserves the request's turn and answers the winner: the same request again answers its own row, and a request
-     * meeting another live turn of the session answers nothing; the caller has checked the session's frozen policy.
+     * Reserves the request's turn and answers it; a request already reserved, or meeting another live turn of the
+     * session, reserves nothing and answers nothing. The caller has checked the session's frozen policy.
      */
     public static function create(TurnRequest $request): self|null
     {
         $turn = new self();
         $turn->prepare($request);
 
-        if ($turn->insertIfAbsent()) {
-            $turn->raise(new SessionTurnRecorded($turn->id, $turn->session_id, SessionTurnStatus::Reserved));
+        if (! $turn->insertIfAbsent()) {
+            return null;
         }
 
-        return self::query()->whereKey($request->id)->first();
+        $turn->raise(new SessionTurnRecorded($turn->id, $turn->session_id, SessionTurnStatus::Reserved));
+
+        return $turn;
     }
 
     // ----------[ Mutations ]----------

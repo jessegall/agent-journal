@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Models\RecordSettlement;
 use Domain\Documents\Resolvers\Generated\RecordSettlementResolverMakers;
@@ -26,11 +26,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<RecordSettlement>
+ * @implements SubjectResolver<RecordSettlement>
  *
  * @method static ScopedRecords<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>> onRecord(string $type, string $id)
  */
-class RecordSettlementResolver extends ModelResolver implements ResolvesRecordsContract
+class RecordSettlementResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use RecordSettlementResolverMakers<T>

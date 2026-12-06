@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
+use App\Support\Resolver\Contracts\Resolver;
+
 /**
  * The base every resolver extends: it works its value out once, on the first call, and answers that value after.
  *

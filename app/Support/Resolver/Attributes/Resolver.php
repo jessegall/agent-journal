@@ -4,28 +4,21 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Attributes;
 
-use App\Resolvers\Contracts\ResolvesManyById;
-use App\Resolvers\Contracts\ResolvesManyInScope;
-use App\Resolvers\Contracts\ResolvesOneById;
-use App\Resolvers\Contracts\ResolvesOneInScope;
-use App\Resolvers\Contracts\ResolvesOptionalById;
-use App\Resolvers\Contracts\ResolvesOptionalInScope;
-use App\Resolvers\Contracts\ResolvesPageById;
-use App\Resolvers\Contracts\ResolvesPageInScope;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\States\Engine\Enums\TypeShape;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\AbstractResolver;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Contracts\RecordScope;
+use App\Support\Resolver\Contracts\Resolver as ResolverContract;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\RecordResolver;
-use App\Support\Resolver\RecordScope;
-use App\Support\Resolver\Resolver as ResolverContract;
 use App\Support\Resolver\ResolverFactory;
 use App\Support\Resolver\ResolverOptions;
 use Attribute;
@@ -43,9 +36,6 @@ use Illuminate\Http\Request;
  * @template T
  *
  * @extends AbstractResolver<T>
- *
- * @phpstan-type ByIdContract ResolvesOneById<Model>|ResolvesOptionalById<Model>|ResolvesManyById<Model>|ResolvesPageById<Model>
- * @phpstan-type InScopeContract ResolvesOneInScope<Model>|ResolvesOptionalInScope<Model>|ResolvesManyInScope<Model>|ResolvesPageInScope<Model>
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 class Resolver extends AbstractResolver implements ContextualAttribute
@@ -58,47 +48,23 @@ class Resolver extends AbstractResolver implements ContextualAttribute
     ];
 
     /**
-     * For each shape, the contract a subject offers it by and its method, reading one record id.
+     * For each shape, the subject's method that reads one record id.
      */
     private const array METHODS_BY_ID = [
-        RecordResolver::class => [
-            ResolvesOneById::class,
-            'oneById',
-        ],
-        OptionResolver::class => [
-            ResolvesOptionalById::class,
-            'optionalById',
-        ],
-        CollectionResolver::class => [
-            ResolvesManyById::class,
-            'manyById',
-        ],
-        PaginatorResolver::class => [
-            ResolvesPageById::class,
-            'pageById',
-        ],
+        RecordResolver::class => 'oneById',
+        OptionResolver::class => 'optionalById',
+        CollectionResolver::class => 'manyById',
+        PaginatorResolver::class => 'pageById',
     ];
 
     /**
-     * For each shape, the contract a subject offers it by and its method, reading a scope.
+     * For each shape, the subject's method that reads a scope.
      */
     private const array METHODS_IN_SCOPE = [
-        RecordResolver::class => [
-            ResolvesOneInScope::class,
-            'oneInScope',
-        ],
-        OptionResolver::class => [
-            ResolvesOptionalInScope::class,
-            'optionalInScope',
-        ],
-        CollectionResolver::class => [
-            ResolvesManyInScope::class,
-            'manyInScope',
-        ],
-        PaginatorResolver::class => [
-            ResolvesPageInScope::class,
-            'pageInScope',
-        ],
+        RecordResolver::class => 'oneInScope',
+        OptionResolver::class => 'optionalInScope',
+        CollectionResolver::class => 'manyInScope',
+        PaginatorResolver::class => 'pageInScope',
     ];
 
     private Container $container;
@@ -251,14 +217,14 @@ class Resolver extends AbstractResolver implements ContextualAttribute
      *
      * @param  class-string<ModelResolver<mixed>>  $subject
      * @param  class-string  $shape
-     * @param  array<class-string, array{class-string<ByIdContract|InScopeContract>, string}>  $methods
+     * @param  array<class-string, string>  $methods
      * @return ResolverContract<mixed>
      */
     private function madeBySubjectMethod(string $subject, string $shape, array $methods, mixed $input): ResolverContract
     {
-        [$contract, $method] = $methods[$shape];
+        $method = $methods[$shape];
 
-        if (! Reflector::extendsType($subject, $contract)) {
+        if (! Reflector::extendsType($subject, SubjectResolver::class)) {
             throw ResolverInjectionRefused::shapeNotOffered($subject, $shape);
         }
 

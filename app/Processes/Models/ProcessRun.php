@@ -687,6 +687,17 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     // ----------[ Scopes ]----------
 
     /**
+     * Only the id of each run, as a subquery.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ids(Builder $query): void
+    {
+        $query->select('id');
+    }
+
+    /**
      * Runs read with all their segments, at most SEGMENT_LIMIT of them.
      *
      * @param  Builder<self>  $query

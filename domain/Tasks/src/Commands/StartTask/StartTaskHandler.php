@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandFacts;
 use App\States\Contracts\Work\CallerStackTargets;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
@@ -19,6 +20,7 @@ use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Resolvers\TaskRunResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskHolderService;
 use Generator;
@@ -39,6 +41,8 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         private TaskGraphLock $graphLock,
         private CallerStackTargets $targets,
         private Dispatcher $events,
+        #[Resolver]
+        private TaskRunResolver $taskRunResolver,
     ) {}
 
     /**
@@ -62,7 +66,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         $this->facts->holdUntilReturn(function () use ($task, $actor): Generator {
             $task->start($actor);
-            $run = TaskRun::create($task, $actor);
+            $run = $this->currentRunOf($task, $actor);
             $assignment = $this->holders->take($task, $actor);
 
             yield new TaskHeld($task->id, $run->run_number, $actor, $assignment->reference->id)->afterCommit();
@@ -118,5 +122,15 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         if ($otherHolder->isDefined()) {
             throw TaskRunTaken::forTask($task);
         }
+    }
+
+    /**
+     * The task's current run, opened by the starter the first time it is asked for.
+     */
+    private function currentRunOf(Task $task, ActorReference $starter): TaskRun
+    {
+        $current = $this->taskRunResolver->forTask($task, $task->run_number)->optional()->resolve();
+
+        return $current->getOrCall(fn (): TaskRun => TaskRun::create($task, $starter));
     }
 }

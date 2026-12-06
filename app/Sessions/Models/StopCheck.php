@@ -72,9 +72,10 @@ final class StopCheck extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The attempt of the stop under the session's policy, opened once: a retried stop finds the one it opened.
+     * Opens the attempt of the stop under the session's policy once: a retried stop opens nothing, and the caller reads
+     * the one it opened by the stop.
      */
-    public static function create(StopIdentity $stop, StartPolicy $policy): self
+    public static function create(StopIdentity $stop, StartPolicy $policy): void
     {
         $attempt = new self();
         $attempt->prepare($stop, $policy);
@@ -82,8 +83,6 @@ final class StopCheck extends JournalModel
         if ($attempt->insertIfAbsent()) {
             $attempt->raise(new StopCheckOpened($attempt->id, $attempt->session_id));
         }
-
-        return self::query()->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop)->sole();
     }
 
     // ----------[ Mutations ]----------

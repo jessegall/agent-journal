@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Skills\Generated\SkillReadEntryResolverMakers;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Data\RecordIdentity;
@@ -19,9 +19,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<SkillReadEntry>
+ * @implements SubjectResolver<SkillReadEntry>
  */
-class SkillReadEntryResolver extends ModelResolver implements ResolvesRecordsContract
+class SkillReadEntryResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SkillReadEntryResolverMakers<T>

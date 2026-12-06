@@ -20,6 +20,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -71,7 +72,9 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
 
     /**
      * The next assessment of a segment: what the approved reader made of it and what the validator found, linked to the
-     * assessment it replaces.
+     * assessment it replaces, if the segment had one.
+     *
+     * @param  Option<self>  $previous
      */
     public static function create(
         ProcessRun $run,
@@ -80,9 +83,8 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         ReaderRevision $reader,
         ReplayedOutput $replayed,
         OutputValidation $validation,
+        Option $previous,
     ): self {
-        $previous = self::query()->ofSegment($segment)->first();
-
         $outputAssessment = new self();
         $outputAssessment->setAssessment($run, $segment, $declaration, $reader, $replayed, $validation, $previous);
         $outputAssessment->save();
@@ -137,6 +139,9 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         return InterpretationStatus::Invalid;
     }
 
+    /**
+     * @param  Option<self>  $previous
+     */
     private function setAssessment(
         ProcessRun $run,
         SegmentRun $segment,
@@ -144,7 +149,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         ReaderRevision $reader,
         ReplayedOutput $replayed,
         OutputValidation $validation,
-        self|null $previous,
+        Option $previous,
     ): void {
         $this->project_id = $run->project_id;
         $this->segment_run_id = $segment->id;
@@ -155,7 +160,12 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         $this->problems = OutputProblem::collect($validation->problems, DataCollection::class);
         $this->counts = $replayed->result->counts;
         $this->final_offsets = $replayed->consumed->offsets;
-        $this->replaces_assessment_id = $previous?->id;
+        $this->replaces_assessment_id = $previous->map(self::idOf(...))->getOrElse(null);
+    }
+
+    private static function idOf(self $assessment): string
+    {
+        return $assessment->id;
     }
 
     // ----------[ Queries ]----------

@@ -10,7 +10,7 @@ use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Exceptions\ClientResolverInvalid;
 use App\Support\ClientDeclarations;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Contracts\Resolver;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\BookcaseSubject;
 use Tests\Fixtures\ClientDeclarations\Library\BookcaseSubjectResolver;

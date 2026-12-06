@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Problems\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<Problem>
+ * @implements SubjectResolver<Problem>
  *
  * @method static ScopedRecords<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>> active(ProblemSubject $subject)
  */
-class ProblemResolver extends ModelResolver implements ResolvesRecordsContract
+class ProblemResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProblemResolverMakers<T>

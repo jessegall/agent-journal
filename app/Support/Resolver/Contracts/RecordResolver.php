@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Resolver;
+namespace App\Support\Resolver\Contracts;
 
 use Illuminate\Database\Eloquent\Model;
 

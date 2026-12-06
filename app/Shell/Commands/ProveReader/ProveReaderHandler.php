@@ -10,6 +10,7 @@ use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
 use App\Resolvers\Processes\ReaderRevisionResolver;
+use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -46,6 +47,8 @@ final readonly class ProveReaderHandler implements CommandHandler
         private ReaderRevisionResolver $readerRevisionResolver,
         #[Resolver]
         private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
+        #[Resolver]
+        private ClassificationRuleResolver $classificationRuleResolver,
     ) {}
 
     /**
@@ -98,7 +101,8 @@ final readonly class ProveReaderHandler implements CommandHandler
     ): ApproveProvenReaderCommand {
         $proposal = $this->ruleProposalResolver->ofShellRequest($request->id)->one()->resolve();
         $proposal->loadMissing('project');
-        $inForce = ClassificationRule::create($proposal->project, $rule)->active_revision;
+        $classification = $this->classificationRuleResolver->forRule($proposal->project, $rule)->optional()->resolve();
+        $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
         $approval = new OwnerApproval(
             $proposal->current_revision,
@@ -130,5 +134,10 @@ final readonly class ProveReaderHandler implements CommandHandler
         }
 
         return $declaration;
+    }
+
+    private static function activeRevisionOf(ClassificationRule $classification): int
+    {
+        return $classification->active_revision;
     }
 }

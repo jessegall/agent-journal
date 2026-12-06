@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Models\Sequence;
@@ -27,11 +27,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<Sequence>
+ * @implements SubjectResolver<Sequence>
  *
  * @method static ScopedRecords<Sequence, SequenceResolver<Sequence> & RecordResolver<Sequence>, SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>, SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>, SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>> byId(string $id)
  */
-class SequenceResolver extends ModelResolver implements ResolvesRecordsContract
+class SequenceResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SequenceResolverMakers<T>

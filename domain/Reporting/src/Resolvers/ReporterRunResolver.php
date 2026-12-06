@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Reporting\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
@@ -28,12 +28,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ReporterRun>
+ * @implements SubjectResolver<ReporterRun>
  *
  * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> runningOf(ActorReference $reporter)
  * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> newestFiled()
  */
-class ReporterRunResolver extends ModelResolver implements ResolvesRecordsContract
+class ReporterRunResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ReporterRunResolverMakers<T>

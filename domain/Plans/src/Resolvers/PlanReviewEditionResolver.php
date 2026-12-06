@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Models\Plan;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<PlanReviewEdition>
+ * @implements SubjectResolver<PlanReviewEdition>
  *
  * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> requestedOf(string $planId)
  * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> numberedIn(string $planId, int $number)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> latestApprovalOf(string $planId)
  * @method static ScopedRecords<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> currentApprovalOf(string $planId)
  */
-class PlanReviewEditionResolver extends ModelResolver implements ResolvesRecordsContract
+class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use PlanReviewEditionResolverMakers<T>

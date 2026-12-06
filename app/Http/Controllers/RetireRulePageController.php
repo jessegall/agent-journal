@@ -20,6 +20,10 @@ final readonly class RetireRulePageController
     {
         $ownerReview = $form->toData();
 
-        return $review->run(new RetireShellRuleCommand($rule, $ownerReview->expectedRevision, $ownerReview->reason));
+        return $review->run(new RetireShellRuleCommand(
+            $rule,
+            $ownerReview->expectedRevision,
+            $ownerReview->reason,
+        ));
     }
 }

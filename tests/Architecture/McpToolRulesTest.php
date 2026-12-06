@@ -235,14 +235,23 @@ final class McpToolRulesTest extends TestCase
      */
     private function mcpFiles(): array
     {
+        $areaFolders = array_filter(glob(app_path('*/Mcp'), GLOB_ONLYDIR) ?: [], self::isOutsideResolvers(...));
         $folders = [
-            ...(glob(app_path('*/Mcp'), GLOB_ONLYDIR) ?: []),
+            ...$areaFolders,
             ...(glob(base_path('domain/*/src/Mcp'), GLOB_ONLYDIR) ?: []),
             app_path('Mcp/Tools'),
             app_path('Mcp/Resources'),
         ];
 
         return DomainFiles::in($folders);
+    }
+
+    /**
+     * Whether the folder is an area's own MCP code, not the MCP area of the resolvers, which read records by design.
+     */
+    private static function isOutsideResolvers(string $folder): bool
+    {
+        return ! str_starts_with($folder, app_path('Resolvers').'/');
     }
 
     /**

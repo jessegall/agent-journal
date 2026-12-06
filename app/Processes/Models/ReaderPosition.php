@@ -50,7 +50,7 @@ final class ReaderPosition extends JournalModel
     /**
      * Gives the reader revision a position of the purpose in the segment, at the checkpoint, unless it has one.
      */
-    public static function createIfAbsent(
+    public static function create(
         SegmentRun $segment,
         ReaderRevision $revision,
         PositionPurpose $purpose,

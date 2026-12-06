@@ -143,12 +143,13 @@ final readonly class NotificationChanges
         NotificationChangeCursor $read,
         int $upper,
     ): NotificationChangePage {
-        $examined = array_values($this->notificationChangeResolver->between(
+        $changes = $this->notificationChangeResolver->between(
             $scope->id,
             $read->afterVersion,
             $upper,
             NotificationChangePage::SIZE,
-        )->many()->resolve()->all());
+        );
+        $examined = array_values($changes->many()->resolve()->all());
 
         $last = $this->last($examined, $upper);
         $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;

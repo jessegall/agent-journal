@@ -59,17 +59,20 @@ final class ProjectWorktree extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Reserves the agent's worktree of the folder's project, on its own branch and path; two starts reserving it at
-     * once share one row, the one already there.
+     * Reserves the agent's worktree of the folder's project, on its own branch and path; when another start reserved it
+     * first, it reserves nothing and answers nothing, and the caller reads the one already there.
      */
-    public static function create(ProjectFolder $folder, string $agentId): self
+    public static function create(ProjectFolder $folder, string $agentId): self|null
     {
         $projectId = $folder->project_id;
         $tree = new self();
         $tree->prepare($folder, $agentId, $projectId);
-        $tree->insertIfAbsent();
 
-        return self::query()->ofAgentIn($projectId, $agentId)->sole();
+        if (! $tree->insertIfAbsent()) {
+            return null;
+        }
+
+        return $tree;
     }
 
     // ----------[ Mutations ]----------

@@ -41,16 +41,15 @@ final class UserPresence extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The user's one row, made at this heartbeat on the first heartbeat and locked; two first heartbeats at once still leave one row.
+     * The user's one record, made at the first heartbeat; two first heartbeats at once still leave one, and the caller
+     * reads it by the user.
      */
-    public static function create(string $userId, CarbonImmutable $time): self
+    public static function create(string $userId, CarbonImmutable $time): void
     {
         $presence = new self();
         $presence->user_id = $userId;
         $presence->last_heartbeat_at = $time;
         $presence->insertIfAbsent();
-
-        return self::locked()->ofUser($userId)->sole();
     }
 
     // ----------[ Mutations ]----------

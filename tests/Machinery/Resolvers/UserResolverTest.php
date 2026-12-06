@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Access\Models\User;
+use App\Http\Pages\Resolvers\AuthenticatedUserResolver;
 use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Access\AuthenticatedUserResolver;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverFactory;

@@ -37,7 +37,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
      */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
-        ProfileDraft::createMissing([$command->profile->key]);
+        ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
         $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();

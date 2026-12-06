@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ReaderRevision;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Processes\Generated\ReaderRevisionResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -26,12 +26,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ReaderRevision>
+ * @implements SubjectResolver<ReaderRevision>
  *
  * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> ofShellRequest(string $requestId, int $limit)
  * @method static ScopedRecords<ReaderRevision, ReaderRevisionResolver<ReaderRevision> & RecordResolver<ReaderRevision>, ReaderRevisionResolver<Option<ReaderRevision>> & OptionResolver<ReaderRevision>, ReaderRevisionResolver<Collection<int, ReaderRevision>> & CollectionResolver<ReaderRevision>, ReaderRevisionResolver<LengthAwarePaginator<int, ReaderRevision>> & PaginatorResolver<ReaderRevision>> ofShellRequestWithId(string $requestId, string $readerId)
  */
-class ReaderRevisionResolver extends ModelResolver implements ResolvesRecordsContract
+class ReaderRevisionResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ReaderRevisionResolverMakers<T>

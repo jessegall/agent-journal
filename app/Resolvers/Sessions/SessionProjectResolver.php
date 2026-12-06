@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Sessions\Generated\SessionProjectResolverMakers;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Models\SessionProject;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,11 +28,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<SessionProject>
+ * @implements SubjectResolver<SessionProject>
  *
  * @method static ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> ofSession(string $sessionId)
  */
-class SessionProjectResolver extends ModelResolver implements ResolvesRecordsContract
+class SessionProjectResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SessionProjectResolverMakers<T>

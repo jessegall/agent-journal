@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Domain\Documents\Models\DocumentRevision;
@@ -18,9 +18,9 @@ use Domain\Documents\Resolvers\Generated\DocumentRevisionResolverMakers;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<DocumentRevision>
+ * @implements SubjectResolver<DocumentRevision>
  */
-class DocumentRevisionResolver extends ModelResolver implements ResolvesRecordsContract
+class DocumentRevisionResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use DocumentRevisionResolverMakers<T>

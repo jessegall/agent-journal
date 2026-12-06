@@ -49,14 +49,11 @@ final class QuestionAnswerNotice extends JournalModel
 
     // ----------[ Constructors ]----------
 
+    /**
+     * The notice the question's asker gets of its answer; the caller writes it only when the question has none.
+     */
     public static function create(Question $question, ActorReference $recipient): self
     {
-        $existing = self::query()->ofQuestion($question->id)->first();
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $notice = new self();
         $notice->setQuestion($question, $recipient);
         $notice->saveAndAssert();

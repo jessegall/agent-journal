@@ -64,7 +64,8 @@ final class CertifyPassedStopsTest extends TestCase
     {
         $session = $this->journal->sessionCalled('Writer');
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
-        $check = StopCheck::create($this->stop($stopId), $policy);
+        StopCheck::create($this->stop($stopId), $policy);
+        $check = StopCheckResolver::ofStop($this->stop($stopId))->one()->resolve();
 
         if ($status !== StopCheckStatus::Pending) {
             $check->settle($status, 'submission', '');

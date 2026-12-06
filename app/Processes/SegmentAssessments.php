@@ -15,6 +15,7 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
@@ -41,6 +42,8 @@ final readonly class SegmentAssessments
         private ReaderPositionResolver $readerPositionResolver,
         #[Resolver]
         private ReaderRevisionResolver $readerRevisionResolver,
+        #[Resolver]
+        private OutputAssessmentResolver $outputAssessmentResolver,
     ) {}
 
     /**
@@ -73,7 +76,8 @@ final readonly class SegmentAssessments
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
         $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
-        $result = OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation);
+        $previous = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
+        $result = OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
         $this->updates->settled($segment);
 
         if (! $validation->isValid()) {
@@ -87,7 +91,7 @@ final readonly class SegmentAssessments
 
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
     {
-        ReaderPosition::createIfAbsent($segment, $pair->reader, PositionPurpose::Replay, $checkpoint);
+        ReaderPosition::create($segment, $pair->reader, PositionPurpose::Replay, $checkpoint);
         $readerPosition = $this->readerPositionResolver->forPurpose($segment, $pair->reader, PositionPurpose::Replay)->resolve();
         $readerPosition->rewindTo($checkpoint);
     }

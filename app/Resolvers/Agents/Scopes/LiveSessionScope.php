@@ -6,7 +6,7 @@ namespace App\Resolvers\Agents\Scopes;
 
 use App\Agents\Models\AgentSession;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Contracts\RecordScope;
 use Illuminate\Database\Eloquent\Model;
 
 /**

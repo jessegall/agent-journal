@@ -71,8 +71,8 @@ final class ProjectFolder extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Reserves the export for the project and starts its first preparation; reserving the same pair again answers
-     * the row already there, and an export or project taken by another pair answers nothing.
+     * Reserves the export for the project and starts its first preparation; an export or project already reserved,
+     * by this pair or another, reserves nothing and answers nothing.
      */
     public static function create(Project $project, string $export): self|null
     {
@@ -82,9 +82,12 @@ final class ProjectFolder extends JournalModel
         $folder->generation = 1;
         $folder->operation_id = strtolower((string) Str::ulid());
         $folder->status = ProjectFolderStatus::Preparing;
-        $folder->insertIfAbsent();
 
-        return self::query()->ofProject($project->id)->ofExport($export)->first();
+        if (! $folder->insertIfAbsent()) {
+            return null;
+        }
+
+        return $folder;
     }
 
     // ----------[ Mutations ]----------

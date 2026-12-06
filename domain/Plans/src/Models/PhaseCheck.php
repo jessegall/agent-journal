@@ -46,16 +46,15 @@ final class PhaseCheck extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The phase relies on this receipt's result; recording the same receipt again changes nothing.
+     * The phase relies on this receipt's result; recording the same receipt again changes nothing, and the caller reads
+     * the check by the receipt.
      */
-    public static function create(Phase $phase, PublishedResult $receipt, ActorReference $recorder): self
+    public static function create(Phase $phase, PublishedResult $receipt, ActorReference $recorder): void
     {
         $check = new self();
         $check->setReceipt($phase, $receipt, $recorder);
 
         $check->insertIfAbsent();
-
-        return self::query()->ofPhase($phase)->ofReceipt($receipt->receiptId)->sole();
     }
 
     // ----------[ Transformers ]----------

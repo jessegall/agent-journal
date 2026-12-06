@@ -31,11 +31,12 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
             return 0;
         }
 
-        $sessions = array_values($this->agentSessionResolver->runningFromRevision(
+        $running = $this->agentSessionResolver->runningFromRevision(
             $command->profileKey,
             $command->revision,
             self::SESSION_LIMIT,
-        )->many()->resolve()->all());
+        );
+        $sessions = array_values($running->many()->resolve()->all());
 
         foreach ($sessions as $session) {
             $this->stops->stop($session);

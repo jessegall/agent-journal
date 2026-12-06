@@ -7,7 +7,7 @@ namespace App\Resolvers\Skills\Scopes;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Contracts\RecordScope;
 use Illuminate\Database\Eloquent\Model;
 
 /**

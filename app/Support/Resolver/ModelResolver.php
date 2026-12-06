@@ -6,6 +6,13 @@ namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Contracts\RecordScope;
+use App\Support\Resolver\Contracts\RecordsResolver;
+use App\Support\Resolver\Contracts\Resolver;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -80,8 +87,14 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     abstract public static function modelClass(): string;
 
+    /**
+     * The failure a read of one record by this id throws when the record is not there.
+     */
     abstract protected static function missing(string $id): Exception;
 
+    /**
+     * The failure a read of one record throws when its scope holds none.
+     */
     abstract protected static function missingInScope(): Exception;
 
     /**

@@ -6,32 +6,31 @@ namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
 use App\Resolvers\Access\Generated\UserResolverMakers;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * The user records the signed-in user may read, which is only their own: every method reads within that.
- * AuthenticatedUserResolver extends it for the signed-in user.
+ * The subject resolver of the journal's users; who may see a user is decided where the user is shown, never here.
  *
  * @template T = mixed
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<User>
+ * @implements SubjectResolver<User>
  *
  * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> withEmail(string $email)
  * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> byIdAmong(list<string> $ids)
  */
-class UserResolver extends ModelResolver implements ResolvesRecordsContract
+class UserResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use UserResolverMakers<T>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\GlobalGroup;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Records\Generated\GlobalGroupResolverMakers;
 use App\Support\Resolver\ModelResolver;
 
@@ -17,9 +17,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<GlobalGroup>
+ * @implements SubjectResolver<GlobalGroup>
  */
-class GlobalGroupResolver extends ModelResolver implements ResolvesRecordsContract
+class GlobalGroupResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use GlobalGroupResolverMakers<T>

@@ -8,6 +8,7 @@ use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
+use App\Support\Resolver\Contracts\Resolver;
 use Closure;
 use Illuminate\Container\Container;
 use PhpOption\Option;

@@ -99,13 +99,24 @@ final readonly class NotificationService implements NotificationServiceContract
      */
     private function receiptsOf(NotificationTarget $target, ActorReference $recipient): array
     {
-        return $this->notificationScopeResolver->for($this->scopes->keyFor($recipient), $recipient)->optional()->resolve()
-            ->map(fn (NotificationScope $scope) => array_values($this->notificationReceiptResolver->allForTarget(
-                $scope->id,
-                $target->key,
-                $target->id,
-                self::RECEIPTS_PER_TARGET_LIMIT,
-            )->many()->resolve()->all()))
-            ->getOrElse([]);
+        $scopeKey = $this->scopes->keyFor($recipient);
+        $scope = $this->notificationScopeResolver->for($scopeKey, $recipient)->optional()->resolve();
+
+        return $scope->map(fn (NotificationScope $scope) => $this->receiptsInScope($scope, $target))->getOrElse([]);
+    }
+
+    /**
+     * @return list<NotificationReceipt>
+     */
+    private function receiptsInScope(NotificationScope $scope, NotificationTarget $target): array
+    {
+        $receipts = $this->notificationReceiptResolver->allForTarget(
+            $scope->id,
+            $target->key,
+            $target->id,
+            self::RECEIPTS_PER_TARGET_LIMIT,
+        );
+
+        return array_values($receipts->many()->resolve()->all());
     }
 }

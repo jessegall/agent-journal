@@ -11,7 +11,7 @@ use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Data\SkillAvailability;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

@@ -6,7 +6,7 @@ namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Profiles\Generated\ProfileRevisionRetirementResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -19,9 +19,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ProfileRevisionRetirement>
+ * @implements SubjectResolver<ProfileRevisionRetirement>
  */
-class ProfileRevisionRetirementResolver extends ModelResolver implements ResolvesRecordsContract
+class ProfileRevisionRetirementResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProfileRevisionRetirementResolverMakers<T>

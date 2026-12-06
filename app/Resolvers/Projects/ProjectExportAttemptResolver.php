@@ -6,14 +6,14 @@ namespace App\Resolvers\Projects;
 
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Projects\Generated\ProjectExportAttemptResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -27,13 +27,13 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ProjectExportAttempt>
+ * @implements SubjectResolver<ProjectExportAttempt>
  *
  * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> openOfActor()
  * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> waitingByDigest(string $codeDigest)
  * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> ofActor(string $attemptId)
  */
-class ProjectExportAttemptResolver extends ModelResolver implements ResolvesRecordsContract
+class ProjectExportAttemptResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProjectExportAttemptResolverMakers<T>
@@ -109,7 +109,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements ResolvesReco
     private static function readFolderReportStatus(JournalBuilder $query, string $codeDigest): FolderReportStatus
     {
         $attempt = $query->acrossActors()
-            ->reportedWith(ProjectExportAttempt::reportStatusDigest($codeDigest))
+            ->reportedWith($codeDigest)
             ->first();
 
         return $attempt?->reportStatus() ?? FolderReportStatus::Unavailable;

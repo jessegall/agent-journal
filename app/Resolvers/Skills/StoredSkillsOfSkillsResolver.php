@@ -10,7 +10,7 @@ use App\Skills\Models\SkillRevision;
 use App\Skills\StoredSkill;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 

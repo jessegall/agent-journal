@@ -292,7 +292,12 @@ final readonly class TieredSearch implements TieredSearchContract
         $column = $query->words->columnIn($segment);
         $line = (int) $model->getAttribute(self::LINES_BEFORE) + substr_count(mb_substr($segment, 0, $column), "\n") + 1;
 
-        return $body->hit($model, new BodyMatch($segment, $column, $start - 1 + $column, $line));
+        return $body->hit($model, new BodyMatch(
+            $segment,
+            $column,
+            $start - 1 + $column,
+            $line,
+        ));
     }
 
     /**

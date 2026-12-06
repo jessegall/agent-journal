@@ -8,6 +8,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
+use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use Closure;
 

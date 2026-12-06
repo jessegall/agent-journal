@@ -53,17 +53,11 @@ final class TaskRun extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The task's current run, opened by the starter the first time it is asked for and answering to the inbox the
-     * starter replies at, fixed from then on.
+     * The task's current run, opened by the starter and answering to the inbox the starter replies at, fixed from then
+     * on; the caller opens it only when the task has none yet.
      */
     public static function create(Task $task, ActorReference $starter): self
     {
-        $current = self::query()->ofRun($task->id, $task->run_number)->first();
-
-        if ($current !== null) {
-            return $current;
-        }
-
         $run = new self();
         $run->setOpening($task, $starter);
 

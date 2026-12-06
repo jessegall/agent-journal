@@ -19,15 +19,15 @@ final class ProjectFolderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_reserving_the_same_pair_again_replies_the_one_record(): void
+    public function test_reserving_the_same_pair_again_reserves_nothing_more(): void
     {
         $project = $this->journal->owner()->createProject('Orchard');
 
-        $first = ProjectFolder::create($project, 'orchard');
+        ProjectFolder::create($project, 'orchard');
         $again = ProjectFolder::create($project, 'orchard');
 
-        $this->assertSame($first?->id, $again?->id);
-        $this->assertSame(1, ProjectFolder::query()->count());
+        $this->assertNull($again);
+        $this->assertDatabaseCount(ProjectFolder::class, 1);
     }
 
     public function test_an_export_taken_by_another_project_is_not_reserved(): void

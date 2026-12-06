@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Setups;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Setups\Generated\SetupRunResolverMakers;
 use App\Setups\Models\SetupRun;
 use App\Support\Eloquent\JournalBuilder;
@@ -18,9 +18,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<SetupRun>
+ * @implements SubjectResolver<SetupRun>
  */
-class SetupRunResolver extends ModelResolver implements ResolvesRecordsContract
+class SetupRunResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SetupRunResolverMakers<T>

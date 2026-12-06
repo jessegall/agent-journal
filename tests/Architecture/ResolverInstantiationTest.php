@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\CallbackResolver;
-use App\Support\Resolver\Resolver;
+use App\Support\Resolver\Contracts\Resolver;
 use Tests\Architecture\Support\ResolverInstantiationScan;
 use Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver;
 use Tests\Support\ScanCache\DomainFiles;

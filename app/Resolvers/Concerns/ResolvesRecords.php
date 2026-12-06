@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Concerns;
 
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
-use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -26,14 +27,7 @@ use PhpOption\Option;
  * @template CollectionResult of ModelResolver<Collection<int, M>>&CollectionResolver<M>
  * @template PaginatorResult of ModelResolver<LengthAwarePaginator<int, M>>&PaginatorResolver<M>
  *
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesManyById<M>
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesManyInScope<M>
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOneById<M>
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOneInScope<M>
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOptionalById<M>
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOptionalInScope<M>
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesPageById<M>
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesPageInScope<M>
+ * @phpstan-require-implements SubjectResolver<M>
  *
  * @phpstan-require-extends ModelResolver
  */

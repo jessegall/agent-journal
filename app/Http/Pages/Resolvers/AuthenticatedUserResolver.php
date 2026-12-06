@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Resolvers\Access;
+namespace App\Http\Pages\Resolvers;
 
 use App\Access\Models\User;
 use App\Support\Resolver\AbstractResolver;
@@ -10,6 +10,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Guard;
 use PhpOption\None;
 use PhpOption\Option;
+use App\Resolvers\Access\UserResolver;
 
 /**
  * The signed-in user, read fresh from its row; none for a guest.

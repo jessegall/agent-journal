@@ -16,8 +16,9 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A session takes one live turn at a time: the same request reserved twice keeps one row, another request meets the
- * live claim and wins nothing until the turn exits or fails, and each turn keeps the exact origins it answers.
+ * A session takes one live turn at a time: the same request reserved twice keeps one row and answers the second
+ * reservation nothing, another request meets the live claim and wins nothing until the turn exits or fails, and each
+ * turn keeps the exact origins it answers.
  */
 #[TestsMachinery(SessionTurn::class)]
 final class SessionTurnTest extends TestCase
@@ -41,7 +42,7 @@ final class SessionTurnTest extends TestCase
         $first = SessionTurn::create($request);
         $again = SessionTurn::create($request);
 
-        $this->assertSame([$first?->id, 1], [$again?->id, SessionTurn::query()->count()]);
+        $this->assertSame([null, 1], [$again, SessionTurn::query()->count()]);
         $this->assertSame("journal-agent-{$this->session->agent_id}-{$request->id}", $first?->container_name);
     }
 

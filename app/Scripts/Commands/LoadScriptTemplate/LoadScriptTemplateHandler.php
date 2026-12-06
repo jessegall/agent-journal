@@ -26,7 +26,7 @@ final readonly class LoadScriptTemplateHandler implements CommandHandler
 
     public function handle(LoadScriptTemplateCommand $command): ProfileDraftData
     {
-        ProfileDraft::createMissing([$command->profile->key]);
+        ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $load = $command->load;
         $draft->assertWorkingVersion($load->version);

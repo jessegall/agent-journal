@@ -63,7 +63,7 @@ final class ProfileDraft extends JournalModel
      *
      * @param  list<string>  $profiles
      */
-    public static function createMissing(array $profiles): void
+    public static function createForKeys(array $profiles): void
     {
         sort($profiles);
 
@@ -72,6 +72,17 @@ final class ProfileDraft extends JournalModel
             $draft->setRawAttributes(['id' => (string) Str::ulid(), 'profile_key' => $profile]);
             $draft->insertIfAbsent();
         }
+    }
+
+    /**
+     * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
+     */
+    public static function createForProfile(ProfileKey $profile): self
+    {
+        $draft = new self();
+        $draft->setEmptyDraft($profile);
+
+        return $draft;
     }
 
     // ----------[ Mutations ]----------
@@ -261,17 +272,6 @@ final class ProfileDraft extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
-     */
-    public static function emptyFor(ProfileKey $profile): self
-    {
-        $draft = new self();
-        $draft->setEmptyDraft($profile);
-
-        return $draft;
-    }
 
     /**
      * The profile's draft.

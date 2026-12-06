@@ -9,7 +9,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\Generated\AgentToolCallResolverMakers;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
@@ -23,9 +23,9 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<AgentToolCall>
+ * @implements SubjectResolver<AgentToolCall>
  */
-class AgentToolCallResolver extends ModelResolver implements ResolvesRecordsContract
+class AgentToolCallResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use AgentToolCallResolverMakers<T>

@@ -37,7 +37,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
         $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
-        ProfileDraft::createMissing([$command->profile->key]);
+        ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);

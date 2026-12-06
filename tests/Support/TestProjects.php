@@ -8,6 +8,7 @@ use App\Actors\Contracts\Actor;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
+use Database\Factories\LocalProjectFactory;
 
 /**
  * The installation's own project with its default environment, as projects:local-provision makes them, made on first
@@ -17,7 +18,7 @@ final class TestProjects
 {
     public static function local(): Project
     {
-        return Project::createForLocal('Journal');
+        return LocalProjectFactory::make();
     }
 
     /**

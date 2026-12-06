@@ -9,7 +9,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\RefusingScope;
+use App\Support\Resolver\Contracts\RefusingScope;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 

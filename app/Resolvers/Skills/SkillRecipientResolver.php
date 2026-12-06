@@ -15,7 +15,7 @@ use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\StartProfile;
 use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

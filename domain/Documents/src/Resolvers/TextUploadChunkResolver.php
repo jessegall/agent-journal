@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Domain\Documents\Models\TextUpload;
@@ -20,9 +20,9 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<TextUploadChunk>
+ * @implements SubjectResolver<TextUploadChunk>
  */
-class TextUploadChunkResolver extends ModelResolver implements ResolvesRecordsContract
+class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use TextUploadChunkResolverMakers<T>

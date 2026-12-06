@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\RecordScope;
+use App\Support\Resolver\Contracts\RefusingScope;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;

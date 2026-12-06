@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Problems\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemIgnore;
@@ -28,11 +28,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ProblemIgnore>
+ * @implements SubjectResolver<ProblemIgnore>
  *
  * @method static ScopedRecords<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>> ofOwnerForProblem(ActorReference $owner, Problem $problem)
  */
-class ProblemIgnoreResolver extends ModelResolver implements ResolvesRecordsContract
+class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProblemIgnoreResolverMakers<T>

@@ -10,6 +10,7 @@ use App\Bus\Results\ResultFrames;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
 use App\Resolvers\Processes\ReaderProofResolver;
+use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Data\ApprovalReceipt;
@@ -48,6 +49,8 @@ final readonly class RuleProposalApprover
         private ReaderProofResolver $readerProofResolver,
         #[Resolver]
         private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
+        #[Resolver]
+        private ClassificationRuleResolver $classificationRuleResolver,
     ) {}
 
     /**
@@ -183,7 +186,8 @@ final readonly class RuleProposalApprover
         RuleProposalRevision $declaration,
         OwnerApproval $approval,
     ): ClassificationRule {
-        $classification = ClassificationRule::create($proposal->project, $declaration->payload);
+        $existing = $this->classificationRuleResolver->forRule($proposal->project, $declaration->payload)->optional()->resolve();
+        $classification = $existing->getOrCall(fn (): ClassificationRule => ClassificationRule::create($proposal->project, $declaration->payload));
         $classification->assertExpectedRevision($approval->expectedActiveRevision);
 
         return $classification;

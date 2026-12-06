@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -62,26 +63,34 @@ final class ChatMessage extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records the source in the inbox's chat once; a replay finds the entry it made, and a replay that names another
-     * inbox is refused. The entry joins its author's open group, or opens the next one.
+     * A new entry for the source in the inbox's chat, in its author's open group after the inbox's latest entry or the
+     * next one, saved and announced; the caller records a source only once.
      *
-     * @throws InboxUnavailable
+     * @param  Option<self>  $latest
      */
     public static function create(
         string $inboxId,
         AuthoredModel $source,
         ChatMessageType $type,
         CarbonImmutable $at,
+        Option $latest,
     ): self {
-        $existing = self::query()->forSource($source)->first();
+        $author = $source->author();
 
-        if ($existing !== null) {
-            $existing->assertInInbox($inboxId);
+        $entry = new self();
+        $entry->inbox_id = $inboxId;
+        $entry->source_type = $source->getMorphClass();
+        $entry->source_id = $source->getKey();
+        $entry->type = $type;
+        $entry->group_number = self::groupAfter($latest, $author, $at);
+        $entry->author_type = $author->type;
+        $entry->author_id = $author->id;
 
-            return $existing;
-        }
+        $entry->saveAndAssert();
 
-        return self::recordNew($inboxId, $source, $type, $at);
+        $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
+
+        return $entry;
     }
 
     // ----------[ Mutations ]----------
@@ -135,7 +144,7 @@ final class ChatMessage extends JournalModel
      *
      * @throws InboxUnavailable
      */
-    private function assertInInbox(string $inboxId): void
+    public function assertInInbox(string $inboxId): void
     {
         if ($this->inbox_id !== $inboxId) {
             throw InboxUnavailable::forId($inboxId);
@@ -145,41 +154,17 @@ final class ChatMessage extends JournalModel
     // ----------[ Internals ]----------
 
     /**
-     * A new entry for the source, in its author's open group or the next one, saved and announced.
-     */
-    private static function recordNew(
-        string $inboxId,
-        AuthoredModel $source,
-        ChatMessageType $type,
-        CarbonImmutable $at,
-    ): self {
-        $author = $source->author();
-        $latest = self::locked()->newestInInbox($inboxId)->first();
-
-        $entry = new self();
-        $entry->inbox_id = $inboxId;
-        $entry->source_type = $source->getMorphClass();
-        $entry->source_id = $source->getKey();
-        $entry->type = $type;
-        $entry->group_number = self::groupAfter($latest, $author, $at);
-        $entry->author_type = $author->type;
-        $entry->author_id = $author->id;
-
-        $entry->saveAndAssert();
-
-        $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
-
-        return $entry;
-    }
-
-    /**
      * The group of the next entry: the latest group while it is the same author's and within the window, else the next.
+     *
+     * @param  Option<self>  $latestEntry
      */
-    private static function groupAfter(self|null $latest, ActorReference $author, CarbonImmutable $at): int
+    private static function groupAfter(Option $latestEntry, ActorReference $author, CarbonImmutable $at): int
     {
-        if ($latest === null) {
+        if ($latestEntry->isEmpty()) {
             return 1;
         }
+
+        $latest = $latestEntry->get();
 
         if ($latest->isSameAuthor($author) && $latest->isWithinGroupWindow($at)) {
             return $latest->group_number;

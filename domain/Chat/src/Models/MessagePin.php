@@ -45,19 +45,13 @@ final class MessagePin extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Pins the message in the conversation for the owner; pinning it again keeps the one pin.
+     * Pins the message in the conversation for the owner; the caller pins it only when the owner has not yet.
      */
     public static function create(
         ActorReference $owner,
         string $inboxId,
         string $messageId,
     ): self {
-        $existing = self::query()->ownedBy($owner)->ofMessage($inboxId, $messageId)->first();
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $pin = new self();
         $pin->setMessage($owner, $inboxId, $messageId);
         $pin->save();

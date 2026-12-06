@@ -27,7 +27,11 @@ final class DocumentRootState extends SessionRootState
     public function onDocumentOpened(DocumentOpened $event): Generator
     {
         if ($event->author->isAgentOf($this->target->agentId)) {
-            yield $this->states->make(new DocumentEditStart($event->draftId, $event->number, $event->version));
+            yield $this->states->make(new DocumentEditStart(
+                $event->draftId,
+                $event->number,
+                $event->version,
+            ));
         }
     }
 }

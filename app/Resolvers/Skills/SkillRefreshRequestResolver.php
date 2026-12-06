@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Skills\Generated\SkillRefreshRequestResolverMakers;
 use App\Skills\Models\SkillRefreshRequest;
 use App\Support\Eloquent\JournalBuilder;
@@ -17,9 +17,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<SkillRefreshRequest>
+ * @implements SubjectResolver<SkillRefreshRequest>
  */
-class SkillRefreshRequestResolver extends ModelResolver implements ResolvesRecordsContract
+class SkillRefreshRequestResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use SkillRefreshRequestResolverMakers<T>

@@ -8,6 +8,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
+use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
 use Domain\Questions\Resolvers\QuestionResolver;
 
 /**
@@ -16,15 +17,21 @@ use Domain\Questions\Resolvers\QuestionResolver;
  */
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
 {
-    public function __construct(#[Resolver]
-        private QuestionResolver $questionResolver) {}
+    public function __construct(
+        #[Resolver]
+        private QuestionResolver $questionResolver,
+        #[Resolver]
+        private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver,
+    ) {}
 
     public function handle(RecordQuestionAnswerNoticeCommand $command): void
     {
         $question = $this->questionResolver->oneById($command->questionId)->resolve();
         $sender = $question->sender;
 
-        if ($sender->isAgent()) {
+        $written = $this->questionAnswerNoticeResolver->ofQuestion($question)->optional()->resolve();
+
+        if ($sender->isAgent() && $written->isEmpty()) {
             QuestionAnswerNotice::create($question, $sender);
         }
     }

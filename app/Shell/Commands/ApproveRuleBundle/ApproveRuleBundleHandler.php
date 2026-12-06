@@ -7,11 +7,13 @@ namespace App\Shell\Commands\ApproveRuleBundle;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Projects\SelectedProject;
+use App\Resolvers\Shell\ModuleRuleBundleResolver;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;
+use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
@@ -23,6 +25,8 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
     public function __construct(
         private ShellRuleRegistry $rules,
         private SelectedProject $projects,
+        #[Resolver]
+        private ModuleRuleBundleResolver $moduleRuleBundleResolver,
     ) {}
 
     /**
@@ -46,7 +50,9 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
         }
 
         $owner = $command->dispatchedBy();
-        $approval = ModuleRuleBundle::create($this->projects->find(), $installed[0], $owner);
+        $project = $this->projects->find();
+        ModuleRuleBundle::create($project, $installed[0], $owner);
+        $approval = $this->moduleRuleBundleResolver->ofBundle($project, $installed[0])->one()->resolve();
 
         yield BundleActivated::forApproval($approval)->afterCommit();
 

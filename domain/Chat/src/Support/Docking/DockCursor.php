@@ -69,7 +69,13 @@ final readonly class DockCursor
         }
 
         return Some::create(
-            new self($viewer, $conversation, $location->assignedAt, $location->entryId, $location->hasEnded),
+            new self(
+                $viewer,
+                $conversation,
+                $location->assignedAt,
+                $location->entryId,
+                $location->hasEnded,
+            ),
         );
     }
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resolvers;
 
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\Generated\ProblemChangeResolverMakers;
@@ -26,11 +26,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ProblemChange>
+ * @implements SubjectResolver<ProblemChange>
  *
  * @method static ScopedRecords<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>> afterSequence(int $sequence, int $limit)
  */
-class ProblemChangeResolver extends ModelResolver implements ResolvesRecordsContract
+class ProblemChangeResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ProblemChangeResolverMakers<T>

@@ -7,7 +7,7 @@ namespace App\Resolvers\Profiles\Scopes;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Contracts\RecordScope;
 use Illuminate\Database\Eloquent\Model;
 
 /**

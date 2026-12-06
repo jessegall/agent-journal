@@ -7,7 +7,7 @@ namespace App\Resolvers\Agents;
 use App\Actors\ActorReference;
 use App\Agents\Models\PendingAgentMessage;
 use App\Resolvers\Agents\Generated\PendingAgentMessageResolverMakers;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 
@@ -19,9 +19,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<PendingAgentMessage>
+ * @implements SubjectResolver<PendingAgentMessage>
  */
-class PendingAgentMessageResolver extends ModelResolver implements ResolvesRecordsContract
+class PendingAgentMessageResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use PendingAgentMessageResolverMakers<T>

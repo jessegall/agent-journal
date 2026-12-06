@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Resolver;
+namespace App\Support\Resolver\Contracts;
 
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -17,5 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 interface RefusingScope extends RecordScope
 {
+    /**
+     * The failure a read of one record throws when the scope holds none.
+     */
     public function missing(): Exception;
 }

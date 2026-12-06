@@ -27,7 +27,11 @@ final readonly class RecordIdentityLinkService implements IdentityLinkService
         $this->transaction->assertRunning($record->getConnection());
         $this->types->requireRegistered($other->type);
 
-        Link::createForKey($record, $other->type, $other->id);
+        $existing = $this->linkResolver->touchingKey($record, $other->type, $other->id)->optional()->resolve();
+
+        if ($existing->isEmpty()) {
+            Link::createForKey($record, $other->type, $other->id);
+        }
     }
 
     public function linkedOfType(Model $record, string $type): array

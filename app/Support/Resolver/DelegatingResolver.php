@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
+use App\Support\Resolver\Contracts\Resolver;
+
 /**
  * A resolver whose value comes from another resolver it names, such as a CallbackResolver that has the container
  * inject what the read needs: any resolver, of records or not, can delegate.

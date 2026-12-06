@@ -8,7 +8,7 @@ use App\Records\Contracts\AuthoredModel;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatSourceRefused;
-use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Support\ChatEntries;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 final readonly class CreateChatMessageHandler extends ChatCommandHandler
 {
-    public function __construct(private ServerClock $clock) {}
+    public function __construct(private ServerClock $clock, private ChatEntries $entries) {}
 
     /**
      * @throws ChatSourceRefused
@@ -33,6 +33,6 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
             throw ChatSourceRefused::notAuthored($command->source->type);
         }
 
-        return ChatMessage::create($command->chatId, $source, $command->type, $this->clock->now())->getKey();
+        return $this->entries->entryFor($command->chatId, $source, $command->type, $this->clock->now())->getKey();
     }
 }

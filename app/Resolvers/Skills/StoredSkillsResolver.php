@@ -9,7 +9,7 @@ use App\Skills\Models\Skill;
 use App\Skills\StoredSkill;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\DelegatingResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;

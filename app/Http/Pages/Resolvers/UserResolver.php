@@ -7,7 +7,6 @@ namespace App\Http\Pages\Resolvers;
 use App\Access\Models\User;
 use App\Http\Actors\CurrentUser;
 use App\Http\Pages\PageDataResolver;
-use App\Resolvers\Access\AuthenticatedUserResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\Option;

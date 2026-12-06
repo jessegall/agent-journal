@@ -63,7 +63,9 @@ final class ReadRetainedDraftTool extends PublicationReadTool
     private function position(string|null $cursor, string $id, array $text): McpReadContinuation
     {
         if ($cursor === null) {
-            return $this->fields->start(new McpReadContinuation($this->name(), $id, [], 1), $text);
+            $firstPart = new McpReadContinuation($this->name(), $id, [], 1);
+
+            return $this->fields->start($firstPart, $text);
         }
 
         return $this->continuations->open($cursor, $this->name(), $id);

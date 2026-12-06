@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Values;
+namespace App\Support\Values\Contracts;
 
 use JsonSerializable;
 use Stringable;
@@ -13,7 +13,13 @@ use Stringable;
  */
 interface StringValue extends JsonSerializable, Stringable
 {
+    /**
+     * The value its text holds; a text that is no such value is refused.
+     */
     public static function fromString(string $text): self;
 
+    /**
+     * Its text, as JSON sends it.
+     */
     public function jsonSerialize(): string;
 }

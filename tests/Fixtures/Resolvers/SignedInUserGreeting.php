@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Resolvers;
 
 use App\Access\Models\User;
-use App\Resolvers\Access\AuthenticatedUserResolver;
+use App\Http\Pages\Resolvers\AuthenticatedUserResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**

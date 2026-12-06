@@ -11,6 +11,7 @@ use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
+use Domain\Plans\Resolvers\PhaseCheckResolver;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
@@ -29,6 +30,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
         private PhaseResolver $phaseResolver,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
+        #[Resolver]
+        private PhaseCheckResolver $phaseCheckResolver,
     ) {}
 
     /**
@@ -51,6 +54,8 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
             throw PhaseCheckRefused::stale($receipt->receiptId, $receipt->runId);
         }
 
-        return PhaseCheck::create($phase, $receipt, $command->dispatchedBy())->getKey();
+        PhaseCheck::create($phase, $receipt, $command->dispatchedBy());
+
+        return $this->phaseCheckResolver->ofReceipt($phase, $receipt->receiptId)->one()->resolve()->getKey();
     }
 }

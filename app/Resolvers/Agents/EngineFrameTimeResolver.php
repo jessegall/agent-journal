@@ -6,7 +6,7 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\EngineFrameTime;
 use App\Resolvers\Agents\Generated\EngineFrameTimeResolverMakers;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
@@ -19,9 +19,9 @@ use Carbon\CarbonImmutable;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<EngineFrameTime>
+ * @implements SubjectResolver<EngineFrameTime>
  */
-class EngineFrameTimeResolver extends ModelResolver implements ResolvesRecordsContract
+class EngineFrameTimeResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use EngineFrameTimeResolverMakers<T>

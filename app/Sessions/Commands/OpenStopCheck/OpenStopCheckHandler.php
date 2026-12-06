@@ -5,20 +5,27 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\OpenStopCheck;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class OpenStopCheckHandler implements CommandHandler
 {
     private const string NO_CONDITIONS_SUBMISSION = 'no-conditions';
 
-    public function __construct(private SessionPolicyReader $policies) {}
+    public function __construct(
+        private SessionPolicyReader $policies,
+        #[Resolver]
+        private StopCheckResolver $stopCheckResolver,
+    ) {}
 
     public function handle(OpenStopCheckCommand $command): void
     {
         $policy = $this->policies->policyFor($command->sessionId);
-        $attempt = StopCheck::create($command->stop(), $policy);
+        StopCheck::create($command->stop(), $policy);
+        $attempt = $this->stopCheckResolver->ofStop($command->stop())->one()->resolve();
 
         // A stop with no conditions has nothing to wait on: it passes as it opens.
         if ($policy->stopConditions->isEmpty() && ! $attempt->isSettled()) {

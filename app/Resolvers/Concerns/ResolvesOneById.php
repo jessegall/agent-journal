@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Concerns;
 
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use Closure;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @template M of Model
  *
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOneById<M>
+ * @phpstan-require-implements SubjectResolver<M>
  *
  * @phpstan-require-extends ModelResolver
  */

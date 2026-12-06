@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Database\Factories;
 
 use App\Actors\ActorReference;
-use App\Projects\Models\Project;
+use Database\Factories\LocalProjectFactory;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
@@ -37,7 +37,7 @@ class PlanFactory extends Factory
             'type' => PlanType::Build,
             'creator_type' => $creator->type,
             'creator_id' => $creator->id,
-            'project_id' => fn (): string => Project::createForLocal('Journal')->id,
+            'project_id' => fn (): string => LocalProjectFactory::make()->id,
         ];
     }
 

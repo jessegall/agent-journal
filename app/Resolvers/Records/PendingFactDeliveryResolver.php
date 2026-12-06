@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\PendingFactDelivery;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Records\Generated\PendingFactDeliveryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -19,9 +19,9 @@ use Carbon\CarbonImmutable;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<PendingFactDelivery>
+ * @implements SubjectResolver<PendingFactDelivery>
  */
-class PendingFactDeliveryResolver extends ModelResolver implements ResolvesRecordsContract
+class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use PendingFactDeliveryResolverMakers<T>

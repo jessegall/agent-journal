@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Processes;
 
+use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Processes\Generated\RunOutcomeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -28,12 +29,12 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<RunOutcome>
+ * @implements SubjectResolver<RunOutcome>
  *
  * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forRun(ProcessRun $run)
  * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forAttempt(string $attemptId)
  */
-class RunOutcomeResolver extends ModelResolver implements ResolvesRecordsContract
+class RunOutcomeResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use RunOutcomeResolverMakers<T>
@@ -93,7 +94,9 @@ class RunOutcomeResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     private static function readNewestNumberedOfActor(JournalBuilder $query, string $actorId): CarbonImmutable|null
     {
-        $newest = $query->ofNumberedRunsOfActor($actorId)->max('created_at');
+        $numberedRunIds = ProcessOutput::query()->acrossProjects()->runIds();
+        $actorRunIds = ProcessRun::query()->acrossActors()->ofActorId($actorId)->ids();
+        $newest = $query->ofRunsIn($numberedRunIds)->ofRunsIn($actorRunIds)->max('created_at');
 
         if ($newest === null) {
             return null;

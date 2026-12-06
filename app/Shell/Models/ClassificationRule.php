@@ -67,16 +67,11 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
     // ----------[ Constructors ]----------
 
     /**
-     * The project's classification rule of a declaration, or a new one not yet active when it has none.
+     * A new classification rule of the project for a declaration, not yet active and not yet saved; the caller makes it
+     * only when the project has none for the declaration.
      */
     public static function create(Project $project, ShellRule $rule): self
     {
-        $existing = self::query()->inProject($project->id)->ofRule($rule->scope, $rule->id)->first();
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $classification = new self();
         $classification->project_id = $project->id;
         $classification->scope = $rule->scope;

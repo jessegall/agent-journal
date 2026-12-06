@@ -35,6 +35,9 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * @property string $id
@@ -118,18 +121,20 @@ class User extends Authenticatable implements
     }
 
     /**
-     * The installation's owner account, made the first time and found by its email after that.
+     * The installation's owner account, made the first time; none when an account of the email is already there, which
+     * the caller reads by its email.
+     *
+     * @return Option<self>
      */
-    public static function createForInstallation(string $name, string $email, string $password): self
+    public static function createForInstallation(string $name, string $email, string $password): Option
     {
         $owner = self::unsavedWith($name, $email, $password);
 
-        // The inserted row is returned as it is, so its caller sees wasRecentlyCreated; an owner already there is read.
-        if ($owner->insertIfAbsent()) {
-            return $owner;
+        if (! $owner->insertIfAbsent()) {
+            return None::create();
         }
 
-        return self::query()->withEmail($email)->sole();
+        return new Some($owner);
     }
 
     // ----------[ Mutations ]----------

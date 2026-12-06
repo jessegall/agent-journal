@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resolvers;
 
 use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\OptionResolver;
-use App\Support\Resolver\PaginatorResolver;
-use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\Generated\TaskStartWaitResolverMakers;
@@ -27,11 +27,11 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<TaskStartWait>
+ * @implements SubjectResolver<TaskStartWait>
  *
  * @method static ScopedRecords<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>> openFor(string $taskId)
  */
-class TaskStartWaitResolver extends ModelResolver implements ResolvesRecordsContract
+class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use TaskStartWaitResolverMakers<T>

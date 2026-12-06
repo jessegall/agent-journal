@@ -184,7 +184,7 @@ final class ProjectExportAttempt extends JournalModel
 
     private function setReport(string $path, string|null $hostMachineName, string|null $folderKeyDigest): void
     {
-        $this->report_status_digest = self::reportStatusDigest($this->code_digest);
+        $this->report_status_digest = self::reportStatusDigestOf($this->code_digest);
         $this->code_digest = null;
         $this->reported_path = $path;
         $this->host_machine_name = $hostMachineName;
@@ -249,12 +249,14 @@ final class ProjectExportAttempt extends JournalModel
     }
 
     /**
+     * The attempt whose folder report status was published for that code digest.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function reportedWith(Builder $query, string $digest): void
+    protected function reportedWith(Builder $query, string $codeDigest): void
     {
-        $query->where('report_status_digest', $digest);
+        $query->where('report_status_digest', self::reportStatusDigestOf($codeDigest));
     }
 
     public function reportStatus(): FolderReportStatus
@@ -269,7 +271,7 @@ final class ProjectExportAttempt extends JournalModel
         };
     }
 
-    public static function reportStatusDigest(string $codeDigest): string
+    private static function reportStatusDigestOf(string $codeDigest): string
     {
         return hash('sha256', 'folder-report-status:'.$codeDigest);
     }

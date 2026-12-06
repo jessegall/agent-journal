@@ -49,13 +49,15 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned
 
     // ----------[ Constructors ]----------
 
-    public static function create(Project $project, RuleBundle $bundle, ActorReference $approver): self
+    /**
+     * Approves the bundle for the project once; approving it again approves nothing more, and the caller reads the
+     * approval by the bundle.
+     */
+    public static function create(Project $project, RuleBundle $bundle, ActorReference $approver): void
     {
         $approval = new self();
         $approval->setApproval($project, $bundle, $approver);
         $approval->insertIfAbsent();
-
-        return self::query()->inProject($project->id)->ofBundle($bundle)->sole();
     }
 
     // ----------[ Predicates ]----------

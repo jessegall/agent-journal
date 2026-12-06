@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Concerns;
 
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\RecordScope;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
@@ -16,7 +17,7 @@ use PhpOption\Option;
  *
  * @template M of Model
  *
- * @phpstan-require-implements \App\Resolvers\Contracts\ResolvesOptionalInScope<M>
+ * @phpstan-require-implements SubjectResolver<M>
  *
  * @phpstan-require-extends ModelResolver
  */

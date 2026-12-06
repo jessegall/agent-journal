@@ -20,7 +20,7 @@ final class SettleWorktreeRemovalTest extends TestCase
     {
         $folder = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])
             ->agent('Writer')->readyFolder('orchard', 'Orchard');
-        $tree = ProjectWorktree::create($folder, $this->journal->agentCalled('Writer')->id);
+        $tree = ProjectWorktree::create($folder, $this->journal->agentCalled('Writer')->id) ?? $this->fail('The worktree was not reserved.');
         $oldOperation = $tree->operation_id;
         $tree->startRemoving();
 

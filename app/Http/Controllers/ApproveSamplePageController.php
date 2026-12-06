@@ -18,6 +18,10 @@ final readonly class ApproveSamplePageController
     #[DispatchesCommand(ApproveSampleCommand::class)]
     public function __invoke(ApproveSampleRequest $form, string $request, ReviewResponses $review): RedirectResponse
     {
-        return $review->run(new ApproveSampleCommand($request, $form->expectedRevision(), $form->commandDigest()));
+        return $review->run(new ApproveSampleCommand(
+            $request,
+            $form->expectedRevision(),
+            $form->commandDigest(),
+        ));
     }
 }

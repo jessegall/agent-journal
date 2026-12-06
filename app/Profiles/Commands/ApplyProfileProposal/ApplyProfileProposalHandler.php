@@ -104,7 +104,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
      */
     private function draftSources(ProfileProposal $proposal, DraftExpectations $expected, array $keys): array
     {
-        ProfileDraft::createMissing($keys);
+        ProfileDraft::createForKeys($keys);
         $drafts = $this->profileDraftResolver->lockedOfProfiles($keys)->resolve();
         $sources = [];
 

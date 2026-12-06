@@ -53,9 +53,10 @@ final class ProjectOwnedModelsTest extends TestCase
      */
     private const array ACROSS_PROJECTS_CALLERS = [
         'app/Support/Eloquent/Project/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
-        'app/Sharing/Models/Share.php' => 'a token opens its share in any project; a public reader is in none',
-        'app/Processes/Models/ProcessOutput.php' => 'an output number counts per actor across every project it ran in',
-        'app/Processes/Models/ProcessRun.php' => 'the journal\'s own work on a run, its supervisor among it, runs with no project chosen',
+        'app/Resolvers/Sharing/ShareResolver.php' => 'a token opens its share in any project; a public reader is in none',
+        'app/Resolvers/Processes/ProcessOutputResolver.php' => 'an output number counts per actor across every project it ran in',
+        'app/Resolvers/Processes/RunOutcomeResolver.php' => 'an actor\'s numbered outputs are counted across every project they ran in',
+        'app/Resolvers/Processes/ProcessRunResolver.php' => 'the journal\'s own work on a run, its supervisor among it, runs with no project chosen',
     ];
 
     /**

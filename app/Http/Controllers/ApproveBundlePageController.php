@@ -18,6 +18,10 @@ final readonly class ApproveBundlePageController
     #[DispatchesCommand(ApproveRuleBundleCommand::class)]
     public function __invoke(ApproveBundleRequest $form, ReviewResponses $review): RedirectResponse
     {
-        return $review->run(new ApproveRuleBundleCommand($form->module(), $form->moduleVersion(), $form->digest()));
+        return $review->run(new ApproveRuleBundleCommand(
+            $form->module(),
+            $form->moduleVersion(),
+            $form->digest(),
+        ));
     }
 }

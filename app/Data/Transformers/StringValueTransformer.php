@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data\Transformers;
 
-use App\Support\Values\StringValue;
+use App\Support\Values\Contracts\StringValue;
 use Spatie\LaravelData\Support\DataProperty;
 use Spatie\LaravelData\Support\Transformation\TransformationContext;
 use Spatie\LaravelData\Transformers\Transformer;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Resolver;
+namespace App\Support\Resolver\Contracts;
 
 /**
  * A resolver of records, which answers whether a record with a key is among what it resolves.
@@ -13,5 +13,8 @@ namespace App\Support\Resolver;
  */
 interface RecordsResolver extends Resolver
 {
+    /**
+     * Whether the records it resolves hold the record of this id.
+     */
     public function holds(string $id): bool;
 }

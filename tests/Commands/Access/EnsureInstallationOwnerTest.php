@@ -40,7 +40,7 @@ final class EnsureInstallationOwnerTest extends TestCase
 
     public function test_an_owner_without_an_inbox_gets_one_and_a_changed_password_is_set(): void
     {
-        $owner = User::createForInstallation('Owner', self::EMAIL, 'first-secret');
+        $owner = User::createForInstallation('Owner', self::EMAIL, 'first-secret')->get();
 
         $result = $this->ensure('second-secret');
 

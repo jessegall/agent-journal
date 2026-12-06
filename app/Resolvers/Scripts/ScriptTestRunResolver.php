@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Scripts;
 
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Scripts\Generated\ScriptTestRunResolverMakers;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Resources\ScriptTestRunResource;
@@ -20,9 +20,9 @@ use App\Support\Resolver\ModelResolver;
  *
  * @extends ModelResolver<T>
  *
- * @implements ResolvesRecordsContract<ScriptTestRun>
+ * @implements SubjectResolver<ScriptTestRun>
  */
-class ScriptTestRunResolver extends ModelResolver implements ResolvesRecordsContract
+class ScriptTestRunResolver extends ModelResolver implements SubjectResolver
 {
     /**
      * @use ScriptTestRunResolverMakers<T>
