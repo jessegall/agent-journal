@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Projects\Scopes;
 
-use App\Projects\Models\HostMachineFolder;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
@@ -23,7 +22,7 @@ final readonly class LinkedKeyDigestScope implements SourcedScope
 
     public function predicate(): string
     {
-        return 'withKeyDigest';
+        return 'linkedByKeyDigest';
     }
 
     public function acceptsSourceOf(string $model): bool
@@ -31,12 +30,8 @@ final readonly class LinkedKeyDigestScope implements SourcedScope
         return false;
     }
 
-    /**
-     * @param  JournalBuilder<HostMachineFolder>  $query
-     */
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $query->acrossActors()->linked();
         $this->restrictBySource($query, $context, 'string');
     }
 }
