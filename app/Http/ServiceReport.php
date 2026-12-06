@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Docker\Contracts\DockerApi;
+use App\Docker\Data\ContainerUsage;
 use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
 use App\Http\Requests\Services\Data\ServiceListItemData;
@@ -100,7 +101,21 @@ final readonly class ServiceReport
             'health' => '',
             'startedAt' => $container->createdAt(),
             'restarts' => 0,
+            'usage' => $this->usageOf($container),
         ]);
+    }
+
+    private function usageOf(ContainerSummary $container): ContainerUsage | null
+    {
+        if ($container->state !== 'running') {
+            return null;
+        }
+
+        try {
+            return $this->docker->containerUsage($container->id);
+        } catch (ConnectionException | RequestException) {
+            return null;
+        }
     }
 
     /**

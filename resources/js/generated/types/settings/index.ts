@@ -1,3 +1,4 @@
+import { ContainerUsage } from '../core';
 export type BooleanValueData = {
 readonly value: boolean,
 readonly type: 'boolean',
@@ -95,6 +96,7 @@ readonly role: string | null,
 readonly health: string,
 readonly startedAt: string | null,
 readonly restarts: number,
+readonly usage?: ContainerUsage | null,
 };
 export type ServiceLogData = {
 readonly text: string | null,

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Services\Data;
 
+use App\Docker\Data\ContainerUsage;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,5 +25,6 @@ final class ServiceListItemData extends Data
         public readonly string $health,
         public readonly string|null $startedAt,
         public readonly int $restarts,
+        public readonly Optional | ContainerUsage | null $usage,
     ) {}
 }

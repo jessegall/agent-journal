@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ServiceGroup, ServiceLogData, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
-import { router } from "@inertiajs/vue3";
+import { router, usePoll } from "@inertiajs/vue3";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
 import Button from "@components/button/Button.vue";
@@ -25,6 +25,7 @@ const props = defineProps<{
     serviceLog?: ServiceLogData | null;
 }>();
 const emit = defineEmits<{ refresh: [] }>();
+usePoll(30_000, { only: ["serviceReports"], preserveErrors: true }, { mode: "rest" });
 const groups = [
     { key: "engine", label: "Engine" },
     { key: "agents", label: "Agent containers" },
@@ -126,9 +127,9 @@ onScopeDispose(() => cancelRead?.());
                                         :count="6"
                                         label="Reading services"
                                         columns="minmax(0, 1fr) 112px"
-                                        wide-columns="minmax(0, 1fr) 112px 88px 96px 72px"
+                                        wide-columns="minmax(0, 1fr) 112px 64px 96px 88px 96px 72px"
                                         :compact-count="2"
-                                        :widths="['62%', '50%', '62%', '56%', '33%']"
+                                        :widths="['62%', '50%', '52%', '54%', '62%', '56%', '33%']"
                                     />
                                 </template>
                                 <template v-else>

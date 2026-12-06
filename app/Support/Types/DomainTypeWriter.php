@@ -115,10 +115,6 @@ final readonly class DomainTypeWriter implements Writer
         foreach ($transformed as $type) {
             $reference = $type->getReference();
 
-            if ($reference instanceof OwnedTypeReference) {
-                return $this->owners->ownerOf($reference->source);
-            }
-
             if (! $reference instanceof ClassStringReference) {
                 continue;
             }

@@ -9,6 +9,8 @@ use App\Docker\Contracts\DockerImage;
 use App\Docker\Data\ContainerConfig;
 use App\Docker\Data\ExecConfig;
 use App\Docker\Data\ExecStartConfig;
+use App\Docker\Data\ContainerUsage;
+use App\Docker\Data\MachineCapacity;
 use App\Docker\Dtos\BuildStep;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
@@ -255,6 +257,18 @@ final readonly class DockerClient implements DockerApi
         if (! $response->notFound()) {
             $response->throw();
         }
+    }
+
+    public function containerUsage(string $containerId): ContainerUsage
+    {
+        $response = $this->containers()->get("{$containerId}/stats", ['stream' => 'false'])->throw();
+
+        return ContainerUsage::fromReport($response->fluent());
+    }
+
+    public function machineCapacity(): MachineCapacity
+    {
+        return MachineCapacity::from($this->endpoint()->get('info')->throw()->json());
     }
 
     public function daemonId(): string

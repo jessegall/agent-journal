@@ -1,6 +1,6 @@
-import { useChatReload } from "./useChatReload";
+import { type ChatReload, useChatReload } from "./useChatReload";
 import { router, usePage } from "@inertiajs/vue3";
-import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
+import type { InfiniteScrollRef } from "@inertiajs/core";
 import type { ChatItemsPageData, ConversationData } from "@generated/types/chat";
 import type { ScrollReadFailureData } from "@generated/types/chat";
 import { onInboxAccessEnded } from "@shared/inboxAccess";
@@ -56,7 +56,7 @@ export function useChatTimeline(
         return ready.value && response !== undefined && "entries" in response ? response.entries : [];
     });
 
-    const parameters = computed<ReloadOptions>(() => {
+    const parameters = computed<Parameters<ChatReload>[0]>(() => {
         const scope = registration.scope.value;
         return {
             data: { occurrence: scope?.token },

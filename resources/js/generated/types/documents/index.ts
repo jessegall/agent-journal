@@ -78,14 +78,6 @@ export type DocumentFeedbackSectionData = {
 readonly recipients: DocumentRecipientData[],
 readonly address: string,
 };
-export type DocumentFilter = {
-readonly attention: AttentionFilter,
-readonly page: number,
-readonly perPage: number,
-readonly query: string | null,
-readonly revisions: boolean,
-readonly after: string | null,
-};
 export type DocumentHistoryPage = {
 history: RevisionCard[],
 target: DocumentPageTargetData,
@@ -101,6 +93,14 @@ tab: string,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 title?: string | null,
+};
+export type DocumentListSelection = {
+readonly attention: AttentionFilter,
+readonly page: number,
+readonly perPage: number,
+readonly query: string | null,
+readonly revisions: boolean,
+readonly after: string | null,
 };
 export type DocumentPageTargetData = {
 readonly document: DocumentView,

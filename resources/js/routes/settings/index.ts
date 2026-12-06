@@ -621,7 +621,7 @@ system.form = systemForm
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see app/Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:19
 * @route '/settings/factory-reset'
 */
 export const factoryReset = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -636,7 +636,7 @@ factoryReset.definition = {
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see app/Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:19
 * @route '/settings/factory-reset'
 */
 factoryReset.url = (options?: RouteQueryOptions) => {
@@ -645,7 +645,7 @@ factoryReset.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see app/Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:19
 * @route '/settings/factory-reset'
 */
 factoryReset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -655,7 +655,7 @@ factoryReset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see app/Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:19
 * @route '/settings/factory-reset'
 */
 const factoryResetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -665,7 +665,7 @@ const factoryResetForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see app/Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:19
 * @route '/settings/factory-reset'
 */
 factoryResetForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
